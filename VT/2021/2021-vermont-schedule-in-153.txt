@@ -1,0 +1,110 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/VT/2021/2021-vermont-schedule-in-153.pdf
+SHA-256 of the PDF: 77e1a7b44c242f397080fb3c31820691f188bf586c76ea371658da5867ba4249
+
+                    Vermont Department of Taxes
+                    2021 Schedule IN-153                                                                                                     *211531100*
+           Vermont Capital Gain Exclusion                                                                                                    * 2 1 1 5 3 1 1 0 0 *
+                    Calculation                                                                                                                            INCLUDE WITH FORM IN-111
+                                                                                                                                                      Please PRINT in BLUE or BLACK INK
+
+
+
+                      Taxpayer’s Last Name                                                            First Name                              MI                         Taxpayer’s Social Security Number
+
+
+
+
+PART I.                      FLAT EXCLUSION
+ 1. Enter smaller of Line 15 or 16 from federal Form 1040, Schedule D .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1. _ _______________________ .00
+ 2. Enter amount from:
+			      2a. Federal Form 1040, Schedule D, Line 18. .  .  .  .  .  .  .  .  .  . 2a. __________________________ .00
+
+			            2b. Federal Form 1040, Schedule D, Line 19..  .  .  .  .  .  .  .  .  . 2b. __________________________ .00
+
+ 3. Add Lines 2a and 2b.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3. _ _______________________ .00
+
+ 4. Subtract Line 3 from Line 1..  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4. _ _______________________ .00
+
+If you filed federal Form 4952, complete Lines 5 through 7
+  5. Enter amount from:
+			        5a. Federal Form 4952, Line 4g.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5a. __________________________ .00
+
+		             5b. Federal Form 4952, Line 4e.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5b. __________________________ .00
+
+5c. Multiply Line 5a by Line 5b and enter result here. .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5c. _ _______________________ .00
+
+		             5d. Federal Form 4952, Line 4b.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5d. __________________________ .00
+
+			            5e. Federal Form 4952, Line 4e.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 5e. __________________________ .00
+
+ 6. Add Lines 5d and 5e; enter result here. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6. _ _______________________ .00
+
+ 7. Divide Line 5c by Line 6; enter result here . .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7. _ _______________________ .00
+
+ 8. Subtract Line 7 from Line 4. Entry cannot be less than zero. .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8. _ _______________________ .00
+
+ 9. Enter the smaller of Line 8 or $5,000. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9. _ _______________________ .00
+
+
+
+
+                                                                                                                                                                                         Schedule IN-153
+                                                                                                                                                                                             Page 1 of 2
+                       5454                                                                                                                                                                   Rev. 10/21
+                                   Taxpayer’s Last Name                             Social Security Number
+
+                                                                                                                                         *211531200*
+                                                                                                                                         * 2 1 1 5 3 1 2 0 0 *
+
+
+PART II.                     PERCENTAGE EXCLUSION
+                             (Use this section only if you have eligible gains. See Technical Bulletin 60, Taxation of Gain on the Sale of Capital Assets,
+                             for more information or continue on to Part III.)
+
+
+10. Enter the amount from Part I, Line 4 .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 10. __________________________ .00
+11. Enter amount of adjusted net capital gain from the sale of
+    assets held for three years or less.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 11. __________________________ .00
+12. Assets held for more than three years. Subtract Line 11 from
+    Line 10. Entry cannot be less than zero.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 12. __________________________ .00
+
+Enter the amount of net adjusted capital gain from the sale of the following assets held for more than three years
+		13a. Real estate or portion of real estate used as a primary
+       or nonprimary home. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 13a. __________________________ .00
+		13b. Depreciable personal property
+       (except for farm property or standing timber).  .  .  .  .  .  .  .  .  . 13b. __________________________ .00
+       13c. Stocks or bonds publicly traded or traded on an
+            exchange or any other financial instruments.  .  .  .  .  .  .  .  .  .  . 13c. __________________________ .00
+
+14. Add Lines 13a through 13c. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 14. __________________________ .00
+15. Subtract Line 14 from Line 12; enter result here.
+    Entry cannot be less than zero. This is the amount
+    of net adjusted capital gain eligible for exclusion .  .  .  .  .  .  .  .  .  .  .  . 15. __________________________ .00
+
+Line 16 Federal Form 4952 information. If no investment interest expense for ineligible assets was reported on federal Form 4952, enter Line 7 from
+    Part I of this form. Otherwise, you may need to recompute Form 4952 to reflect only investment interest income for assets eligible for the capital
+    gain exclusion.
+16. Enter amount from Part I, Line 7 or recomputed
+    federal Form 4952. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 16. __________________________ .00
+
+17. Subtract Line 16 from Line 15. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17. _ _______________________ .00
+
+18. Multiply Line 17 by 40%; enter result or $350,000, whichever is less. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 18. _ _______________________ .00
+
+PART III.                    CAPITAL GAIN EXCLUSION
+19. Enter the greater of Line 9 or Line 18. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19. _ _______________________ .00
+
+20. Multiply _________________________ x 40% and enter result here.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 20. _ _______________________ .00
+                Federal Taxable Income
+21. Enter the smaller of Line 19 or Line 20. This is your capital gain exclusion.
+    Enter on Schedule IN-112, Part I, Line 8. .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21. _ _______________________ .00
+
+
+
+
+                                                                                                                                                                            Schedule IN-153
+                                                                                                                                                                                Page 2 of 2
+                       5454                                                                                                                                                      Rev. 10/21
+
+             Clear ALL fields                                    Save and go to Important Printing Instructions                                                                Save and Print
+

@@ -1,0 +1,78 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CA/2021/2021-540-tax-rate-schedules.pdf
+SHA-256 of the PDF: 3932037411c00af51378855ab3732de3fdc33b06d5c14391400c6400087c3d88
+
+2021 California Tax Rate Schedules
+               To e-file and eliminate the math, go to ftb.ca.gov. To figure your tax online, go to ftb.ca.gov/tax-rates.
+
+
+
+Use only if your taxable income on Form 540, line 19 is more than $100,000. If $100,000 or less, use the Tax Table.
+
+
+                                                    If the amount on
+                                                    Form 540, line 19 is                                    Enter on Form 540,                          of the
+                                                    over –       But not over –                             line 31                                     amount over –
+
+                                                      $         0                    $
+                                                                                     9,325                   $        0.00               +  1.00%         $           0
+Schedule X –                                                9,325                   22,107                           93.25               + 2.00%                  9,325
+Use if your filing status is                               22,107                   34,892                          348.89               + 4.00%                 22,107
+Single or Married/RDP Filing Separately                    34,892                   48,435                          860.29               + 6.00%                 34,892
+                                                           48,435                   61,214                        1,672.87               + 8.00%                 48,435
+                                                           61,214                  312,686                        2,695.19               + 9.30%                 61,214
+                                                          312,686                  375,221                       26,082.09               + 10.30%               312,686
+                                                          375,221                  625,369                       32,523.20               + 11.30%               375,221
+                                                          625,369                AND OVER                        60,789.92               + 12.30%               625,369
+                                                                    If the amount on Form 540, line 19 is
+                                                           over –                     But not over –               Enter on Form 540, line 31                 of the amount over –
+
+
+                                                      $       0                  $ 18,650                    $     0.00                  +  1.00%        $        0
+Schedule Y –                                             18,650                     44,214                       186.50                  + 2.00%             18,650
+Use if your filing status is                             44,214                     69,784                       697.78                  + 4.00%             44,214
+Married/RDP Filing Jointly or Qualifying                 69,784                     96,870                     1,720.58                  + 6.00%             69,784
+Widow(er)                                                96,870                    122,428                     3,345.74                  + 8.00%             96,870
+                                                        122,428                    625,372                     5,390.38                  + 9.30%            122,428
+                                                        625,372                    750,442                    52,164.17                  + 10.30%           625,372
+                                                        750,442                  1,250,738                    65,046.38                  + 11.30%           750,442
+                                                      1,250,738                 AND OVER                     121,579.83                  + 12.30%         1,250,738
+                                                                    If the amount on Form 540, line 19 is
+                                                           over –                     But not over –               Enter on Form 540, line 31                 of the amount over –
+
+
+                                                      $         0                $ 18,663                    $        0.00               +  1.00%        $            0
+Schedule Z –                                               18,663                  44,217                           186.63               + 2.00%                 18,663
+Use if your filing status is                               44,217                  56,999                           697.71               + 4.00%                 44,217
+Head of Household                                          56,999                  70,542                         1,208.99               + 6.00%                 56,999
+                                                           70,542                  83,324                         2,021.57               + 8.00%                 70,542
+                                                           83,324                 425,251                         3,044.13               + 9.30%                 83,324
+                                                          425,251                 510,303                        34,843.34               + 10.30%               425,251
+                                                          510,303                 850,503                        43,603.70               + 11.30%               510,303
+                                                          850,503               AND OVER                         82,046.30               + 12.30%               850,503
+
+
+
+
+How to Figure Tax Using the 2021 California Tax Rate Schedules
+Example: Chris and Pat Smith are filing a joint tax return using Form 540. Their taxable income on Form 540, line 19 is $125,000.
+Step 1:   Using Schedule Y, they find the taxable income range that includes their taxable income of $125,000.
+
+
+                                                                                                             Example                                Your Income
+Step 2:   They subtract the amount at the beginning of their range from                                     $ 125,000                               $
+          their taxable income.                                                                             - 122,428                               -
+                                                                                                            $ 2,572                                 $
+
+Step 3:   They multiply the result from Step 2 by the percentage for                                        $   2,572                               $
+          their range.                                                                                        x .0930                               x
+                                                                                                            $ 239.20                                $
+
+Step 4:   They round the amount from Step 3 to two decimals (if                                             $5,390.38                               $
+          necessary) and add it to the tax amount for their income                                           + 239.20                               +
+          range. After rounding the result, they will enter $5,630 on                                       $5,629.58                               $
+          Form 540, line 31.
+
+
+
+                                                                                                                            Personal Income Tax Booklet 2021                    Page 93
+

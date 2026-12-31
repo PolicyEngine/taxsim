@@ -1,0 +1,621 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MI/2023/MI-1040CR%20Instructions.pdf
+SHA-256 of the PDF: b19665d25b6a21571ed0dedcf49a0abf6cb3d3fd1b11516554a4bf7e392e0887
+
+                  Worksheet 3.3: Retirement and Pension Benefits Subtraction for Section D of Form 4884
+
+  1. Enter $61,518 if single or $123,036 if filing jointly .........................................................................         1.        00
+  2. Enter military retirement benefits due to service in the U.S. Armed Forces or Michigan National
+     Guard and taxable railroad retirement benefits reported on Schedule 1, line 11. ........................                                2.        00
+
+  3. Subtract line 2 from line 1. If line 2 is greater than line 1, enter $0. ............................................                   3.        00
+
+  4. Multiply line 3 by 25% (0.25). ......................................................................................................   4.        00
+  5. Enter total public and private retirement and pension benefits, including benefits received from a
+     deceased spouse who died prior to 2023, from Form 4884, line 8. .............................................                           5.        00
+
+  6. Enter the smaller of line 4 or line 5. ..............................................................................................   6.        00
+
+If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1946 through January 1, 1957, you
+are eligible to claim the larger of your pension and retirements benefits subtraction calculated on line 6 of this worksheet or the
+amount calculated on Worksheet 2: Tier 2 or Tier 3 Michigan Standard Deduction.
+If you were instructed to compare this worksheet with Worksheet 3.2, you are eligible to claim the larger of your pension and
+retirements benefits subtraction calculated on line 6 of this worksheet or the amount calculated on Worksheet 3.2.
+If you claim the pension and retirements benefits subtraction, enter the amount from line 6 on Form 4884, line 19.
+
+
+
+
+               General Information - Homestead Property Tax Credit (MI-1040CR)
+The request for your Social Security number is authorized                                      Property tax credit claims may not be submitted on
+under USC Section 42. Social Security numbers are used by                                      behalf of minor children. Filers claimed as a dependent
+Treasury to conduct matches against benefit income provided                                    on someone else’s return see instructions for line 24 on
+by the Social Security Administration and other sources                                        page 32 to correctly report support received.
+to verify the accuracy of the home heating and property                                        You may not claim a property tax credit if your total
+tax credit claims filed for mandatory federal reporting                                        household resources are over $67,300. In addition, you
+requirements and to deter fraudulent filings.                                                  may not claim a property tax credit if your taxable value
+Who May Claim a Property Tax Credit                                                            exceeds $154,000 (excluding vacant farmland classified as
+                                                                                               agricultural). The computed credit is reduced by 10 percent
+You may claim a property tax credit if all of the following                                    for every $1,000 (or part of $1,000) that total household
+apply:                                                                                         resources exceed $58,300. If filing a part-year return, you
+• Your homestead is located in Michigan                                                        must annualize total household resources to determine if the
+• You were a Michigan resident at least six months of 2023                                     income limitation applies. See “Annualizing Total Household
+• You own your Michigan homestead and property taxes                                           Resources” on page 28.
+   were levied in 2023, or you paid rent under a rental                                        Which Form to File
+   contract.                                                                                   Most filers should use the MI-1040CR in this booklet. If you
+You can have only one homestead at a time, and you must be                                     are blind and own your homestead, are in the active military,
+the occupant as well as the owner or renter. Your homestead                                    are an eligible veteran, or an eligible veteran’s surviving
+can be a rented apartment or a mobile home on a lot in a                                       spouse, complete forms MI-1040CR and MI-1040CR-2
+mobile home park. A vacation home or income property is                                        (available on Treasury’s website.) Use the form that gives
+not considered your homestead.                                                                 you a larger credit.
+Your homestead is in your state of domicile. Domicile is the                                   If you are blind and rent your homestead, you cannot use
+place where you have your permanent home. It is the place                                      the MI-1040CR-2. Claim your credit on the MI-1040CR and
+to which you plan to return whenever you go away. College                                      check box 5b if you are age 65 or younger. Check boxes 5a
+students and others whose permanent homes are not in                                           and 5b if you are blind and age 65 or older.
+Michigan are not Michigan residents. Domicile continues
+until you establish a new permanent home.
+
+                                                                                                                                                       25
+When to File                                                        Total household resources do NOT include:
+If you are not required to file an MI-1040, you may                 • Net operating loss deductions taken on your federal return
+file your credit claim as soon as you know your 2023                • Payments received by participants in the foster
+total household resources and property taxes levied in                grandparent or senior companion program
+2023. If you file a Michigan income tax return, your
+credit claim should be included with your MI-1040                   • Energy assistance grants
+return and filed by April 15, 2024 to be considered                 • Government payments made directly to a third party
+timely. To avoid penalty and interest, if you owe tax,                (e.g., payments to a doctor, GI Bill benefits, payments
+postmark your return no later than April 15, 2024. The                from a PELL grant and the 2023 MSHDA COVID
+filing deadline to receive a 2023 property tax credit is              Emergency Rental Assistance Program (CERA) to the
+April 15, 2027.                                                       extent not included in AGI).
+Amending Your Credit Claim                                            NOTE: If payment is made from money withheld from
+                                                                      your benefit, the payment is part of total household
+File a new claim form and check the Amended Return box at             resources. (For example, the MDHHS may pay your rent
+the top of page 1 of the form. If applicable, include a copy          directly to the landlord.)
+of your property tax statement(s) and/or lease agreement.
+                                                                    • Money received from a government unit to repair or
+You must file within four years of the date set for filing your
+                                                                      improve your homestead
+original income tax return.
+                                                                    • Surplus food or food assistance program benefits
+Delaying Payment of Your Property Taxes                             • State and city income tax refunds and homestead property
+Senior citizens, disabled people, veterans, surviving spouses         tax credits
+of veterans, and farmers may be able to delay paying                • Chore service payments (these payments are income to the
+property taxes. Contact your local or county treasurer for            provider of the service)
+more information.                                                   • The first $300 from gambling, bingo, lottery, awards, or
+Total Household Resources                                             prizes
+Total household resources are the total income (taxable and         • The first $300 in gifts of cash or merchandise received, or
+nontaxable) of both spouses or of a single person maintaining         expenses paid on your behalf (rent, taxes, utilities, food,
+a household. They are AGI, excluding net business and farm            medical care, etc.) by parents, relatives, or friends
+losses, net rent and royalty losses, and any carryover of a net     • Amounts deducted from Social Security or Railroad
+operating loss, plus all income exempt or excluded from AGI.          Retirement benefits for Medicare premiums
+Total household resources include the following items not           • Life, health, and accident insurance premiums paid by
+listed on the form:                                                   your employer
+• Capital gains on the sale of your residence regardless if the
+                                                                    • Loan proceeds
+    gains are exempt from federal income tax
+• Compensation for damages to character or for personal             • Inheritance from a spouse
+    injury or sickness                                              • Life insurance benefits from a spouse
+• An inheritance (except an inheritance from your spouse)           • Payments from a long-term care policy made to a nursing
+                                                                      home or other care facility
+• Proceeds of a life insurance policy paid on the death of the
+    insured (except benefits from a policy on your spouse)          • Most payments from The Step Forward Michigan program.
+• Death benefits paid by or on behalf of an employer                • Compensation for wrongful imprisonment
+• Minister’s housing allowance                                      Visit www.michigan.gov/taxtotalhouseholdresources for
+                                                                    more information on total household resources.
+• Forgiveness of debt, even if              excluded from AGI
+    (e.g., mortgage foreclosure)                                    Special Provisions for Farmers
+• Reimbursement from dependent care and/or medical care             If you received a farmland preservation tax credit in 2023,
+    spending accounts                                               you must include it in total household resources. You may
+                                                                    subtract the business portion of your homestead property tax
+• Scholarships, stipends, grants, and payments, except
+                                                                    credit if you included it in taxable farm income. A homestead
+    government payments, made directly to third parties such
+                                                                    property tax credit is allowed only if the gross receipts from
+    as an educational institution or subsidized housing project     farming exceed total household resources.
+    NOTE: COVID-related government cash grants paid
+                                                                    Property Taxes Eligible for Credit
+    directly to students in higher education institutions are
+    included in total household resources.                          Ad valorem property taxes that were levied on your
+                                                                    homestead in 2023, including administrative collection
+• Forgiven Paycheck Protection Program loans, include the           fees up to 1 percent of the taxes, can be claimed no matter
+    amount of the forgiven loan reduced by business expenses        when you pay them. You may add to your 2023 taxes the
+    related to payroll, rent and utilities that were not deducted   amount of property taxes billed in 2023 from a corrected
+    in determining AGI.                                             or supplemental tax bill. You must deduct from your 2023
+
+26
+property taxes any refund of property taxes received in 2023         Step 3:
+that was a result of a corrected tax bill from a previous year.      The owner’s taxes that can be claimed for credit are $1,060,
+Do not include:                                                      the smaller of the two computations.
+• Delinquent property taxes (e.g., 2022 property taxes paid          Farmers. Include farmland taxes in your property tax credit
+   in 2023)                                                          claim if any of the following conditions apply:
+• Penalty and interest on late payments of property tax              • If your gross receipts from farming are greater than your
+• Delinquent water or sewer bills                                       household income, you may claim all of your taxes on
+• Property taxes on cottages or second homes                            unoccupied farmland classified as agricultural. Do not
+• Property that is adjacent and contiguous to the homestead             include taxes on farmland that is not adjacent or
+   and classified as residential                                        contiguous to your home and that you rent or lease to
+                                                                        another person.
+• Association dues on your property
+                                                                     • If gross receipts from farming are less than your household
+• Most special assessments for drains, sewers, and roads do             income and you have lived in your home more than ten
+   not meet specific tests and may not be included. You may             years, you may claim the taxes on your home and the
+   include special assessments only if they are levied using a          farmland adjacent and contiguous to your home.
+   uniform millage rate, are based on taxable value, and are
+   either levied in the entire taxing jurisdiction or they are       • If gross receipts from farming are less than your
+   used to provide police, fire, or advanced life support               household income and you have lived in your home less
+   services and are levied township-wide, except for all or a           than ten years, you may claim the taxes on your home and
+   portion of a village.                                                five acres of farmland adjacent and contiguous to your
+                                                                        home.
+NOTE: School operating taxes are generally only levied               You may not claim rent paid for vacant farmland when
+on the non-homestead portion of the property and may not
+                                                                     computing your property tax credit claim. Farmland owned
+be included in taxes levied when computing the property tax
+                                                                     by a business entity may not be claimed for a homestead
+credit on any portion of the home not used as your homestead.
+                                                                     property tax credit by one of the individual members.
+Home used for business. If you use part of your home for
+                                                                     Include any farmland preservation tax credit in your total
+business, you may claim the property taxes on the living area
+                                                                     household resources. Enter the amount of credit you received
+of your homestead, but not the property taxes on the portion
+                                                                     in 2023 on line 20 or include it in net farm income on line 16.
+used for business. Include a copy of U.S. Form 8829 with your
+Michigan return.                                                     Homestead property tax credits are not included in total
+                                                                     household resources. If you included this amount in your
+Owner-occupied duplexes. When both units are equal,
+                                                                     taxable farm income, subtract it from total household
+you are limited to 50 percent of the tax on both units, after
+subtracting the school operating taxes from the total taxes          resources.
+billed.                                                              Rent Eligible for Credit
+Owner-occupied income property. Apartment building and               You must be under a lease or rental contract to claim rent for
+duplex owners who live in one of the units or single family          credit. In most cases, 23 percent of rent paid is considered
+homeowners who rent a room(s) to a tenant(s) must complete           property tax that can be claimed for credit. The following
+two calculations to figure the tax they can claim and base           are exceptions:
+their credit on the lower amount. First, subtract 23 percent
+of the rent collected from the tax claimed for credit. Second,       • If you rent or lease housing subject to a service charge or
+reduce the tax claimed for credit by the amount of tax claimed         fees paid instead of property taxes, you may claim a credit
+as rental expense on your federal return. Include a copy of the        based upon 10 percent of the gross rent you paid. Enter this
+U.S. Schedule E with your Michigan return.                             amount on line 55 and 10 percent of rent paid on line 56,
+                                                                       and follow instructions.
+Example: Your home has an upstairs apartment that is rented
+to a tenant for $395 per month. Total property taxes on your         • If your housing is exempt from property tax and no
+home are $2,150. Of this amount, $858 is claimed as rental             service fee is paid, you are not eligible for a credit. This
+expense. The calculations are as follows:                              includes university- or college-owned housing.
+Step 1:                                                              • If your housing costs are subsidized, base your claim on
+                                                                       the amount you pay. Do not include the federal subsidy
+$395 x 12 = $4,740 annual rent                                         amount.
+$4,740 x 0.23 = $1,090 taxes attributable to the apartment           • If you are a mobile home park resident, claim the $3 per
+$2,150 total taxes - $1,090 = $1,060 taxes attributable to owner’s     month specific property tax on line 10, and the balance of
+homestead                                                              rent paid on line 11.
+Step 2:                                                              • If you are a cooperative housing corporation resident
+$2,150 total taxes - $858 taxes claimed as a business                  member, claim your share of the property taxes on the
+deduction = $1,292 taxes attributable to homestead                     building. If you live in a cooperative where residents pay
+                                                                       rent on the land under the building, you may also claim
+
+
+                                                                                                                               27
+     23 percent of that land rent. NOTE: Do not take 23           The surviving spouse is considered married for the year in
+     percent of your total monthly payment.                       which the deceased spouse died and may file a joint credit
+• If you are a resident of a special housing facility (not        for that year. Enter both names and Social Security numbers
+   noted above), base your claim on rent only. Do not include     on the form, and write “DECD” after the decedent’s name.
+   other services. If you pay rent with other services and you    Sign the return and write “filing as surviving spouse” in
+   are unable to determine the portion that constitutes rent      the deceased’s signature line. Enter the date of death in the
+   only, you may determine your portion of the property           “Deceased Taxpayer” box on the bottom of page 3. Include
+   taxes that can be claimed for credit based on square           the decedent’s income in total household resources.
+   footage, or, divide the taxes by the number of residents for   If filing as a personal representative or claimant for the
+   whom the home is licensed to care. This information may        refund of a single deceased taxpayer, you must include a
+   be obtained from your housing facility. Visit                  Michigan Claim for Refund Due a Deceased Taxpayer
+   www.michigan.gov/iit for more information about                (MI-1310). Enter the decedent’s name in the Filer’s Name
+   claimants living in special housing facilities.                line and the representative’s or claimant’s name, title and
+Example: You pay $750 per month for room and board. You           address in the Home Address line. See the “Deceased
+occupy 600 square feet of a 62,000 square foot apartment          Taxpayer Chart of Examples” on page 7. A claimant
+building. The landlord pays $54,000 in taxes per year.            must prorate to the date of death as noted in the following
+                                                                  paragraph.
+Step 1: 600/62,000 = 0.0097
+                                                                  The personal representative or claimant claiming a credit
+Step 2: $54,000 x 0.0097 = $524 taxes you can claim for credit    for a single deceased person or on a jointly filed credit
+Home used for business. If you use part of your apartment         if both filers became deceased during the 2023 tax year,
+or rented home for business, you may claim the rent on the        must prorate taxes to the date of death. Complete lines 47
+living area of your homestead, but not the rent on the portion    through 51 to prorate the property taxes. Annualize total
+used for business.                                                household resources (see instructions in the next section).
+If You Moved in 2023                                              Include a copy of the tax bills or lease agreements. If filing
+                                                                  as a personal representative or claimant of deceased
+Residents who temporarily lived outside Michigan may              taxpayers for a jointly filed return, you must include a
+qualify for a credit if Michigan remained their state of          Michigan Claim for Refund Due a Deceased Taxpayer
+domicile. Personal belongings and furnishings must have           (MI-1310). Enter the name(s) of the deceased person(s) in the
+remained in the Michigan homestead and the homestead              Filer’s and/or Spouse’s Name lines and the representative’s or
+must not have been rented or sublet during the temporary          claimant’s name, title, and address in the Home Address line.
+absence. (See the definitions of resident on page 6 and           See “Deceased Taxpayer Chart of Examples” on page 7.
+domicile on page 25.)
+                                                                  Annualizing Total Household Resources
+If you bought or sold your home or moved during
+2023, you must prorate your taxes. Complete MI-1040CR,            If you are filing a part-year credit (for a deceased taxpayer or
+Part 3, to determine the taxes that can be claimed for            a part-year resident), you must annualize the total household
+credit. Use only the taxes levied in 2023 on each Michigan        resources to determine if the credit reduction applies.
+homestead, then prorate taxes based on days of occupancy.         (Exception: the surviving spouse filing a joint claim does not
+Do not include taxes on out-of-state property. Do not include     have to annualize the deceased spouse’s income.)
+property taxes for property with a taxable value greater          • If you have checked a box on line 5 and your annualized
+than $154,000. Excluded from this restriction is unoccupied         total household resources are less than $6,000 use your
+farmland classified as agricultural by your assessor.               annualized total household resources to determine your
+Part-Year Residents                                                 percentage of taxes not refundable from MI-1040CR
+                                                                    Table 2 on page 32.
+If you lived in Michigan at least six months during the year,
+you may be entitled to a partial credit. If you are a part-year   • A senior, age 65 or older, filing a part-year credit must
+resident, you must include all income received as a Michigan        calculate annualized total household resources before
+resident in total household resources (line 33). Complete           using MI-1040CR Table A on page 32.
+MI-1040CR, Part 3, to determine the taxes eligible to be          • If the annualized income is more than $58,300 for any
+claimed for credit on your Michigan homestead.                      claimant, use annualized total household resources to
+                                                                    determine the percentage allowable in MI-1040CR
+Deceased Claimant’s Credit
+                                                                    Table B on page 33.
+The estate of a taxpayer who died in 2023 (or 2024 before         To annualize total household resources, which projects
+filing a claim) may be entitled to a credit for 2023. The         what it would have been for a full year:
+surviving spouse, other authorized claimant, or personal
+representative can claim this credit. Use the decedent’s name     Step 1: Divide 365 by the number of days the taxpayer was a
+and Social Security number and the personal representative’s      Michigan resident in 2023.
+address. If the taxpayer died after December 31, 2022, enter      Step 2: Multiply the answer from step 1 by the taxpayer’s
+the date of death in the “Deceased Taxpayer” box on page 3.       total household resources (MI-1040CR, line 33). The result is
+                                                                  the annualized total household resources.
+28
+Maximum Credit Limit for Deceased Taxpayers                        only applies to homes located in Michigan. They each must
+For most claimants, the maximum credit limit is $1,700.            complete Form 5049 and provide an explanation in Part 3.
+But, if you are filing a credit for a taxpayer who died during     Married Filing Separately and Shared a
+2023, the maximum credit of $1,700 shall be reduced                Homestead
+proportionately based on days of occupancy.                        Spouses who file separate Michigan income tax returns but
+To reduce the maximum credit limit of $1,700 proportionately       shared a homestead for the entire year are entitled to one
+based on days of occupancy:                                        property tax credit. The credit claim must be based on the
+Step 1: Divide the number of days of occupancy the taxpayer        total household resources of both spouses during the time
+was a Michigan resident in 2023 by 365 days.                       the homestead was shared. A spouse claiming the credit
+                                                                   must complete Form 5049 and include the total household
+Step 2: Multiply $1,700 by the result from Step 1. The result      resources for both spouses. A spouse filing the credit
+is the maximum credit.                                             should also include the other spouse’s income on the Other
+Example:                                                           Nontaxable Income line of the Homestead Property Tax
+Jane passed away on June 30, 2023. Following the steps             Credit Claim. You and your spouse may choose how you
+above, Jane determines her prorated maximum credit is $850.        want to divide the credit. If each spouse claims a portion of
+                                                                   the credit, include a copy of the claim showing each spouse’s
+Step 1: 181 days / 365 days = 50%                                  share of the credit with each income tax return. Enter only
+Step 2: $1,700 x 50% = $850                                        your portion of the credit on your MI-1040CR, line 44.
+The prorated maximum credit replaces the maximum credit            Separated or Divorced in 2023
+of $1,700 on the MI-1040CR, lines 38, 39 or 41 as well as          Figure your credit based on the taxes you paid together
+Worksheets 4 and 5, where applicable. The lesser amount of         before your separation plus the taxes you paid individually
+the calculation or the prorated maximum credit must be used        after your separation. Complete and include Form 5049 and
+on these lines.                                                    include a schedule showing your computation. For more
+Married During 2023                                                information or to help you calculate a prorated share of taxes,
+If you married during 2023, combine each spouse’s share of         see Michigan Homestead Property Tax Credits for Separated
+taxes or rent for the period of time you or your spouse lived      or Divorced Taxpayers (Form 2105).
+in separate homesteads prior to getting married. Then add          Example: Karl and Cathy separated on October 2, 2023. The
+this to the prorated taxes or rent for your marital home after     annual taxes on the home they owned were $1,860. Cathy
+your marriage. You are only allowed to claim rent and taxes        continued to live in the home and Karl moved to an apartment
+on homesteads located in Michigan.                                 on October 2 and paid $350 per month rent for the rest of the
+                                                                   year. Cathy earned $20,000 and Karl earned $25,000. They
+Filing a Joint Return and Maintaining Separate
+                                                                   lived together for 274 days.
+Homesteads
+                                                                   Step 1: Calculate the prorated total household resources for
+Your claim must be based on the tax or rent paid on only
+                                                                   each spouse for the 274 days they lived together. Divide each
+one home during a 12 month period. The total household
+                                                                   spouse’s total household resources by 365 days, then multiply
+resources must be the combined income of both you and your
+                                                                   that figure by 274.
+spouse for the entire year.
+Married Filing Separately and Divorced or                          Cathy ($20,000/365) x 274 = $15,014
+Separated Claimants Schedule (Form 5049)                           Karl ($25,000/365) x 274 = $18,767
+This form can be found at www.michigan.gov/taxes.                  Cathy and Karl must each complete Form 5049 and list
+Submit Form 5049 with Form MI-1040CR, MI-1040CR-2 or               income earned during the period they lived together.
+MI-1040CR-7 if any of the following situations apply to you:
+                                                                   Step 2: Add both prorated total household resources
+• You filed as married filing separately, and you and your         together to determine the total for the time they lived
+  spouse maintained separate homesteads all year. Complete         together.
+  only Part 3 of Form 5049.
+                                                                        $15,014 + $18,767 = $33,781
+• You filed as married filing separately, and you shared a
+  homestead with your spouse all year.                             Step 3: Divide each individual’s prorated share of total
+• You filed as married filing separately, and you and your         household resources by the total from Step 2 to determine the
+  spouse maintained separate homesteads at the end of              percentage attributable to each.
+  the year.                                                        Cathy $15,014/$33,781 = 44%
+Filing Separate State Returns and Maintaining                      Karl $18,767/$33,781 = 56%
+Separate Homesteads                                                Step 4: Calculate the prorated taxes eligible for credit for the
+                                                                   time they lived together. Divide the $1,860 by 365 days, then
+Spouses who file separate Michigan income tax returns and          multiply by 274 days.
+did not share a household during the tax year may each claim a
+credit. Each credit is based on the individual taxes or rent and        ($1,860/365) x 274 = $1,396
+individual total household resources for each person. This
+                                                                                                                              29
+Step 5: Calculate each individual’s share of the prorated         If both you and your spouse live in the facility, add your
+taxes. Multiply the $1,396 by the percentages determined in       shares together. If you lived in the facility only part of the
+Step 3.                                                           year, multiply this amount by the portion of the year you
+Cathy $1,396 x 44% = $614                                         lived at the facility.
+Karl $1,396 x 56% = $782                                          Exception: Credit is not allowed if your care facility charges
+Enter these amounts on MI-1040CR, line 50, column B.              are paid directly to the facility by a government agency.
+Cathy uses lines 47 through 50, column A, to compute her          If you maintain a homestead and your spouse lives in an
+share of taxes for the remaining 91 days.                         adult care home, you may file a joint credit claim. Compute
+                                                                  your claim using the tax on your homestead and your
+Karl uses lines 52 and 53 to compute his share of rent. Each      spouse’s rent or share of the facility’s property tax.
+completes the remaining lines of MI-1040CR according to           If you are single and maintain a homestead (that is not
+the form instructions.                                            rented) while living in an adult care home, you may claim
+Residents of Adult Care Homes Including                           either your homestead or your share of the facility’s property
+Assisted Living Facilities                                        tax, but not both. Use the one that gives you the larger credit.
+If you are a resident of a nursing home, adult foster care        Single Adults Sharing a Home
+home, or home for the aged; including assisted living             When two or more single adults share a home, each may file
+facilities, that facility is considered your homestead. If the    a credit claim if each was contracted to pay rent or owns a
+facility provides an itemized statement that separates rent       share of the home. Each adult should file an individual claim
+from other services, base your credit on rent. If the facility    based on his or her total household resources, prorated share
+does not provide an itemized statement and pays local             of taxes levied or rent paid, and prorated share of the taxable
+property taxes (many do not), you may claim your portion of       value.
+those taxes for credit. Ask the facility manager for your share
+of the taxes. If you wish to determine your share of the taxes
+yourself:
+• For a licensed facility, divide the amount of property taxes
+  levied in 2023 by the number of residents for which the
+  facility is licensed.
+• For an unlicensed facility, divide the square footage the
+  claimant occupies by the square footage of the facility and
+  multiply the result by the total property taxes levied on the
+  facility.
+
+
+
+
+30
+      Line-by-Line Instructions for Homestead Property Tax Credit (MI-1040CR)
+Lines not listed are explained on the form.                             should note that the $154,000 limit on taxable value does
+Amended Return box: If amending your 2023 credit, check                 not apply to the taxable value on the portion of their
+the box at the top of the form. See pages 7 and 26.                     homestead that is attributable to unoccupied farmland
+Lines 1, 2, and 3: Enter your name(s), address, and full                classified as agricultural.
+nine-digit Social Security number(s). If you are married filing         Line 10: Read “Property Taxes Eligible for Credit” on
+separately, enter both Social Security numbers, but do not enter        page 26 before you complete this line.
+your spouse’s name.                                                     Line 11: Read “Rent Eligible for Credit” on page 27 before
+Line 5: Check the box that applies to you or your spouse as of          you complete this line.
+December 31, 2023, if any. If both boxes 5a and 5b apply, check         Total Household Resources
+both.
+                                                                        Include all taxable and nontaxable income you and your
+Line 5a: Age 65 or older. This includes the unremarried
+                                                                        spouse received in 2023. If your family lived in Michigan
+surviving spouse of a person who was 65 or older at the time of
+                                                                        and one spouse earned wages outside Michigan, include
+death. You are considered 65 the day before your 65th birthday.
+                                                                        the income earned both in and out-of-state in your total
+Line 5b: Deaf, blind, hemiplegic, paraplegic, quadriplegic,             household resources. (See “Total Household Resources,”
+or totally and permanently disabled.                                    page 26.)
+• Deaf means the primary way you receive messages is                    Line 14: Enter all compensation received as an employee.
+  through a sense other than hearing (e.g., lip reading or              Include strike pay, supplemental unemployment benefits
+  sign language)                                                        (SUB pay), sick pay, or long-term disability benefits,
+• Blind means your better eye permanently has 20/200 vision             including income protection insurance, and any other
+  or less with corrective lenses, or your peripheral field of           amounts reported to you on Form W-2.
+  vision is 20 degrees or less.                                         Line 15: Do not include business dividend and interest
+• Totally and permanently disabled means disabled as defined            income reported as a distributive share on your federal
+  under Social Security Guidelines 42 USC 416. If you were              Schedule K-1. See line 16 instructions.
+  age 66 by June 30, 2023, you may not file a claim as                  Line 16: Enter amounts to the extent included in AGI
+  totally and permanently disabled.                                     from:
+Line 6: Filing Status. Check the box to identify your filing            • U.S. Schedule C (Profit or Loss from Business).
+status. All couples who are married under the laws of the State         • Part II (Ordinary Gains and Losses) of the U.S. Form 4797.
+of Michigan, or under the laws of another state, and are treated
+as married for federal tax purposes must claim either married           • Part II (Income or Loss from Partnerships and
+filing jointly or married filing separately status on the property        S Corporations) and Part III (Income or Loss from Estates
+tax credit. If you file a joint federal return, you must file a joint     and Trusts) of the U.S. Schedule E.
+property tax credit. If you filed married filing separately, you        • U.S. Schedule F (Profit or Loss from Farming).
+must include the total household resources of both spouses              • Include income items reported as a distributive share.
+unless you maintained separate homesteads. If you filed your
+federal return as head of household or qualifying surviving             If the total is negative enter “0.” Include amounts from
+spouse, file your property tax credit as single.                        sources outside Michigan. Include the above federal
+                                                                        schedules with your claim.
+Line 7: Residency. Check the box that describes your
+                                                                        Line 17: Enter amounts to the extent included in AGI
+Michigan residency for 2023. If you and your spouse had
+                                                                        from:
+a different residency status during the year, check a box for
+each of you. If you checked box c, enter the dates of Michigan          • Part I (Income or Loss from Rental Real Estate and
+residency in 2023.                                                        Royalties) of the U.S. Schedule E.
+Property Tax                                                            • Part IV (Income or Loss from Real Estate Mortgage
+                                                                          Investment Conduits (REMIC)) of the U.S. Schedule E
+Line 8: Homestead Status. Check this box if the taxable                   (rents, royalties).
+value of your homestead includes unoccupied farmland
+classified as agricultural by your assessor.                            • Part V (Net farm rental income or (loss) from Form 4835)
+                                                                          of the U.S. Schedule E.
+Line 9: If the taxable value of your homestead is greater
+than $154,000, STOP; you are not eligible for the                       If the total is negative enter “0.” Include amounts from
+homestead property tax credit. If your taxable value is less            sources outside Michigan. Include the above federal
+than $154,000, enter the 2023 taxable value from your 2023              schedules with your claim.
+property tax statement or assessment notice. If you do not              Line 18: Enter all annuity, retirement, pension and
+know your taxable value, contact your local assessor. Farmers           individual retirement account (IRA) benefits. This
+should include the taxable value of all land that qualifies for         should be the taxable amount shown on your U.S. Form
+this credit (see instructions for farmers on page 26). Farmers          1099-R. If no taxable amount is shown on your U.S.
+                                                                        Form 1099-R, use the amount required to be included
+                                                                                                                              31
+in AGI. Enter “0” if all of your distribution is from your          Line 23: Enter all unemployment compensation received
+contributions made with income previously included in               during 2023.
+AGI. Include reimbursement payments such as an increase             Line 24: Enter the value over $300 in gifts of cash or
+in a pension to pay for Medicare charges. Also include              merchandise received, or expenses paid on your behalf (rent,
+the total amount of any lump sum distribution including             taxes, utilities, food, medical care, etc.) by parents, relatives,
+amounts reported on your U.S. Form 4972. Do not include             or friends. This includes the amount of financial support
+recoveries of after-tax contributions or amounts rolled             you received if you are claimed as a dependent on someone
+over into another plan (amounts rolled over into a Roth             else’s return. Do not include government payments made
+IRA must be included to the extent included in AGI).                directly to third parties such as an educational institution or
+You must include any part of a distribution from a Roth             subsidized housing project.
+IRA that exceeds your total contributions to the Roth               Line 25: Enter other nontaxable income. This includes:
+IRA regardless of whether this amount is included in AGI.           • Nongovernmental scholarship, stipend or grant payments
+Assume all contributions to the Roth IRA are withdrawn                 paid directly to an educational institution
+first. NOTE: Losses from Roth IRAs cannot be deducted.              • Compensation for damages to character or for personal
+Line 19: Enter net capital gains and losses. This is the               injury or sickness
+total of short-term and long-term gains, less short-term and        • An inheritance (except an inheritance from your spouse)
+long-term losses from your U.S. Schedule D (losses cannot           • Proceeds of a life insurance policy paid on the death of the
+exceed $3,000 if single or married filing jointly, or $1,500 if        insured (except benefits from a policy on your spouse)
+married filing separately). Include gains realized on the sale      • Death benefits paid by or on behalf of an employer
+of your residence whether or not these gains are exempt from        • Minister’s housing allowance
+federal income tax.                                                 • Forgiveness of debt to the extent not included in federal AGI
+Line 20: Enter alimony received and other taxable income.              (e.g., mortgage foreclosure)
+Only include alimony received if due to a divorce granted           • Reimbursement from dependent care and/or medical care
+prior to 2019. Other taxable income includes: awards, prizes,          spending accounts
+lottery, bingo, and other gambling winnings over $300;              • If you are married filing separately, include your spouse’s
+farmland preservation tax credits if not included in net               income unless you maintained separate homesteads
+farm income on line 16; and forgiveness of debt to the extent          during the year. Complete and include Form 5049.
+included in federal AGI (e.g., mortgage foreclosure).               Line 26: Enter workers’ compensation, service-connected
+Line 21: Enter all Social Security, Supplemental Security           disability compensation and pension benefits from the
+Income (SSI), and/or Railroad Retirement benefits. Include          Veterans Administration. Veterans receiving retirement
+death benefits and amounts received for minor children or           benefits should enter the benefits on line 18.
+other dependent adults who live with you. Report the amount         Line 27: Enter the total payments made to your household
+actually received for the year. Medicare premiums reported on       by MDHHS and all other public assistance payments
+your Social Security or Railroad Retirement statement should        such as state adoption subsidies. Your 2023 Client Annual
+be deducted.                                                        Statement (DHS-1241) mailed by MDHHS in January 2024
+Line 22: Enter child support and all payments received as a         will show your total MDHHS payments. Your statement(s)
+foster parent. NOTE: If you received a 2023 Custodial Party         may include the following: Family Independence Program
+End of Year Statement (FEN-851) showing child support               (FIP) assistance, State Disability Assistance (SDA), Refugee
+payments paid to the Friend of the Court, enter the child           Assistance, Repatriate Assistance, and vendor payments for
+support portion here and include a copy of the statement.           shelter, heat, and utilities.
+See line 27 instructions.                                           NOTE: If you received a 2023 FEN-851 (include a copy),
+                                                                    subtract the amount of child support payments entered on
+                  MI-1040CR TABLE 2:
+                                                                    line 22 from the total MDHHS payments and enter the
+           PERCENT OF TAXES NOT REFUNDABLE
+                                                                    difference here.
+       ALL GENERAL CLAIMANTS
+          Income                                    % of Income                     MI-1040CR TABLE A:
+          $0 - $67,300 ..................................... 3.2%                SENIOR CREDIT REDUCTION
+       OTHER CLAIMANTS *                                                 Total Household Resources                  Percentage
+          Income                                    % of Income              $21,000 or less........................... 100% (1.00)
+          $3,000 or less ................................... 0%              $21,001 - $22,000 ........................ 96% (0.96)
+          $3,001 - $4,000 ................................ 1%                $22,001 - $23,000 ........................ 92% (0.92)
+                                                                             $23,001 - $24,000 ........................ 88% (0.88)
+          $4,001 - $5,000 ................................ 2%
+                                                                             $24,001 - $25,000 ........................ 84% (0.84)
+          $5,001 - $6,000 ................................ 3%                $25,001 - $26,000 ........................ 80% (0.80)
+          More than $6,000 ............................. 3.2%                $26,001 - $27,000 ....................... 76% (0.76)
+                                                                             $27,001 - $28,000 ....................... 72% (0.72)
+       *Other claimants are senior citizens or people                        $28,001 - $29,000 ........................ 68% (0.68)
+       who are paraplegic, hemiplegic, quadriplegic,                         $29,001 - $30,000 ........................ 64% (0.64)
+       deaf, or totally and permanently disabled or                          $30,001 - $67,300 ........................ 60% (0.60)
+       unremarried spouse of an individual 65 or older.
+
+32
+Line 30: Enter total adjustments from your U.S.                       Property Tax Credit
+Form 1040, Schedule 1. Describe adjustments to income.                Line 34: Multiply line 33 by 3.2 percent (0.032) or the
+These adjustments reduce total household resources and                percentage from MI-1040CR Table 2. This is the amount
+include some of the following:                                        that will not be refunded. The personal representative
+• Payments to IRAs, SEP, SIMPLE, or qualified plans                   claiming a credit for a deceased taxpayer with total household
+• Student loan interest deduction                                     resources of $6,000 or less must annualize the decedent’s
+• Moving expenses incurred by members of the Armed                    income and use the annualized figure to determine the
+   Forces on active duty and, due to a military order, move           nonrefundable percentage from Table 2. Then use the
+   into or within Michigan because of a permanent change              actual total household resources to compute the credit. See
+   in station. Moving expenses when moving out of                     “Annualizing Total Household Resources” on page 28.
+   Michigan cannot be included in “Other Adjustments” to
+   reduce total household resources
+• Deduction for self-employment tax                                       MI-1040CR WORKSHEET 4: FIP/MDHHS BENEFITS
+• Self-employed health insurance deduction
+• Penalty on early withdrawal of savings                                  A. Enter amount from line 27 (FIP and
+• Alimony paid if deductible on your U.S. Form 1040                       other MDHHS benefits) .....................
+
+• Jury duty pay you gave to your employer                                 B. Enter amount from line 33 (Total
+                                                                          Household Resources) ......................
+• Archer Medical Savings Account (MSA) deduction
+                                                                          C. Subtract line A from line B (if
+• Health Savings Account (HSA) deduction                                  amount is a negative value, enter “0”)
+• Any other adjustments to gross income included on your                  D. Divide line C by line B and enter
+   2023 U.S. Form 1040, Schedule 1.                                       percentage here ................................
+                                                                          E. If you checked only box 5a, enter
+              MI-1040CR TABLE B:                                          the amount from line 38. If you
+   HOMESTEAD PROPERTY TAX CREDIT PHASE OUT                                checked box 5b, enter the amount
+                                                                          from line 39. All others, enter the
+      Total Household Resources                      Percentage           amount from line 41 here (maximum
+         $58,300 or less...............................100% (1.00)        $1,700) ..............................................
+         $58,301 - $59,300 ............................90% (0.90)         F. Multiply line E by line D. If you are
+         $59,301 - $60,300 ............................80% (0.80)         age 65 or older and you rent your home,
+         $60,301 - $61,300 ............................70% (0.70)         enter amount here and on line A of
+         $61,301 - $62,300 ............................60% (0.60)         Worksheet 5. Otherwise, enter here
+                                                                          and on your MI-1040CR, line 42
+         $62,301 - $63,300 ............................50% (0.50)
+         $63,301 - $64,300 ............................40% (0.40)
+         $64,301 - $65,300 ........................... 30% (0.30)
+         $65,301 - $66,300 ........................... 20% (0.20)     PART 1: Allowable Computation Based on
+         $66,301 - $67,300 ............................10% (0.10)     Claimant Status
+         $67,301 - above .................................0% (0.00)
+                                                                      Complete only Section A, B, or C, whichever applies to you.
+                                                                      Senior claimants who checked only 5a complete Section A.
+Line 31: Enter health insurance premiums, Health                      Claimants who checked only 5b or checked both boxes 5a
+Maintenance Organization (HMO) premiums, or other                     and 5b complete Section B. All other claimants complete
+insurance premiums you paid for yourself and your family.             Section C.
+Include the following premiums:
+                                                                      Line 37: Enter the percentage from MI-1040CR Table A that
+• Medical insurance                                                   applies to your total household resources from line 33. A
+• Dental insurance                                                    senior, age 65 or older, filing a part-year credit must calculate
+• Vision insurance                                                    annualized total household resources to determine the
+• Prescription drug plan                                              reduction percentage using MI-1040CR Table A.
+• Automobile insurance (medical care portion only).                   Line 42: If you checked only 5a enter the amount from
+Do not include any insurance premiums deducted on lines               line 38. If you checked only 5b or checked both 5a and 5b
+21 or 30, amounts paid for income protection insurance                enter the amount from line 39. All others enter the amount
+(long-term disability), long-term care insurance, or amounts          from line 41. If you received FIP assistance or other MDHHS
+paid by an employer with pre-tax payroll contributions.               benefits in 2023, prorate your credit to reflect the ratio of
+You must reduce an insurance premium by the federal                   income from other sources to total household resources. To
+premium tax credit received under the Patient Protection and          prorate your credit use the information from your form to
+Affordable Care Act. Use the 2023 U.S. Premium Tax Credit             complete MI-1040CR Worksheet 4.
+Form 8962 to calculate the net insurance premium. The                 Line 43: The computed credit is reduced by 10 percent for
+annual total insurance premium (line 11(a) of U.S. Form 8962          every $1,000 (or part of $1,000) that your total household
+or the sum of lines 12(a) through 23(a) of U.S. Form 8962)            resources exceed $58,300. Enter the percentage from
+less the total premium tax credit (line 24 of U.S. Form 8962)         MI-1040CR Table B that applies to your total household
+may be claimed.                                                       resources from line 33.
+                                                                                                                            33
+NOTE: If you are filing a part-year credit and the                 PART 5: Alternate Housing Facilities
+annualized income is more than $58,300, use annualized
+                                                                   If you are completing lines 54 through 57, you must also
+total household resources to determine the percentage
+                                                                   complete line 58.
+allowable in MI-1040CR Table B.
+                                                                   Line 54: If your housing costs are subsidized, check
+Alternate Property Tax Credit for Renters Age 65                   box 54a and enter the total amount of rent you paid on line 55
+or Older                                                           and on line 11. Do not include amounts paid on your behalf
+If you are a senior renter age 65 or older you may                 by a government agency. Complete lines 12 through 44 to
+qualify for the Alternate Property Tax Credit. Complete            calculate your credit.
+MI-1040CR Worksheet 5 to determine if you qualify. Visit           If you lived in Service Fee Housing (even if it was subsidized
+www.michigan.gov/iit for help calculating the Alternate            housing), check box 54b and enter the amount of rent you
+Property Tax Credit for Renters Age 65 or Older.                   paid on line 55. Do not include amounts paid on your behalf
+MI-1040CR Worksheet 5, Line B: Enter rent paid                     by a government agency. Enter 10 percent of the rent on
+from line 53 and/or line 55. If you moved from one rental          lines 56 and 10 (as property taxes), and complete lines 13
+homestead to another during the last two years (also see           through 44 to calculate your credit.
+“If You Moved in 2023” on page 28), enter smaller of:              Line 57: If you lived in one of the special housing facilities
+• The final month’s rent on your previous rented homestead         identified and rent is not itemized, check the appropriate box
+  multiplied by 12 , or                                            and calculate your prorated share of property taxes. If you
+• The actual rent paid from line 53 and/or line 55.                lived in a special housing facility (other than cooperative
+                                                                   housing) and received an itemized statement from your
+PART 4: Renters                                                    landlord that separates rent from other services, do not
+                                                                   complete line 57 since rent is reported on line 52. See “Rent
+See “Rent Eligible for Credit” on page 27.
+                                                                   Eligible for Credit” and “Residents of Adult Care Homes
+Line 52: If you rented a Michigan homestead subject to             including Assisted Living Facilities” on pages 27 and 30,
+local property taxes, enter the street number and name,            respectively.
+city, landlord’s name and address, number of months
+rented, rent paid per month, and total rent paid. Do this
+for each Michigan homestead rented during 2023 and for
+each time rental amounts changed. If you need more space,
+include an additional sheet. Do not include more than 12
+months’ rent. If you married during 2023, see page 29.
+Do not include amounts paid directly to the landowner on
+your behalf by a government agency, unless payment is made
+with money withheld from your benefit. If you pay lot rent
+on your mobile home, subtract the $3 per month specific
+property tax from the monthly rent amount. Claim the
+remaining balance of rent on lines 52, 53 and on line 11. If
+you lived in a special housing facility (other than cooperative
+housing) and received an itemized statement from your
+landlord that separates rent from other services (such as
+food), report rent on this line.
+
+     MI-1040CR WORKSHEET 5: ALTERNATE PROPERTY
+      TAX CREDIT FOR RENTERS AGE 65 AND OLDER
+     A. Enter the amount from line 42 or,
+     if line 33 exceeds $58,300, line 42
+     multiplied by line 43. If you received
+     FIP/MDHHS, enter the amount from
+     Worksheet 4, line F...............................
+     B. Enter rent paid from line 53 and/or
+     line 55 ...................................................
+     C. Multiply amount on line 33 by 40%
+     (0.40) and enter here............................
+     D. Subtract line C from line B. If line C
+     is more than line B, enter “0” ................
+
+
+     E. Enter the larger of line A or line D here
+     and carry amount to your MI-1040CR,
+     line 44 (maximum $1,700) ....................
+
+
+34
+

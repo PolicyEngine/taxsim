@@ -1,0 +1,1214 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/DE/2023/PIT-RES_TY23_2023-01_Instructions.pdf
+SHA-256 of the PDF: 29957625646fd5d6dc4e8d0525fc11c53fd79b8389364f161ca491720e60defc
+
+                                                                     DELAWARE
+                                                                     Individual Income Tax Return
+                                                                                                                                                                                         2023
+                                                                     RESIDENT                                                                                                                                    Revised 12/08/23
+
+
+                                                                                    FOR THE FASTEST DELAWARE REFUND, SUBMIT YOUR RETURN ELECTRONICALLY
+                                                                                    Advantages of electronic submission:
+                                                                                    • If we do not need additional information, you may receive your refund in as little as 10 days.
+                                                                                    • Direct deposit into checking or savings account, if to a U.S. bank account.
+                                                                                    • Convenient, fast, easy, and electronic receipt verification.
+                                                                                    For more information regarding electronic and online filing options, visit revenue.delaware.gov.
+
+                                                                                                     NOTE: The average refund time for paper returns and returns
+                                                                                                     that require supporting documentation or a manual review is
+                                                                                                     12 weeks.
+
+
+                                                                This booklet contains your 2023 State of Delaware individual income tax forms and
+                                                                instructions. Please note the following:
+                                                                •     For details regarding organizations to which you may make a contribution, please see the Special Funds
+                                                                      page of this booklet.
+                                                                •     If you itemize your deductions for Delaware purposes, you are now required to complete and attach the
+                                                                      Delaware Schedule A.
+                                                                •     The Delaware Division of Revenue accepts online payments for personal income tax (estimated, final,
+                                                                      extensions and balances due), gross receipts, withholding and licensing. Revenue accepts American Express,
+     Complete your                                                    Discover, MasterCard and VISA for credit payments up to $10,000. We also accept direct debit payments
+                                                                      (without dollar limitation) from a checking or savings account. Funds cannot come from an account outside
+   federal tax return                                                 of the United States.
+
+   before preparing                                             Refund Inquiry: You can check the status of your refund by visiting tax.delaware.gov. Select “Check the Status
+                                                                of Your Refund.” You will need your SSN and the requested ‘Net Refund’ amount to complete your inquiry.
+   your state return!                                           Reminder: You will receive a 1099G from the State if last year you a) itemized deductions on your federal
+                                                                return and b) received a Delaware refund, requested a carryover, contributed to one of the Special Funds OR
+                                                                had your refund intercepted.
+
+
+Contents
+Who Must File. .......................................................................................... 2      Itemized Deductions. ............................................................................... 7
+What Form to File. .................................................................................... 2        Section D - Calculations. .......................................................................... 8
+Who is a Resident?. .................................................................................. 2         Page 2 of Form PIT-RES............................................................................ 8
+Minors-Disabled-Deceased Taxpayers. ................................................. 2                          Section E – Direct Deposit Information.................................................. 11
+When to File. ............................................................................................. 2    Direct Deposit or Refund......................................................................... 11
+Extension of Time to File a Return. ........................................................ 2                   Delaware College Investment Plan (529 Plan). ..................................... 11
+Steps for Preparing Your Return. ........................................................... 2                   Deceased Taxpayers. ............................................................................... 11
+What Documents to Attach..................................................................... 3                  Paid Preparer............................................................................................ 11
+Persons 60 or Over Checklist ................................................................. 3                 PIT-RSA Instructions................................................................................. 11
+Members of Armed Forces...................................................................... 3                  Medical and Dental Expenses................................................................. 11
+Military Spouses. ...................................................................................... 3       Interest You Paid. ..................................................................................... 12
+Requirement to File Estimated Taxes. ................................................... 4                       Gifts to Charity.......................................................................................... 12
+When to Make Your Estimated Tax Payment........................................ 4                                Casualty and Theft Losses....................................................................... 12
+Estimated Tax Penalty.............................................................................. 4            Other Itemized Deductions..................................................................... 12
+Penalties and Interest.............................................................................. 4           Total Itemized Deductions. ..................................................................... 12
+Federal Privacy Act Information. ............................................................ 4                  Instructions For Tax Year 2023 Amended Returns Only. .................... 12
+Amended Returns. ................................................................................... 4           Who Must File:. ......................................................................................... 12
+Rounding Off Dollars................................................................................ 4           What To File:.............................................................................................. 13
+Address Change........................................................................................ 4         Specific Instructions. ................................................................................ 13
+Name, Address and Taxpayer ID............................................................ 5                      Line By Line Instruction. .......................................................................... 13
+Filing Status............................................................................................... 5   Form PIT-RSS Instructions. ...................................................................... 13
+PIT-UND Indicator..................................................................................... 5         DE Schedule I – Credit for Income Taxes Paid to Another State......... 13
+Line-by-Line Instructions. ........................................................................ 5            DE Schedule II – Earned Income Tax Credit (EITC)................................ 13
+Section A - Additions. ............................................................................... 5         DE Schedule III – Contributions to Special Funds................................. 14
+Section B - Subtractions........................................................................... 5            DE Schedule V – Delaware S Corporation Payments. .......................... 14
+Pension Exclusion for Individuals Under 60.......................................... 6                           SPECIAL FUNDS......................................................................................... 15
+Section C - Deductions............................................................................. 7
+Form PIT-RES
+RESIDENT INDIVIDUAL INCOME TAX RETURN                                                                                      GENERAL INSTRUCTIONS
+ Who Must File                                                                         NOTE*: Foreign Travelers – If you were out of the United States for at
+                                                                                       least 495 days in the last 18 consecutive months and (at the same time)
+ 1. If you are a Full-Year Resident of the State, you must file a tax return for
+                                                                                       you did not maintain a permanent place of abode in this State at which
+    2023 if, based on your Age/Status, your individual Delaware adjusted
+                                                                                       you, your spouse, your children, or your parents were present for more
+    gross income (AGI) exceeds the amount shown below.
+                                                                                       than 45 days, you are not considered a resident of this State.
+                                             Filing Status
+                                                                        Claimed as a   *The above NOTE does not apply to members of the Armed Forces,
+                              1&5                 2           3&4        dependent     employees of the United States, its agencies, or instrumentalities.
+          Age / Status                                                   on another
+                                               Married       Married      person’s
+                           Filing Status        filing         filing      return
+                                                                                       Minors-Disabled-Deceased Taxpayers
+                                                joint        separate
+                                                                                       If an individual is unable to file a return because he is a minor or is disabled,
+          Under 60           $9,400            $15,450       $9,400       $5,250       the return shall be filed by his authorized agent, guardian, fiduciary,
+                                                                                       or the person charged with the care of the person or property of such
+          60 to 64**        $12,200            $17,950       $12,200      $5,250       individual. See the Federal Form 1040 instructions for those authorized
+                                                                                       to sign. If an individual is deceased, his final return shall be filed by his
+         65 and over                                                                   executor, administrator, or other person responsible for the property of
+                            $14,700            $20,450       $14,700      $7,750
+         OR BLIND**                                                                    the decedent. Please see Deceased Taxpayer on Page 11 for further
+                                                                                       instructions on deceased taxpayers.
+         65 and over
+            AND             $17, 200           $22,950       $17,200     $10,250
+          BLIND**                                                                      When to File
+ This dollar amount represents your individual Adjusted Gross Income, NOT a total      Individual income tax returns are due on or before April 30, 2024 for all
+ combined with anyone else.
+                                                                                       taxpayers filing on a calendar year basis. All others must file by the last
+ **Assumes only one spouse meets age or blindness criteria.
+                                                                                       day of the fourth month following the close of their taxable year.
+ 2. If you were a Part-Year Resident, you must file a Delaware tax return:
+    a. If you had income from any source while a resident of Delaware, or              Extension of Time to File a Return
+    b. If you had income from a Delaware source while you were a non-
+        resident of Delaware.                                                               CAUTION: THERE IS NO EXTENSION OF TIME FOR PAYMENT OF TAX
+
+ Part-year residents may elect to file either a resident or non- resident              An extension of time to file your tax return is granted when the
+ return. You may wish to prepare both. File only the return which is                   Application for Automatic Extension (Form PIT-EXT) is filed prior to the
+ more advantageous for you.                                                            due date of your return. Interest accrues on any unpaid tax at a rate of
+                                                                                       ½% per month, or fraction of a month, from the return’s original due
+ Part-Year Residents electing to file a resident return – this option may be           date until paid.
+ advantageous if, during the period of non-residency, you had no income
+ from sources in other states and/or your only income was from Delaware.               To extend your due date for submitting your completed income tax return
+                                                                                       (from April 30, 2024 to October 15, 2024 submit the following to the
+ Part-Year Residents electing to file a non-resident return – This option              Division of Revenue no later than April 30, 2024.
+ may be advantageous if, during the period of non-residency, you had any
+ income from other states or sources outside of Delaware. Please refer to              1. The completed copy of Form PIT-EXT; and
+ the instructions for Form PIT-NON to review this option.                              2. Your payment of any balance of tax liability estimated to be due for
+                                                                                          tax year 2023.
+ Note: Volunteer Firefighter, Child Care and Earned Income Tax Credits
+                                                                                       The application for an automatic extension, Form PIT-EXT, may be filed
+ cannot be taken on the non-resident return (Form PIT-NON).
+                                                                                       on-line on our portal at tax.delaware.gov . If you owe tax with your
+ 3. If you are a Non-Resident who had gross income in 2023 from sources                extension for 2023 and file on-line, you may use a direct debit from your
+    in Delaware, you must file a Delaware Tax return.                                  checking or savings account or pay by credit card. If you are paying by
+                                                                                       direct debit, you may specify a later payment date, up to the due date.
+ What Form to File                                                                     Payments by direct debit must not come from an account outside the U.S.
+                                                                                       and may be made in any amount without dollar limitation. Payments up
+                                                                                       to $10,000 can be made by credit card. If you choose not to file online, a
+                                           PIT-RES                PIT-NON
+                                                                                       blank copy of Form PIT-EXT is available from the Division of Revenue or
+     Full-year residents                                                               from our website.
+
+     Part-year residents                                                               Blanket requests for extensions will not be granted. YOU MUST submit
+                                                                                       a separate extension request for each return.
+     Non-residents
+                                                                                       Steps for Preparing Your Return
+ Who is a Resident?                                                                    Step 1
+ A resident is an individual who either:                                               Complete your federal income tax return and any other state return(s).
+ •     Is domiciled in this State for any part of the taxable year; or                 They will be used in preparing your Delaware return.
+ •     Maintains a place of abode in this State and spends more than 183               Step 2
+       days of the taxable year in this State.
+                                                                                       Fill in your name, address and filing status.
+ A domicile is the place an individual intends to be his permanent home;
+ a place to which he intends to return whenever he may be absent. An                   Step 3
+ individual can have only one domicile. A domicile, once established,                  Using the line-by-line instructions, begin by completing all lines relevant to
+ continues until the individual moves to a new location and exhibits a bona            your return on the front of the form and complete each section in order.
+ fide intention of making it his or her permanent home.
+                                                                                       Step 4
+ Full-Time Students with a legal residence in another state remain legal               When you are finished, attach the appropriate documents to your
+ residents of that state unless they exhibit intentions to make Delaware               Delaware return. See “What Documents to Attach” on page 3.
+ their permanent residence.
+
+                                                                                   Page 2
+Step 5
+                                                                                     If you were 65 years of age or older on 12/31,          Line 20,
+Sign, date, enter your phone number, and send Form PIT-RES along with                you are eligible for an additional standard             Page 8
+all required attachments to the applicable address listed below. If the              deduction of $2,500, if you did not itemize.
+return is prepared by a paid preparer, the paid preparer must also sign
+the return.
+                                                                                Members of Armed Forces
+Notes:                                                                          While you are stationed in Delaware, your military and non-military pay is
+                                                                                subject to Delaware state income tax as follows:
+•     The return is not complete unless it is signed and dated.
+•     If filing a joint return or a married combined separate return, both                             Members of the Armed Forces
+      spouses must sign the return.
+•     In order to aid in timely processing of your return, please include a                                           Delaware Filing Required
+      telephone number where you can be reached during normal working            Are you a Legal
+                                                                                 Resident of               Military           Other Income      Other Income
+      hours.                                                                                             Active-Duty                              Earned in
+                                                                                 Delaware?                                    Earned in DE
+•     Each preparer is responsible for including all relevant items about                                  Income                               Other States
+      which he/she has information.
+                                                                                        Yes                  Yes*                 Yes*                  Yes*
+•     Separate filers MUST submit their returns in separate envelopes.
+      Please DO NOT include duplicate copies of a spouse’s return.                                                                                      No
+                                                                                        No                    No                  Yes*
+What Documents to Attach                                                         *Whether you are stationed in Delaware or not.
+
+Attach the following documents to your Delaware return:                         Your state of legal residence is the same as it was when you entered
+                                                                                the Armed Forces unless you voluntarily changed it while in the Armed
+1. DE Schedule I, II, III, IV, and V (PIT-RSS), if completed.                   Forces. For example, if you were a legal resident of Delaware when you
+2. W-2 Form(s) issued by your employer and all 1099-R forms to receive          entered the Armed Forces, you remain a legal resident of Delaware for
+    credit for Delaware tax withheld.                                           Delaware state income tax purposes unless you voluntarily abandoned
+3. A copy of Page 1 and Page 2 of your Federal Form 1040 and supporting         your Delaware residency and established a new legal domicile in another
+    1040 schedules (1,2,3,4, etc.).                                             state.
+4. A copy of all federal schedules you are required to file with your federal
+    return (for example, Schedule C, D, E, F, etc.).                            If you change your legal residence, in the year you change, you are a part-
+5. A copy of Federal Schedule EIC – Earned Income Credit.                       year resident of both states. A change in legal residence is documented
+                                                                                by filing DD Form 2058 and DD Form 2058-1 with your military personnel
+6. Delaware (PIT-RSA), if you claim itemized deductions.
+                                                                                office.
+7. A signed copy of other state’s income tax return(s) if you claim a credit
+    for taxes paid to another State. Do NOT use the amount from your            The following examples illustrate this:
+    W-2 form(s).                                                                1. Airman John Green, who is a legal resident of Delaware (domiciled
+8. A copy of Federal Form 2441, if you claim a credit for Child and                in Delaware), was ordered to duty in, and moved his family to, New
+    Dependent Care expenses.                                                       Jersey. The family has no income other than Green’s military pay.
+9. A copy of Form SCT-SSR, if you claim a credit for taxes paid by an S            Airman Green will file a federal and Delaware Resident tax return only.
+    Corporation.                                                                   A New Jersey state tax return is not required.
+10. Form PIT-UND, pages 1 and 2, if you completed Part 3 of the PIT-UND         2. Sergeant Paul Smith, whose domicile is Ohio, to which he is liable for
+    or if the calculated estimated tax penalty is greater than zero.               income taxes, has been on active duty in Delaware for 12 months.
+11. Forms PIT-CRS, PIT-RSA and Form 1801AC and/or Form 2001AC, if                  Sergeant Smith is single and has non-military income from Delaware.
+    applicable. See page 9 for a description of Form PIT-CRS Credits.              Sergeant Smith will file as a non-resident of Delaware (using Form PIT-
+12. A copy of Form REW-EST, Real Estate Tax Return, if you declared and            NON) reporting all his income in Column A. He will deduct his military
+    paid estimated taxes on the sale of real estate owned in Delaware.             compensation from his Delaware Non-Resident Return as a federal
+                                                                                   adjustment to gross income. (Column A, Line 16.) Sergeant Smith
+NOTE: Failure to attach the above required documentation may delay                 should contact Ohio for his filing requirements for Ohio.
+the processing of your return.
+                                                                                Military Spouses
+    If Enclosing Payment w/         State of Delaware,
+    Balance Due (from Line 45):     Division of Revenue, P.O. Box 508,          All income of a non-military spouse is taxed in the state of their legal
+                                    Wilmington, DE 19899-508                    residence. The following examples illustrate this:
+
+    If Refund Due (from Line 46):   State of Delaware,                          1. Airman Dan Brown and his spouse are legal residents of Delaware
+                                    Division of Revenue, P.O. Box 8710,            (domiciled in Delaware). Airman Brown was ordered to duty in, and
+                                    Wilmington, DE 19899-8710                      moved with his spouse to, New Jersey. Besides Airman Brown’s military
+                                                                                   pay, his spouse has New Jersey source wages. Airman Brown and
+    Zero Due returns or returns     State of Delaware,                             his spouse will file both a federal and Delaware Resident tax return
+    without payment:                Division of Revenue, P.O. Box 8711,            reporting both military and nonmilitary income. A New Jersey state tax
+                                    Wilmington, DE 19899-8711                      return is not required.
+                                                                                2. Sergeant Michael Jones, whose domicile is not Delaware, has been on
+Persons 60 or Over Checklist                                                       active duty in Delaware for 12 months. Sergeant Jones is married, and
+                                                                                   his spouse has non-military income from Delaware. If Sergeant Jones’
+    If you were 60 years of age or older on 12/31, please review the
+                                                                                   spouse maintains a legal residence in a state other than Delaware, a
+    following items before filing your return:
+                                                                                   Delaware state tax return will not be required. Sergeant Jones and
+       You are entitled to an additional personal        Line 26b,                 his spouse should contact their state of legal residence for their filing
+       credit of $110.                                   Page 8                    requirements.
+       You may be eligible for the pension exclusion.    Line 6,                A military spouse claiming an exemption from Delaware’s income Tax
+                                                         Page 6                 withholding requirements must complete an Annual Withholding Tax
+                                                                                Exemption Certification Form, Form W-4DE, and provide it to their
+       Social Security and Railroad retirement           Line 8a,               employer. This form is also available on our website at revenue.delaware.
+       benefits are excluded from Delaware taxable       Page 7                 gov . A military spouse claiming an exemption must meet the conditions
+       income.                                                                  set forth under the Service Members Civil Relief Act, as amended by the
+       You may be eligible for an exclusion if your      Line 11,               Military Spouses Residency Relief Act.
+       earned income was less than $2,500.               Page 7
+
+
+                                                                           Page 3
+Requirement to File Estimated Taxes                                             Exceptions to the Penalty
+Every person who is either a resident of Delaware or has income from            You will not owe the penalty if your 2023 tax return was for a period of 12
+Delaware sources may be required to file quarterly Declarations of              full months AND ONE of the following applies:
+Estimated Tax to the Delaware Division of Revenue if the Delaware tax           1. You had no tax liability for 2022 (Line 16), or
+liability less payments and credits can reasonably be expected to exceed
+                                                                                2. The total of Line 31 (Total Non-Refundable Credits) , Line 33 (Earned
+$800 (See worksheet on page 4).
+                                                                                   Income Tax Credit) and Line 39 (Total Refundable Credits) on your 2023
+You may be required to make estimated tax payments if you receive                  return equals at least 100% of the tax liability shown on your 2022
+unemployment compensation, a lump sum distribution, or a large bonus               return and estimated tax payments for 2023 were made on time. Use
+at the end of the year.                                                            110% of your 2022 tax liability if your 2022 Delaware AGI exceeded
+                                                                                   $150,000, or if you are filing status 3 and your 2022 Delaware AGI
+You may also be required to make estimated tax payments if you are a               exceeded $75,000.
+Delaware resident and:                                                          3. For Special Rules regarding Farmers and Fishermen and for waivers of
+•     Your employer does not withhold Delaware tax or                              the penalty, please see the separate instructions for Form PIT-EST and/
+•     You work in another state whose tax withholding rate is lower than           or Form PIT-UND.
+      Delaware’s.
+The estimated tax instructions contain the worksheet for computing
+                                                                                Penalties and Interest
+your estimated tax liability and will be available after January 15, 2024 If    1. Interest – Underpayment or late payment
+you need estimated tax coupons, you may find them on our website at                The Delaware Code provides that interest on any underpayment or
+revenue.delaware.gov/personal-income-tax-forms/ , leave a message                  late payment of income taxes due shall accrue at the rate of ½% per
+on the forms voice mailbox at (302) 577-8588 to request them, or call toll         month, from the date prescribed for payments to the date paid.
+free 1-800-292-7826 (Delaware only).                                            2. Penalty – Late-filing of balance due return
+                                                                                   The law imposes substantial penalties for failure to file a timely
+Estimated tax payments may be made on-line at tax.delaware.gov by
+                                                                                   return. Late-filed returns with a balance due are subject to a penalty
+direct debit from your checking or savings account or by credit card. If
+                                                                                   of 5% per month of the balance due.
+you are paying by direct debit you may specify a later payment date, up to
+                                                                                3. Penalty – Negligence/fraud/substantial understatement
+the due date. Payments through direct debit must be from a U.S. account
+                                                                                   The law also provides severe penalties for filing a false or fraudulent
+and can be of any amount without a dollar limit. Payments up to $10,000
+                                                                                   return, or for a false certification. The mere fact that the figures you
+can be made by credit card. If you want to pay by check, you must use
+                                                                                   report on your Delaware return are taken from your Federal return
+the paper form PIT-EST available on our website at revenue.delaware.gov.
+                                                                                   will not relieve you from the imposition of penalties for negligence or
+                                                                                   for filing a false or fraudulent return.
+When to Make Your Estimated Tax Payment                                         4. Penalty – Failure to pay
+For estimated tax purposes, the year is divided into four payment periods.         The law provides a penalty of 1% per month (not to exceed 25%) of
+Each period has a specific payment due date as indicated below:                    the net tax liabilities for failure to pay the tax liability due on a timely
+                                                                                   filed or late-filed return. This penalty is in addition to the interest
+                                                                                   charged for late payment.
+    Who Must File Estimated Taxes for 2024?                                     5. Penalty – Failure to File/Pay Estimated Taxes
+    To determine if you must pay estimated income tax payment complete             The law provides a penalty of 1½% per month of the computed tax
+    the following:                                                                 payment for failure to file/pay estimated taxes due. This penalty is in
+                                                                                   addition to those penalties and interest listed above. The penalty is
+          Enter the amount of your total estimated tax                             also assessed if an estimated payment is filed late.
+     1.
+          liability for 2024 (See the tax table or tax rate
+          schedule).                                                    1       Federal Privacy Act Information
+     2.   Enter the amount of your estimated Delaware                           Taxpayer IDs must be included on your income tax return. The mandatory
+          withholding taxes and other credits for 2024.                 2       disclosure of your Taxpayer ID is authorized by Section 306, Title 30 of
+                                                                                the Delaware Code. Such numbers are used primarily to administer and
+     3.   Enter the balance due (Line 1 minus Line 2).                  3
+                                                                                enforce all tax laws, both civil and criminal, for which the Division of
+          You DO NOT have to file estimated taxes if:                           Revenue has statutory responsibility.
+     4.
+          • Line 3 is less than $800, or
+          • Line 2 is at least 90% of Line 1, or                                Amended Returns
+          • Line 2 is at least equal to 100% of your total tax liability for
+                                                                                If any changes made to your federal return affect your state income tax
+             2023. If your 2023 Delaware AGI exceeded $150,000, or if
+                                                                                liability, you are required to report the change to the Delaware Division
+             you are filing status 3 and your 2023 Delaware AGI exceeded
+                                                                                of Revenue within ninety (90) days after the final determination of such
+             $75,000, line 2 must at least equal 110% of your 2023 tax
+                                                                                a change and indicate your agreement with the determination or the
+             liability.
+                                                                                grounds of your disagreement. Use Form PIT-RES to change an income
+                                                                                tax return you have filed and attach a copy of any federal adjustments.
+
+    For the Period:                      The payment due date is:               Rounding Off Dollars
+    1/1/2024 through 3/31/2024           April 30, 2024
+                                                                                Dollar amounts on your return must be rounded off to the nearest whole
+    4/1/2024 through 5/31/2024           June 17, 2024                          dollar. This means that amounts from 50 to 99 cents are increased to the
+                                                                                next dollar. For example, $1.50 becomes $2.00 and $1.49 becomes $1.00.
+    6/1/2024 through 8/31/2024           September 16, 2024
+    9/1/2024 through 12/31/2024          January 15, 2025                       Address Change
+For more information concerning estimated taxes or to access the payment        If you move after you file your return, you should notify the Division of
+voucher and worksheet, visit tax.delaware.gov, or call (302) 577-8200.          Revenue of your address change in writing. Please be sure to include your
+                                                                                and your spouse’s Taxpayer ID(s) in any correspondence with the Division
+Estimated Tax Penalty                                                           of Revenue.
+You may owe this penalty if the amount you owe (Line 40, Balance Due) is
+more than 10% of the tax shown on your return (Line 32, Balance).
+
+
+
+                                                                            Page 4
+Page 1 of Form PIT-RES                                                               Section A - Additions
+                                                                                         Line 1      Federal Adjusted Gross Income
+Name, Address and Taxpayer ID                                                        If you are using filing status 1, 2 or 5, enter your Federal Adjusted Gross
+Print your name(s), address, and taxpayer ID(s) in the space provided.               Income from Federal Form 1040, Line 11 into Column B. If you were not
+If you are married, give names and taxpayer ids for both you and your                required to file a federal return, complete Federal Form 1040 to determine
+spouse whether you file joint or separate returns. If you are a Jr., Sr., II, III,   your federal adjusted gross income. If you are using Filing Status 3 or 4,
+etc., please indicate it in the Jr., Sr., III, box.                                  use the worksheet on page 6 to assist in separating income, losses,
+                                                                                     and deductions between spouses. You must each report your own
+If either the primary taxpayer or spouse is deceased, the surviving                  income, losses, and deductions, and one-half of income derived from
+spouse information should be entered first under “Your Taxpayer ID                   securities, bank accounts, real estate, etc., which are titled or registered
+and Your Last Name”. The deceased person’s data should be entered                    in joint names.
+under “Spouse’s Taxpayer ID and Spouse’s Last Name”. Also, write
+DECD after their first name. For an example, please see Page 11.                                     Interest on State and Local Obligations other than
+                                                                                         Line 2      Delaware
+Filing Status                                                                        Interest you received from any obligations of States other than Delaware,
+Please indicate your filing status by marking the appropriate box.                   or their political subdivisions is taxable and must be added on Line 2.
+FILING STATUS 1 – SINGLE TAXPAYER                                                    Examples of interest that is taxable:
+If you were single on December 31, 2023, consider yourself Single for the            •     Interest received on Pennsylvania Turnpike Bonds.
+whole year and use Filing Status 1.                                                  •     Mutual fund dividends not included on Line 1 that are attributable
+FILING STATUS 2, 3, AND 4 – MARRIED TAXPAYERS                                              to interest on state or local obligations (minus those attributable to
+                                                                                           the State of Delaware and its authorities and political subdivisions
+You may file Joint, Separate, or Combined Separate Delaware returns. If                    provided the mutual fund reports that amount to you in writing).
+you use Filing Status 4, you are in fact filing two separate returns which
+have been combined on the same form for convenience.                                     Line 3      Fiduciary Adjustments, Oil Percentage Depletion
+NOTE: Generally, separate returns (filing status 3 or 4) will be
+                                                                                     Net additions from fiduciary adjustments derived from income received
+advantageous if both spouses have Delaware adjusted gross income
+                                                                                     from an estate or trust as shown on Federal Form K-1, Beneficiary’s Share
+in excess of $9,400.
+                                                                                     of Federal Income and Deductions, should be included on Line 3.
+If you elect to use Filing Status 3 or 4, both you and your spouse                   Oil Percentage Depletion
+must compute your taxable income the same way. This means if one
+itemizes deductions, the other must itemize. If one takes the standard               The law provides for the disallowance of any percentage depletion
+deduction, the other must take the standard deduction in computing                   deduction allowable under federal law, to the extent it is in excess of cost
+taxable income.                                                                      depletion. Add the excess to the amount of fiduciary adjustments and
+                                                                                     enter the total on Line 3.
+If you elect to use Filing Status 3, you must include your spouse’s name
+and taxpayer ID on your return.                                                      Section B - Subtractions
+For Filing Status 3 or 4, you must each report your own income, personal                 Line 5      Interest Received on U.S. Obligations
+credits, deductions, and one-half of the income derived from securities,
+bank accounts, real estate, etc., which are titled or registered in joint            Interest received on obligations of the United States included on your
+names.                                                                               federal tax return is exempt from Delaware tax and should be entered on
+                                                                                     Line 5. Failure to identify the payor on Federal Schedule B will result in the
+FILING STATUS 5 – HEAD OF HOUSEHOLD                                                  disallowance of the deduction. Interest received on obligations for which
+If you filed as Head of Household on your federal return or qualify as               the United States is NOT the primary obligor, or which are NOT guaranteed
+certain married persons living apart, you may file as Head of Household              by the full faith and credit of the United States is not exempt from tax and
+on your Delaware return.                                                             may not be entered on Line 5 (Examples are shown in the table below).
+
+Part Year Residents                                                                      LINE 5 EXAMPLES. INTEREST RECEIVED ON U.S. OBLIGATIONS
+ If you were a part-year resident of Delaware in 2023 electing to file as a              Examples of                            Examples of
+     full-year resident, indicate the dates of your Delaware residency.                  INTEREST THAT IS EXEMPT                INTEREST THAT IS NOT EXEMPT
+
+                                                                                         U.S. Treasury Bill, Bonds (Series E,   Federal National Mortgage Asso-
+PIT-UND Indicator                                                                        F, G, H), Certificates, Notes          ciation (Fannie Mae)
+
+Check the “Form PIT-UND Attached” box and attach a copy of Form PIT-                     Export Import Bank                     Federal Home Loan Mortgage
+UND to your return if you have calculated the underpayment of estimated                                                         Corp.
+taxes and an estimated penalty is due OR if you completed Part 3. Use                                                           Government National Mortgage
+                                                                                         Federal Deposit Insurance Corp.
+Form PIT-UND to determine if you owe a penalty for the underpayment of                                                          Association (Ginnie Mae)
+estimated tax and to calculate the amount of the penalty.                                Federal Farm Credit Bank
+To obtain Form PIT-UND, please contact our offices or visit the Division                 Federal Intermediate Credit Banks      International Bank of Reconstruc-
+of Revenue website at revenue.delaware.gov. Do NOT check this box if                                                            tion and Development
+a completed Form PIT-UND (Pages 1 and 2) is not being sent with your                     Federal Land Banks
+return. Do NOT submit a Federal Form 2210 instead of a Form PIT-UND.
+Do not submit computer worksheets in lieu of Form PIT-UND.                               Tennessee Valley Authority
+                                                                                         Mutual Fund Dividends (Dollar          Student Loan Marketing Associ-
+Line-by-Line Instructions                                                                amount or percentage directly          ation
+Next, complete the front of the form beginning with Line 1. Instructions                 attributed to a U.S. obligation,       (Sallie Maes)
+below.                                                                                   provided the Mutual Fund reports
+                                                                                         that amount to you).
+
+
+
+
+                                                                                Page 5
+ LINE 1 WORKSHEET
+ ALLOCATION OF FEDERAL ADJUSTED GROSS INCOME BETWEEN SPOUSES (Filing Status 3 and 4 Only)
+
+                                                                                      Federal/Pro forma          Spouse               Yourself
+
+  1. Wages, salaries, tips, etc.                                                 1.                   00                    00                    00    1.
+
+  2. Interest                                                                    2.                   00                    00                    00    2.
+
+  3. Dividends                                                                   3.                   00                    00                    00    3.
+
+  4. Taxable refunds, credits, or offsets of state and local income              4.                   00                    00                    00    4.
+     taxes
+
+  5. Alimony received                                                            5.                   00                    00                    00    5.
+
+  6. Business income or (loss)                                                   6.                   00                    00                    00    6.
+
+ 7a.   Capital gain or (loss)                                                  7a.                    00                    00                    00   7a.
+
+ 7b. Other gains (or losses)                                                   7b.                    00                    00                    00   7b.
+
+  8. IRA distributions                                                           7.                   00                    00                    00    8.
+
+  9. Taxable pensions and annuities                                              9.                   00                    00                    00    9.
+
+ 10. Rents, royalties, partnerships, s-corps, estates, trusts, etc.            10.                    00                    00                    00   10.
+
+ 11. Farm income (or loss)                                                     11.                    00                    00                    00   11.
+
+ 12. Unemployment compensation (insurance)                                     12.                    00                    00                    00   12.
+
+ 13. Taxable social security benefits                                          13.                    00                    00                    00   13.
+
+ 14. Other income                                                              14.                    00                    00                    00   14.
+
+ 15. Total income. Add Lines 1 through 14                                      15.                    00                    00                    00   15.
+
+ 16. Total Federal Adjustments (Federal Schedules)                             16.                    00                    00                    00   16.
+
+       Federal Adjusted Gross Income. Subtract Line 16 from Line 15.
+ 17.                                                                           17.                    00                    00                    00   17.
+       Enter on page 1, Line 1, columns A and B of your Delaware return
+
+ Line 6         Pension Exclusion                                                           NOTE: Each taxpayer may receive ONLY ONE pension
+                                                                                            exclusion, even if he or she is receiving more than one
+Amounts received as pensions from employers (including pensions of a
+                                                                                            pension or other retirement distribution. Spouses who each
+deceased taxpayer) may qualify for an exclusion from Delaware taxable
+                                                                                            receive pensions are entitled to one exclusion each.
+income, subject to the limitations described below.
+An early distribution from an IRA or pension fund for emergency                  Disability pension income paid by your employer is reported as wages
+reasons or following a separation from employment does not qualify               on the federal return, until you reach the minimum retirement age.
+for the pension exclusion. If the distribution code listed in Box 7 of           Minimum retirement age generally is the age at which you can first
+your 1099 R is a 1 (one), or if you were assessed an early withdrawal            receive a pension or annuity if you are not disabled. Therefore, disability
+penalty on Federal 1040, Schedule 2, Line 8 for the distribution, then           pension income would not qualify for the pension exclusion.
+that distribution DOES NOT qualify for the pension exclusion.
+                                                                                 Pension Exclusion Example: The primary taxpayer received $10,000 in
+                                                                                 pension income. The secondary taxpayer received no pension income.
+Pension Exclusion for Individuals Under 60                                       The taxpayers had joint bank accounts and mutual fund accounts. They
+                                                                                 earned $5,000 in interest from the bank, $1,000 in dividends and $3,000 in
+IF YOU WERE UNDER 60 on December 31, 2023 and retired from the
+                                                                                 capital gains. The income from these joint accounts would be split equally
+United States military and received pension income during the year,
+                                                                                 between the two taxpayers.
+your exclusion equals $12,500 or the amount of your pension, whichever
+is less. Please check the box indicating your pension is from the United         Both taxpayers, in this example, are over 60 years old. The primary
+States military.                                                                 taxpayer has $14,500 of eligible retirement income (10,000+
+                                                                                 2,500+500+1,500=14,500), so the pension exclusion for the primary
+IF YOU WERE UNDER 60 on December 31, 2023, and you receive a non-
+                                                                                 taxpayer is $12,500, the maximum exclusion. The eligible retirement
+military pension, your exclusion equals $2,000 or the amount of your
+                                                                                 income of the secondary taxpayer is $4,500 (2,500+500+1,500= 4,500), so
+pension, whichever is less.
+                                                                                 the secondary taxpayer is entitled to a pension exclusion of $4,500. The
+                                                                                 secondary taxpayer cannot include in the pension exclusion calculation
+ IF YOU WERE 60 OR OVER on December 31, 2023, your exclusion is
+                                                                                 the amount by which the primary taxpayer exceeded the $12,500
+ determined as follows:
+                                                                                 maximum exclusion. When filing a joint return, the combined exclusion
+  1. Amount of pension ...........................................       $       for the primary and secondary taxpayer would be $17,000 (12,500+4,500).
+     Amount of “eligible retirement income”                                      Please remember to enclose the 1099R forms and other supporting
+  2.                                                                     $
+     (See definition below) .........................................            schedules to support your pension exclusion.
+  3. Total (add lines 1 and 2) ...................................       $
+                                                                                              Delaware State Tax Refund, Fiduciary Adjustment, Work
+       Enter Line 3 or $12,500, whichever is less                                 Line 7      Opportunity Tax Credit, Delaware NOL Carryovers
+  4.                                                                     $
+       here and on Line 6 ............................................
+                                                                                 Delaware State Tax Refund
+ Eligible retirement income includes dividends, capital gains net
+ of capital losses, interest, net rental income from real property and           If some or all of your Delaware state tax refund was included in federal
+ qualified retirement plans (IRC Sec. 4974), such as IRA, 401(k), Keogh          adjusted gross income, include the amount on line 7 to reduce your
+ plans, and government deferred compensation plans (IRC Sec. 457).               Delaware AGI.
+
+
+                                                                             Page 6
+Fiduciary Adjustment
+                                                                                LINE 11 WORKSHEET, PERSONS 60 OR OVER OR DISABLED
+Net subtractions from fiduciary adjustments derived from income received
+from an estate or trust, as shown on your Federal Form K-1, Beneficiary’s       Single, married filing         Y   N   Married filing joint returns.   Y   N
+Share of Income and Deductions, should be included on Line 7.                   separate returns.
+                                                                                Were you at least 60                   Were both spouses at least
+                                                                                years old or totally and               60 years old or totally and
+Work Opportunity Tax Credit                                                     permanently disabled on                permanently disabled on
+The law allows a deduction for the portion of wages paid but disallowed         12/31/2023?                            12/31/2023?
+as a deduction for federal tax purposes by reason of claiming the work          Did your earned income                 Is combined earned
+opportunity credit on the federal return. That portion of the deduction         (i.e., wages, tips, farm, or           income (i.e., wages, tips,
+for wages, which is disallowed for federal purposes, should be entered on       business income) total                 farm, or business income)
+Line 7. In order to claim this modification, you must attach Federal Form       less than $2,500?                      less than $5,000?
+5884.
+                                                                                Is Line 10 $10,000 or                  Is Line 10 $20,000 or less?
+                                                                                less?
+Delaware Net Operating Loss Carryovers                                         If you answered YES to all,             If you answered YES to all,
+Taxpayers who were prevented in previous years from carrying back              enter $2,000 on Line 11.                enter $4,000 on Line 11.
+federal net operating losses to their Delaware returns (because of
+Delaware’s $30,000 limit on net operating loss carrybacks) are permitted
+                                                                                          NOTE: If you are filing a joint return and only one spouse
+to carry these additional losses forward on their Delaware return in years
+                                                                                          qualifies for this exclusion, you should consider filing
+following the loss year.
+                                                                                          separate returns (Filing Status 3 or 4).
+             Taxable Social Security/RR Retirement Benefits/Higher
+ Line 8a     Education Exclusion/Certain Lump Sum Distributions
+Social Security/Railroad Retirement Benefits
+                                                                               Section C - Deductions
+Social Security and Railroad Retirement benefits are not taxable in            Itemized Deductions
+Delaware and, therefore, should not be included in taxable income. Enter
+on Line 8a the total of any taxable payments included on Line 1.               If you elect to itemize deductions, complete Section C, Lines 13-18, to
+                                                                               determine the amount of itemized deductions that you may claim on your
+Higher Education                                                               Delaware return; otherwise, skip this section.
+Distributions received from qualified retirement plans (IRC Sec. 4974,
+including IRAs), deferred arrangements (such as 401(k) plans) and                         NOTE: If you claimed a standard deduction on your federal
+government deferred compensation plans (IRC Sec. 457) may be excluded                     return, you may still elect to itemize your deductions on the
+from Delaware adjusted gross income to the extent they are used in the                    Delaware return. In this case, complete and attach Form
+same tax year to pay for books, tuition or fees at an institution of higher               PIT-RSA.
+education attended by the taxpayer or by his or her dependents who
+have NOT attained the age of 26 by December 31, 2023, as long as such
+amounts have been included in federal adjusted gross income. Please            NOTE: Do not enter motor vehicle title, realty transfer tax fees or
+include a copy of all 1098T forms and proof of payment(s) with your return     transfer fees as other taxes. They do not qualify.
+to support your deduction.
+                                                                                             Total Itemized Deductions from Form PIT-RSA
+Certain Lump Sum Distributions                                                  Line 13      (Must attach Form PIT-RSA)
+Enter on Line 8a the amount, if any, of lump sum distributions included        Enter the total amount of itemized deductions shown on Form PIT-RSA.
+in federal adjusted gross income for which you used Form PIT-STC to            All federal limitations apply to the calculation of Delaware itemized
+calculate the tax on Line 24.                                                  deductions. See Instructions on page 11.
+
+             529 Contribution to Delaware-sponsored Tuition                    If you are unable to specifically allocate deductions between spouses,
+ Line 8b     Program and ABLE Program                                          prorate the deductions based on the ratio of each spouse’s separate
+                                                                               income to the total joint income. For example, if one spouse earns 60%
+529 Contribution to Delaware-sponsored Tuition Program                         of the household income, allocate 60% of the itemized deductions to
+Contributions made to a Delaware-sponsored tuition program may be              that spouse and the other 40% of the itemized deductions to the spouse
+excluded from Delaware adjusted gross income up to a maximum. For a            earning 40% of the household income. Enter the allocated itemized
+single, married filing separately, or head of household filer whose federal    deductions on line 17b in the respective columns.
+adjusted gross income is less than $100,000 the maximum exclusion is
+$1,000. For married filing joint filers whose federal adjusted gross income     Line 14      Foreign Taxes Paid
+is less than $200,000 the maximum exclusion is $2,000. Contributions to        If you elected the Foreign Tax Credit on your federal return, you may
+an account in a Delaware-sponsored tuition program for expenses used           add the amount of foreign taxes that were actually paid to your Federal
+for tuition in connection with enrollment or attendance at an elementary       itemized deductions to calculate your allowable Delaware itemized
+or secondary public, private, or religious school are not deductible. Please   deductions. Foreign taxes accrued, but not paid, are not allowed as an
+mark the box indicating your deduction is related to a 529 Contribution to     addition. On Line 14, enter the amount of foreign tax paid included on
+a Delaware-sponsored tuition program.                                          Federal Form 1116, or if you were not required to file Federal Form 1116,
+ABLE Program Contributions                                                     enter the amount of foreign tax paid.
+Contributions made to a qualified ABLE program (IRC Sec. 529A(b)) up to
+a maximum of $5,000 for individual filers and $10,000 for joint filers may      Line 15      Charitable Mileage Deduction
+be excluded from Delaware adjusted gross income. Please mark the box           If you used your automobile to perform a voluntary service for a charitable
+indicating your deduction is related to an ABLE program.                       organization, you may increase your itemized deductions as follows:
+
+ Line 11     Persons 60 or Over or Disabled                                     Miles driven 1/1/2023–12/31/2023                      x .26 = $
+
+The law provides for exclusions from gross income to persons meeting           (Enter this amount on Line 15).
+certain qualifications. Please refer to the Line 11 worksheet below.
+
+
+
+
+                                                                          Page 7
+                                                                               liability. If line 22 is $60,000 or greater, use the tax schedule at the end of
+ Line 17     Form PIT-CRS Tax Credits
+                                                                               the tax table to compute your tax liability. Enter your tax liability on Line
+Enter the amount of the charitable contribution claimed in your federal        23.
+itemized deductions for permanent gifts of land, or interest in land, to
+public agencies and qualified private nonprofit charitable organizations           Line 24     Lump Sum Distribution
+for which you claimed a tax credit for Form PIT-CRS on Line 12 of your         A qualified lump sum distribution is the payment of the entire balance
+Delaware return. Form 1801AC and/or Form 2001AC and the Division of            from a qualified plan (for example, pension, profit-sharing or stock bonus
+Revenue approval letter must be attached to your return.                       plans). The payments must all be received in the same tax year.
+                                                                               This form applies, in the case of someone who is not self-employed, only
+ Line 18     Net Itemized Deduction
+                                                                               when the distribution (defined above) was made:
+Calculate the amount of your net itemized deductions by subtracting Line       •     Due to the participant’s death;
+17 from Line 16.                                                               •     Due to the participant’s separation from employment; or
+                                                                               •     After the participant had attained age 59½.
+ Line 19a        Standard Deduction
+                                                                               In the case of a self-employed person, this form applies only when the
+The law allows you to take a standard deduction in lieu of itemizing your      distribution (defined above) was made:
+deductions. If you elect to take the Delaware STANDARD DEDUCTION, be
+                                                                               •     Due to the participant’s death;
+sure to check the box on Line 19a and enter the appropriate amount as
+listed below:                                                                  •     After the participant had attained age 59 ½; or
+                                                                               •     The participant was previously disabled.
+ Delaware Filing Status      Standard Deduction         Enter on Line 19       An early distribution from an IRA or pension fund for emergency
+                                                                               reasons or following a separation from employment does not qualify
+             1                        $3,250            Column B
+                                                                               for the pension exclusion. If the distribution code listed in Box 7 of
+             2                                          Column B               your 1099 R is a 1 (one), or if you were assessed an early withdrawal
+                                      $6,500
+                                                                               penalty on Federal 1040, Schedule 2, Line 6 for the distribution, then
+             3                        $3,250            Column B               that distribution DOES NOT qualify for the pension exclusion. Please
+                                                                               attach the appropriate forms with your return.
+             4                        $3,250            Columns A & B
+
+             5                        $3,250            Column B               Page 2 of Form PIT-RES
+NOTE: If you claimed a standard deduction on your federal return, you              Line 26a     Personal Credits
+may still elect to itemize your deductions on the Delaware return. In this
+                                                                               Enter the total number of dependents listed on your federal return,
+case, complete and attached Delaware Form PIT-RSA.
+                                                                               multiply by $110 and enter the total on Line 26a. If you are married and
+NOTE: If one spouse elects the standard deduction, the other spouse            filing a combined separate return (Filing Status 4), split the total between
+must also take the standard deduction.                                         Columns A and B in increments of $110. You are still eligible for this credit
+                                                                               even though you do not recognize personal exemptions on your federal
+ Line 19b        Itemized Deductions                                           return.
+
+If you elect to itemize deductions:
+                                                                                   NOTE: You are not entitled to a Delaware Personal Credit if you are
+   a. Check the box on Line 19b.                                                           listed as a dependent on another individual’s Federal return.
+   b. Complete Section C, Lines 13 through 18 on the front of your                         Enter “0” in the space provided on Line 26a. Please mark the
+      Delaware return.                                                                     box on the front of the return indicating you are a dependent
+   c. Enter the amount from Line 18 on Line 19.                                            on another’s return.
+   d. Attach a copy of Form PIT-RSA.
+                                                                               If you are married and filing separate returns (Filing Status 3), allocate
+ Line 20     Additional Standard Deduction                                     dependents to each return and multiply by $110, entering the total for
+The additional standard deduction is allowable only for those persons 65       each return in Column B. Please see example below. All other filing
+years of age or older and/or blind, electing to use the Delaware standard      statuses place the total in Column B.
+deduction.                                                                     If you were not required to file a federal return, enter $110 for each spouse
+NOTE: If you elect to itemize your deductions, you do not qualify for the      reporting income plus $110 for each person who could have been listed as
+additional standard deduction even though you may be 65 years of age           a dependent had you been required to file a federal return. Allocate the
+or older and/or blind. If you itemize deductions, do not check the “65 or      total personal credits for your filing status as described in the paragraph
+over” box.                                                                     above.
+
+If you qualify for the additional standard deduction:                          Example: If you filed your federal return as married filing jointly and have
+                                                                               no dependents, enter $220.
+1. Be sure you checked the box on Line 19a to indicate you are using the
+   standard deduction.                                                         •     $110 in each column if Filing Status 4
+2. Check the appropriate box(es) relating to age and/or blindness on Line      •     $110 per return in Column B if Filing Status 3, or
+   20.                                                                         •     $220 in Column B if Filing Status 2.
+3. Multiply the number of boxes checked on Line 20 by $2,500 and               Please ensure that the number of personal credits listed on the Delaware
+   determine the total (a maximum of $5,000 per individual).                   return does not exceed the number of dependents reflected on your
+4. If you are filing a combined separate return, enter the amount              Federal return. This data will be verified with the IRS.
+   pertaining to each spouse (boxes checked x $2,500) in the spouses’
+   respective columns ($5,000 per spouse age 65 or over and blind;                 Line 26b     Additional Personal Credits
+   $2,500 per spouse age 65 and over or blind).
+                                                                               If you and/or your spouse were 60 years of age or over on December
+5. All other filing statuses should enter the total for both individuals in    31, 2023, check the appropriate box(es), multiply the number of boxes
+   Column B.                                                                   checked by $110, and enter the total on Line 26b.
+
+Section D - Calculations                                                       If you are filing a combined separate return (Filing Status 4), enter $110 in
+                                                                               the column(s) that correspond to the checked box(es).
+ Line 23     Tax Liability From Tax Rate Table/Schedule
+If Line 22 is less than $60,000, use the tax table to compute your tax
+                                                                           Page 8
+                                                                                 members is verified annually by the Division of Revenue with the
+ Line 27     Other State Tax Credit
+                                                                                 volunteer fire companies.
+If you are a resident of Delaware (or elect to be taxed as one) and pay
+                                                                                 You must enter the Fire Company number where you volunteer on Line
+income taxes to another State on income earned in the other State which
+                                                                                 28 Spouse Column A and/or Self Column B, to qualify for the credit. Enter
+is also included in your Delaware taxable income, the law allows you a tax
+                                                                                 the amount of this credit on Line 28, Column A and/or Column B. Only
+credit against your Delaware income tax. Do not include city wage taxes
+                                                                                 one $1,000 credit may be claimed by each spouse. If you file using Filing
+or county taxes paid directly to the county. (See Worksheet below.) If
+                                                                                 Status 2 (Joint), Do not enter $1,000 in Column A; enter in Column B.
+you claim a credit for taxes paid to another state, you must attach a
+signed copy of the income tax return filed with the other state(s). In
+addition, your Delaware return information will be shared with the                Line 29     Other Non-Refundable Credits Form PIT-CRS Credits
+other state(s) for which you claimed the credit.
+                                                                                 Taxpayers claiming any of the following credits must complete and attach
+If you are claiming a credit for taxes paid to more than one State, you must     Form PIT-CRS to their return (Form PIT-CRS is available from the Delaware
+complete Form PIT-RSS Schedule I and attach it to your Resident return.          Division of Revenue or revenue.delaware.gov).
+Example: You claim a credit for taxes paid to Pennsylvania AND New Jersey
+on your Delaware return. On Form PIT-RSS Schedule I, enter the names             Economic Development Credits are available to certain businesses
+of the other States and amount of credit claimed in HIGHEST to LOWEST            engaged in a qualified business activity who meet the minimum capital
+credit amount order.                                                             investment and new hiring requirements. Only taxpayers approved by the
+                                                                                 Division of Revenue may claim these credits.
+ LINE 27 WORKSHEET : CREDIT FOR TAXES PAID TO ANOTHER STATE                      Green Industry Credits are available for reducing waste release, use
+                                            Column A       Column B              of recycled materials, processing of waste materials and collection and
+                                                                                 distribution of recycled materials. Only those taxpayers whose eligibility
+  1. Enter adjusted gross income from                                    1       is certified by the Delaware Department of Natural Resources and
+     the other state return.                                                     Environmental Control and the Delaware Division of Small Business,
+  2. Delaware adjusted gross income                                      2       Development and Tourism may claim these credits.
+     (Line 12 of return).                                                        Brownfield Tax Credits are available for promoting the rehabilitation
+  3. If Line 1 is less than Line 2:                                      3       of contaminated industrial and commercial sites. Only those Taxpayers
+     divide Line 1 by Line 2 and enter.                                          whose eligibility is certified by the Delaware Department of Natural
+     If Line 1 is greater than Line 2:                                           Resources and Environmental Control may claim these credits.
+     enter 100%.
+                                                                                 Research and Development Tax Credit. A business or individual may take
+  4. Enter amount from Line 23, Form                                     4       an income tax credit for Delaware qualified research and development
+     PIT-RES.                                                                    expenses. A Division of Revenue approval letter must be attached to your
+                                                                                 Delaware return.
+  5. Multiply Line 3 by Line 4.                                          5
+  6. Enter taxes paid to other states                                    6       Land and Historic Resource Tax Credit. A business or individual may take
+     (net of credits). (Exclude city wage                                        an income tax credit for permanent gifts of land or an interest in land to
+     and county taxes paid directly to                                           public agencies and qualified private non-profit charitable organizations.
+     county).                                                                    A Division of Revenue approval letter must be attached to your Delaware
+                                                                                 Return.
+  7. Your credit allowance for this                                      7
+     state is the smaller of Line 5 or 6.                                        Historic Preservation Tax Credits are available to Resident Curators
+     Enter this amount here and on                                               and to those persons who work to promote community revitalization
+     Line 27 of Form PIT-RES.                                                    and restoration, and the rehabilitation of historic properties. Only those
+                                                                                 taxpayers whose eligibility is certified by the Delaware State Historic
+With regard to any credit claimed for taxes paid to another state, the credit    Preservation Office may claim these credits.
+is limited to the smallest of the following:
+                                                                                 Neighborhood Assistance Tax Credit. Certain taxpayers are eligible for
+The Delaware tax liability;                                                      an income tax credit for contributing to a neighborhood organization,
+   a. The tax liability due and paid, after the application of all credits       community development corporation, or community-based development
+      (for example, tax forgiveness credit, earned income credit, poverty        organization; or for providing neighborhood assistance, job training, or
+      level credit), to the other state. The amount due and paid is not the      education to an impoverished area or for low and moderate-income
+      amount on your W-2; or                                                     families. Only those taxpayers whose eligibility is certified by the Delaware
+   b. The amount computed by multiplying the Delaware tax by a fraction,         State Housing Authority may claim these credits.
+      the numerator of which is your adjusted gross income from sources          Automatic External Defibrillators Tax Credit. Any business that places
+      in the other state and the denominator of which is your Delaware           an automatic external Defibrillator in service at a business location in the
+      Adjusted Gross Income (Line 12).                                           State is entitled to a credit equal to $100 per unit.
+NOTE: If you file using filing status 4 – married filing combined separate –
+enter the credit in the column for the person who actually worked or was          Line 30     Child Care Credit
+taxed by the other state.                                                        A resident individual is allowed a credit against his/her individual tax in
+NOTE: Taxes paid to a political subdivision of a state cannot be claimed as      the amount of fifty percent (50%) of the child and dependent care credit
+a credit. The District of Columbia is classified as a “State” for the purpose    allowable for federal income tax purposes. Use the worksheet provided
+of this credit and, therefore, taxes paid to the District of Columbia can be     below to compute the amount of the deduction. The Child Care Credit
+claimed as a credit on Line 12.                                                  should not be confused with the Child Tax Credit, which is not an
+                                                                                 allowable credit on the Delaware return.
+ Line 28     Volunteer Firefighter Credit                                        In the case of spouses who file a joint federal return, but who elect to
+Enter on Line 28 the total of the following credit(s) to which you are           file separate or combined separate returns for Delaware, the credit
+entitled:                                                                        may only be applied against the tax imposed on the spouse with the
+                                                                                 lower taxable income reported on Line 22.
+The law allows a credit of $1,000 against the income tax liability of
+Delaware residents who are active firefighters, or members of fire               NOTE: You must attach a copy of Federal Form 2441 to your Delaware
+company, auxiliaries, or rescue squads. To qualify for the credit, you must      return.
+be an active volunteer firefighter on call to fight fires on a regular basis,
+a member of a fire company auxiliary or active member of an organized
+rescue squad in a Delaware volunteer company. Active status of the
+
+                                                                             Page 9
+    LINE 30 WORKSHEET - CHILD CARE CREDIT                                            Line 34     Delaware Tax Withheld
+    Enter the total amount from Line 11 of Federal Form 2441 (Federal form          Enter the Delaware income tax withheld as shown on your W-2 and/or
+    must be attached) and multiply by 50% (.50).                                    1099-R Forms in Column A and/or B. DO NOT INCLUDE CITY WAGE TAX.
+                                                                                    DO NOT INCLUDE S CORPORATION PAYMENTS. Be sure to include DE
+                                     x .50 = $
+                                                                                    Schedule IV (Form PIT-RSS).
+    Enter result on Line 30 of your return.
+    Do not enter an amount in excess of $3,000.                                      Line 35     Estimated Tax Payments and Payments with Extensions
+                                                                                    Enter on Line 35, Column A and/or B, the total quarterly estimated
+                                                                                    tax payments for 2023 including any credit carryover from your 2022
+    Line 31     Total Non-Refundable Credits                                        return. In order to receive proper credit for fourth quarter estimated tax
+The total of all non-refundable credits (Lines 26a through 30) is limited to        payments, they must be made by January 16, 2024. Also, enter the amount
+the amount of your Delaware tax liability on Line 25.                               paid with Form PIT-EST on this line. DO NOT INCLUDE S CORPORATION
+                                                                                    PAYMENTS.
+    Line 33     Earned Income Tax Credit                                            If you file a combined separate return (Filing Status 4), you may allocate
+A Resident individual is allowed a refundable credit of 4.5% of the federal         the estimated tax payments in any manner you wish. All other filing
+earned income credit or a nonrefundable credit of 20% of the federal                statuses must claim the estimated tax payments under the Taxpayer ID
+earned income credit against his or her individual tax. Complete DE                 for which the payments were made.
+Schedule II (PIT-RSS) to determine the amount of the credit.
+In the case of spouses who file a joint federal return, but who elect to file
+                                                                                     Line 36     S Corporation Payments
+separate or combined separate returns for Delaware, the credit may only             Enter on Line 36, Column A and/or B the Delaware estimated tax payment
+be applied against the tax imposed on the spouse with the higher taxable            made on your behalf by an S Corporation. Attach a copy of the Delaware
+income reported on Line 22.                                                         Form SCT-SSR reflecting the payment. Be sure to include DE Schedule
+                                                                                    V (Form PIT-RSS).
+Check Refundable check box if Refundable EITC amount is entered on
+PIT-RSS Form Line 16 or check Non-Refundable if Non-Refundable EITC
+amount is entered on Form PIT-RSS Line 17.
+                                                                                     Line 37     Refundable Business Credits
+                                                                                    Business Finder’s Fee Tax Credit. This credit is available to encourage
+DO NOT complete PIT-RSS Schedule II if you have not taken an Earned                 Delaware businesses to bring non-Delaware businesses into the state.
+Income Credit on your federal return.                                               Only those taxpayers whose eligibility is certified by the Delaware Division
+PIT-RSS: For each child for whom you claimed the Earned Income Credit               of Small Business, Development and Tourism may claim this credit.
+on your federal return, provide the following information:                          Organ Donation Tax Credit. A credit is available to incentivize resident
+      Line 7a: Enter the first name of each child.                                  taxpayers to donate organs or bone marrow for transplantation. The
+                                                                                    credit will cover all unreimbursed medical and other expenses related to
+      Line 7b: Enter the last name of each child.                                   donation up to a $10,000. Please submit a bank record or receipt for each
+                                                                                    covered expense along with written acknowledgement of the donation
+      Line 8:   Enter the taxpayer identification number (ID) of each child.
+                                                                                    from the relevant medical organization which includes the details of the
+      Line 9:   Enter the date of birth of each child.                              procedures completed and the date of the procedure.
+
+Line 10: Please indicate by checking the appropriate box(es) if the child           New Economy Jobs Program Credit. A credit available to qualified
+was under age 24 at the end of 2023, a student, or younger than you (or             employers pursuant to the New Economy Jobs Program whose purpose
+your spouse, if filing jointly).                                                    is to encourage the creation of high wage, knowledge-based jobs in this
+                                                                                    state. To apply for certification as a qualified employer, submit Form
+Line 11: Check the appropriate box(es) relating to disability.                      2080DE (available from the Division of Revenue or at revenue.delaware.
+                                                                                    gov) with the Secretary of Finance with a copy to the Director of the
+Line 12: Enter the amount from Form PIT-RES Line 32. If you use filing
+                                                                                    Delaware Division of Small Business, Development and Tourism.
+status 4, combined separate return, enter the PIT-RES Line 32 amount
+from the same column with the higher taxable income amount from PIT-                Any taxpayer claiming refundable credits must complete Form PIT-
+RES Line 32.                                                                        CRS(available at revenue.delaware.gov       or from the Division of
+                                                                                    Revenue) and submit it with their Delaware return.
+Line 13: Enter the Federal Earned Income Credit from Federal Form or IRS
+form 1040 or 1040-SR, Line 27.
+                                                                                     Line 38     Real Estate Capital Gains Tax Payments Credit
+Line 14: Multiply Line 13 x 0.045
+                                                                                    Enter on Line 38, Column A and/or B, the total of all estimated income tax
+Line 15: Multiply Line 13 x 0.20                                                    payments at the time of sale of Delaware real estate. If you file combined
+                                                                                    separate (Filing Status 4), you may allocate these payments in any manner.
+Line 16: REFUNDABLE EARNED INCOME TAX CREDIT - If Line 14 is greater                All other filing statuses must claim these payments under the Taxpayer ID
+than or equal to Line 12, enter amount from Line 14 here and also on                for which the payments were made.
+Line 33 of Form PIT-RES and check the Refundable box on Line 33 of Form
+PIT-RES.                                                                            NOTE: Please submit copies of all Forms REW-EST.
+
+Line 17: NONREFUNDABLE EARNED INCOME TAX CREDIT - If Line 14 is less                 Line 39     Total Refundable Credits
+than Line 12, compare Line 12 to Line 15 and enter the smaller amount
+here and also on Line 33 of Form PIT-RES and check the Non-Refundable               Calculate your total refundable credits by adding lines 34 through 38.
+box on Line 33 of Form PIT-RES.                                                        If this is an amended return, please proceed to Line 47 on page 3 of
+NOTE: The following forms must be attached to your Delaware return if               Form PIT-RES.
+you claim the Earned Income Tax Credit:
+•     DE Schedule II (Form PIT-RSS)
+                                                                                     Line 42     Contribution to Special Funds
+•     Federal Form 1040, Pages 1 and 2                                              You and/or your spouse may wish to contribute to any or all of the
+•     Federal Form EIC                                                              worthwhile funds listed on the last page of this booklet. You must complete
+                                                                                    DE Schedule III (PIT-RSS). Enter the amount of your donation on the line
+Failure to attach the above documentation may delay the processing                  provided next to the designated fund(s) of your choice. Enter the total
+of your return.                                                                     amount donated on Line 42. The minimum amount for a donation is $1.
+                                                                                    If you are not due a refund and you wish to make a contribution, you may
+                                                                                    do so. Include the total amount of your donation with the balance due.
+                                                                               Page 10
+                                                                                   routing number is 031100000.
+    Line 43   Carryover to 2024 Estimated Taxes
+                                                                                   Your check may state that it is payable through a bank different from the
+If you are using Filing Status 1, 2, 3 or 5, and wish to apply a portion of your
+                                                                                   financial institution at which you have your checking account. If so, do
+overpayment to your 2024 Estimated Taxes, enter on Line 43 the portion
+                                                                                   not use the routing number on that check. Instead, contact your financial
+of your overpayment (Line 41) to be applied. If you use Filing Status 4,
+                                                                                   institution for the correct routing number to enter on this line.
+enter on Line 43 the portion of your net overpayment (Line 41, Column
+A and B, less Line 40, Column A and B) to be applied. NOTE: Any amount
+entered on Line 43 will reduce the amount of overpayment to be refunded            Type
+to you.
+                                                                                   Please check the type of account: checking or savings.
+    Line 44   Penalties and Interest Due
+                                                                                   Bank Account Number
+You may compute the amount of penalties and interest due or you may
+leave Line 44 blank and the Division of Revenue will calculate the amount          The account number can be up to 17 characters (both numbers and
+for you and send you a bill. Penalties may be assessed for filing a balance        letters). Include hyphens but omit spaces and special symbols. Enter
+due return late, failure to pay the tax liability due, fraud, negligence, and      the number from left to right and leave any unused boxes blank. On the
+failure to pay estimated taxes (See Page 4 for a description of penalties          sample check, the account number is 12340818. Be sure not to include the
+and interest).                                                                     check number.
+If you have calculated the underpayment of estimated taxes using                   In order to comply with new federal banking rules, you must declare
+Form PIT-UND and an estimated penalty is due OR if you completed                   whether your refund will go to a bank account outside the United States. If
+Part 3, check the “Form PIT-UND Attached” box at the top of your return            the answer is yes, do not enter your account information. We will instead
+and submit pages 1 and 2 of the form with your return. Do not submit
+                                                                                   mail your refund by check.
+computer worksheets in lieu of Form PIT-UND. Checking the box without
+including a Form PIT-UND will delay the processing of your return. If you
+submit a PIT-UND, it will not be processed unless the box is checked.              Sample Check
+
+    Line 45   Net Balance Due
+If you are using Filing Status 1, 2, 3 or 5, enter the amount of the net balance
+due (Line 40 plus Lines 42 and 44) and pay in full. If you are married using
+Filing Status 4, enter the total balance due (Line 40, Columns A and B, less
+Line 41, Columns A and B, plus Lines 42 and 44) and pay in full. Make check
+payable to: DE Division of Revenue.
+Please visit our website at www.revenue.delaware.gov, or call to discuss
+payment difficulties. Our representatives are available 8:00AM to 4:15PM,
+Monday through Friday to explain the payment options available.
+                                                                                   NOTE: Some financial institutions will not deposit joint refunds into an
+•    New Castle County: 1-302-577-8208
+                                                                                   individual account. The Delaware Division of Revenue is not responsible if
+•    Kent and Sussex County: 1-800-292-7826                                        a financial institution refuses a direct deposit.
+•    Outside Delaware: 1-302-577-8208
+
+    Line 46   Net Refund                                                           Deceased Taxpayers
+If you are using Filing Status 1, 2, 3 or 5, enter the amount of the total         When filing a return for a decedent, write DECD after the decedent’s
+refund (Line 41 less amounts on Lines 42, 43, and 44) to be refunded to            first name on Page 1. If there is a surviving spouse, the surviving spouse
+you. If you are using Filing Status 4, enter the total net refund (Line 41,        information should be entered FIRST under “Your Taxpayer ID and Your
+Column A and B, less Line 40, Column A and B, less amounts on Line 42              Last Name.” The deceased person’s data should be entered under a
+and/or Line 43 and Line 44) to be refunded to you. If you do not have a            “Spouse’s Taxpayer ID and Spouse’s Last Name”.
+balance due or a refund due, enter “0” on Line 46.
+                                                                                   Decedent example: John and Mary Jones have been married for 30 years
+                                                                                   and file jointly (Filing Status 2). John Jones passed away on June 30, 2023.
+Section E – Direct Deposit Information                                             Mary, as the surviving spouse, will enter her data in “Your Taxpayer ID,
+                                                                                   Your Last Name, First Name and Middle Initial.” The data for John, the
+Direct Deposit or Refund                                                           decedent, will be entered in “Spouse’s Taxpayer ID, Spouse’s Last Name
+Complete Section E if you want us to directly deposit the amount shown             and Spouse’s First Name.” DECD will also be written after “John” under
+on Line 46, Form PIT-RES into your bank account. Refunds may not be                “Spouse’s First Name”.
+direct deposited to a bank account outside the U.S.
+                                                                                   Signature
+Why Use Direct Deposit?
+• You get your refund fast – even faster if you file online.                       Please review your tax return before you sign it. Complete the return to
+• Payment is more secure – there is no check to get lost.                          the bottom of Page 2 to ensure you receive all credits and exclusions. PIT-
+                                                                                   CFR must be completed if the check of the deceased taxpayer is to be
+• More convenient. No trip to the bank to deposit your check.
+                                                                                   issued to the estate.
+Check with your financial institution to make sure your deposit will be
+accepted and to obtain the correct routing and account numbers.
+                                                                                   Paid Preparer
+Delaware College Investment Plan (529 Plan)                                        Please complete all the fields in the Paid Preparer section. You must also
+                                                                                   sign the return.
+Individuals can deposit their State income tax refund directly into a
+529 Plan account. To obtain information on Delaware’s Plan or how to
+contribute go to savingforcollege.com and select the State of Delaware             PIT-RSA Instructions
+in the US map area. For routing and account number information, please             For additional information regarding deductible expenses, please see the
+contact the financial institution that administers your 529 Plan.                  instructions for the Federal Schedule A.
+
+Routing Number                                                                     Medical and Dental Expenses
+The routing number must be nine digits. The first two digits must be 01            You are permitted to deduct medical and dental expenses paid, after
+through 12 or 21 through 32. Otherwise, the direct deposit will be rejected        reimbursement, to the extent that they exceed 10% of your adjusted gross
+and a check will be issued instead. On the sample check on page 11, the            income. To calculate the amount that may be deducted, please follow the
+                                                                             Page 11
+line-by-line instructions.                                                     Gifts to Charity
+•   Line 1: Enter the total of your medical and dental expenses, after         You may deduct certain gifts to charity, subject to the same limitations
+    you reduce these expenses by any payments from insurance, other            imposed by Federal law.
+    resources, or the amount of credit claimed as a organ or marrow
+    donation credit.                                                           Line 11: Enter gifts by cash or check.
+•   Line 2: Enter the amount from Federal Form 1040, Line 11.
+                                                                               Line 12: Enter gifts by other than cash or check. If the value of any gift
+•   Line 3: Multiply Line 2 by 7.5% (0.075)                                    exceeded $250, please see the instructions for the Federal Schedule A.
+•   Line 4: Subtract line 3 from Line 1. If line 3 is greater than Line 1,     You must attach Federal Form 8283, if you made non-cash contributions
+    enter zero.                                                                in excess of $500.
+State and Local Taxes
+                                                                               Line 13: Enter any carryover from a prior year.
+You are entitled to include certain taxes paid as an itemized deduction
+for Delaware purposes. You may include either state and local income           Line 14: Add Lines 11 through Line 13.
+taxes or sales taxes, but not both. You may also deduct real estate
+taxes and personal property taxes paid. The amount you can deduct for          Casualty and Theft Losses
+state and local taxes paid is limited. A cap is currently set in federal law
+at $10,000 for single, head of household, or joint filers, and $5,000 for      You may deduct certain casualty and theft losses, as permitted under
+married individuals using separate or combined separate filings. Married       Federal law. Enter the amount of these losses on Line 15.
+individuals using separate or combined separate filings may allocate real
+estate taxes paid between their returns as they deem appropriate. The          Other Itemized Deductions
+Tax Cuts and Jobs Act limited itemized deductions for taxes paid. The
+limitation does not apply to taxes paid or accrued in carrying on a trade      You may deduct certain other itemized deductions, as permitted under
+or business or activity engaged in the production of income, which should      Federal law. Enter the amount of these deductions on Line 16, with
+not be included on (PIT-RSA).                                                  an explanation. See the Instructions for Federal Schedule A for more
+                                                                               information.
+Line 5a: Enter any non-Delaware state or local income taxes that are not
+otherwise claimed as a credit on Form PIT-RES.
+                                                                               Total Itemized Deductions
+DO NOT INCLUDE any Delaware tax paid, whether or not claimed as a
+                                                                               Line 17: Add the amounts on Lines 4, 7, 10, 14, 15, and 16. If using filing
+credit on Form PIT-RES.
+                                                                               status 1, 2, 3 or 5, enter this amount on Line 17a. If you are filing status
+DO NOT INCLUDE the taxes paid that generated the credit you receive            4, Married Filing Combined Separate, allocate the itemized deductions
+for taxes paid to another state on Line 27 of the Form PIT-RES.                between the spouses and enter the amount attributable to each spouse
+                                                                               on Line 17b.
+Line 5b: Enter any state or local sales taxes paid.
+                                                                               Enter these amounts on Line 13 of the Form PIT-RES.
+You may deduct income taxes or sales taxes, but not both. Do not enter
+anything on Line 5b if you have claimed income taxes on Line 5a.               Line 18: Check this box if you elect to itemize even though the standard
+                                                                               deduction would be greater than your itemized deductions.
+Line 5c: Enter any state and local real estate taxes paid.
+Line 5d: Enter any state and local personal property taxes paid.               Instructions For Tax Year 2023 Amended
+Line 5e: Add Lines 5a through 5d.
+                                                                               Returns Only
+                                                                               Use Form PIT-RES to correct Form PIT-RES and check the Amended Return
+Line 5f: Enter the smaller of Line 5e or $10,000 ($5,000 if married filing a   checkbox.
+separate return).
+                                                                               When And Where To File:
+Example 1: If you paid $11,000 of real property taxes, $2,000 of local
+income taxes, and $5,000 of Delaware state income taxes then your              File Form PIT-RES Amended only after you have filed your original return.
+deduction on Line 5f would be limited to $10,000.                              Generally, Form PIT-RES Amended must be filed within three (3) years
+                                                                               after the date the original return was due, or within two (2) years after the
+Example 2: If you paid $7,000 of real property taxes, $1,000 of local
+                                                                               date the tax was paid, whichever is later.
+income taxes, and $5,000 of Delaware state income taxes withheld that
+were included on Line 34 of the Form PIT-RES, your deduction on Line 5f        A Form PIT-RES Amended based on a net operating loss carry back must
+of would be $8,000.                                                            be filed within three (3) years after the date the return creating the net
+                                                                               operating loss carry back is due. Therefore, even though the return the
+Example 3: If you paid $2,000 of real property taxes, $1,000 of local
+                                                                               operating loss is being carried back to is out of statute, if the return
+income taxes, and $5,000 of Pennsylvania state income taxes for which
+                                                                               creating the operating loss is still in statute, the carry back year becomes
+you did not claim a credit on Line 27 of the Form PIT-RES, your deduction
+                                                                               “in statute”.
+on Line 5f would be $8,000.
+                                                                               Form PIT-RES Amended should be mailed to:
+Interest You Paid                                                                       Delaware Division of Revenue
+                                                                                        P.O. Box 8711
+You are entitled to deduct certain interest paid, subject to the limitations            Wilmington, Delaware 19899-8711
+imposed pursuant to Federal law.
+                                                                                        For Line 57 Net Balance Due mail to:
+Line 8a: Enter home mortgage interest and points reported on a Federal                  Delaware Division of Revenue
+Form 1098.                                                                              P.O. Box 508, Wilmington, DE 19899-0508
+
+Line 8b: Enter home mortgage interest NOT reported on a Federal Form                    For Line 58 Net Refund mail to:
+1098.                                                                                   Delaware Division of Revenue
+                                                                                        P.O. Box 8710
+Line 8c: Enter points not reported on a Form 1098.                                      Wilmington, DE 19899-8710
+
+Line 8d: This field is Reserved for Future Use.
+                                                                               Who Must File:
+Line 8e: Add Lines 8a through 8c.
+                                                                               If your federal return is changed for any reason, it may affect your Delaware
+Line 9: Enter investment interest paid. Attach Federal Form 4952.              State income tax liability. This would include changes made as a result
+                                                                               of an examination of your federal return by the IRS. You are required to
+                                                                               report to the Division of Revenue such change within ninety (90) days after
+                                                                               the final determination of such change and indicate your agreement with
+
+                                                                         Page 12
+such determination or the grounds of your disagreement. Attach a copy of       year’s return has already been processed. Your overpayment will be
+any federal adjustments to your Delaware amended return.                       refunded to you.
+
+What To File:                                                                   Line 56      Penalties and Interest Due
+1. Residents file Form PIT-RES, Resident Amended Delaware Personal             You may choose to compute the amount of penalties and interest due or
+   Income Tax Return.                                                          you may leave Line 56 blank and the Division of Revenue will calculate the
+2. Non-Residents file Form PIT-NON, Non-Resident Amended Delaware              amount for you and send you a bill. If you have a balance due on Line 53,
+   Personal Income Tax Return.                                                 calculate the interest due at a rate of one-half percent (1/2%) per month
+3. Part-Year Residents may choose to file Form PIT-RES or Form PIT-NON.        from the due date of the original return until the time the tax is paid. If
+                                                                               you have calculated the Underpayment of Estimated taxes using Form
+Specific Instructions                                                          PIT-UND, please check the “Form PIT-UND Attached” box and include the
+                                                                               amount here.
+You can use form PIT-RES if the return you are amending is for a fiscal year
+and the ending date of the fiscal year is 2023 or later starting on Page 1.     Line 57      Net Balance Due
+                                                                               If you use filing status 1, 2, 3 or 5, enter the amount from Line 53 plus
+NAME, ADDRESS AND TAXPAYER ID:                                                 amounts from Lines 55 and 56 on Line 57. If you use filing status 4, enter
+If amending a joint or married filing combined separate return, list your      the total balance due, if any (Line 53, Column A and B, less Line 54 Column
+names and taxpayer IDs in the same order as shown on the original              A and B, plus Lines 55 and 56).
+return. Ensure the taxpayer IDs on your amended return match those on
+your original return.                                                           Line 58      Net Refund Due
+If amending to change from a married or filing separate to a joint or          If you use filing status 1, 2, 3, or 5, enter the amount from Line 54 minus
+married filing combined separate return, and your spouse did not file an       amounts from Lines 55 and 56 on Line 58. If you use filing status 4, enter
+original return, enter your name and taxpayer ID first.                        the total overpayment, if any (Line 54, Column A and B, less Line 53 Column
+FILING STATUS:                                                                 A and B, minus Lines 55 and 56).
+
+
+                                                                               Form PIT-RSS Instructions
+Check the appropriate filing status for your amended return. If amending
+to change your filing status, check your new filing status.
+
+Line By Line Instruction
+                                                                               (Resident Schedules)
+Check “Amended Return” checkbox on Page 1 of PIT-RES.                          DE Schedule I – Credit for Income Taxes Paid to
+                                                                               Another State
+Page 3 Instructions For an Amended PIT-RES only.
+                                                                               You are permitted to receive credit for income taxes paid to more than
+Complete the return starting on Line 1 through Line 39, using corrected
+                                                                               one state. Column A is reserved for filing status 4 (Reconcile your Federal
+information, then go to Line 47.
+                                                                               totals to the appropriate individual). Column B is reserved for Taxpayers
+CORRECTING WAGES – If you are correcting wages or other employee               using filing statuses 1, 2, 3, or 5.
+compensation, you must attach a copy of all additional or corrected W-2
+                                                                               Lines 1 – 5: Enter the 2-character names of the other State(s) and the
+forms not filed with your original return.
+                                                                               amount of credit claimed in HIGHEST to LOWEST credit amount order.
+
+ Line 48     Amount Paid on Original Return                                    Line 6: Enter Total.
+
+Please enter the amount paid with your return as originally filed. This will
+be no more than the amount in Line 40 of that return. Please include all
+                                                                               DE Schedule II – Earned Income Tax Credit (EITC)
+prior payments from any previously filed return.                               DO NOT complete PIT-RSS Schedule II if you have not taken an Earned
+                                                                               Income Credit on your federal return.
+ Line 50     Refund Received
+                                                                               For each child for whom you claimed the Earned Income Credit on your
+Enter the amount, if any, refunded from your original return and/or any        federal return, provide the following information:
+previously amended return. Use actual amount(s) received.
+                                                                               Line 7a: Enter the first name of each child.
+             Estimated Tax Carryover and/or Special Funds
+ Line 51     Contributions
+                                                                               Line 7b: Enter the last name of each child.
+
+Enter the total amount, if any applied to your estimated tax account and/      Line 8:   Enter the taxpayer identification number (ID) of each child.
+or contributed to the Special Funds on your original return and/or any
+                                                                               Line 9:   Enter the date of birth of each child.
+previous amended return(s).
+                                                                               Line 10: Please indicate by checking the appropriate box(es) if the child
+ Line 53     Balance Due                                                       was under age 24 at the end of 2023, a student, or younger than you (or
+                                                                               your spouse, if filing jointly).
+If Line 32 is greater than Line 52, subtract Line 52 from Line 32.
+                                                                               Line 11: Check the appropriate box(es) relating to disability.
+NOTE: FOR COMBINED SEPARATE RETURNS, ENTER THE AMOUNT, IF
+ANY, IN COLUMN A ON LINE 53 AND THE AMOUNT, IF ANY IN COLUMN                   Line 12: Enter the amount from Form PIT-RES Line 32. If you use filing
+B ON LINE 53.                                                                  status 4, combined separate return, enter the PIT-RES Line 32 amount
+                                                                               from the same column with the higher taxable income amount from PIT-
+                                                                               RES Line 32.
+ Line 54     Overpayment
+                                                                               Line 13: Enter the Federal Earned Income Credit from Federal Form or IRS
+If Line 52 is greater than Line 32, subtract Line 32 from Line 52.             form 1040 or 1040-SR, Line 27.
+NOTE: FOR COMBINED SEPARATE RETURNS, ENTER THE AMOUNT, IF                      Line 14: Multiply Line 13 x 0.045
+ANY, IN COLUMN A ON LINE 54 AND THEAMOUNT, IF ANY, IN COLUMN
+B ON LINE 54.                                                                  Line 15: Multiply Line 13 x 0.20
+                                                                         Line 16: REFUNDABLE EARNED INCOME TAX CREDIT - If Line 14 is greater
+ Line 55     Carryover to 2024 Estimated Taxes                           than or equal to Line 12, enter amount from Line 14 here and also on
+Enter the portion of your overpayment to be applied to your next year’s  Line 33 of Form PIT-RES and check the refundable box on Line 33 of Form
+estimated tax account. DO NOT claim a carryover if the carryover PIT-RES.
+                                                                    Page 13
+Line 17: NONREFUNDABLE EARNED INCOME TAX CREDIT - If Line 14 is less
+than Line 12, compare Line 12 to Line 15 and enter the smaller amount
+here and also on Line 33 of Form PIT-RES and check the Non-Refundable
+box on Line 33 of Form PIT-RES.
+
+DE Schedule III – Contributions to Special Funds
+You and/or your spouse may wish to contribute to any or all the worthwhile
+funds listed on this schedule.
+Line 18: Enter the amount of your donation on the line provided next
+to each designated fund(s) of your choice. The minimum amount for a
+donation is $1.
+Line 19: Enter the total Contribution amount and on Line 42 of Form PIT-
+RES.
+
+DE Schedule IV – W-2 and 1099-R Information
+Complete this schedule listing all of your, and if applicable, spouse’s forms
+W-2 and 1099-R showing Delaware Income Tax withheld. Forms W-2 and
+1099-R showing income tax withheld must still be attached to the front of
+your return. Use a separate line on the schedule for each W-2 and 1099-R
+attached to the return.
+
+ Type:                        Select the appropriate checkbox to identify
+                              the type: W-2 or 1099-R
+ Employer Name:               Enter Name of employer
+ Employer Taxpayer ID:        Enter employer’s taxpayer id
+ State:                       Enter employer’s state
+ State Wages:                 Enter total wages received
+ State Withholding:           Enter amount of withholdings in box 17 on
+                              W-2 or box 14 on 1099-R
+ Taxpayer or Spouse:          Select the appropriate checkbox to identify
+                              the W-2 or 1099-R as yours or your spouse’s
+
+DE Schedule V – Delaware S Corporation Payments
+Complete this schedule by listing all estimated Delaware tax payments
+made by an S Corporation on behalf of you or your spouse. Use a separate
+line for each S Corporation.
+NOTE: If any of the schedules above are completed, Form PIT-RSS must
+be sent in with your Delaware return.
+
+
+
+
+                                                                          Page 14
+SPECIAL FUNDS                                                                       supportive assistance to transition out of homelessness. Please help
+                                                                                    by contributing on Line 18N, Form PIT-RSS, Resident Schedule III. For
+•   Delaware’s Nongame Wildlife, Endangered Species and Natural                     more information, visit www.homeofthebravefdn.org.
+    Areas Preservation Fund: Helping Delaware face the challenges of            •   Senior Trust Fund: Administered by the Director of the Division of
+    managing and protecting native plants and animals, restoring wildlife           Services for Aging and Adults with Physical Disabilities, to provide
+    habitat, and maintaining the natural beauty of the state. Please give a         assistance and programs for seniors and support the aging services of
+    tax-deductible “Wild Gift” on Line 18A, Form PIT-RSS, Resident Schedule         community-based organizations. Please help by contributing on Line
+    III.                                                                            18O, Form PIT-RSS, Resident Schedule III.
+•   Beau Biden Foundation: The foundation believes that child abuse             •   Delaware Veterans Trust Fund: Provides financial assistance to
+    can be prevented through effectively educating adults and children,             eligible veterans, making a difference for veterans who need assistance
+    developing the next generation of child welfare professionals, and              with reintegration on their return home, those with disabilities awaiting
+    strengthening child protection laws around the country. Please help             benefits, or those who have met with a financial hardship. Show your
+    by making a donation on line 18B, Form PIT-RSS, Resident Schedule III.          support for veterans with a contribution on Line 18P, Form PIT-RSS,
+    Please visit our website at www.beaubidenfoundation.org.                        Resident Schedule III.
+•   Emergency Housing Assistance Fund: The homeless population                  •   Protecting Delaware’s Children Fund: Supports an annual public
+    in Delaware continues to increase. Crisis situations such as                    education campaign during Child Abuse Prevention and Awareness
+    unemployment, family conflicts, displacement, evictions, fire, or utility       Month, to educate the public about the signs of child abuse and the
+    failures force people to seek emergency housing. You can help by                duty to report. Your contribution on Line 18Q, Form PIT-RSS, Resident
+    making a contribution on Line 18C, Form PIT-RSS, Resident Schedule III.         Schedule III will make certain that the public knows and understands
+•   Delaware Breast Cancer Education: Providing outreach, education                 their role in keeping children safe.
+    and support services throughout Delaware and the surrounding                •   Food Bank Of Delaware: Our mission is to provide nutritious foods
+    communities to encourage the early detection and treatment of                   to Delawareans in need and facilitate long-term solutions to the
+    breast cancer. Your contribution on Line 18D, Form PIT-RSS, Resident            problems of hunger and poverty through community education and
+    Schedule III, will help the nearly 750 women facing breast cancer in            advocacy. You can help by making a contribution on Line 18R, Form
+    Delaware each year.                                                             PIT-RSS, Resident Schedule III.
+•   Organ and Tissue Donation Awareness Trust Fund: One organ                   •   Delaware Habitat For Humanity: Habitat for Humanity organizations
+    and tissue donor can save or enhance the lives of 50 people. Make a             in New Castle County, Kent County, and Sussex County bring people
+    contribution on Line 18E, Form PIT-RSS, Resident Schedule III, to help          together to build homes, communities, and hope. You can help by
+    increase the number of organ and tissue donors in Delaware. Register            making a contribution on Line 18S, Form PIT-RSS, Resident Schedule
+    as an organ and tissue donor at www.donatelife-de.org.                          III. Your contribution will be directed to the Habitat for Humanity in the
+•   Delaware Diabetes Education Fund: Administered by the American                  county in which you live.
+    Diabetes Association (ADA), our mission is to prevent and cure              •   B+ Childhood Cancer: The B+ Foundation is helping kids fight cancer
+    diabetes, and to improve the lives of those affected by diabetes. For           by providing financial and emotional support to families of children
+    more information, please call 1-800-DIABETES or visit www.diabetes.             with cancer nationwide. The B+ Foundation also funds critical, cutting-
+    org. Help 85,000 Delawareans with diabetes by making a contribution             edge childhood cancer research. For more information, please visit our
+    on Line 18F, Form PIT-RSS, Resident Schedule III.                               website at www.bepositive.org. You can help by making a contribution
+•   Delaware Veterens Home Fund: Show your support by making a                      on Line 18T, Form PIT-RSS, Resident Schedule III.
+    contribution on Line 18G, Form PIT-RSS, Resident Schedule III. Your tax     •   Combined Campaign for Justice: The goal of Combined Campaign
+    contribution will assist the Delaware Commission of Veterans Affairs in         for Justice is to help bridge the justice gap in Delaware and ensure civil
+    maintaining a facility that provides much-needed services to our aging          legal aid is available to poor and vulnerable people when it matters
+    veteran population. Please honor our heroes with a Veterans Home                most. There is a significant justice gap in Delaware—more than eighty
+    contribution. Thank you for your support!                                       percent of the civil legal needs of poor people are going unmet. You
+•   Delaware National Guard And Reserve Emergency Assistance                        can help by making a contribution on Line 18U, Form PIT-RSS, Resident
+    Fund: Supporting members of the Delaware National Guard and                     Schedule III.
+    members of other Reserve Components (Army, Navy, Air Force,
+    Marine Corps, Coast Guard). Please show your support by making a
+    contribution on Line 18H, Form PIT-RSS, Resident Schedule III.
+•   Delaware Juvenile Diabetes Fund: The leading charitable funder
+    and advocate for research on type 1 diabetes, JDRF is associated with
+    major breakthroughs in type 1 diabetes research, such as the artificial
+    pancreas, beta cell regeneration and the treatment of complications.
+    Your tax-deductible donation to JDRF may be made on Line 18I, Form
+    PIT-RSS, Resident Schedule III.
+•   Delaware Chapter Of The National Multiple Sclerosis Society:
+    Funding programs, services, and financial assistance needed by
+    Delawareans with MS, plus important research into the cause of MS,
+    the development of more effective treatments, and eventually the
+    cure. Please help by making a contribution on Line 18J, Form PIT-RSS,
+    Resident Schedule III.
+•   Delaware Ovarian Cancer Foundation: Our mission is to increase
+    awareness and education, to facilitate research for an early detection
+    test, and to support women affected by ovarian cancer. Please show
+    your support by making a contribution on Line 18K, Form PIT-RSS,
+    Resident Schedule III.
+•   White Clay Creek Wild And Scenic River Preservation Fund: Working
+    to improve water quality, conserve open space, woodlands, wetlands,
+    and geological features, protect rare native plant and animal species,
+    and aid in the preservation of cultural, historical, and archaeological
+    sites. Please help by making a contribution on Line 18M, Form PIT-RSS,
+    Resident Schedule III.
+•   The Home Of The Brave Foundation, Inc.: Established to furnish
+    food, shelter, and counseling to veterans of the Armed Forces of the
+    USA without regard to sex, race, color, or creed and provide positive,
+
+                                                                          Page 15
+

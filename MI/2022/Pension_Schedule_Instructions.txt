@@ -1,0 +1,609 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MI/2022/Pension%20Schedule%20Instructions.pdf
+SHA-256 of the PDF: 34174f265e74a126b4a0cbeb0b64d030ba6e3da71cfe8ee005d08f7abef8fe9f
+
+                       General Information - Pension Schedule (Form 4884)
+What are Retirement and Pension Benefits                          Which Benefits are Taxable
+Under Michigan law, qualifying retirement and pension             Retirement and pension benefits are taxed differently
+benefits include most payments that are reported on a             depending on the age of the recipient. Married couples filing
+1099-R for federal tax purposes. This includes defined            a joint return should complete Form 4884 based on the year
+benefit pensions, IRA distributions, and most payments            of birth of the older spouse. Military and Michigan National
+from defined contribution plans. Payments received before         Guard pensions, railroad retirement benefits and Social
+the recipient could retire under the provisions of the plan or    Security benefits are exempt from tax and should be reported
+benefits from 401(k), 457, or 403(b) plans attributable to        on the Schedule 1, line 11 or line 14.
+employee contributions alone are not retirement and pension       Who May Claim a Pension Subtraction
+benefits under Michigan law, are taxable, and are subject to      Tier 1
+withholding.                                                      • Recipients born before 1946 may subtract all qualifying
+Qualifying benefits include distributions from the                   retirement and pension benefits received from federal or
+following sources:                                                   Michigan public sources, and may subtract qualifying
+• Pension plans that define eligibility for retirement and set       private retirement and pension benefits up to $56,961 if
+   contribution and benefit amounts in advance                       single or married filing separate, or $113,922 if married
+• Qualified retirement plans for the self-employed                   filing a joint return. If your public retirement benefits are
+• Retirement distributions from a 401(k) or 403(b) plan              greater than the maximum amount, you are not entitled to
+   attributable to employer contributions or attributable to         claim an additional subtraction for private pensions.
+   employee contributions that result in additional employer      NOTE: In addition to the public retirement benefits listed
+   contributions (e.g., matching contributions)                   above, the private pension limits are also reduced by the
+• IRA distributions received after age 59½ or described by        following from Schedule 1, line 11:
+   Section 72(t)(2)(A)(iv) of the IRC (series of equal periodic        • Military retirement from the U.S. Armed Forces
+   payments made for life)                                             • Retirement from the Michigan National Guard
+• Benefits from any of the previous plans received due to a            • Railroad retirement.
+   disability, or as a surviving spouse if the decedent           Tier 2
+   qualified for the subtraction at the time of death and was     • Recipients born during the period January 1, 1946
+   born prior to January 1, 1953. For exceptions                     through December 31, 1952, do not complete Form 4884.
+   see “Retirement Benefits from a Deceased Spouse” on               See the Tier 2 Michigan Standard Deduction on Schedule 1,
+   page 18.                                                          line 24.
+• Benefits paid to a senior citizen (age 65 or older) from a      Exception: If you are a surviving spouse who has reached
+   retirement annuity policy that are paid for life (as opposed   the age of 67, has not remarried, and claimed a subtraction
+   to a specified number of years)                                for retirement and pension benefits on a return jointly filed
+• Foreign retirement and pension benefits that meet               with the decedent in the year your spouse died, you may elect
+   Michigan’s qualifications may also be eligible.                to take the retirement and pension benefits subtraction based
+Qualifying public benefits include distributions from             on the older deceased spouse’s year of birth subject to the
+the following sources:                                            limits available for a single filer instead of your standard
+                                                                  deduction.
+• The State of Michigan
+                                                                  Tier 3
+• Michigan local governmental units (e.g., Michigan
+   counties, cities, and school districts)                        • Recipients born during the period January 1, 1953
+                                                                     through January 1, 1956, do not complete Form 4884.
+• Federal civil service.
+                                                                     See the Tier 3 Michigan Standard Deduction on Schedule 1,
+Retirement and pension benefits that are transferred from            line 25.
+one plan to another (rolled over) continue to be treated as if
+                                                                  Exception: If you are a surviving spouse who has reached the
+they remained in the original plan.
+                                                                  age of 67, has not remarried, and claimed a subtraction for
+For public and private retirement or pension benefits,            retirement and pension benefits on a return jointly filed with
+you may not subtract (do not include on Form 4884):               the decedent in the year your spouse died, you may elect to
+• Amounts received from a deferred compensation plan that         take the retirement and pension benefits subtraction based on
+  lets the employee set the amount to be put aside and does       the older deceased spouse’s year of birth subject to the limits
+  not set retirement age or requirements for years of service.    available for a single filer instead of your standard deduction.
+  These plans include, but are not limited to, plans under        • Recipients born after January 1, 1956 but before
+  Sections 401(k), 457, and 403(b) of the IRC                        January 2, 1961 who have reached age 62 and receive
+• Amounts received before the recipient could retire under           retirement benefits from employment exempt from
+  the plan provisions, including amounts paid on separation,         Social Security may deduct up to $15,000 in qualifying
+  withdrawal, or discontinuance of the plan                          retirement and pension benefits. If both spouses on a joint
+                                                                     return receive Social Security exempt retirement benefits,
+• Amounts received as early retirement incentives, unless
+                                                                     the maximum deduction increases to $30,000. See Form
+  the incentives were paid from a pension trust.
+                                                                     4884, line 18 instructions for more information.
+                                                                                                                             17
+• Recipients born after January 1, 1956, received                   following section “Retirement Benefits Election for Tier 2 and
+  retirement benefits from SSA exempt employment, and               Tier 3 Surviving Spouses” for further instruction.
+  were retired as of January 1, 2013 may deduct up to               Retirement Benefits Election for Tier 2 and Tier 3
+  $35,000 in qualifying retirement and pension benefits if          Surviving Spouses
+  single or married filing separately or $55,000 if married
+  filing a joint return. If both spouses on a joint return          If you are a surviving spouse who was born after 1945 and
+  qualify, the maximum deduction increases to $70,000.              has reached the age of 67, has not remarried, and claimed a
+• All other recipients born after January 1, 1956, all              subtraction for retirement and pension benefits on a return
+  retirement and pension benefits are taxable and you are           jointly filed with the decedent in the year your spouse died,
+  not entitled to a pension subtraction.                            you may elect to claim the larger of either:
+                                                                    (a) Your Michigan Standard Deduction or
+For help calculating the retirement and pension subtraction, see
+“Which Section of Form 4884 Should I Complete?” on page 20.         (b) The retirement and pension benefits subtraction based on
+                                                                    the older deceased spouse’s year of birth subject to the limits
+Retirement Benefits from a Deceased Spouse                          available for a single filer.
+Retirement benefits received as a survivor generally have a         The “Which Deduction Do I Claim?” guide may be used
+distribution code of 4 on the federal Form 1099-R. The 1099-R       for assistance. To determine the amount for (a), follow the
+reports retirement benefits to the Internal Revenue Service and     instructions based on your year of birth for either Schedule
+it is sent by the pension administrator paying the benefits.        1, line 24 or 25 starting on page 15. To determine the
+If a surviving spouse claimed a subtraction for retirement and      amount for (b), use “Which Section of Form 4884 Should
+pension benefits on a return jointly filed with the decedent in     I Complete?” on page 20 to complete Section A, B or C of
+the year your spouse died and the surviving spouse has not          Form 4884.
+remarried, then the surviving spouse may claim the retirement
+and pension benefits subtraction that would have applied
+based on the year of birth of the older of the surviving spouse
+or the deceased spouse. If a surviving spouse did not claim                              Which Deduction Do I Claim?
+a subtraction for retirement and pension benefits on a return                                     Claim the larger deduction.
+jointly filed with the decedent in the year your spouse died or
+the surviving spouse has remarried, then claim the retirement           a. Enter your Michigan Standard
+and pension benefits subtraction based on the year of birth of          Deduction based on your year of
+the filer (or older spouse if remarried).                               birth...................................................
+If the surviving spouse was born during the period
+January 1, 1946 through January 1, 1956 and has reached                 b. Enter the retirement and pension
+the age of 67, typically the retirement and pension benefits            benefits deduction based on your older
+                                                                        deceased spouse’s year of birth....
+subtraction cannot be claimed on Form 4884 because the
+surviving spouse would claim a standard deduction on the
+Schedule 1. Except, the surviving spouse may elect to continue
+                                                                        When (a) is larger, claim your Michigan Standard Deduction on
+to claim the retirement and pension benefits subtraction on             Schedule 1 and do not submit Form 4884.
+Form 4884 if the surviving spouse was born during the period
+                                                                        When (b) is larger, submit Form 4884 with a complete filing.
+January 1, 1946 through January 1, 1956 and has reached                 Refer to Form 4884, line 7e instructions on page 19.
+the age of 67, has not remarried, and claimed a subtraction
+for retirement and pension benefits on a return jointly filed
+with the decedent in the year your spouse died. Refer to the
+
+                                                  Retirement Benefits Deduction
+                      Tier 1                                    Tier 2                                              Tier 3
+            Taxpayers born before 1946             Taxpayers born 1946 through 1952                        Taxpayers born after 1952
+       All public benefits received and private   † No retirement deduction on Form               Before Reaching Age 67:
+       benefits up to $56,961 for a single        4884. See Tier 2 Michigan Standard
+       or married filing separate return or       Deduction on Schedule 1, line 24                * † No deduction
+       $113,922 for a joint return
+                                                                                                  After Reaching Age 67:
+                                                                                                  † No retirement deduction on Form
+                                                                                                  4884. See Tier 3 Michigan Standard
+                                                                                                  Deduction on Schedule 1, line 25
+
+       * Taxpayers in Tier 3 who receive pension benefits from employment with governmental agencies not covered by the
+       Social Security Act may be eligible for a pension deduction. See instructions for Form 4884, line 17 and line 18.
+       † Taxpayers who receive pension benefits from a deceased spouse, see “Retirement Benefits from a Deceased
+       Spouse” and “Retirement Benefits Election for Tier 2 and Tier 3 Surviving Spouses”.
+       NOTE: For more detailed information on retirement tiers, see “Who May Claim a Pension Subtraction” on page 17.
+
+18
+                 Line-by-Line Instructions for Pension Schedule (Form 4884)
+Visit www.michigan.gov/iit for help calculating the                 Line 8C: If an individual has multiple retirement and
+retirement and pension subtraction.                                 pension benefits from the same Payer FEIN and distribution
+Before completing Form 4884, refer to “Which Section of             code, combine those amounts on the same line.
+Form 4884 Should I Complete?”                                       Line 8D: List the distribution code from box 7 of the federal
+NOTE: For purposes of this form, single limits apply to             Form 1099-R.
+taxpayers who are married filing separately.                        Line 8F: Include the taxable amount of retirement or pension
+Lines not listed are explained on the form.                         reported in federal AGI. Use these amounts when completing
+Lines 1, 2, and 3: Enter your name(s) and Social Security           the applicable section in Part 4. If you are a part-year resident
+number(s). If you are married filing separate returns, enter        only use the portion from the Michigan Schedule NR, line 10
+both Social Security numbers, but do not enter your spouse’s        column B.
+name.                                                               Line 9: For purposes of this line, single limits apply to
+Lines 4 and 5: Enter your year(s) of birth. If you are married      taxpayers who are married filing separately.
+and filing separately, do not enter your spouse’s year of birth.    Line 10: If you or your spouse reported any retirement and
+Line 6: Check the box if both criteria are met:                     pension benefits from service in the U.S. Armed Forces or
+                                                                    Michigan National Guard, or taxable railroad retirement
+• If the older of you or your spouse (if filing a joint return)
+                                                                    benefits reported on Schedule 1, line 11, enter these amounts
+    was born after January 1, 1956 (or was born in 1955 and
+                                                                    on this line.
+    died during the tax year before reaching age 67)
+                                                                    Line 16: Carry this amount to Schedule 1, line 26. Do not
+• You or your spouse (if filing a joint return) were retired as
+                                                                    complete Section B or Section C.
+    of January 1, 2013 and also received retirement benefits
+    from SSA exempt employment.                                     Line 17: If you checked either box 23C or 23G from
+Lines 7a through 7c: If you are receiving retirement and            Schedule 1, the maximum is increased by $15,000. If you
+pension benefits from a deceased spouse or are claiming the         checked both boxes 23C and 23G the maximum is increased
+                                                                    by $30,000.
+retirement and pension benefits subtraction based on your
+deceased spouse’s year of birth, enter your deceased spouse’s       If the older of you or your spouse was born after
+name, Social Security number and year of birth. If you are          January 1, 1956, was retired as of January 1, 2013 and
+filing your final joint tax return because your spouse died         received retirement benefits from SSA exempt employment,
+during the tax year, do not complete Part 2 or check box 8B.        you should use Section B to calculate the deduction for
+                                                                    retirement and pension benefits. These taxpayers may deduct
+NOTE: When completing Form 4884, surviving spouse
+                                                                    up to $35,000 in qualifying retirement and pension benefits if
+means the deceased spouse died prior to the current tax year
+                                                                    single or married filing separately or $55,000 if married filing
+(e.g., when filing a 2022 return the spouse died in 2007).
+                                                                    a joint return. If both spouses on a joint return qualify, the
+Deceased spouse benefits do not include benefits from a
+                                                                    maximum deduction increases to $70,000.
+spouse who died in 2022.
+                                                                    If the older of you or your spouse (if filing a joint return) was
+Line 7d: Check the box if your deceased spouse was born             born in 1955 and died during the tax year before reaching
+after 1952, was retired as of January 1, 2013, and received         age 67, retired as of January 1, 2013 and received retirement
+retirement benefits from SSA exempt employment.                     benefits from SSA exempt employment, use Section B to
+Line 7e: Check the box if you are a surviving spouse who            calculate the deduction for retirement and pension benefits.
+meets all the following conditions and are electing to              If you are the unremarried spouse of a decedent who was
+claim the retirement and pension benefits subtraction on            born during the period January 1, 1946 to December 31,
+Form 4884, based on the year of birth of your older deceased        1952 who had not reached the age of 67 or of a decedent who
+spouse.                                                             was born after 1952 who had received retirement benefits
+(1) Born after 1945 and is at least age 67 by                       from employment exempt from social security in the year
+    December 31, 2022 and                                           your spouse died and had retired as of January 1, 2013, use
+(2) Has not remarried since your spouse died and                    Section B to calculate the deduction for retirement and
+(3) Claimed a subtraction for retirement and pension benefits       pension benefits.
+     on a return jointly filed with the decedent in the year they   If you have taxable railroad retirement benefits or
+     died                                                           qualifying retirement and pension benefits from service
+For more information, see “Retirement Benefits Election for         in the U.S. Armed Forces or Michigan National Guard that
+Tier 2 and Tier 3 Surviving Spouses” on page 18.                    was deducted on Schedule 1, line 11, use Worksheet 3 to
+Line 8: If you have more than eight qualifying entries,             determine your allowable subtraction.
+continue those entries on the 2022 Michigan Pension                 Carry this amount to Schedule 1, line 26. Do not complete
+Continuation Schedule (Form 4973). If you are married filing        Section A or Section C.
+separate returns, only report your qualifying retirement and        Line 18: If you checked box 23C or 23G on
+pension benefits here, do not include your spouse’s retirement      Schedule 1 and the older of you or your spouse was born
+and pension benefits.                                               after January 1, 1956 but before January 2, 1961, enter all
+Line 8B: For each qualifying retirement and pension benefit         qualifying retirement and pension benefits you received,
+attributable to a deceased spouse put an “X” in column 8B.          up to $15,000. If both boxes 23C and 23G on Schedule 1
+See instructions for line 7 for more information on deceased        were checked on a joint return, the maximum deduction is
+spouse benefits.                                                    $30,000. If you are the unremarried spouse of a decedent
+                                                                    who was born after 1952, had reached age 62 and received
+                                                                                                                                  19
+retirement benefits from employment exempt from Social                   For additional information and to determine your allowable
+Security in the year your spouse died, enter all qualifying              subtraction, refer to the “Worksheet for Filers with Taxable
+retirement and pension benefits you received up to $15,000.              Railroad Retirement Benefits or Qualifying Retirement and
+If the older of you or your spouse (if filing a joint return)            Pension Benefits from Service in the U.S. Armed Forces
+was born in 1955 and died during the tax year before                     or Michigan National Guard and Completing Section C of
+reaching age 67, and received retirement benefits from                   Form 4884” available on Treasury’s website.
+employment exempt from Social Security, use Section C to                 Carry this amount to Schedule 1, line 26. Do not complete
+calculate the deduction for retirement and pension benefits.             Section A or Section B.
+Recipients who deduct taxable railroad retirement
+benefits or military retirement benefits due to service in
+the U.S. Armed Forces or Michigan National Guard on
+Schedule 1, line 11 may have lower deduction limits on
+this line if the Schedule 1, line 11 totals more than $41,961.
+                                      Which Section of Form 4884 Should I Complete?
+ Using the information from line 8, complete Section A, Section B, or Section C. To determine which section of the form to complete,
+ answer the following questions. The first two questions will establish information about the key person, which will be referenced
+ throughout the remainder of the questionnaire and help determine which section should be completed.
+ 1. What is your current filing status?
+     Single: If you claimed a subtraction for retirement and pension benefits on a return jointly filed with the decedent in the year your
+             spouse died, the key person is the older of you or your deceased spouse who died prior to 2022, whoever has the earlier year of
+             birth. Otherwise, the key person is you.
+     Married filing jointly: The key person is the older of you or your spouse. If either of you have a deceased spouse who died prior to
+           2022, you are not eligible to claim the retirement and pension benefits subtraction based on the deceased spouse’s year of birth.
+     Married filing separately: The key person is you. If you have a deceased spouse, you are not eligible to claim the retirement and
+           pension benefits subtraction based on your deceased spouse’s year of birth.
+ 2. What is the key person’s year of birth?
+ 3. Does filer or spouse receive qualified retirement benefits that are included in AGI?
+     Yes: Continue to question 4.
+     No: You are not eligible for a retirement and pension benefits subtraction. Do not file Form 4884.
+ 4. Was the key person born during the period January 1, 1946 through January 1, 1956?
+     Yes: Continue to question 5.
+     No: Continue to question 6.
+ 5. Did the key person reach age 67?
+     Yes: Do not file Form 4884. If you or your spouse were born during the period January 1, 1946 through January 1, 1956, use Schedule 1,
+          line 24 or 25 (see instructions starting on page 15).
+     No: If the key person was born during January 1, 1946 through December 31, 1952, complete Section B of Form 4884.
+         If the key person was born during January 1, 1953 through January 1, 1956, continue to question 7.
+ 6. Was the key person born prior to January 1, 1946?
+     Yes: Complete Section A of Form 4884.
+     No: Continue to question 7.
+ 7. Answer the question below that corresponds to your current filing status:
+     Single: Do you or your deceased spouse receive retirement benefits from SSA exempt employment and were retired as of January 1,
+             2013?
+     Married filing jointly: Do you or your spouse receive retirement benefits from SSA exempt employment and were retired as of
+           January 1, 2013?
+     Married filing separately: Do you receive retirement benefits from SSA exempt employment and were retired as of January 1, 2013?
+     Yes: Complete Section B of Form 4884.
+     No: Continue to question 8.
+ 8. Answer the question below that corresponds to your current filing status:
+     Single: Do you or your deceased spouse receive retirement benefits from SSA exempt employment and have reached age 62?
+     Married filing jointly: Do you or your spouse receive retirement benefits from SSA exempt employment and have reached age 62?
+     Married filing separately: Do you receive retirement benefits from SSA exempt employment and have reached age 62?
+     Yes: Complete Section C of Form 4884.
+     No: You are not eligible for a retirement and pension benefits subtraction. Do not file Form 4884.
+
+20
+Worksheet 3 for Filers with Taxable Railroad Retirement Benefits or Qualifying Retirement and Pension Benefits
+ from Service in the U.S. Armed Forces or Michigan National Guard and Completing Section B of Form 4884
+   1. Enter military retirement benefits due to service in the U.S. Armed Forces or Michigan National
+      Guard and taxable railroad retirement benefits reported on Schedule 1, line 11 ..........................                                           1.                              00
+   2. Enter public retirement and pension benefits reported on Form 4884, line 8................................                                          2.                              00
+   3. Add lines 1 and 2...........................................................................................................................        3.                              00
+   4. Enter private retirement and pension benefits reported on Form 4884, line 8 ..............................                                          4.                              00
+   5. Enter $56,961 if single or $113,922 if filing jointly..........................................................................                     5.                              00
+   6. Subtract line 3 from line 5. If less than zero, enter $0 ..................................................................                         6.                              00
+   7. Enter the smaller of line 4 or line 6 ................................................................................................              7.                              00
+  8. Add line 2 and line 7 ......................................................................................................................         8.                              00
+  9. Enter $20,000 if single or $40,000 if filing jointly. Higher limits apply if you checked Schedule 1,
+     box 23C or 23G (see line 11 below) ..............................................................................................                    9.                              00
+ 10. Enter the smaller of line 8 or line 9 here and on Form 4884, line 17.............................................                                  10.                               00
+Calculation for filers with benefits from employment exempt from the Social Security Act
+ 11. Enter $20,000 if single or $40,000 if filing jointly ...........................................................................                   11.                               00
+ 12. If you checked box 23C or 23G on Schedule 1, enter $15,000 for each box checked .................                                                  12.                               00
+ 13. Add line 11 and line 12. This is your maximum deduction for line 9 of this Worksheet ................                                              13.                               00
+
+
+
+                                                                   Form 4884 Various Scenarios
+Scenario 1: Joint filer with the older spouse born prior to January 1, 1946 (Tier 1) with private and
+public retirement/pension benefits.
+Jerry and Beverly are filing a joint return. Jerry was born in 1943 and is receiving a public pension of $50,000 with a distribution
+code of 7. Beverly was born in 1946 and is receiving a private pension of $70,000 with a distribution code of 7.
+    Step 1:        After completing lines 1 through 3, Jerry and Beverly enter 1943
+                   on line 4 and 1946 on line 5.
+    Step 2:        They complete row 1 of line 8 by entering an X in Public for 8A,
+                   the payer FEIN in 8C, the distribution code 7 in 8D, the name of
+                   the payer in 8E and $50,000 in 8F......................................................                    Line 8F, Row 1........................           $50,000
+                   They complete row 2 of line 8 by entering an X in Private for 8A,
+                   the payer FEIN in 8C, the distribution code 7 in 8D, the name of
+                   the payer in 8E and $70,000 in 8F .....................................................                    Line 8F, Row 2.........................          $70,000
+    Step 3:        Jerry and Beverly refer to the questionnaire on page 20 to decide
+                   which Section of Form 4884 to complete. They are filing married
+                   filing jointly so the key person is Jerry, the older of the two
+                   spouses. For question 2, they enter Jerry’s year of birth as 1943.
+                   They answer yes to question 3, no to question 4, yes to question 6
+                   and complete Section A of Form 4884.
+    Step 4:        They enter $113,922 on line 9 as they are married filing jointly.......                                    Line 9 .......................................   $113,922
+
+
+    Step 5:        They leave line 10 blank as it does not apply to them .......................                              Line 10 .....................................    leave blank
+    Step 6:        They subtract line 10 from line 9 and enter $113,922 on line 11 ......                                     Line 11 ....................................     $113,922
+
+    Step 7:        They enter $50,000 on line 12, the total of their public pension
+                   benefits ...............................................................................................   Line 12 .....................................    $50,000
+
+
+    Step 8:        They subtract line 12 from line 11 and enter $63,922 on line 13. .....                                     Line 13 .....................................    $63,922
+    Step 9:        They enter $70,000 on line 14, the total of their private pension
+                   benefits ...............................................................................................   Line 14 .....................................    $70,000
+  Step 10:         They enter $63,922, the smaller of lines 13 or 14, on line 15............                                  Line 15 .....................................  $63,922
+  Step 11:         They add lines 12 and 15, enter $113,922 on line 16 and carry this                                         Line 16. ..................................... $113,922
+                   amount to Schedule 1, line 26...................................................................           Schedule 1, line 26.................... $113,922
+                                                                                                                                                                                          21
+ Scenario 2: Single filer born in Tier 2 receiving surviving spouse benefits from a deceased
+ spouse born prior to January 1, 1946 (Tier 1), has not remarried, claimed a subtraction for
+ retirement and pension benefits on a return jointly filed with the decedent in the year the spouse
+ died, and is electing the retirement and pension benefits subtraction.
+ For tax year 2019, Bob and Mary filed a joint return. Bob was born in 1944 and died October 15, 2019. Bob had a private pension.
+ Mary was born in 1952 and received a public pension. On the return jointly filed with Bob in the year he died, they claimed a
+ subtraction for retirement and pension benefits.
+ For tax year 2022, Mary continues to receive her public pension of $46,000 and is also receiving surviving spouse benefits from
+ Bob’s private pension of $7,000. As Mary has not remarried since Bob’s death, she follows the instructions under “Retirement
+ Benefits Election for Tier 2 and Tier 3 Surviving Spouses” on page 18 to determine if she will claim the standard deduction
+ allowed by her year of birth or the retirement and pension benefits subtraction allowed by her deceased spouse’s year of birth.
+
+      Step 1: Mary determines her Tier 2 Michigan Standard Deduction would
+              be $20,000.
+      Step 2: In order to compare her Michigan Standard Deduction amount
+              to the retirement and pension benefits subtraction, Mary also
+              completes Form 4884. After completing lines 1 through 3, Mary
+              enters 1952 on line 4. She enters Bob’s full name on line 7a, his
+              Social Security number on line 7b and 1944 on line 7c. Bob did
+              not meet the qualification on box 7d, so Mary skips 7d. Mary
+              checks the box on line 7e.
+      Step 3: Mary completes row 1 of line 8 by entering an X in Public for
+              8A, the payer FEIN in 8C, the distribution code in 8D, the name
+              of payer in 8E, and $46,000 in 8F...................................................   Line 8F, Row 1. ........................ $46,000
+                She completes row 2 of line 8 by entering an X in Private for 8A,
+                an X in 8B, the payer FEIN in 8C, the distribution code in 8D,
+                the name of payer in 8E, and $7,000 in 8F .....................................      Line 8F, Row 2. ........................ $7,000
+      Step 4: Mary refers to the questionnaire on page 20 to determine which
+              Section of Form 4884 to complete. Since Mary’s current filing
+              status on her return is single, and she claimed a subtraction for
+              retirement and pension benefits on a return jointly filed with her
+              deceased spouse in the year he died, the key person is Bob, the
+              older of Mary and her deceased spouse. Since Bob is the key
+              person, his year of birth of 1944 is entered on question 2. Mary
+              answers yes to question 3, no to question 4, and yes to question 6,
+              so she completes Form 4884 using Section A.
+
+      Step 5:   She enters $56,961 on line 9 as she is filing single ........................        Line 9........................................   $56,961
+      Step 6:   She leaves line 10 blank as it does not apply to her.......................          Line 10......................................    leave blank
+      Step 7:   She subtracts line 10 from line 9 and enters $56,961 on line 11....                  Line 11. .....................................   $56,961
+      Step 8:   She enters $46,000, her public pension, on line 12.. .....................           Line 12......................................    $46,000
+      Step 9: Mary subtracts line 12 from line 11 and enters $10,961 on line 13                      Line 13...................................... $10,961
+
+     Step 10: Mary enters $7,000, the total private pension benefits, on line 14                     Line 14...................................... $7,000
+
+     Step 11: She enters $7,000, the smaller of lines 13 or 14, on line 15...........                Line 15...................................... $7,000
+     Step 12: She adds lines 12 and 15, enters $53,000 on line 16......................              Line 16...................................... $53,000
+     Step 13: Mary makes the election to claim the retirement and pension
+              benefits subtraction ($53,000) allowed by Bob’s year of birth
+              instead of her Tier 2 Michigan Standard Deduction ($20,000)                            Schedule 1, line 24 .................            $0
+              allowed by her year of birth because it is the larger deduction .....                  Schedule 1, line 26 .................            $53,000
+
+
+
+
+22
+Scenario 3: Single filer born in Tier 2 receiving surviving spouse benefits from a deceased
+spouse born prior to January 1, 1946 (Tier 1), has not remarried, claimed a subtraction for
+retirement and pension benefits on a return jointly filed with the decedent in the year the spouse
+died, and is claiming the Michigan Standard Deduction.
+Liam is filing as single, was born in 1947, and is receiving wages of $9,000. Liam’s deceased spouse, Charlotte, was born in
+1942 and died in 2018. Liam is receiving $12,000 in surviving spouse benefits from Charlotte’s private pension. Liam has not
+remarried and on the return jointly filed with Charlotte in the year she died, they claimed a subtraction for retirement and
+pension benefits.
+Liam follows the instructions under “Retirement Benefits Election for Tier 2 and Tier 3 Surviving Spouses” on page 18 to
+determine if he will claim the standard deduction allowed by his year of birth or the retirement and pension benefits subtraction
+allowed by his deceased spouse’s year of birth.
+   Step 1: Liam determines his Tier 2 Michigan Standard Deduction would
+           be $20,000.
+   Step 2: In order to compare his Michigan Standard Deduction amount to
+           the retirement and pension benefits subtraction, Liam completes
+           Form 4884. After completing lines 1 through 3, he enters 1947
+           on line 4. He enters Charlotte’s full name on line 7a, her Social
+           Security number on line 7b and 1942 on line 7c. Charlotte did
+           not meet the qualification on box 7d, so Liam skips 7d. Liam
+           checks the box on line 7e.
+   Step 3: Liam completes row 1 of line 8 by entering an X in Private for
+           8A, an X in 8B, the payer FEIN in 8C, the distribution code in
+           8D, the name of the payer in 8E, and $12,000 in 8F.......................                               Line 8F, Row 1. ........................ $12,000
+   Step 4: Liam refers to the questionnaire on page 20 to determine which
+           Section of Form 4884 to complete. Since Liam’s current filing
+           status on his return is single, and he claimed a subtraction for
+           retirement and pension benefits on a return jointly filed with his
+           deceased spouse in the year she died, the key person is Charlotte,
+           the older of Liam and his deceased spouse. Since Charlotte is
+           the key person, Charlotte’s year of birth of 1942 is entered on
+           question 2. Liam answers yes to question 3, no to question 4,
+           and yes to question 6, therefore he completes Form 4884 using
+           Section A.
+   Step 5: Liam enters $56,961 on line 9 as he is filing single ......................                             Line 9........................................   $56,961
+   Step 6: He leaves line 10 blank as it does not apply to him........................                             Line 10......................................    leave blank
+   Step 7: He subtracts line 10 from line 9 and enters $56,961 on line 11.....                                     Line 11. .....................................   $56,961
+   Step 8: He leaves line 12 blank. .................................................................              Line 12......................................    leave blank
+   Step 9: Liam subtracts line 12 from line 11 and enters $56,961 on
+           line 13 .............................................................................................   Line 13......................................    $56,961
+  Step 10: He enters 12,000, the total private pension benefits, on line 14 ...                                    Line 14......................................    $12,000
+  Step 11: He enters $12,000, the smaller of lines 13 or 14, on line 15 ..........                                 Line 15......................................    $12,000
+  Step 12: He adds lines 12 and 15, enters $12,000 on line 16. ......................                              Line 16......................................    $12,000
+  Step 13: Liam does not make the election to claim the retirement and
+           pension benefits subtraction ($12,000) allowed by Charlotte’s                                           Do not file Form 4884
+           year of birth because his Tier 2 Michigan Standard Deduction                                            Schedule 1, line 24 .................            $20,000
+           ($20,000) allowed by his year of birth gives the larger deduction.                                      Schedule 1, line 26 .................            $0
+
+
+
+
+                                                                                                                                                                                  23
+ Scenario 4: Filer and spouse both born in Tier 2 with the older spouse born in 1948 and receiving
+ surviving benefits from a deceased spouse born in 1945 (Tier 1).
+ William and Betty are Michigan residents and are filing a joint return. William, born in 1948, is receiving public pension
+ benefits of $10,000 and wages from a part-time job. Betty, born in 1951, is receiving private pension benefits of $20,000.
+ William’s deceased spouse, Johanna, was born in 1945 and died in 2015. William is receiving $7,500 in surviving spouse
+ pension benefits from Johanna’s private pension.
+
+       Step 1: Since William has remarried and has reached the age of 67,
+               William and Betty no longer qualify for a pension deduction.
+               Instead, they qualify for the standard deduction against all
+               income (wages, interest, pension benefits from an older
+               deceased spouse, etc). As the older of William and Betty was
+               born in 1948 (age 74 in 2022), they do not complete Form 4884
+               and instead complete Schedule 1, lines 24 and 25 for the Tier 2
+               Michigan Standard Deduction .....................................................                     Do not file Form 4884.
+
+
+
+Scenario 5: Single filer born after January 1, 1956 (Tier 3) with retirement/pension benefits and
+receiving surviving benefits from a deceased spouse born in 1944 (Tier 1).
+Howard was born in 1960 and is receiving a private pension of $40,000. Howard’s deceased spouse, Edith, was born in 1944
+and died in 2006. On the return jointly filed in 2006, they claimed a subtraction for retirement and pension benefits. Howard is
+currently receiving $30,000 in surviving spouse pension benefits from Edith’s private pension.
+
+      Step 1: After completing lines 1 and 2, Howard enters 1960 on line
+              4. Howard is receiving pension benefits from a deceased
+              spouse, so he then completes line 7. He enters Edith’s full
+              name on line 7a, her Social Security number on line 7b, and
+              1944 on line 7c. Edith did not meet the qualification on box
+              7d, so Howard skips 7d. Howard is also not eligible to check
+              the box on line 7e, so he continues to line 8.
+      Step 2: Howard completes row 1 of line 8 by entering an X in
+              Private for 8A, the payer FEIN in 8C, the distribution code
+              in 8D, the name of the payer in 8E and $40,000 in 8F.............                                 Line 8F, Row 1 . ....................          $40,000
+              He completes row 2 of line 8 by entering an X in Private for
+              8A, an X in 8B, the payer FEIN in 8C, the distribution code
+              in 8D, the name of the payer in 8E and $30,000 in 8F.............                                 Line 8F, Row 2. .....................          $30,000
+      Step 3: Howard refers to the questionnaire on page 20 to decide
+              which Section of Form 4884 to complete. Howard is filing
+              a single return. He claimed a subtraction for retirement and
+              pension benefits on a return jointly filed with his deceased
+              spouse Edith in the year she died, therefore the key person
+              is Edith, the older of Howard and his deceased spouse. For
+              question 2, Howard enters Edith’s year of birth as 1944. He
+              answers yes to question 3, no to question 4, yes to question 6
+              and completes Section A of Form 4884.
+      Step 4: He enters $56,961 on line 9 as he is filing single. ...................                           Line 9.....................................    $56,961
+      Step 5: Howard leaves line 10 blank ....................................................                  Line 10....................................    leave blank
+
+      Step 6: He enters $56,961 on line 11 ..................................................                   Line 11. ...................................   $56,961
+      Step 7: He leaves line 12 blank because he is not receiving public
+              retirement and pension benefits...............................................                    Line 12....................................    leave blank
+      Step 8: He enters $56,961 on line 13. ...................................................                 Line 13....................................    $56,961
+      Step 9: Howard enters $70,000, the total private pension benefits, on
+              line 14. ......................................................................................   Line 14....................................    $70,000
+
+     Step 10: He enters $56,961, the smaller of lines 13 or 14, on line 15 ....                                 Line 15....................................    $56,961
+     Step 11: He adds lines 12 and 15, enters $56,961 on line 16 and                                            Line 16....................................    $56,961
+              carries this amount to Schedule 1, line 26 ...............................                        Schedule 1, line 26. ................          $56,961
+24
+ Scenario 6: Joint filers born after January 1, 1956 (Tier 3) with retirement/pension benefits and
+ receiving surviving benefits from a deceased spouse born in 1944 (Tier 1).
+ Mark and Nancy are filing a joint return. Mark, born in 1957, is receiving a private pension of $25,000. Nancy was born in
+ 1957. Nancy’s deceased spouse, Eduardo, was born in 1944 and died in 2008. Nancy is receiving $35,000 in surviving spouse
+ pension benefits from Eduardo’s private pension.
+   Step 1: In 2008, Nancy and Eduardo filed a joint return claiming
+           a retirement and pension subtraction. But since Nancy has
+           remarried, she is not eligible to claim the retirement and
+           pension benefits subtraction that would have applied based on
+           the year of birth of her deceased spouse. As both Nancy and
+           Mark were born after January 1, 1956 and did not check box
+           23C or 23G on Schedule 1, they are not entitled to a pension
+           subtraction. Do not complete Form 4884 ...................................                       Do not file Form 4884
+
+
+
+Scenario 7: Filer and spouse both born after January 1, 1956 (Tier 3).
+Scott and Lisa are filing a joint return. Scott, born in 1957, is receiving private pension benefits of $30,000. Lisa, born in 1957,
+is receiving an IRA distribution (private pension) of $20,000.
+   Step 1:     As both Scott and Lisa were born after January 1, 1956
+               and did not check box 23C or 23G on Schedule 1, they are
+               not entitled to a pension subtraction. Do not complete
+               Form 4884. ...............................................................................   Do not file Form 4884.
+
+
+
+
+  Scenario 8: Single filer born after January 1, 1956 but before January 2, 1961 (Tier 3) with
+  benefits from SSA exempt employment and who retired after January 1, 2013
+  Leigh is filing as single, was born in 1957, and is receiving pension of $8,000 from SSA exempt employment and a private
+  pension of $10,000. She retired in 2014.
+
+    Step 1: After completing lines 1 and 2, Leigh enters 1957 on line 4.
+    Step 2: Leigh completes row 1 of line 8 by entering an X in Public
+            for 8A, the payer FEIN in 8C, the distribution code in 8D, the
+            name of the payer in 8E and $8,000 in 8F.                                                        Line 8F, Row 1. ........................... $8,000
+            Leigh completes row 2 of line 8 by entering an X in Private
+            for 8A, the payer FEIN in 8C, the distribution code in 8D, the
+            name of the payer in 8E and $10,000 in 8F......................................                  Line 8F, Row 2. ........................... $10,000
+    Step 3: Leigh refers to the questionnaire on page 20 to decide which
+            Section of Form 4884 to complete. Her current filing status
+            is single, so she is the key person. She enters her year of birth
+            of 1957 for question 2. She answers yes to question 3, no to
+            question 4, and no to question 6. She answers no to question 7
+            because she did not retire on or before January 1, 2013. She
+            receives benefits from SSA exempt employment and has reached
+            age 62 so she answers yes to question 8 and completes Section C
+            of Form 4884.
+    Step 4: Since Leigh is single, she enters $15,000, which is the lesser                                   Line 18........................................     $15,000
+            of her total retirement and pension benefits ($18,000) or the                                    Schedule 1, line 23
+            maximum allowable pension deduction ($15,000) on line 18                                         23A. ............................................   1957
+            and on the Schedule 1, line 26............................................................       23B. ............................................   65
+                NOTE: It is important for taxpayers with benefits from SSA                                   23C. ............................................   X
+                exempt employment to check the box(es) on line 23 of the                                     Schedule 1, line 26 .....................           $15,000
+                Schedule 1.
+
+
+
+
+                                                                                                                                                                           25
+     Scenario 9: Single filer born after January 1, 1956 (Tier 3), received retirement benefits from SSA
+     exempt employment and was retired as of January 1, 2013.
+     Matt is filing as single, was born in 1960 and retired April 30, 2012 and is receiving benefits from SSA exempt employment of
+     $12,000 and a private pension of $30,000.
+       Step 1: After completing lines 1 and 2, Matt enters 1960 on line 4.
+
+       Step 2: Since Matt was born after January 1, 1956, was retired as of
+               January 1, 2013, and received benefits from SSA exempt
+               employment, he checks the box on line 6........................................      Line 6..........................................    X
+       Step 3: Matt completes row 1 of line 8 by entering an X in Public for
+               8A, the payer FEIN in 8C, the distribution code in 8D, the
+               name of the payer in 8E and $12,000 in 8F.                                           Line 8F, Row 1 ...........................          $12,000
+               Matt completes row 2 of line 8 by entering an X in Private
+               for 8A, the payer FEIN in 8C, the distribution code in 8D, the
+               name of the payer in 8E and $30,000 in 8F..................................          Line 8F, Row 2 ...........................          $30,000
+       Step 4: Matt refers to the questionnaire on page 20 to decide which
+               Section of Form 4884 to complete. His current filing status
+               is single, so he is the key person. For question 2, he enters
+               his year of birth of 1960. He answers yes to question 3, no
+               to question 4, and no to question 6. After answering yes to
+               question 7, Matt completes Section B of Form 4884.
+       Step 5: Since Matt is single, he enters $35,000, which is the lesser
+               of his total retirement and pension benefits ($42,000) or the                        Line 17. .......................................    $35,000
+               maximum allowable pension deduction ($35,000) on line 17                             Schedule 1, line 23
+               and on the Schedule 1, line 26....................................................
+                                                                                                    23A. ............................................   1960
+                  NOTE: It is important for taxpayers with benefits from SSA
+                                                                                                    23B. ............................................   62
+                  exempt employment to check the box(es) on line 23 of the
+                  Schedule 1.                                                                       23C. ............................................   X
+                                                                                                    23D. ............................................   X
+                                                                                                    Schedule 1, line 26 .....................           $35,000
+
+                General Information - Homestead Property Tax Credit (MI-1040CR)
+The request for your Social Security number is authorized                             students and others whose permanent homes are not in
+under USC Section 42. Social Security numbers are used by                             Michigan are not Michigan residents. Domicile continues
+Treasury to conduct matches against benefit income provided                           until you establish a new permanent home.
+by the Social Security Administration and other sources                               Property tax credit claims may not be submitted on
+to verify the accuracy of the home heating and property                               behalf of minor children. Filers claimed as a dependent
+tax credit claims filed for mandatory federal reporting                               on someone else’s return see instructions for line 24 on
+requirements and to deter fraudulent filings.                                         page 32 to correctly report support received.
+Who May Claim a Property Tax Credit                                                   You may not claim a property tax credit if your total
+You may claim a property tax credit if all of the following                           household resources are over $63,000. In addition, you
+apply:                                                                                may not claim a property tax credit if your taxable value
+                                                                                      exceeds $143,000 (excluding vacant farmland classified as
+• Your homestead is located in Michigan                                               agricultural). The computed credit is reduced by 10 percent
+• You were a Michigan resident at least six months of 2022                            for every $1,000 (or part of $1,000) that total household
+• You own your Michigan homestead and property taxes                                  resources exceed $54,000. If filing a part-year return, you
+   were levied in 2022, or you paid rent under a rental                               must annualize total household resources to determine if the
+   contract.                                                                          income limitation applies. See “Annualizing Total Household
+You can have only one homestead at a time, and you must be                            Resources” on page 29.
+the occupant as well as the owner or renter. Your homestead
+can be a rented apartment or a mobile home on a lot in a                              Which Form to File
+mobile home park. A vacation home or income property is                               Most filers should use the MI-1040CR in this booklet. If you
+not considered your homestead.                                                        are blind and own your homestead, are in the active military,
+Your homestead is in your state of domicile. Domicile is the                          are an eligible veteran, or an eligible veteran’s surviving
+place where you have your permanent home. It is the place                             spouse, complete forms MI-1040CR and MI-1040CR-2
+to which you plan to return whenever you go away. College                             (available on Treasury’s website.) Use the form that gives
+                                                                                      you a larger credit.
+26
+

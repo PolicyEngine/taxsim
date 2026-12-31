@@ -1,0 +1,95 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MT/2021/2021%20form%202441-m.pdf
+SHA-256 of the PDF: af75c546735635e9d6a887ff9de1ca7205384f6a4ff08c28da1464c0955eb79a
+
+                                                                                                                                          Form 2441-M
+                           2021 Child and Dependent Care Expense Deductions                                                                  V1 6/2021
+                                                                  15-30-2131, MCA                                                        Clear Form
+                                                                                                                       Social Security Numbers
+ Your First Name and Initial                         Last Name
+                                                                                                                               -         -
+ Spouse’s First Name and Initial                     Last Name
+                                                                                                                               -         -
+
+
+
+  1. Enter the number of qualifying individuals you cared for in 2021                                                           1.
+  2. Enter the lesser of your actual amount of dependent care expenses paid
+     in 2021, or the amount listed below
+       ● $2,400 for one qualifying individual
+       ● $3,600 for two qualifying individuals
+       ● $4,800 for three or more qualifying individuals                                                                        2.
+  3. Add the amounts in columns A and B, line 14 of Form 2
+       ● If line 3 above is $18,000 or less, stop here and enter the amount from
+         line 2 above on Form 2, Itemized Deductions Schedule, line 14.
+         (If you are married filing separately on the same form, enter one-half of
+         the amount from line 2 in columns A and B.)
+       ● If line 3 is $18,001 or greater, complete lines 4 through 7 below.                                                     3.
+  4. Your Montana adjusted gross income base amount is entered here                                                             4.        $18,000
+  5. Subtract line 4 from line 3                                                                                                5.
+  6. Multiply line 5 by 50% (0.50)                                                                                              6.
+  7. Subtract line 6 from line 2.
+       ● If your result is zero or less, stop here, you are not allowed this deduction.
+       ● If your result is greater than zero, enter the amount from line 7 above on
+         Form 2, Itemized Deductions Schedule, line 14.
+         (If you are married filing separately on the same form, enter one-half of
+         the amount from line 7 in columns A and B.)
+     This is your child and dependent care expense deduction.                                                                   7.
+
+
+
+
+If you file your Montana tax return electronically, you do not need to mail this form to us unless we ask you for a copy. When you file electronically, you
+represent that you have retained the required documents in your tax records and will provide them upon the department’s request.
+                                              Form 2441-M Instructions
+Am I eligible to claim the child and dependent care                What if the expense qualifies as both
+expense deduction?                                                 an employment-related expense and a
+                                                                   medical expense?
+You are eligible to take this deduction if you paid expenses for
+household and dependent care services necessary for gainful        You may treat it as either an employment-related expense
+employment in order to maintain a household that includes,         or a medical expense as long as you do not deduct it twice.
+as a member of the household, one or more qualifying
+                                                                   If you treat the deduction as a medical expense, the part of
+individuals.
+                                                                   that expense that is not deductible because of the medical
+A qualified individual is a:                                       itemized deduction limitation cannot be used as part of your
+                                                                   employment-related expenses.
+   ● dependent under the age of 15 that you may claim as
+     a dependent on your income tax return; or                     Administrative Rules of Montana: 42.15.427
+   ● dependent who, regardless of age, is unable to care           Questions? Call us at (406) 444-6900, or Montana Relay
+     for himself or herself because of a physical or mental        at 711 for the hearing impaired.
+     illness; or
+   ● spouse who is unable to care for himself or herself
+     because of a physical or mental illness.
+Important: You cannot claim this deduction for payments
+made to:
+   1. individuals that you claim as dependents on your
+      Montana income tax return in the same tax year; or
+   2. your child, if the child hasn’t turned 19 years old by the
+      end of the tax year.
+
+How do I determine if I maintain a household that
+entitles me to claim this deduction?
+If you furnish over half the cost to maintain the household
+for the tax year, you qualify as maintaining a household. If
+you are married, both you and your spouse are required to
+provide over half the cost to maintain the household.
+The cost to maintain a household includes, but is not limited
+to, expenses paid for property taxes, property insurance,
+mortgage interest, rent, utilities, upkeep, repairs and food
+consumed on the premises. Expenses do not include such
+costs as clothing, education, medical treatment, vacations,
+life insurance or transportation.
+
+If I care for my own child in my licensed daycare do I
+qualify for this deduction?
+You qualify for this deduction if you are a licensed and
+registered daycare provider who operates a family daycare
+home or a group daycare home and care for your own child
+and at least one unrelated child. The amount of dependent
+care expenses that you can claim for your own child cannot
+be greater than the amount you charge for the care of an
+unrelated child. Your expenses are equal to the expenses
+that you charge for a child of the same age and for the same
+number of hours of care regardless of whether you actually
+paid these expenses for the care of your child or not.
+

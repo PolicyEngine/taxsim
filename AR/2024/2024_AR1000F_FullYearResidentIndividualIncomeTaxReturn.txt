@@ -1,0 +1,269 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2024/2024_AR1000F_FullYearResidentIndividualIncomeTaxReturn.pdf
+SHA-256 of the PDF: e36f388c53c1a72fb8afb26b5bc71a152389d68ff5ff21bfe40f8fa2a13b30fc
+
+                                                                                 PRINT FORM                                                                              CLEAR FORM
+
+2024 AR1000F
+ARKANSAS INDIVIDUAL
+                                                                                                                                  ITAR241                                                                                                         P1
+INCOME TAX RETURN
+Full Year Resident
+                                                                                                                                                                            CHECK BOX IF
+                                                                                                                                                                          AMENDED RETURN                                                  Software ID
+-DQ'HFRU¿VFDO\HDUHQGLQJ ____________ , 20 ____                                                                                                                                                                       DFA WEB
+                        3ULPDU\¶VOHJDO¿UVWQDPH                                         MI              /DVWQDPH                                                                     3ULPDU\¶VVRFLDOVHFXULW\QXPEHU
+                                                                                                                                                                                &KHFNLI
+                                                                                                                                                                                'HFHDVHG
+                        6SRXVH¶VOHJDO¿UVWQDPH                         MI              /DVWQDPH                                                                     6SRXVH¶VVRFLDOVHFXULW\QXPEHU
+                                                                                                                                                                                &KHFNLI
+                                                                                                                                                                                'HFHDVHG
+                        0DLOLQJDGGUHVV(number and street, P.O. box or rural route)
+                                                                                                                                                                                                     &KHFNLIDGGUHVVLVRXWVLGH86
+
+
+
+
+ TAXPAYER INFORMATION
+                        &LW\                                             6WDWHRUSURYLQFH                      ZIP                                              )RUHLJQFRXQWU\QDPH
+
+
+                        3ULPDU\HPDLO                                                                                                 6HFRQGDU\HPDLO
+
+
+                                      Check the box if you want us to mail                                         Check here if you want a tax booklet                                            &KHFNWKLVER[LI\RXKDYHÀOHGDVWDWH
+                                      you a paper Form 1099-G next year.                                           mailed to you next year.                                                        extension or an automatic federal extension
+
+                                                                                                                                      ,VVXHGDWH                                                           ([SLUDWLRQGDWH
+                        '/6WDWH,'                                                     <RXUVWDWH                                  PPGG\\\\                                                          PPGG\\\\
+
+
+                                                                                                                                      ,VVXHGDWH                                                           ([SLUDWLRQGDWH
+                        '/6WDWH,'                                                     6SRXVHVWDWH                                PPGG\\\\                                                          PPGG\\\\
+
+
+                                         6LQJOH(Or widowed before 2024 or divorced at end of 2024)                                                        0DUULHG¿OLQJVHSDUDWHO\RQWKHVDPHUHWXUQ
+
+
+
+ FILING STATUS
+                         2.                 0DUULHG¿OLQJMRLQW (Even if only one had income)                                                      5.            0DUULHG¿OLQJVHSDUDWHO\RQGLႇHUHQWUHWXUQV
+                                                                                                                                                                (QWHUVSRXVH¶VQDPHKHUHDQG661DERYH _______________
+                         3.                 +HDGRIKRXVHKROG(See instructions)
+                                            ,IWKHTXDOLI\LQJSHUVRQZDV\RXUFKLOGEXWQRW\RXUGHSHQGHQW                                       6.            6XUYLYLQJVSRXVHZLWKGHSHQGHQWFKLOG
+                                           HQWHUFKLOG¶VQDPHKHUH ______________________________                                                             <HDUVSRXVHGLHG(See instructions) _____________________
+
+                        7A.             <RXUVHOI                      65 or over                          6SHFLDO                           %OLQG                       'HDI                     +HDGRIKRXVHKROGVXUYLYLQJVSRXVH
+                                                                                                                                                                                                       (Filing status 3 only)     (Filing status 6 only)
+
+                                        6SRXVH                        65 or over                          6SHFLDO                           %OLQG                       'HDI
+
+                        0XOWLSO\QXPEHURIER[HVFKHFNHG .................................................................................................................................................7A       X $29 =                                 00
+                        Dependents (Do not list yourself or spouse)
+                                            )LUVWQDPH/DVWQDPH                            'HSHQGHQW¶VVRFLDOVHFXULW\QXPEHU                                    'HSHQGHQW¶VUHODWLRQVKLSWR\RX
+
+
+
+
+ PERSONAL TAX CREDITS
+                        1.
+
+                        2.
+
+                        3.
+
+                        4.
+
+                        5.
+
+                        6.
+
+                        %0XOWLSO\QXPEHURIDEPENDENTSIURPDERYH.......................................................................................7B                                                      X $29 =                                 00
+
+                        7C. TOTAL PERSONAL TAX CREDITS: (Add lines 7A and 7B. Enter total here and on line 34) .........................................7C                                                                                                 00
+
+                                     Individuals with Developmental Disabilities Credit (AR1000-DD - formerly AR1000RC5) now on Form AR1000TC
+
+
+
+
+AR1000F, Page 1 (R 8/19/2024)
+                                                                                                      ITAR242                                                                             P2
+Primary SSN _______- _____- ________
+                                                                                                                                                      (A) Primary/Joint        (B) Spouse’s Income
+                                        ROUND ALL AMOUNTS TO WHOLE DOLLARS                                                                                   Income                 Status 4 Only
+
+                    8. :DJHVVDODULHVWLSVHWF(Attach W-2s) ..................................................................... 8                                  00                         00
+
+                    9. 0LOLWDU\SD\            Primary                                 00     Spouse                                 00
+
+                   10. ,QWHUHVWLQFRPH (If over $1,500, attach AR4) .............................................................10                                      00                         00
+
+                   11. 'LYLGHQGLQFRPH(If over $1,500, attach AR4) .........................................................11                                          00                         00
+
+                   12. $OLPRQ\DQGVHSDUDWHPDLQWHQDQFHUHFHLYHG 12                                         00                         00
+
+                   13. %XVLQHVVRUSURIHVVLRQDOLQFRPH(Attach federal Sch. C) ...........................................13                                             00                         00
+
+                   14. &DSLWDOJDLQV ORVVHV IURPVWRFNVERQGVHWF (Attach federal Sch. D) .......................... 14                                              00                         00
+
+                   15. 2WKHUJDLQVRU ORVVHV (See instructions) .................................................................15                                    00                         00
+
+                   16. 1RQTXDOL¿HG,5$GLVWULEXWLRQVDQGWD[DEOHDQQXLWLHV(Attach All 1099Rs) ................16                                                       00                         00
+
+
+ INCOME
+                   17. 0LOLWDU\UHWLUHPHQWPrimary                                       00 Spouse                                   00
+
+                   18A. 3ULPDU\HPSOR\HUSHQVLRQSODQ V TXDOL¿HG,5$ V (See inst., attach 1099Rs)
+                                                   00 Taxable                            00 Less                                               18A                        00
+                        Gross                                                                $6,000
+                   18B. 6SRXVHHPSOR\HUSHQVLRQSODQ V TXDOL¿HG,5$ V (See inst., attach 1099Rs)
+                                                                                                                                               18B                        00                         00
+                        Gross                   00 Taxable                          00 Less
+                                                                                                                     $6,000
+                   19. 5HQWVUR\DOWLHVSDUWQHUVKLSVHVWDWHVWUXVWVHWF(Attach federal Sch. E) ................19                                                  00                         00
+
+                   20. )DUPLQFRPH(Attach federal Sch. F) ....................................................................... 20                                    00                         00
+
+                   21. 8QHPSOR\PHQW 21                       00                         00
+
+                   22. 2WKHULQFRPHGHSUHFLDWLRQGLႇHUHQFHV (Attach Form AR-OI) .................................. 22                                                    00                         00
+
+                   23. TOTAL INCOME: (Add lines 8 through 22) .......................................................... 23                                               00                         00
+
+                   24. TOTAL ADJUSTMENTS: (Attach Form AR1000ADJ) ......................................... 24                                                            00                         00
+
+                   25. ADJUSTED GROSS INCOME: (Subtract line 24 from line 23) ......................... 25                                                                00                         00
+
+                   26. 6HOHFWWD[WDEOH 6HOHFWRQO\RQH                                                                                     26
+                   27.     /RZLQFRPHWDEOH  See line 26 instructions
+                           6WDQGDUGGHGXFWLRQ 6HHLQVWUXFWLRQV 
+                           ,WHPL]HGGHGXFWLRQV (Attach AR3)                                                                                    27                         00                         00
+
+
+
+
+ TAX COMPUTATION
+                   28. NET TAXABLE INCOME: (Subtract line 27 from line 25) ................................. 28                                                           00                         00
+
+                   29. TAX: (Enter tax from tax table) ................................................................................29                                 00                         00
+
+                   30. &RPELQHGWD[ (Add amounts from line 29, columns A and B) .............................................................. 30                                                   00
+
+                   31. (QWHUWD[IURP/XPS6XP'LVWULEXWLRQ$YHUDJLQJ6FKHGXOH(Attach AR1000TD) .................................... 31                                                            00
+
+                   32. $GGLWLRQDOWD[RQ,5$DQGTXDOL¿HGSODQZLWKGUDZDODQGRYHUSD\PHQW (See instructions) .......................... 32                                                          00
+
+                   33. TOTAL TAX: (Add lines 30 through 32) .................................................................................................33                                      00
+
+                   34. 3HUVRQDOWD[FUHGLW V (Enter total from line 7C) ...................................................... 34                                       00
+
+
+
+
+ TAX CREDITS
+                   35. &KLOGFDUHFUHGLW(Attach AR2441) ............................................................................. 35                                00
+
+                   36. 2WKHUFUHGLWV(Attach AR1000TC) .............................................................................36                                   00
+
+                   37. TOTAL CREDITS: (Add lines 34 through 36) ........................................................................................37                                           00
+
+                   38. NET TAX: (Subtract line 37 from line 33. If line 37 is greater than line 33, enter 0) ...................................38                                                   00
+
+
+
+
+AR1000F Page 2 (R 6/3/2024)
+                                                                                                                  ITAR243                                                                                        P3
+Primary SSN _______- _____-________
+                     39. $UNDQVDVLQFRPHWD[ZLWKKHOG(Attach copies of W-2, 1099R, W2-G,1099-PT, and/or AR-K1) .................39                                                                                     00
+
+                     40. (VWLPDWHGWD[SDLGRUFUHGLWEURXJKWIRUZDUGIURP 40                                                     00
+
+                     41. 3D\PHQWPDGHZLWKH[WHQVLRQ (See instructions) ....................................................................................... 41                                                      00
+
+
+
+ PAYMENTS
+                     42. AMENDED RETURNS ONLY3UHYLRXVSD\PHQWV(See instructions) ................................................. 42                                                                               00
+
+                     43. (DUO\FKLOGKRRGSURJUDP&HUWL¿FDWLRQQXPEHU
+                         (Attach AR1000EC and AR2441) .............................................................................................................................................. 43                  00
+
+                     44. TOTAL PAYMENTS: (Add lines 39 through 43) ...................................................................................... 44                                                             00
+
+                     45. AMENDED RETURNS ONLY3UHYLRXVUHIXQG(See instructions) ...................................................... 45                                                                            00
+
+                     46. $GMXVWHGWRWDOSD\PHQWV(Subtract line 45 from line 44) ............................................................................. 46                                                       00
+
+                     47. AMOUNT OF OVERPAYMENT/REFUND: ,IOLQHLVJUHDWHUWKDQOLQHHQWHUGLႇHUHQFH .........47                                                                                                  00
+
+                     48. $PRXQWWREHDSSOLHGWRHVWLPDWHGWD[ 48                                                       00
+
+
+
+
+ REFUND OR TAX DUE
+                     49. $PRXQWRI&KHFN2ႇFRQWULEXWLRQV(Attach Form AR1000CO) ............................... 49                                                                        00
+
+                     50. AMOUNT TO BE REFUNDED TO YOU: (Subtract lines 48 and 49 from line 47) ...........REFUND 50                                                                                        -             00
+
+                     51. AMOUNT DUE: (If line 46 is less than line 38, enter difference; If over $1,000, continue to 52A) ...........TAX DUE 51                                                            /             00
+
+                     52A.UEP: $WWDFK)RUP$5RU$5$,IUHTXLUHGHQWHUH[FHSWLRQLQER[ 52A                                                    3HQDOW\%                                  00
+
+                     52C.$GGOLQHVDQG%(See instructions) .......................................................................... TOTAL DUE 52C                                                              00
+
+                     Direct deposit allowed to U.S. banks only. Check if either deposit(s) will ultimately be placed in a foreign account.
+
+                          Routing number 1                                             Account number 1                                 &KHFNLQJRU                  6DYLQJV
+
+
+
+ DIRECT DEPOSIT
+                                                                                                                                                                                                      Direct deposit 1 amt.
+
+                                                                                                                                                                                                                         00
+
+
+                          Routing number 2                                             Account number 2                                 &KHFNLQJRU                  6DYLQJV                          Direct deposit 2 amt.
+
+                                                                                                                                                                                                                         00
+
+                     PLEASE SIGN HERE: Under penalties of perjury, I declare that I have examined this return and accompanying schedules and statements,
+                     and to the best of my knowledge and belief, they are true, correct and complete. Declaration of preparer (other than taxpayer) is based on all
+                     information of which preparer has any knowledge.
+ PLEASE              3ULPDU\¶VVLJQDWXUH                                                                                    'DWH                       7HOHSKRQH                                  May the Arkansas
+SIGN HERE
+                                  SIGN HERE
+                                                                                                                                                                                                   Revenue Division
+                                                                                                                                                                                                  discuss this return
+                     6SRXVH¶VVLJQDWXUH                                                                                     'DWH                       7HOHSKRQH                                  with the preparer?
+
+                     3DLGSUHSDUHU¶VVLJQDWXUH                                                                                37,1,'QXPEHU                                                               Yes     No
+
+                                                                                                                                                                                                 For Department Use Only
+                     3UHSDUHU¶VQDPH                                                                                  7HOHSKRQH
+                                                                                                                                                                                                  A
+
+  PAID
+                     $GGUHVV
+
+PREPARER
+                     &LW\                                                                          6WDWH                                                            ZIP
+
+
+                     (PDLO
+
+
+    PAY ONLINE:                                                                                                                                                      Mail Return & Payment to:
+    3OHDVHYLVLWRXUVHFXUHZHEVLWH$7$3 $UNDQVDV7D[SD\HU$FFHVV3RLQW DW
+                                                                                                                                                    Refund:                                  Tax Due/No Tax:
+    ZZZDWDSDUNDQVDVJRY$7$3DOORZVWD[SD\HUVRUWKHLUUHSUHVHQWDWLYHVWR
+                                                                                                                                                    $UNDQVDV6WDWH,QFRPH7D[                $UNDQVDV6WDWH,QFRPH7D[
+    ORJRQPDNHSD\PHQWVDQGPDQDJHWKHLUDFFRXQWRQOLQH$7$3LVDYDLODEOH
+                                                                                                                                                    32%R[                            32%R[
+    KRXUV
+                                                                                                                                                    /LWWOH5RFN$5               /LWWOH5RFN$5
+AR1000F Page 3 (R 3/20/2024)
+

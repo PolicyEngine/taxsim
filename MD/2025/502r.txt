@@ -1,0 +1,209 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MD/2025/502r.pdf
+SHA-256 of the PDF: 5861b71bb71b6cae71d2cffdc5cf4311d604958755c039a683870a9ded02d64f
+
+                MARYLAND
+                  FORM
+                                              RETIREMENT INCOME                                                                                                               2025
+                                              ATTACH TO YOUR FORM 502
+                502R
+The Maryland General Assembly enacted House Bill 1148 in the 2016 Session requiring the collection of information
+detailing the amount of retirement income reported by an individual and/or their spouse by source.
+
+Part 1
+
+
+Your First Name                                                      MI        Your Last Name                                                              Your Social Security Number
+
+
+
+
+Spouse's First Name                                                  MI        Spouse's Last Name                                                          Spouse's Social Security Number
+
+
+Part 2
+
+Your Age                      Spouse's Age
+
+
+Part 3
+Are you or your spouse totally and permanently disabled? (Check if Yes):                                          You                Spouse
+
+Part 4       Retirement and Pension Benefits: Determine your source of retirement income and input the required information in the
+             appropriate areas below.
+
+Source Description                                                                                                                 Amount included in Federal Adjusted Gross Income
+                                                                                                                                              You                Spouse
+1. Retirement income received as a pension, annuity or endowment from an "employee
+   retirement system" qualified under Sections 401(a), 403 or 457(b) of the Internal
+   Revenue Code. Disability retirement pension or annuity included on Line 1z of federal form
+   1040. (Do not include a traditional, Roth, or SIMPLE individual retirement account or annuity
+   (IRA), a rollover IRA, a simplified employee plan (SEP), a Keogh plan, an ineligible deferred
+   compensation plan or foreign retirement income.). . . . . . . . . . . . . . . . . . . . . . . . . . . .  1a.                                      00    1b.                           00
+
+2. An IRA under Section 408 (excluding Section 408(k)) of the Internal Revenue Code.
+   Examples include a SIMPLE IRA under Section 408(p) of the Internal Revenue Code
+   and a traditional IRA . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2a.                        00    2b.                           00
+3. An IRA consisting entirely of contributions rolled over from a defined benefit plan. . . . . .  3a.                                               00    3b.                           00
+4. A simplified employee pension (SEP) under Section 408(k) of the Internal Revenue Code. .  4a.                                                     00    4b.                           00
+5. A Roth IRA under Section 408A of the Internal Revenue Code.. . . . . . . . . . . . . . . . . . .  5a.                                             00    5b.                           00
+6. An ineligible deferred compensation plan under Section 457(f) of the Internal Revenue
+   Code . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  6a.                   00    6b.                           00
+7. Other retirement income (for example, a Keogh Plan, also known as an HR-10),
+   including foreign retirement income. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  7a.                               00    7b.                           00
+
+8. Total: Add the amounts in the above columns and enter here. (This line should
+   reflect the total amount of pension, disability pension, IRA and annuities included in
+   income on Lines 1z, 4b, and 5b of your federal Form 1040, and Line 8t of your federal Schedule 1) . . . .  8.                                                    00
+Part 5                                                                                                                                  You                         Spouse
+9. Total benefits you received from Social Security and/or Railroad Retirement, Tier I
+and Tier II (See Instructions for Part 5)		                                                                                  9a.                      00   9b.                           00
+10.		Amount of military retirement (from code letter u on Form 502SU) and public safety
+retirement (from code letter v on Form 502SU) income subtracted on Maryland Form 502. 10a.                                                            00 10b.                            00
+
+Part 6       If you claimed a Pension Exclusion on Line 10a of Maryland Form 502,
+             complete Part 6 using information from Worksheet 13A of the Maryland
+             Resident Income Tax Return Instructions.
+
+11. Pension Exclusion (from Line 5 of Worksheet 13A)                                                                        11a.                      00 11b.                            00
+
+Part 7       If you claimed the Retired Forest/Park/Wildlife Ranger (from Line 10b
+             on Form 502), complete Part 7 using information from Worksheet 13E
+             of the Maryland Resident Income Tax Return Instructions.
+
+
+12. Retired Forest/Park/Wildlife Ranger pension exclusion (from Line 8 of Worksheet 13E) 12a.                                                         00 12b.                            00
+
+
+
+
+             COM/RAD-020                 06/25
+             MARYLAND
+               FORM
+                                        RETIREMENT INCOME                                                                                                                                                                                                                                                                                                                                                                                                                 2025
+                                        INSTRUCTIONS
+             502R                       ATTACH TO YOUR FORM 502
+
+
+The Maryland General Assembly enacted House Bill 1148 in the                                                                                                                                            these amounts and enter on Line 8. This amount must equal
+2016 Session requiring the collection of information detailing                                                                                                                                          the sum of the retirement income reported on your federal
+the amount of retirement income reported by an individual and/                                                                                                                                          return (Lines 4b and 5b of federal Form 1040, and Line 8t
+or their spouse by source.                                                                                                                                                                              from federal Schedule 1).
+Complete Form 502R if you or your spouse were required to file a 2025
+                                                                                                                                                                                                        DO NOT include any benefits received from Social Security
+Form 502 AND:
+                                                                                                                                                                                                        and/or Railroad Retirement, Tier I and Tier II, in Part 4.
+    1. Reported income from a pension, annuity or individual retire-
+                                                                                                                                                                                                        Those benefits should be included on Line 9 of Part 5.
+       ment account or annuity (IRA) on your federal income tax re-
+       turn (Lines 4b and 5b of federal Form 1040);                                                                                                                                                     EXCEPTION: If you retired on disability and received a tax-
+                                                                                                                                                                                                        able disability retirement pension or annuity reported
+     2. Received any income during the tax year (taxable or non-taxable)
+                                                                                                                                                                                                        to you on Form 1099R and you report the taxable income as
+        from Social Security or Railroad Retirement (Tier I or Tier II);
+                                                                                                                                                                                                        wages on Line 1 of federal Form 1040 until you reach mini-
+     3. Claimed a pension exclusion on Line 10a of Form 502; or                                                                                                                                         mum retirement age, include this amount of taxable income
+                                                                                                                                                                                                        on Line 1 of Part 4.
+     4. Claimed a pension exclusion on Line 10b of Form 502.
+                                                                                                                                                                               Part 5:                  Complete Part 5 if you or your spouse received Social Secu-
+Nonresidents are not required to complete and file the Form 502R.                                                                                                                                       rity or Railroad Retirement benefits (Tier I or Tier II). Enter
+Married individuals who filed Maryland returns with married filing                                                                                                                                      the gross amount of those benefits received during the tax
+separate status should each complete a separate Form 502R.                                                                                                                                              year (do not enter the taxable amount only) in the appropri-
+                                                                                                                                                                                                        ate column.
+Note: For additional information regarding qualified plans pension
+exclusion, see FAQs #2 on page iii Resident Booklet; and Line 10a.                                                                                                                                      Complete Part 5 if you received military retirement income
+Instruction 13 Subtractions from Income; and the below chart as well.                                                                                                                                   subtracted using code letter u on Form 502SU, or public
+                                                                                                                                                                                                        safety retirement income subtracted using code letter v on
+PRINT OR ENTER ALL INFORMATION USING BLUE OR BLACK INK
+                                                                                                                                                                                                        Form 502SU.
+Part 1: Enter your first name, middle initial, last name and Social
+        Security number exactly as entered on Form 502. If you are                                                                                                             Part 6:                  Complete Part 6 if you or your spouse claimed a pension
+        filing a joint Maryland return, also enter the name and Social                                                                                                                                  exclusion on Form 502. Enter the amounts in the appropriate
+        Security number of your spouse.                                                                                                                                                                 column using the amounts calculated for each spouse on Line
+                                                                                                                                                                                                        5 of the PENSION EXCLUSION COMPUTATION WORKSHEET
+Part 2:    Enter your age as of December 31, 2025. If you are filing a
+                                                                                                                                                                                                        (13A) which can be found in the Maryland Resident Income
+           joint Maryland return, also enter the age as of December 31,
+                                                                                                                                                                                                        Tax Return Instructions.
+           2025 of your spouse.
+                                                                                                                                                                               Part 7:                  Complete Part 7 if you or your spouse claimed the Retired
+Part 3:    Check the appropriate box if you or your spouse were totally
+                                                                                                                                                                                                        Forest/Park/Wildlife Ranger pension exclusion (from Line 10b
+           and permanently disabled on the last day of the tax year.
+                                                                                                                                                                                                        on Form 502). Enter the amounts in the appropriate column
+Part 4:    Complete Part 4 if you or your spouse reported income from                                                                                                                                   using the amounts calculated for each spouse on Line 8 of
+           a pension, annuity or individual retirement account or annuity                                                                                                                               the RETIRED FOREST/PARK/WILDLIFE RANGER PENSION
+           (IRA) on your federal income tax return (Lines 4b and 5b of                                                                                                                                  EXCLUSION COMPUTATION WORKSHEET (13E) which can be
+           federal Form 1040, and Line 8t from federal Schedule 1). Add                                                                                                                                 found in the Maryland Resident Income Tax Return Instructions.
+
+
+
+
+                                                                                                                                   Deferred compensation plan of a                                                                                                                                         Rollover IRA consisting entirely of                                                                                         Keogh retirement plans for self-
+
+                                                                                                                                                                                                                                                                      Traditional Individual Retirement                                                                                            Ineligible Deferred Compensation
+                                                                     Pension, profit-sharing or stock
+
+
+
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      Other taxable retirement plans
+                                                                                                                                                                                                        SIMPLE Individual Retirement   SIMPLE Individual Retirement                                                                              Simplified Employee Pension -
+
+
+
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                          Foreign retirement income
+                                                                                                        401(k) Cash or Deferred
+
+
+                                                                                                                                                                       Thrift Savings   SIMPLE 401(k)                                                                                                     contributions from a defined benefit                                   Roth IRA - 408A
+                                                                       bonus plans - 401(a), 403,                                 state or local government or a tax                                                                                                                                                                                                                                                                  employed individuals (also known
+
+
+
+                                                                                                                                                                                                                                                                          Account or Annuity (IRA)                                                                                                             Plan 457(f)
+                                                                                                                                                                                                             Account - 408(p)               Annuity - 408(b)                                                                                                 408(k)
+                                                                                                             Arrangement
+                                                                            403(b) or 457(b)
+                                                                                                                                    exempt organization - 457(b)                                                                                                                                                          plan                                                                                                               as an HR-10 plan)
+
+
+ 1    Retirement income received as a pension, annuity or
+      endowment from an "employee retirement system"
+      qualified under Sections 401(a), 403 or 457(b) of the
+      Internal Revenue Code. (Do not include a traditional,
+                                                                                  X                             X                              X                          X                X
+      Roth, rollover, or SIMPLE individual retirement account or
+      annuity (IRA), a simplified employee plan (SEP), a Keogh
+      plan, an ineligible deferred compensation plan or foreign
+      retirement income.)
+
+ 2    An IRA under Section 408 (excluding Section 408(k)) of
+      the Internal Revenue Code. Examples include a SIMPLE
+                                                                                                                                                                                                                  X                              X                               X
+      IRA under Section 408(p) of the Internal Revenue Code
+      and a traditional IRA
+
+ 3    An IRA consisting entirely of contributions rolled over from
+                                                                                                                                                                                                                                                                                                                        X
+      a defined benefit plan
+
+ 4    A simplified employee pension (SEP) under Section 408(k)
+                                                                                                                                                                                                                                                                                                                                                           X
+      of the Internal Revenue Code
+
+ 5    A Roth IRA under Section 408A of the Internal Revenue
+                                                                                                                                                                                                                                                                                                                                                                                    X
+      Code
+
+ 6    An ineligible deferred compensation plan under Section
+                                                                                                                                                                                                                                                                                                                                                                                                              X
+      457(f) of the Internal Revenue Code
+
+ 7    Other taxable retirement income (for example, a
+      Keogh Plan, also known as an HR-10), including foreign                                                                                                                                                                                                                                                                                                                                                                                       X                            X                            X
+      retirement income
+
+Also, see FAQs #2 on page iv Resident Booklet, and Line 10a, Instruction 13 Subtractions from Income.
+           COM/RAD-020             06/25
+

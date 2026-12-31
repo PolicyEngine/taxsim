@@ -1,0 +1,285 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ME/2021/DR0104AD_2020_Instructions_Included.pdf
+SHA-256 of the PDF: 127b7c6d2e3a49d6a4f5b78834f7d869cbb63b00cc66f1535f4f5ec7d24e0c68
+
+                                                                                                                           Page 1
+Line-by-Line Instructions for the                                  Line 4    Spouse Pension and
+DR 0104AD - Subtractions from                                      Annuity Subtraction
+Income Schedule                                                    If the secondary taxpayer listed on a jointly filed return is
+                                                                   eligible for the pension and annuity subtraction, enter the
+If you use this schedule to claim any subtractions from            qualifying amount on this line. Review the instructions for line
+your income, you must submit it with the DR 0104.                  3 to see what amount qualifies. We recommend that you read
+Line 1 State Income Tax Refund                                     publication FYI Income 25 if this applies to you.
+Refer to your federal income tax return to complete                          Take precautions to report the subtraction on the
+this line. If you did not complete federal Schedule 1,                       correct line. The first person listed on the return
+Form 1040 or 1040SR, enter $0. Otherwise, enter the amount                   shall report on line 3 and the second person listed
+from line 1, Schedule 1, Form 1040 or 1040SR.                                shall report on line 4.
+Line 2         U.S. Government Interest                            Line 5         Military Retirement Subtraction
+Enter the sum of all interest earned from U.S. government          You might be eligible to subtract the income you earned
+bonds, treasury bills and other obligations of the U.S. or its     from your military retirement benefits. We recommend
+territories, possessions and agencies that you reported on         that you read publication FYI Income 25 if this applies
+your federal income tax return and is calculated as part of        to you. This subtraction is allowed only for military
+your federal taxable income. We recommend that you read the        retirement income that is included in your federal taxable
+Individual & Corporate Income Tax Guides if this applies to you.   income. To qualify, you must have been 54 years of age
+          Do not include interest earned from Federal National     or younger as of December 31,2020. If you meet the
+          Mortgage Association and Government National             age requirement, then you are entitled to subtract $7,500
+          Mortgage Association (Fannie Mae and Ginnie Mae).        or the total amount of your taxable military retirement
+          Dividends from mutual funds may not be 100% exempt.      benefits, whichever is smaller.
+Line 3     Pension and Annuity                                             Military retirement benefits should not be intermingled
+                                                                           between spouses. Each spouse must meet the
+Subtraction                                                                requirements for the subtraction separately and
+You might be eligible to subtract the income you earned from a
+                                                                           claim the subtraction only on their military retirement
+pension or annuity. We recommend that you read publication
+                                                                           benefits. Any qualifying spouse military retirement
+FYI Income 25 if this applies to you. This subtraction is
+                                                                           benefits should be reported on line 6.
+allowed only for pension or annuity income that is included
+in your federal taxable income. The amount of subtraction                  Submit copies of all 1099R statements with your
+you can claim is also limited based upon your age.                         return. Submit as attachments when e-filing
+                                                                           or using Revenue online, or include with your
+As of December 31, 2020, if you were:
+                                                                           paper return.
+      • Age 65 or older, then you are entitled to subtract
+         $24,000 or the total amount of your taxable               Line 6     Spouse Military Retirement
+         pension/annuity income, whichever is smaller; or          Subtraction
+      • At least 55 years old, but not yet 65, then                If the secondary taxpayer listed on a jointly filed return is
+         you are entitled to subtract $20,000 or the               eligible for the military retirement subtraction, enter the
+         total amount of your taxable pension/annuity              qualifying amount on this line. Review the instructions for
+         income, whichever is smaller; or                          line 5 to see what amount qualifies. We recommend that you
+      • Younger than 55 years old and you received                 read publication FYI Income 25 if this applies to you.
+         pension/annuity income as a secondary                               Take precautions to report the subtraction on the
+         beneficiary (widow, dependent child, etc.)                          correct line. The first person listed on the return
+         due to the death of the person who earned                           must report on line 5 and the second person listed
+         the pension/annuity, then you are entitled to                       must report on line 6.
+         subtract $20,000 or the total amount of your              Line 7    Colorado Capital Gain
+         secondary beneficiary taxable pension/annuity
+                                                                   Subtraction
+         income, whichever is smaller. If this applies
+                                                                   You might be eligible to subtract some or all of the capital
+         to you, please list the Social Security number
+                                                                   gain included in your federal taxable income, if the gain is
+         of the deceased in the space provided.
+                                                                   derived from the sale of tangible personal property or from
+         Pension/annuity income should not be intermingled         the sale of real property located in Colorado. The amount of
+         between spouses. Each spouse must meet the                this subtraction is limited to $100,000. We recommend that
+         requirements for the subtraction separately and           you read publication FYI Income 15 if this applies to you.
+         claim the subtraction only on their pension/annuity
+         income. Any qualifying spouse pension/annuity                      You must complete and submit the DR 1316 with
+         income should be reported on line 4.                               your return. Take precaution to completely fill out
+                                                                            each item of this form. Be as detailed as possible,
+         Submit copies of all 1099R and SSA-1099                            especially when providing property descriptions,
+         statements with your return. Submit using                          ownership, and dates of acquisition and sale.
+         Revenue Online or include with your paper return.
+                                                                                                                                  Page 2
+Line 8          CollegeInvest Contribution                             Line 10 Qualified Reservation Income
+Contributions to CollegeInvest can be deducted from your               List any amount of income that was derived wholly from
+return. The contribution must have been included on your               reservation sources by an enrolled tribal member who lives
+federal income tax return and calculated as part of your               on the reservation, which was included as taxable income on
+federal taxable income. We recommend that you read                     the Federal income tax form.
+publication FYI Income 44 if this applies to you.                               Submit proof of tribal membership, residence, and
+         The three fields on line 8 should be left blank if the                 source of income. This must be submitted every
+         taxpayer and/or spouse are the CollegeInvest account                   three years by taxpayers claiming this subtraction.
+         owners who set up the account for the student                 Line 11          PERA/DPSRS Subtraction
+         beneficiary. If you are not the account owner (e.g.           If you made contributions to PERA between July 1, 1984, and
+         grandparent, friend), complete the three additional           December 31, 1986, or to Denver Public Schools District No. 1
+         fields. To report contributions to more than one              Retirement during 1986 and your 2020 federal taxable income
+         account, you must file electronically. Do not deduct          includes pension income, see FYI Income 16 to determine if
+         contributions made to a tuition savings plan for another      you can take a subtraction for any of your pension income.
+         state or any tuition you paid while attending school.
+                                                                                Submit a copy of your previously taxed contribution.
+         Do NOT deduct contributions made by your employer/                     PERA statements can be obtained from
+         business to your College Invest account on this line. To               Copera.org or by calling 1-800-759-7372. Submit
+         claim pass-through credits for employer contributions                  using Revenue Online or include with your
+         to employee 529 qualified state tuition account, please                paper return.
+         refer to the instructions on form DR0289 and report the
+                                                                                Do not list the amount of contributions you made as
+         credit on applicable credit schedule.
+                                                                                an employee this past year.
+Line 9          Qualifying Charitable Contributions
+Taxpayers who make charitable contributions that would be              Line 12          Railroad Benefit
+eligible for a federal income tax deduction, but do not claim          List any railroad retirement benefits that you reported on
+federal itemized deductions on Schedule A of form 1040 or              your federal income tax return and is calculated as part of
+1040SR, might be eligible to deduct a portion of their contribution    your federal taxable income. We recommend that you read
+on this form. We recommend that you read publication FYI               publication FYI Income 25 if this applies to you.
+Income 48 if this applies to you. Use the worksheet on the next                 Submit copies of all RRB-1099 and RRB-1099R
+page to determine your qualifying contribution.                                 Statements. Submit using Revenue Online or submit
+ (a) Did you itemize your deductions on Schedule                                with your paper return.
+     A of federal form 1040 or 1040SR?              Yes    No          Line 13          Wildfire Mitigation Measures
+ (b) Did you deduct charitable contributions on                        Enter the amount incurred in per forming wildfire
+     the federal form?                              Yes    No          mitigation on your land, up to $2,500. We recommend that
+ If you answered Yes on either (a) or (b) above, enter $0 on line 9;   you read publication FYI Income 65 to properly calculate
+ you do not qualify for this subtraction. If you answered No on both   this subtraction.
+ (a) and (b) above, continue below.                                             Submit copies of receipts for qualified costs for wildfire
+ (c) Enter the amount you could have deducted                                   mitigation for your property. Submit using Revenue
+     as charitable contributions on lines 11 and                                Online or submit with your paper return.
+     12 of federal Schedule A.                      $
+                                                                       Line 14 Colorado Marijuana Business Deduction
+ (d) Colorado adjustment                            $500
+                                                                       For Colorado-licensed marijuana businesses, list any
+ (e) Subtract line (d) from line (c). This is the                      expenditure that is eligible to be claimed as a federal income
+     qualifying amount. If the amount is greater                       tax deduction but is disallowed by section 280E of the Internal
+     than $0, transfer to line 9.
+                                                                       Revenue Code because marijuana is a controlled substance
+Enter the total contributions in the space provided and the            under federal law.
+subtraction after the $500 adjustment on line 9.                       To calculate this deduction, you must create pro forma
+         Do not enter an amount on this line if you already            federal schedule(s) for Business Profit or Loss as if the
+         deducted your charitable donation on Schedule A of            federal government would have allowed the expenditures
+         the federal 1040 or 1040SR form. Otherwise, you               from the marijuana business. The Colorado deduction shall
+         will be issued an assessment that will likely include         be the difference between the profit/loss as calculated on the
+         penalty and interest.                                         ACTUAL schedule(s) filed with the federal return and the pro
+         For claims greater than $5,000, submit the receipts           forma schedule(s) described above.
+         you received at the time of donation. For in-kind                      You must submit the pro forma schedule(s), the MED
+         donations, submit an itemized list of the donated items                license number and the actual federal schedule(s)
+         and their fair market value. Submit using Revenue                      with your Colorado return when claiming this
+         Online or include with your paper return. Do not send                  deduction. Submit using Revenue Online or submit
+         receipts of items that were purchased for donation.                    with your paper return.
+                                                                                                                                  Page 3
+Line 15 Nonresident Disaster Relief                                    Line 17 Agricultural Asset Lease Deduction
+Worker Subtraction                                                     Enter the certificate number (YY-###) for the deduction
+For nonresident individuals, enter the amount of compensation          certificate that was provided by the Colorado Agricultural
+earned for performing disaster-related work in the state               Development Authority (CADA). If you received more than
+during a declared state disaster emergency and for the 60              one certificate you must file electronically. Enter the amount
+days thereafter. Disaster-related work includes repairing,             of the deduction on this line. The amount of deduction allowed
+renovating, installing, building, or rendering services that           to a qualified taxpayer may not exceed $25,000. You must
+relate to infrastructure that has been damaged, impaired,              submit a copy of each certificate with your return.
+or destroyed by a declared state disaster emergency or                 Line 18 First-time Home Buyer Savings
+providing emergency medical, firefighting, law enforcement,            Account Interest Deduction
+hazardous material, search and rescue, or other emergency
+                                                                       You must complete the DR 0350 and submit with your return if
+service related to a state declared disaster emergency.
+                                                                       you are claiming this deduction. You may only deduct the amount
+         This subtraction is only available to nonresident             of taxable interest and/or earnings on the qualified account in the
+         individuals. If you are a full-year resident of               tax year claimed. This deduction is subject to recapture.
+         Colorado, you are not eligible for this subtraction.
+                                                                       Line 19 Other Subtractions from Federal
+Line 16     Reacquisition of Colorado                                  Taxable Income
+Residency During Active Duty Military Service                          Enter the sum of all other allowable subtractions. For more
+Subtraction                                                            information about what to enter on this line, see the Income
+This subtraction is only allowed to military servicepersons who        Tax – Subtractions page on Tax.Colorado.gov.
+meet several requirements. In order to qualify for the subtraction              Do not include amounts that were earned outside
+the serviceperson must (1) have Colorado as his or her home                     Colorado, net operating losses, K-1 adjustments,
+of record, (2) after enlisting in the military, have acquired legal             military income, wage adjustments, repayments
+residency in a state other than Colorado, and (3) on or after                   for which IRC section 1341 credits were claimed,
+January 1, 2016, have reacquired Colorado residency. A                          or donations made to the Military Family Relief
+military serviceperson who meets these three requirements                       Fund on this line. Include a clear explanation of the
+can claim a subtraction for any compensation included in his                    subtraction being claimed on your return.
+or her federal taxable income that he or she received for active
+duty service after reacquiring Colorado residency.                     Line 20 Subtotal
+                                                                       Enter the sum of lines 1 through 19.
+In order to have acquired residency in another state, you must have:
+       1. been physically present in that state,
+       2. intended to make that state your
+           permanent home, and
+       3. intended to abandon your previous state of
+           legal residence.
+In order to reacquire residency in Colorado, you need not be
+physically present in Colorado, but you must intend to both
+make Colorado your permanent home and to abandon your
+previous state of legal residence.
+In order to claim this subtraction, a taxpayer must include with
+his or her return: (1) a military form showing Colorado as his
+or her home of record, (2) evidence of acquiring residency in
+another state, and (3) evidence of reacquiring residency in
+Colorado during the tax year. Evidence of acquiring residency
+in another state and reacquiring residency in Colorado must
+come in one of the following forms:
+       1. voter registration;
+       2. records reflecting the purchase of residential
+           property or an unimproved residential lot;
+       3. motor vehicle titling and registration;
+       4. notification to your prior state of legal residence
+           of your intention to change your state of
+           legal residence;
+       5. preparation of a new last will and testament
+           reflecting your state of legal residence.
+If you qualify for this subtraction, enter the amount of
+compensation received for active duty military service on line 16
+and submit all required evidence of residency with your return.
+*200104AD19999*
+DR 0104AD (08/14/20)
+COLORADO DEPARTMENT OF REVENUE
+Tax.Colorado.gov
+Page 1 of 2
+
+
+
+
+                2020 DR 0104AD – Subtractions from Income Schedule
+  If claiming a subtraction and filing by paper, you must submit this schedule with your return.
+ Use this schedule to report any subtractions from your Federal Taxable Income. These subtractions will change your
+ Colorado Taxable Income from the amount of Federal Taxable Income. See instructions in the income tax booklet for
+ additional guidance on completing this schedule. Do not enter negative amounts. You must submit this form along with
+ the DR 0104 if claiming any subtractions.
+
+Name                                                                                           SSN or ITIN
+
+
+
+Subtractions from Federal Taxable Income
+ 1. State Income Tax Refund from federal income tax form 1040 or 1040 SR,
+    Schedule 1 line 1.                                                              1                              00
+
+2. U.S. Government Interest                                                          2                             00
+3. Primary Taxpayer Pension, Annuity, IRA,         Deceased SSN or ITIN
+   Social Security, or Disability Income
+   (see instructions)                                                                3                             00
+4. Spouse Pension, Annuity, IRA, Social            Deceased SSN or ITIN
+   Security, or Disability Income
+   (see instructions)                                                                4                             00
+5. Primary Taxpayer Military Retirement Benefits (under age 55), you must submit
+   copies of all 1099R statements with your return. (see instructions)               5                             00
+6. Spouse Military Retirement Benefits (under age 55), you must submit copies of all
+   1099R statements with your return. (see instructions)                             6                             00
+
+ 7. Colorado Capital Gain Subtraction                                               7                              00
+                                                     Owner’s SSN or ITIN
+8. CollegeInvest Contribution:
+   (see instructions)                                                               8                              00
+  Total Contribution                                 Owner’s Name
+
+
+
+                                                     Total Contribution
+
+
+ 9. Qualifying Charitable Contribution           $                                  9                              00
+
+10. Qualified Reservation Income                                                    10                             00
+11. PERA/DPSRS Subtraction, for PERA contributions made in 1984–1986 or
+    DPSRS contributions made in 1986                                                11                             00
+                                                   DR 0104AD (08/14/20)
+
+*200104AD29999*
+                                                   COLORADO DEPARTMENT OF REVENUE
+                                                   Tax.Colorado.gov
+                                                   Page 2 of 2
+
+Name                                                                                     SSN or ITIN
+
+
+
+
+12. Railroad Benefit Subtraction                                                    12                 00
+
+13. Wildfire Mitigation Measures Subtraction                                        13                 00
+
+14. Colorado Marijuana Business Deduction 		                                        14                 00
+
+15. Non-Resident Disaster Relief Worker Subtraction 		                              15                 00
+16. Reacquisition of Colorado Residency During Active
+    Duty Military Service Subtraction                                               16                 00
+17. Agricultural Asset Lease Deduction.           CADA Certificate Number
+    Enter CADA certificate number and submit
+    a copy of your certificate with your return                                     17                 00
+18. First Time Home Buyer Savings Account Interest Deduction, you must submit
+    form DR 0350(s) with your return                                                18                 00
+
+19. Other Subtractions, explain below                                               19                 00
+Explain
+
+
+
+
+20. Subtotal, sum of lines 1 through 19, transfer the amount to line 8
+    on the DR 0104                                                                  20                 00
+

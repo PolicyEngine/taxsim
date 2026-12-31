@@ -1,0 +1,97 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MD/2025/502tp.pdf
+SHA-256 of the PDF: 1d8d6997eab3748dab0fbde02534fad29252df98b12e949034fc77ac0f4d9a87
+
+              MARYLAND
+                FORM
+                                          COMPUTATION OF                                                                                         2025
+                                          TAX PREFERENCE
+             502TP                        INCOME
+                                          Attach to your tax return.
+Print using blue or black ink only.
+
+
+
+
+First Name                                             MI     Last Name                                                        Social Security Number
+
+
+
+
+Spouse's First Name                                    MI     Last Name                                                        Social Security Number
+
+Who must file: File this form if the total tax preference items (line 2) is more than $10,000 ($20,000 for a joint return).
+1. Tax preference items
+    a. Depletion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  1a.         00
+    b. Depreciation (pre-1987 Rules) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  b.                  00
+    c. Intangible drilling costs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  c.            00
+    d. Exclusion for gains on sale of certain small business stock . . . . . . . . . . . . . . . . . . . . . . . . . . .  d.                            00
+2. Total tax preference items (Add lines 1a through 1d.) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.                          00
+3. Exclusion. Enter $10,000 ($20,000 for a joint return.) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3.                         00
+4. Subtract line 3 from line 2 (If less than zero (0) enter zero (0).) . . . . . . . . . . . . . . . . . . . . . . . . .  4.                            00
+5.	Taxable tax preference items. Multiply line 4 by 50% (.50). Enter this amount on line 5
+    of Form 502, or line 3 of Form 504, Schedule A or line 19 of Form 505. . . . . . . . . . . . . . . . . . . . .  5.                                  00
+GENERAL INSTRUCTIONS                                                             on your federal tax return using pre-1987 rules, follow the instructions for
+An addition modification is required for certain items of income that are        line 1a and/or 1b above. If you have any other tax preference item
+considered to be of a tax preference nature, as defined in Internal Revenue      referenced in lines 1c through 1d go to Form 6251 to determine the amount
+Code (IRC) Section 57. The addition is computed by first totaling all the        reportable on Form 502TP. If your total tax preference items on line 2 of
+items of tax preference, then reducing this amount by a specific exclusion of    the Form 502TP are over $10,000 ($20,000 for joint returns), you must
+$10,000 ($20,000 for a joint return). The excess is further reduced by 50%.      include these items as an addition to income regardless of whether you are
+                                                                                 subject to the Alternative Minimum Tax on your federal return. Taxpayers
+WHO MUST FILE                                                                    who file separate Maryland returns must compute their addition to income
+Any individual or fiduciary of an estate or trust with items of tax preference   on separate Forms 502TP.
+in excess of $10,000 ($20,000 for a joint return) must complete Form
+502TP and file with the income tax return.                                       NONRESIDENT AND PART-YEAR RESIDENT INDIVIDUALS
+                                                                                 The items of tax preference of nonresident and part-year residents should
+ITEMS OF TAX PREFERENCE                                                          include only those items properly allocated to Maryland. Generally, this
+The items of tax preference are those listed below.                              includes tax preference items derived from tangible property (real and
+                                                                                 personal) permanently located in Maryland (whether the income is derived
+Line 1a Depletion:
+                                                                                 directly or indirectly from a trust or estate); tax preference items
+Calculate the excess of the deduction for depletion allowable under IRC
+                                                                                 attributable to a business, trade, occupation or profession wholly carried
+Section 611 for the tax year over the adjusted basis of the property at the
+                                                                                 on or carried on both in and out of Maryland and tax preference items
+end of the tax year. Subtract any oil percentage depletion deduction
+                                                                                 derived from a business wholly carried on or carried on both in and out of
+included in the figure you calculated. Enter the result on line 1a.
+                                                                                 Maryland of which the individual is a partner of a partnership, shareholder
+The Depletion tax preference item does not apply to you if you are               of an S corporation, member of a limited liability company taxed as a
+an independent producer or royalty owner claiming percentage                     partnership, beneficiary of a business trust taxed as a partnership or
+depletion for oil and gas wells.                                                 proprietor.
+Line 1b Depreciation (Pre-1987 Rules):                                           If all of the tax preference items reported to the IRS are allocated to
+For tax preference purposes, you must use the straight line method to            Maryland, then the nonresident or part-year resident may claim the
+figure depreciation on real property for which accelerated depreciation was      exclusion of $10,000 for an individual return or $20,000 for a joint return
+determined using pre-1987 rules. Use a recovery period of 19 years for           on line 3. If the tax preference items reported are based on income derived
+19-year real property other than recovery property, enter the amount by          both in and out of Maryland (income from preference items taxable to
+which your regular tax depreciation using the pre-1987 rules exceeds the         Maryland should be reported on this form (on lines 1a through 1d) by using
+depreciation allowable using the straight line method. For leased 10-year        separate accounting), then the nonresident or part-year resident may only
+recovery property and leased 15-year public utility property, enter the          claim a partial exclusion on line 3.
+amount by which your regular tax depreciation exceeds the depreciation
+                                                                                 The partial exclusion is calculated by using a fraction, with the numerator
+allowable using the straight line method with a half-year convention, no
+                                                                                 being the dollar amount of the tax preference items based on income
+salvage value and a recovery period of 15 years (22 years for 15-year
+                                                                                 taxable in Maryland and the denominator being the total amount of the tax
+public utility property). You must figure the excess depreciation separately
+                                                                                 preference items, multiplied by $10,000 for an individual return or $20,000
+for each property and include on line 1b only positive amounts.
+                                                                                 for a joint return. Enter the amount of this calculated partial exclusion on
+Line 1c Intangible Drilling Costs:                                               line 3 and continue to follow the form numbered instructions.
+Enter the amount from line 2t of federal Form 6251.
+                                                                                 SMALL BUSINESS CORPORATIONS
+Line 1d Exclusion of Gains on Sale of Certain Small Business
+                                                                                 Individual shareholders of small business corporations that have elected to
+Stock:                                                                           be S corporations under IRC Section 1362 shall account for the corporation’s
+Enter the amount from line 2h of federal Form 6251.                              tax preference items as belonging to the individual shareholders. A pro
+The federal Form 6251 also includes adjustments to develop alternative           rata apportionment of the items of tax preference is reportable by each
+minimum taxable income for federal purposes. These adjustments do not            shareholder on his or her individual return consistent with the method in
+affect your Maryland tax preference items.                                       which net operating losses are passed through and apportioned among
+                                                                                 them for federal purposes.
+HOW TO FILE                                                                      For more information, visit marylandcomptroller.gov. You may also call
+Complete federal Form 6251.                                                      1-800-638-2937 or from Central Maryland 410-260-7980.
+If you have taken a deduction for depletion, or if you have taken depreciation
+
+
+
+             COM/RAD-016              06/25
+

@@ -1,0 +1,798 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ME/2024/24_1040me_book_gen_instr.pdf
+SHA-256 of the PDF: d99862486f0b1fe6b23350dbb21ff955acdf73eacf4072e72bbe23d29d70d25d
+
+                                               2024 MAINE
+                                                          Resident
+    Individual Income Tax Booklet
+                                                        Form 1040ME
+                                              Maine Electronic Filing Payment Services
+
+
+
+                                     For more information, see maine.gov/revenue
+        Free internet access is available at most local libraries in Maine. See your librarian for details about free internet access.
+
+                                                  TAXPAYER ASSISTANCE and FORMS
+ Get refund status: Visit revenue.maine.gov or call (207)                Federal income tax information and forms: Call the Internal
+ 624-9784 - Weekdays 9:00 a.m. - 12:00 p.m.                              Revenue Service at (800) 829-1040 or visit irs.gov.
+ To download or request forms or other information: Visit                Visit maine.gov/revenue to obtain the latest tax updates,
+ maine.gov/revenue/tax-return-forms or call (207) 624-7894               view frequently asked questions (FAQs), or email tax-related
+ - Every day 24 Hours.                                                   questions.
+ TTY (for persons who are hard of hearing): 7-1-1 - Weekdays             Collection problems and payment plans: (207) 621-4300 -
+ 9:00 a.m.- 12:00 p.m.                                                   Weekdays 8:00 a.m. - 5:00 p.m. Call this number if you have
+                                                                         a tax balance due that you would like to resolve.
+ Taxpayer Assistance: (207) 626-8475 - Weekdays 9:00 a.m. -
+ 12:00 p.m. Note: MRS does not provide tax return preparation
+ assistance over the telephone.*
+ *Individuals qualified for free tax preparation assistance may schedule an appointment by contacting the: AARP Foundation Tax-Aide
+ Program at aarp.org/money/taxes/aarp_taxaide, or email MaineTaxAide@gmail.com, or call 888-AARPNOW (888-227-7669); or the Ca$h
+ Coalition of Maine at cashmaine.org/free-tax-prep, or call 2-1-1.
+
+
+                                       Form 1040ME due date: Tuesday, April 15, 2025
+Printed Under Appropriation 010 18F 0002.07
+
+
+
+
+                                                                                                        MAINE REVENUE SERVICES
+                                                                                                        P.O. BOX 1060
+                                                                                                        AUGUSTA, ME 04332-1060
+                                                          IMPORTANT CHANGES for 2024
+Lincoln Mill Facilities District bond interest. L.D. 2270; P. & S.L.              Credit for certain homestead modifications. 36 M.R.S. § 5219-
+2023, c. 23, § 7. Certain bonds issued by the Lincoln Mill Facilities             PP(6); L.D. 1808; P.L. 2023, c. 441, Pt. C, §§ 6 and 11. For tax years
+District are, together with interest on and income from the bonds,                beginning on or after January 1, 2024, the credit for certain homestead
+exempt from all taxes, including the Maine income tax. Effective April            modifications is repealed except that unused credit amounts may be
+16, 2024.                                                                         utilized to the fullest extent allowed by the carryforward provisions for
+                                                                                  the credit.
+United States Space Force. 36 M.R.S. §§ 5122(2)(M-2), 5122(2)(HH),
+and 5122(2)(LL); L.D. 2023; P.L. 2023, c. 523, Pt. B, §§ 1, 2, and 3.             Dependent exemption tax credit. 36 M.R.S. §§ 5219-SS, 5403(9), and
+The law is amended to include the Space Force as an active or reserve             5403, ¶ 2; L.D. 258; P.L. 2023, c. 412, Pt. ZZZ, §§ 6, 10, and 11. For tax
+component of the United States Armed Forces for purposes of the Maine             years beginning on or after January 1, 2024, the dependent exemption
+pension income deduction and the income subtraction modifications for             tax credit is refundable and for tax years beginning after 2024, the credit
+annuity payments made to the survivor of a deceased member of the                 is adjusted for inflation. The credit is subject to phaseout.
+military and non-Maine active duty military pay.
+                                                                                  Estimated income tax payments; short taxable year. 36 M.R.S. §
+Pension income deduction. 36 M.R.S. § 5122(2)(M-2); L.D. 258; P.L.                5228(7); L.D. 2023; P.L. 2023, c. 523, Pt. B, § 5. The law is amended
+2023, c. 412, Pt. ZZZ, § 2. For tax years beginning on or after January           to clarify that the payment of estimated income tax payments for a short
+1, 2024, the pension income deduction is increased to the maximum                 taxable year must be made in accordance with existing due dates for
+annual benefit that an individual eligible to retire at the retirement age,       estimated tax installments that fall within the short taxable year.
+as defined in 42 United States Code, Section 416(l), as of January 1st
+of the tax year may receive under the federal Social Security Act and             Information returns. 36 M.R.S. § 5242; L.D. 2023; P.L. 2023, c.
+amendments to that Act as of June 28, 2023. Benefits received under a             523, Pt. B, § 6. The law is amended to clarify that certain returns of
+military retirement plan, including survivor benefits, continue to be fully       information are required to be filed by persons making payment or
+exempt from Maine income tax.                                                     crediting in a calendar year the amounts of $600 or more, or $10 or more
+                                                                                  in the case of interest or dividends, to a person who may be subject
+Installment sale election. 36 M.R.S. § 5147; L.D. 1808; P.L. 2023, c.             to Maine income taxes. Failure to file such returns, or filing a false or
+441, Pt. C, §§ 5, 9, and 11. For tax years beginning on or after January 1,       fraudulent return, may result in a penalty of $50 for each such failure.
+2024, the law provides that interest associated with an installment sale          Generally, returns of information include Forms W-2, Forms 1099, and
+of property for which the election is made by a nonresident individual            other similar forms containing tax information necessary for filing Maine
+taxpayer to pay the Maine tax on the gain in the year of the sale or in a         income tax returns.
+subsequent tax year is excluded from Maine taxable income in the year
+of the election and any subsequent tax year.                                      See the complete 2024 Summary of Tax Law Changes available at
+                                                                                  maine.gov/revenue/publications/rules.
+Property tax fairness credit. 36 M.R.S. §§ 5219-KK(1)(A-1)(4),
+5219-KK(2-D), and 5403(6); L.D. 258; P.L. 2023, c. 412, Pt. S and
+L.D. 2023; P.L. 2023, c. 523, Pt. B, § 4. For tax years beginning on
+or after January 1, 2024, the property tax fairness credit is increased
+for individuals 65 years of age or older by 1) increasing the maximum
+benefit base to $4,000, regardless of the individual’s filing status and
+number of qualifying children and other dependents, and 2) increasing
+the maximum benefit from $1,500 to $2,000. The benefit base amount
+is adjusted annually for inflation for tax years beginning after 2024.
+
+
+
+
+                                     MAINE REVENUE SERVICES MISSION STATEMENT
+               MRS' mission is to fairly and efficiently administer the State's tax laws with integrity and professionalism.
+
+                                                                              2
+                      GENERAL INSTRUCTIONS                                                      SPECIFIC INSTRUCTIONS — FORM 1040ME
+   Who must file? A Maine income tax return must be filed by April                  Note: References to federal form line numbers are subject to change.
+15, 2025, if you are a resident of Maine who is required to file a federal          Form 1040ME is designed to comply with optical scanning
+income tax return or if you are not required to file a federal return, but do       requirements. Fill in the white boxes carefully in black or blue ink.
+have income subject to Maine income tax resulting in a Maine income                 Letters and numbers must be entered legibly within the outline
+tax liability. Even if you are required to file a federal income tax return,        area. Letters must be in upper case only. Begin writing name(s),
+you do not have to file a Maine income tax return if you have no income             address, etc., from the left; dollar amounts start from the right.
+addition modifications (Form 1040ME, Schedule 1A, line 12) and your
+income subject to Maine income tax is less than the sum of your Maine               Use whole dollar amounts. Round down to the next lower dollar any amount
+standard deduction amount plus your personal exemption amount.                      less than 50 cents. Round up to the next higher dollar any amount 50 cents
+However, you must file a return to claim any refund due to you. Generally,          or more. Do not enter dollar signs, commas, or decimals. Due to scanning
+if you are a nonresident or a safe harbor resident who has income from              requirements, only original forms and schedules may be submitted.
+Maine sources resulting in a Maine income tax liability, you must file a            Taxpayer Information. Print or type your name(s) and current mailing
+Maine income tax return. See below for more information on residency,               address in the spaces provided. Social security number(s) must be
+including safe harbors. Nonresidents - see Schedule NR instructions for             entered in the spaces provided. Do not use dashes.
+minimum taxability thresholds. Also see, 36 M.R.S. § 5142(8-B) and Rule
+806.                                                                                Check the box above your social security number if this is an amended
+                                                                                    return. You must file an amended Maine income tax return if (1) you
+  For answers to frequently asked questions (FAQs), visit maine.                    have filed an amended federal income tax return that affects your Maine
+gov/revenue/faq.                                                                    income tax liability; (2) the Internal Revenue Service has made a change
+                                                                                    or correction to your federal income tax return that affects your Maine
+                  What is my Residency Status?
+                                                                                    income tax liability; or (3) an error has been made in the filing of your
+ To determine your residency status for 2024, read the following.                   original Maine income tax return. For more information, see the frequently
+ Domicile: Domicile is the place an individual establishes as their                 asked questions at maine.gov/revenue/faq.
+ permanent home and includes the place to which they intend to                      Line A. Maine Property Tax Fairness Credit/Maine Sales Tax
+ return after any period of absence. A number of factors associated                 Fairness Credit for Maine residents and part-year residents only.
+ with residency are relevant in the evaluation of a claimed domicile. A             See Schedule PTFC/STFC. Check the box on line A only if (1) you are
+ domicile, once established, continues until a new, fixed and permanent             claiming the Property Tax Fairness Credit on line 25d and/or the Sales Tax
+ home is acquired. To change domicile, a taxpayer must exhibit actions              Fairness Credit on line 25e; (2) you have no Maine income modifications
+ consistent with a change. No change of domicile results from moving                on Form 1040ME, Schedule 1A or Schedule 1S; AND (3) you do not file
+ to a new location if the intent is to remain only for a limited time, even         a federal income tax return. Otherwise, leave the box blank. See the
+ if it is for a relatively long duration.                                           Schedule PTFC/STFC instructions for Step 1. Note: Schedule PTFC/
+ • Full-year Resident: 1) Maine was my domicile for the entire year of              STFC is available at maine.gov/revenue/tax-return-forms.
+   2024; or 2) I maintained a permanent place of abode in Maine for the             Line 1. FOR MAINE RESIDENTS ONLY. The Maine Clean Election
+   entire year and spent a total of more than 183 days in Maine.                    Fund finances the election campaign of certified Maine Clean Election
+ • Safe Harbor Resident (treated as a nonresident):                                 Act candidates. Checking this box does not increase your tax or reduce
+                                                                                    your refund but reduces General Fund revenue by the same amount.
+   General Safe Harbor - Maine was my domicile in 2024, I did not
+   maintain a permanent place of abode in Maine, I maintained a                     Line 2. Check if at least two-thirds of your gross income for 2024 was
+   permanent place of abode outside Maine and I spent no more than 30               from commercial farming or fishing as defined by the Internal Revenue
+   days of 2024 in Maine. An individual qualifying under the safe harbor            Code. Include your spouse’s income in your calculation if you are filing
+   rule will be treated as a nonresident for Maine individual income tax            a joint return.
+   purposes.                                                                        Lines 3-7. Use the filing status from your federal income tax return. If
+   Foreign Safe Harbor - I spent at least 450 days in a foreign country             you filed a married filing jointly federal return and one spouse is
+   during any 548-day period occurring partially or fully in the tax year.          a part-year resident, nonresident or safe harbor resident, see the
+   The taxpayer must also meet other eligibility criteria. If you qualify for       Guidance Documents for Schedule NR and Schedule NRH available
+   the Foreign Safe Harbor, you will be considered a safe harbor resident           at maine.gov/revenue/tax-return-forms (select Income Tax Guidance
+   and treated as a nonresident for the 548-day period even though you              Documents). If you are filing married filing separately, be sure to include
+   were domiciled in Maine.                                                         your spouse’s name and social security number.
+ • Part-year Resident: I was domiciled in Maine for part of the year and            Lines 8-11a. See the General Instructions above to determine your
+   was not a full-year resident as defined in 2) above.                             residency status. Nonresident aliens: check box 11 if you were a
+ • Nonresident: I was not a resident or part-year resident in 2024, but I do        nonresident of Maine or box 11a if you were a resident of Maine during
+   have Maine-source income. Follow the federal filing requirements                 all or part of the tax year. If you check box 8a, 9, 10, 11, or 11a, enclose
+   for filing status, federal adjusted gross income, and standard or                a copy of your federal tax return.
+   itemized deductions.
+ NOTE: Safe harbor residents, part-year residents, and nonresidents,
+ file Form 1040ME and Schedule NR or NRH.
+ Schedules NR and NRH are available at maine.gov/revenue/tax-return-
+ forms.
+ For additional information on determining Maine residency or if you are
+ in the military, see the Maine Revenue Services Guidance Documents
+ titled Determining Residency Status and Residency Safe Harbors
+ for Residents Spending Time Outside Maine available at maine.gov/
+ revenue/tax-return-forms (select Income Tax Guidance Documents).
+
+
+
+                                                                                3
+Line 13. Personal exemptions. If your Filing Status on                                             Enter on              Note: If you are filing Form 1040ME only to claim the PTFC/STFC,
+lines 3 through 7 is:                                                                              line 13:              have no income addition or subtraction modifications, and do not
+                                                                                                                         file a federal income tax return, skip to Line 25d.
+ • Single*;                                      • Qualifying surviving                                   1
+ • Married filing separately*;                      spouse*                                                              Part-year residents, Nonresidents, and Safe Harbor residents, see
+ • Head of household; or*;                                                                                               Schedule NR or NRH.
+   *Except, if you may be claimed as a dependent on                                                       0              Line 14. Enter the federal adjusted gross income shown on your federal
+   another person's return OR                                                                                            Form 1040, line 11 or Form 1040-SR, line 11.
+   *If married filing separately AND you would claim a                                                    2              Line 15a. Income Addition Modifications. Complete Maine Schedule
+   federal personal exemption for your spouse, if not                                                                    1A to calculate your entry for this line.
+   for the temporary suspension of the federal personal                                                                  Line 15b. Income Subtraction Modifications. Complete Maine
+   exemption deduction                                                                                                   Schedule 1S to calculate your entry for this line.
+ • Married filing jointly**                                                                               2              Line 17. Deduction. CAUTION: If the amount on Form 1040ME, line
+   **Except, if married filing jointly AND BOTH you and                                                   0              16 is more than $97,150 if single or married filing separately; $145,750
+   your spouse may be claimed as dependents on another                                                                   if head of household; or $194,300 if married filing jointly or qualifying
+   person’s return OR                                                                                                    surviving spouse, you must complete the Worksheet for Standard/
+   **If married filing jointly AND only ONE spouse may be                                                 1              Itemized Deductions below to calculate your deduction amount for line 17.
+   claimed as a dependent on another person’s return                                                                     If your income does not exceed the amount for your filing status and you
+                                                                                                                         use the standard deduction on your federal return, enter the amount from
+Line 13a. Enter the number of qualifying children and dependents                                                         federal Form 1040, line 12 or Form 1040-SR, line 12 for your filing status.
+for whom you are eligible to claim the federal child tax credit or the                                                   If you itemized deductions on your federal return, complete Form 1040ME,
+credit for other dependents (from federal Form 1040 or Form 1040-                                                        Schedule 2. If the amount on Schedule 2, line 7 is less than your allowable
+SR, “Dependents,” columns (1) through (4)). Also see Form 1040ME,                                                        standard deduction, use the standard deduction, except, if you are filing
+Schedule A, line 1 or line 9, and related instructions.                                                                  as a nonresident alien, you must use itemized deductions.
+
+                                                  Worksheet for Standard / Itemized Deductions (for Form 1040ME, line 17)
+     Use this worksheet to calculate your standard deduction or itemized deduction if your Maine adjusted gross income for 2024 is greater than $97,150 if
+     single or married filing separately; $145,750 if head of household; or $194,300 if married filing jointly or qualifying surviving spouse.
+     1.   Enter your 2024 Maine adjusted gross income (Form 1040ME, line 16).................................................................. 1.                                            _ ___________________
+     2.   Enter $97,150 if single or married filing separately; $145,750 if head of household; or........................................... 2.                                              _ ___________________
+          $194,300 if married filing jointly or qualifying surviving spouse.
+     3.   Subtract line 2 from line 1. If zero or less, STOP here. Your deduction is not limited............................................... 3.                                           _ ___________________
+     4.   Enter $75,000 if single or married filing separately; $112,500 if head of household; or. .......................................... 4.                                             _ ___________________
+          $150,000 if married filing jointly or qualifying surviving spouse.
+     5.   Divide line 3 by line 4. If one or more, enter 1.0000.. ............................................................................................... 5.                         ___ . ___ ___ ___ ___
+     6.   Enter your 2024 standard deduction. (See federal Form 1040, line 12 or Form 1040-SR, line 12) or your
+          2024 Maine itemized deductions from Form 1040ME, Schedule 2, line 7, whichever applies................................. 6.                                                         _ ___________________
+     7.   Multiply line 6 by line 5.............................................................................................................................................. 7.         _ ___________________
+     8.   2024 Maine itemized deductions or standard deduction. Subtract line 7 from line 6. Enter this amount
+          on Form 1040ME, line 17.......................................................................................................................................... 8.               _ ___________________
+
+
+Line 18. Exemption. Multiply the amount shown on line 13 by $5,000.                                                      filing jointly or qualifying surviving spouse; or $194,325 if married filing
+CAUTION: If the amount on Form 1040ME, line 16 is more than $323,900                                                     separately, you must complete the Worksheet for Phaseout of Personal
+if filing single; $356,300 if head of household; $388,650 if married                                                     Exemption Deduction Amount below to calculate your exemption amount
+                                                                                                                         for line 18.
+
+                               Worksheet for Phaseout of Personal Exemption Deduction Amount (for Form 1040ME, line 18)
+     Use this worksheet to calculate your personal exemption amount if your Maine adjusted gross income for 2024 is greater than $323,900 if single;
+     $356,300 if head of household; $388,650 if married filing jointly or qualifying surviving spouse; or $194,325 if married filing separately.
+     1.   Enter your 2024 Maine adjusted gross income (Form 1040ME, line 16).................................................................. 1.                                            _ ___________________
+     2.   Enter $323,900 if single; $356,300 if head of household; $388,650 if married filing jointly or qualifying
+          surviving spouse, or $194,325 if married filing separately.. ...................................................................................... 2.                             _ ___________________
+     3.   Subtract line 2 from line 1. If zero or less, STOP here. Your personal exemption deduction amount is not limited. .. 3.                                                            _ ___________________
+     4.   Enter $125,000 if single or head of household or married filing jointly or qualifying surviving spouse; $62,500 if
+          married filing separately............................................................................................................................................ 4.           _ ___________________
+     5.   Divide line 3 by line 4. If one or more, enter 1.0000.. ............................................................................................... 5.                         ___ . ___ ___ ___ ___
+     6.   Enter the 2024 personal exemption deduction amount (multiply the amount on Form 1040ME, line 13 by
+          $5,000)...................................................................................................................................................................... 6.   _ ___________________
+     7.   Multiply line 6 by line 5.............................................................................................................................................. 7.         _ ___________________
+     8.   2024 Maine personal exemption deduction amount. Subtract line 7 from line 6. Enter this amount on
+          Form 1040ME, line 18............................................................................................................................................... 8.             _ ___________________
+
+                                                                                                                     4
+Line 20a. Enter the amount of credits previously used to reduce Maine            Line 32. Underpayment Penalty. If line 24 less the sum of lines 25a,
+income tax that are now subject to recapture. Enclose supporting                 25c, 25d, 25e, and REW amounts included in line 25b is $1,000 or more,
+documentation or applicable worksheet(s) to show the calculation of the          use Form 2210ME to see if you owe an underpayment of estimated tax
+amount entered on this line.                                                     penalty. Form 2210ME is available at maine.gov/revenue/tax-return-
+Line 21. Note: Schedules NR and NRH are available at maine.gov/                  forms.
+revenue/tax-return-forms.                                                        Line 34b. Refunds of $1.00 or more will be issued to you.
+Line 24. Subtract line 23 from line 22. Nonresidents and Safe Harbor             Lines 34c-34e. To comply with banking rules, you must check the box to
+Residents only - Note: Unused business credits claimed on Schedule               the left of line 34d if your refund is going to an account outside the United
+A, lines 14 through 19 may be eligible to be carried over to future tax          States. If you check the box, a paper check will be mailed.
+years. See the instructions for Maine Schedule A.                                The account to receive the direct deposit must be in your name. If you
+Line 25a. Enter the total amount of Maine income tax withheld. Enclose           are married, the account can be in either spouse's name or both spouses'
+(do not staple or tape) supporting W-2, 1099 and 1099ME forms. Unless            names. Note: Some banks will not allow a joint refund to be deposited
+the 1099 form is required as supporting documentation for another                into an individual account.
+schedule or worksheet, send 1099 forms only if there is State of Maine           Line 34c. Routing Number (“RTN”) must be 9 digits.
+income tax withheld shown on them.
+                                                                                 Line 34d. Bank Account Number can be up to 17 characters (both
+Line 25b. Enter the total amount of Maine estimated tax paid for tax             numbers and letters). Omit hyphens, spaces, and special symbols. Enter
+year 2024. Also include on this line extension payments and amounts              the number from left to right.
+withheld for on the sale of real estate in Maine. Enclose a copy of
+                                                                                 Line 35. Total Amount Due. Do not send cash. If you owe less than
+Form REW-1-1040 or, for electronic payments, a copy of the Summary
+                                                                                 $1.00, do not pay it. Remit your payment of $1.00 or more using the Maine
+of your Real Estate Withholding Payment to support your entry. If you
+                                                                                 Tax Portal ("MTP") at revenue.maine.gov or enclose (do not staple or
+are filing an amended return, include amounts paid with your original,
+                                                                                 tape) a check or money order payable to Treasurer, State of Maine with
+or previously adjusted return, including use tax, voluntary contributions,
+                                                                                 your return. Include your complete name, address and telephone number
+and estimated tax penalty amounts.
+                                                                                 on your check or money order.
+Line 25d. For Maine residents and part-year residents only. Enter
+                                                                                 Lines 36a-36e. Easy Enrollment Health Insurance Program. Complete
+the amount from Schedule PTFC/STFC, line 16.
+                                                                                 this section if you live in Maine and you, your spouse (if married), or any
+Line 25e. For Maine residents and part-year residents only. Enter                of your dependents do not have health insurance coverage and would
+the amount from Schedule PTFC/STFC, line 17 or line 17a, whichever               like to be contacted by the Maine Department of Health and Human
+applies.                                                                         Services, Office of the Health Insurance Marketplace ("CoverME.gov") to
+Line 26. If you are filing an amended return, include any carryforward           determine whether you and/or your household are eligible for MaineCare
+or refund amount allowed on the original, or previously adjusted return.         or a CoverME.gov qualified health plan. Check all boxes that apply. You
+                                                                                 must check box 36a, and at least one of boxes 36b-36d, and box 36e,
+Line 29. If the amount on line 27 is a negative amount, treat it as a            to authorize MRS to share your information with CoverME.gov. Be sure
+positive amount and add it to the amount on line 24.                             to include the necessary contact information (your mailing address or
+Note: For purposes of calculating Form 1040ME, lines 28 and 29, any              phone number on Form 1040ME, page 1, or your email address on Form
+negative amount entered on Form 1040ME, line 24 should be treated                1040ME, page 3).
+as zero.                                                                         Third Party Designee. Complete this section if you would like to allow
+Line 30. If you purchased items for use in Maine from retailers who did          MRS to call or accept information from another person to discuss your
+not collect the Maine sales tax (such as businesses in other states or           2024 Maine individual income tax return. Choose any 5-digit personal
+countries and unregistered mail order and internet sellers), you may owe         identification number which will be used to ensure MRS employees
+Maine use tax on those items. The tax rate for purchases in 2024 is              speak with only the individual you have designated. This authorization
+5.5%. If you paid another state’s sales or use tax on any purchase, that         will automatically end on April 15, 2026.
+amount may be credited against the Maine use tax due on that purchase.           Payment Plan. Check the box below your signature(s) if you are
+If you do not know the exact amount of Maine use tax that you owe,               requesting a payment plan. Your first payment should be submitted
+multiply your Maine adjusted gross income from line 16 by .04% (.0004).          with your return and you should continue to make payments until Maine
+Note: For items that cost $1,000 or more, you must add the tax on those          Revenue Services contacts you.
+items to the percentage amount. Use tax on items that cost more than             Payment plans may also be requested by logging into your account on
+$5,000 must be reported on an individual use tax return by the 15th              the Maine Tax Portal at revenue.maine.gov. For more information email
+day of the month following its purchase. For additional information, visit       compliance.tax@maine.gov.
+maine.gov/revenue/taxes/sales-use-service-provider-tax or email sales.
+tax@maine.gov.                                                                   Injured Spouse. Check the box below your signature(s) if you are an
+                                                                                 injured spouse for a Maine Revenue Services income tax debt only.
+Line 30a. If you collected $2,000 or less in sales tax on casual rentals         (See federal Form 8379 and related instructions.) If you have a married
+of living quarters, you may report the tax on this line. Enter the amount        joint refund which may be set off to a State agency including DHHS, you
+of tax collected on rentals made in 2024 not already reported on a sales         must submit your claim form directly to that agency. For more information
+tax return. The tax rate on casual rentals occurring during 2024 is 9%.          email compliance.tax@maine.gov.
+Note: To report sales tax greater than $2,000, you must file a sales/use
+tax return at revenue.maine.gov.
+
+
+
+
+                                                                             5
+                                        SCHEDULE 1A — Income Addition Modifications - See page 19
+                          For more information on Maine income modifications, visit maine.gov/revenue/tax-return-forms.
+Also include the taxpayer’s distributive share of addition modification          Property that is transferred out of state or disposed of within 12 months
+items from partnerships, S corporations, and other pass-through entities.        after being placed in service in Maine is not eligible for the Maine
+Line 1. Enter the income from municipal and state bonds, other than              capital investment credit. Amounts entered on this line are eligible for
+Maine, that is not included in your federal adjusted gross income (i.e.,         the recapture subtraction modification on Schedule 1S in future years.
+enter bond interest from City of New York but not Portland, Maine). 36           Line 6. Enter your share of a fiduciary adjustment (addition
+M.R.S. § 5122(1)(A).                                                             modifications) relating to income from an estate or trust (36 M.R.S. §
+Line 2. Net operating loss recovery adjustment. Enter on this                    5122(3)). Attach a copy of your federal Schedule K-1.
+line any amount of federal net operating loss carry forward that has             Line 7. Election to recognize total gain from the sale of Maine real
+been previously used to offset Maine addition modifications. For more            or tangible property – nonresidents only. Nonresident individuals
+information, go to maine.gov/revenue/tax-return-forms (select Income             may elect to recognize the entire gain from an installment sale during the
+Tax Guidance Documents). 36 M.R.S. §§ 5122(1)(H) and 5122(1)(M).                 taxable year of real or tangible property located in Maine. The election
+Line 3. Enter 2024 Maine Public Employees Retirement System                      may only be made on a timely filed original return and, once made, is
+contributions. See your Maine state or municipal W-2 form. 36 M.R.S.             irrevocable. Enter on this line the total gain from the sale of the Maine
+§ 5122(1)(G).                                                                    property that would have been included in your federal adjusted gross
+                                                                                 income if you had not reported the gain on the installment sale basis,
+Lines 4 and 5. Bonus depreciation add-back. Lines 4 and 5 relate                 less the amount of the gain from the sale already included in your federal
+to Maine’s decoupling from the federal special depreciation deduction            adjusted gross income reported on Form 1040ME, line 14. An entry on
+through IRC § 168(k), commonly known as bonus depreciation. To                   this line constitutes an election under this paragraph. 36 M.R.S. § 5147.
+calculate the amount to enter on these lines, complete a pro forma federal
+Form 4562 as if no bonus depreciation was claimed on the property                Line 8. Adjustment for loss, deductions, and other expenses
+placed in service in tax year 2024.                                              of a pass-through entity financial institution subject to Maine
+                                                                                 franchise tax. Under Maine law, financial institutions are subject to
+The total addition modification is the difference between the federal            the Maine franchise tax, regardless of how the institution is organized.
+depreciation claimed on Form 4562 and the depreciation calculated on             This includes a financial institution organized as a pass-through entity,
+the pro forma Form 4562. If any of the property placed in service in tax         such as a partnership or limited liability company. Maine law provides
+year 2024 is located in Maine and the Maine capital investment credit is         that the income from an ownership share in a pass-through entity
+claimed, the total addition modification must be divided between lines 4         financial institution is not taxable income on the owner’s Maine income
+and 5. Otherwise, the entire addition must be entered on line 4. Enclose         tax return. In like manner, any loss, deduction, or expense of a pass-
+copies of the original and pro forma federal Forms 4562, along with the          through entity financial institution reflected in an owner’s federal income
+add-back calculation, with the completed Form 1040ME.                            is not permitted in calculating the Maine taxable income of the owner.
+For more information, go to maine.gov/revenue/tax-return-forms (select           36 M.R.S. § 5122(1)(K).
+Income Tax Guidance Documents). Also, refer to the instructions for              Line 9. Wellness programs tax credit adjustment. Maine taxpayers
+Schedule 1S, line 10 below.                                                      who claim the Maine credit for wellness programs under 36 M.R.S. §
+Line 4. Bonus depreciation add-back: Enter on this line the total                5219-FF and deducted related expenses on their federal tax return
+bonus depreciation add-back calculated above less the amount of Maine            must increase Maine taxable income by the amount federal income was
+capital investment credit add-back from line 5. Amounts entered on this          reduced. 36 M.R.S. § 5122(1)(EE).
+line are eligible for the recapture subtraction modification on Schedule         Line 10. Enrolled tribal members in Maine. If the amount on Schedule
+1S in future years (for example, see Schedule 1S, line 10). 36 M.R.S.            ETM column C, line 5 is negative, enter that amount on Schedule 1A,
+§ 5122(1)(KK)(2).                                                                line 10 as a positive number. Enclose Schedule ETM available at maine.
+Line 5. Maine capital investment credit bonus depreciation add-                  gov/revenue/tax-return-forms. Also see Form 1040ME, Schedule 1S,
+back: The Maine capital investment credit is available to businesses that        line 25.
+place depreciable property in service in Maine during the taxable year.          Line 11. Other. This line is reserved for future use, if needed. Do not
+36 M.R.S. § 5122(1)(KK)(1).                                                      enter an amount on this line, unless specifically instructed to do so.
+Enter on this line the portion of the bonus depreciation add-back
+calculated above relating to property for which the Maine capital
+investment credit is claimed, based on original basis of property placed
+in service in tax year 2024. For example, if you purchased $400,000 of
+eligible property and $100,000 of that property is located in Maine and
+included in the credit base, the portion of the add-back to include on
+this line is $100,000/$400,000 or 25% of the total bonus depreciation
+add-back calculated above.
+
+
+
+
+                                                                             6
+                                   SCHEDULE 1S — Income Subtraction Modifications - See pages 21 and 22
+                           For more information on Maine income modifications, visit maine.gov/revenue/tax-return-forms.
+Also include the taxpayer’s distributive share of subtraction modification           two years immediately following the year of the rollover. However, the
+items from partnerships, S corporations, and other pass-through                      total amount subtracted over the three-year period may not exceed the
+entities. If you are a resident of Maine and have income taxed by                    pick-up contributions previously taxed by Maine. 36 M.R.S. § 5122(2)(E).
+another state, you may be eligible for the Credit for Income Tax Paid to             Line 8. If your federal adjusted gross income is not more than $100,000
+Other Jurisdictions. See Form 1040ME, Schedule A, line 13.                           if single or married filing separately or $200,000 if married filing jointly,
+Line 1. If included in federal adjusted gross income, enter income from              qualifying surviving spouse, or head of household, enter up to $1,000,
+direct obligations of the U.S. Government, such as Series EE and                     per beneficiary, of contributions made to a Maine or non-Maine qualified
+Series HH Savings bonds and U.S. Treasury bills and notes. 36 M.R.S.                 tuition program ("529 college savings plan"). 36 M.R.S. § 5122(2)(YY).
+§ 5122(2)(A).                                                                        Line 9. Enter your share of a fiduciary adjustment (subtraction
+Line 2. Enter the amount of any state or local income tax refund                     modifications) relating to income from an estate or trust (36 M.R.S. §
+included on federal Form 1040 or 1040-SR, Schedule 1, line 1. 36 M.R.S.              5122(3)). Enclose a copy of the federal Schedule K-1.
+§ 5122(2)(F).                                                                        Line 10. Bonus Depreciation and Section 179 Recapture amounts
+Line 3. If included in federal adjusted gross income, enter the taxable              required to be added to income under 36 M.R.S. § 5122(1) may be
+amount of social security benefits issued by the U.S. Government and                 recaptured over the life of the applicable asset in accordance with 36
+railroad retirement benefits (tier 1 and tier 2) and unemployment                    M.R.S. § 5122(2), paragraphs Q, AA, II, MM, NN, OO, and RR. Individual
+and sick benefits issued by the U.S. Railroad Retirement Board. 36                   owners of certain electing S corporations may be allowed bonus
+M.R.S. § 5122(2)(C).                                                                 depreciation recapture over the life of the applicable asset pursuant to
+Line 4. Enter the pension income deduction from the Worksheet for                    36 M.R.S. § 5122(2)(X). For more information and examples, visit maine.
+Pension Income Deduction, line P7. Include copies of your 1099 forms                 gov/revenue/tax-return-forms (select Income Tax Guidance Documents).
+to verify the subtraction. 36 M.R.S. § 5122(2)(M-2).                                 Line 11. Eligible registered caregivers, registered dispensaries, and
+Line 5. Non-Maine active duty military pay received by a Maine                       manufacturing facilities as defined by 22 M.R.S. § 2422 may claim a
+resident and military compensation received by a nonresident of                      deduction for expenses related to carrying on a medical cannabis
+Maine. 36 M.R.S. § 5122(2)(LL).                                                      trade or business, in an amount equal to the deduction that would
+                                                                                     otherwise be allowable for Maine purposes to the extent the deduction
+Maine residents - If included in federal adjusted gross income and not               was disallowed under Internal Revenue Code, Section 280E. Also enter
+otherwise removed from Maine income, enter the amount of military                    your registration number or business sales tax number. Enclose a copy
+pay earned during the portion of the taxable year that you were a Maine              of a pro forma federal Schedule C or pro forma federal Form 1065 or
+resident for service performed outside of Maine in compliance with written           1120-S, including Schedules K and K-1, showing the calculation of the
+military orders.                                                                     expenses included on this line. 36 M.R.S. § 5122(2)(PP).
+Military pay is compensation for: (1) active duty service in the active              Line 12. Eligible adult use cannabis establishments and testing facilities
+components of the United States Army, Navy, Air Force, Marines,                      as defined by 28-B M.R.S. § 102 may claim a deduction for expenses
+Coast Guard, or Space Force if your permanent duty station during the                related to carrying on an adult use cannabis trade or business, in
+performance of such service was located outside of Maine; OR (2) active              an amount equal to the deduction that would otherwise be allowable
+duty service in the active or reserve components of the United States Army,          for Maine purposes to the extent the deduction was disallowed under
+Navy, Air Force, Marines, Coast Guard, Space Force, or in the Maine                  Internal Revenue Code, Section 280E. Also enter your registration
+National Guard if such service was in support of a federal operational               number or business sales tax number. Enclose a copy of a pro forma
+mission or a declared state or federal disaster response when the orders             federal Schedule C or pro forma federal Form 1065 or 1120-S, including
+were either at federal direction or at the direction of the Governor of Maine.       Schedules K and K-1, showing the calculation of the expenses included
+Note: A “federal operational mission” is limited to activity in support of           on this line. 36 M.R.S. § 5122(2)(PP).
+overseas deployment and excludes standard duty activity, such as training
+and administrative activities.                                                       Line 13. Net operating loss (NOL) recapture. For Maine tax purposes,
+                                                                                     taxpayers may, in years subsequent to the year of the loss, deduct
+Nonresidents - If included in federal adjusted gross income and not                  an amount equal to the net operating loss carried back for federal
+otherwise removed from Maine income, enter the amount of military                    tax purposes that was required to be added back to Maine income
+compensation received during the portion of the taxable year that you                under 36 M.R.S. §§ 5122(1)(H) and 5122(1)(M), except that this NOL
+were a nonresident of Maine. 36 M.R.S. § 5142(7).                                    deduction was suspended for tax years beginning in 2009, 2010 and
+Line 6. Military annuity payments made to a survivor of a deceased                   2011. The carryover period for suspended NOL recapture subtraction
+member of the military as a result of service in the active or reserve               modifications is equal to the allowable federal NOL carryforward period
+components of the United States Army, Navy, Air Force, Marines,                      plus the number of years the subtraction modification was suspended.
+Coast Guard, or Space Force, under a survivor benefit plan or reserve                Also include on this line the amount of NOL carryforward resulting
+component survivor benefit plan in accordance with 10 United States                  from excess business losses not allowed to be claimed for Maine tax
+Code, Chapter 73 are exempt from Maine individual income tax. The                    purposes for a tax year beginning in 2018, 2019, or 2020 to the extent
+deduction must exclude any amount included in the Maine pension                      the amount does not reduce Maine taxable income to less than zero,
+income deduction on Form 1040ME, Schedule 1S, line 4. 36 M.R.S. §                    has not been previously used to offset Maine taxable income, and is
+5122(2)(HH).                                                                         not included in the calculation of any NOL carryback or carryforward for
+Line 7. Use this line only if you retired after 1988 and are receiving               federal tax purposes.
+retirement benefits from the Maine Public Employees Retirement                       Individual shareholders of an electing S corporation may also recapture an
+System (MainePERS). Subtract the amount in box 16 from the amount                    NOL addition modification claimed by the entity in a year the corporation
+in box 2a on Form 1099-R issued by MainePERS. Also enter on this line                was taxed as a C corporation. For more information on Maine’s treatment
+MainePERS rollover amounts previously taxed by the state, whether or                 of NOL’s, go to maine.gov/revenue/tax-return-forms (select Income Tax
+not included in federal adjusted gross income. Rollover amounts may be               Guidance Documents). 36 M.R.S. §§ 5122(2)(H), 5122(2)(P), 5122(2)
+subtracted fully or in part during the tax year of the rollover. Any amount          (V), 5122(2)(W), 5122(2)(CC), and 5122(2)(UU).
+not subtracted in the tax year of the rollover may be subtracted within the
+
+                                                                                 7
+Line 14. FAME nonprofit student loan repayment program. An                          Line 22. Income from depreciation recapture on the sale of multi-
+individual taxpayer may claim, to the extent included in federal adjusted           family affordable housing property. To the extent not otherwise
+gross income, the income subtraction modification for student loan                  removed from Maine income, enter the total amount of capital gains and
+payments made directly to a lender on behalf of the taxpayer by a                   ordinary income resulting from depreciation recapture in accordance
+student loan repayment program funded by a nonprofit foundation and                 with Internal Revenue Code, Sections 1245 and 1250 realized on the
+administered by the Finance Authority of Maine for residents of the                 sale of multi-family affordable housing property certified by the Maine
+State employed by a business located in the state. 36 M.R.S. § 5122(2)              State Housing Authority ("MaineHousing"). A copy of the MaineHousing
+(XX).                                                                               certificate must be attached to the return. 36 M.R.S. § 5122(2)(Z).
+Line 15. Qualified health care student loan payments. A qualified                   Line 23. Sale of eligible timberlands. A subtraction modification
+health care employee (generally, an individual who is licensed as a                 is allowed on the Maine individual income tax return equal to the
+registered nurse, practical nurse, osteopathic physician, or to practice            applicable percentage of the gain from the sale of sustainably
+medicine or surgery and is employed by a hospital in Maine) may claim,              managed, eligible timberlands that is included in federal adjusted
+to the extent included in the employee’s federal adjusted gross income,             gross income. The modification may not reduce Maine taxable income
+the income subtraction modification for student loan payments made by               to less than zero; however, unused portions may be carried forward for
+an employer directly to the lender. 36 M.R.S. § 5122(2)(SS).                        up to 10 years. Eligible timberlands must be held by the taxpayer for at
+ Line 16. Municipal property tax benefits for senior citizens. A                    least 10 years beginning on or after January 1, 2005. Enclose with your
+ municipality, by ordinance, may adopt a program that permits claimants             return a copy of the written statement from a licensed forester certifying
+ who are at least 60 years of age to earn benefits up to a maximum                  at the time of sale, the sustainably managed eligible timberlands. Use
+$1,415 by volunteering to provide services to the municipality. The                 lines 1) through 3) below to calculate the amount of the modification. 36
+amount of the benefits received during the tax year are exempt from                 M.R.S. § 5122(2)(U).
+Maine individual income tax. Enter on this line the amount of volunteer               1)   Enter the gain recognized on the sale of eligible
+benefits you received, up to the maximum allowed, to the extent                            timberlands included in federal adjusted gross
+included in federal adjusted gross income. 36 M.R.S. §§ 5122(2)(EE)                        income................................................................$_ _________
+and 6232(1-A).                                                                        2)   Enter the applicable percentage amount
+Line 17. Family Development Account proceeds. Individuals whose                            shown below for the number of years the
+family income is below 200% of the poverty level may open a family                         eligible timberlands were held by the taxpayer
+development account in connection with an approved community                               beginning on or after January 1, 2005................_ __________
+development organization. Account balances and withdrawals are                             If the number of years eligible timberlands
+exempt from Maine individual income tax to the extent included in federal                  were held by the taxpayer since
+adjusted gross income. For more information, contact the University of                     January 1, 2005 is:
+Maine. 20-A M.R.S. § 10983(4).
+                                                                                           At least     But less than         Enter
+Line 18. Interest from Maine Municipal General Obligation Bonds,
+                                                                                             10               11              .0667
+Private Activity Bonds and Airport Authority Bonds. Enter on this
+line interest from Maine municipal general obligation bonds, private                         11               12              .1333
+activity bonds, and bonds issued by a Maine airport authority included in                    12               13              .2
+federal adjusted income. 30-A M.R.S. § 5772(9) and 6 M.R.S. § 179(10).                       13               14              .2667
+Line 19. A subtraction modification is allowed on the Maine individual                       14               15              .3333
+income tax return in an amount equal to the reduction in your salaries                       15               16              .4
+and wages expense deduction directly related to claiming the federal                         16               17              .4667
+Work Opportunity Credit or Empowerment Zone Credit. These amounts
+                                                                                             17               18              .5333
+are reported on federal Form 5884, line 2 or federal Form 8844, line 2.
+(Owners of pass-through entities, enter your share of the amount from                        18               19              .6
+line 3 of these forms to the extent not included on line 2.). 36 M.R.S. §                    19               20              .6667
+5122(2)(B).                                                                           3)   Multiply line 1 by line 2. Enter result on
+Line 20. Enter on this line the reduction in federal taxable income                        Schedule 1S, line 23.. ......................................$_ __________
+related to vessel earnings from fishing operations that were                        Line 24. Business interest deduction recapture. The amount
+contributed to a capital construction fund. 36 M.R.S. § 5122(2)(I).                 of business interest deduction previously disallowed for Maine tax
+Enclose a copy of the federal Form 1040.                                            purposes and required to be added-back under 36 M.R.S. § 5122(1)
+Line 21. Income from ownership share in a financial institution.                    (NN) may be recaptured, up to 25% per taxable year, to the extent that
+Enter on this line all items of income, gain, interest, dividends, royalties,       Maine taxable income is not reduced below zero and the amount has
+and other items of income of a financial institution subject to the Maine           not been previously used to reduce Maine taxable income. 36 M.R.S.
+franchise tax that are included in your federal adjusted gross income due           § 5122(2)(VV).
+to an ownership share in the financial institution that is a partnership,           Line 25. Enrolled tribal members in Maine. If the amount on Schedule
+S corporation, or entity disregarded as separate from its owner. Also               ETM, column C, line 5 is greater than zero, enter that amount on line 25.
+enter the employer identification number of the financial institution. 36
+M.R.S. § 5122(2)(K).                                                                Line 26. Other. See the 2024 Worksheet for Form 1040ME, Schedule
+                                                                                    1S, line 26, Income Subtraction Modifications - Other Subtractions
+                                                                                    available at maine.gov/revenue/tax-return-forms that lists the income
+                                                                                    subtraction modifications that may be entered on this line. Unless
+                                                                                    specifically stated, do not enter non-Maine income on this line.
+
+
+
+
+                                                                                8
+                                              SCHEDULE A — Maine Tax Adjustments - See page 25
+Tax Credit Worksheets Required. For more information on all tax credits and related worksheets, visit maine.gov/revenue/tax-return-forms (select
+Worksheets for Tax Credits). You must complete and attach the applicable tax credit worksheet for each tax credit claimed.
+Nonresidents and Safe Harbor Residents only: Personal credits included on Form 1040ME, Schedule A, lines 1, 2, 3, 4, 5, 9, 10, 11, 12, 13,
+and 19 are limited to the Maine residency period or prorated based on the ratio of Maine income to total income. Tax credits included on Form
+1040ME, Schedule A, lines 14 through 19 may be claimed in their entirety, up to the Maine tax liability. Carryover provisions may apply.
+ SECTION 1 - REFUNDABLE CREDITS:                                                    SECTION 2 - NONREFUNDABLE CREDITS:
+Line 1. Refundable portion of the Dependent Exemption Tax Credit.                  Line 9. Nonrefundable Dependent Exemption Tax Credit. For
+For Maine residents and part-year residents only. Multiply the amount              nonresidents only. See the instructions for line 1 above. Enter the
+on Form 1040ME, line 13a by $300. CAUTION: Your credit may be limited              amount from line 9 of the worksheet for Dependent Exemption Tax Credit.
+if the amount on Form 1040ME, line 16 is more than $200,000 ($400,000              Enclose worksheet. 36 M.R.S. § 5219-SS.
+if married filing jointly) OR if you are a part-year resident. Complete the        Line 10. Nonrefundable portion of the Child Care Credit. Enter the
+Worksheet for Dependent Exemption tax Credit. Enclose worksheet. 36                amount from line 6, or line 6a, of the worksheet for Child Care Credit.
+M.R.S. § 5219-SS.                                                                  Enclose worksheet. 36 M.R.S. § 5218.
+Special instructions for lines 1 and 9. If you have one or more qualifying         Line 11. Nonrefundable portion of the Adult Dependent Care Credit.
+children and/or dependents for whom you are eligible to claim the federal          Enter the amount from line 8, or line 8a, of the worksheet for Adult
+child tax credit or credit for other dependents under Internal Revenue             Dependent Care Credit. Enclose worksheet. 36 M.R.S. § 5218-A.
+Code, Section 24, but are not otherwise required to file a federal income
+tax return, you may be able to claim the Maine dependent exemption tax             Line 12. Nonrefundable Earned Income Tax Credit. For nonresidents
+credit. To determine if you can claim the Maine credit, see “Who Qualifies         only. See the instructions for line 4 above. Enter the amount from line
+as Your Dependent” in the federal Form 1040 instructions, complete a               4 of the worksheet for Earned Income Tax Credit. Enclose worksheet.
+pro forma federal Form 1040 and federal Form 8812, and enclose with                36 M.R.S. § 5219-S.
+your completed Form 1040ME, Schedule A, and the Worksheet for                      Line 13. Credit for Income Tax Paid to Other Jurisdictions. Enter the
+Dependent Exemption Tax Credit. The federal forms and instructions                 amount from line 5 of the worksheet for Credit for Income Tax Paid to
+are available at irs.gov.                                                          Other Jurisdictions. Enclose worksheet(s). 36 M.R.S. § 5217-A.
+Line 2. Refundable portion of the Child Care Credit. For Maine                     Line 14. Maine Seed Capital Credit. If you invested in a qualified
+residents and part-year residents only. Up to $500 of your Child                   Maine business of which you are not a principal owner, you may qualify
+Care Credit is refundable. Enter the amount from line 5, or line 5a, of the        for a credit through the Finance Authority of Maine. Enclose worksheet.
+worksheet for Child Care Credit. Enclose worksheet. 36 M.R.S. § 5218.              36 M.R.S. § 5216-B.
+Line 3. Refundable portion of the Adult Dependent Care Credit. Up                  Line 15. Maine Capital Investment Credit. If your business placed
+to $500 of your credit may be refundable. Enter the amount from line 7,            depreciable property in service in Maine for which federal bonus
+or line 7a, of the worksheet for Adult Dependent Care Credit. Enclose              depreciation was claimed, you may qualify for this credit. Enclose
+worksheet. 36 M.R.S. § 5218-A.                                                     worksheet. 36 M.R.S. § 5219-NN.
+Line 4. Refundable Earned Income Tax Credit. For Maine residents                   Line 16. Research Expense Tax Credit. If your business invested in
+and part-year residents only. Your Maine earned income tax credit is               research, you may qualify for this credit for your portion of the expenses.
+refundable. Enter the amount from line 2, 3, or 4 of the worksheet for             Enclose worksheet. 36 M.R.S. § 5219-K.
+Earned Income Tax Credit, whichever is applicable. 36 M.R.S. § 5219-S.
+                                                                                   Line 17. Carryforward of Certain Credits. Enter on this line unused
+Taxpayers at least age 18: If you or your spouse (if married filing a              portions of the following credits carried forward from prior years: •
+joint return) was at least age 18 as of the last day of the tax year, had          Maine Minimum Tax Credit • Employer credits for payment of employee
+no qualifying child(ren) during the tax year, and would have otherwise             expenses (long-term care insurance, day care expenses) • “Step
+qualified for the federal earned income credit (EIC), you may be able to           4 / Star 5” Quality Child Care Investment Tax Credit • Tax Credit for
+claim the Maine earned income tax credit even if you were not eligible             Certain Homestead Modifications. Enclose worksheet(s) or supporting
+to claim the federal credit.                                                       documentation for each credit claimed.
+Taxpayers filing with an IRS issued individual taxpayer identification             Line 18. Pine Tree Development Zone Credits. If you expanded
+number (ITIN): If you or your spouse (if married filing a joint return)            your business in Maine, you may qualify for this credit certified through
+filed a federal income tax return using an ITIN assigned by the IRS on             the Department of Economic and Community Development. Enclose
+or before the due date for filing the return, and would have otherwise             worksheet. 36 M.R.S. § 5219-W.
+qualified for the federal EIC, you may be able to claim the Maine earned
+income tax credit even if you were not eligible to claim the federal credit.       Line 19. Other Nonrefundable Tax Credits. See line 17 of Form
+To determine if you can claim the Maine earned income tax credit, see the          1040ME, Schedule A, Lines 7 and 19, Other Tax Credits Worksheet
+Earned Income Tax Credit Worksheet available at maine.gov/revenue/                 for Tax Year 2024 at maine.gov/revenue/tax-return-forms that lists
+tax-return-forms. Enclose worksheet.                                               the tax credits that may be entered on this line. Enclose applicable
+                                                                                   worksheet(s).
+Line 5. Student Loan Repayment Tax Credit. Graduates of accredited
+colleges and universities who have obtained an associate, bachelor’s,
+or graduate degree may qualify for a refundable credit based on certain
+loan payments made in 2024. Enclose worksheet. 36 M.R.S. § 5217-E.
+Line 6. Rehabilitation of historic properties after 2007. If you have
+qualified rehabilitation expenditures associated with a historic structure
+located in Maine that is placed in service during the tax year, you may
+qualify for this credit. Enclose worksheet. 36 M.R.S. § 5219-BB.
+Line 7. Other Refundable Tax Credits. See line 5 of Form 1040ME,
+Schedule A, Lines 7 and 19, Other Tax Credits Worksheet for Tax Year
+2024 at maine.gov/revenue/tax-return-forms that lists the tax credits that
+may be entered on this line. Enclose applicable worksheet(s).
+                                                                               9
+                                                 PROPERTY TAX FAIRNESS CREDIT
+                                                               (Form 1040ME, line 25d)
+       You may qualify for the refundable Property Tax Fairness Credit up to $1,000 ($2,000 if you are 65 years of age or older)* if you meet
+       all of the following:
+          • You were a Maine resident during any part of the tax year;
+          • You owned or rented a home in Maine during any part of the tax year and lived in that home as your principal residence during
+            the year;
+          • Your total income during 2024 was less than the amount shown in the table below for your filing status and the number of
+            qualifying children and dependents on Form 1040ME, line 13a (OR, less than $100,000 if you are 65 years of age or older):
+                     If your Filing Status is:    AND                  Form 1040ME, line 13a is:
+                                                           0         OR             1          OR     more than 1
+                                                                    Your income must be less than:
+                 Single                                 $61,250                $61,250                  $61,250
+                 Head of Household                      $80,000                $80,000                  $97,500
+                 Married filing Jointly or
+                                                        $80,000                $97,500                  $97,500
+                 Qualifying surviving spouse
+
+        • You paid property tax on your home (principal residence) in Maine during the tax year that is greater than 4% of your total income
+          or you paid rent on your home (principal residence) in Maine during the tax year that is greater than 26.67% of your total income.
+       		 Note: The amount of property tax or rent you can include may be limited. See line 8 on Schedule PTFC/STFC.
+          • Your filing status is single, head of household, married filing jointly, or qualifying surviving spouse.
+       *If you or your spouse, if married, are a veteran of the United States Armed Forces who is rated 100% permanently and totally disabled
+       as a result of one or more service-connected disabilities by the United States Department of Veterans Affairs, you may be eligible for a
+       refundable property tax fairness credit up to $2,000 ($4,000 if you are 65 years of age or older).
+       Note: You cannot take the Property Tax Fairness Credit if your filing status is married filing separately.
+                                                    See Schedule PTFC/STFC for more information.
+
+
+                                                  SALES TAX FAIRNESS CREDIT
+                                                               (Form 1040ME, line 25e)
+       You may qualify for the refundable Sales Tax Fairness Credit up to $270, depending on the number of qualifying children and
+       dependents on Form 1040ME, line 13a, if you meet all of the following:
+          • You were a Maine resident during any part of the tax year;
+          • Your total income during 2024 was not more than $31,750 if filing single; $49,850 if filing head of household; or, $62,500 if
+            married filing jointly;
+          • Your filing status is single, head of household, married filing jointly, or qualifying surviving spouse.
+       Note: You cannot take the Sales Tax Fairness Credit if your filing status is married filing separately or if you are claimed as a
+       dependent on another person’s return.
+                                                    See Schedule PTFC/STFC for more information.
+
+
+                                                      2024 Tax Year Quick Facts
+● Maine personal exemption amount: $5,000.                                         ● Sales Tax Fairness Credit maximum income limitation: $31,750
+● Maine standard deduction base amounts:                                             single; $49,850 head of household; or, $62,500 married filing jointly
+   • $14,600 single or married filing separately;                                    or qualifying surviving spouse. See Schedule PTFC/STFC for more
+   • $21,900 head of household;                                                      information. Married taxpayers filing separate tax returns do not
+   • $29,200 married filing jointly or qualifying surviving spouse.                  qualify for the credit.
+
+● Maine itemized deductions are limited to $35,250, except medical                 ● Child and dependent care credit is refundable for Maine residents and
+  expenses are not subject to the limit.                                             part-year residents, up to $500.
+    • Use Form 1040ME, Schedule 2 to claim Maine itemized deductions.              ● Adult dependent care credit is refundable for Maine residents and
+● To report income that is taxable in Maine but not by the federal                   part-year residents, up to $500.
+  government (income addition modifications), use Form 1040ME,                     ● Earned income tax credit is refundable for Maine residents and part-
+  Schedule 1A. To report income that is taxable by the federal                       year residents.
+  government but not in Maine (income subtraction modifications),                  ● Dependent exemption tax credit is refundable for Maine residents and
+  use Form 1040ME, Schedule 1S.                                                      part-year residents, up to $300 for each qualifying child or dependent,
+● Property Tax Fairness Credit maximum income limitation: $61,250                    subject to phaseout.
+  if single; $97,500 if head of household or married filing jointly or             ● Student loan repayment tax credit is available for qualified individuals
+  qualifying surviving spouse; or, $100,000 if 65 years of age or older.             who have obtained an associate, bachelor's, or graduate degree from
+  See Schedule PTFC/STFC for more information. Married taxpayers                     an accredited Maine or non-Maine college after 2007 and have made
+  filing separate tax returns do not qualify for the credit.                         eligible education loan payments.
+                                                                              10
+                                                                   2024 MAINE INCOME TAX TABLE
+If Line 19 Form        And Your Filing         If Line 19 Form        And Your Filing         If Line 19 Form        And Your Filing           If Line 19 Form        And Your Filing
+   1040ME is:            Status is:               1040ME is:            Status is:               1040ME is:            Status is:                 1040ME is:            Status is:
+
+ At       But      Single or Married Head       At       But      Single or Married Head       At       But      Single or Married Head         At       But      Single or Married Head
+Least    Less      Married-   Filing    of     Least    Less      Married-   Filing    of     Least    Less      Married-   Filing    of       Least    Less      Married-   Filing    of
+         Than        Filing  Jointly* House-            Than        Filing  Jointly* House-            Than        Filing  Jointly* House-              Than        Filing  Jointly* House-
+                  Separately           hold                      Separately           hold                      Separately           hold                        Separately           hold
+
+                     Your Tax is:                                   Your Tax is:                                   Your Tax is:                                     Your Tax is:
+0            50        0         0         0   7,000                                          14,000                                           21,000
+50          100        3         3         3   7,000   7,100        409      409        409   14,000 14,100        815      815         815    21,000 21,100      1,221    1,221    1,221
+100         200        9         9         9   7,100   7,200        415      415        415   14,100 14,200        821      821         821    21,100 21,200      1,227    1,227    1,227
+200         300       15       15         15   7,200   7,300        421      421        421   14,200 14,300        827      827         827    21,200 21,300      1,233    1,233    1,233
+300         400       20       20         20   7,300   7,400        426      426        426   14,300 14,400        832      832         832    21,300 21,400      1,238    1,238    1,238
+400         500       26       26         26   7,400   7,500        432      432        432   14,400 14,500        838      838         838    21,400 21,500      1,244    1,244    1,244
+500         600       32       32         32   7,500   7,600        438      438        438   14,500 14,600        844      844         844    21,500 21,600      1,250    1,250    1,250
+600         700       38       38         38   7,600   7,700        444      444        444   14,600 14,700        850      850         850    21,600 21,700      1,256    1,256    1,256
+700         800       44       44         44   7,700   7,800        450      450        450   14,700 14,800        856      856         856    21,700 21,800      1,262    1,262    1,262
+800         900       49       49         49   7,800   7,900        455      455        455   14,800 14,900        861      861         861    21,800 21,900      1,267    1,267    1,267
+900       1,000       55       55         55   7,900   8,000        461      461        461   14,900 15,000        867      867         867    21,900 22,000      1,273    1,273    1,273
+1,000                                          8,000                                          15,000                                           22,000
+1,000     1,100       61       61         61   8,000   8,100        467      467        467   15,000 15,100        873      873         873    22,000 22,100      1,279    1,279    1,279
+1,100     1,200       67       67         67   8,100   8,200        473      473        473   15,100 15,200        879      879         879    22,100 22,200      1,285    1,285    1,285
+1,200     1,300       73       73         73   8,200   8,300        479      479        479   15,200 15,300        885      885         885    22,200 22,300      1,291    1,291    1,291
+1,300     1,400       78       78         78   8,300   8,400        484      484        484   15,300 15,400        890      890         890    22,300 22,400      1,296    1,296    1,296
+1,400     1,500       84       84         84   8,400   8,500        490      490        490   15,400 15,500        896      896         896    22,400 22,500      1,302    1,302    1,302
+1,500     1,600       90       90         90   8,500   8,600        496      496        496   15,500 15,600        902      902         902    22,500 22,600      1,308    1,308    1,308
+1,600     1,700       96       96         96   8,600   8,700        502      502        502   15,600 15,700        908      908         908    22,600 22,700      1,314    1,314    1,314
+1,700     1,800      102      102        102   8,700   8,800        508      508        508   15,700 15,800        914      914         914    22,700 22,800      1,320    1,320    1,320
+1,800     1,900      107      107        107   8,800   8,900        513      513        513   15,800 15,900        919      919         919    22,800 22,900      1,325    1,325    1,325
+1,900     2,000      113      113        113   8,900   9,000        519      519        519   15,900 16,000        925      925         925    22,900 23,000      1,331    1,331    1,331
+2,000                                          9,000                                          16,000                                           23,000
+2,000     2,100      119      119        119   9,000   9,100        525      525        525   16,000 16,100        931      931         931    23,000 23,100      1,337    1,337    1,337
+2,100     2,200      125      125        125   9,100   9,200        531      531        531   16,100 16,200        937      937         937    23,100 23,200      1,343    1,343    1,343
+2,200     2,300      131      131        131   9,200   9,300        537      537        537   16,200 16,300        943      943         943    23,200 23,300      1,349    1,349    1,349
+2,300     2,400      136      136        136   9,300   9,400        542      542        542   16,300 16,400        948      948         948    23,300 23,400      1,354    1,354    1,354
+2,400     2,500      142      142        142   9,400   9,500        548      548        548   16,400 16,500        954      954         954    23,400 23,500      1,360    1,360    1,360
+2,500     2,600      148      148        148   9,500   9,600        554      554        554   16,500 16,600        960      960         960    23,500 23,600      1,366    1,366    1,366
+2,600     2,700      154      154        154   9,600   9,700        560      560        560   16,600 16,700        966      966         966    23,600 23,700      1,372    1,372    1,372
+2,700     2,800      160      160        160   9,700   9,800        566      566        566   16,700 16,800        972      972         972    23,700 23,800      1,378    1,378    1,378
+2,800     2,900      165      165        165   9,800   9,900        571      571        571   16,800 16,900        977      977         977    23,800 23,900      1,383    1,383    1,383
+2,900     3,000      171      171        171   9,900 10,000         577      577        577   16,900 17,000        983      983         983    23,900 24,000      1,389    1,389    1,389
+3,000                                          10,000                                         17,000                                           24,000
+3,000     3,100      177      177        177   10,000 10,100        583      583        583   17,000 17,100        989      989          989   24,000 24,100      1,395    1,395    1,395
+3,100     3,200      183      183        183   10,100 10,200        589      589        589   17,100 17,200        995      995          995   24,100 24,200      1,401    1,401    1,401
+3,200     3,300      189      189        189   10,200 10,300        595      595        595   17,200 17,300      1,001    1,001        1,001   24,200 24,300      1,407    1,407    1,407
+3,300     3,400      194      194        194   10,300 10,400        600      600        600   17,300 17,400      1,006    1,006        1,006   24,300 24,400      1,412    1,412    1,412
+3,400     3,500      200      200        200   10,400 10,500        606      606        606   17,400 17,500      1,012    1,012        1,012   24,400 24,500      1,418    1,418    1,418
+3,500     3,600      206      206        206   10,500 10,600        612      612        612   17,500 17,600      1,018    1,018        1,018   24,500 24,600      1,424    1,424    1,424
+3,600     3,700      212      212        212   10,600 10,700        618      618        618   17,600 17,700      1,024    1,024        1,024   24,600 24,700      1,430    1,430    1,430
+3,700     3,800      218      218        218   10,700 10,800        624      624        624   17,700 17,800      1,030    1,030        1,030   24,700 24,800      1,436    1,436    1,436
+3,800     3,900      223      223        223   10,800 10,900        629      629        629   17,800 17,900      1,035    1,035        1,035   24,800 24,900      1,441    1,441    1,441
+3,900     4,000      229      229        229   10,900 11,000        635      635        635   17,900 18,000      1,041    1,041        1,041   24,900 25,000      1,447    1,447    1,447
+4,000                                          11,000                                         18,000                                           25,000
+4,000     4,100      235      235        235   11,000 11,100        641      641        641   18,000 18,100      1,047    1,047        1,047   25,000 25,100      1,453    1,453    1,453
+4,100     4,200      241      241        241   11,100 11,200        647      647        647   18,100 18,200      1,053    1,053        1,053   25,100 25,200      1,459    1,459    1,459
+4,200     4,300      247      247        247   11,200 11,300        653      653        653   18,200 18,300      1,059    1,059        1,059   25,200 25,300      1,465    1,465    1,465
+4,300     4,400      252      252        252   11,300 11,400        658      658        658   18,300 18,400      1,064    1,064        1,064   25,300 25,400      1,470    1,470    1,470
+4,400     4,500      258      258        258   11,400 11,500        664      664        664   18,400 18,500      1,070    1,070        1,070   25,400 25,500      1,476    1,476    1,476
+4,500     4,600      264      264        264   11,500 11,600        670      670        670   18,500 18,600      1,076    1,076        1,076   25,500 25,600      1,482    1,482    1,482
+4,600     4,700      270      270        270   11,600 11,700        676      676        676   18,600 18,700      1,082    1,082        1,082   25,600 25,700      1,488    1,488    1,488
+4,700     4,800      276      276        276   11,700 11,800        682      682        682   18,700 18,800      1,088    1,088        1,088   25,700 25,800      1,494    1,494    1,494
+4,800     4,900      281      281        281   11,800 11,900        687      687        687   18,800 18,900      1,093    1,093        1,093   25,800 25,900      1,499    1,499    1,499
+4,900     5,000      287      287        287   11,900 12,000        693      693        693   18,900 19,000      1,099    1,099        1,099   25,900 26,000      1,505    1,505    1,505
+5,000                                          12,000                                         19,000                                           26,000
+5,000     5,100      293      293        293   12,000 12,100        699      699        699   19,000 19,100      1,105    1,105        1,105   26,000 26,100      1,511    1,511    1,511
+5,100     5,200      299      299        299   12,100 12,200        705      705        705   19,100 19,200      1,111    1,111        1,111   26,100 26,200      1,518    1,517    1,517
+5,200     5,300      305      305        305   12,200 12,300        711      711        711   19,200 19,300      1,117    1,117        1,117   26,200 26,300      1,525    1,523    1,523
+5,300     5,400      310      310        310   12,300 12,400        716      716        716   19,300 19,400      1,122    1,122        1,122   26,300 26,400      1,531    1,528    1,528
+5,400     5,500      316      316        316   12,400 12,500        722      722        722   19,400 19,500      1,128    1,128        1,128   26,400 26,500      1,538    1,534    1,534
+5,500     5,600      322      322        322   12,500 12,600        728      728        728   19,500 19,600      1,134    1,134        1,134   26,500 26,600      1,545    1,540    1,540
+5,600     5,700      328      328        328   12,600 12,700        734      734        734   19,600 19,700      1,140    1,140        1,140   26,600 26,700      1,552    1,546    1,546
+5,700     5,800      334      334        334   12,700 12,800        740      740        740   19,700 19,800      1,146    1,146        1,146   26,700 26,800      1,558    1,552    1,552
+5,800     5,900      339      339        339   12,800 12,900        745      745        745   19,800 19,900      1,151    1,151        1,151   26,800 26,900      1,565    1,557    1,557
+5,900     6,000      345      345        345   12,900 13,000        751      751        751   19,900 20,000      1,157    1,157        1,157   26,900 27,000      1,572    1,563    1,563
+6,000                                          13,000                                         20,000                                           27,000
+6,000     6,100      351      351        351   13,000 13,100        757      757        757   20,000 20,100      1,163    1,163        1,163   27,000 27,100      1,579    1,569    1,569
+6,100     6,200      357      357        357   13,100 13,200        763      763        763   20,100 20,200      1,169    1,169        1,169   27,100 27,200      1,585    1,575    1,575
+6,200     6,300      363      363        363   13,200 13,300        769      769        769   20,200 20,300      1,175    1,175        1,175   27,200 27,300      1,592    1,581    1,581
+6,300     6,400      368      368        368   13,300 13,400        774      774        774   20,300 20,400      1,180    1,180        1,180   27,300 27,400      1,599    1,586    1,586
+6,400     6,500      374      374        374   13,400 13,500        780      780        780   20,400 20,500      1,186    1,186        1,186   27,400 27,500      1,606    1,592    1,592
+6,500     6,600      380      380        380   13,500 13,600        786      786        786   20,500 20,600      1,192    1,192        1,192   27,500 27,600      1,612    1,598    1,598
+6,600     6,700      386      386        386   13,600 13,700        792      792        792   20,600 20,700      1,198    1,198        1,198   27,600 27,700      1,619    1,604    1,604
+6,700     6,800      392      392        392   13,700 13,800        798      798        798   20,700 20,800      1,204    1,204        1,204   27,700 27,800      1,626    1,610    1,610
+6,800     6,900      397      397        397   13,800 13,900        803      803        803   20,800 20,900      1,209    1,209        1,209   27,800 27,900      1,633    1,615    1,615
+6,900     7,000      403      403        403   13,900 14,000        809      809        809   20,900 21,000      1,215    1,215        1,215   27,900 28,000      1,639    1,621    1,621
+
+                                                       *This column must also be used by a surviving spouse with dependent child.
+                                                                                         11
+                                                                      2024 MAINE INCOME TAX TABLE
+If Line 19 Form        And Your Filing           If Line 19 Form         And Your Filing           If Line 19 Form        And Your Filing          If Line 19 Form        And Your Filing
+   1040ME is:            Status is:                 1040ME is:             Status is:                 1040ME is:            Status is:                1040ME is:            Status is:
+
+ At       But      Single or Married Head         At         But     Single or Married Head         At       But      Single or Married Head        At       But      Single or Married Head
+Least    Less      Married-   Filing    of       Least      Less     Married-   Filing    of       Least    Less      Married-   Filing    of      Least    Less      Married-   Filing    of
+         Than        Filing  Jointly* House-                Than       Filing  Jointly* House-              Than        Filing  Jointly* House-             Than        Filing  Jointly* House-
+                  Separately           hold                         Separately           hold                        Separately           hold                       Separately           hold
+
+                     Your Tax is:                                      Your Tax is:                                     Your Tax is:                                    Your Tax is:
+28,000                                           35,000                                            42,000                                          47,000
+28,000 28,100      1,646    1,627        1,627   35,000 35,100       2,119    2,033        2,033   42,000 42,100      2,591    2,439    2,468      47,000 47,100      2,929    2,729        2,805
+28,100 28,200      1,653    1,633        1,633   35,100 35,200       2,125    2,039        2,039   42,100 42,200      2,598    2,445    2,474      47,100 47,200      2,935    2,735        2,812
+28,200 28,300      1,660    1,639        1,639   35,200 35,300       2,132    2,045        2,045   42,200 42,300      2,605    2,451    2,481      47,200 47,300      2,942    2,741        2,819
+28,300 28,400      1,666    1,644        1,644   35,300 35,400       2,139    2,050        2,050   42,300 42,400      2,611    2,456    2,488      47,300 47,400      2,949    2,746        2,825
+28,400 28,500      1,673    1,650        1,650   35,400 35,500       2,146    2,056        2,056   42,400 42,500      2,618    2,462    2,495      47,400 47,500      2,956    2,752        2,832
+28,500 28,600      1,680    1,656        1,656   35,500 35,600       2,152    2,062        2,062   42,500 42,600      2,625    2,468    2,501      47,500 47,600      2,962    2,758        2,839
+28,600 28,700      1,687    1,662        1,662   35,600 35,700       2,159    2,068        2,068   42,600 42,700      2,632    2,474    2,508      47,600 47,700      2,969    2,764        2,846
+28,700 28,800      1,693    1,668        1,668   35,700 35,800       2,166    2,074        2,074   42,700 42,800      2,638    2,480    2,515      47,700 47,800      2,976    2,770        2,852
+28,800 28,900      1,700    1,673        1,673   35,800 35,900       2,173    2,079        2,079   42,800 42,900      2,645    2,485    2,522      47,800 47,900      2,983    2,775        2,859
+28,900 29,000      1,707    1,679        1,679   35,900 36,000       2,179    2,085        2,085   42,900 43,000      2,652    2,491    2,528      47,900 48,000      2,989    2,781        2,866
+29,000                                           36,000                                            43,000                                          48,000
+29,000 29,100      1,714    1,685        1,685   36,000 36,100       2,186    2,091        2,091   43,000 43,100      2,659    2,497    2,535      48,000 48,100      2,996    2,787        2,873
+29,100 29,200      1,720    1,691        1,691   36,100 36,200       2,193    2,097        2,097   43,100 43,200      2,665    2,503    2,542      48,100 48,200      3,003    2,793        2,879
+29,200 29,300      1,727    1,697        1,697   36,200 36,300       2,200    2,103        2,103   43,200 43,300      2,672    2,509    2,549      48,200 48,300      3,010    2,799        2,886
+29,300 29,400      1,734    1,702        1,702   36,300 36,400       2,206    2,108        2,108   43,300 43,400      2,679    2,514    2,555      48,300 48,400      3,016    2,804        2,893
+29,400 29,500      1,741    1,708        1,708   36,400 36,500       2,213    2,114        2,114   43,400 43,500      2,686    2,520    2,562      48,400 48,500      3,023    2,810        2,900
+29,500 29,600      1,747    1,714        1,714   36,500 36,600       2,220    2,120        2,120   43,500 43,600      2,692    2,526    2,569      48,500 48,600      3,030    2,816        2,906
+29,600 29,700      1,754    1,720        1,720   36,600 36,700       2,227    2,126        2,126   43,600 43,700      2,699    2,532    2,576      48,600 48,700      3,037    2,822        2,913
+29,700 29,800      1,761    1,726        1,726   36,700 36,800       2,233    2,132        2,132   43,700 43,800      2,706    2,538    2,582      48,700 48,800      3,043    2,828        2,920
+29,800 29,900      1,768    1,731        1,731   36,800 36,900       2,240    2,137        2,137   43,800 43,900      2,713    2,543    2,589      48,800 48,900      3,050    2,833        2,927
+29,900 30,000      1,774    1,737        1,737   36,900 37,000       2,247    2,143        2,143   43,900 44,000      2,719    2,549    2,596      48,900 49,000      3,057    2,839        2,933
+30,000                                           37,000                                            44,000                                          49,000
+30,000 30,100      1,781    1,743        1,743   37,000 37,100       2,254    2,149        2,149   44,000 44,100      2,726    2,555    2,603      49,000 49,100      3,064    2,845        2,940
+30,100 30,200      1,788    1,749        1,749   37,100 37,200       2,260    2,155        2,155   44,100 44,200      2,733    2,561    2,609      49,100 49,200      3,070    2,851        2,947
+30,200 30,300      1,795    1,755        1,755   37,200 37,300       2,267    2,161        2,161   44,200 44,300      2,740    2,567    2,616      49,200 49,300      3,077    2,857        2,954
+30,300 30,400      1,801    1,760        1,760   37,300 37,400       2,274    2,166        2,166   44,300 44,400      2,746    2,572    2,623      49,300 49,400      3,084    2,862        2,960
+30,400 30,500      1,808    1,766        1,766   37,400 37,500       2,281    2,172        2,172   44,400 44,500      2,753    2,578    2,630      49,400 49,500      3,091    2,868        2,967
+30,500 30,600      1,815    1,772        1,772   37,500 37,600       2,287    2,178        2,178   44,500 44,600      2,760    2,584    2,636      49,500 49,600      3,097    2,874        2,974
+30,600 30,700      1,822    1,778        1,778   37,600 37,700       2,294    2,184        2,184   44,600 44,700      2,767    2,590    2,643      49,600 49,700      3,104    2,880        2,981
+30,700 30,800      1,828    1,784        1,784   37,700 37,800       2,301    2,190        2,190   44,700 44,800      2,773    2,596    2,650      49,700 49,800      3,111    2,886        2,987
+30,800 30,900      1,835    1,789        1,789   37,800 37,900       2,308    2,195        2,195   44,800 44,900      2,780    2,601    2,657      49,800 49,900      3,118    2,891        2,994
+30,900 31,000      1,842    1,795        1,795   37,900 38,000       2,314    2,201        2,201   44,900 45,000      2,787    2,607    2,663      49,900 50,000      3,124    2,897        3,001
+31,000                                           38,000                                            45,000                                          50,000
+31,000 31,100      1,849    1,801        1,801   38,000 38,100       2,321    2,207        2,207   45,000 45,100      2,794    2,613    2,670      50,000 50,100      3,131    2,903        3,008
+31,100 31,200      1,855    1,807        1,807   38,100 38,200       2,328    2,213        2,213   45,100 45,200      2,800    2,619    2,677      50,100 50,200      3,138    2,909        3,014
+31,200 31,300      1,862    1,813        1,813   38,200 38,300       2,335    2,219        2,219   45,200 45,300      2,807    2,625    2,684      50,200 50,300      3,145    2,915        3,021
+31,300 31,400      1,869    1,818        1,818   38,300 38,400       2,341    2,224        2,224   45,300 45,400      2,814    2,630    2,690      50,300 50,400      3,151    2,920        3,028
+31,400 31,500      1,876    1,824        1,824   38,400 38,500       2,348    2,230        2,230   45,400 45,500      2,821    2,636    2,697      50,400 50,500      3,158    2,926        3,035
+31,500 31,600      1,882    1,830        1,830   38,500 38,600       2,355    2,236        2,236   45,500 45,600      2,827    2,642    2,704      50,500 50,600      3,165    2,932        3,041
+31,600 31,700      1,889    1,836        1,836   38,600 38,700       2,362    2,242        2,242   45,600 45,700      2,834    2,648    2,711      50,600 50,700      3,172    2,938        3,048
+31,700 31,800      1,896    1,842        1,842   38,700 38,800       2,368    2,248        2,248   45,700 45,800      2,841    2,654    2,717      50,700 50,800      3,178    2,944        3,055
+31,800 31,900      1,903    1,847        1,847   38,800 38,900       2,375    2,253        2,253   45,800 45,900      2,848    2,659    2,724      50,800 50,900      3,185    2,949        3,062
+31,900 32,000      1,909    1,853        1,853   38,900 39,000       2,382    2,259        2,259   45,900 46,000      2,854    2,665    2,731      50,900 51,000      3,192    2,955        3,068
+32,000                                           39,000                                            46,000                                          51,000
+32,000 32,100      1,916    1,859        1,859   39,000 39,100       2,389    2,265        2,265   46,000 46,100      2,861    2,671    2,738      51,000 51,100      3,199    2,961        3,075
+32,100 32,200      1,923    1,865        1,865   39,100 39,200       2,395    2,271        2,272   46,100 46,200      2,868    2,677    2,744      51,100 51,200      3,205    2,967        3,082
+32,200 32,300      1,930    1,871        1,871   39,200 39,300       2,402    2,277        2,279   46,200 46,300      2,875    2,683    2,751      51,200 51,300      3,212    2,973        3,089
+32,300 32,400      1,936    1,876        1,876   39,300 39,400       2,409    2,282        2,285   46,300 46,400      2,881    2,688    2,758      51,300 51,400      3,219    2,978        3,095
+32,400 32,500      1,943    1,882        1,882   39,400 39,500       2,416    2,288        2,292   46,400 46,500      2,888    2,694    2,765      51,400 51,500      3,226    2,984        3,102
+32,500 32,600      1,950    1,888        1,888   39,500 39,600       2,422    2,294        2,299   46,500 46,600      2,895    2,700    2,771      51,500 51,600      3,232    2,990        3,109
+32,600 32,700      1,957    1,894        1,894   39,600 39,700       2,429    2,300        2,306   46,600 46,700      2,902    2,706    2,778      51,600 51,700      3,239    2,996        3,116
+32,700 32,800      1,963    1,900        1,900   39,700 39,800       2,436    2,306        2,312   46,700 46,800      2,908    2,712    2,785      51,700 51,800      3,246    3,002        3,122
+32,800 32,900      1,970    1,905        1,905   39,800 39,900       2,443    2,311        2,319   46,800 46,900      2,915    2,717    2,792      51,800 51,900      3,253    3,007        3,129
+32,900 33,000      1,977    1,911        1,911   39,900 40,000       2,449    2,317        2,326   46,900 47,000      2,922    2,723    2,798      51,900 52,000      3,259    3,013        3,136
+33,000                                           40,000
+33,000 33,100      1,984    1,917        1,917   40,000 40,100       2,456    2,323        2,333
+                                                                                                                              2024 TAX RATE SCHEDULES
+33,100 33,200      1,990    1,923        1,923   40,100 40,200       2,463    2,329        2,339
+33,200 33,300      1,997    1,929        1,929   40,200 40,300       2,470    2,335        2,346
+33,300 33,400      2,004    1,934        1,934   40,300 40,400       2,476    2,340        2,353             For Single Individuals and Married Persons Filing Separate Returns
+33,400 33,500      2,011    1,940        1,940   40,400 40,500       2,483    2,346        2,360   If the taxable income is:                 The tax is:
+33,500 33,600      2,017    1,946        1,946   40,500 40,600       2,490    2,352        2,366   Less than $26,050                         5.8% of Maine taxable income
+33,600 33,700      2,024    1,952        1,952   40,600 40,700       2,497    2,358        2,373   $26,050 but less than $61,600             $1,511 plus 6.75% of excess over $26,050
+33,700 33,800      2,031    1,958        1,958   40,700 40,800       2,503    2,364        2,380   $61,600 or more                           $3,911 plus 7.15% of excess over $61,600
+33,800 33,900      2,038    1,963        1,963   40,800 40,900       2,510    2,369        2,387
+33,900 34,000      2,044    1,969        1,969   40,900 41,000       2,517    2,375        2,393     For Unmarried or Legally Separated Individuals who Qualify as Heads of Household
+34,000                                           41,000                                            If the taxable income is:              The tax is:
+34,000 34,100      2,051    1,975        1,975   41,000 41,100       2,524    2,381        2,400   Less than $39,050                      5.8% of Maine taxable income
+34,100 34,200      2,058    1,981        1,981   41,100 41,200       2,530    2,387        2,407   $39,050 but less than $92,450          $2,265 plus 6.75% of excess over $39,050
+34,200 34,300      2,065    1,987        1,987   41,200 41,300       2,537    2,393        2,414   $92,450 or more                        $5,870 plus 7.15% of excess over $92,450
+34,300 34,400      2,071    1,992        1,992   41,300 41,400       2,544    2,398        2,420
+34,400 34,500      2,078    1,998        1,998   41,400 41,500       2,551    2,404        2,427              For Married Individuals and Surviving Spouses Filing Joint Returns
+34,500 34,600      2,085    2,004        2,004   41,500 41,600       2,557    2,410        2,434   If the taxable income is:                The tax is:
+34,600 34,700      2,092    2,010        2,010   41,600 41,700       2,564    2,416        2,441   Less than $52,100                        5.8% of Maine taxable income
+34,700 34,800      2,098    2,016        2,016   41,700 41,800       2,571    2,422        2,447   $52,100 but less than $123,250           $3,022 plus 6.75% of excess over $52,100
+34,800 34,900      2,105    2,021        2,021   41,800 41,900       2,578    2,427        2,454   $123,250 or more                         $7,825 plus 7.15% of excess over $123,250
+34,900 35,000      2,112    2,027        2,027   41,900 42,000       2,584    2,433        2,461
+                                                         *This column must also be used by a surviving spouse with dependent child.
+                                                                                            12
+

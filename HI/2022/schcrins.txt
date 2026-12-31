@@ -1,0 +1,670 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/HI/2022/schcrins.pdf
+SHA-256 of the PDF: d97d500dcbcf9e405c0a061e6a18cb2e95a105a6564e59e5680b0df005b74a1c
+
+INSTRUCTIONS                                         STATE OF HAWAII—DEPARTMENT OF TAXATION
+SCHEDULE CR
+(REV. 2025)                            INSTRUCTIONS FOR SCHEDULE CR
+                                                   SCHEDULE OF TAX CREDITS
+                                (NOTE: References to “married” and “spouse” are also references to “in a civil union”
+                                                      and “civil union partner,” respectively.)
+
+PURPOSE OF FORM                                                                   through entity, separately identify each amount in the “Other Information
+                                                                                  Provided by Partnership” section.
+    Schedule CR, Schedule of Tax Credits, is used to summarize the total             Form N-35, Schedule K-1. Report each shareholder’s distributive
+refundable and nonrefundable tax credits claimed. Schedule CR and the             share of the fuel tax credit for commercial fishers on line 16a of Schedule
+applicable tax credit form(s) MUST be properly completed and attached             K-1.
+immediately behind your tax return to claim, apply or carryover the tax
+credits listed on the form. Enter any total refundable or nonrefundable tax           Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+credits from lines 11 and 33 on the appropriate lines of your tax return.         of the fuel tax credit for commercial fishers on line 9d of Schedule K-1.
+                                                                                      To claim this credit. Complete Form N-163 and Schedule CR and
+IMPORTANT                                                                         attach them to your return.
+    Unused carryover amounts from prior tax years must be claimed every              For Form N-40 filers, enter the fiduciary’s share of the credit on
+tax year until the carryover amount is exhausted. Schedule CR and the             Schedule CR, line 2.
+applicable tax credit forms must be attached to your tax return with the             Deadline for claiming this credit. You cannot claim or amend the
+claimed unused carryover amounts, whether or not you are applying any             credit after 12 months following the close of your taxable year.
+carryover amounts to your remaining tax liability for the tax year, or the
+unused carryover amounts may be forfeited.                                        Line 3 – Motion Picture, Digital Media, and Film
+                                                                                  Production Income Tax Credit (Form N-340)
+PART I — Refundable Tax Credits
+                                                                                      Act 169, Session Laws of Hawaii (SLH) 2024, amends the motion
+Complete Part I of Schedule CR to claim the following refundable tax credits.     picture, digital media, and film production income tax credit (film credit)
+Line 1 – Capital Goods Excise Tax Credit (Form N-312)                             by (1) requiring productions to provide evidence of reasonable efforts
+                                                                                  to comply with all applicable requirements to qualify for the film credit;
+   A 4% credit is available to Hawaii businesses that acquire qualifying          (2) requiring taxpayers to be given notice of and an opportunity to cure
+business property and place it in service during the taxable year.                requirements for the film credit within 30 days of receiving the notice. This
+    For more information, see the instructions for Form N-312, Tax                act shall take effect on January 1, 2025.
+Information Release No. 88-6, “Capital Goods Excise Tax Credit,”                      A taxpayer may claim an income tax credit of (1) 22% of the qualified
+Tax Information Release No. 88-8, “Capital Goods Excise Tax Credit                production costs incurred before January 1, 2033, by a qualified production
+Recapture,” Tax Information Release No. 89-4, “The Taxpayer Who                   in the City and County of Honolulu, and (2) 27% of the qualified production
+Is Entitled To The Capital Goods Excise Tax Credit When The Parties               costs incurred before January 1, 2033, by a qualified production in the
+Characterize A Transaction As A Lease Or Sale-Leaseback,” and Tax                 Kauai, Maui, or Hawaii county. The total tax credits claimed per qualified
+Information Release No. 2001-4, “The Definition of “Cost”; The Payment            production shall not exceed $17,000,000.
+of Tax Requirement; and Safe Harbor Guidelines Pertaining to the Capital
+                                                                                     For more information, see Form N-340, Motion Picture, Digital Media,
+Goods Excise Tax Credit.”
+                                                                                  and Film Production Income Tax Credit.
+    Form N-20, Schedule K-1. Report each partner’s distributive share of
+                                                                                     Form N-20, Schedule K-1. Report each partner’s distributive share of
+the total cost of the qualifying property, not the credit amount, on line 16
+                                                                                  the qualified production costs on line 21 of Schedule K-1. If the partnership
+of Schedule K-1. If the partnership has credits from more than one source
+                                                                                  has credits from more than one source such as another flow-through entity,
+such as another flow-through entity, separately identify each amount in the
+                                                                                  separately identify each amount in the “Other Information Provided by
+“Other Information Provided by Partnership” section.
+                                                                                  Partnership” section.
+    Form N-35, Schedule K-1. Report each shareholder’s distributive
+                                                                                     Form N-35, Schedule K-1. Report each shareholder’s distributive
+share of the total cost of the qualifying property, not the credit amount, on
+                                                                                  share of the qualified production costs on line 16f of Schedule K-1.
+line 16b of Schedule K-1.
+                                                                                      Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+    Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+                                                                                  of the qualified production costs on line 9d of Schedule K-1.
+of the total cost of the qualifying property, not the credit amount, on line 7a
+of Schedule K-1.                                                                      To claim this credit. Complete Form N-340 and Schedule CR and
+                                                                                  attach them to your return.
+    To claim this credit. Complete Form N-312 and Schedule CR and
+attach them to your return.                                                          For Form N-40 filers, enter the fiduciary’s share of the credit on
+                                                                                  Schedule CR, line 3.
+   For Form N-40 filers, enter the fiduciary’s share of the credit on
+Schedule CR, line 1.                                                                 Deadline for claiming this credit. You cannot claim or amend the
+                                                                                  credit after 12 months following the close of your taxable year.
+   Deadline for claiming this credit. You cannot claim or amend the
+credit after 12 months following the close of your taxable year.                  Line 4 – Refundable Renewable Energy Technologies
+Line 2 – Fuel Tax Credit for Commercial Fishers (Form                             Income Tax Credit (For Systems Installed and Placed in Service on
+N-163)                                                                            or After July 1, 2009) (Form N-342)
+
+    Each principal operator of a commercial fishing vessel may claim an               If you install and place in service an eligible renewable energy
+income tax credit against their income tax for certain fuel taxes paid during     technology system in Hawaii, you may qualify to claim this credit. You
+the year. The tax credit shall be an amount equal to the fuel taxes imposed       may claim the credit as nonrefundable or refundable. Only taxpayers
+under section 243-4(a), Hawaii Revised Statutes (HRS), and paid by the            with excess tax credit may choose how to treat their excess renewable
+principal operator during the taxable year.                                       energy technologies income tax credit (RETITC). Excess tax credit means
+                                                                                  tax credit exceeds taxpayer’s income tax liability. For information on how
+   Form N-20, Schedule K-1. Report each partner’s distributive share of           to claim the credit as nonrefundable, see the instructions for line 28. A
+the fuel tax credit for commercial fishers on line 17 of Schedule K-1. If the     refundable credit means you will receive a tax refund if your credit amount
+partnership has credits from more than one source such as another flow-           is greater than the amount of income tax you owe. You may elect to claim
+                                                                                  the credit as a refundable credit under the following circumstances:
+Page 2		                                                                                                          Instructions for Schedule CR (REV. 2025)
+Refundable Reduced Credit                                                         Line 5 – Important Agricultural Land Qualified
+    For solar energy systems, such as solar water heaters or photovoltaic         Agricultural Cost Tax Credit (Form N-344)
+systems, you may elect to reduce the eligible credit amount by 30% and if
+this reduced amount exceeds the amount of income tax payment due, the                Act 139, SLH 2022, extends the sunset date of the important agricultural
+excess of the credit amount over payments due will be refunded. This is an        land agricultural cost tax credit to December 31, 2030.
+irrevocable election. A separate election may be made for each separate              If you are claiming the important agricultural land qualified agricultural
+system that generates a credit.                                                   cost tax credit, see Form N-344 for information.
+Refundable Full Credit (For Qualified Individuals Only)                               Form N-20, Schedule K-1. Report each partner’s distributive share
+   For any RETITC system, an individual may elect to have any excess of           of the important agricultural land qualified agricultural cost tax credit on
+the credit over payments due refunded if:                                         line 24 of Schedule K-1. If the partnership has credits from more than
+                                                                                  one source such as another flow-through entity, separately identify each
+   (1) All your (and your spouse’s) income is retirement income such as
+                                                                                  amount in the “Other Information Provided by Partnership” section.
+       pension distributions, social security, or distributions from a public
+       retirement system that is exempt from Hawaii income tax; or                   Form N-35, Schedule K-1. Report each shareholder’s distributive
+                                                                                  share of the important agricultural land qualified agricultural cost tax credit
+   (2) Your Hawaii adjusted gross income (AGI) is $20,000 or less
+                                                                                  on line 16i of Schedule K-1.
+       ($40,000 or less if you are married filing a joint return).
+                                                                                      Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+    A taxpayer and spouse who do not file a joint tax return shall only be
+                                                                                  of the important agricultural land qualified agricultural cost tax credit on line
+entitled to make this election to the extent that they would have been
+                                                                                  9d of Schedule K-1.
+entitled to make the election had they filed a joint tax return. This is an
+irrevocable election. A separate election may be made for each separate               To claim this credit. Complete Form N-344 and Schedule CR and
+system that generates a credit.                                                   attach them to your return.
+Total Output Capacity                                                                For Form N-40 filers, enter the fiduciary’s share of the credit on
+                                                                                  Schedule CR, line 5.
+   A system classified under “other solar energy system” such as a
+photovoltaic system must meet the total output capacity requirement to               Deadline for claiming this credit. You cannot claim or amend the
+qualify for the credit unless an exception applies.                               credit after 12 months following the close of your taxable year.
+   The total output capacity requirements are:                                    Line 6 – Tax Credit for Research Activities (Form
+      • Single-family residential property – 5 kilowatts per system               N-346)
+      • Multi-family residential property – 0.360 kilowatts per unit per              Note: The federal credit for increasing research activities must be
+          system
+                                                                                  claimed in order to claim the state tax credit for research activities.
+      • Commercial property – 1,000 kilowatts per system                              Act 139, SLH 2024, amends the tax credit for research activities by (1)
+    For more information, see Form N-342 and its instructions, Tax
+                                                                                  repealing the provision that made references to the base amount in the
+Information Release No. 2010-10, “Common Income Tax & General Excise
+                                                                                  Internal Revenue Code inapplicable to the tax credit for research activities
+Tax Issues Associated with the Renewable Energy Technologies Income
+                                                                                  and allow the credits for all qualified research expenses to be taken without
+Tax Credit, HRS §235-12.5,” Tax Information Release No. 2022-02,
+                                                                                  regard to previous years’ expenses; (2) narrowing the qualifying criteria for
+“Updated Guidance Relating to the Renewable Technologies Income Tax
+                                                                                  the credit to applicants who are small businesses registered in the State;
+Credit,” and Tax Facts 2022-2, “Renewable Energy Technologies Income
+                                                                                  and (3) extending the sunset date of the credit to December 31, 2029.
+Tax Credit - Photovoltaic Systems.”
+                                                                                  Effective for taxable years beginning after December 31, 2023.
+    Form N-20, Schedule K-1. Use Form N-342A to report each partner’s
+                                                                                      A qualifying taxpayer may claim a refundable tax credit for research
+distributive share of the renewable energy technologies income tax credit
+                                                                                  activities for tax years beginning before January 1, 2030.
+and attach it to the partner’s Schedule K-1. The partner’s distributive share
+is reported on line 23 of Schedule K-1. Partners will use Form N-342 to              In order to qualify for this tax credit, the qualified high technology
+claim their credit and need to attach a copy of their Form N-342A to their        business shall also claim a federal tax credit for the same qualified
+Hawaii net income tax return in order to receive the credit. If the partnership   research activities under Internal Revenue Code (IRC) section 41.
+has credits from more than one source such as another flow-through entity,        Qualified research expenses shall not include research expenses incurred
+separately identify each amount in the “Other Information Provided by             outside Hawaii. Research expenses must be certified in order to claim the
+Partnership” section.                                                             credit. See Forms N-346 and N-346A for details.
+    Form N-35, Schedule K-1. Use Form N-342A to report each                           Form N-20, Schedule K-1. Report each partner’s distributive share
+shareholder’s distributive share of the renewable energy technologies             of the tax credit for research activities on line 25 of Schedule K-1. If the
+income tax credit and attach it to the shareholder’s Schedule K-1. The            partnership has credits from more than one source such as another flow-
+shareholder’s distributive share is reported on line 16h of Schedule K-1.         through entity, separately identify each amount in the “Other Information
+Shareholders will use Form N-342 to claim their credit and need to attach         Provided by Partnership” section.
+a copy of their Form N-342A to their Hawaii net income tax return in order           Form N-35, Schedule K-1. Report each shareholder’s distributive
+to receive the credit.                                                            share of the tax credit for research activities on line 16j of Schedule K-1.
+    Form N-40, Schedule K-1. Use Form N-342A to report each                           Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+beneficiary’s distributive share of the renewable energy technologies             of the tax credit for research activities on line 7c of Schedule K-1.
+income tax credit and attach it to the beneficiary’s Schedule K-1. The
+                                                                                      To claim this credit. Complete Form N-346 and Schedule CR and
+beneficiary’s distributive share is reported on line 9d of Schedule K-1.
+                                                                                  attach them to your return. Form N-346A, which must be certified, and your
+Beneficiaries will use Form N-342 to claim their credit and need to attach
+                                                                                  federal Form 6765 also must be attached to your return.
+a copy of their form N-342A to their Hawaii net income tax return in order
+to receive the credit.                                                               For Form N-40 filers, enter the fiduciary’s share of the credit on
+                                                                                  Schedule CR, line 6.
+    To claim this credit. Complete Form N-342 and Schedule CR and
+attach them to your return. Fill in the appropriate oval on Schedule CR to           Deadline for claiming this credit. You cannot claim or amend the
+indicate the type of energy system.                                               credit after 12 months following the close of your taxable year.
+   For Form N-40 filers, enter the fiduciary’s share of the credit on             Line 7 – Refundable Renewable Fuels Production Tax
+Schedule CR, line 4.                                                              Credit (For Tax Years Beginning After December 31, 2021) (Form
+   Deadline for claiming this credit. You cannot claim or amend the               N-360)
+credit after 12 months following the close of your taxable year.
+                                                                                     Act 216, SLH 2022, establishes a new renewable fuels production tax
+                                                                                  credit for taxable years beginning after December 31, 2021. (1) The credit
+Instructions for Schedule CR (REV. 2025)		                                                                                                              Page 3
+is available for 10 consecutive years beginning with the first taxable year      return, and claiming the same dependents claimed on the federal income
+the taxpayer claiming the credit begins producing at least 2.5 billion British   tax return.
+thermal units (BTU) of renewable fuel per year; (2) the dollar amount of the        For more information, see Form N-356, Earned Income Tax Credit.
+credit is 20 cents per 76,000 BTU of renewable fuels; (3) the Hawaii State
+Energy Office must certify all claims for the credit, which cannot exceed            To claim this credit. Complete Form N-356 and Schedule CR and
+$3,500,000 in any given year; and (4) allows the taxpayer to elect to have       attach them to your return.
+the credit be refunded to them.                                                     Deadline for claiming this credit. You cannot claim or amend the
+    Each taxpayer producing renewable fuels may claim a nonrefundable            credit after 12 months following the close of your taxable year.
+or refundable renewable fuels production tax credit for taxable years            Line 9 – Claim of Right Tax Credit (Form N-364)
+beginning after December 31, 2021. Only taxpayers with excess credit
+may choose how to treat their excess renewable fuels production tax                  A taxpayer may claim a credit when an item of income reported in an
+credit. Excess tax credit means tax credit exceeds the taxpayer’s income         earlier year at a higher tax rate is returned in a subsequent year at a lower
+tax liability. For information on how to claim the credit as nonrefundable,      tax rate if it is determined that the taxpayer did not have an unrestricted
+see the instructions for line 30. A refundable credit means you will receive     right to the item of income when reported, or if the amount repaid is more
+a tax refund if your credit amount is greater than the amount of income          than $3,000, a taxpayer may be able to take a credit against their tax for
+tax you owe. You may elect to claim the credit as a refundable under the         the year in which they repaid it.
+following circumstances:                                                            For more information, see Form N-364, Claim of Right Tax Credit.
+Refundable Reduced Credit                                                            To claim this credit. Complete Form N-364 and Schedule CR and
+   You may elect to reduce the eligible credit amount by 30% and if this         attach them to your return.
+reduced amount exceeds the amount of income tax payment due, the
+                                                                                 Lines 10a and 10b – Other Credits
+excess of the credit amount over payments due will be refunded. This is
+an irrevocable election.                                                         Line 10a – Pro Rata Share of Taxes Withheld and Paid by a Partnership or
+Refundable Full Credit (For Qualified Individuals Only)                          S Corporation on the Sale of Hawaii Real Property Interests
+   An individual taxpayer may elect to have any excess of the credit over            If the tax was withheld by a partnership or S corporation, and you are
+payments due refunded if:                                                        taxable on a pro rata share of the entity’s gain on the sale, include ONLY
+                                                                                 the amount of your pro rata share of any net income taxes withheld and
+   (1) All your (and your spouse’s) income is retirement income such as
+                                                                                 paid by the partnership or S corporation on Schedule CR, line 10a, and
+       pension distributions, social security, or distributions from a public
+                                                                                 attach a copy of the Schedule K-1 issued to you by the partnership or S
+       retirement system that is exempt from Hawaii income tax; or
+                                                                                 corporation.
+   (2) Your Hawaii adjusted gross income (AGI) is $20,000 or less
+                                                                                     Note: If the partnership or S corporation filed a Form N-288C,
+       ($40,000 or less if you are married filing a joint return).
+                                                                                 Application for Tentative Refund of Withholding on Dispositions by
+    A taxpayer and spouse who do not file a joint tax return shall only be       Nonresident Persons of Hawaii Real Property Interests, you may not claim
+entitled to make this election to the extent that they would have been           this credit for your share of the amount being refunded to the entity.
+entitled to make the election had they filed a joint tax return. This is an
+                                                                                     Form N-20, Schedule K-1. Report each partner’s distributive share of
+irrevocable election.
+                                                                                 the credit for income tax withheld on Form N-288A on line 29 of Schedule
+   For more information, see Form N-360, Renewable Fuels Production              K-1. If the partnership has credits from more than one source such as
+Tax Credit (For Tax Years Beginning After December 31, 2021).                    another flow-through entity, separately identify each amount in the “Other
+    Form N-20, Schedule K-1. Report each partner’s distributive share of         Information Provided by Partnership” section.
+the renewable fuels production tax credit on line 27 of Schedule K-1. If the        Form N-35, Schedule K-1. Report each shareholder’s distributive
+partnership has credits from more than one source such as another flow-          share of the credit for income tax withheld on Form N-288A on line 16n of
+through entity, separately identify each amount in the “Other Information        Schedule K-1.
+Provided by Partnership” section.                                                Line 10b – Credit From a Regulated Investment Company
+   Form N-35, Schedule K-1. Report each shareholder’s distributive                   A shareholder of a regulated investment company is allowed a credit
+share of the renewable fuels production tax credit on line 16l of Schedule       for the tax paid to the State by the company on the amount of capital
+K-1.                                                                             gains which by IRC section 852(b)(3)(D) is required to be included in the
+    Form N-40, Schedule K-1. Report each beneficiary’s distributive share        shareholder’s return. The regulated investment company will notify you of
+of the renewable fuels production tax credit on line 9d of Schedule K-1.         the undistributed capital gains amount and the tax paid, if any. If this credit
+    To claim this credit. Complete Form N-360 and Schedule CR and                applies to you, include the amount on Schedule CR, line 10b, and attach
+attach them to your return.                                                      an explanation.
+   For Form N-40 filers, enter the fiduciary’s share of the credit on            Part II — Nonrefundable Tax Credits
+Schedule CR, line 7.
+                                                                                 Complete Part II of Schedule CR to claim the following nonrefundable tax
+   Deadline for claiming this credit. You cannot claim or amend the
+                                                                                 credits:
+credit after 12 months following the close of your taxable year.
+Line 8 – Earned Income Tax Credit (Form N-356)                                   Line 12 – Credit for Income Taxes Paid to Other States
+                                                                                 and Countries
+    Act 163, SLH 2023, amends the earned income tax credit for taxable
+years 2023 to 2027 by increasing the credit amount from 20% to 40%               This credit may be claimed by N-11, N-15, N-40, and N-70NP filers.
+of the federal earned income tax credit claimed on the taxpayer’s federal            Note: If you claim a credit for income taxes paid to other states and
+income tax return.                                                               countries, you cannot also claim those amounts as an itemized deduction
+    A qualifying individual taxpayer may claim a refundable earned income        for state and foreign income taxes paid to another state or foreign country.
+tax credit equal to 40 percent of the federal earned income credit claimed         Note: This credit may not be claimed by nonresidents, unless they are
+on the taxpayer’s federal income tax return for taxable years 2023 through       married and filing a joint resident or joint part-year resident return.
+2027. For information on how to claim the carryover credit from the 2022            If you have out-of-state income that is taxed by another state or foreign
+tax year, see instructions for line 24.                                          country and also by Hawaii, you may claim a credit against your Hawaii
+   A qualifying individual taxpayer is a taxpayer that: (1) files a federal      income for the net income tax you paid to the other state or foreign country
+income tax return for the taxable year and claims the earned income credit       on income you reported in Column B while you were a Hawaii resident if
+under IRC section 32, and (2) files a Hawaii income tax return for the           you meet the following conditions:
+taxable year using the same filing status used on the federal income tax
+Page 4		                                                                                                           Instructions for Schedule CR (REV. 2025)
+   (1) The income was earned while you were a Hawaii resident (or you              Credit for Members’ Pro Rata Share of Taxes Paid by a Pass-Through
+       are married and filing a joint resident or joint part-year resident         Entity (PTE) to Another State
+       return) and was not exempt from Hawaii income tax;                              A resident or part-year resident who is a member of a partnership or
+   (2) The income on which the state or foreign tax is imposed was derived         S corporation may claim a nonrefundable credit for their pro rata share
+       or received from sources outside Hawaii;                                    of taxes paid by the partnership or S corporation to another state or the
+   (3) You were liable for and paid tax to the foreign jurisdiction (net amount    District of Columbia, provided the taxes paid to the other state or District of
+       of tax paid to a foreign jurisdiction after all credits, reductions, and    Columbia result from a tax that is substantially similar to the tax imposed by
+       refunds allowed or allowable by the laws of the foreign jurisdiction        Act 50, SLH 2023.
+       have been deducted);                                                           To claim this credit, you must attach the following to your return:
+   (4) The tax paid to the other state or foreign country is an income-               (1) A copy of the partnership’s or S corporation’s tax return filed in the
+       based tax that is imposed on both residents and nonresidents of the                other state or District of Columbia; and
+       other state or foreign country, rather than a sales, gross receipts,           (2) All available schedules showing the pro rata share of the taxes paid
+       withholding, or value added tax (i.e., taxes withheld on dividends                 to the other state or District of Columbia.
+       paid from foreign investments do not qualify);
+   (5) No credit is allowed if the foreign income is excluded on the federal       Line 13 – Enterprise Zone Tax Credit (Form N-756)
+       return;                                                                         A qualified enterprise zone business may claim a credit for a percentage
+   (6) No credit is allowed if the foreign tax credit is allowed on the federal    of net income tax due to the State attributable to the conduct of business
+       return;                                                                     within a zone and a percentage of the amount of unemployment insurance
+   (7) The income must be taxed by the other state or foreign country for          premiums paid based on the payroll of employees employed at the business
+       the same taxable year for which the Hawaii credit is claimed;               firm establishments in the zone. The applicable percentage is 80% the first
+                                                                                   year; 70% the second year; 60% the third year; 50% the fourth year; 40%
+   (8) No credit is allowed for penalties or interest paid to the other state      the fifth year; 30% the sixth year; and 20% the seventh year. For qualifying
+       or foreign country; and                                                     businesses engaged in the manufacturing of tangible personal property or
+   (9) No credit is allowed for city or local income taxes paid to another         the producing of agricultural products, the credit shall continue after the
+       state.                                                                      seventh year in an amount equal to 20% of the taxes paid during the eighth,
+    Out-of-State Tax Refund. If you claim this credit and you later receive        ninth, and tenth tax years. This credit is not refundable and any unused
+a tax refund from the other state or foreign country, you MUST report this         credit may NOT be carried forward.
+to the Department. You may be subject to penalties if you fail to make this           For more information, see Form N-756, Enterprise Zone Tax Credit.
+report.                                                                                Form N-20, Schedule K-1. Use Form N-756A to report each partner’s
+  For more information, see section 235-55, HRS, and section 18-235-55,            distributive share of the enterprise zone tax credit and attach it to the
+HAR.                                                                               partner’s Schedule K-1. The partner’s distributive share is reported on line
+    To claim this credit. Complete the Other State and Foreign Tax Credit          18 of Schedule K-1. Partners will use Form N-756 to claim their credit and
+Worksheet in the instructions for your tax return. Enter the net amount of         need to attach a copy of their Form N-756A to their Hawaii net income tax
+tax paid to the other state after all credits, reductions, and refunds allowed     return in order to receive the credit. If the partnership has credits from more
+or allowable by the laws of the other state have been deducted (net tax            than one source such as another flow-through entity, separately identify
+liability). You must attach the following to your return:                          each amount in the “Other Information Provided by Partnership” section.
+   (1) A copy of the tax return(s) from the other state(s).                             Form N-35, Schedule K-1. Use Form N-756A to report each
+                                                                                   shareholder’s distributive share of the enterprise zone tax credit and attach
+   (2) A copy of all federal Form(s) 1116 that you are filing this year. If you    it to the shareholder’s Schedule K-1. The shareholder’s distributive share is
+       are not required to file federal Form 1116                                  reported on line 16c of Schedule K-1. Shareholders will use Form N-756 to
+   (3) Attach a copy of the payee statement (such as federal Form 1099-            claim their credit and need to attach a copy of their Form N-756A to Hawaii
+       DIV or 1099-INT) that you received for your foreign source income.          net income tax return in order to receive the credit.
+   See the instructions for your return for more information.                           Form N-40, Schedule K-1. Use Form N-756A to report each
+Credit for Beneficiaries of Foreign Trusts                                         beneficiary’s distributive share of the enterprise zone tax credit and attach
+                                                                                   it to the beneficiary’s Schedule K-1. The beneficiary’s distributive share is
+    Any resident beneficiary of a trust with a situs in another State may
+                                                                                   reported on line 9d of Schedule K-1. Beneficiaries will use Form N-756 to
+claim a credit for income taxes paid by the trust to the other State on any
+                                                                                   claim their credit and need to attach a copy of their form N-756A to their
+income that is attributable to assets other than intangibles. This credit is not
+                                                                                   Hawaii net income tax return in order to receive the credit.
+allowed for trusts that are residents in a foreign country (or in any territory
+or possession of the United States).                                                   To claim this credit. Complete Form N-756 and Schedule CR and
+                                                                                   attach them to your return.
+    The trust will inform you of what your share of the trust’s income is,
+and how much of it is long-term capital gains. The trust will also tell you          For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule
+your share of the tax the trust paid to the other state. Find out how much         CR, line 13.
+of the trust’s income was attributable to real property and tangible personal      PART II — Lines 14 through 24
+property (not including stocks, bonds, mortgages, and other intangibles.
+Divide that number by the total amount of the trust’s income, and multiply             If you have any unused carryover credit amounts from prior tax years,
+your share of the out-of-state tax by that percentage.                             the Schedule CR and applicable tax credit forms must be completed and
+Credit for Shareholders of S Corporations                                          attached to your tax return every tax year until the carryover credit amount
+                                                                                   is exhausted in order to claim the unused carryover credit in subsequent
+    A shareholder of an S corporation shall be considered to have paid a tax       tax years. The unused carryover credit amount must be claimed whether or
+imposed on the shareholder in an amount equal to the shareholder’s pro             not you are applying any carryover amounts to your remaining tax liability
+rata share of any net income tax paid by the S corporation to a state which        for the taxable year.
+does not measure the income of S corporation shareholders by the income
+of the S corporation. The term “net income tax” means any tax imposed on              Column (a) – You MUST enter the unused carryover amount of the
+or measured by a corporation’s net income.                                         credit from the prior tax year.
+   The S corporation will inform you of what your share of its income is, and          Column (c) – Please enter the amount of the credit that will be applied
+how much of it is long-term capital gains. The S corporation will also tell you    to your remaining tax liability for this tax year.
+your share of the tax paid to the other state.                                         Column (d) – You MUST enter the amount of the unused credit that
+                                                                                   will be carried over to subsequent years. This line must be completed if
+                                                                                   you are carrying over any amount of unused tax credit whether or not you
+Instructions for Schedule CR (REV. 2025)		                                                                                                                  Page 5
+are applying any carryover amounts to your remaining tax liability for the         remaining tax liability for the tax year, or the unused carryover amount may
+tax year.                                                                          be forfeited.
+Line 14 – Carryover of the Credit for Energy                                       Line 17 – Carryover of the Technology Infrastructure
+Conservation (Form N-323)                                                          Renovation Tax Credit (Form N-323)
+    Note: The credit for energy conservation expired on June 30, 2003. This            Note: The technology infrastructure renovation tax credit is not available
+credit may be claimed only if you have a carryover of the tax credit from a        for taxable years beginning after December 31, 2010. This credit may be
+prior year. For new installations, see Form N-342.                                 claimed only if you have a carryover of the tax credit from a prior year.
+    Each taxpayer who files an individual, corporate, fiduciary, or exempt             Each taxpayer who files an individual, corporate, fiduciary, or exempt
+organization business income tax return and who has unused energy                  organization business income tax return and who has unused technology
+conservation tax credits from the prior year may claim a tax credit against        infrastructure renovation tax credits from the prior year for renovation costs
+its income tax liability. Tax credits that exceed the taxpayer’s income tax        to provide a commercial building with technology enabled infrastructure
+liability are not refunded but may be used as a credit against the taxpayer’s      may claim a tax credit against its income tax liability. Tax credits that exceed
+income tax liability in subsequent years until exhausted.                          the taxpayer’s income tax liability are not refunded but may be used as a
+   For more information, see Form N-323, Carryover of Tax Credits.                 credit against the taxpayer’s income tax liability in subsequent years until
+                                                                                   exhausted.
+   To claim the carryover of this credit. Complete Form N-323 and
+Schedule CR and attach them to your return.                                           For more information, see Form N-323, Carryover of Tax Credits.
+    Note: To claim the unused credit to carryover to subsequent tax                   To claim the carryover of this credit. Complete Form N-323 and
+years, Schedule CR, line 14 must be completed every tax year until the             Schedule CR and attach them to your return.
+carryover amount is exhausted. The unused carryover amount must be                     Note: To claim the unused credit to carryover to subsequent tax
+claimed, whether or not you are applying any carryover amounts to your             years, Schedule CR, line 17 must be completed every tax year until the
+remaining tax liability for the tax year, or the unused carryover amount may       carryover amount is exhausted. The unused carryover amount must be
+be forfeited.                                                                      claimed, whether or not you are applying any carryover amounts to your
+                                                                                   remaining tax liability for the tax year, or the unused carryover amount may
+Line 15 – Carryover of the High Technology Business                                be forfeited.
+Investment Tax Credit (Form N-323)
+                                                                                   Line 18 – Carryover of the Hotel Construction and
+   Note: The high technology business investment tax credit is not                 Remodeling Tax Credit (Form N-323)
+available for investments made after December 31, 2010. You may claim
+the tax credit only if you have a carryover of the tax credit from a prior year.      Note: The 10% nonrefundable hotel construction and remodeling tax
+     Each taxpayer who files an individual, corporate, fiduciary, or exempt        credit may not be claimed for qualified construction or renovation costs
+organization business income tax return and who has unused high                    incurred after June 30, 2003. This credit may be claimed only if you have a
+technology business investment tax credits may claim a tax credit against          carryover of the tax credit from a prior year.
+its income tax liability. A tax credit which exceeds the taxpayer’s income tax         Each taxpayer who files an individual, corporate, fiduciary, or exempt
+liability may be used as a credit against the taxpayer’s income tax liability in   organization business income tax return and who has unused hotel
+subsequent years until exhausted.                                                  construction and remodeling tax credits for qualified construction or
+   For more information, see Form N-323, Carryover of Tax Credits.                 renovation costs from the prior year may claim a tax credit against its income
+                                                                                   tax liability. Tax credits that exceed the taxpayer’s income tax liability are not
+   To claim the carryover of this credit. Complete Form N-323 and                  refunded but may be used as a credit against the taxpayer’s income tax
+Schedule CR and attach them to your return.                                        liability in subsequent years until exhausted.
+    Note: To claim the unused credit to carryover to subsequent tax                   For more information, see Form N-323, Carryover of Tax Credits, and
+years, Schedule CR, line 15 must be completed every tax year until the             Tax Information Release No. 2000-2, “Hotel Construction and Remodeling
+carryover amount is exhausted. The unused carryover amount must be                 Tax Credit.”
+claimed, whether or not you are applying any carryover amounts to your
+remaining tax liability for the tax year, or the unused carryover amount may          To claim the carryover of this credit. Complete Form N-323 and
+be forfeited.                                                                      Schedule CR and attach them to your return.
+                                                                                       Note: To claim the unused credit to carryover to subsequent tax
+Line 16 – Carryover of the Cesspool Upgrade,                                       years, Schedule CR, line 18 must be completed every tax year until the
+Conversion or Connection Income Tax Credit (Form                                   carryover amount is exhausted. The unused carryover amount must be
+N-323)                                                                             claimed, whether or not you are applying any carryover amounts to your
+                                                                                   remaining tax liability for the tax year, or the unused carryover amount may
+   Note: The cesspool upgrade, conversion, or connection tax credit is not         be forfeited.
+available for taxable years beginning after December 31, 2020. This credit
+may be claimed only if you have a carryover of the tax credit from a prior         Line 19 – Carryover of the Residential Construction
+year.                                                                              and Remodeling Tax Credit (Form N-323)
+   Each taxpayer who files an individual, corporate, fiduciary, or exempt
+                                                                                       Note: The residential construction and remodeling tax credit may not be
+organization business income tax return and who has unused cesspool
+                                                                                   claimed for construction or renovation costs incurred after June 30, 2003.
+upgrade, conversion, or connection income tax credits from the prior year
+                                                                                   This credit may be claimed only if you have a carryover of the tax credit
+may claim a tax credit against its income tax liability. Tax credits that exceed
+                                                                                   from a prior year.
+the taxpayer’s income tax liability are not refunded but may be used as a
+credit against the taxpayer’s income tax liability in subsequent years until           Each taxpayer who files an individual, corporate, fiduciary, or exempt
+exhausted.                                                                         organization business income tax return and who has unused residential
+                                                                                   construction and remodeling tax credits for qualified construction or
+   For more information, see Form N-323, Carryover of Tax Credits.
+                                                                                   renovation costs from the prior year may claim a tax credit against its income
+   To claim the carryover of this credit. Complete Form N-323 and                  tax liability. Tax credits that exceed the taxpayer’s income tax liability are not
+Schedule CR and attach them to your return.                                        refunded but may be used as a credit against the taxpayer’s income tax
+    Note: To claim the unused credit to carryover to subsequent tax                liability in subsequent years until exhausted.
+years, Schedule CR, line 16 must be completed every tax year until the                For more information, see Form N-323, Carryover of Tax Credits,
+carryover amount is exhausted. The unused carryover amount must be                 and Tax Information Release No. 2002-3, “Residential Construction and
+claimed, whether or not you are applying any carryover amounts to your             Remodeling Tax Credit.”
+Page 6		                                                                                                         Instructions for Schedule CR (REV. 2025)
+   To claim the carryover of this credit. Complete Form N-323 and                refunded but may be used as a credit against the taxpayer’s income tax
+Schedule CR and attach them to your return.                                      liability in subsequent years until exhausted.
+    Note: To claim the unused credit to carryover to subsequent tax                 For more information, see Form N-323, Carryover of Tax Credits.
+years, Schedule CR, line 19 must be completed every tax year until the              To claim the carryover of this credit. Complete Form N-323 and
+carryover amount is exhausted. The unused carryover amount must be               Schedule CR and attach them to your return.
+claimed, whether or not you are applying any carryover amounts to your
+remaining tax liability for the tax year, or the unused carryover amount may         Note: To claim the unused credit to carryover to subsequent tax
+be forfeited.                                                                    years, Schedule CR, line 22 must be completed every tax year until the
+                                                                                 carryover amount is exhausted. The unused carryover amount must be
+Line 20 – Carryover of the Renewable Energy                                      claimed, whether or not you are applying any carryover amounts to your
+Technologies Income Tax Credit (For Systems Installed and                        remaining tax liability for the tax year, or the unused carryover amount may
+                                                                                 be forfeited.
+Placed in Service Before July 1, 2009) (Form N-323)
+   Note: This credit may be claimed only if you have a carryover of the
+                                                                                 Line 23 – Carryover of the Capital Infrastructure Tax
+renewable energy technologies income tax credit for systems installed and        Credit (Form N-348)
+placed in service before July 1, 2009.                                               Note: The capital infrastructure tax credit is not available for taxable
+    Each taxpayer who files an individual, corporate, fiduciary, or exempt       years beginning after December 31, 2019. This credit may be claimed only
+organization business income tax return and who has unused renewable             if you have a carryover of the tax credit from a prior year.
+energy technologies income tax credits for systems installed and placed in           Each taxpayer who files an individual, corporate, fiduciary, or exempt
+service before July 1, 2009, may claim a tax credit against its income tax       organization business income tax return and who has unused capital
+liability. A tax credit which exceeds the taxpayer’s income tax liability may    infrastructure tax credits from the prior year may claim a tax credit against
+be used as a credit against the taxpayer’s income tax liability in subsequent    its income tax liability. Tax credits that exceed the taxpayer’s income tax
+years until exhausted.                                                           liability are not refunded but may be used as a credit against the taxpayer’s
+   For more information, See Form N-323, Carryover of Tax Credits.               income tax liability in subsequent years until exhausted.
+   To claim the carryover of this credit. Complete Form N-323 and                   For more information, see Form N-348, Capital Infrastructure Tax Credit.
+Schedule CR and attach them to your return.                                         To claim the carryover of this credit. Complete Form N-348 and
+    Note: To claim the unused credit to carryover to subsequent tax              Schedule CR and attach them to your return.
+years, Schedule CR, line 20 must be completed every tax year until the               Note: To claim the unused credit to carryover to subsequent tax
+carryover amount is exhausted. The unused carryover amount must be               years, Schedule CR, line 23 must be completed every tax year until the
+claimed, whether or not you are applying any carryover amounts to your           carryover amount is exhausted. The unused carryover amount must be
+remaining tax liability for the tax year, or the unused carryover amount may     claimed, whether or not you are applying any carryover amounts to your
+be forfeited.                                                                    remaining tax liability for the tax year, or the unused carryover amount may
+   See the discussion for the Renewable Energy Technologies Income               be forfeited.
+Tax Credit (For Systems Installed and Placed in Service on or After July 1,
+2009), for the credit available for current system installations.                Line 24 – Carryover of the Earned Income Tax Credit
+                                                                                 (Form N-356)
+Line 21 – Carryover of the Organic Foods Production
+Tax Credit (Form N-323)                                                             Act 25, SLH 2025, eliminates the unlimited carryforward in the
+                                                                                 nonrefundable earned income tax credit from tax year 2022, effective for
+    Note: The organic foods production tax credit is not available for taxable   taxable years beginning after December 31, 2025.
+years beginning after December 31, 2021. This credit may be claimed only             Note: The nonrefundable earned income tax credit is not available
+if you have a carryover of the tax credit from a prior year.                     for taxable years beginning after December 31, 2022. This credit may be
+    Each taxpayer who files an individual, corporate, fiduciary, or exempt       claimed only if you have a carryover of the tax credit from the 2022 tax year.
+organization business income tax return and who has unused organic foods            Each taxpayer who files an individual income tax return and who has
+production tax credits from the prior year may claim a tax credit against        unused earned income tax credits from the 2022 tax year may claim a tax
+its income tax liability. Tax credits that exceed the taxpayer’s income tax      credit against its income tax liability. Tax credits that exceed the taxpayer’s
+liability are not refunded but may be used as a credit against the taxpayer’s    income tax liability are not refunded but may be used as a credit against the
+income tax liability in subsequent years until exhausted.                        taxpayer’s income tax liability in subsequent years until exhausted, provided
+   For more information, see Form N-323, Carryover of Tax Credits.               that no credit carried forward from the 2022 tax year shall be used as a
+   To claim the carryover of this credit. Complete Form N-323 and                credit for taxable years beginning after December 31, 2025. For information
+Schedule CR and attach them to your return.                                      on how to claim the refundable credit for taxable years beginning after
+                                                                                 December 31, 2022, see the instructions for Line 8, “Earned Income Tax
+    Note: To claim the unused credit to carryover to subsequent tax
+                                                                                 Credit (Form N-356)” on page 3.
+years, Schedule CR, line 21 must be completed every tax year until the
+carryover amount is exhausted. The unused carryover amount must be                  For more information, see Form N-356, Earned Income Tax Credit.
+claimed, whether or not you are applying any carryover amounts to your              To claim the carryover of this credit. Complete Form N-356 and
+remaining tax liability for the tax year, or the unused carryover amount may     Schedule CR and attach them to your return.
+be forfeited.
+                                                                                 PART II — Lines 25 through 32
+Line 22 – Carryover of the Renewable Fuels Production
+                                                                                     If you have any unused carryover credit amounts from prior tax years,
+Tax Credit (For Tax Years Beginning Before January 1, 2022) (Form                the Schedule CR and applicable tax credit forms must be completed and
+N-323)                                                                           attached to your tax return every tax year until the carryover credit amount
+                                                                                 is exhausted in order to claim the unused carryover credit in subsequent
+    Note: The renewable fuels production tax credit is not available for
+                                                                                 tax years. The unused carryover credit amount must be claimed whether or
+taxable years beginning after December 31, 2021. This credit may be
+                                                                                 not you are applying any carryover amounts to your remaining tax liability
+claimed only if you have a carryover of the tax credit from a prior year.
+                                                                                 for the taxable year.
+    Each taxpayer who files an individual, corporate, fiduciary, or exempt
+                                                                                    Column (a) – You MUST enter the unused carryover amount of the
+organization business income tax return and who has unused renewable
+                                                                                 credit from the prior tax year.
+fuels production tax credits for taxable years beginning before January
+1, 2022 from the prior year may claim a tax credit against its income tax            Column (b) – Please enter the NEW credit amount you are CLAIMING
+liability. Tax credits that exceed the taxpayer’s income tax liability are not   this tax year for the applicable tax credit. This line must be completed to
+Instructions for Schedule CR (REV. 2025)		                                                                                                                 Page 7
+properly claim any new tax credits whether or not you are applying any of          such as another flow-through entity, separately identify each amount in the
+the new credit amount to your remaining tax liability for the tax year.            “Other Information Provided by Partnership” section.
+    Column (c) – Please enter the amount of the credit that will be applied            Form N-35, Schedule K-1. Report each shareholder’s distributive
+to your remaining tax liability for this tax year.                                 share of the credit for employment of vocational rehabilitation referrals on
+    Column (d) – You MUST enter the amount of the unused credit that               line 16e of Schedule K-1.
+will be carried over to subsequent years. This line must be completed if               Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+you are carrying over any amount of unused tax credit whether or not you           of the credit for employment of vocational rehabilitation referrals on line 9d
+are applying any carryover amounts to your remaining tax liability for the         of Schedule K-1.
+tax year.                                                                             To claim this credit and any carryover amount. Complete Form
+Line 25 – Tax Credit for Low-Income Housing (Form                                  N-884 and Schedule CR and attach them to your return.
+N-586)                                                                                For Form N-40, enter the fiduciary’s distributive share of the credit on
+                                                                                   Schedule CR, line 26.
+   Note: Do not confuse this credit with the credit for low-income household
+                                                                                       Note: To claim the unused credit to carryover to subsequent tax
+renters.
+                                                                                   years, Schedule CR, line 26 must be completed every tax year until the
+   Hawaii’s low-income housing tax credit is equal to 50% of the federal           carryover amount is exhausted. The unused carryover amount must be
+credit for qualified buildings located in the State of Hawaii. Owners of           claimed, whether or not you are applying any carryover amounts to your
+qualified low-income buildings placed in service after December 31, 2011,          remaining tax liability for the tax year, or the unused carryover amount may
+may receive a low-income housing tax credit loan instead of taking the             be forfeited.
+credit.
+                                                                                      Deadline for claiming this credit. You cannot claim or amend the
+   Contact the Hawaii Housing Finance and Development Corporation for              credit after 12 months following the close of your taxable year.
+qualifying requirements and further information.
+                                                                                   Line 27 – Credit for School Repair and Maintenance
+    Form N-20, Schedule K-1. Report each partner’s distributive share of
+the tax credit for low-income housing on line 19 of Schedule K-1. If the           (Form N-330)
+partnership has credits from more than one source such as another flow-                Licensed contractors, pest control operators, and professional
+through entity, separately identify each amount in the “Other Information          engineers, architects, surveyors and landscape architects who are subject
+Provided by Partnership” section.                                                  to Hawaii’s income tax may claim an income tax credit for contributions of
+   Form N-35, Schedule K-1. Report each shareholder’s distributive                 in-kind services for the repair and maintenance of public schools. The credit
+share of the tax credit for low-income housing on line 16d of Schedule K-1.        shall be an amount equal to 10% of the value of the services contributed.
+    Form N-40, Schedule K-1. Report each beneficiary’s distributive share          Certain other limitations and restrictions apply.
+of the tax credit for low-income housing on line 7b of Schedule K-1.                   The credit allowed shall be claimed against net income tax liability for
+   To claim this credit and any carryover amount. Complete Form                    the taxable year. A tax credit which exceeds the taxpayer’s income tax
+N-586 and Schedule CR and attach them to your return.                              liability may be used as a credit against the taxpayer’s income tax liability in
+                                                                                   subsequent years until exhausted.
+  For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule
+CR, line 25.                                                                          For more information, see Form N-330, School Repair and Maintenance
+                                                                                   Tax Credit.
+    Note: To claim the unused credit to carryover to subsequent tax
+years, Schedule CR, line 25 must be completed every tax year until the                 Form N-20, Schedule K-1. Report each partner’s distributive share of
+carryover amount is exhausted. The unused carryover amount must be                 the credit for school repair and maintenance on line 22 of Schedule K-1. If
+claimed, whether or not you are applying any carryover amounts to your             the partnership has credits from more than one source such as another flow-
+remaining tax liability for the tax year, or the unused carryover amount may       through entity, separately identify each amount in the “Other Information
+be forfeited.                                                                      Provided by Partnership” section.
+   Deadline for claiming this credit. You cannot claim or amend the                    Form N-35, Schedule K-1. Report each shareholder’s distributive share
+credit after 12 months following the close of your taxable year.                   of the credit for school repair and maintenance on line 16g of Schedule K-1.
+                                                                                       Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+Line 26 – Credit for Employment of Vocational                                      of the credit for school repair and maintenance on line 9d of Schedule K-1.
+Rehabilitation Referrals (Form N-884)                                                 To claim this credit and any carryover amount. Complete Form
+   The amount of the tax credit for the taxable year is equal to 20% of the        N-330 and Schedule CR and attach them to your return.
+qualified first-year wages for that year. The amount of the qualified first-year     For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule
+wages which may be taken into account with respect to any individual shall         CR, line 27.
+not exceed $6,000.
+                                                                                       Note: To claim the unused credit to carryover to subsequent tax
+    “Qualified wages” means the wages paid or incurred by the employer             years, Schedule CR, line 27 must be completed every tax year until the
+during the taxable year to an individual who is a vocational rehabilitation        carryover amount is exhausted. The unused carryover amount must be
+referral and more than one-half of the wages paid or incurred for such an          claimed, whether or not you are applying any carryover amounts to your
+individual is for services performed in a trade or business of the employer.       remaining tax liability for the tax year, or the unused carryover amount may
+   “Qualified first-year wages” means, with respect to any vocational              be forfeited.
+rehabilitation referral, qualified wages attributable to service rendered             Deadline for claiming this credit. You cannot claim or amend the
+during the one-year period beginning with the day the individual begins            credit after 12 months following the close of your taxable year.
+work for the employer.
+                                                                                   Line 28 – Nonrefundable Renewable Energy
+    The credit allowed shall be claimed against net income tax liability for
+the taxable year. A tax credit which exceeds the taxpayer’s income tax             Technologies Income Tax Credit (For Systems Installed and
+liability may be used as a credit against the taxpayer’s income tax liability in   Placed in Service on or After July 1, 2009) (Form N-342)
+subsequent years until exhausted.
+                                                                                      If you install and place in service an eligible renewable energy technology
+   For more information, see Form N-884, Credit for Employment of                  system in Hawaii, you may qualify to claim this credit. You may claim the
+Vocational Rehabilitation Referrals.                                               credit as nonrefundable or refundable. For information on how to claim
+    Form N-20, Schedule K-1. Report each partner’s distributive share of           the credit as refundable, see the instructions for Refundable Renewable
+the credit for employment of vocational rehabilitation referrals on line 20        Energy Technologies Income Tax Credit on page 1. A nonrefundable credit
+of Schedule K-1. If the partnership has credits from more than one source          means your credit will be applied towards the amount of income tax you
+                                                                                   owe. If your nonrefundable credit is greater than the amount of income tax
+Page 8		                                                                                                   Instructions for Schedule CR (REV. 2025)
+that you owe, then you may carryover the remaining credit and apply it   carryover amount is exhausted. The unused carryover amount must be
+towards next year’s income tax. You may continue to carryover the credit claimed, whether or not you are applying any carryover amounts to your
+until it is exhausted.                                                   remaining tax liability for the tax year, or the unused carryover amount may
+Total Output Capacity                                                    be forfeited.
+   A system classified under “other solar energy system” such as a           Deadline for claiming this credit. You cannot claim or amend the
+photovoltaic system must meet the total output capacity requirement to credit after 12 months following the close of your taxable year.
+qualify for the credit unless an exception applies.                      Line 30 – Historic Preservation Income Tax Credit
+   The total output capacity requirements are:                                    (Form N-325)
+      • Single-family residential property — 5 kilowatts per system                   Each qualified taxpayer that obtains a credit certificate issued by the
+      • Multi-family residential property — 0.360 kilowatts per unit per          Department of Land and Natural Resources may claim a nonrefundable
+          system
+                                                                                  historic preservation income tax credit, for taxable years beginning after
+      • Commercial property — 1,000 kilowatts per system                          December 31, 2019, and before December 31, 2024.
+    For more information, see Form N-342 and its instructions, Tax                    The tax credit is equal to the 30% of the qualified expenses of the
+Information Release No. 2010-10, “Common Income Tax & General Excise              qualified taxpayer, provided that the total amount of tax credits allowed
+Tax Issues Associated with the Renewable Energy Technologies Income               under this section shall not exceed $1,000,000 for all qualified taxpayers
+Tax Credit, HRS §235-12.5,” Tax Information Release No. 2022-02,                  in any taxable year.
+“Updated Guidance Relating to the Renewable Technologies Income Tax
+Credit,” and Tax Facts 2022-2, “Renewable Energy Technology Income Tax               For more information, see Form N-325, Historic Preservation Income
+Credit - Photovoltaic Systems.”                                                   Tax Credit.
+    Form N-20, Schedule K-1. Use Form N-342A to report each partner’s                 Form N-20, Schedule K-1. Report each partner’s distributive share of
+distributive share of the renewable energy technologies income tax credit         the historic preservation income tax credit on line 26 of Schedule K-1. If the
+and attach it to the partner’s Schedule K-1. The partner’s distributive share     partnership has credits from more than one source such as another flow-
+is reported on line 23 of Schedule K-1. Partners will use Form N-342 to           through entity, separately identify each amount in the “Other Information
+claim their credit and need to attach a copy of their Form N-342A to their        Provided by Partnership” section.
+Hawaii net income tax return in order to receive the credit. If the partnership       Form N-35, Schedule K-1. Report each shareholder’s distributive share
+has credits from more than one source such as another flow-through entity,        of the historic preservation income tax credit on line 16k of Schedule K-1.
+separately identify each amount in the “Other Information Provided by                 Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+Partnership” section.                                                             of the historic preservation income tax credit on line 9d of Schedule K-1.
+   Form N-35, Schedule K-1. Use Form N-342A to report each                           To claim this credit and any carryover amount. Complete Form
+shareholder’s distributive share of the renewable energy technologies             N-325 and Schedule CR and attach them to your return.
+income tax credit and attach it to the shareholder’s Schedule K-1. The
+shareholder’s distributive share is reported on line 16h of Schedule K-1.           For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule
+Shareholders will use Form N-342 to claim their credit and need to attach         CR, line 30.
+a copy of their Form N-342A to Hawaii net income tax return in order to               Note: To claim the unused credit to carryover to subsequent tax
+receive the credit.                                                               years, Schedule CR, line 30 must be completed every tax year until the
+    Form N-40, Schedule K-1. Use Form N-342A to report each beneficiary’s         carryover amount is exhausted. The unused carryover amount must be
+distributive share of the renewable energy technologies income tax credit         claimed, whether or not you are applying any carryover amounts to your
+and attach it to the beneficiary’s Schedule K-1. The beneficiary’s distributive   remaining tax liability for the tax year, or the unused carryover amount may
+share is reported on line 9d of Schedule K-1. Beneficiaries will use Form         be forfeited.
+N-342 to claim their credit and need to attach a copy of their form N-342A to        Deadline for claiming this credit. You cannot claim or amend the
+their Hawaii net income tax return in order to receive the credit.                credit after 12 months following the close of your taxable year.
+   To claim this credit and any carryover amount. Complete Form N-342             Line 31 – Nonrefundable Renewable Fuels Production
+and Schedule CR and attach them to your return. Fill in the appropriate oval
+                                                                                  Tax Credit (For Tax Years Beginning After December 31,
+on Schedule CR to indicate the type of energy system.
+                                                                                  2021) (Form N-360)
+  For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule
+CR, line 28.                                                                          Act 216, SLH 2022, establishes a new renewable fuels production tax
+    Note: To claim the unused credit to carryover to subsequent tax               credit for taxable years beginning after December 31, 2021. (1) The credit
+years, Schedule CR, line 28 must be completed every tax year until the            is available for 10 consecutive years beginning with the first taxable year
+carryover amount is exhausted. The unused carryover amount must be                the taxpayer claiming the credit begins producing at least 2.5 billion British
+claimed, whether or not you are applying any carryover amounts to your            thermal units (BTU) of renewable fuel per year; (2) the dollar amount of the
+remaining tax liability for the tax year, or the unused carryover amount may      credit is 20 cents per 76,000 BTU of renewable fuels; (3) the Hawaii State
+be forfeited.                                                                     Energy Office must certify all claims for the credit, which cannot exceed
+                                                                                  $3,500,000 in any given year; and (4) allows the taxpayer to elect to have
+   Deadline for claiming this credit. You cannot claim or amend the               the credit be refunded to them.
+credit after 12 months following the close of your taxable year.
+                                                                                      Each taxpayer producing renewable fuels may claim a nonrefundable or
+Line 29 – Healthcare Preceptor Income Tax Credit                                  refundable renewable fuels production tax credit for taxable years beginning
+(Form N-358)                                                                      after December 31, 2021. For information on how to claim the credit as
+                                                                                  refundable, see the instructions for line 7. A nonrefundable credit means
+   A qualifying individual taxpayer may claim a nonrefundable healthcare          your credit will be applied towards the amount of income tax you owe. If
+preceptor income tax credit equal to $1,000 for each volunteer-based              your nonrefundable credit is greater than the amount of income tax that you
+supervised clinical training rotation supervised by the taxpayer, up to a         owe, then you may carryover the remaining credit and apply it towards next
+maximum of $5,000 per taxable year, for taxable years beginning after             year’s income. You may continue to carryover the credit until it is exhausted.
+December 31, 2018.
+                                                                                     For more information, see Form N-360, Renewable Fuels Production
+   For more information, see Form N-358, Healthcare Preceptor Income              Tax Credit (For Tax Years Beginning After December 31, 2021).
+Tax Credit.
+                                                                                      Form N-20, Schedule K-1. Report each partner’s distributive share of
+   To claim this credit and any carryover amount. Complete Form                   the renewable fuels production tax credit on line 27 of Schedule K-1. If the
+N-358 and Schedule CR and attach them to your return.                             partnership has credits from more than one source such as another flow-
+   Note: To claim the unused credit to carryover to subsequent tax                through entity, separately identify each amount in the “Other Information
+years, Schedule CR, line 29 must be completed every tax year until the            Provided by Partnership” section.
+Instructions for Schedule CR (REV. 2025)		                                                                                                           Page 9
+    Form N-35, Schedule K-1. Report each shareholder’s distributive share          For more information, see Form N-362, Pass-Through Entity Tax Credit,
+of the renewable fuels production tax credit on line 16l of Schedule K-1.       Tax Information Release No. 2023-03 (Amended), “Proposed Temporary
+    Form N-40, Schedule K-1. Report each beneficiary’s distributive share       Administrative Rules Relating to Pass-Through Entity Taxation as Enacted
+of the renewable fuels production tax credit on line 9d of Schedule K-1.        by Act 50, Session Laws of Hawaii 2023,” and Tax Information Release
+                                                                                No. 2024-01, “Proposed Temporary Administrative Rules Relating to Pass-
+   To claim this credit and any carryover amount. Complete Form                 Through Entity Taxation as Enacted by Act 50, Session Laws of Hawaii
+N-360 and Schedule CR and attach them to your return.                           2024.”
+  For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule      Form N-20, Schedule K-1. Report each partner’s distributive share of
+CR, line 31.                                                                    the PTE tax credit on line 28 of Schedule K-1. If the partnership has credits
+    Note: To claim the unused credit to carryover to subsequent tax             from more than one source such as another PTE, separately identify each
+years, Schedule CR, line 31 must be completed every tax year until the          amount in the “Other Information Provided by Partnership” section.
+carryover amount is exhausted. The unused carryover amount must be                 Form N-35, Schedule K-1. Report each shareholder’s distributive
+claimed, whether or not you are applying any carryover amounts to your          share of the PTE tax credit on line 16m of Schedule K-1.
+remaining tax liability for the tax year, or the unused carryover amount may
+be forfeited.                                                                       Form N-40, Schedule K-1. Report each beneficiary’s distributive share
+                                                                                of the PTE tax credit on line 9d of Schedule K-1.
+Deadline for claiming this credit. You cannot claim or amend the credit
+after 12 months following the close of your taxable year.                           To claim this credit. Complete Form N-362 and Schedule CR and
+                                                                                attach them to your return.
+Line 32 – Pass-Through Entity Tax Credit (Form N-362)                             For Form N-40 filers, enter the fiduciary’s share of the credit on Schedule
+    Act 50, SLH 2024, amends the pass-through entity (PTE) tax credit for       CR, line 32.
+taxable years beginning after December 31, 2023 by (1) adding a definition          Note: To claim the unused credit to carryover to subsequent tax
+for “qualified member;” (2) repealing the definition for “direct member” and    years, Schedule CR, line 32 must be completed every tax year until the
+“indirect member;” (3) amending the PTE level tax rate to 9%; and (4)           carryover amount is exhausted. The unused carryover amount must be
+amending the credit by allowing certain qualified members to use the credit     claimed, whether or not you are applying any carryover amounts to your
+against their net income tax liability in subsequent years until exhausted.     remaining tax liability for the tax year, or the unused carryover amount may
+                                                                                be forfeited.
+

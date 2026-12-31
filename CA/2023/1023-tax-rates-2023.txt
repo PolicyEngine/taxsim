@@ -1,0 +1,133 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CA/2023/1023-tax-rates-2023.pdf
+SHA-256 of the PDF: 4eeba94e9532508c3d056f98d03824e1563e2be1d4a9c035c7aa703e91f80acc
+
+                                                                                                                   California Taxletter®
+OCTOBER 2023
+
+
+           2023 California Tax Rates, Exemptions, and Credits
+       The rate of inflation in California, for the period from June 1, 2022, through June 30, 2023, was 3.1%. The 2023
+     personal income tax brackets are indexed by this amount.
+  Exemption credits                                                               Miscellaneous credits
+    ● Married/RDP filing joint, and surviving spouse�������� $288                ● Qualified Senior Head of Household Credit is 2% of
+    ● Single, married/RDP filing separate, and HOH........$144                      California taxable income, with a maximum California
+    ● Dependent........................................................$446         AGI of $92,719, and a maximum credit of.......... $1,748
+    ● Blind................................................................$144   ● Joint Custody Head of Household Credit and Dependent
+    ● Age 65 or older................................................$144           Parent Credit are each 30% of net tax, with a maximum
+                                                                                    credit of.............................................................. $573
+  Phaseout of exemption credits
+     Higher-income taxpayers’ exemption credits are reduced                       Nonrefundable Renter’s Credit
+  as follows:                                                                        This nonrefundable, noncarryover credit for renters is
+                            Reduce each For      Federal AGI                      available for:
+                              credit by:  each:   exceeds:                        ● Single and married/RDP filing separate with a California
+  Single                          $6     $2,500   $237,035                          AGI of $50,746 or less................................. $60 credit
+  Married/RDP filing separate     $6     $1,250   $237,035                        ● Married/RDP filing joint, head of household, and
+  Head of household               $6     $2,500   $355,558                          surviving spouse with a California AGI of $101,492 or
+  Married filing joint           $12     $2,500   $474,075                          less........................................................... $120 credit
+  Surviving spouse               $12     $2,500   $474,075
+     When applying the phaseout amount, apply the $6/$12                          Individual tax rates
+  amount to each exemption credit, but do not reduce the                          ● The maximum rate for individuals is......................12.3%
+  credit below zero.                                                              ● The AMT rate for individuals is................................. 7%
+    If a personal exemption credit is less than the phaseout                         The Mental Health Services Tax Rate is 1% for taxable
+  amount, do not apply the excess against a dependent                             income in excess of $1,000,000.
+  exemption credit.
+   Example of exemption credit phaseout                                           AMT exemption
+   Joe is a single taxpayer with one dependent. His federal AGI                   ● Married/RDP filing joint, and surviving spouse........$116,229
+   is $250,000. He must phase out each of his exemptions                          ● Single and head of household.......................... $87,171
+   by $36. That is, ($250,000 - $237,035) ÷ $2,500 = 6                            ● Married/RDP filing separate, estates, and trusts........$58,111
+   (always round up); 6 × $6 = $36. His exemption credit for
+   2023 is $518, calculated as follows:                                           AMT exemption phaseout
+       Joe’s personal exemption credit is.........$ 144                           ● Married/RDP filing joint, and surviving spouse........$435,855
+       Less phaseout amount........................(.$ 36)                        ● Single and head of household........................ $326,891
+       Personal exemption credit allowed is.....$ 108                             ● Married/RDP filing separate, estates, and trusts........$217,924
+       Joe’s dependent credit exemption is......$ 446
+       Less phaseout amount........................(.$ 36)                        FTB cost recovery fees
+       Total dependent credit allowed is..........$ 410                           ● Bank and corporation filing enforcement fee........... $108
+       Total exemption credits allowed is.........$ 518                           ● Bank and corporation collection fee...................... $332
+                                                                                  ● Personal income tax filing enforcement fee............... $86
+  Reduction in itemized deductions                                                ● Personal income tax collection fee......................... $314
+     Itemized deductions must be reduced by the lesser
+  of 6% of the excess of the taxpayer’s federal AGI over                             The personal income tax fees apply to individuals and
+  the threshold amount or 80% of the amount of itemized                           partnerships, as well as limited liability companies that
+  deductions otherwise allowed for the taxable year.                              are classified as partnerships. The bank and corporation
+                                                                                  fees apply to banks and corporations, as well as limited
+  ● Single and married/RDP filing separate............ $237,035
+                                                                                  liability companies that are classified as corporations.
+  ● Head of household........................................ $355,558
+                                                                                  Interest does not accrue on these cost recovery fees.
+  ● Married/RDP filing joint and surviving spouse.......$474,075
+  Standard deductions                                                             Corporate tax rates
+  ● Single and married/RDP filing separate............... $5,363                  ● Corporations other than banks and financials........8.84%
+  ● Married/RDP filing joint, head of                                             ● Banks and financials.........................................10.84%
+      household, and surviving spouse................... $10,726                  ● AMT rate............................................................6.65%
+  ● Minimum standard deduction for dependents...... $1,250                        ● S corporation rate................................................ 1.5%
+                                                                                  ● S corporation bank and financial rate.................... 3.5%
+
+                                                                              -6-
+                                                                                                                       California Taxletter®
+OCTOBER 2023
+
+
+                                   2023 California Tax Rate Schedules
+                                                        Single or Married/RDP Filing Separate
+   If the taxable income is…
+                  Over       But not over                             Tax is...                                                         Of amount over...
+                    $0                       $10,412                    $0                  plus                       1.00%                    $0
+               $10,412                       $24,684               $104.12                  plus                       2.00%               $10,412
+               $24,684                       $38,959               $389.56                  plus                       4.00%               $24,684
+               $38,959                       $54,081               $960.56                  plus                       6.00%               $38,959
+               $54,081                       $68,350             $1,867.88                  plus                       8.00%               $54,081
+               $68,350                      $349,137             $3,009.40                  plus                       9.30%               $68,350
+              $349,137                      $418,961            $29,122.59                  plus                      10.30%              $349,137
+              $418,961                      $698,271            $36,314.46                  plus                      11.30%              $418,961
+              $698,271                       and over           $67,876.49                  plus                      12.30%              $698,271
+
+                               Married Filing Joint or Qualifying Widow(er) with Dependent Child
+   If the taxable income is…
+                  Over       But not over                             Tax is…                                                           Of amount over…
+                   $0                    $20,824                        $0                  plus                       1.00%                    $0
+              $20,824                    $49,368                   $208.24                  plus                       2.00%               $20,824
+              $49,368                    $77,918                   $779.12                  plus                       4.00%               $49,368
+              $77,918                   $108,162                 $1,921.12                  plus                       6.00%               $77,918
+             $108,162                   $136,700                 $3,735.76                  plus                       8.00%              $108,162
+             $136,700                   $698,274                 $6,018.80                  plus                       9.30%              $136,700
+             $698,274                   $837,922                $58,245.18                  plus                      10.30%              $698,274
+             $837,922                 $1,396,542                $72,628.92                  plus                      11.30%              $837,922
+           $1,396,542                    and over              $135,752.98                  plus                      12.30%            $1,396,542
+
+                                                                     Head of Household
+   If the taxable income is…
+                  Over       But not over                             Tax is…                                                           Of amount over…
+                    $0                       $20,839                    $0                  plus                       1.00%                    $0
+               $20,839                       $49,371               $208.39                  plus                       2.00%               $20,839
+               $49,371                       $63,644               $779.03                  plus                       4.00%               $49,371
+               $63,644                       $78,765             $1,349.95                  plus                       6.00%               $63,644
+               $78,765                       $93,037             $2,257.21                  plus                       8.00%               $78,765
+               $93,037                      $474,824             $3,398.97                  plus                       9.30%               $93,037
+              $474,824                      $569,790            $38,905.16                  plus                      10.30%              $474,824
+              $569,790                      $949,649            $48,686.66                  plus                      11.30%              $569,790
+              $949,649                       and over           $91,610.73                  plus                      12.30%              $949,649
+
+                                                              Individual Filing Requirements
+                                                                                            California Gross Income            California Adjusted Gross Income
+                                                                                                   Dependents                            Dependents
+                                              Age as of
+   Filing Status                              December 31, 2023*                        0              1        2 or more        0            1        2 or more
+
+   Single or head of household                Under 65                              $21,561         $36,428     $47,578     $17,249        $32,116      $43,266
+                                              65 or older                           $28,761         $39,911     $48,831     $24,449        $35,599      $44,519
+                                              Under 65 (both spouses/RDPs)          $43,127         $57,994     $69,144     $34,503        $49,370      $60,520
+   Married filing joint, RDP, or separate     65 or older (one spouse)              $50,327         $61,477     $70,397     $41,703        $52,853      $61,773
+                                              65 or older (both spouses/RDPs)       $57,527         $68,677     $77,597     $48,903        $60,053      $68,973
+
+   Surviving spouse                           Under 65                                              $36,428     $47,578                    $32,116      $43,266
+                                              65 or older                                           $39,911     $48,831                    $35,599      $44,519
+   Dependent of another person —              Under 65                             More than your standard deduction
+   Any filing status                          65 or older                          More than your standard deduction
+   If you turn 65 on January 1, 2024, you are considered to be age 65 at the end of 2023.
+   *
+
+
+
+                                                                                  -7-
+

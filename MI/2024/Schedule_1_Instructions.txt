@@ -1,0 +1,408 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MI/2024/Schedule%201%20Instructions.pdf
+SHA-256 of the PDF: 3be5bf22953e846058e2969e670719deb799c029597e33dd750e9005122b5729
+
+to “State of Michigan.” Print the last four digits of your        Security number on the check. Enclose your payment but do
+Social Security number and “2024 income tax” on the front         not staple it to the return.
+of your check. If paying on behalf of another taxpayer, write     The filing deadline to receive a refund for tax year 2024 is
+the filer’s name and the last four digits of the filer’s Social   April 15, 2029.
+
+         Line-by-Line Instructions for Additions and Subtractions (Schedule 1)
+Nonresidents, and part-year residents, complete Schedule NR       your share of a state or local tax deducted federally by any
+(see page 57) before proceeding.                                  other flow-through entity, including for any other state’s
+If you have income or losses attributable to other states, you    taxes, must be reported here to the extent it decreased your
+must include all relevant federal schedules and supporting        distributive share and AGI.
+statements (see page 67). Include Schedule K-1s which             Line 3: Use Michigan Adjustments of Capital Gains and
+support your federal Schedules B, D, E and 4797. The              Losses (MI-1040D) and related Michigan Sales and Other
+type, source and location of the income or loss must be           Dispositions of Capital Assets (MI-8949) only if you have
+identified. For assistance conveying this information to          capital gains or losses attributable to: (1) an election to
+Treasury, refer to the “Business, Rental & Royalty Activity       use Section 271 treatment for property acquired before
+Worksheet” and the instructions available on Treasury’s           October 1, 1967; (2) the sale or exchange of U.S. obligations
+website. If you do not include the federal schedules and          which cannot be taxed by Michigan; or (3) the sale or exchange
+supporting statements, processing of your return may be           of property located in other states.
+delayed or your credit/subtraction may be denied.                 If you reported gains on U.S. Form 4797 on property acquired
+Additions to Income                                               before October 1, 1967, or located in other states, adjust the
+                                                                  gain on the Michigan Adjustments of Gains and Losses From
+Line 1: Residents enter nonbusiness gross interest,               Sales of Business Property (MI-4797).
+dividends, and income from obligations or securities of
+                                                                  Enter gains from the Michigan column of MI-1040D, line 12,
+states and their political subdivisions other than Michigan.
+                                                                  and MI-4797, line 18b. Instructions are with each form.
+Residents and nonresidents report non-Michigan municipal
+business income from a partnership, S corporation,                Line 4: Enter losses from a business or property located in
+estate, or trust with Michigan business activity. Business        another state which you own as a sole proprietor, a partner in a
+income subject to apportionment must be included on the           partnership, a shareholder in an S corporation, or as a member
+Michigan Schedule of Apportionment (MI-1040H). You                of a pass-through entity.
+may reduce this income by related expenses not allowed            If your business is taxed by both Michigan and another state,
+as a deduction by Section 265(a)(1) of the Internal Revenue       the loss must be apportioned. You must include a Michigan
+Code (IRC).                                                       Schedule of Apportionment (MI-1040H).
+Line 2: Michigan residents enter the deduction taken for          If you have a federal excess business loss limitation, you
+self-employment tax on your federal return and for other          must complete Form MI-461. Follow instructions provided on
+taxes on or measured by income, such as your share of the         Form MI-461 to determine if any amount is to be included
+taxes paid by an estate or trust, your share of city income       here.
+tax paid by partnerships or S corporations, or your share of      Line 5: Enter the net loss from the federal column of your
+flow-through (pass-through) entity tax paid to another            MI-1040D, line 13, or MI-4797, line 18b as a positive number.
+state by a flow-through entity. Part-year and nonresidents        Line 6: Enter gross expenses from the production of oil and
+enter the amount from the Michigan Schedule NR, line 13,          gas or extraction of nonferrous metallic minerals subject
+Column B that is attributable to the deduction taken for          to Michigan severance tax to the extent deducted from AGI.
+self-employment tax on your federal return and for other taxes    Subtract the related gross income on line 19. You must include
+measured by income, such as your share of city income tax         a 2024 Michigan Report of Oil, Gas, and Nonferrous Metallic
+paid by a partnership or S corporations, or your share of the     Minerals Extraction - Income and Expenses (Form 5889).
+taxes paid by an estate or trust.                                 Line 7: Residents, enter the amount of the federal NOL
+If you are a direct or indirect member of a flow-through entity   deduction to the extent included in AGI. Nonresidents and
+that elected to pay the Michigan flow-through entity tax, add     part-year residents see instructions for Schedule NR, line 11.
+your share of those taxes paid and reported to you by that        Line 8: Enter the total of the following (include an additional
+flow-through entity and deducted on the flow-through entity’s     schedule if necessary):
+federal tax return. If you apportioned this flow-through          • Add, to the extent not included in AGI, the amount of
+income using an MI-1040H, the apportionment percentage               money withdrawn in the tax year from a Michigan
+from line 8 should be applied to the tax reported by the             Education Savings Program (MESP) account, including the
+flow-through entity. To support your addition, include a             Michigan 529 Advisor Plan (MAP), or a Michigan
+copy of the Schedule K-1 with any of the following received
+                                                                     Achieving a Better Life Experience Program (MiABLE)
+from the flow-through entity: Schedule K-1 notes, Michigan
+                                                                     account, if the withdrawal was not a qualified withdrawal
+Flow-through Entity Tax Information for Direct Members
+                                                                     as provided in the MESP or ABLE Acts. You may first
+report, Indirect Share of Michigan Flow-through Entity
+Tax Information for Direct Members report, or the same               exclude any amount that represents a return of contributions
+information in any other format.                                     for which no deduction was claimed in any prior tax year.
+An electing flow-through entity that files a composite return     • Refund received from a Michigan Education Trust (MET)
+on your behalf should report your addition on that composite         contract. If you deducted the cost of a MET contract in
+return (Form 807). Do not report the addition here. Similarly,       previous years and received a refund from MET during
+                                                                                                                              13
+     2024 because the MET contract was terminated, enter the        Security and Military pay included on your U.S. Form 1040.
+     smaller of: (1) the refund you received or (2) the amount of   Nonresidents and part-year residents should not include any
+     the original MET contract price including fees which you       amount allocated to another state on Schedule NR, line 10.
+     deducted in previous years.                                    Do not include total Social Security benefits or any Tier 1 and
+NOTE: Michigan treatment of bonus depreciation conforms             Tier 2 railroad retirement benefits.
+with federal law. Adjustments for bonus depreciation are not        NOTE: Compensation from the U.S. Public Health Service,
+required.                                                           contracted employee pay and civilian pay are not considered
+Subtractions From Income                                            military pay.
+NOTE: Nonresidents and part-year residents, subtract only           Line 15: Renaissance Zone deduction. To be eligible you
+income attributable to Michigan (Schedule NR, column B) that        must meet all the following requirements:
+is not included on line 13.                                         • Be a permanent resident of a Renaissance Zone designated
+Line 10: Enter income from U.S. government obligations                 prior to January 1, 2012, for at least 183 consecutive days
+(e.g., Series EE bonds, Treasury notes), including income from      • Be approved by your local assessor’s office
+U.S. government obligations received through a partnership,         • Not be delinquent for any State or local taxes abated by
+S corporation, or other pass-through entity. This subtraction          the Renaissance Zone Act
+must be reduced by related expenses used to arrive at AGI.          • File an MI-1040 each year
+Investment companies that invest in U.S. obligations are            • Have gross income of $1 million or less.
+permitted to pass the tax-free exemption to their shareholders.     If you were a full-year resident of a Renaissance Zone, you
+If income from U.S. government obligations exceeds $5,000,          may subtract all income earned or received. Unearned
+include a copy of your U.S. Schedule B and a supporting             income, such as capital gains, may have to be prorated.
+statement listing the amounts received, the source, and the         If you lived in the Zone at least 183 consecutive days
+issuing agency. Capital gains from the sale of U.S. government      during 2024, subtract the portion of income earned while
+obligations must be adjusted on your MI-1040D.                      a resident of the Zone. If you are a part-year resident of
+Line 11: Include military retirement benefits due                   a Zone, complete and include a Schedule NR with your
+to service in the U.S. Armed Forces or Michigan                     MI-1040. (See “Note” on the bottom of the Schedule NR
+National Guard or taxable Tier 1 and Tier 2 railroad                instructions, page 58.)
+retirement benefits here and on Schedule W, Table 2.                Certain Renaissance Zones began to phase out in 2007. The
+Other qualifying public or private retirement benefits              tax exemption is reduced in increments of 25 percent during
+must be reported on the Michigan Pension Schedule                   the Zone’s final three years of existence. If you are a resident
+(Form 4884) and Schedule 1, line 27.                                of a Zone that is phasing out (check with your local unit of
+Line 12: Enter the gains from the federal column of your            government), you must reduce your deduction as follows:
+MI-1040D, line 12, and MI-4797, line 18b. See instructions for      • 25 percent for the tax year that is two years before the
+Schedule 1, line 3.                                                    final year of designation as a Renaissance Zone
+Line 13: Income Attributable to Another State.                      • 50 percent for the tax year immediately preceding the
+Nonresidents and part-year residents, complete Schedule NR.            final year of the designation as a Renaissance Zone
+See instructions on page 58. Include federal schedules.             • 75 percent for the tax year that is the final year of the
+Michigan residents cannot subtract salaries and wages or other         designation as a Renaissance Zone.
+compensation earned outside Michigan. However, they may be          For additional information regarding qualifications for the
+entitled to a tax credit for income tax imposed by government       Renaissance Zone deduction, contact your local assessor’s
+units outside Michigan (see page 10).                               office.
+Residents may subtract, to the extent included in AGI:              Line 16: Subtract Michigan state and city income tax
+• Net business income earned in other states, and                   refunds and homestead property tax credit refunds that were
+• Net rents and royalties from real property or tangible            included in AGI. If you did not itemize on your federal return
+    personal property located or used in another state.             for tax year 2023, your 2023 refunds should not be included
+Business income that is taxed by Michigan and another state         in your AGI and should not be subtracted here.
+must be apportioned, including interest, dividends and capital      If you are a farmer, subtract (to the extent included in AGI)
+gains. You must include Form MI-1040H. Income reported on           the amount that your state or city income tax refund and
+the MI-4797 and carried to the MI-1040D is business income,         homestead property tax credit exceeds the business portion
+potentially subject to apportionment.                               of your homestead property tax credit.
+Capital gains from the sale of real property or tangible            If you are a direct or indirect member of a flow-through
+personal property located outside of Michigan must be               entity that elected to pay the Michigan flow-through entity
+                                                                    tax, subtract your share of a refund of that tax received by
+adjusted on the MI-1040D.
+                                                                    that flow-through entity and included in your distributive
+If you have a federal excess business loss limitation, you must     share. If you apportioned this flow-through income
+complete Form MI-461. Follow instructions provided on Form          using an MI-1040H, the apportionment percentage from
+MI-461 to determine if any amount is to be included here.           line 8 should be applied to the refund reported by the flow-
+Line 14: Compensation received for active duty in the U.S.          through entity. To support your addition, include a copy of
+Armed Forces included in AGI should be entered here and on          the Schedule K-1 with any of the following received from
+Schedule W, Table 1. Enter only the taxable portion of Social       the flow-through entity: Schedule K-1 notes, Michigan
+14
+Flow-through Entity Tax Information for Direct Members            Tax.” Under Special Filing Situations, select “Tax
+report, Indirect Share of Michigan Flow-through Entity            Information for Native Americans.” A list of tribes’ names
+Tax Information for Direct Members report, or the same            will be available; click to access the tax agreement and
+information in any other format.                                  proceed to Section IV. Non-Tax Agreement Tribes: If
+An electing flow-through entity that files a composite            your tribe is not listed, your tribe does not have an active
+return on your behalf should report your subtraction on that      tax agreement with Michigan. Non-agreement members,
+composite return (Form 807). Do not report the subtraction        see Revenue Administrative Bulletin 1988-47 for guidelines
+here.                                                             in determining exempt income that may be subtracted on
+Line 17: Michigan 529 Contributions (MESP, MAP,                   line 20.
+MiABLE). There are many 529 savings/investment                    NOTE: Michigan income earned while living outside of your
+programs nationwide, but Michigan allows a tax deduction          Agreement Area (see your tribe’s agreement for a description
+for contributions only to the Michigan Education Savings          of your Agreement Area) or Indian Country (as defined
+Program (MESP), MI 529 Advisor Plan (MAP), and Michigan           under 18 U.S.C. 1151 for Non-Agreement Tribes) may not be
+Achieving a Better Life Experience Program (MiABLE).              subtracted from Michigan AGI.
+Deduct, to the extent not deducted in determining AGI, the        Line 22: Include ordinary and necessary expenses not
+total contributions made to the plan less qualified withdrawals   deducted in determining AGI and for carrying out a trade or
+and rollovers (net) made in the tax year by the taxpayer.         business licensed as a recreational marihuana establishment
+Determine the net for each Michigan 529 account separately.       under the Michigan Regulation and Taxation of Marihuana
+The total deductions on line 17 may not exceed $10,000 for a      Act (MRTMA). Only subtract expenses that would have been
+single return or $20,000 for a joint return, and are subject to   deductible had section 280E of the Internal Revenue Code not
+the following additional restrictions:                            been in effect. Expenses related to a trade or business licensed
+• MESP and MAP accounts combined: may not exceed                  as a medical marihuana facility under the Medical Marihuana
+   $5,000 for a single return or $10,000 for a joint return.      Facilities Licensing Act (MMFLA) may not be subtracted.
+• MiABLE accounts: may not exceed $5,000 for a single             Submit a copy of the license(s) issued under the MRTMA.
+   return or $10,000 for a joint return.                          Include an itemized breakdown of the expenses incurred. An
+Line 18: Michigan Education Trust (MET). You may                  entity holding licenses under both the MRTMA and MMFLA
+deduct the following:                                             must identify, itemize, and account for sales and expenses
+• If you purchased a MET 529 prepaid tuition contract during      attributable to the portion of the business that is licensed for
+   2024, you may deduct the total contract price (including the   adult-use marihuana and medical marihuana, separately.
+   processing fee).                                               Line 23: Miscellaneous subtractions only include:
+• If you made a charitable contribution to the MET                • Any portion of a qualified withdrawal from an MESP
+   Charitable Tuition Program during 2024, you may deduct            account, including the MAP, or MiABLE account to the
+   the total contribution amount. You should have received a         extent included in federal AGI. NOTE: Any amounts not
+   receipt from MET to confirm the amount. All charitable            included in AGI or that are already deducted on the U.S.
+   donations will go toward providing scholarships to former         Form 1040 to arrive at AGI do not qualify for this
+   foster care students attending Michigan colleges.                 subtraction.
+• If you purchased a MET payroll deduction, monthly               • Benefits from a discriminatory self-insured medical
+   purchase or pay-as-you-go contract, you may deduct the            expense reimbursement plan, to the extent these
+   amount paid on that contract during 2024 (not including           reimbursements are included in AGI.
+   fees for late payments or insufficient funds). You will        • Losses from the disposal of property reported in the
+   receive an annual statement from MET specifying this              Michigan column of MI-1040D, line 13, or MI-4797,
+   amount.                                                           line 18b.
+• If you have terminated a MET contract, you may deduct
+                                                                  • Amount used to determine the credit for elderly or totally
+   the amount included in AGI as income to the purchaser.            and permanently disabled from U.S. Form 1040 Schedule R,
+Line 19: Subtract the gross income subject to Michigan               line 19. Include a copy.
+severance tax from the Michigan production of oil and gas
+                                                                  • Holocaust victim payments.
+or extraction of nonferrous metallic minerals to the extent
+included in AGI. Add back the related expenses on line 6.         • If you elected to itemize deductions on your federal return
+Include copies of applicable federal schedules. You must             this tax year (you did not take the standard deduction) and
+include a 2024 Michigan Report of Oil, Gas, and Nonferrous           deducted wagering losses, you may be eligible to deduct
+Metallic Minerals Extraction - Income and Expenses (Form             wagering losses here. Residents: report the amount of
+5889), and copies of applicable federal schedules.                   wagering losses you deducted on U.S. Form 1040
+Line 20: Tax Agreement Tribes: A “Resident Tribal                    Schedule A. Nonresidents: report the amount of wagering
+Member” (Member must be on the list submitted by their               losses you deducted on U.S. Form 1040 Schedule A, but
+Tribe to the State of Michigan) of a federally recognized            only those wagering losses attributable to wagering
+Indian tribe that has an active tax agreement with the State of      transactions placed at or through a casino or race track
+Michigan may subtract certain income that is included in his         located in Michigan. Further, those losses are limited to
+or her AGI identified on line 10 of the MI-1040. Such exempt         the amount of wagering gains from wagering transactions
+income may include income derived from wages, interest,              placed at or through a casino or race track located in
+and pension income. For a list of agreement tribes, go to            Michigan.
+www.michigan.gov/taxes and select “Individual Income
+                                                                                                                             15
+Miscellaneous subtractions do not include the following               and did they reach age 62?
+(this is not an all-inclusive list):                                  Yes: Continue to question 4.
+• Retirement and pension benefits. See Form 4884                      No: Continue to question 3.
+• Itemized deductions from U.S Schedule A (except the              3. Did the filer or, if applicable, the deceased spouse,
+   wagering losses described above)                                   retire as of January 1, 2013 and receive retirement
+• Sick pay (except railroad sick pay included in AGI),                benefits from SSA exempt employment?
+   disability benefits, and wage continuation benefits paid to        Yes: Check box 24C.
+   you by your employer or by an insurance company under              No: Stop. You are not eligible to check box 24C.
+   contract with your employer
+                                                                   4. Did the filer or, if applicable, the deceased spouse,
+• Unemployment benefits included in AGI, except railroad              receive retirement benefits from SSA exempt
+   unemployment benefits                                              employment?
+• Contributions to national or Michigan political parties or          Yes: Check box 24C.
+   candidates                                                         No: Stop. You are not eligible to check box 24C.
+• Proceeds and prizes won in State of Michigan regulated           5. Was the older of the filer or, if filing jointly, spouse,
+   bingo, raffle, or charity games                                    born between January 1, 1946 and January 1, 1963
+• Distributions from a deferred compensation plan received            and did they reach age 62?
+   while a resident of Michigan                                       Yes: Continue to question 7.
+• Lottery winnings. (Exception: installment payments from             No: Continue to question 6.
+   prizes won on or before December 30, 1988, may be
+                                                                   6. Did the filer retire as of January 1, 2013?
+   subtracted.) Include installment gross winnings as
+   reported on your Form W-2G, box 1, and enter on your               Yes: Continue to question 7.
+   Schedule W, Table 1.                                               No: Stop. You are not eligible to check box 24C.
+• Adjustments for bonus depreciation not included in AGI.          7. Did the filer receive retirement benefits from SSA
+                                                                      exempt employment?
+• Military spouse income earned in Michigan but allocated
+   to another state. See Schedule NR.                                 Yes: Check box 24C.
+                                                                      No: Continue to question 8.
+Lines 24C and 24G: Benefits From Employment with a
+Governmental Agency Not Covered by the Federal Social              8. Did the filer receive retirement benefits from SSA
+Security Act (SSA).                                                   exempt employment as a surviving spouse?
+SSA exempt employment is not covered by the federal                   Yes: Check box 24C.
+SSA, which means the worker did not pay Social Security               No: Stop. You are not eligible to check box 24C.
+taxes and is not eligible for Social Security benefits based     Line 24D: Check the box if you were born after 1952, were
+on that employment. Almost all employment is covered by          retired as of January 1, 2013 and also received retirement
+the federal SSA. The most common instances of retirement         benefits from SSA exempt employment.
+and pension benefits from employment that is not covered
+by Social Security are police and firefighter retirees, some     Line 24G: Answer the following questions to determine if
+federal retirees covered under the Civil Service Retirement      you should check box 24G.
+System and hired prior to 1984, and a small number of other         1. Was the older of the filer or spouse born between
+state and local government retirees. Federal retirees hired            January 1, 1946 and January 1, 1963 and did they
+since 1984 and those covered by the Federal Employees’                 reach age 62?
+Retirement System are covered under the SSA.                           Yes: Continue to question 3.
+A recipient who qualifies under both of the following                  No: Continue to question 2.
+conditions is entitled to a greater retirement or pension           2. Did the spouse retire as of January 1, 2013?
+deduction or Tier 2 Michigan Standard Deduction.                       Yes: Continue to question 3.
+• Born between January 1, 1946 and January 1, 1963, or is              No: Stop. You are not eligible to check box 24G
+   born after December 31, 1952 and retired as of January 1,        3. Did the spouse receive retirement benefits from SSA
+   2013 and                                                            exempt employment?
+• Receives, or whose spouse receives (if filing a joint                Yes: Check box 24G.
+   return), retirement or pension benefits from employment             No: Continue to question 4.
+   with a governmental agency that was not covered by the
+                                                                    4. Did the spouse receive retirement benefits from SSA
+   federal SSA.
+                                                                       exempt employment as a surviving spouse?
+Line 24C: Answer the following questions to determine if
+                                                                       Yes: Check box 24G.
+you should check box 24C.
+                                                                       No: Stop. You are not eligible to check box 24G.
+   1. What is your current filing status?
+                                                                 Line 24H: Check the box if your spouse was born after 1952,
+      Single: Continue to question 2.
+                                                                 was retired as of January 1, 2013 and also received retirement
+      Married filing jointly: Continue to question 5.            benefits from SSA exempt employment.
+      Married filing separately: Continue to question 5.         Line 25: Tier 2 Michigan Standard Deduction. If
+   2. Was the filer or, if applicable, the deceased spouse,      the older of you or your spouse (if filing a joint return)
+      born between January 1, 1946 and January 1, 1963
+16
+was born during the period January 1, 1946 through                Retirement and pension benefits are taxed differently
+December 31, 1952, and reached the age of 67, you are             depending on the age of the recipient. See “Which Benefits
+eligible to claim a deduction for either: your Michigan           are Taxable”. You must include Form 4884. If you were born
+Standard Deduction against all income types, or your              during the period January 1, 1946 through January 1, 1958,
+retirement and pension benefits. If you receive retirement        also see lines 25 or 26.
+and/or pension benefits included in AGI, refer to “What           Line 28: Senior citizens born prior to 1946 (or the
+Section of Form 4884 Should I Complete?” on page 22. Do           unremarried surviving spouse of a decedent born prior to
+not complete this line if you claim an amount on line 27. If      1946 who also died after reaching age 65) may subtract
+you do not have retirement and/or pension benefits included       interest, dividends, and capital gains included in AGI. This
+in AGI, the Michigan Standard Deduction is $20,000 for a          subtraction is limited to a maximum of $14,274 on a single
+return filed as single or married filing separately, or $40,000   return or $28,548 on a joint return, which must be reduced by
+for a married filing jointly return. If you checked either box    any deduction for:
+24C or 24G your standard deduction is increased by $15,000.       • Military (including Michigan National Guard) retirement
+If you checked both boxes 24C and 24G your standard                  benefits from line 11
+deduction is increased by $30,000. The standard deduction is      • Railroad retirement benefits from line 11
+reduced by any amounts reported on line 11 and any military       • Public and private retirement and pension benefits from
+pay included on line 14.                                             line 27
+In most cases, taxpayers who are eligible to complete line 25     • Amount claimed for the federal credit for the elderly and
+do not complete lines 26, 27 or 28. However, if a taxpayer is        totally and permanently disabled as a subtraction on line
+the surviving spouse of a decedent born prior to 1946 who            23.
+also died after reaching age 65, and has not remarried, check     For further assistance, go to www.michigan.gov/iit.
+the box below line 28 to claim both the Tier 2 Michigan
+standard deduction on line 25 and a dividend/interest/
+capital gains deduction for investment income on line 28 (if                  DIVIDEND/INTEREST/CAPITAL GAINS
+applicable).
+                                                                              DEDUCTION FOR TAXPAYERS BORN
+Line 26: Tier 3 Michigan Standard Deduction. If the
+older of you or your spouse (if filing a joint return) was born                         PRIOR TO 1946
+during the period January 1, 1953 through January 1, 1958,          1. Enter $14,274 if single or married filing
+and reached the age of 67 on or before December 31, 2024,              separately or $28,548 if married filing a
+you may be eligible to claim a deduction for either: your              joint return .................................................
+Michigan Standard Deduction against all income types, or
+your retirement and pension benefits. You are considered            2. Enter the amount from Schedule 1, line 11
+to turn 67 the day before your 67th birthday. If you receive
+retirement and/or pension benefits included in AGI, refer           3. Enter the amount from Schedule 1, line 27
+to “What Section of Form 4884 Should I Complete?” on
+page 22 to compare your options. Do not complete this               4. Enter the amount claimed for the federal
+                                                                       credit for the elderly and totally and
+line if you claim an amount on line 27. If you do not have
+                                                                       permanently disabled from
+retirement and/or pension benefits included in AGI, the                Schedule 1, line 23.....................................
+Michigan Standard Deduction is up to $20,000 for a return
+filed as single or married filing separately, or up to $40,000
+                                                                    5. Add lines 2 through 4 ................................
+for a married filing jointly return. Exemption(s) claimed on
+MI-1040, lines 9a and 9d, taxable Social Security benefits,         6. Subtract line 5 from line 1. If line 5 is
+military compensation (including retirement benefits),                 greater than line 1, enter “0”......................
+Michigan National Guard retirement benefits and railroad
+retirement benefits included in AGI may reduce the amount           7. Enter interest, dividends, and capital
+eligible to be claimed on this line. To determine your Tier            gains included in AGI ................................
+3 Michigan Standard Deduction, complete Worksheet 2 on
+                                                                    8. Enter the smaller of line 6 or line 7 here
+page 18 and enter the result on this line.                             and, if greater than “0”, carry to
+Worksheet 2 has been set up such that a taxpayer claiming              Schedule 1, line 28.....................................
+the Tier 3 Michigan Standard Deduction will still complete
+the personal exemption and applicable subtractions normally.
+In most cases, taxpayers who are eligible to complete line 26
+do not complete lines 25, 27 or 28. However, if a taxpayer is     Line 30: 2024 Michigan NOL Deduction. Enter the amount
+the surviving spouse of a decedent born prior to 1946 who         calculated on Michigan Net Operating Loss Deduction (Form
+also died after reaching age 65, and has not remarried, check     5674).
+the box below line 28 to claim both the Tier 3 Michigan
+standard deduction on line 26 and a dividend/interest/capital
+gains deduction on line 28 (if applicable).
+Line 27: Qualifying retirement and pension benefits
+included in your AGI may be subtracted from income.
+                                                                                                                                        17
+                                     WORKSHEET 2: TIER 2 AND TIER 3 MICHIGAN STANDARD DEDUCTION
+  Calculation of Tier 2 or Tier 3 Michigan Standard Deduction for taxpayers born during the period January 1, 1946 through
+January 1, 1958. Note: If married, filing a joint return, the older of you or your spouse must be born during this period to qualify for the
+                                                       Michigan Standard Deduction.
+
+
+1. Enter $20,000 if single or married filing separately or $40,000 if married filing a joint return................................................
+
+2. Enter the amount based on your answer to line 2a or line 2b. If you do not qualify under line 2a or 2b, enter $0.............
+     a.   If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1946 through
+          December 31, 1952:
+
+          Enter $15,000 if either box 24C or 24G (if filing jointly) are checked on Schedule 1.
+
+          ii. Enter $30,000 if filing jointly and both spouses checked boxes 24C and 24G on Schedule 1.
+     b.   If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1953 through January
+          1, 1958:
+
+          i. Enter $15,000 if either boxes 24C and 24D or 24G and 24H (if filing jointly) are checked on Schedule 1.
+
+          ii. Enter $30,000 if filing jointly and both spouses checked boxes 24C and 24D, and 24G and 24H on Schedule 1.
+
+
+3. Add lines 1 and 2 ................................................................................................................................................................
+
+4. Enter the amount of compensation received for active duty in the U.S. Armed Forces included in AGI from Schedule 1,
+   line 14. (Nonresidents and part-year residents, enter total compensation; do not enter only the portion attributable to
+   Michigan.) ...........................................................................................................................................................................
+
+5. Enter military retirement benefits due to service in the U.S. Armed Forces or Michigan National Guard or taxable railroad
+   retirement benefits included in AGI from Schedule 1, line 11. (Nonresidents and part-year residents, enter total benefits;
+   do not enter only the portion attributable to Michigan.) ......................................................................................................
+
+
+6. Add lines 4 and 5. ...............................................................................................................................................................
+
+
+7. Subtract line 6 from line 3. If line 6 is greater than line 3, enter $0. ...................................................................................
+     a.   If the older of your or your spouse (if filing a joint return) was born during the period January 1, 1946 through
+          December 31, 1952, STOP; the amount on line 7 is your Tier 2 Michigan Standard Deduction. If you also receive
+          qualified retirement benefits that are included in AGI, you may instead qualify for a more beneficial retirement and
+          pension benefits subtraction; see “Which Section of Form 4884 Should I Complete?” on page 22.
+          If you claim the Tier 2 Michigan Standard Deduction, enter the amount from line 7 on Schedule 1, line 25.
+
+     b.   If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1953 through January
+          1, 1958 and reached age 67, you or your spouse was retired as of January 1, 2013, and also received retirement
+          benefits from SSA exempt employment, STOP; the amount on line 7 is your Tier 2 Michigan Standard Deduction. If
+          you also receive qualified retirement benefits that are included in AGI, you may instead qualify for a more beneficial
+          retirement and pension benefits subtraction; see “Which Section of Form 4884 Should I Complete?” on page 22.
+          If you claim the Tier 2 Michigan Standard Deduction, enter the amount from line 7 on Schedule 1, line 25.
+
+     c. If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1953 through
+        January 1, 1958 and you don’t meet the other qualifications described in line 7b, continue to line 8 to calculate your
+        Tier 3 Michigan Standard Deduction.
+
+
+8. Enter the amount of taxable Social Security benefits included in AGI from Schedule 1, line 14........................................
+
+9. Enter the amounts from MI-1040, lines 9a and 9d. (Nonresidents and part-year residents, enter total of lines 9a and
+   9d multiplied by the percentage from Schedule NR, line 18. If you are required to complete Worksheet 6 – Exemption
+   Allowance from Schedule NR, carry the amount from Worksheet 6, line 22 to this line.) ..................................................
+
+
+10. Add lines 8 and 9 ..............................................................................................................................................................
+
+
+11. Subtract line 10 from line 7. If line 10 is greater than line 7, enter $0...............................................................................
+
+The amount on line 11 is your Tier 3 Michigan Standard Deduction. If you also receive qualified retirement benefits that are included in AGI, you may
+instead qualify for a more beneficial retirement and pension benefits subtraction; see “Which Section of Form 4884 Should I Complete?” on page 22.
+If you claim the Tier 3 Michigan Standard Deduction, enter the amount from line 11 on Schedule 1, line 26.
+
+
+
+
+18
+

@@ -1,0 +1,171 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/HI/2022/n356_i.pdf
+SHA-256 of the PDF: 1e6da9c86bcd6e3105b698554f571534044d22ca076b6c9e38d640d2e71377c5
+
+                                                                                                                                                                                                Clear Form
+FORM
+		                                                              STATE OF HAWAII — DEPARTMENT OF TAXATION
+N-356
+			
+(REV. 2025)
+                                                               EARNED INCOME TAX CREDIT                                                                                                         20__
+		
+		
+            N356_I 2025A 01 VID01     See Instructions on back
+                                   Attach to Form N-11 or Form N-15
+Name(s) as shown on Form N-11 or N-15                                                                                                                                          Your social security number
+
+
+Note: If you are only claiming a carryover of unused earned income tax credit from tax year 2022, skip lines 1 through 7 and begin on line 8.
+  Part I         QUALIFYING INDIVIDUAL TAXPAYER
+1 In order to claim the tax credit, you must meet the definition of a qualifying individual taxpayer.
+  a Are you filing a federal income tax return and claiming the federal earned income credit for this tax year?. ...............                                                        Yes      No
+  b Are you using the same filing status on your Form N-11 or Form N-15 as used on your federal income tax return?...                                                                   Yes      No
+  c Are you claiming the same dependents on your Form N-11 or Form N-15 as claimed on your
+      federal income tax return? (Note: Also check “Yes” if you are not claiming any dependents
+      on your Hawaii and federal income tax returns.)...........................................................................................................                        Yes      No
+If you answered “No” to any of the 3 questions, you are not a qualifying individual taxpayer. You cannot claim this credit. Do not complete this form.
+
+  Part II        REFUNDABLE TAX CREDIT COMPUTATION
+
+2 Enter the amount of your federal earned income credit claimed on your federal income tax return for this tax year.........                                                        2
+
+
+3 Multiply line 2 by 40%.........................................................................................................................................................   3
+  Note: Residents, skip lines 4 and 5, enter “1.00” on line 6, and go to line 7.
+         Part-year residents and nonresidents, continue on to line 4.
+
+
+4 Enter your Hawaii adjusted gross income from Form N-15, Column B.............................                                          4
+
+
+5 Enter your federal adjusted gross income from Form N-15..............................................                                  5
+
+
+6 Divide line 4 by line 5. (Compute to 3 decimal places and round to 2 decimal places)......................................................                                        6
+
+
+7 Total New Credit Claimed — Multiply line 3 by line 6.
+  Also enter this amount on Schedule CR on the appropriate line for this tax credit. ...........................................................                                    7
+ Part III        UNUSED CARRYOVER COMPUTATION
+Note: Unused tax credits from tax year 2022 cannot be carried over for taxable years beginning after December 31, 2025.
+
+
+8 Adjusted Tax Liability — Enter the amount from Form N-11 or Form N-15.....................................................................                                        8
+
+
+9 If you are claiming other nonrefundable tax credits, complete the worksheet in the instructions and enter
+  the total here. If you are not claiming other nonrefundable credits, enter zero...................................................................                                9
+
+
+10 Line 8 minus line 9. This represents your remaining tax liability. If the result is zero or less, enter zero............................                                         10
+
+
+11 Carryover of unused earned income tax credit from tax year 2022. Enter this amount on Schedule CR, in Column (a)
+   of the appropriate line for this tax credit..............................................................................................................................        11
+
+
+12 Total Credit Applied — Enter the smaller of line 10 or line 11. This is your earned income tax credit to be applied
+   to this tax year. Enter this amount, rounded to the nearest dollar, on Schedule CR, in Column (c) of the
+   appropriate line for this tax credit........................................................................................................................................     12
+
+
+
+
+N356N4X7                                                                                 ID NO 01                                                                             FORM N-356 (REV. 2025)
+FORM N-356 (REV. 2025)                                                                                                                                      PAGE 2
+
+CHANGES YOU SHOULD NOTE                                 Credit Requirements                                    Note: If line 5 is zero or a negative number (loss)
+                                                                                                               and line 4 is a positive number, enter 1.00 on line
+    Act 25, Session Laws of Hawaii 2025,                    To claim this credit or use any carry over, you
+                                                                                                               6. If line 4 is zero or a negative number (loss),
+eliminates the unlimited carryforward in the            must complete and attach to your Hawaii income
+                                                                                                               enter zero on line 6. If both lines 4 and 5 are neg-
+nonrefundable earned income tax credit from tax         tax return:
+                                                                                                               ative numbers (losses), enter zero on line 6. If
+year 2022, effective for taxable years beginning        (1) Form N-356                                         line 4 is greater than line 5, enter 1.00 on line 6.
+after December 31, 2025.
+                                                        (2) Schedule CR                                        Line 7 — Refundable Credit Claimed. Multiply
+GENERAL INSTRUCTIONS                                                                                           line 3 by line 6. You MUST also enter this amount
+                                                        Deadline for Claiming the Credit
+    The earned income tax credit is refundable                                                                 on Schedule CR on the appropriate line for this
+and 40% of the federal earned income credit                The deadline to claim the credit, including         tax credit.
+claimed on the taxpayer’s federal income tax            amended claims, is 12 months after the close of
+                                                        your taxable year. You cannot claim or amend the       Line 9 — Certain other tax credits must be used
+return. For part-year residents and nonresidents,
+                                                        credit after the deadline.                             to offset a taxpayer’s tax liability before the
+the tax credit is multiplied by the ratio of Hawaii
+                                                                                                               earned income tax credit may be used. If you are
+adjusted gross income to federal adjusted gross         Note: If the Internal Revenue Service (IRS)            claiming other nonrefundable tax credits, com-
+income.                                                 makes an adjustment to the federal earned in-          plete the Credit Worksheet and enter the result
+    If you have any unused carryover of the             come credit (due to an adjustment to federal tax-      on line 9. If you are not claiming any of the non-
+earned income tax credit from tax year 2022, you        able income) after the 12-month deadline, you          refundable tax credits listed on the worksheet,
+may claim that amount against the net income            must amend the Hawaii earned income tax cred-          enter zero on line 9.
+tax liability for this tax year. Any unused carryover   it even if the 12-month deadline has passed. The
+                                                        amended Hawaii income tax return must be filed         Line 11 — Enter the amount of unused earned
+of the earned income tax credit from tax years
+                                                        within 90 days after the adjustment by the IRS is      income tax credit from tax year 2022, provided
+2018, 2019, 2020, or 2021 cannot be claimed
+                                                        finally determined.                                    that no credit carried forward amount from tax
+against the net income tax liability for this tax
+                                                                                                               year 2022 shall be used as a credit for taxable
+year.                                                   SPECIFIC INSTRUCTIONS                                  years beginning after December 31, 2025. You
+Purpose of Form                                         Note: If you are only claiming a carryover of un-      MUST also enter this amount on Schedule CR in
+                                                        used earned income tax credit from tax year            Column (a) of the appropriate line for this tax
+   Use Form N-356 to figure and claim the
+                                                        2022, skip lines 1 through 7 and begin on line 8.      credit.
+earned income tax credit under section 235-
+55.75, Hawaii Revised Statutes.                         Part I, Qualifying Individual Taxpayer                 Line 12 — Total Credit Applied. Compare the
+                                                                                                               amounts on lines 10 and 11. Enter the smaller of
+Who May Claim This Credit                               Line 1 — Answer the questions to determine             line 10 or 11 here, rounded to the nearest dollar.
+    Each qualifying individual taxpayer may claim       whether you meet the definition of a qualifying        This is your credit applied for this taxable year.
+this credit. A qualifying individual taxpayer means     individual taxpayer. If you are not a qualifying in-   You MUST also enter this amount on Schedule
+a taxpayer that: (1) files a federal income tax         dividual taxpayer, you cannot claim this credit.       CR in Column (c) of the appropriate line for this
+return for the taxable year and claims the earned       Part II, Applied Tax Credit and Unused Carry-          tax credit.
+income credit under Internal Revenue Code               over Computation
+section 32, and (2) files a Hawaii income tax
+                                                        Line 2 — Enter the amount of your federal
+return for the taxable year using the same filing                                                               EARNED INCOME TAX CREDIT WORKSHEET
+                                                        earned income credit from federal Form 1040 or
+status used on the federal income tax return, and
+                                                        1040-SR.                                                          Tax Credit                       Amount
+claiming the same dependents claimed on the
+federal income tax return.                              Note: If you choose to have the IRS compute             a. Income Taxes Paid to Another
+                                                        your federal earned income credit and do not re-             State or Foreign Country..
+When the Credit May Not Be                              ceive the credit amount from the IRS before the
+Claimed                                                                                                         b. Enterprise Zone Tax Credit..
+                                                        deadline to file your Hawaii tax return, you should
+    This credit may not be claimed if any of the        complete Form N-11 or Form N-15 without claim-          c. Carryover of the Energy
+                                                                                                                    Conservation Tax Credit...
+following apply:                                        ing the tax credit. Once the IRS sends you the
+                                                        federal earned income credit amount, you may            d. Credit for Employment of
+(1) There was a final administrative or judicial                                                                    Vocational Rehabilitation
+                                                        file an amended tax return to claim the tax credit.
+    decision within the prior ten taxable years that                                                                Referrals...........................
+    your claim for the tax credit was due to fraud.     Line 6 — Divide line 4 by line 5. Compute the
+                                                                                                                e. Credit for School Repair and
+                                                        ratio to 3 decimal places and round it to 2 decimal         Maintenance.....................
+(2) There was a final administrative or judicial
+                                                        places. For example, line 4 is $60,000; and line 5
+    decision within the prior two taxable years                                                                 f. Carryover of the Renewable
+                                                        is $90,000. The ratio of Hawaii AGI to federal
+    disallowing your claim for the tax credit.                                                                      Energy Technologies
+                                                        AGI is 0.67 (60,000/90,000 = 0.666 rounded to               Income Tax Credit (For
+                                                        0.67).                                                      Systems Installed and
+                                                                                                                    Placed In Service Before
+                                                                                                                    July 1, 2009).....................
+                                                                                                                g. Renewable Energy
+                                                                                                                    Technologies Income Tax
+                                                                                                                    Credit (Nonrefundable)......
+                                                                                                                h. Carryover of the Cesspool
+                                                                                                                    Upgrade, Conversion or
+                                                                                                                    Connection Income
+                                                                                                                    Tax Credit. ........................
+                                                                                                                i. Add lines a through h.
+                                                                                                                    Enter the amount here and
+                                                                                                                    on Part II, line 9. ...............
+
+
+
+
+                                                                                                                                   FORM N-356 (REV. 2025)
+

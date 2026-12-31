@@ -1,0 +1,808 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/RI/2022/2022%201040R%20Instructions_v4_w.pdf
+SHA-256 of the PDF: 0fbb0f1f11c0fbe5f7ce134f8977f70574c2ec7ee24a3dd9daf6a766fb081e19
+
+          2022 INSTRUCTIONS FOR FILING RI-1040
+                                      WHAT’S NEW FOR TAX YEAR 2022
+          Each year the RI Division of Taxation is required to make an inflationary adjustment for the following amounts:
+           •     Standard deduction amounts (see page I-4 for the increased amounts)
+           •     Exemption amount (see page I-4 for the increased amount)
+           •     Income tax brackets (see page I-10 for the new tiers)
+           •     Increased Standard Deduction and Exemption phaseout amount (see page I-4 for the increased amount)
+           •     Federal AGI amounts for the social security modification (see worksheet on page 18)
+           •     Federal AGI amounts for the pension and annuity modification (see instructions starting on page I-8)
+           •     RI-1040H - Property Tax Relief Credit (see Form RI-1040H)
+
+
+                                                 GENERAL INSTRUCTIONS
+    The RI-1040 Resident booklet contains returns and instructions for filing          files separately in Rhode Island and a joint federal return is filed for both
+the 2022 Rhode Island Resident Individual Income Tax Return. Read the in-              spouses, the resident spouse must compute income, exemptions, credits
+structions in this booklet carefully. For your convenience we have provided            and tax as if a separate federal return had been filed.
+“line by line instructions” which will aid you in completing your return. Please           If neither spouse is required to file a federal income tax return and either
+print or type so that it will be legible. Fillable forms are available on our web-     or both are required to file a Rhode Island income tax return, they may elect
+site at www.tax.ri.gov. Check the accuracy of your name(s), address, social            to file a joint Rhode Island income tax return.
+security number(s) and the federal identification numbers listed on Schedule               Individuals filing joint Rhode Island income tax returns are both equally li-
+W.                                                                                     able to pay the tax. They incur what is known as “joint and several liability”
+    Most resident taxpayers will only need to complete the first three pages           for Rhode Island income tax.
+of Form RI-1040, RI Schedule W, RI Schedule E and RI Schedule U. Those
+taxpayers claiming modifications to federal adjusted gross income must                    SEPARATE RETURNS: Married individuals filing separate federal income
+complete RI Schedule M on pages 9 and 10. Taxpayers claiming a credit for              tax returns must file separate Rhode Island income tax returns.
+income taxes paid to another state must complete RI Schedule II on page
+3.                                                                                     MILITARY PERSONNEL
+    Nonresidents and part-year residents will file their Rhode Island Individual          Under the provisions of the Soldiers and Sailors Civil Relief Act, the serv-
+Income Tax Returns using Form RI-1040NR.                                               ice pay of members of the armed forces can only be subject to income tax
+                                                                                       by the state of which they are legal residents. Place of legal residence at
+Complete your 2022 Federal Income Tax Return first.                                    the time of entry into the service is normally presumed to be the legal state
+   It is the basis for preparing your Rhode Island income tax return. In gen-          of residence and remains so until legal residence in another state is estab-
+eral, the Rhode Island income tax is based on your federal adjusted gross              lished and service records are changed accordingly. The Rhode Island in-
+income.                                                                                come tax is imposed on all the federal taxable income of a resident who is
+   Accuracy and attention to detail in completing the return in accordance             a member of the armed forces, regardless of where such income is received.
+with these instructions will facilitate the processing of your tax return. You            Military pay received by a nonresident service person stationed in Rhode
+may find the following points helpful in preparing your Rhode Island Income            Island is not subject to Rhode Island income tax. This does not apply to
+Tax Return.                                                                            other income derived from Rhode Island sources, e.g., if the service person
+                                                                                       holds a separate job, not connected with his or her military service, income
+WHO MUST FILE A RETURN                                                                 received from that job is subject to Rhode Island income tax.
+   RESIDENT INDIVIDUALS – Every resident individual of Rhode Island                       In addition, under the provisions of the Military Spouses Residency Relief
+who is required to file a federal income tax return must file a Rhode Island           Act, income for services performed by the servicemember’s spouse can only
+individual income tax return (RI-1040).                                                be subject to income tax by the state of his/her legal residency if the ser-
+   A resident individual who is not required to file a federal income tax return       vicemember’s spouse meets certain conditions.
+may be required to file a Rhode Island income tax return if his/her income                Income for services performed by the servicemember’s spouse in Rhode
+for the taxable year is in excess of the sum of his/her Rhode Island personal          Island would be exempt from Rhode Island income tax if the servicemem-
+exemptions and applicable standard deduction.                                          ber’s spouse moved to Rhode Island solely to be with the servicemember
+                                                                                       complying with military orders sending the servicemember to Rhode Island.
+   “Resident” means an individual who is domiciled in the State of Rhode               The servicemember and the servicemember’s spouse must also share the
+Island or an individual who maintains a permanent place of abode in Rhode              same non-Rhode Island domicile.
+Island and spends more than 183 days of the year in Rhode Island.                         However, other income derived from Rhode Island sources such as busi-
+   For purposes of the above definition, domicile is found to be a place an            ness income, ownership or disposition of any interest in real or tangible per-
+individual regards as his or her permanent home – the place to which he or             sonal property and gambling winnings are still subject to Rhode Island
+she intends to return after a period of absence. A domicile, once established,         income tax.
+continues until a new fixed and permanent home is acquired. No change of                  Internal Revenue Code provisions governing armed forces pay while serv-
+domicile results from moving to a new location if the intention is to remain           ing in a “combat zone” or in an area under conditions that qualify for Hostile
+only for a limited time, even if it is for a relatively long duration. For a married   Fire Pay are applicable for Rhode Island purposes.
+couple, normally both individuals have the same domicile.
+                                                                                       DECEASED TAXPAYERS
+   Any person asserting a change in domicile must show:                                   If the taxpayer died before filing a return for tax year 2022, the taxpayer’s
+  (1) an intent to abandon the former domicile,                                        spouse or personal representative must file and sign a return for the person
+  (2) an intent to acquire a new domicile and                                          who died if the deceased was required to file a return. A personal represen-
+  (3) actual physical presence in a new domicile.                                      tative can be an executor, administrator or anyone who is in charge of the
+                                                                                       taxpayer’s property.
+JOINT AND SEPARATE RETURNS                                                                The person filing the return should check the “deceased” check box after
+   JOINT RETURNS: Generally, if two married individuals file a joint federal           the deceased’s name.
+income tax return, they also must file a joint Rhode Island income tax return.             If you are claiming a refund as a surviving spouse filing a joint return with
+However, if either one of the married individuals is a resident and the other          the deceased, no other form is needed to have the refund issued to you.
+is a nonresident, they must file separate returns, unless they elect to file a         However, all other filers requesting a refund due the deceased, must file
+joint return as if both were residents of Rhode Island. If the resident spouse         Form RI-1310, Statement of Person Claiming Refund Due a Deceased Tax-
+
+                                                                                 Page I-1                                                            Revised 11/2022
+payer, to claim the refund.                                                      correction in federal taxable income or federal tax liability as reported on
+  If you are filing Form RI-1040H, the right to file a claim does not survive    your federal income tax return, whether resulting from the filing of an
+a person's death. Therefore, a claim filed on behalf of a deceased person        amended federal return or otherwise. Such report must be made within 90
+cannot be allowed. If the claimant dies after having filed a timely claim, the   days after filing an amended federal return or final determination of such
+amount thereof will be disbursed to another member of the household as           change by the Internal Revenue Service. Report any changes on Form RI-
+determined by the Tax Administrator.                                             1040, and check the Amended checkbox. Using the Supplement to Individ-
+                                                                                 ual Income Tax Return, provide an explanation of the changes to your
+WHERE AND WHEN TO FILE                                                           income, deductions and/or credits. Attach the supplement to your amended
+Since April 15, 2023 falls on a Saturday, and Emancipation Day, a Wash-          return along with all schedules that are part of your return, not just those that
+ington DC holiday is being observed on Monday, April 17, 2023, Rhode Is-         were changed because of the amendment. The Supplement can be found
+land income tax returns will be considered timely filed if post-marked by        on page 23 of the Resident Booklet or on the Division of Taxation’s website
+Tuesday, April 18, 2023.                                                         at:
+                                                                                     https://tax.ri.gov/forms/individual-tax-forms/personal-income-tax-forms
+If you are claiming a refund, mail your return to:
+                                                                                 RHODE ISLAND LOTTERY PRIZES
+        Rhode Island Division of Taxation                                           Winnings and prizes received from the Rhode Island Lottery are taxable
+        One Capitol Hill                                                         under the Rhode Island personal income tax law and are to be included in
+        Providence, RI 02908 – 5806                                              the income of both residents and nonresidents alike.
+If you are making a payment, mail your return, payment and Form RI-1040V
+to:                                                                              ESTIMATED INCOME TAX PAYMENTS
+         Rhode Island Division of Taxation                                          If a taxpayer can reasonably expect to owe more than $250 after allowing
+         One Capitol Hill                                                        for withholding tax and/or credits, he or she must make estimated tax pay-
+         Providence, RI 02908 – 5807                                             ments. Estimated tax payments are made on Form RI-1040ES that has in-
+                                                                                 structions for computing the estimated tax and making payments.
+EXTENSION OF TIME
+   Any extension of time granted for filing an individual income tax return      PAYMENTS OR REFUNDS
+shall not operate to extend the time for the payment of any tax due on such         Any PAYMENT of tax liability shown on your return to be due to the State
+return.                                                                          of Rhode Island must be paid in full with your return. Complete and submit
+In General -                                                                     Form RI-1040V with your payment.
+       (1) An individual who is required to file a Rhode Island income tax
+   return shall be allowed an automatic six month extension of time to file        An amount due of less than five dollars ($5) need not be paid.
+   such return.
+       (2) An application must be prepared in duplicate on form RI-4868.           See “Where and When to File” for mailing instructions.
+       (3) The original of the application must be filed on or before the date
+   prescribed for the filing of the return of the individual with the Rhode         A REFUND will be made if an overpayment of income tax is shown on
+   Island Division of Taxation.                                                  your return, unless you indicate on your return that such overpayment is to
+       (4) Such application for extension must show the full amount prop-        be credited to your estimated tax liability for 2023. No other application for
+   erly estimated as tax for such taxpayer for such taxable year, and such       refund is necessary. Please note that no refund can be made unless your
+   application must be accompanied by the full remittance of the amount          return is properly signed.
+   properly estimated as tax which is unpaid as of the date prescribed for
+                                                                                   Refunds of less than $5.00 will not be paid unless specifically requested.
+   the filing of the return.
+                                                                                   See “Where and When to File” for mailing instructions.
+NOTE: If no payment is required to be made with your Rhode Island exten-
+sion form and you are filing a federal extension form for the same period of     REFUND CLAIMS
+time, you do not need to submit the Rhode Island form. Attach a copy
+                                                                                    RIGL §44-30-87 provides different time periods within which a refund
+of Federal Form 4868 or the electronic acknowledgment you receive from
+                                                                                 claim is allowed. A refund may be claimed within three (3) years of filing a
+the IRS to your Rhode Island individual income tax return at the time it is
+                                                                                 return or two (2) years from the time the tax was paid, whichever expires
+submitted.
+                                                                                 later.
+                                                                                    If a claim is made within the three (3) year period, the amount of the refund
+Filing for an extension of time to file Form RI-1040 does not extend the time
+                                                                                 cannot exceed the amount of tax paid within that three (3) year period.
+to file Form RI-1040H, Rhode Island Property Tax Relief Claim or Form RI-
+                                                                                    If a claim is made within the two (2) year period, the amount of refund
+6238, Rhode Island Residential Lead Paint Credit. Since April 15, 2023 falls
+                                                                                 may not exceed the portion of tax paid during the two (2) years preceding
+on a Saturday, and Emancipation Day, a Washington DC holiday is being
+                                                                                 the filing of the claim.
+observed on Monday, April 17, 2023, Rhode Island income tax returns will
+be considered timely filed if post-marked by Tuesday, April 18, 2023.               For purposes of this section, any income tax withheld from the taxpayer
+                                                                                 during any calendar year and any amount paid as estimated income tax for
+WHERE TO GET FORMS                                                               a taxable year is deemed to have been paid on the fifteenth day of the fourth
+Forms may be obtained by:                                                        month following the close of the taxable year for which the payments were
+  - visiting the Division of Taxation’s website: http://www.tax.ri.gov or        being made.
+  - calling the Division of Taxation’s Forms Request line: (401) 574-8970           For more information, call the Personal Income Tax Section at
+  - emailing the Division of Taxation’s Forms address: Tax.Forms@tax.ri.gov      (401) 574-8829, option #3.
+
+MISSING OR INCORRECT FORM W-2                                                    VICTIM OF IDENTITY THEFT
+    This form is given to you by your employer showing the amount of income         If you are a victim of identity theft, attach a copy of Federal Form 14039
+tax withheld on your behalf by your employer. A copy of it must accompany        to your return.
+your Rhode Island income tax return if you are to receive credit for such
+withheld tax. Only your employer can issue or correct this form. If you          SIGNATURE
+have not received a Form W-2 from your employer by February 15, 2023 or      You must sign your Rhode Island income tax return. If filing a joint return,
+if the form which you have received is incorrect, contact your employer asboth married individuals must sign the return. An unsigned return cannot
+soon as possible.                                                         be processed.
+                                                                             Any paid preparer who prepares a taxpayer’s return must also sign as
+CHANGES IN YOUR FEDERAL TAXABLE INCOME OR                                 “preparer”. If a firm or corporation prepares the return, it should be signed
+FEDERAL TAX LIABILITY                                                     in the name of the firm or corporation.
+  You must report to the Rhode Island Division of Taxation any change or     If you wish to allow the Tax Division to contact your paid preparer should
+                                                                     Page I-2
+questions arise about your return, check the appropriate box above the pre-           Taxpayers may also take a modification decreasing federal adjusted gross
+parer’s name.                                                                     income in the amount of any qualified withdrawal or distribution from the “Tu-
+                                                                                  ition Saving Program” which is included in federal adjusted gross income.
+NET OPERATING LOSS DEDUCTIONS                                                     Taxpayers should claim the modification on Schedule M - page 1, line 1g.
+  The Rhode Island Personal Income Tax law relating to Net Operating Loss
+deduction (NOL) has been amended by enactment of RIGL §44-30-2.8 and              RHODE ISLAND TAX CREDITS
+RIGL §44-30-87.1.                                                                    Rhode Island law provides special Rhode Island tax credits which may
+   Under the provisions of RIGL §44-30-87.1, for losses incurred for taxable      be applied against the Rhode Island income tax. Before claiming any cred-
+years beginning on or after January 1, 2002, an NOL deduction may not be          its, taxpayers should refer to the Rhode Island law and/or regulations for
+carried back for Rhode Island personal income tax purposes, but will only         specific requirements for each credit such as carry over provisions and the
+be allowed as a carry forward for the number of succeeding years as pro-          order in which the credits must be used. Taxpayers claiming credits must
+vided in IRS §172. A carry forward can only be used on the Rhode Island           attach RI Schedule CR and the proper form(s) and other documentation to
+return to the extent that the carry forward is used on the federal return.        the return; failure to do so will result in disallowance of the credit. A list of
+   Should you have any questions regarding this matter, please call the Per-      allowable Rhode Island credits is available on RI Schedule CR.
+sonal Income Tax Section at (401) 574-8829, option #3.                               If you do not see a particular credit on RI Schedule CR, that means the
+                                                                                  credit is no longer allowed against personal income tax.
+BONUS DEPRECIATION
+    A bill passed disallowing the federal bonus depreciation for Rhode Island     INTEREST
+tax purposes. When filing a Rhode Island tax return any bonus depreciation           Any tax not paid when due, including failure to pay adequate estimated
+taken for federal purposes must be added back to income as a modification         tax, is subject to interest at the rates of 18% (0.1800) per annum through
+on RI Schedule M - page 2, line 2d for Rhode Island purposes. In subse-           12/31/2022 and 12% (0.1200) per annum starting on 1/1/2023.
+quent years, when federal depreciation is less than what previously would            Interest on refunds of tax overpayments will be paid if the refund is not
+have been allowed, the difference may be deducted from income as a mod-           paid within ninety (90) days of the due date or the date the completed return
+ification on RI Schedule M - page 1, line 1i for Rhode Island purposes.           was filed, whichever is later. The interest rate for tax overpayments is 6.25%
+                                                                                  (0.0625) per annum.
+  A separate schedule of depreciation must be kept for Rhode Island pur-
+poses. The gain or loss on the sale or other disposition of the asset is to be    PENALTIES
+determined, for Rhode Island purposes, using a Rhode Island depreciation             The law provides for penalties in the following circumstances:
+schedule.                                                                            •Failure to file an income tax return by the due date. A late filing penalty
+                                                                                  will be assessed at 5% (0.0500) per month on the unpaid tax for each month
+   EXAMPLE: A company bought equipment after September 11, 2001 that              or part of a month the return is late. The maximum late filing penalty is 25%
+cost $10,000 and had a 10 year life and qualified for 30% bonus deprecia-         (0.2500).
+tion. Depreciation for federal purposes in the first year was $3,700 (30% X         •Failure to pay any tax due by the due date. A late payment penalty will
+$10,000) + (10% x 7,000). Normal depreciation in the first year would have        be assessed at 1/2% (0.0050) per month on the unpaid tax for each month
+been $1,000. The Company should add back on RI Schedule M, page 2,                or part of a month the tax remains unpaid. The maximum late payment
+line 2d the amount of $2,700 ($3,700 - $1,000). In subsequent years the           penalty is 25% (0.2500).
+company should deduct $300 ($1000 - $700) each year while depreciation              •Preparing or filing a fraudulent income tax return.
+lasts. The deduction should be on RI Schedule M - page 1, line 1i.
+   If a taxpayer has already filed a return, an amended return should be filed.   Regulation 280-RICR-20-55-4 implements the state law enacted in 2013
+Questions on this procedure should be addressed by calling the Personal           which establishes civil and criminal penalties for paid preparers who prepare
+Income Tax Section at (401) 574-8829, option #3.                                  Rhode Island personal income tax returns with the intent to wrongfully evade
+                                                                                  or reduce a tax obligation.
+SECTION 179 DEPRECIATION
+                                                                                  USE OF FEDERAL INCOME TAX INFORMATION
+    Rhode Island passed a bill disallowing the increase in the Section 179
+                                                                                    All amounts reported from the Federal Forms 1040, 1040NR and 1040-
+depreciation under the Jobs & Growth Tax Relief Reconciliation Act of 2003.
+                                                                                  SR, as well as those reported on Form RI-1040, are subject to verification
+Section 179 depreciation will remain limited to $25,000 for Rhode Island in-
+                                                                                  and audit by the Rhode Island Division of Taxation.
+come tax purposes. When filing your Rhode Island tax return, a deduction
+                                                                                    The Rhode Island Division of Taxation and the Internal Revenue Service
+is allowed for depreciation taken on your federal return in prior years which
+                                                                                  exchange income tax information to verify the accuracy of the information
+was previously taken as an increasing modification to adjusted gross in-
+                                                                                  reported on Federal and Rhode Island income tax returns.
+come. Enter the deduction as a modification on Schedule M - page 1, line
+1j.                                                                               AMENDED RETURNS
+    A separate schedule of depreciation must be kept for Rhode Island pur-           Report any changes to your original filing on Form RI-1040, and check
+poses. The gain or loss on the sale or other disposition of the asset is to be    the Amended checkbox. Using the Supplement to Individual Income Tax
+determined, for Rhode Island purposes, using the Rhode Island depreciation        Return, provide an explanation of changes to your income, deductions or
+schedule.                                                                         credits. Attach the supplement to your amended return along with all sched-
+    Legislation passed in July of 2013 sets Rhode Island to conform with the      ules that are part of your return, not just those that were changed because
+federal Section 179 deduction amounts for all assets placed in service on         of the amendment. In addition provide any documents required to support
+or after January 1, 2015.                                                         those schedules that are a part of your return. The Supplement can be found
+                                                                                  on page 23 of the Resident Booklet or on the Division of Taxation’s website:
+TUITION SAVINGS PROGRAM – SECTION 529                                                https://tax.ri.gov/forms/individual-tax-forms/personal-income-tax-forms
+   A modification decreasing federal adjusted gross income may be claimed
+for contributions made to a Rhode Island “qualified tuition program" under        OTHER QUESTIONS
+section 529 of the Internal Revenue Code, 26 U.S.C. §529. The maximum                 Obviously the foregoing general instructions and the specific instructions
+modification shall not exceed $500, $1,000 if a joint return, regardless of the   for completing the return form(s) which follow will not answer all questions
+number of accounts. Taxpayers should claim the modification on Schedule           that may arise. If you have any doubt regarding completion of your return,
+M - page 1, line 1g.                                                              further assistance may be obtained at the Division of Taxation, One Capitol
+    If the funds are rolled over to a Tuition Savings Plan of another state or    Hill, Providence RI 02908-5801 or by calling the Personal Income Tax Sec-
+are an unqualified withdrawal, recapture is required.                             tion at (401) 574-8829, option #3.
+
+                                        SPECIFIC LINE INSTRUCTIONS
+   NAME AND ADDRESS                                                            legal residence.
+  Complete the identification portion of the return, including your name and
+social security number, your spouse’s name and social security number (if      ELECTORAL SYSTEM CONTRIBUTION
+applicable), address, daytime telephone number and your city or town of           You may designate a contribution of five dollars ($5) or ten dollars ($10)
+                                                                          Page I-3
+if married and filing a joint return, to the account for the public financing of     Exemption Amount: Multiply the number of exemptions in the box by
+the electoral system. The first two dollars ($2) or four dollars ($4) if married     $4,350.
+and filing a joint return, up to a total of two hundred thousand dollars
+($200,000) collectively for all parties and the nonpartisan account, shall be        However, if line 3 is more than $217,050 see the Exemption Worksheet on
+allocated only to political parties which at the preceding general election,         the inside of the back cover to compute your exemption amount.
+nominated a candidate for governor and such candidate polled at least 5
+percent of the entire vote cast in the state for governor. The remaining funds       NOTE: If someone else can claim you on their return, your exemption
+shall be allocated for the public financing of campaigns for governor.               amount is zero.
+   An electoral system contribution will NOT increase your tax due or reduce
+your refund.                                                                         Line 7 – Rhode Island Taxable Income: Subtract line 6 from line 5. If zero
+                                                                                     or less, enter zero.
+DESIGNATION OF POLITICAL PARTY
+    If you don’t name a political party, your contribution will by credited to the   Line 8 – Rhode Island Income Tax: Enter the RI income tax from the RI
+nonpartisan general account or you can check the box and designate a po-             Tax Table or Computation Worksheet.
+litical party. If you designate:
+     (1) a political party which did not receive at least 5 percent of the entire    Line 9a – Rhode Island Percentage of Allowable Federal Credit: Enter
+     vote for Governor in the preceding general election,                            the amount of allowable federal credit from page 3, RI Schedule I, line 22.
+     (2) a non-existent political party,
+     (3) a particular office,                                                        Line 9b – Credit for Taxes Paid to Other States: Enter amount of credit
+     (4) an individual officeholder or political figure, or                          for taxes paid to other states from page 3, RI Schedule II, line 29. If credit
+     (5) a national party which is not a state party, your electoral system          is claimed for taxes paid to more than one state, make a separate calculation
+     contribution will be credited to the nonpartisan general account.               of each state using Form RI-1040MU which can be found on page 11 of the
+    If you designate more than one political party, your contribution will be        RI-1040 Resident booklet.
+credited to the first political party named.
+                                                                                        NOTE: You must attach a signed copy of each state return for which you
+FILING STATUS                                                                        are claiming credit. Failure to attach copies could result in the credit being
+    Check the appropriate box to indicate your filing status. Generally your         disallowed.
+filing status for Rhode Island income tax purposes is the same as for Federal
+income tax purposes.                                                                 Line 9c - Other Rhode Island Credits: Enter amount of Other Rhode Island
+                                                                                     Credits from page 6, RI Schedule CR, line 8. Attach RI Schedule CR and
+  Taxpayers using the filing status of Qualifying Surviving Spouse on their          your original certificate or a carry-forward schedule to your RI-1040.
+Federal return should use the filing status of Qualifying Widow(er) on their
+Rhode Island return.                                                                    NOTE: All credits require the original certificate be attached to the return
+                                                                                     unless the credit amount is a carry forward from a prior year. Failure to at-
+                                                                                     tach the original certificate will result in the disallowance of the credit until
+                                                                                     the original is provided.
+                     INCOME, TAX AND CREDITS
+                                                                                     Line 9d - Total Rhode Island Credits: Add lines 9a, 9b and 9c.
+
+                                                                                     Line 10a – Rhode Island Income Tax after Credits: Subtract line 9d from
+Line 1 – Federal Adjusted Gross Income: Enter your federal adjusted
+                                                                                     line 8. If zero or less, enter zero.
+gross income from Federal Form 1040 or Federal Form 1040-SR, line 11.
+                                                                                     Line 10b - Recapture of Prior Year Other Rhode Island Credits: Enter
+Line 2 – Modifications: Enter your net modifications from RI Schedule M -
+                                                                                     amount of Credit Recapture from page 6, RI Schedule CR, line 11.
+page 2, line 3. If you are claiming a modification, you must attach RI Sched-
+ule M along with supporting documentation to your return.
+                                                                                     Line 11 – Rhode Island Checkoff Contributions: Enter the amount of
+                                                                                     checkoff contributions from page 3, RI Checkoff Contributions Schedule, line
+RI Schedule M is discussed further beginning on page I-8 of these instruc-
+                                                                                     37. A list of the checkoff contributions can be found on page I-6 of these in-
+tions.
+                                                                                     structions. These checkoff contributions will increase your tax due or reduce
+Line 3 – Modified Federal Adjusted Gross Income: Determine your mod-                 your refund.
+ified federal adjusted gross income by combining the amount on line 1 with
+the amount on line 2.                                                                Line 12a – Use/Sales Tax Due: Enter the amount of Use/Sales Tax from
+                                                                                     Schedule U, line 4 or line 8, whichever applies. For more information, see
+Line 4 – Deductions: Enter your Rhode Island standard deduction from the             the instructions for RI Schedule U beginning on page I-9.
+list in the next column. Rhode Island does not allow the use of federal
+itemized deductions.                                                                 Line 12b – Individual Mandate Penalty: Enter the amount of your individual
+                                                                                     mandate penalty from the 2022 Shared Responsibility Worksheet, line 15.
+                   Single       $9,300
+             Married Joint     $18,600                                               If you and all members of your tax household had minimum essential health
+     Qualifying Widow(er)      $18,600                                               coverage for all of 2022, check the checkbox next to line 12b.
+       Married Separate         $9,300
+      Head of Household        $13,950                                               If you and all members of your tax household did not have minimum essen-
+                                                                                     tial coverage, you must complete Form IND-HEALTH and the Shared Re-
+However, if line 3 is more than $217,050 see the Exemption Worksheet on              sponsibility Worksheet to determine the amount of your Individual Mandate
+the inside of the back cover to compute your exemption amount.                       Penalty. (See pages 7 and 8 of this booklet)
+
+Line 5 - Subtract line 4 from line 3. If zero or less, enter zero.                   For more information refer to the Instructions for the Individual Healthcare
+                                                                                     Mandate for Rhode Island Residents - Individual Healthcare Form and
+Line 6 – Exemptions: Complete RI Schedule E (found on page 5 of the RI-              Shared Responsibility Worksheet. (See pages IND-1 - IND-11 of this book-
+1040 Resident booklet) listing the name, social security number, date of birth       let)
+and relationship to you of each dependent for whom you are claiming an ex-
+emption. Enter the number of Exemptions from RI Schedule E, line 5 in the            Line 13a – Total Rhode Island Tax and Checkoff Contributions: Add
+box on line 6. Attach RI Schedule E to your RI-1040 tax return.                      lines 10a, 10b, 11, 12a and 12b.
+
+RI Schedule E is discussed further on page I-7 of these instructions.                Line 13b - Enter the amount from line 13a.
+                                                                               Page I-4
+                                                                                   Entity Election Tax from Form RI-1099E must be entered on RI Sched-
+                                                                                   ule W and not included in “Other Payments’ on this line. Form RI-
+       PAYMENTS AND PROPERTY TAX RELIEF CREDIT                                     1099PT and Form RI-1099E must be attached to your return.
+
+                                                                                   Line 14g – Total Payments and Credits: Add lines 14a, 14b, 14c, 14d, 14e
+Line 14a – Rhode Island Income Tax Withheld: Enter total amount of                 and 14f.
+Rhode Island 2022 income tax withheld from RI Schedule W, line 16. (Attach
+state copy of all forms W-2, 1099s, etc. to the front of the return). Credit for   Line 14h - Previously Issued Overpayments: If filing an amended return,
+Rhode Island income tax withheld will be allowed only for those amounts            enter the amount of any prior overpayments for this tax period (whether re-
+supported by attached W-2s, 1099s, etc.                                            funded or carried forward previously).
+
+RI Schedule W, along with your W-2s and 1099s, must be attached to your            Line 14i - Net Payments: Subtract line 14h from line 14g.
+return in order to receive credit for Rhode Island income tax withheld.
+                                                                                   Line 15a – Balance Due: If the amount on line 13b is greater than the
+Withholding from a Pass-through entity reported on Form RI-1099PT should           amount of line 14i. SUBTRACT line 14i from line 13b and enter the balance
+be entered on Schedule W and included in the amount for Line 14a.                  due on this line. This is the amount you owe.
+Form RI-1099PT must be attached to your return
+                                                                                   Line 15b – Underestimating Interest Due: Complete Form RI-2210 or
+                                                                                   Form RI-2210A. Enter the amount of interest due from Form RI-2210, line
+The tax elected to be paid by a Pass-through Entity on Form RI-PTE on be-
+                                                                                   12 or line 22 or Form RI-2210A, line 12 on this line. This amount should be
+half of the members or partners of a Pass-through entity shall also be
+                                                                                   added to line 15a or subtracted from line 16, whichever applies.
+claimed on RI Schedule W and included in the amount for Line 14a.
+Form RI-1099E must be attached to your return
+                                                                                   Line 15c – Total Amount Due: Add lines 15a and 15b. This amount is
+                                                                                   payable in full with your return. Complete Form RI-1040V. Send payment
+RI Schedule W is discussed further on page I-6 of these instructions.
+                                                                                   and Form RI-1040V with your return. An amount due of less than five dollars
+                                                                                   ($5) need not be paid.
+NOTE: You can not claim Rhode Island Temporary Disability Insurance
+payments (RI TDI or SDI) as income tax withheld. These amounts are                 Line 16 – Overpayment: If the amount on line 14g is greater than the
+non-refundable on Form RI-1040.                                                    amount on line 13b then SUBTRACT line 13b from line 14i and enter the
+                                                                                   overpayment on line 16.
+Line 14b – 2022 Estimated Payments and Amount Applied from 2021
+Return: Enter the amount of estimated payments paid in 2022 Form RI-               If there is an amount due on line 15b for underestimating interest, subtract
+1040ES and the amount of overpayment applied from your 2021 return.                line 15b from line 16.
+
+Line 14c – Property Tax Relief Credit: Enter the amount of allowable prop-         If the amount of underestimating interest on line 15b is more than the amount
+erty tax relief credit from Form RI-1040H, line 13. If you are filing a Rhode      of overpayment from line 16, subtract line 16 from line 15b and enter the re-
+Island Form RI-1040, attach Form RI-1040H to your RI-1040. However, if             sult on line 15c.
+you are not required to file a Form RI-1040 or if you are filing an extension
+for your RI-1040, you may file Form RI-1040H separately to claim your prop-        Line 17 – Refund: Enter the amount of the overpayment from line 16 that
+erty tax relief credit. Filing an extension of time to file Form RI-1040 does      is to be refunded. Refunds of less than $5.00 will not be paid unless specif-
+NOT extend the time to file Form RI-1040H.                                         ically requested.
+
+Form RI-1040H, Rhode Island Property Tax Relief Claim, must be filed               Line 18 - Overpayment to be applied to 2023:
+by April 15, 2023.                                                                 Enter the amount of overpayment from line 16 which is to be applied to your
+                                                                                   2023 estimated tax. (See General Instructions on page I-2)
+Since April 15, 2023 falls on a Saturday, and Emancipation Day, a Wash-
+ington DC holiday is being observed on Monday, April 17, 2023, Rhode Is-
+land income tax returns will be considered timely filed if post-marked by                                 RI SCHEDULE I
+Tuesday, April 18, 2023.                                                                            ALLOWABLE FEDERAL CREDIT
+
+Line 14d – RI Earned Income Credit: Enter amount from page 3, RI Sched-
+ule EIC, line 40. If you are claiming a Rhode Island earned income credit,         Line 19 – Rhode Island Income Tax: Enter the amount from Form RI-1040,
+you must complete and attach RI Schedule EIC located on page 3 to your             page 1, line 8.
+RI-1040.
+                                                                                   Line 20 – Credit for Child and Dependent Care Expenses: Enter the
+Line 14e - RI Residential Lead Paint Credit: Enter the amount from Form            amount from Federal Form 1040 or Federal Form 1040-SR, Schedule 3, line
+RI-6238, line 7. You must attach a copy of Form RI-6238 to your RI-1040.           2.
+However, if you are not required to file a Form RI-1040 or if you are filing an
+extension for your RI-1040, you may file Form RI-6238 separately to claim          Line 21 – Multiply the amount on line 20 by 25%
+your RI Residential Lead Paint Credit. Filing an extension of time to file
+Form RI-1040 does NOT extend the time to file Form RI-6238.                        Line 22 - Maximum Credit: Enter the amount from line 19 or 21, whichever
+                                                                                   is less. Enter here and on form RI-1040, page 1, line 9a.
+Form RI-6238, Rhode Island Residential Lead Paint Credit, must be filed
+by April 15, 2023.
+                                                                                                        RI SCHEDULE II
+Since April 15, 2023 falls on a Saturday, and Emancipation Day, a Wash-                 CREDIT FOR INCOME TAXES PAID TO ANOTHER STATE
+ington DC holiday is being observed on Monday, April 17, 2023, Rhode Is-
+land income tax returns will be considered timely filed if post-marked by
+                                                                                          RIGL §44-30-18
+Tuesday, April 18, 2023.                                                                  If you are claiming credit for income taxes paid to more than one
+                                                                                   state, use Form RI-1040MU, Credit for Income Taxes Paid to Multiple
+Line 14f – Other Payments: Enter the total amount of any other payments            States. Enter the applicable amounts from Form(s) RI-1040MU onto this
+and any advance payments made with your application for an automatic ex-           schedule.
+tension of time to file (Form RI-4868). Attach a copy of Form RI-4868 to
+your return.                                                                       Line 23 – Rhode Island Income Tax: Enter the amount from page 1, line 8
+                                                                                   less allowable federal credit from page 3, RI Schedule I, line 22.
+Any pass-through withholding from Form RI-1099PT or Pass-through
+                                                                             Page I-5
+Line 24 – Income from Other State(s): Enter the amount of income derived
+from other state.                                                                                        RI SCHEDULE EIC
+                                                                                                      EARNED INCOME CREDIT
+Income from more than one other state?
+If state income tax has been paid to more than one other state, prepare a
+separate calculation for each state on Form RI-1040MU. Enter the amount          Line 38 – Federal Earned Income Credit: Enter the amount of Federal
+of income from other states from Form RI-1040MU, line 29.                        Earned Income Credit from Federal Form 1040 or Federal Form 1040-SR,
+                                                                                 line 27.
+If you need to use more than one Form RI-1040MU, add all of the Form RI-
+1040MU line 29 amounts together and enter the total amount on line 24.           Line 39 – The Rhode Island percentage is 15%.
+Out-of-state gross income is determined in the same manner as that which
+                                                                                 Line 40 – Rhode Island Earned Income Credit: Multiply line 38 by line 39.
+would be used for Federal purposes and generally includes the net amounts
+of income that appear on the face of the other state's return or what would      Enter here and on page 1, line 14d.
+be comparable to the face of the Federal Income Tax Return.
+                                                                                                           SCHEDULE W
+Line 25 – Modified Federal AGI: Enter amount from page 1, line 3.                                      RHODE ISLAND W2 AND
+                                                                                                         1099 INFORMATION
+Line 26 – Divide line 24 by line 25. If greater than 1,0000, enter 1.0000.
+                                                                                 If claiming Rhode Island income tax withheld on Form RI-1040, page 1, line
+Line 27 – Tentative Credit: Multiply the amount on line 23 by the percent-
+                                                                                 14a, RI Schedule W must be completed and attached along with the actual
+age on line 26.
+                                                                                 form W-2 or 1099 showing the Rhode Island tax withheld amount.
+Line 28 – Tax Due and Paid to Other State: Enter the amount of income
+                                                                                 Lines 1 - 15:
+tax due and paid to the other state and write the abbreviation for the name
+                                                                                 Please complete columns A, B, C, D and E for each W-2 and 1099 showing
+of the state in the space provided.
+                                                                                 Rhode Island withholding.
+Income tax paid to more than one other state?
+                                                                                 Column A: For each W-2 or 1099 being entered, leave blank if the W-2 or
+If state income tax has been paid to more than one other state, prepare a
+                                                                                 1099 is for you. Enter an “S” if the W-2 or 1099 belongs to your spouse.
+separate calculation for each state, on Form RI-1040MU. Enter the amount
+of credit from Form RI-1040MU, line 30.
+                                                                                 Column B: For each W-2 or 1099 being entered, leave blank if the informa-
+                                                                                 tion being entered is from a W-2. For all 1099s being entered, refer to the
+If you need to use more than one Form RI-1040MU, add all of the Form RI-
+                                                                                 chart on Schedule W and enter the applicable letter code.
+1040MU line 30 amounts together and enter the total amount on line 28.
+
+In the space provided for the abbreviation for the name of state to which in-    Pass-through Election
+come taxes were due and paid enter “MU”.                                         If you and/or your spouse, if applicable, are a member or partner of a pass-
+                                                                                 through entity that has elected to pay Rhode Island tax on Form RI-PTE,
+NOTE: You must attach a signed copy of the return filed with the other           enter the amount of tax paid on behalf of you and/or your spouse, if applica-
+state(s). If you owe no tax to the other state(s) and are to be refunded         ble, by that pass-through entity on RI Schedule W along with the identifica-
+all the taxes withheld or paid to the other state(s), enter $0.00 on line        tion number of the pass-through entity. In column B enter the letter code “E”.
+28. If included on a composite filing in another state(s), you must at-
+tach a copy of the composite filing(s) showing your income and the               Not filing Form RI-PTE along with all RI-1099E(s) and/or not providing
+taxes paid on your behalf.                                                       RI-1099E(s) with your personal income tax return may delay the pro-
+                                                                                 cessing of your return.
+Line 29 – Maximum Credit for Tax Paid to Another State: Enter the
+amount from line 23, line 27 or line 28, whichever is the smallest. Enter here   Column C: For each W-2 or 1099 being entered, enter the name of the em-
+and on page 1, line 9b.                                                          ployer or payer.
+
+                                                                                 Column D: For each W-2, enter the employer’s state identification number
+                        RI CHECK-OFF                                             from box 15 of the W-2. Note: The state identification number may be differ-
+                   CONTRIBUTIONS SCHEDULE                                        ent than the employer’s federal identification number. Be sure to enter the
+                                                                                 identification number from box 15, rather than box b of the W-2. For each
+                                                                                 1099, enter the payer’s federal identification number.
+     These checkoff contributions will increase your tax due or re-
+                                                                                 DO NOT ENTER MORE THAN 9 DIGITS FOR THE ID NUMBER. IF “00”
+duce your refund. All checkoff contributions are voluntary.
+                                                                                 FOLLOWS THE 9 DIGIT ID NUMBER, DO NOT ENTER THE “00”.
+Lines 30 through 36 – Contributions: A contribution to the following pro-        Column E: For each W-2 or 1099, enter the amount of Rhode Island with-
+grams may be made by checking the appropriate box(es) or by entering the         holding as shown on each form. See chart on Schedule W for box reference.
+amount you want to contribute. All such contributions are deposited as gen-
+eral revenues.                                                                   Line 16 - Total Rhode Island Income Tax Withheld. Add the amounts from
+                                                                                 Column E, lines 1 through 15. Enter the total here and on RI-1040, line 14a.
+(30)    Drug Program Account
+(31)    Olympic Contribution                                                     Line 17 - Enter the number of W-2s and 1099s entered on lines 1-15 show-
+(32)    Rhode Island Organ Transplant Fund                                       ing Rhode Island income tax withheld.
+(33)    Rhode Island Council on the Arts                                         Schedule W plus all W-2s and 1099s with Rhode Island withholding must
+(34)    Rhode Island Non-game Wildlife Appropriation                             be attached to your Rhode Island return in order to receive credit for your
+(35)    Childhood Disease Victims’ Fund and                                      Rhode Island withholding tax amount.
+        Substance Use and Mental Health Leadership Council of RI
+(36)    RI Military Family Relief Fund                                           For those taxpayers claiming payments from Form RI-PTE, attach a copy of
+Line 37 – Total Contributions: Add lines 30, 31, 32, 33, 34, 35 and 36.          Form RI-PTE, and Form 1099E showing the amount of Rhode Island source
+Enter the total here and on page 1, line 11.                                     income earned from, and Rhode Island tax paid on your behalf by, the pass-
+                                                                                 through entity. You must also enter the amount of tax paid on your and/or
+                                                                                 your spouse’s, if applicable, behalf as a modification increasing federal ad-
+                                                                                 justed gross income on RI Schedule M, line 2h.
+
+                                                                           Page I-6
+                                                                                       Line 1 - Historic Residence Credit - RI-0715 – for approved residence re-
+                           RI SCHEDULE E                                               habilitation. Effective for tax year 2017 and thereafter for unused carryfor-
+                        DEPENDENT SCHEDULE                                             ward amounts only. No new credits are authorized. In order to claim any
+                                                                                       unused credit, you must attach a copy of the original certification from the
+                                                                                       Rhode Island Historical Preservation & Heritage Commission, as well as a
+Unless you can be claimed as a dependent by someone else, complete                     carryforward schedule showing the original amount of certified credit, the
+Schedule E listing all dependents in your household.                                   year of certification and the amount of credit used since certification. The
+                                                                                       credit used since certification should be listed by year and amount of usage.
+You cannot claim a person as a dependent unless that person is your                    Any unused credit may be carried forward until used. RIGL §44-33.1
+qualifying child or qualifying relative. Refer to IRS Publication 501
+                                                                                       Line 2 - Tax Credits for Contributions to Scholarship Organizations -
+(2022) for further guidance.
+                                                                                       RI-2276 - for business entities that make contributions to qualified scholar-
+                                                                                       ship organizations. The entity must apply for approval of the tax credit and
+Line 1a - Check the “Yourself’ checkbox.
+                                                                                       will receive a tax credit certificate issued by the Division of Taxation. The
+                                                                                       original certificate must be attached to the return. The credit must be
+Line 1b - If filing a joint return, also check the “Spouse’ checkbox.
+                                                                                       used in the tax year that the entity made the contribution. Unused amounts
+                                                                                       CANNOT be carried forward. RIGL §44-62
+Lines 2a - 2m - Use pages 17 - 21 of the IRS 1040 Instructions to determine
+eligible dependents that may be claimed as exemptions on your RI-1040.
+                                                                                       Line 3 - Historic Structures - Tax Credit (Historic Preservation Invest-
+                                                                                       ment Tax Credit) or Historic Preservation Tax Credits 2013 - RI-286B –
+Column A - List the full name of your dependent
+                                                                                       for approved rehabilitation of certified historic structures. The original cer-
+                                                                                       tificate must be attached to the return. Any unused credit amount may
+Column B - List the social security number of your dependent
+                                                                                       be carried forward for ten (10) years. RIGL §44-33.2 and RIGL §44-33.6
+Column C - List the date of birth of your dependent using this format:
+                                                                                       Note: This credit is for holders of a Historic Preservation Investment
+                      MMDDYYYY                                                         Tax Credit certificate received under the state’s Historic Structure or
+                      01012022                                                         Historic Preservation Tax Credits 2013 programs only. This credit is
+                                                                                       NOT for owners of historic residences who qualified under the Historic
+Column D - List the relationship of your dependent to you. For example:                Homeownership Assistance Act - RIGL §44-33.1. Those taxpayers with
+daughter, son, mother, father, grandmother, grandfather, niece, nephew                 unused Historic Homeownership Assistance Act credit should refer to
+                                                                                       the instructions on line 1 of this schedule.
+Line 3 - Enter the number of boxes from lines 1a and 1b that are checked.
+                                                                                       Line 4 - Rhode Island New Qualified Jobs Incentive Act 2015 - RI-6754
+Line 4a - Enter the number of children from lines 2a - 2m who lived with you           - For Rhode Island businesses creating new full-time jobs that did not pre-
+                                                                                       viously exist in this state. The Rhode Island business must be approved by
+Line 4b - Enter the number of children from lines 2a - 2m who did not live             the Rhode Island Commerce Corporation and must possess a tax credit cer-
+with you due to divorce or separation.                                                 tificate issued by the Rhode Island Division of Taxation. The original cer-
+                                                                                       tificate must be attached to the return. Any unused amounts may be
+Line 4c - Enter the number of other dependents from lines 2a - 2m not in-              carried forward for four (4) years. RIGL §44-48.3
+cluded on lines 4a or 4b.
+                                                                                       Line 5 - Rebuild Rhode Island Tax Credit - RI-7253 - For Rhode Island
+Line 5 - Add the numbers from lines 3 - 4c. Enter here and in the box on               businesses demonstrating that even though the business has committed
+RI-1040, page 1, line 6.                                                               capital investment or owner equity of at least 20% of the total project cost
+                                                                                       there exists a project financing gap which will likely cause the project not to
+                                                                                       be completed. The Rhode Island business must be approved by the Rhode
+                             RI SCHEDULE CR                                            Island Commerce Corporation and must possess a tax credit certificate is-
+                                                                                       sued by the Rhode Island Division of Taxation. The original certificate
+                            OTHER RI CREDITS
+                                                                                       must be attached to the return. Any unused amounts may be carried for-
+                                                                                       ward for four (4) years. RIGL §42-64.20
+                CURRENT YEAR OTHER RI CREDITS:                                         Line 6 - Motion Picture Production Tax Credits or Musical and Theatri-
+                                                                                       cal Production Tax Credits - RI-8201 - For certified production costs as
+This credit schedule details “Other Rhode Island Credits” being used on your           determined by the Rhode Island Film and Television Office or the Division
+RI-1040. Each Rhode Island credit has its own line. On the appropriate                 of Taxation. The original certificate must be attached to the return. Any
+line, enter the dollar amount of the credit being taken. The total of all credits      unused credit amount may be carried forward for three (3) years. RIGL §44-
+will be entered on Form RI-1040, page 1, line 9c.                                      31.2 and RIGL §44-31.3.
+Proper documentation must be submitted for each credit you are using
+or carrying forward.                                                                   Line 7 - Stay Invested in RI Wavemaker Fellowship Tax Credits -
+                                                                                       RI-9283 - For eligible graduates working for a Rhode Island based employer
+If you are using amounts carried forward from prior years, attach a schedule           in the field of life, natural or environmental sciences; computer, information
+showing the year of credit origination and any amounts used to date.                   or software technology; advanced mathematics or finance; engineering; in-
+                                                                                       dustrial or other commercially related design; or medicine or medical device
+Any missing or incomplete documentation will cause a delay in processing               technology. The graduate must be approved by the Rhode Island Com-
+your return.                                                                           merce Corporation and must possess a tax credit certificate issued by the
+                                                                                       Rhode Island Division of Taxation. The original certificate must be at-
+                                                                                       tached to the return. Any unused amounts may be carried forward for four
+      Pursuant to RIGL 44-30-2.6(c)(3)(E), only the following credits are
+                                                                                       (4) years.RIGL §42-64.26.
+allowed as credits against Rhode Island Personal Income Tax. No
+other credits can be allowed. This also pertains to any carry forward
+                                                                                       Line 8 - TOTAL CREDITS - Add lines 1, 2, 3, 4, 5, 6 and 7. Enter the total
+of a credit that is not listed in this section.
+                                                                                       here and on RI-1040, page 1, line 9c.
+If the credit you are trying to claim is not listed on lines 1 through 7, the credit
+is no longer allowed against personal income tax. Entering an amount for an
+ineligible credit on one of these lines or on an attached statement will delay                        RECAPTURE OF OTHER RI CREDITS:
+the processing of your return and result in the disallowance of the credit.
+                                                                                       If a Rhode Island credit amount must be recaptured, enter the credit num-
+                                                                                 Page I-7
+ber, the credit name, and the amount of the credit to be recaptured in the          Line 1l – Modification for exclusion for qualifying option under RIGL §44-
+space provided on lines 9 and 10.                                                   39.3 AND modification for exclusion for qualifying securities or investments
+                                                                                    under RIGL §44-43-8.
+Line 11 - TOTAL AMOUNT OF CREDIT TO BE RECAPTURED - Add
+lines 9 and 10. Enter here and on RI-1040, page 1, line 10b.                        Line 1m – Modification for Tax Incentives for Employers under RIGL §44-
+                                                                                    55-4.1. Attach Form RI-107.
+
+                         RI SCHEDULE M                                              Line 1n – Tax credit income claimed on Federal return exempt for Rhode
+                  RI MODIFICATIONS TO FEDERAL                                       Island purposes: Historic Structures - Tax Credit income under RIGL §44-
+                     ADJUSTED GROSS INCOME                                          33.2-3(e)(2), Historic Preservation Tax Credits 2013 income under RIGL §44-
+                                                                                    31.2-9(c), Motion Picture Production Company Tax Credit income or Musical
+                                                                                    and Theatrical Production Tax Credit income under RIGL §44-31.3-2(b)(6),
+    A complete list of modifications is available on RI Schedule M.                 and Stay Invested in RI Wavemaker Fellowship under RIGL §42-64.26-8(d).
+
+1) Modification amounts must be entered on the appropriate modifi-                  Line 1o – Active duty military pay of Nonresidents stationed in Rhode Island,
+cation line.                                                                        as well as the income of their nonresident spouses for services performed
+2) You must attach all supporting schedules to any modification                     in Rhode Island. Income for services performed by the servicemember’s
+claimed.                                                                            spouse in Rhode Island would be exempt from Rhode Island income tax
+3) If modification amounts are not listed properly on this schedule                 only if the servicemember’s spouse moves to Rhode Island solely to be with
+and/or supporting documents are not attached, the processing of your                the servicemember complying with military orders sending him/her to Rhode
+return will be delayed.                                                             Island. The servicemember and the servicemember’s spouse must also
+                                                                                    share the same non-Rhode Island domicile.
+               Modifications Decreasing Federal AGI:
+                                                                                    Not all income earned by the servicemember or his/her spouse is exempt
+Line 1a – Income from obligations of the United States Government to the            from Rhode Island income tax. Non-military pay of the servicemember, as
+extent included in adjusted gross income for federal tax purposes but exempt        well as business income, gambling winnings or income from the ownership
+for state purposes. However, this amount shall be reduced by any invest-            or disposition of real or tangible property earned from Rhode Island by either
+ment interest incurred or continued on the obligation which has been taken          the servicemember or his/her spouse is still subject to Rhode Island income tax.
+as a federal itemized deduction. Example – US Government Series E bond
+interest. Taxpayers claiming these modifications must submit a schedule             Note: The military servicemember and/or his/her spouse may be asked to
+showing the source and amount of income claimed to be exempt. RIGL§44-              submit proof of residency to support taking this modification.
+30-12(c)(1)
+                                                                                    Line 1p – Contributions to a Scituate Medical Savings Account deemed tax-
+Line 1b – Rhode Island fiduciary adjustment under RIGL §44-30-17. A fidu-           able under the Internal Revenue Code, but tax exempt under RIGL §44-30-
+ciary adjustment is allowed for a beneficiary for income that maintains its char-   25.1(d)(1).
+acter as it flows from the fiduciary. For example, if the estate or trust has tax
+exempt interest, the beneficiary would be allowed an adjustment for the tax ex-     Line 1q - Amounts of insurance benefits for dependents and domestic part-
+empt interest and would list that fiduciary adjustment on this line.                ners included in Federal adjusted gross income pursuant to chapter 12 under
+                                                                                    title 36 under §44-30-12(c)(6).
+Line 1c – Elective deduction for new research and development facilities
+under RIGL §44-32-1.                                                                Line 1r - Rhode Island full-year residents only. Up to $10,000 in unreim-
+                                                                                    bursed expenses for travel, lodging and lost wages incurred by an individual
+Line 1d – Under the Federal 1974 Railroad Retirement Act, the entire                as a result of the individual donating one or more of his/her organs to another
+amount of Railroad Retirement benefits included in gross income for federal         human being for organ transplantation under RIGL §44-30-12(c)(7). Modi-
+income tax purposes are exempt from state income taxes.                             fication can only be taken once during the lifetime of the individual and is
+                                                                                    taken in the year that the human organ transplantation occurs.
+Line 1e – Qualifying investment in a certified venture capital partnership
+under RIGL §44-43-2.                                                                Line 1s - Taxable Social Security income under RIGL §44-30-12(c)(8). For
+                                                                                    those taxpayers who have reached full retirement age,use the Social Secu-
+Line 1f – Family Education Accounts under RIGL §44-30-25(f).                        rity Modification worksheet on page 18 of the RI-1040 Resident booklet to
+                                                                                    determine the amount of taxable social security income allowed as a de-
+Line 1g – Tuition Saving Program (section 529 accounts) RIGL §44-30-                creasing modification. Enter your date of birth, and if applicable, your
+12(c)(4) - A modification decreasing federal adjusted gross income may be           spouse’s date of birth, in the space provided on line 1t.
+claimed for any contributions made to a Rhode Island account under the tu-
+ition savings program. The maximum modification shall not exceed $500,              Line 1t - Modification up to $15,000 for taxable retirement income from cer-
+$1,000 if a joint return. (See General Instructions on pg I-3 for more details).    tain pension plans or annuities under R.I. Gen. Laws §44-30-12(c)(9). For
+                                                                                    those taxpayers who have reached full retirement age, if you answer YES
+Line 1h – Exemptions from tax on profit or gain for writers, composers and          to the following two questions, complete the table below to determine how
+artists residing within a section of the defined Economic Development Zone          much taxable pension income you can deduct.
+as defined in RIGL §44-30-1.1 within the cities of Newport, Providence, Paw-
+tucket, Woonsocket or Warwick, or the Towns of Little Compton, Tiverton,            1) Were you or your spouse (if applicable) born on or before September 1,
+Warren or Westerly and creating artistic works while a resident of the Zone.        1956?
+Taxpayers claiming these modifications must submit a schedule showing the
+source and amount of income claimed to be exempt.                                   NOTE: Only retirement income received by the taxpayer born on or before
+                                                                                    September 1, 1956 qualifies for this modification.
+Line 1i – Depreciation that has not been taken for federal purposes because
+of the bonus depreciation that must be subtracted from Rhode Island income                                               AND
+- RIGL §44-61-1. (See General Instructions on page I-3 for more details)
+                                                                                    2) Is your Federal AGI less than or equal to the amount listed below for your
+Line 1j – Depreciation that has not been taken for federal purposes because         filing status?
+of the increased section 179 depreciation was not taken originally - RIGL                                Single $95,800
+§44-61-1.1. (See General Instructions on page I-3 for more details).                               Married Joint $119,750
+                                                                                          Qualifying Widow(er) $119,750
+Line 1k – Allowable modification for performance based compensation re-                       Married Separate $95,800
+alized by an eligible employee under the Rhode Island Jobs Growth Act                       Head of Household $95,800
+under RIGL §42-64.11-4.
+                                                                                    If you answered YES to Question 1 AND Question 2, continue to the table
+                                                                              Page I-8
+below and enter ONLY the information pertaining to the taxpayer born on or        Line 1w – Total Modifications Decreasing Federal Adjusted Gross In-
+before September 1, 1956, as well as ONLY those amounts from Federal              come: Add lines 1a through 1v. Enter as a negative number.
+Form 1040 or Federal Form 1040-SR, line 5b pertaining to pensions and
+annuities.                                                                                      Modifications INCREASING Federal AGI:
+This decreasing modification amount should NOT include any amounts for            Line 2a – Income from obligations of any state or its political subdivision,
+IRAs listed on line 4b of your Federal Form 1040 or Federal Form 1040-SR.         other than Rhode Island under RIGL §44-30-12(b)(1) and §44-30-12(b)(2).
+
+                                                                                  Line 2b – Rhode Island fiduciary adjustment under RIGL §44-30-17. A fidu-
+                                       (a) Primary           (b) Spouse
+                                                                                  ciary adjustment would be required for a beneficiary for income that maintains
+                                                                                  its character as it flows from the fiduciary. For example, if the estate or trust has
+1) Date of birth                                                                  municipal bond interest from a state other than Rhode Island, the beneficiary
+2) For each column, if the date of                                                would be allowed an adjustment for that municipal bond interest and would list
+   birth on line 1 is on or before                                                that fiduciary adjustment on this line.
+   September 1, 1956, enter the
+   amount from Federal Form                                                       Line 2c – Recapture of Family Education Account Modifications under RIGL
+   1040 or Federal 1040-SR, line                                                  §44-30-25(g).
+   5b attributable to that person
+   AND ONLY attributable to                                                       Line 2d – Bonus depreciation that has been taken for federal purposes that
+   pensions and annuities.                                                        must be added back to Rhode Island income under RIGL §44-61-1 (See
+   DO NOT include any amounts                                                     General Instructions on page I-3 for more details).
+   relating to IRAs now being in-
+   cluded on the Federal Form                                                     Line 2e – Recapture of Tuition Savings Program modifications (section 529
+   1040 or Federal Form 1040-                                                     accounts) under RIGL §44-30-12(b)(4) (See General Instructions on page
+   SR, line 4b.                                                                   I-3 for more details).
+3) For each person, enter the
+                                                                                  Line 2f – Recapture of tax credit income previously claimed as a modifica-
+   amount from line 2 or
+                                                                                  tion decreasing Federal AGI for Historic Structures - Tax Credit, Historic
+   $15,000, whichever is less.
+                                                                                  Preservation Tax Credits 2013, Motion Picture Production Tax Credit or Mu-
+4) Add the amounts from lines                                                     sical and Theatrical Production Tax Credit under RIGL §44-33.2-3(e)(2),
+   3a and 3b together. Enter this                                                 RIGL §44-33.2-3(f), RIGL §44-31.2-9(5) and §44-31.3-2, respectively.
+   amount and date(s) of birth on
+   Schedule M, line 1t.                                                           Line 2g – Recapture of Scituate Medical Savings Account modifications
+                                                                                  under RIGL §44-30-25.1(d)(3)(i).
+
+For more information, read Publication 2022-01 - RHODE ISLAND PER-                Line 2h – If you and/or your spouse, if applicable, are a member or partner
+SONAL INCOME TAX GUIDE: MODIFICATION FOR INCOME FROM                              of a pass-through entity that has elected to pay Rhode Island tax on Form
+PENSIONS, 401(K) PLANS,ANNUITIES, AND OTHER SUCH SOURCES                          RI-PTE, enter the amount of tax paid on your behalf by that pass-through
+issued by the RI Division of Taxation on April 7, 2022. The Publication can       entity. The amount of tax paid on your behalf must be added back to your
+be found at: https://tax.ri.gov/guidance                                          Federal Adjusted Gross Income. You cannot claim the amount paid on you
+                                                                                  and/or your spouse’s, if applicable, behalf unless that same amount is also
+Line 1u - Cash Basis Only - Deduction for Pass-Through Entity Tax                 taken as a modification increasing federal adjusted gross income.
+claimed in the prior year - a portion of which was refunded to the entity.
+                                                                                  Line 2i – Unemployment Compensation received but not included in fed-
+This modification only applies if the entity is a cash basis entity as shown      eral adjusted gross income under RIGL §44-30-12(b)(6)
+on the entity’s federal return and the RI-PTE for tax year 2021 had an
+overpayment that was refunded, in whole or in part, to the entity.                Line 2j – Taxable portion of Paycheck Protection Loan amount under
+                                                                                  RIGL §44-30-12(b)(8)
+Tax Year 2021 Overpayment Carried Forward to Tax Year 2022
+If the pass-through entity applied an overpayment from tax year 2021 as a         Line 2k – Reserved for future use. Leave this space blank.
+carryforward to tax year 2022 and no refund was received by the entity
+then the individual member(s) of the entity would not include a decreasing        Line 2l - Total Modifications Increasing Federal Adjusted Gross In-
+modification for that pass-through entity’s overpayment. The entity would         come: Add lines 2a through 2k.
+not account for the carryforward as income eliminating the need for the in-
+dividual taxpayer to offset the additional income with a decreasing modifi-                          NET Modifications to Federal AGI:
+cation.
+                                                                                  Line 1 – Total Modifications Decreasing Federal AGI. Enter the amount
+Tax Year 2021 Overpayment Refunded to the Entity                                  from Schedule M, page 1, line 1w.
+If the pass-through entity’s tax year 2021 overpayment was refunded to
+the entity, the entity would be expected to include that refund as income         Line 2 – Total Modifications Increasing Federal AGI. Enter the amount
+on its tax year 2022 corporate filings enabling the individual taxpayer to        from Schedule M, page 2, line 2l.
+claim a decreasing modification in tax year 2022 IF the individual taxpayer
+previously accounted for the tax year 2021 refund as part of the payments         Line 3 – Net Modifications to Federal AGI: Combine lines 1 and 2. Enter
+made in calendar year 2021 AND properly claimed the payments as an in-            the amount here and on RI-1040, page 1, line 2.
+creasing modification in tax year 2021. If any part of the 2021 overpay-
+ment was due to payments made within calendar year 2022, the individual
+taxpayer should not have accounted for those payments as part of the
+2021 increasing modification because the payments were made within 2022.                                       RI SCHEDULE U
+                                                                                                             INDIVIDUAL USE TAX
+Tax Year 2021 Overpayment Split Between a Carryforward and a Refund
+If the pass-through entity’s tax year 2021 overpayment was split between
+a refund and carryforward, the individual taxpayer would apply the above            WHAT IS A USE TAX? A Use Tax is a tax on the use of tangible personal
+treatment on the allocated amount of the overpayment.                             property in a state where the property has not been subject to the sales tax.
+                                                                                  Rhode Island Use Tax applies when merchandise purchased outside of
+Line 1v - Modification for Child Tax Rebate under RIGL §44-20-103                 Rhode Island is brought into Rhode Island. Sales and use taxes are com-
+                                                                             Page I-9
+plementary taxes and are assessed at the same rate. In Rhode Island the               Line 3 - Enter the amount of sales tax paid on line 1 purchases in other
+sales and use tax rate is 7%. The Rhode Island Use Tax is most often due              states.
+when merchandise subject to the sales tax in Rhode Island is purchased
+from an out-of-state vendor who did not collect the Rhode Island tax and the          Line 4 - Net use tax due. Subtract line 3 from line 2. Enter the result on
+property is subsequently used in this state. Common examples of transac-              this line and on RI-1040, page 1, line 12.
+tions from which use tax liability may arise are mail-order catalog, out-of-
+state purchases, toll-free “800” purchases and purchases made over the                Option #2: Rhode Island Use Tax Lookup Table
+internet.                                                                             Use if the actual amount of all purchases is not known. This method
+                                                                                      is also a “safe harbor" alternative to listing the actual amount of the
+   WHAT IS TAXABLE? The same items that are subject to the Rhode Is-                  taxpayer's use tax obligation.
+land Sales Tax are subject to the use tax. Some typical examples of taxable
+items are jewelry, computers, electronic equipment, Software as a Service             Line 5 - Enter your 2022 Federal AGI from Form RI-1040, page 1, line1.
+and specified digital products. Clothing and footwear costing $250 or less
+are not taxable. Refer to RI Reg. 280-RICR-20-70-6 for more information               Line 6 - Multiply line 5 by 0.0008 or use the amount from the Use Tax Table
+regarding the tax on clothing and footwear.                                           found on Schedule U (page 12 of the RI-1040 Resident booklet).
+
+Pursuant to RIGL § 44-30-100, when reporting the amount of use tax obli-              Lines 7a through 7d - For each single purchase greater than or equal to
+gation on the Rhode Island personal income return, the taxpayer shall list            $1,000, enter the product purchased, product cost, tax due, sales tax paid
+either the actual amount (from books, records, and other sources), or an              to another state and the sales tax due.
+amount using a lookup table established by the tax administrator.
+                                                                                      Line 7e - Add the net use tax due on all single purchases greater than or
+The tax administrator shall create the lookup table with reference to a tax-          equal to $1,000. Add lines 7a, 7b, 7c and 7d.
+payer's federal adjusted gross income (AGI) as listed on the Rhode Island
+personal income tax return before modifications, adjustments, or other                Line 8 - Use tax due. Add lines 6 and 7e. Enter the result on this line and
+changes. To determine the amount of use tax from the lookup table, the tax-           on RI-1040, page 1, line 12.
+payer shall multiply 0.0008 by the amount of the taxpayer's federal AGI as
+listed on the Rhode Island personal income tax return before modifications,
+adjustments, or other changes.
+                                                                                                     AMENDED SUPPLEMENT
+If a taxpayer uses the lookup table, the taxpayer shall list on the return not             SUPPLEMENT TO INDIVIDUAL INCOME TAX RETURN
+only the result from the lookup table, but also the actual amount of each sin-
+gle purchase whose purchase price equals or exceeds one thousand dollars
+($1,000).                                                                             Did you receive a W-2 after you filed Form RI-1040?
+                                                                                      Did you forget to include a 1099?
+Instructions for the personal income tax form shall indicate that the use of          Was there an error on your return?
+the lookup table as described in this section is, for the taxpayer, a "safe har-      Did you receive an adjustment from the IRS or another state?
+bor" alternative to listing the actual amount of the taxpayer's use tax obligation.   Did you receive a Federal Audit Change?
+When completing and filing a Rhode Island personal income tax return, the             The above are just a few examples of why you may need to file an Amended
+taxpayer shall check a box attesting to the amount of use tax listed on the           RI-1040.
+return. The tax administrator shall direct computer software providers to re-
+quire the taxpayer or the taxpayer's preparer to proactively check the box;           If you need to file an amended return, you must attach the Supplement to
+software providers shall not program an automatically checked attestation             Individual Income Tax Return to your Form RI-1040.
+box.
+                                                                                      Check the “Amended Return” checkbox on top of page 1 and attach a com-
+NOTE: When reporting the amount of use tax obligation on the Rhode                    pleted Supplement to Individual Income Tax Return (page 23 of the RI-1040
+Island personal income tax return. The taxpayer shall list either the ac-             Resident Booklet) along with all schedules that are part of your return. You
+tual amount of use tax due, or an amount using the Rhode Island Use                   must include all schedules and not just those that are changing with the
+Tax Lookup Table below. If you know the actual amount of all pur-                     amended filing.
+chases made that are subject to the use tax, use Option #1. Otherwise,
+use Option #2. Be sure to check the box on page 1 of your return at-                  NOTE: An Amended return cannot be filed to claim a Property Tax Relief
+testing to the amount of use tax listed on your return.                               credit on Form RI-1040H, or a Residential Lead Abatement Credit on Form
+                                                                                      RI-6238 after April 15, 2023. Form RI-1040H and Form RI-6238 MUST be
+                                                                                      filed on or before April 15, 2023.
+Option #1: Actual Use Tax Due
+Use if the actual amount of all purchases is known.
+                                                                                      Since April 15, 2023 falls on a Saturday, and Emancipation Day, a Wash-
+Line 1 - Enter the total price of all purchases subject to the use tax.               ington DC Holiday is being observed on Monday, April 17, 2023, Rhode Is-
+                                                                                      land income tax returns, including Forms RI-1040H and RI-6238, will be
+Line 2 - Multiply line 1 by 7% (0.07). This is the amount of use tax due.             considered timely filed if post-marked by Tuesday, April 18, 2023.
+
+
+
+RHODE ISLAND TAX COMPUTATION WORKSHEET
+Use for all filing status types                                                                                                                   TAX
+ If Taxable Income-                                                     (b)                       (c)                   (d)
+                                              (a)                                                                                        Subtract (d) from (c)
+ RI-1040, line 7 or                                                Multiplication          Multiply (a) by (b)       Subtraction
+                                     Enter the amount from                                                                                Enter here and on
+ RI-1040NR, line 7 is:                                               amount                                           amount
+                                       RI-1040, line 7 or                                                                                 RI-1040, line 8 or
+                                       RI-1040NR, line 7                                                                                  RI-1040NR, line 8
+ Over           But not over
+
+ $0             $68,200                                              3.75%                                            $0.00
+$68,200         $155,050                                             4.75%                                          $682.00
+ Over $155,050                                                       5.99%                                         $2,604.62
+                                                                               Page I-10
+

@@ -1,0 +1,243 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2025/2025_AR2441_Instructions.pdf
+SHA-256 of the PDF: 7bf614915a76ac1e00557813c34718a096b0ea9bfd3fcdf8a394e76545833653
+
+                                                             INSTR
+
+
+
+                                    INSTRUCTIONS FOR AR2441
+Qualifying Person(s)                                                Married Persons Filing Separately on Different
+                                                                    Returns (Status 5)
+A qualifying person is:
+                                                                    *HQHUDOO\PDUULHGSHUVRQVPXVW¿OHDMRLQWUHWXUQWRFODLP
+1. A qualifying child under age 13 whom you can claim               WKHFUHGLWOI\RXU¿OLQJVWDWXVLVPDUULHG¿OLQJVHSDUDWHO\
+as a dependent. lf the child turned 13 during the year, the          VWDWXV DQGDOORIWKHIROORZLQJDSSO\\RXDUHFRQVLGHUHG
+child is a qualifying person for the part of the year he or         XQPDUULHGIRUSXUSRVHVRIFODLPLQJWKHFUHGLWRQ)RUP
+she was under age 13;                                               $5
+2. Your disabled spouse who was not physically or mentally
+able to care for himself or herself;                                   <RXOLYHGDSDUWIURP\RXUVSRXVHGXULQJWKHODVW
+                                                                         6 months of 2025.
+3. Any disabled person who was not physically or mentally                Your home was the qualifying person’s main
+able to care for himself or herself whom you can claim as a              home for more than half of 2025.
+dependent or could claim as a dependent except:                          You paid more than half of the cost of keeping
+                                                                         up that home for 2025.
+a. The disabled person had gross income of $5,200
+or more,                                                            lf you meet all of the requirements to be treated as un-
+E7KHGLVDEOHGSHUVRQ¿OHGDMRLQWUHWXUQRU                      married and meet items 2 through 5 listed earlier, you can
+                                                                    generally take the credit or the exclusion. lf you do not meet
+F<RX RU\RXUVSRXVHLI¿OLQJMRLQWO\ FRXOGEHFODLPHG
+                                                                    all of the requirements to be treated as unmarried, you can
+as a dependent on another taxpayer’s 2025 return.
+                                                                    not generally take the credit.
+Who Can Take the Credit or Exclude
+'HSHQGHQW&DUH%HQHÀWV"                                             +RZHYHU\RXFDQJHQHUDOO\WDNHWKHH[FOXVLRQLI\RXPHHW
+                                                                    items 2 through 5.
+<RXFDQWDNHWKHFUHGLWRUWKHH[FOXVLRQLIDOO¿YHRIWKH
+following apply:                                                    Married Persons Filing Separately (Status 5)
+
+<RXU¿OLQJVWDWXVPD\EHVLQJOHKHDGRIKRXVHKROG             ,I\RXU¿OLQJVWDWXVLVPDUULHG¿OLQJVHSDUDWHO\ VWDWXV DQG
+VXUYLYLQJVSRXVHZLWKGHSHQGHQWFKLOGRUPDUULHG¿OLQJ            you meet the requirements to claim the credit for child and
+VWDWXVRUOI\RXU¿OLQJVWDWXVLVPDUULHG¿OLQJVHSDUDWHO\    GHSHQGHQWFDUHH[SHQVHVFRPSOHWHWKHVWDWHPHQWDERYH
+RQGLႇHUHQWUHWXUQV VWDWXV VHH0DUULHG3HUVRQV)LOLQJ         3DUW,RQ)RUP$5E\FKHFNLQJFRQ¿UPLQJ\RXPHHW
+6HSDUDWHO\RQ'LႇHUHQW5HWXUQV VWDWXV ODWHU                   those requirements listed earlier.
+
+7KHFDUHZDVSURYLGHGVR\RX DQG\RXUVSRXVHLI¿OLQJ          Line 1
+MRLQWO\ FRXOGZRUNRUORRNIRUZRUN+RZHYHULI\RXGLGQRW
+¿QGDMREDQGKDYHQRHDUQHGLQFRPHIRUWKH\HDU\RXFDQ          &RPSOHWHFROXPQV D WKURXJK G IRUHDFKSHUVRQRU
+not take the credit or the exclusion. But if you or your spouse     RUJDQL]DWLRQWKDWSURYLGHGWKHFDUH,I\RXGRQRWJLYHFRU-
+was a full-time student or disabled, see the instructions for       rect or complete information, your credit (and exclusion, if
+lines 4 and 5, later.                                               DSSOLFDEOH PD\EHGLVDOORZHG
+3. The care must be for one or more qualifying persons.
+                                                                    ,I\RXKDYHPRUHWKDQWZRFDUHSURYLGHUVDWWDFKDVWDWH-
+7KHSHUVRQZKRSURYLGHGWKHFDUHZDVQRW\RXUVSRXVH           ment to your return with the required information. Be sure
+the parent of your qualifying child, or a person whom you           WRSXW\RXUQDPHDQGVRFLDOVHFXULW\QXPEHU 661 RQWKH
+FDQFODLPDVDGHSHQGHQWOI\RXUFKLOGSURYLGHGWKHFDUH         statement. Also, enter “See Attached” in column A, line 1.
+KHRUVKHPXVWKDYHEHHQDJHRUROGHUE\WKHHQGRI
+2025, and he or she cannot be your dependent.                       Columns (a) and (b)
+
+5. You report the required information about the care pro-          (QWHUWKHFDUHSURYLGHU¶VQDPHDQGDGGUHVV,I\RXZHUH
+YLGHURQOLQHDQGLIWDNLQJWKHFUHGLWWKHLQIRUPDWLRQDERXW   FRYHUHGE\\RXUHPSOR\HU¶VGHSHQGHQWFDUHSODQDQG\RXU
+the qualifying person on line 2.                                    employer furnished the care (either at your workplace or
+$5,QVW3J 5
+                                                            INSTR
+
+
+E\KLULQJDFDUHSURYLGHU HQWHU\RXUHPSOR\HU¶VQDPHLQ        OOOFHUWDLQGHSHQGHQWFDUHEHQH¿WVSDLGWR\RX RURQ\RXU
+FROXPQ D 1H[WHQWHU³6HH:´LQFROXPQ E 7KHQ           EHKDOI E\\RXUHPSOR\HU
+OHDYHFROXPQV F DQG G EODQN%XWLI\RXUHPSOR\HUSDLG
+DWKLUGSDUW\ QRWKLUHGE\\RXUHPSOR\HU RQ\RXUEHKDOI        Lines 4 and 5
+WRSURYLGHWKHFDUH\RXPXVWJLYHLQIRUPDWLRQRQWKHWKLUG
+SDUW\LQFROXPQV D WKURXJK G                                  OI¿OLQJVWDWXVRU¿JXUH\RXUDQG\RXUVSRXVH¶VHDUQHG
+                                                                  income separately. Enter your earned income on line 4 and
+Column (c)                                                        your spouse’s earned income on line 5.
+
+,IWKHFDUHSURYLGHULVDQLQGLYLGXDOHQWHUKLVRUKHU661     (DUQHGLQFRPHIRU¿JXULQJWKHFUHGLWJHQHUDOO\LQFOXGHV
+2WKHUZLVHHQWHUWKHSURYLGHU¶VHPSOR\HULGHQWL¿FDWLRQ           the following amounts.
+QXPEHU (,1 
+                                                                  7KHDPRXQWVKRZQRQ$5)15OLQHPLQXVDQ\
+                                                                  amount from a-e below:
+Column (d)
+                                                                  a. Included for a scholarship or fellowship grant that was
+Enter the total amount you actually paid in 2025 to the           QRWUHSRUWHGRQD)RUP:
+FDUHSURYLGHU
+                                                                  b. Excluded as foreign earned income (including any hous-
+                                                                  LQJH[FOXVLRQ RQ)RUPOLQH
+Line 2
+                                                                  F$OVRUHSRUWHGRQ6FKHGXOH6( )RUP EHFDXVH
+&RPSOHWHFROXPQV D WKURXJK F IRUHDFKTXDOLI\LQJSHU-         \RXZHUHDPHPEHURIWKHFOHUJ\RU\RXUHFHLYHG
+VRQ,I\RXKDYHPRUHWKDQWZRTXDOLI\LQJSHUVRQVDWWDFK        or more of church employee income,
+a statement to your return with the required information.         G5HFHLYHGIRUZRUNSHUIRUPHGZKLOHDQLQPDWHLQDSHQDO
+Be sure to put your name and SSN on the statement. Also,          institution, or
+enter “See Attached” on the dotted line next to line 3.
+                                                                  H5HFHLYHGDVDSHQVLRQRUDQQXLW\IURPDQRQTXDOL¿HG
+Column (b)                                                        GHIHUUHGFRPSHQVDWLRQSODQRUDQRQJRYHUQPHQWDOVHF-
+                                                                  WLRQ E SODQ7KLVDPRXQWPD\EHUHSRUWHGLQER[
+You must enter the qualifying person’s SSN.                       RI)RUP:OI\RXUHFHLYHGVXFKDQDPRXQWEXWER[LV
+                                                                  EODQNFRQWDFW\RXUHPSOR\HUIRUWKHDPRXQWUHFHLYHGDV
+Column (c)                                                        a pension or annuity.
+(QWHUWKHTXDOL¿HGH[SHQVHV\RXLQFXUUHGDQGSDLGLQ        ,I\RXDUH¿OLQJ6FKHGXOH&DVDVWDWXWRU\HPSOR\HHWKH
+IRUWKHSHUVRQOLVWHGLQFROXPQ D 3UHSDLGH[SHQVHVDUH        amount shown on line 1 of the schedule.
+WUHDWHGDVSDLGLQWKH\HDUWKHFDUHLVSURYLGHG'RQRW
+LQFOXGHLQFROXPQ F TXDOL¿HGH[SHQVHV                          If You or Your Spouse Was a Student or Disabled
+
+       You incurred in 2025 but did not pay until 2026.           Your spouse’s earned income. Your spouse was a full-
+       You incurred in 2024 but did not pay until 2025.           time student if he or she was enrolled as a full-time student
+ ,I\RXEHOLHYH\RXDUHHOLJLEOHWRFODLPWKHVHVSHFL¿F   at a school for some part of each of 5 calendar months
+H[SHQVHV¿OORXWWKHDWWDFKHG$5ZRUNVKHHW          GXULQJ7KHPRQWKVQHHGQRWEHFRQVHFXWLYH$
+<RXSUHSDLGLQIRUFDUHWREHSURYLGHGLQ      VFKRROGRHVQRWLQFOXGHDQRQWKHMREWUDLQLQJFRXUVHD
+7KHVHH[SHQVHVFDQRQO\EHXVHGWR¿JXUH\RXU               FRUUHVSRQGHQFHVFKRRORUDVFKRRORႇHULQJFRXUVHVRQO\
+credit.                                                           through the Internet. Your spouse was disabled if he or she
+                                                                  ZDVQRWSK\VLFDOO\RUPHQWDOO\FDSDEOHRIVHOIFDUH)LJXUH
+7RTXDOLI\IRUWKHFUHGLW\RXPXVWKDYHRQHRUPRUHTXDOLI\-     your spouse’s earned income on a monthly basis.
+ing persons. You should show the expenses for each child
+LQFROXPQ F RIOLQH+RZHYHULWLVSRVVLEOHDTXDOLI\LQJ    )RUHDFKPRQWKRUSDUWRIDPRQWK\RXUVSRXVHZDVD
+FKLOGFRXOGKDYHQRH[SHQVHVDQGDVHFRQGFKLOGFRXOG            VWXGHQWRUZDVGLVDEOHGKHRUVKHLVFRQVLGHUHGWRKDYH
+KDYHH[SHQVHVH[FHHGLQJ<RXVKRXOGOLVWIRU          ZRUNHGDQGHDUQHGLQFRPH+LVRUKHUHDUQHGLQFRPHIRU
+the one child and the actual amount for the second child.         each month is considered to be at least $250 ($500 if more
+The $6,000 limit would still be used to compute your credit       WKDQRQHTXDOLI\LQJSHUVRQZDVFDUHGIRULQ (QWHU
+XQOHVV\RXKDYHDOUHDG\H[FOXGHGRUGHGXFWHGLQ3DUW           that amount on line 5. If your spouse also worked during
+$5,QVW3J 5
+                                                           INSTR
+
+
+WKDWPRQWKXVHWKHKLJKHURI RU RUKLVRUKHU     Line 17
+actual earned income for that month.
+                                                                 OI¿OLQJVWDWXVRU¿JXUH\RXUDQG\RXUVSRXVH¶VHDUQHG
+)RUDQ\PRQWKWKDW\RXUVSRXVHZDVQRWDVWXGHQWRUGLV-         income separately. Enter your earned income on line 17
+abled, use your spouse’s actual earned income if he or she       DQG\RXUVSRXVH¶VHDUQHGLQFRPHRQOLQHOI\RXU¿OLQJ
+worked during the month.                                         VWDWXVLVPDUULHG¿OLQJVWDWXVRU\RXRU\RXUVSRXVHZDV
+                                                                 DVWXGHQWRUGLVDEOHGVHHWKHLQVWUXFWLRQVIRUOLQH
+Your earned income. The rules for a spouse who was a
+student or disabled also apply to you if you were a student      (DUQHGLQFRPHIRU¿JXULQJWKHDPRXQWRIGHSHQGHQWFDUH
+RUGLVDEOHG)RUHDFKPRQWKRUSDUWRIDPRQWK\RXZHUHD       EHQH¿WV\RXDUHDEOHWRH[FOXGHRUGHGXFWIURP\RXULQFRPH
+student or disabled, your earned income is considered to         generally includes the following amounts.
+be at least $250 ($500 if more than one qualifying person        7KHDPRXQWVKRZQRQ$5)$515OLQH
+ZDVFDUHGIRULQ (QWHUWKDWDPRXQWRQOLQH,I\RX     minus any amount:
+also worked during that month, enter the higher of $250 (or
+ RU\RXUDFWXDOHDUQHGLQFRPHIRUWKDWPRQWK               a. Included for a scholarship or fellowship grant that was
+                                                                 QRWUHSRUWHGWR\RXRQD)RUP:
+Both spouses were students or disabled. If, in the same          b. Excluded as foreign earned income (including any
+month, both you and your spouse were either students or          KRXVLQJH[FOXVLRQ RQ)RUPOLQH
+GLVDEOHGRQO\RQHRI\RXFDQEHWUHDWHGDVKDYLQJHDUQHG
+income in that month under these rules.                          Line 18
+
+Line 12                                                          OI\RXU¿OLQJVWDWXVLVPDUULHG¿OLQJVWDWXVVHH0DUULHG
+                                                                 3HUVRQV)LOLQJ6HSDUDWHO\RQ'LႇHUHQW5HWXUQV VWDWXV 
+OI\RXKDGDQHPSOR\HUSURYLGHGGHSHQGHQWFDUHSODQ\RXU
+                                                                 Are you considered unmarried under that rule?
+HPSOR\HUPD\KDYHSHUPLWWHG\RXWRFDUU\IRUZDUGDQ\
+unused amount from 2024 to use during a grace period in
+                                                                        Yes.(QWHU\RXUHDUQHGLQFRPH IURPOLQH 
+2025. Enter on line 12 the amount you carried forward and
+                                                                       RQOLQH2QOLQHHQWHU
+used in 2025 during the grace period.
+
+Line 13                                                                 No. Enter your spouse’s earned income on
+                                                                       OLQHOI\RXRU\RXUVSRXVHZDVDIXOOWLPH
+OI\RXKDGDQHPSOR\HUSURYLGHGGHSHQGHQWFDUHSODQ                    student or disabled in 2025, see the instructions
+enter on line 13 the total of the following amounts included             for lines 4 and 5. On line 20, enter $2,500.
+on line 11.
+                                                                 Line 23
+       Any amount you forfeited. You forfeited an amount
+LI\RXGLGQRWUHFHLYHLWEHFDXVH\RXGLGQRWLQFXUWKH    OQFOXGH\RXU GHGXFWLEOH EHQH¿WV LQWKHWRWDOHQWHUHGRQ
+H[SHQVH'RQRWLQFOXGHDPRXQWV\RXH[SHFWWRUHFHLYH    6FKHGXOH& )RUP OLQH6FKHGXOH( )RUP 
+       at a future date.                                         OLQHRUOLQHRU6FKHGXOH) )RUP OLQH
+                                                                 ZKLFKHYHUDSSOLHV
+   $Q\DPRXQW\RXGLGQRW UHFHLYHEXWDUHSHUPLWWHGE\
+    your employer to carry forward and use in the follow-        Line 25
+    ing year during a grace period.
+                                                                 OIOLQHLVPRUHWKDQ]HUR\RXKDYHWD[DEOHGHSHQGHQW
+Line 14
+                                                                 FDUHEHQH¿WV$GGDPRXQWWRLQFRPHRQOLQHRIWKH
+Add the amounts on lines 11 and 12 and subtract from             $5)15DQGZULWH'&%RQWKHOLQHWRWKHOHIWRIWKHER[
+that total the amount on line 13. Enter the result on line 14.
+                                                                 Lines 26 through 30
+Line 15
+                                                                 OI\RXDUHUHSRUWLQJGHSHQGHQWFDUHEHQH¿WVLQ3DUWOOORI
+(QWHUWKHWRWDORIDOOTXDOL¿HGH[SHQVHVLQFXUUHGLQ       the form, you will need to complete lines 26 through 30 if
+IRUWKHFDUHRI\RXUTXDOLI\LQJSHUVRQ V OWGRHVQRWPDWWHU   you are also claiming the credit for child and dependent
+when the expenses were paid.                                     FDUHH[SHQVHVLQ3DUWOORIWKHIRUP
+$5,QVW3J 5
+                               AR2441 WORKSHEET FOR 2024 EXPENSES PAID IN 2025
+
+                         8VHWKLVZRUNVKHHWWR¿JXUHWKHFUHGLW\RXPD\FODLPIRUH[SHQVHVSDLGLQ
+
+  (QWHU\RXUTXDOL¿HGH[SHQVHVSDLGLQ
+
+  (QWHU\RXUTXDOL¿HGH[SHQVHVSDLGLQ
+
+  3. Add the amounts on lines 1 and 2 ........................................................................................................... 3.
+
+  (QWHULIFDUHZDVIRURQHTXDOLI\LQJSHUVRQ LIIRUWZRRUPRUH 
+
+  5. (QWHUDQ\GHSHQGHQWFDUHEHQH¿WVUHFHLYHGIRUDQGH[FOXGHGIURP\RXULQFRPH IURP
+  \RXU)RUP$5OLQH 
+
+  6. Subtract the amount on line 5 from the amount on line 4 and enter the result ....................................... 6.
+
+  7. Compare your earned income for 2024 and your spouse’s earned income for 2024 and enter
+     the smaller amount .................................................................................................................................. 7.
+
+  &RPSDUHWKHDPRXQWVRQOLQHVDQGDQGHQWHUWKHVPDOOHVWDPRXQW
+
+  (QWHUWKHDPRXQWRQZKLFK\RX¿JXUHGWKHFUHGLWIRU IURP\RXU)RUP$5OLQH 
+
+ 6XEWUDFWWKHDPRXQWRQOLQHIURPWKHDPRXQWRQOLQHDQGHQWHUWKHUHVXOW,I]HURRUOHVV
+ VWRSKHUH<RXFDQQRWLQFUHDVH\RXUFUHGLWE\DQ\SUHYLRXV\HDU¶VH[SHQVHV
+
+ (QWHU\RXUDGMXVWHGJURVVLQFRPH IURP\RXU)RUPOLQHERU15OLQH 
+
+ )LQG\RXUDGMXVWHGJURVVLQFRPHLQWKHWDEOHEHORZDQGHQWHUWKHFRUUHVSRQGLQJGHFLPDO
+     amount here .......................................................................................................................................... 12.
+
+
+
+                                       IF your 2024 adjusted gross income is:                        THEN the decimal
+                                           Over:        But not over:                                      amount is:
+                                          $     0 ------- 15,000 ........................................... 0.35
+                                          15,000 ------- 17,000 ........................................... 0.34
+                                          
+                                          
+                                          21,000 ------- 23,000 ........................................... 0.31
+                                          23,000 ------- 25,000 ........................................... 0.30
+                                          
+                                          
+                                          
+                                          31,000 ------- 33,000 ........................................... 0.26
+                                          33,000 ------- 35,000 ........................................... 0.25
+                                          35,000 ------- 37,000 ........................................... 0.24
+                                          
+                                          
+                                          41,000 ------- 43,000 ........................................... 0.21
+                                          43,000 ------- No limit .......................................... 0.20
+
+
+0XOWLSO\OLQHE\OLQH$GGWKLVDPRXQWWR\RXUFUHGLWDQGHQWHUWKHWRWDORQ\RXU
+)RUP$5OLQH(QWHUWKHIROORZLQJRQWKHGRWWHGOLQHQH[WWROLQHRI)RUP$5
+       ³&3<(´
+              The amount of this credit for a prior-year expenses
+$OVRDWWDFKDVWDWHPHQWWR\RXUWD[UHWXUQVKRZLQJWKHQDPHDQGWD[SD\HULGHQWL¿FDWLRQQXPEHU
+RIWKHSHUVRQIRUZKRP\RXSDLGWKHSULRU\HDUH[SHQVHVDQGKRZ\RX¿JXUHGWKHFUHGLW
+
+$5:RUNVKHHW 5
+

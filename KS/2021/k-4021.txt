@@ -1,0 +1,143 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/KS/2021/k-4021.pdf
+SHA-256 of the PDF: 996744258e9d1772e1611251928aff444f47b679802047f31c6d0eb42a13da6e
+
+K-40
+(Rev. 7-21)                       KANSAS INDIVIDUAL INCOME TAX
+                                                                                    2021                                                                              114521
+DO NOT STAPLE
+Your First Name                                  Initial Last Name
+                                                                                                                        Enter the first four letters of your last name.
+                                                                                                                        Use ALL CAPITAL letters.
+Spouse’s First Name                              Initial Last Name
+                                                                                                                        Your Social
+                                                                                                                        Security Number
+Mailing Address (Number and Street, including Rural Route)                                School District No.
+                                                                                                                        Enter the first four letters of your spouse’s
+                                                                                                                        last name. Use ALL CAPITAL letters.
+City, Town, or Post Office                                    State       Zip Code       County Abbreviation
+                                                                                                                        Spouse’s Social
+                                                                                                                        Security Number
+
+     If your name or address has changed since last year, mark an “X” in this box.                                      Daytime
+                                                                                                                        Telephone
+     If taxpayer (or spouse if filing joint) died during this tax year, mark an “X” in this box.                        Number
+
+
+Amended                 If this is an AMENDED 2021 Kansas return mark one of the following boxes:
+Return
+(Mark ONE)                     Amended affects Kansas only                                Amended Federal tax return                              Adjustment by the IRS
+
+Filing Status                                                     Married filing joint                                                                                    Head of household (Do not
+                               Single                                                                                    Married filing separate
+(Mark ONE)                                                        (Even if only one had income)                                                                           mark if filing a joint return)
+
+Residency
+                                                                  Part-year resident from _____________________to __________________                                       Nonresident
+Status                         Resident                           (Complete Sch. S, Part B)                                                                                (Complete Sch. S, Part B)
+(Mark ONE)
+
+Exemptions                                Enter the total exemptions for you, your spouse (if applicable), and each person you claim as a
+and                                       dependent.
+Dependents                                If filing status above is Head of household, add one exemption.
+
+                                          Total Kansas exemptions.
+
+  Enter the requested information for all persons claimed as dependents. Do NOT include you or your spouse. Enclose separate schedule if necessary.
+                    Name (please print)                                     Date of Birth (MMDDYY)                       Relationship                            Social Security Number
+
+
+
+
+Food Sales             You must have been a Kansas resident for ALL of 2021. Complete this section to determine your qualifications and credit.
+Tax Credit
+                       A. Had a dependent child who lived with you all year and was under the age of 18 all of 2021?......................... YES                                                  NO
+                       B. Were you (or spouse) 55 years of age or older all of 2021 (born before January 1, 1966)? ............................ YES                                                NO
+                       C. Were you (or spouse) totally and permanently disabled or blind all of 2021, regardless of age? .................... YES                                                  NO
+                       If you answered “No” to A, B and C, STOP HERE; you do not qualify for this credit.
+
+                       D. If you answered “Yes” to A, B, or C, enter your federal adjusted gross income from line 1 of this return.                                                                     00
+                       If line “D” is more than $30,615, STOP HERE; you do not qualify for this credit.
+                       E. Number of exemptions claimed. ........................................................................................................................................
+
+                       F. Number of dependents that are 18 years of age or older (born before January 1, 2004) .................................................
+
+                       G. Total qualifying exemptions (subtract line F from line E) ...................................................................................................
+
+                       H. Food Sales Tax Credit (multiply line G by $125). Enter the result here and on line 18 of this form..........                                                                  00
+
+                         Mail to: Kansas Income Tax, Kansas Dept. of Revenue
+                         PO Box 750260, Topeka, KS 66699-0260
+                                                                      ENTER AMOUNTS IN WHOLE DOLLARS ONLY                                                                            114221
+
+Income                     1. Federal adjusted gross income (as reported on your federal income tax return).................                                         1                                    00
+                                                                                                                                                                     2                                    00
+Shade the box for
+                           2. Modifications (from Schedule S, line A23; enclose Schedule S) .......................................
+negative amounts.
+Example:                   3. Kansas adjusted gross income (line 2 added to or subtracted from line 1) .........................                                     3                                    00
+Deductions                 4. Standard deduction OR itemized deductions (if itemizing, complete Kansas Schedule A) ....                                                   4                               00
+                           5. Exemption allowance ($2,250 x number of exemptions claimed) ..............................................                                  5                               00
+                           6. Total deductions (add lines 4 and 5) ...........................................................................................            6                               00
+                           7. Taxable income (subtract line 6 from line 3; if less than zero, enter 0) .......................................                            7                               00
+Tax                        8. Tax (from Tax Tables or Tax Computation Schedule) ................................................................                          8                               00
+Computation                9. Nonresident percentage (from Schedule S, line B23; or if 100%, enter 100.0000) ....................                                         9
+
+                          10. Nonresident tax (multiply line 8 by line 9) ...................................................................................             10                              00
+                          11. Kansas tax on lump sum distributions (residents only - see instructions) ...................................                                11                              00
+                                                                                                                                                                          12
+                          12. TOTAL INCOME TAX (residents: add lines 8 & 11; nonresidents: enter amount from line 10) ..                                                                                  00
+Credits                   13. Credit for taxes paid to other states (see instructions; enclose return(s) from other states) .....
+                                                                                                                                                                          13                              00
+                          14. Credit for child and dependent care expenses (residents only - see instructions) ......................
+                                                                                                                                                                          14                              00
+                          15. Other credits (enclose all appropriate credit schedules) .............................................................                      15                              00
+                          16. Subtotal (subtract lines 13, 14 and 15 from line 12) ..............................................................                         16                              00
+                          17. Earned income tax credit (from worksheet on page 8 of instructions) ..................................                                      17                              00
+                          18. Food sales tax credit (from line H, front of this form) ..................................................................                  18                              00
+                          19. Tax balance after credits (subtract lines 17 and 18 from line 16: cannot be less than zero).......                                          19                              00
+Use Tax                   20. Use tax due (out of state and internet purchases; see instructions) ...........................................                             20                              00
+                                                                                                                                                                          21
+                          21. Total tax balance (add lines 19 and 20) ......................................................................................                                              00
+Withholding               22. Kansas income tax withheld from W-2s and/or 1099s ................................................................                          22                              00
+and                       23. Estimated tax paid.......................................................................................................................   23                              00
+Payments                  24. Amount paid with Kansas extension ...........................................................................................               24                              00
+                                                                                                                                                                                                          00
+If this is an
+                          25. Refundable portion of earned income tax credit (from worksheet, page 8 of instructions) ....                                                25
+AMENDED return,
+complete lines
+27 and 28
+                          26. Refundable portion of tax credits ................................................................................................          26                              00
+                          27. Payments remitted with original return ........................................................................................             27                              00
+                          28. Overpayment from original return (this figure is a subtraction; see instructions) .................                                         28                              00
+                          29. Total refundable credits (add lines 22 through 27; then subtract line 28)............................                                 29                                    00
+Balance                   30. Underpayment (if line 21 is greater than line 29, enter the difference here) .............................                                  30                              00
+Due                       31. Interest (see instructions) ............................................................................................................    31                              00
+                          32. Penalty (see instructions) ............................................................................................................     32                              00
+                          33. Estimated Tax Penalty                            Mark box if engaged in commercial farming or fishing in 2021                               33                              00
+                          34. AMOUNT YOU OWE (add lines 30 through 33 and any entries on lines 37 through 43) ...........                                                 34                              00
+Overpayment               35. Overpayment (if line 21 is less than line 29, enter the difference here) .....................................                              35                              00
+You may donate to         36. CREDIT FORWARD (enter amount you wish to be applied to your 2022 estimated tax) ...........                                                 36                              00
+any of the programs
+on lines 37 through 43.   37. CHICKADEE CHECKOFF (Kansas Nongame Wildlife Improvement Program) .........................                                                  37                              00
+The amount you enter      38. SENIOR CITIZENS MEALS ON WHEELS CONTRIBUTION PROGRAM .................................                                                      38                              00
+will reduce your refund
+or increase the amount    39. BREAST CANCER RESEARCH FUND ......................................................................................                          39                              00
+                                                                                                                                                                                                          00
+you owe.
+                          40. MILITARY EMERGENCY RELIEF FUND ...................................................................................                          40
+                          41. KANSAS HOMETOWN HEROES FUND ....................................................................................                            41                              00
+                          42. KANSAS CREATIVE ARTS INDUSTRY FUND ..........................................................................                               42                              00
+                          43. LOCAL SCHOOL DISTRICT CONTRIBUTION FUND                                            School District Number                                   43                              00
+                          44. REFUND (subtract lines 36 through 43 from line 35)..................................................................                        44                              00
+Signature(s)                      I authorize the Director of Taxation or the Director’s designee to discuss my return and enclosures with my preparer.
+                                  I declare under the penalties of perjury that to the best of my knowledge this is a true, correct, and complete return.
+
+                                    Signature of taxpayer                                Date                    Signature of preparer other than taxpayer                     Phone number of preparer
+
+
+
+                                       Signature of spouse if Married Filing Joint                      Tax Preparer’s PTIN, EIN or SSN:
+
+                                                    ENCLOSE any necessary documents with this form. DO NOT STAPLE.
+

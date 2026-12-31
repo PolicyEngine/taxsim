@@ -1,0 +1,137 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2025/2025_AR2441_Child_andDependentCareExpenses.pdf
+SHA-256 of the PDF: 9642953dabad5479dca479305c0c76707d5d2b67ba5025cb56f3079fd7389eb6
+
+                                                         PRINT FORM                                                                   CLEAR FORM
+
+  2025 AR2441                                                                                       ITCC251                                                                                        P1
+                                                                     ARKANSAS INDIVIDUAL INCOME TAX
+                                              CHILD AND DEPENDENT CARE EXPENSES
+
+   Primary's legal name                                                                                                                                                    Primary's social security number
+
+
+    <RXFDQQRWFODLPDFUHGLWIRUFKLOGDQGGHSHQGHQWFDUHH[SHQVHVLI\RX UH¿OLQJVWDWXV PDUULHG¿OLQJVHSDUDWHO\RQGLႇHUHQWUHWXUQV XQOHVV\RXPHHW
+    WKHUHTXLUHPHQWVOLVWHGLQWKHLQVWUXFWLRQVXQGHU0DUULHG)LOLQJ6HSDUDWHO\RQ'LႇHUHQW5HWXUQV,I\RXPHHWWKHVHUHTXLUHPHQWVFKHFNWKLVER[                                            Ƒ
+                 Persons or Organizations Who Provided the Care – You mustFRPSOHWHWKLVSDUW
+ Part I          ,I\RXKDYHPRUHWKDQWZRFDUHSURYLGHUVVHHWKHLQVWUXFWLRQV
+
+    1          (a) Care provider's                                              (b) Address                                                         (c) Identifying number             (d) Amount paid
+                     name                                     QXPEHUVWUHHWDSWQRFLW\VWDWHDQG=,3FRGH                                         661RU(,1                   VHHLQVWUXFWLRQV
+
+                                               ---------------------------------------------------------------
+                                               ---------------------------------------------------------------
+
+
+                                               Did you receive                                       No                Ź &RPSOHWHRQO\3DUW,,EHORZ
+                                           GHSHQGHQWFDUHEHQH¿WV"                                   Yes               Ź &RPSOHWH3DUW,,,RQWKHEDFNQH[W
+
+Part II        Credit for Child and Dependent Care Expenses
+    2          Information about your qualifying person(s).,I\RXKDYHPRUHWKDQWZRTXDOLI\LQJSHUVRQVVHHWKHLQVWUXFWLRQV
+
+                                       (a) Qualifying legal name                                                             (b) Qualifying person's social                  (c) 4XDOL¿HGH[SHQVHV you
+                                                                                                                                   security number                         LQFXUUHGDQGSDLGLQIRUWKH
+                         First                                                      Last                                                                                      SHUVRQOLVWHGLQFROXPQ D
+
+
+
+
+        3 $GGWKHDPRXQWVLQFROXPQ F RIOLQHDo notHQWHUPRUHWKDQIRURQHTXDOLI\LQJSHUVRQRUIRU
+          WZRRUPRUHSHUVRQV,I\RXFRPSOHWHG3DUW,,,HQWHUWKHDPRXQWIURPOLQH                             3
+
+        4 (QWHU\RXU earned income.6HHLQVWUXFWLRQV             4
+
+        5 ,IPDUULHG¿OLQJVWDWXVRUHQWHU\RXUVSRXVH VHDUQHGLQFRPH LI\RXRU\RXUVSRXVHZDVDVWXGHQWRUZDV
+          GLVDEOHGVHHWKHLQVWUXFWLRQV all others,HQWHUWKHDPRXQWIURPOLQH                         5
+
+        6 (QWHUWKHsmallestRIOLQHRU    6
+
+        7 (QWHUWKHDPRXQWIURP)RUP65RU15OLQH 7
+
+        8 (QWHURQOLQHWKHGHFLPDODPRXQWVKRZQEHORZWKDWDSSOLHVWRWKHDPRXQWRQOLQH
+
+                              If line 7 is:                                                          If line 7 is:
+                                              But not       Decimal                                                 But not        Decimal
+                              Over            over          amount is                                Over           over           amount is
+                                 
+                                        ±                                              $ ±               
+                                 ±                                                   ±               
+                                 ±                                                   ±                                              8                 X.
+                                 ±                                                   ±               
+                                 ±                                                   ±               
+                                 ±                                                   ±               
+                                 ±                                                   ±               
+                                 ±                                                   ±1ROLPLW              
+
+        9 0XOWLSO\OLQHE\WKHGHFLPDODPRXQWRQOLQH             9
+     10 0XOWLSO\OLQHE\(QWHUWKLVDPRXQWRQOLQHDQGRUOLQHRI$5)$515
+                                                                                                                                                                            10
+
+
+$53J 5
+AR2441                                                                                                   ITCC252
+                                                                                                                                                                                                           P2
+
+Part III          'HSHQGHQW&DUH%HQH¿WV
+
+ 11 (QWHUWKHWRWDODPRXQWRIGHSHQGHQWFDUHEHQH¿WV\RXUHFHLYHGLQ$PRXQWV\RXUHFHLYHGDVDQHPSOR\HH
+    VKRXOGEHVKRZQLQER[RI\RXU)RUP V :Do notLQFOXGHDPRXQWVUHSRUWHGDVZDJHVLQER[RI)RUP V 
+    :,I\RXZHUHVHOIHPSOR\HGRUDSDUWQHULQFOXGHDPRXQWV\RXUHFHLYHGXQGHUDGHSHQGHQWFDUHDVVLVWDQFH
+    SURJUDPIURP\RXUVROHSURSULHUWRUVKLSRUSDUWQHUVKLS                                                                                                                            11
+ 12 (QWHUWKHDPRXQWLIDQ\\RXFDUULHGRYHUIURPDQGXVHGLQGXULQJWKHJUDFHSHULRG
+    6HHLQVWUXFWLRQV    12
+ 13 (QWHUWKHDPRXQWLIDQ\\RXIRUIHLWHGRUFDUULHGIRUZDUGWR6HHLQVWUXFWLRQV                                         13   
+ 14 &RPELQHOLQHVWKURXJK6HHLQVWUXFWLRQV                         14
+ 15 (QWHUWKHWRWDODPRXQWRITXDOL¿HGH[SHQVHVLQFXUUHGLQIRUWKHFDUHRIWKH
+    qualifying person(s)               15
+ 16 (QWHUWKHsmallerRIOLQHRU                     16
+ 17 (QWHU\RXUearned income.6HHLQVWUXFWLRQV                             17
+
+
+
+
+                                                                         }
+ 18 (QWHUWKHDPRXQWVKRZQEHORZWKDWDSSOLHVWR\RX
+       •,IPDUULHG¿OLQJVWDWXVRUHQWHU\RXU
+       VSRXVH VHDUQHGLQFRPH LI\RXRU\RXU
+       VSRXVHZDVDVWXGHQWRUZDVGLVDEOHGVHH                                                                                     18
+       WKHLQVWUXFWLRQVIRUOLQH 
+       •,IPDUULHG¿OLQJVWDWXVVHHLQVWUXFWLRQV
+       •$OORWKHUVHQWHUWKHDPRXQWIURPOLQH
+ 19 (QWHUWKHsmallestRIOLQHRU                        19
+ 20 (QWHU LIPDUULHG¿OLQJVWDWXVDQG\RXZHUHUHTXLUHGWRHQWHU\RXU
+    VSRXVH VHDUQHGLQFRPHRQOLQH                                  20
+
+ 21 ,VDQ\DPRXQWRQOLQHIURP\RXUVROHSURSULHWRUVKLSRUSDUWQHUVKLS"
+       ƑNo. (QWHU
+       ƑYes. (QWHUWKHDPRXQWKHUH 21
+ 22 6XEWUDFWOLQHIURPOLQH                 22
+
+ 23 'HGXFWLEOHEHQH¿WV(QWHUWKHsmallestRIOLQHRU$OVRLQFOXGHWKLVDPRXQWRQWKHDSSURSULDWHOLQH V 
+    RI\RXUUHWXUQ6HHLQVWUXFWLRQV            23
+
+ 24 ([FOXGHGEHQH¿WV,I\RXFKHFNHG1RRQOLQHHQWHUWKHVPDOOHURIOLQHRU2WKHUZLVHVXEWUDFWOLQH
+    IURPWKHVPDOOHURIOLQHRUOLQH,I]HURRUOHVVHQWHU                                                       24
+ 25 7D[DEOHEHQH¿WV6XEWUDFWOLQHIURPOLQH,I]HURRUOHVVHQWHU,IPRUHWKDQ]HURVHHLQVWUXFWLRQV                                                       25
+
+
+                                                                              To claim the child and dependent care
+                                                                            FUHGLWFRPSOHWHOLQHVWKURXJKEHORZ
+
+
+ 26 (QWHU LIWZRRUPRUHTXDOLI\LQJSHUVRQV                               26
+ 27 $GGOLQHVDQG 
+                                                                                                                                                                                      27
+ 28 6XEWUDFWOLQHIURPOLQH,I]HURRUOHVVstop.<RXFDQQRWWDNHWKHFUHGLWException.,I\RXSDLG
+    H[SHQVHVLQ       28
+
+ 29 &RPSOHWHOLQHRQWKHIURQWRIWKLVIRUPDo notLQFOXGHLQFROXPQ F DQ\EHQH¿WVVKRZQRQOLQHDERYH7KHQ
+    DGGWKHDPRXQWVLQFROXPQ F DQGHQWHUWKHWRWDOKHUH 
+                                                                                                                                                                                      29
+ 30 (QWHUWKHsmallerRIOLQHRU$OVRHQWHUWKLVDPRXQWRQOLQHRQWKHIURQWRIWKLVIRUPDQGFRPSOHWHOLQHV
+    WKURXJK    30
+
+
+
+
+$53J 5
+

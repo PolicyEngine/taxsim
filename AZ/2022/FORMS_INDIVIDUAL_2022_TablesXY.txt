@@ -1,0 +1,45 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AZ/2022/FORMS_INDIVIDUAL_2022_TablesXY.pdf
+SHA-256 of the PDF: c470edc8b5e51db1f95e7131c1b7e83f62deedd68de29a33d6bb8e3cc285816f
+
+                                  2022 Arizona Tax Tables X and Y
+
+
+
+Full-Year Residents:
+If your taxable income is less than $50,000, you may use the Optional Tax Tables or Tax Tables X and Y to figure your tax.
+If your taxable income is $50,000 or more, you must use Tax Tables X and Y to figure your tax.
+NOTE: If your taxable income is $50,000 or more, you cannot use Form 140EZ or Form 140A to file your
+      tax return. In this case, you must file using Form 140.
+All Part-Year Residents (filing Form 140PY) and Nonresidents (filing Form 140NR):
+You must use Tax Tables X and Y to figure your tax.
+
+
+
+
+                                                Table X
+                 Use Table X if Your Filing Status is Single or Married Filing Separate
+
+              Taxable Income                     column (c)                     column (d)          column (e)
+         column (a) column (b)               Taxable Income in                                      Tax on the
+                                                                                 Tax Rate
+                                            excess of column (a)          X                   +     amount in
+                                                                                                    column (a)
+            Is over    But not over
+                  $0        $28,653      (Taxable income minus $0)        X        2.55%      +                 $0
+            $28,653                    (Taxable income minus $28,653)     X        2.98%      +             $731
+
+
+
+
+                                               Table Y
+           Use Table Y if Your Filing Status is Married Filing Joint or Head of Household
+
+              Taxable Income                     column (c)                     column (d)         column (e)
+         column (a) column (b)                Taxable Income in                                    Tax on the
+                                                                                 Tax Rate
+                                             excess of column (a)         X                   +    amount in
+                                                                                                   column (a)
+            Is over    But not over
+                  $0        $57,305       (Taxable income minus $0)       X        2.55%      +                 $0
+            $57,305                    (Taxable income minus $57,305)     X        2.98%      +           $1,461
+

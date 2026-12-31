@@ -1,0 +1,97 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AZ/2024/FORMS_INDIVIDUAL_2024_201i.pdf
+SHA-256 of the PDF: 73db354db06a054b66357e15cce33886c671b4867d94d0971b823d90026df8a1
+
+                                                                                                           Arizona Form
+2024 Renter's Certificate of Property Taxes Paid                                                               201
+For information or help, call one of the                           NOTE: Public housing operated by the city, county, state, or
+numbers listed:                                                    a qualified charitable institution that does not pay property
+Phoenix                                      (602) 255-3381        taxes will report a property tax factor of zero on line 10. Add
+From area codes 520 and 928, toll-free       (800) 352-4090        any rent (or property tax) paid by a government agency (i.e.,
+                                                                   HUD, Arizona Department of Economic Security, etc.) to the rent
+Tax forms, instructions, and other tax information                 received from the tenant to calculate the property tax factor.
+If you need tax forms, instructions, and other tax information,
+                                                                   For more information, see the department’s ruling, ITR 94-6,
+go to the department’s website at www.azdor.gov.
+                                                                   Requirements for Housing Authorities to Furnish Tenants
+Income Tax Procedures and Rulings                                  With a Renter's Certificate of Property Taxes Paid.
+These instructions may refer to the department’s income tax        Line 8
+procedures and rulings for more information. To view or print      Check the box on line 8 if the property was exempt from
+these, go to our website select the About tab on the home page     property tax during 2024. If you check this box, tenants may
+and select Legal Research from the drop-down menu and then         not claim the property tax credit on any form or schedule.
+click on Procedures or Rulings from the drop-down menu.
+Using the Category box, select the tax type and then scroll        Line 9
+down to find the Document ID or use the Search Keyword             Check the box on line 9 if you occupy any portion of the
+function to locate the document.                                   property you rent or lease to others.
+Publications                                                       Line 10
+To view or print the department’s publications, go to our          The landlord must provide a property tax factor to each tenant
+website select the About tab on the home page and select           requesting a Form 201. Use the following formula to calculate
+Legal Research from the drop-down menu and then click on           the factor.
+Publications from the drop-down menu.                              Total property tax paid on rental units = Property tax factor
+
+Notice to Landlord                                                          Total rental income
+
+If your tenant requests an Arizona Form 201, you must
+                                                                   Example:
+provide that tenant with Form 201 to comply with Arizona law         Landlord L owns a duplex. Landlord L had three
+(Arizona Revised Statutes § 43-1072). You must complete and          tenants during 2024. During 2024 Landlord L received
+sign Form 201 before you give the form to your tenant.               $20,000 of rental income from these tenants. During
+                                                                     2024, each tenant paid the following amount of rent.
+Part 1 - To be Completed by the Tenant
+                                                                     Tenant A rented unit one for 8 months           $ 7,200
+Use black ink only. Enter your first name, middle initial and
+last name. Make sure you enter your Social Security Number           Tenant B rented unit one for 4 months           $ 3,400
+(SSN) in the space provided.                                         Tenant C rented unit two for the full year      $ 9,400
+Part 2 - To be Completed by the Landlord or                                                  Total rental income     $ 20,000
+the Designated Agent                                                 Landlord L paid $2,120 in property taxes for 2024.
+The landlord or the landlord's agent must complete Part 2 of         Landlord L figures the property tax factor as follows:
+this form and furnish the form to the tenant. The tenant will        Landlord L divides the property taxes paid in 2024 by
+need the information in Part 2 to claim the property tax credit.     the total rental income received in 2024.
+Lines 1, 2, and 3                                                           $ 2,120     = .106 Property Tax Factor
+Use black ink only. Enter your name, address, and ZIP code.                 $20,000
+Lines 4, 5, and 6                                                    Each tenant uses the same factor.
+Enter the business name. Also enter the address of the rental      Line 11
+property.
+                                                                   The owner, lessor, or manager of the rental property must sign
+Line 7                                                             and date the Form 201.
+Check the box on line 7 if one or more of your tenants
+received a rent subsidy from federal, state, or local              Line 12
+government during 2024.                                            Enter the name signed on line 11. Also enter the telephone
+                                                                   number the department can use to verify information on the form.
+                                                                       Arizona Form 201
+
+Part 3 - To Be Completed by the Tenant
+(after Landlord (or agent) completes Part 2)
+NOTE: Only one renter in each rental unit can claim the
+property tax credit. If you are filing a joint Arizona return,
+enter your names (in the space provided above Part 1) as they
+appear on your return. Only enter the SSN of the person
+claiming the credit.
+Some qualifications to claim the Property Tax Credit are as
+follows:
+• you paid rent;
+• you are 65 or older on December 3l, 2024, or if you are
+     under age 65, you are on Supplemental Security Income
+     Title 16; and
+• you do not live in public housing operated by the city,
+     county, state, or qualified charitable institutions that do
+     not pay property taxes.
+
+NOTE: If a taxpayer’s 65th birthday was January 1, 2025
+(born 1/1/1960), that person is considered to be age 65 at the
+end of 2024 for federal income tax purposes and likewise for
+Arizona income tax purposes.
+Line 13
+Enter the total rents you paid for the taxable year. Do not
+include any rent subsidies you received from federal, state, or
+local governments.
+Line 14
+If property tax factor, line 10, is zero, you may not claim a
+property tax credit from this form.
+Important: Keep one copy of this form for your tax
+records.
+
+
+
+
+                                                                   2
+

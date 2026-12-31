@@ -1,0 +1,221 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/RI/2023/ADV_2024_01_Inflation_Adjustments_0.pdf
+SHA-256 of the PDF: 7c08ea8030e7b84a0725c2fac8d50956012507430e4ed0373479aa4dcf5be558
+
+                                              Rhode Island Department of Revenue
+                                                                          Division of Taxation
+ADV 2024-01                                                               ADVISORY FOR TAXPAYERS AND TAX PROFESSIONALS
+Tax Administration                                                                                        January 5, 2024
+
+
+                      Inflation-adjusted amounts set for Tax Year 2024
+            Division also posts changes for certain items involving 2023 Tax Year
+
+
+PROVIDENCE, R.I. – The Rhode Island Division of Taxation today provides the standard
+deduction amounts, tax bracket ranges, and other key items for Rhode Island Personal
+Income Tax for tax years beginning on or after January 1, 2024.
+
+The inflation-adjusted amounts apply for Tax Year 2024. This means the adjusted
+amounts will not appear on tax returns in 2024 covering Tax Year 2023. However, they
+are important to know now for tax-planning purposes and will be the amounts on tax
+returns seen in early 2025 for Tax Year 2024.
+
+The inflation-adjusted amounts will also aid tax professionals and taxpayers
+throughout 2024 for many purposes, including making any needed adjustments to
+withholding or estimated payments. The inflation-adjusted amounts are presented in
+the following tables.
+
+             Rhode Island standard deduction amounts by Tax Year
+                           Filing status              2023                                          2024
+             Single                                      $10,000                                       $10,550
+             Married filing jointly*                     $20,050                                       $21,150
+             Head of household                           $15,050                                       $15,850
+             Married filing separately                   $10,025                                       $10,575
+             * Or qualifying widow or widower.
+             Note: Amounts are determined based on inflation as calculated by U.S. Bureau of Labor Statistics and
+             applied to formulas under Rhode Island General Laws § 44-30-2.6.
+
+
+
+
+            r-------,-----,_
+               -_    -_ -
+            Rhode Island personal and dependency exemption amounts by Tax Year
+                            2023
+                           $4,700
+                                                             2024
+                                                            $4,950
+
+Most taxpayers are able to claim the full amount of their applicable standard
+deduction, personal exemptions, and dependency exemptions. However, if a taxpayer’s
+federal adjusted gross income (as modified for Rhode Island tax purposes) falls within
+a certain income range, these amounts are limited.
+
+If income exceeds the range, the taxpayer cannot claim a standard deduction, personal
+or dependency exemption amount. The income ranges are listed in the following table.
+
+           Phase-out range for standard deduction, exemption amounts by Tax Year
+                           2023                                2024
+                   $233,750 to $260,550                $246,450 to $274,650
+           Phaseout increment (amount used in computing phaseout), which was $6,700 for 2023, will be $7,050 for
+           2024.
+
+
+
+
+                                       RHODE ISLAND DIVISION OF TAXATION - PAGE 1 OF 4
+Personal Income Tax: uniform rate schedule
+The Division of Taxation has recalculated tax bracket ranges for Tax Year 2024, as
+required by statute. The changes were made to the Rhode Island Personal Income Tax’s
+uniform tax rate schedule, which is used by all filers.
+
+The General Assembly adopted a provision that requires the tax brackets to be adjusted
+annually with inflation. Standard deduction and exemption amounts are adjusted in
+similar fashion. The effect can be seen in the following two tables: one for Tax Year
+2023, the other for Tax Year 2024.
+
+    Uniform tax rate schedule for Tax Year 2023 (Personal Income Tax)
+    Taxable income:
+         Over       But not over                   Pay    + percent on excess of the amount over
+    $            0 $      73,450                $      --               3.75% $                0
+            73,450       166,950                 2,754.38               4.75%             73,450
+           166,950       --                      7,195.63               5.99%            166,950
+
+    Uniform tax rate schedule for Tax Year 2024 (Personal Income Tax)
+    Taxable income:
+         Over       But not over                  Pay    + percent on excess of the amount over
+    $            0 $      77,450                $     --               3.75% $                0
+            77,450       176,050                2,904.38               4.75%             77,450
+           176,050       --                     7,587.88               5.99%            176,050
+
+Trusts and estates: income tax rate schedule
+Each year, the Division of Taxation posts the income tax rate schedule that will be used
+by fiduciaries for many trusts and estates.
+
+As a convenience, tables for Tax Year 2023 and Tax Year 2024 follow.
+
+     Income tax rate schedule for Tax Year 2023 (trusts and estates)
+    Taxable income:
+        Over       But not over                   Pay     + percent on excess                  of the amount over
+     $          0 $        2,950 $                   --                 3.75%                  $                0
+            2,950          9,350                   110.63               4.75%                               2,950
+            9,350       --                         414.63               5.99%                               9,350
+    Table is for non-grantor trusts and non-bankruptcy estates. To calculate income tax for grantor trusts and bankruptcy
+    estates, use Personal Income Tax table.
+
+
+     Income tax rate schedule for Tax Year 2024 (trusts and estates)
+    Taxable income:
+        Over       But not over                   Pay      + percent on excess                 of the amount over
+     $           0 $       3,100 $                    --                 3.75%                 $                 0
+             3,100         9,850                    116.25               4.75%                               3,100
+            9,850       --                         436.88                5.99%                              9,850
+    Table is for non-grantor trusts and non-bankruptcy estates. To calculate income tax for grantor trusts and bankruptcy
+    estates, use Personal Income Tax table.
+
+
+
+
+                                      RHODE ISLAND DIVISION OF TAXATION - PAGE 2 OF 4
+Withholding tables, W-4 withholding certificate
+Employers use withholding tables to calculate how much to withhold from an
+employee’s pay for Rhode Island Personal Income Tax purposes. The booklet of income
+tax withholding tables for Tax Year 2024 is posted on the Division’s website. In addition
+to the withholding tables, the Withholding Tax Booklet also includes a payment
+calendar listing the due dates for submitting the tax withheld to the Division, as well
+as a copy of the 2024 version of Form RI W-4, “Employee’s Withholding Allowance
+Certificate.”
+
+
+                       The following items are for the 2023 Tax Year:
+
+Social Security and pension modification amounts for Tax Year 2023
+The Division of Taxation has set key numbers associated with the Social Security and
+pension/annuity/401(k) modifications for the 2023 Tax Year. The Division has also
+established the maximum credit amount for the statewide property-tax relief credit
+(Form RI-1040H) for the 2023 Tax Year. These numbers apply to the tax year beginning
+on or after January 1, 2023, and will appear on forms and instructions during the filing
+season which begins in January 2024.
+
+Social Security
+Rhode Island legislation enacted in 2015 established a modification involving the
+Personal Income Tax. Effective for tax years beginning on or after January 1, 2016, the
+modification decreases federal adjusted gross income (AGI) for Rhode Island purposes
+for qualifying taxpayers who receive Social Security benefits. In general, a taxpayer is
+eligible for the modification if all three of the following conditions are met:
+         The taxpayer’s federal AGI includes taxable income from Social Security;
+         The taxpayer has reached “full retirement age” as defined by the Social
+          Security Administration; and
+         The taxpayer’s federal AGI is below a certain amount (see following table).
+
+             Social Security modification – income limits by Tax Year
+                      Filing status                              2022                     2023
+            Single                                                 $95,800                 $101,000
+            Married filing jointly*                                $119,750                $126,250
+            Head of household                                      $95,800                 $101,000
+            Married filing separately                              $95,800                 $101,025
+            * Or qualifying widow or widower. For more information on this modification, see Rhode Island
+            General Laws § 44-30-12.
+
+
+
+
+Pensions, 401(k) plans, annuities, etc.
+In 2016, Rhode Island legislation established a new modification involving the Personal
+Income Tax. Effective for tax years beginning on or after January 1, 2017, the
+modification decreases federal adjusted gross income for Rhode Island purposes for
+qualifying taxpayers who receive income from 401(k) plans, 403(b) plans, private‐sector
+pensions, federal government pensions, state government pensions, local government
+pensions, federal Thrift Savings Plan, annuities, and/or certain other sources.
+
+In general, a taxpayer is eligible for the modification if all three of the following
+conditions are met:
+
+
+
+
+                                 RHODE ISLAND DIVISION OF TAXATION - PAGE 3 OF 4
+           The taxpayer’s federal AGI includes taxable income from pensions, 401(k)
+            plans, annuities, and/or other such sources;
+           The taxpayer has reached “full retirement age” as defined by the Social
+            Security Administration; and
+           The taxpayer’s federal AGI is below a certain amount (see following table).
+
+      Pension/401(k)/Annuity modification – income limits by Tax Year
+                         Filing status                                           2022                    2023
+      Single                                                                       $95,800                $101,000
+      Married filing jointly*                                                      $119,750               $126,250
+      Head of household                                                            $95,800                $101,000
+      Married filing separately                                                    $95,800                $101,025
+      * Or qualifying widow or widower.
+      Note: Starting with Tax Year 2023, if the taxpayer meets all requirements, he or she may reduce federal AGI, for
+      Rhode Island tax purposes, by up to $20,000 of federally taxable pension/401(k)/403(b)/annuity income (via the
+      Rhode Island modification). For more information on this modification, see Rhode Island General Laws § 44-30-12.
+
+
+
+
+Property tax relief credit (Form RI-1040H)
+The Division of Taxation has set the maximum property tax relief credit for the 2023
+Tax Year. The credit is claimed on Form RI-1040H. The amount is listed in the following
+table.
+
+      Property tax relief credit – maximum credit amount by tax year
+                                  2022                                                      2023
+                                  $600                                                      $650
+      Note: For Tax Year 2022, the maximum credit amount of $600 was determined by statute. For tax years beginning on
+      or after January 1, 2023, the maximum credit amount is adjusted for inflation. For more information on this credit,
+      see Rhode Island General Laws § 44-33-9. Rules governing credit are shown on Form RI-1040H.
+
+
+
+
+ The Rhode Island Division of Taxation, part of the Rhode Island Department of Revenue, is open to the
+ public from 8:30 a.m. to 3:30 p.m. business days. For more information, contact the Division of Taxation
+ at (401) 574‐8829 or see https://tax.ri.gov/about-us/contact-us.
+
+
+
+
+                                     RHODE ISLAND DIVISION OF TAXATION - PAGE 4 OF 4
+

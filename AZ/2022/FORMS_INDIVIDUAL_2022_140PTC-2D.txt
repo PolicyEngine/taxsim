@@ -1,0 +1,699 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AZ/2022/FORMS_INDIVIDUAL_2022_140PTC-2D.pdf
+SHA-256 of the PDF: 663b00c1acb4e6f1bf02efb104ba6b8d2bbc554a3fdb9358505e18c036d1a8f1
+
+                                                                Arizona Form
+
+
+
+
+DO NOT STAPLE ANY ITEMS TO THE CLAIM.
+                                                                                                                                                                                                 Print Return FOR CALENDAR YEAR
+                                                                                                               Property Tax Refund (Credit) Claim                                                                       2022
+                                                             140PTC                                                                                                                                Calculate
+                                                                            You must file this form or Arizona Form 204 by April 18, 2023. Reset   View 140PTC Instructions
+
+                                             82F        Check box 82F if filing under extension              95   Check box 95 if amending claim for tax year 2022
+                                             Your First Name and Middle Initial                                                          Last Name                                                             Your Social Security Number
+                                         1                                                                                                                                                      Enter
+                                                                                                                                                                                                your
+                                             Spouse’s First Name and Middle Initial (if a joint claim)                                   Last Name                                                             Spouse’s Social Security No.
+                                         1                                                                                                                                                      SSN(s).
+
+                                             Current Home Address - number and street, rural route                                                             Apt. No.                          Daytime Phone (with area code)
+                                         2                                                                                                                                                       94
+                                             City, Town or Post Office                                                    State                  ZIP Code                         REVENUE
+                                                                                                                                                                                  -As a serviceUSE   ONLY.
+                                                                                                                                                                                                 to you,  thisDO  NOT
+                                                                                                                                                                                                               form,    MARK
+                                                                                                                                                                                                                     along withIN THIS
+                                                                                                                                                                                                                                other   AREA.
+                                                                                                                                                                                                                                      forms available
+                                        3                                                                                                                                         88 our website, are provided in a fill-in format. Just
+                                                                                                                                                                                  on                                                        x
+                                                                                                                                                                                                                                        89type in your
+                                                                                                                                                                                  data prior to printing the form.
+                                             Your Date of Birth (required)
+                                        79                                                                                                                                        -When this form is printed, a two dimensional (2D) barcode is
+                                                                                                                                                                                  generated that includes the data entered on the form. Using a
+                                             QUALIFICATIONS FOR CREDIT (Check the boxes that apply):                                                                              2D barcode vastly speeds up processing your form.
+                                              4 On December 31, 2022, were you renting or did you own? If you own a                                                Rent Own -Do NOT handwrite any other data on the form other than your
+                                                mobile home but rent the space, check “Rent”....................................................               4     signature.
+                                              5 Were you an Arizona resident for all of 2022?                                                                      Yes     No     81 PM                                 80 RCVD
+                                                                                                                                                                                  -Use the PRINT button at the top of the form to print the form
+                                                If “No”, STOP. You do not qualify .......................................................................      5                once filled.
+                                              6 Did you pay property taxes on your home, pay rent, or pay a combination of                                                        -A high quality printer is necessary to print usable copies of the
+                                                both in 2022? See instructions for qualifications.                                                                                forms. Any laser, ink-jet, or bubble-jet printer in good working
+                                                If “No”, STOP. You do not qualify .......................................................................      6                order should be fine.
+
+                                              7 Is this the only Property Tax Refund being claimed in your household?                                                             -Use the BLACK ink setting of your printer to print the form.
+                                                If “No”, STOP. You do not qualify .......................................................................      7     -Do NOT use the color setting.
+                                              8 Were you age 65 or older in 2022? Enter your birth date in box 79 above....                                    8    
+                                              9 Did you receive Title 16, SSI payments in 2022? If “Yes”, include proof.                                                               Use GREEN buttons to move around the
+                                                If you answered “No” to both 8 and 9, STOP. You do not qualify. .......................                        9                                   return.
+                                             This box may be blank or may contain a printed barcode of data from your return.                   INCOME                                                    Go to Income: Page 2 Part I
+                                                                                                                                               10 Income: from page 2, Part 1, line J, col. 4.......... 10                               0 00
+                                             YELLOW fields are Read-Only. You can not enter data in
+                                             yellow fields.                                                                                     CREDIT
+                                                                                                                   11a If you lived alone, enter credit from Schedule 1,
+                                              These fields are calculated as you fill in the form.                     check the box ............................. 11a  Sch. 1
+                                                                                                                   11b If you didn’t live alone, enter credit from
+                                                                                                                        Schedule 2, check the box ........... 11b  Sch. 2 11                                                              00
+                                                                                                                  12 If you owned your property, enter property
+                                                                                                                       taxes paid during 2022. Include proof .............. 12                                                             00
+                                                                                                                  13 If you rented, enter taxes from Form 201 ........... 13                                                               00
+                                                                                                                  14 2022 property taxes paid. lines 12 + 13............. 14                                                               00
+                                                                                                                  15 Tax Credit: the smaller of line 11 or line 14 ....... 15                                                              00
+                                             16 If you have been claimed as a dependent on anyone else’s tax return, complete the following:
+                                                 Name Of Taxpayer Who Claimed You                                             Social Security Number
+
+
+                                                   Address:
+                                                  If you are not claimed as a dependent on anyone else’s tax return, turn the form over and complete Part 2.                                                      Go to Page 2 Part II
+                                                  If someone else claims you as a dependent, skip lines 17 and 18, and complete line 19.
+                                             17 Credit for increased excise taxes from Form 140PTC, page 2, Part 2, line 6 .............................................................. 17                                               00
+                                             18 Enter the number from page 2, Part 2, line 2, here ...................................................................................... 18
+                                             19 Total Credit: Add lines 15 and 17, and enter the total. See the instructions if you have to file
+                                                Arizona Form 140 or Form 140A .................................................................................................................................... 19                      00
+                                                Direct Deposit of Refund: Check box 19A if your deposit will be ultimately placed in a foreign account; see instructions. 19A
+                                                        C Checking or
+                                                                                    ROUTING NUMBER                                ACCOUNT NUMBER
+                                                   98 S  Savings
+                                                  If this is your first claim for 2022, STOP HERE AND GO TO THE SIGNATURE BOX ON PAGE 2. If
+                                                  this is an amended claim, complete lines 20 through 22, and check box 95 at the top of the form.
+    v1c                                      AMENDED
+                                             20 Enter the amount from line 5 of the worksheet on page 6 of the instructions ................................................................. 20                                           00
+                                             21 Additional refund: If line 19 is larger than line 20, subtract line 20 from line 19 ............................................................. 21                                       00
+                                             22 Amount to pay: If line 19 is less than line 20, subtract line 19 from line 20. Make check payable to
+                                                Arizona Department of Revenue; write your SSN on payment, and include your payment with Form 140PTC ............. 22                                                                       00
+                                                                                                                                                                                                                        Continued on page 2 
+                                        ADOR 10567 (22)       1250
+ Your Name (as shown on page 1)                                                                                                         Your Social Security Number
+
+                                                                                                                        (1)               (2)                  (3)                   (4)
+ Part 1                         Schedule of Household Income                                                           YOU           YOUR SPOUSE         OTHER PERSONS           TOTAL (1+2+3)
+ A                  Salaries, wages, tips, etc., received in 2022 ............................................ A                                                                                  0
+ B                  Dividend and interest income received in 2022 ....................................... B                                                                                       0
+ C                  Business and farm income ....................................................................... C                                                                            0
+ D                  Gain or loss from sale or exchange of property ....................................... D                                                                                      0
+ E                  Pension and annuity income. Include Arizona state and local
+                    retirement benefits, civil service, and military retirement. Do
+                    not include social security or railroad retirement benefits ........................ E                                                                                        0
+F                                                                                                 YELLOW fields
+                    Rent and royalty income ..........................................................................           F                                                                0
+G                                                                                                 are Read Only.
+                    S corporation, partnership, estate, and trust income ...............................                         G                                                                0
+                                                                                                  They are                                                                                        0
+H                   Alimony ....................................................................................................
+                                                                                                  calculated as you H
+ I                  Other Income: Specify source on separate sheet                           ...................................
+                                                                                                  fill in the   form.             I                                                               0
+J                   Total household income: Add lines A through I in column (4). Enter here and on the front of this form, line 10 ........................... J                                  0
+                        Use the amount on line J, column 4, to compute your credit from the proper schedule below.
+                                   2022 Schedule 1                                     2022 Schedule 2
+                                       If you live alone, use this Schedule.                                       If you live with your spouse or another person, use this Schedule.
+              Household                           Tax               Household                   Tax             Household                   Tax              Household                    Tax
+                Income                           Credit               Income                   Credit             Income                   Credit              Income                    Credit
+           $      0 - 1,750                      $502            $ 2,751 - 2,850               $256          $      0 - 2,500              $502           $ 4,001 - 4,150                $256
+             1,751 - 1,850                        479              2,851 - 2,950                234            2,501 - 2,650                479             4,151 - 4,300                 234
+             1,851 - 1,950                        457              2,951 - 3,050                212            2,651 - 2,800                457             4,301 - 4,450                 212
+             1,951 - 2,050                        435              3,051 - 3,150                189            2,801 - 2,950                435             4,451 - 4,600                 189
+             2,051 - 2,150                        412              3,151 - 3,250                167            2,951 - 3,100                412             4,601 - 4,750                 167
+
+                     2,151 - 2,250                390                3,251 - 3,350              145                3,101 - 3,250             390               4,751 - 4,900              145
+                     2,251 - 2,350                368                3,351 - 3,450              123                3,251 - 3,400             368               4,901 - 5,050              123
+                     2,351 - 2,450                345                3,451 - 3,550              100                3,401 - 3,550             345               5,051 - 5,200              100
+                     2,451 - 2,550                323                3,551 - 3,650               78                3,551 - 3,700             323               5,201 - 5,350               78
+                     2,551 - 2,650                301                3,651 - 3,750               56                3,701 - 3,850             301               5,351 - 5,500               56
+                     2,651 - 2,750                279                3,751 and up                 0                3,851 - 4,000             279               5,501 and up                 0
+                                              Enter the amount of credit on the front of this form, line 11.
+ Part 2                         Credit for Increased Excise Taxes                                                                                                  Return to Page 1
+Do not complete Part 2 if you completed line 16 on page 1 of Form 140PTC. Do not complete Part 2 if you were sentenced for at least 60 days of 2022 to
+a county, state, or federal prison. Note: If you are filing a joint Property Tax Credit claim with your spouse, and you are also claiming the ExciseTax Credit
+on Form 140PTC, you cannot claim the Excise Tax Credit for your spouse if your spouse was sentenced for at least 60 days during 2022 to a county, state
+or federal prison.
+ 1                  List dependents. See the instructions.
+                                                    (a)                                              (b)                        (c)                      (d)
+                                           FIRST AND LAST NAME                               SOCIAL SECURITY NO.           RELATIONSHIP        NO. OF MONTHS LIVED
+                                          (Do not list yourself or spouse.)                                                                    IN YOUR HOME IN 2022
+
+                     1a
+                     1b
+                     1c
+ 2                  Enter total number of dependents listed on lines 1a through 1c. Also, enter this amount on Form 140PTC, page 1, line 18 ...... 2
+ 3                  If you are married filing a joint claim, enter the number “2” here. Otherwise, enter the number “1” ............................................... 3
+ 4                  Add the amount on line 2 and line 3, and enter the total .................................................................................................................. 4
+ 5                  Multiply the amount on line 4 by $25, and enter the result ............................................................................................................... 5  00
+ 6                  Enter the smaller of line 5 or $100. Also, enter this amount on Form 140PTC, page 1, line 17 .................................................... 6                           00
+                         Under penalties of perjury, I declare that I have read this return and any documents with it, and to the best of my knowledge and belief, they are
+
+
+
+
+ PLEASE SIGN HERE
+                         true, correct and complete. Declaration of preparer (other than taxpayer) is based on all information of which preparer has any knowledge.
+
+                    YOUR SIGNATURE                                                                         DATE                     OCCUPATION
+
+
+                    SPOUSE’S SIGNATURE                                                                     DATE                     SPOUSE’S OCCUPATION
+
+
+                        PAID PREPARER’S SIGNATURE                                     DATE                  FIRM’S NAME (PREPARER’S IF SELF-EMPLOYED)
+
+
+                        PAID PREPARER’S STREET ADDRESS                                                                                           PAID PREPARER’S TIN
+
+
+                        PAID PREPARER’S CITY                                  STATE              ZIP CODE                                        PAID PREPARER’S PHONE NUMBER
+
+Mail to Arizona Department of Revenue, PO Box 52138, Phoenix, AZ, 85072-2138 (PO Box 29205, Phoenix, AZ 85038-9205 if your return has a barcode).
+ADOR 10567 (22)                                             AZ Form 140PTC (2022)                                                    Page 2 of 2
+                                                                                                                      Return to Page 1
+                                                                                                            Return to Page 1
+                                                    Print the 140PTC Instructions
+                                                                                                             Arizona Form
+2022 Property Tax Refund (Credit) Claim                                                                         140PTC
+NOTICE: If you are age 70 or over and meet certain tests,               •    You were a resident of a nursing home in Arizona. The
+you may be able to defer the payment of your property taxes                  nursing home was subject to and paid property taxes.
+on your home. You should contact your county assessor for                    You used your social security or other personal funds
+details. If you defer your property taxes, you cannot claim the              to pay the nursing home.
+property tax credit for those taxes.                                    •    You were a shareholder of a cooperative corporation
+                                                                             in Arizona. The unit that you lived in was your main
+For information or help, call one of the numbers listed:
+                                                                             home during 2022.
+Phoenix                                      (602) 255-3381
+From area codes 520 and 928, toll-free       (800) 352-4090             •    You were a member of a condominium association in
+                                                                             Arizona. Your unit was your main home during
+Tax forms, instructions, and other tax information
+                                                                             2022.
+If you need tax forms, instructions, and other tax information,
+                                                                        •    You are not filing Form 140EZ. You cannot claim
+go to the department’s website at www.azdor.gov.
+                                                                             the property tax credit on Form 140EZ. You cannot
+Income Tax Procedures and Rulings                                            complete and mail a separate Form 140PTC to claim
+These instructions may refer to the department’s income tax                  that credit, if filing form 140EZ. To claim this credit,
+procedures and rulings for more information. To view or print                you must file using either Form 140 or Form 140A.
+these, go to our website select Reports, Statistics and Legal       If you meet all of 1 through 4, you may claim a refund of
+Research from the main menu then click on Legal Research            Arizona property taxes. Complete Form 140PTC to figure
+and select a Document Type and Category from the drop down          your credit.
+menus.
+Publications                                                        When Should I File Form 140PTC?
+To view or print the department’s publications, go to our           Form 140PTC is due by April 15, 2023. File your claim as
+website and click on Reports, Statistics and Legal Research         soon as you can after January 1, 2023 but no later than April
+from the main menu then click on Publications in the                15, 2023. Because April 15, 2023 falls on a weekend, and
+left-hand column.                                                   April 17, 2023 is a federal holiday, you have until Tuesday,
+                                                                    April 18, 2023 to timely file your 2022 Form 140PTC. We
+Purpose of Form                                                     will disallow your credit if you do not file by April 18, 2023
+Use Arizona Form 140PTC to file an original claim for the           or by the extended due date.
+property tax credit. If you are claiming the property tax credit,   What if I Cannot File on Time?
+you may also use Form 140PTC to claim a credit for increased
+excise taxes.                                                       You may request an automatic 6-month extension if you know
+                                                                    you will not be able to file on time. If you request an extension
+Who Can Use Form 140PTC?                                            to file your 2022 calendar year tax return, your due date is
+File Form 140PTC only if you meet the following:                    October 15, 2023. Because October 15, 2023 falls on a
+1.   You were a resident of Arizona for the whole year              weekend, you have until Monday, October 16, 2023 to
+     (January 1, 2022, to December 31, 2022).                       timely file your 2022 Form 140PTC.
+2.   You were either 65 or older by December 31, 2022, or if        To get a filing extension you can either:
+     you were under age 65, you were receiving Title 16
+                                                                    •   Apply for a state extension (Arizona Form 204). To apply
+     Supplemental Security Income (SSI) payments during
+                                                                        for a state extension, file Form 204 by April 18, 2023. See
+     2022. (You must meet only one of these requirements.)
+                                                                        Form 204 for details. You do not have to include a copy
+     NOTE: If a taxpayer’s 65th birthday was January 1, 2023            of the extension with your return when you file, but make
+     (born 1/1/58), that person would be considered to be age           sure that you check box 82F on page 1 of the return. If
+     65 at the end of 2022 for federal income tax purposes and          you must make a payment, use Form 204, or visit
+     likewise for Arizona income tax purposes.                          www.AZTaxes.gov to make an electronic payment.
+3.   Your total household income was less than $3,751 if you        •   Use your federal extension (federal Form 4868). File your
+     lived alone. If others lived with you, your total household        Arizona return by the same due date. You do not have to
+     income was less than $5,501.                                       include a copy of your federal extension with your return,
+4.   You paid property taxes or rent on your main home in               but make sure that you check box 82F on page 1 of the
+     Arizona during 2022. You may also have paid both                   return.
+     property taxes and rent for the whole year of 2022. If you
+     only paid rent during 2022, you must have rented for the
+                                                                    How do I Amend a Claim?
+     whole year. You also meet this requirement if one of the       Do not file Form 140X to only amend your claim for a
+     following applies:                                             property tax refund.
+
+
+                                                                                                           Return to Page 1
+                                                                                                            Return to Page 1
+                                                                                                             Arizona Form 140PTC
+
+If you need to make changes to your claim once you have                •   Your property tax bill with copies of both the fronts
+filed, you should file a corrected Form 140PTC. Be sure to                 and backs of your canceled checks that were cashed in
+check box 95 at the top of the amended claim form.                         2022.
+Can I e-file Form 140PTC?                                              Renter
+                                                                       When you file your PTC claim, you must include a
+An individual who is filing an individual income tax form              completed Arizona Form 201, Renter's Certificate of Property
+(140 or 140A) and claims a property tax credit on that return is       Taxes Paid. Include this statement with your claim. You
+required to complete Form 140PTC and include it with their tax         must get Form 201 from your landlord. You must fill out lines
+return. If the taxpayer e-files their tax return, Form 140PTC          13 through 15 unless they already contain the correct
+may also be e-filed along with the tax return.                         information. Your landlord must complete and sign the
+A taxpayer who is not filing an individual income tax return but       Form 201. Form 201 provides your proof of property taxes
+qualifies to claim the property tax credit must complete Form          paid from your rent.
+140PTC and mail the completed form to the department.                  If you own a mobile home but rent the space, complete the
+The taxpayer cannot e-file the property tax credit form                Form 140PTC as a renter. Include a completed Form 201 and
+separately. For the mailing address, see Where to Mail Form            a statement showing the property taxes you paid in 2022. See
+140PTC at the end of these instructions.                               the "homeowner" instructions to find out what kind of
+                                                                       property tax statement you should include.
+What Must I Include When I File?
+                                                                       Nursing Home Resident
+When you file a 140PTC claim, you must include certain                 When you file your PTC claim, you must include a
+documents with your claim. Include all required documents              completed Arizona Form 201. Include Form 201 with your
+after page 2 of Form 140PTC. If you do not include the                 claim. You must get Form 201 from your nursing home
+required documents with your PTC claim, the department will            administrator. Your nursing home administrator must
+disallow your claim. To find out what you must include, look           complete and sign the Form 201. The nursing home will let
+at the following list. Find the heading(s) that applies to you.        you know how much of the amount paid to the nursing home
+Title 16 Supplemental Security Income (SSI)                            is allocable to rent.
+Recipient                                                              Shareholder of a Cooperative Corporation
+NOTE: This is not the normal social security disability. This          When you file your PTC claim, you must include a statement
+is for people with limited incomes who are either blind,               that shows your share of the assessed property taxes. Include
+disabled, or over age 65.                                              this statement with your claim. You must get this statement
+                                                                       from the cooperative corporation. You must also include one
+If you are under the age of 65 and qualify to claim this credit
+                                                                       of the following:
+because you are receiving Title 16 (SSI) payments, you must
+                                                                       • A copy of a statement from the mortgage company
+include a statement from the Social Security Administration
+                                                                            showing the corporation's total property tax.
+(SSA) with your claim. The SSI statement must show all of
+the following:                                                         • A copy of the corporation's tax bill stamped "paid."
+1. your name and address,                                              Member of a Condominium Association
+2. your Social Security Number (SSN),                                  When you file your PTC claim, you must include a statement
+3. the payments you received or are due to receive are                 that shows your share of the assessed property taxes. Include
+     Title 16 SSI payments,                                            this statement with your claim.
+4. the period for which you received or are due to receive             You must get this statement from the condominium
+     Title 16 SSI payments, and                                        association. You must also include one of the following:
+5. the date the SSA issued the statement.                              1. A copy of a statement from the mortgage company
+If you are age 65 or over, you do not need to include any                  showing the association's total property tax.
+documents from SSA when you file your claim. Be sure to                2. A copy of the association's tax bill stamped "paid."
+enter your date of birth on page 1 under line 3, in box 79.
+Homeowner
+                                                                       What if a Claimant Died?
+When you file your PTC claim, you must include a copy of a             If a claimant died before filing a return for 2022, the
+statement showing your property taxes that you paid in 2022.           taxpayer's spouse or personal representative may file and sign
+Include this statement with your claim. This statement may be          a Form 140PTC for that person.
+one of the following.                                                  Enter the word "deceased" after the decedent's name in the
+• A copy of your property tax statement from your                      address section of the form. Also enter the date of death after
+     mortgage company.                                                 the decedent's name.
+•   A copy of your paid receipt from your county treasurer.
+
+                                                                   2                                       Return to Page 1
+                                                                                                          Return to Page 1
+                                                                                                            Arizona Form 140PTC
+
+How do I Claim a Refund for a Deceased                                Line 5
+Claimant?                                                             To qualify for the property tax credit, you must have lived in
+If you are claiming a refund, you must complete Arizona               Arizona for the whole year.
+Form 131, Claim for Refund on Behalf of Deceased Taxpayer.            Check "Yes" if you were a resident of Arizona for the whole
+Include this form with the PTC claim.                                 year (from January 1, 2022, to December 31, 2022).
+General Instructions                                                  Line 6 -
+                                                                      Check "Yes" if one of the following applies:
+Taxpayer Identification Number                                        • You paid property taxes on your main home in Arizona
+Make sure that you enter your SSN on your claim. Make sure                during 2022.
+that all SSNs are clear and correct. You may be subject to a          • You paid rent on your main home in Arizona for all of
+penalty if you fail to include your SSN. It will take longer to           2022.
+process your return if SSNs are missing, incorrect, or unclear.       • You paid both rent and property taxes on your main home
+If you are filing a joint claim, enter your SSNs in the same              in Arizona for all of 2022.
+order as your names. If your name appears first on Form               • You were a resident of a nursing home in Arizona. That
+140PTC, make sure your SSN is the first number listed.                    nursing home was subject to and paid property taxes.
+ID Numbers for Paid Preparers                                             You used your social security or other personal funds to
+                                                                          pay the nursing home.
+If you pay someone else to prepare your return, that person
+must also include an ID number where asked. A paid preparer           • You were a shareholder of a cooperative corporation in
+may use any of the following:                                             Arizona. The unit that you lived in was your main home
+                                                                          during 2022.
+•   his or her PTIN,
+                                                                      • You were a member of a condominium association in
+•   his or her SSN, or
+                                                                          Arizona. Your unit was your main home during 2022.
+•   the EIN for the business.
+                                                                      Line 7
+A paid preparer who fails to include the proper numbers may
+                                                                      Check "Yes" if this is the only PTC being claimed in your
+be subject to a penalty.
+                                                                      household.
+Line-by-Line Instructions                                             NOTE: Arizona law allows only one 140PTC claimant per
+Line 1                                                                household per year. If someone else in your household has
+                                                                      already filed a 140PTC claim for 2022, do not file this claim.
+Enter your first name, middle initial, and last name. Enter           If you have already filed a claim for 2022, do not file another
+your SSN in the space provided. If filing a joint claim, enter        Form 140PTC for 2022, unless you are amending your
+your spouse’s name and SSN.                                           original claim for 2022.
+Line 2
+                                                                      To qualify for the tax credit, your answers to questions 5
+Enter your current address. Include your house or building            through 7 must be "Yes."
+number and street or rural route. Include your apartment
+number if you live in an apartment. Include your mobile home          Line 8
+lot number if you live in a mobile home.                              Check "Yes" if you were 65 or older on December 31, 2022.
+Make sure you include your daytime phone number.                      You must enter your date of birth under line 3, in box 79.
+                                                                      If you do not enter your date of birth, your credit may be
+Line 3                                                                disallowed or processing may be delayed.
+Enter the name of your city, town, or post office. Also include
+your state and ZIP code.                                              NOTE: If a taxpayer’s 65th birthday was January 1, 2023
+                                                                      (born 1/1/1958), that person is considered to be age 65 at the
+Enter your date of birth in the space provided.
+                                                                      end of 2022 for federal income tax purposes and likewise for
+Line 4                                                                Arizona income tax purposes.
+Check the box marked "Rent" if one of the following applies:          Line 9
+• You were renting a home.                                            Check "Yes" if you received Title 16 SSI payments in 2022.
+• You were renting an apartment.
+• You were renting a mobile home lot.                                 NOTE: This is not the normal social security disability. This
+                                                                      is for people with limited incomes who are either blind,
+• You were a nursing home resident.
+                                                                      disabled, or over age 65.
+Check the box marked "Own" if one of the following applies:
+• You owned your home on December 31, 2022.                           To qualify for the tax credit you must have answered "Yes" to
+• You paid property tax during 2022.                                  either question 8 or 9.
+• You were a member of a condominium association.
+• You were a shareholder of a cooperative corporation.
+                                                                  3
+                                                                                                           Return to Page 1
+                                                                                                            Return to Page 1
+
+                                                                                                            Arizona Form 140PTC
+
+Page 2, Part 1, Schedule of Household                                 enter the gain. If the result is a loss, enter the amount of the
+Income                                                                loss up to a maximum of ($1,500).
+                                                                      When figuring household income, the maximum net loss of
+Turn the form over and complete the "Schedule of
+                                                                      $1,500 is applicable to each household member who had
+Household Income" under Part 1.
+                                                                      capital gains and losses during the year when the net result for
+You must list all income that you, your spouse, and any other         that person resulted in a loss.
+member of your household received or earned in 2022.
+                                                                      Line E
+Anyone who lives in the same dwelling unit as you is a
+member of your household. Enter the total for each line in            Enter the income that each member of the household received
+column (4).                                                           from pensions and annuities in 2022. You should not include
+                                                                      income from the following sources:
+You must figure the income for each household member.
+                                                                      • social security benefits,
+Household income is the total of each household member's
+                                                                      • railroad retirement benefits, and
+income. Enter your income in column (1). If your spouse
+                                                                      • veteran's disability pensions.
+lived with you, enter your spouse's income in column (2).
+If you lived with another person, enter that person's income in       You must include income from all other pensions and
+column (3). If you lived with more than one other person, fill        annuities. Pension income that you must enter here includes
+out a separate schedule for each person.                              the following:
+                                                                      • all retirement payments from the federal government,
+In the proper column list all income, except as noted below.
+Do not include income from the following:                                  except those listed above,
+• social security benefits,                                           • all retirement payments from the State of Arizona,
+                                                                      • all retirement payments from any local government
+• railroad retirement benefits,
+                                                                           (including police and school districts), and
+• workers' compensation "Loss of Time" insurance
+                                                                      • any IRA distributions.
+     payments,
+                                                                      Line F
+• Arizona unemployment insurance payments,
+                                                                      Enter all rent and royalty income received by each member of
+• veteran's disability pensions,
+                                                                      the household in 2022.
+• welfare payments, surplus food, or other relief provided
+     by a governmental agency,                                        Line G
+• gifts from non-governmental sources, and                            Enter all S corporation, partnership, estate, and trust income
+                                                                      received by each member of the household in 2022.
+• Arizona Form 140PTC refunds received last year.
+                                                                      Line H
+To find out more about household income and adjusted gross
+income for this credit, see the department's ruling, ITR 12-1,        Enter all alimony received by each member of the household
+Defining Household Income for the Purpose of the Property             in 2022.
+Tax Credit.                                                           Line I
+Line A                                                                Enter any other income that each member of the household
+Enter the salaries, wages, tips, commissions, or bonuses etc.,        received in 2022. Include a schedule listing the source of the
+received by each member of the household in 2022.                     income for all amounts listed. If you enter an amount on line I
+                                                                      and do not include a schedule detailing the amount(s) entered,
+Line B
+                                                                      your credit may be denied.
+Enter all dividend and interest income. Enter all amounts
+                                                                      Some examples of income you should enter here are:
+received by each member of the household in 2022. You must
+                                                                      • strike benefits exempt from tax, and
+include interest income that Arizona does not tax. Interest
+                                                                      • unemployment insurance payments from states other than
+income that you must enter here includes the following:
+                                                                         Arizona.
+• interest income from federal obligations (U.S.
+     government interest); and                                        Line J
+• interest income from Arizona municipalities.                        Enter the total of column 4, lines A through I, on line J,
+Line C                                                                column 4, and on the front page, line 10.
+Enter all of the business and farm income. Enter all business         Now return to the front of the form.
+and farm income for each member of the household. If you              Line 11a
+had a business or farm loss, see the department’s ruling,             If you lived alone, enter an "X" in box 11a "Schedule 1.”
+ITR 12-1, Defining Household Income for the Purpose of the            Look at Schedule 1 under Part 1 on the back of the form.
+Property Tax Credit, for more information.                            Under “Household Income”, find the amount you entered on
+Line D                                                                line 10.
+For each member of the household, combine gains and losses            Find the amount shown next to your “Household Income” in
+from the sale or exchange of property. If the result is a gain,       the “Tax Credit” column. Enter that amount on line 11.
+                                                                                                           Return to Page 1
+                                                                  4
+                                                                                                           Return to Page 1
+                                                                                                            Arizona Form 140PTC
+
+Line 11b                                                             NOTE: If you complete line 16, do not complete lines 1
+If you lived with your spouse or one or more other persons,          through 6 on Page 2, Part 2.
+enter an "X" in box 11b "Schedule 2.” Look at Schedule 2             Line 17
+under Part 1 on the back of the form. Under “Household
+                                                                     If you are not claimed as a dependent on anyone else’s tax
+Income”, find the amount you entered on line 10.
+                                                                     return, turn the form over and complete Part 2. If you are
+Find the amount shown next to your “Household Income” in             claimed as a dependent on someone else’s tax return, enter
+the “Tax Credit” column. Enter that amount on line 11.               zero “0” here.
+Line 12 - Complete if You Own Your Home
+If you owned your home, enter the total amount of property           Page 2, Part 2, Credit for Increased Excise
+taxes that you actually paid in 2022.                                Taxes
+Do not include any amount paid for penalties or interest/fees.       Lines 1 through 6
+If you pay your property taxes in two payments, use only             NOTE: The credit on Part 2, line 6, cannot exceed $100 per
+those amounts actually paid in 2022. The following example           household. Do not claim this credit if someone else in your
+will show you how to figure these amounts.                           household has already claimed $100 of the credit.
+                                                                     If someone else in your household has claimed less than $100,
+                                                                     you may claim the credit, if eligible, as long as all credit
+                         Example:                                    claims filed from your household do not exceed $100.
+ John owns his own home. Every year, John pays his                   If you were sentenced for at least 60 days of 2022 to a county,
+ property taxes in two payments. John makes the first                state, or federal prison, you are not eligible to claim the credit
+ payment in October. John makes the second payment in                for increased excise taxes for 2022. In this case, do not
+ March.                                                              complete Part 2.
+ To figure how much property tax John paid in 2022, John             If you are filing a joint return with your spouse, and your
+ must look at taxes paid for both 2021 and 2022.                     spouse was sentenced for at least 60 days during 2022 to a
+ John's 2021 property taxes were                     $600            county, state, or federal prison, you may claim the Excise Tax
+                                                                     Credit if you otherwise qualify to claim the credit, but you
+ John paid 1/2 of his 2021 property taxes on                         cannot claim the credit for your spouse. If your spouse has a
+ October 1, 2021                                     $300            valid SSN, but you do not, neither you nor your spouse can
+ John paid the other 1/2 of his 2021 property                        claim this credit.
+ taxes on March 1, 2022                              $300            For complete information about how incarceration affects this
+                                                                     credit, see the department’s publication, Pub. 709.
+ John's 2022 property taxes were                     $700
+                                                                     If you are married and qualify to claim this credit, you may
+ John paid 1/2 of the 2022 taxes on October 1,
+                                                                     also claim a credit for your spouse. Your spouse must have
+ 2022                                                $350
+                                                                     either a SSN valid for employment or ITIN.
+ John paid the other 1/2 of his 2022 property
+                                                                     Part 2, Line 1 - Dependents
+ taxes on March 1, 2023                              $350
+                                                                     List your dependents. You may claim this credit for
+ During 2022, John paid property taxes for both 2021 and             dependents that are residents of Arizona. You cannot claim
+ 2022. John paid 2021 taxes of $300 on March 1, 2022.                this credit for a dependent that is not a resident of Arizona.
+ John also paid 2022 taxes of $350 on October 1, 2022.               List only those people that qualify as your dependent for
+ John would enter $650 on line 13. This is the amount John           federal income tax purposes. Do not list any dependent that is
+ actually paid in 2022.                                              not an Arizona resident. Enter the following on line(s)
+Line 13 - Complete if You Rented During 2022                         1a through 1d:
+                                                                     1. the dependent's name,
+If you rented during 2022, enter the amount from Arizona             2. the dependent's SSN or ITIN,
+Form 201, Part 3, line 15.                                           3. the dependent's relationship to you, and
+Line 14                                                              4. the number of months the dependent lived in your home
+Add lines 12 and 13.                                                      during 2022.
+Line 15 - Property Tax Credit                                        For federal income tax purposes, a dependent is either a
+                                                                     qualifying child or a qualifying relative. A qualifying child or
+Enter the smaller of line 11 or line 14.
+                                                                     relative must be a U.S. citizen or resident alien, or a resident
+Line 16                                                              of Canada or Mexico. There is an exception for certain
+Complete line 16 if someone else claimed you as a dependent          adopted children.
+on his or her tax return. Enter the name, address, and SSN of        To claim a qualifying child as a dependent for federal
+the person who claimed you as a dependent.                           purposes, you must meet the following five tests:
+                                                                 5                                         Return to Page 1
+                                                                                                               Return to Page 1
+                                                                                                                Arizona Form 140PTC
+
+1.   Relationship test. The child must be your son, daughter,             Direct Deposit of Refund
+     stepchild, foster child, brother, sister, half brother, half
+     sister, stepbrother, stepsister, or a descendant of any of           Complete the direct deposit line if you want us to directly
+     them.                                                                deposit the amount shown on line 19 into your account at a
+2.   Age test. The child must be under age 19 at the end of the           bank or other financial institution (such as a mutual fund,
+     year and younger than you, or under age 24 at the end of             brokerage firm or credit union) instead of sending you a
+     2022 if a full-time student (and younger than you), or any           check.
+     age if permanently and totally disabled.                             NOTE: Check the box on line 19A if the direct deposit will
+3.   Domicile test. The child must live with you for more than            ultimately be placed in a foreign account. If you check box 19A,
+     half of the year. Temporary absences for special                     do not enter your routing or account numbers.
+     circumstances, such as for school, vacation, medical care,           If this box is checked, we will not direct deposit your refund.
+     military service, or detention in a juvenile facility count as       We will mail you a check instead.
+     time lived at home.
+                                                                          Why Use Direct Deposit?
+4.   Support test. The child must not have provided over half
+     of his or her own support during the year.                           •   You get your refund fast!
+5.   Joint Return Test. If the child is married, the child is not         •   Payment is more secure, there is no check to get lost.
+     filing a joint federal return for the year, unless that joint        •   It is more convenient. No trip to the bank to deposit your
+     return is filed only as a claim for refund.                              check.
+To claim a qualifying relative as a dependent for federal                 •   It saves tax dollars. A refund by direct deposit costs less
+purposes, you must meet the following four tests:                             to process than a check.
+1. Relationship Test. The person must be either your                      NOTE: We are not responsible for a lost refund if you enter
+    relative or have lived in your home as a member of your               the wrong account information. Check with your financial
+    household all year. The person cannot be a qualifying                 institution to get the correct routing and account numbers
+    child.                                                                and to make sure your direct deposit will be accepted.
+2. Joint Return Test. If the person is married, he or she
+    cannot file a joint federal return unless the return is filed         Routing Number
+    only as a claim for refund and no tax liability would exist           MAKE SURE YOU ENTER THE CORRECT ROUTING
+    for either spouse if they had filed separate returns.                 NUMBER.
+3. Income Test. The person’s gross income must be less                    The routing number must be nine digits. The first 2 digits
+    than $4,150.                                                          must be 01 through 12 or 21 through 32. Otherwise, the direct
+                                                                          deposit will be rejected and a check sent instead. On the
+4. Support Test. You must have provided over half of the
+                                                                          sample check below, the routing number is 250250025.
+    person’s total support in 2022.
+                                                                          Your check may state that it is payable through a financial
+To learn more about who may be a dependent, see federal
+                                                                          institution different from the one at which you have your
+publication 501.
+                                                                          checking account. If so, do not use the routing number on
+Complete Part 2, lines 2 through 6 as instructed on the form.             that check. Instead, contact your financial institution for the
+Make sure you enter the amount on Part 2, line 6 on                       correct routing number to enter here.
+Form 140PTC, page 1, line 17.
+Now return to the front of the form.
+Line 18
+Enter the number from page 2, Part 2, line 2 here.
+Line 19
+Add the amounts on line 15 and line 17. Enter the total. This
+is your total credit. If you have to file an Arizona Form 140
+enter the amount from Form 140PTC, page 1, line 15 on Form
+140, page 2, line 57 and enter the amount from Form 140PTC,
+page 1, line 17 on Form 140, page 2, line 56.
+If you have to file an Arizona Form 140A enter the amount                 Account Number
+from Form 140PTC, page 1, line 15 on Form 140A, page 1,
+                                                                          MAKE SURE YOU ENTER THE CORRECT ACCOUNT
+line 27 and enter the amount from Form 140PTC, page 1, line
+                                                                          NUMBER.
+17 on Form 140A, page 1, line 26.
+                                                                          The account number can be up to 17 characters (both numbers
+                                                                          and letters). DO NOT include hyphens, spaces or special
+                                                                          symbols. Enter the number from left to right and leave any
+                                                                          unused boxes blank.
+                                                                      6                                          Return to Page 1
+                                                                                                                Return to Page 1
+
+                                                                                                              Arizona Form 140PTC
+
+On the sample check above, the account number is 20202086.              Be sure to enter the correct routing number and account
+Be sure not to include the check number.                                number for your checking or savings account. You will be
+                                                                        charged a $50 NSF (non-sufficient funds) fee if you provide
+Lines 20 through 22
+                                                                        an incorrect routing number or an incorrect account number.
+Skip lines 20, 21, and 22 if this is your original claim.               Check with your financial institution to get the correct account
+Complete lines 20, 21, and 22 only if you are amending a                and routing numbers.
+2022 Form 140PTC claim.
+                                                                        The “E-Check” option in the “Payment Method” drop-down
+Instructions for Amending                                               box will debit the amount from the checking or savings
+                                                                        account that you specify. If you make an electronic payment
+Use this form to correct your credit if Form 140PTC is the              from your checking or savings account, you will receive a
+only form that you have filed. If you filed Arizona Form 140            confirmation number. Please keep this confirmation number as
+or Form 140A with your 140PTC claim, do not use this form               proof of payment.
+to correct your credit. Instead, use Arizona Form 140X.
+Use the following lines to correct an already filed 2022                NOTE: You may not make an electronic payment from your
+Form 140PTC.                                                            checking or savings account if the payment will ultimately be
+Line 20                                                                 coming from a foreign account. In this case, you must pay by
+Use the following worksheet to figure the amount to enter on            check or money order.
+this line.                                                              Credit card payment
+ 1. Enter the total credit you received from your
+                                                                        You can pay with your Visa, MasterCard, Discover, or
+    original 2022 Form 140PTC.                       $      .00         American Express credit card. Go to www.AZTaxes.gov and
+ 2. If this is not your first amended claim, enter                      click on the “Make a Payment” link and choose the credit card
+    any additional credit received from previously                      option. This will take you to a third party vendor site
+    filed amended 2022 Form 140PTC claims.           $      .00         (provider). The provider will charge you a convenience fee
+ 3. Add lines 1 and 2. Enter the total.                                 based on the amount of your tax payment. The provider will
+                                                     $      .00
+                                                                        tell you what the fee is during the transaction; you will have
+ 4. If this is not your first amended claim, enter
+                                                                        the option to continue or cancel the transaction. If you
+    any amount of credit you repaid with
+                                                                        complete the credit card transaction, you will receive a
+    previously filed amended 2022 Form 140PTC
+                                                                        confirmation number. Please keep this confirmation number
+    claims.                                          $      .00
+                                                                        as proof of payment.
+ 5. Subtract line 4 from line 3. Enter the result
+    here and on Form 140PTC, line 20.                                   Instructions Before Filing
+                                                     $      .00
+Line 21                                                                 DO NOT STAPLE YOUR RETURN. DO NOT STAPLE
+If line 19 is larger than line 20, subtract line 20 from line 19.       ANY DOCUMENTS, SCHEDULES OR PAYMENT TO
+Enter the difference.                                                   YOUR RETURN.
+This is the amount of additional credit you will receive as a           Check to make sure that your math is correct.
+refund if you owe no other taxes.                                       Make sure you have included all required documents. Sign
+Line 22                                                                 your claim in the space provided on page 2 of the form.
+If line 19 is less than line 20, subtract line 19 from line 20.         Where to Mail Form 140PTC
+Enter the difference. This is the amount of the credit that you
+must repay to the state.                                                If you must file an Arizona income tax return (Form 140 or
+Make your check payable to Arizona Department of Revenue.               Form 140A), include the completed Form 140PTC with your
+Write your SSN and tax year on the check. Include your                  return.
+check with Form 140PTC.                                                 If you do not have to file an Arizona income tax return,
+                                                                        complete only the Form 140PTC and mail to
+The department cannot accept checks or money orders in
+foreign currency. You must make payment in U.S. dollars.                   Arizona Department of Revenue
+                                                                           P O Box 52138
+Electronic payment from your checking or savings                           Phoenix, AZ 85072-2138
+account
+You can make an electronic payment from your checking or
+savings account to pay your balance due for 2022. There is no
+fee to use this method. To make an electronic payment, go to
+www.AZTaxes.gov and click on the “Make a Payment” link.
+
+                                                                    7
+                                                                                                           Return to Page 1
+                                                                            Arizona Form 140PTC
+                                                                         Return to Page 1
+Make sure you put enough postage on the
+envelope
+The U.S. Post Office or United States mail service must
+postmark your return or extension request by midnight
+April 18, 2023.
+The term "United States mail" includes any private delivery
+service designated by the United States Secretary of the
+Treasury pursuant to Internal Revenue Code § 7502(f) and the
+term “postmark" includes any date recorded or marked by any
+such designated delivery service.
+An income tax return that is mailed to the department is timely
+filed if it is delivered on or before its due date. Additionally,
+if the envelope or wrapper containing the return sent through
+the United States mail bears a postmark of the United States
+mail and that tax return is delivered to the department after its
+due date that return will be considered timely filed if all of the
+following apply:
+1. The return was deposited in an official depository of the
+   United States mail;
+2. The date of the postmark is no later than the due date;
+3. The return was properly addressed; and
+4. The return had proper postage.
+If the envelope or wrapper containing a return sent through the
+United States mail bears a private meter postmark made by
+other than the United States mail, the return is treated as
+timely filed if both of the following apply:
+1. The private meter postmark bears a date on or before the
+   due date for filing; and
+2. The return is received no later than the time it would
+   ordinarily have been received from the same point of
+   origin by the same class of U.S. postage. If the return is
+   received by the department within five business days of the
+   private meter postmark date the department will consider
+   this requirement satisfied.
+You may also use certain private delivery services designated
+by the IRS to meet the “timely mailing as timely filed” rule.
+For more information, see the department’s ruling, GTR 16-1,
+Timely Filing of Income or Withholding Tax Returns Through
+the United States Mail.
+
+
+
+
+                                                                     8
+

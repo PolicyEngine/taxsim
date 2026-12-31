@@ -1,0 +1,514 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/OR/2022/schedule-or-wfhdc-inst_101-195-1_2022.pdf
+SHA-256 of the PDF: 11500c54554fa490cabe58f876a06fef1a201fa0908eecc07a907f052cff0f05
+
+                                  Schedule OR-WFHDC Oregon Working Family
+                                Household and Dependent Care Credit Instructions                                         2022
+                                                                    However, if you looked for work but didn’t find employ-
+ Introduction                                                       ment, and you (including your spouse, if filing jointly)
+                                                                    don’t have earned income for the year, you can’t claim
+The Oregon working family household and dependent care
+                                                                    the credit. The expenses may be allowed if you (or your
+(WFHDC) credit is a refundable credit available to low and
+                                                                    spouse, if filing jointly) qualify as a disabled individual or
+middle-income working families with qualifying expenses
+                                                                    a student. Refer to the “Disability” section on page 2 and
+for household services or dependent care. You must have
+                                                                    the “Attending school” section on page 3.
+paid qualified expenses for one or more qualifying individu-
+als (generally a dependent under age 13, or any disabled         2. Your filing status is single, head of household, qualifying
+dependent or spouse) so you (and your spouse, if filing             surviving spouse, or married filing jointly. However, if
+jointly) could work or look for work. The expenses can’t            your filing status is married filing separately, you may
+exceed $12,000 for one qualifying individual, or $24,000 for        qualify in certain circumstances. See “Married persons
+two or more; and they can’t exceed your earned income if            filing separately” on page 4.
+filing as single, or the lesser of each spouse’s earned income   3. The care is for one or more qualifying individuals.
+if filing jointly. For part-year and nonresidents, this credit   4. The person who provided the care isn't your spouse, the
+is prorated based upon your Oregon percentage, line 35, on          parent of your qualifying individual, or a person whom
+Form OR-40-N or Form OR-40-P.                                       you can claim as a dependent. If your child provided the
+                                                                    care, they must have been age 19 or older by the end of
+Read the instructions below to see if you qualify, then com-        2022 and can’t be your dependent.
+plete Schedule OR-WFHDC. You must include this schedule          5. Form OR-40 filers, your adjusted gross income (AGI) on
+with your return to claim the credit.                               Form OR-40, line 7, is less than the limit for your house-
+The WFHDC credit is tied to Internal Revenue Code (IRC)             hold size. Forms OR-40-N and OR-40-P filers, the greater
+Section 21 (federal child and dependent care credit) with a         of your federal AGI on Form OR-40-N or Form OR-40-P,
+few exceptions. You will need to fill out federal Form 2441,        line 29F, or your Oregon AGI on Form OR-40-N or Form
+Child and Dependent Care Expenses, in order to complete             OR-40-P, line 29S, is less than the limit for your household
+this schedule, even if you don’t claim the federal child and        size.
+dependent care credit.
+                                                                                Household size             AGI limit
+You will need access to our WFHDC online calculator or                                 2                    $54,930
+Publication WFHDC-TB to complete the credit computation.                               3                    $69,090
+Both can be found at ­www.oregon.gov/dor. If you don’t have
+                                                                                       4                   $83,250
+access to the internet, contact us. See “Do you have questions
+or need help?” at the end of these instructions.                                       5                    $97,410
+                                                                                       6                   $111,570
+Read these instructions carefully. A penalty of up to 25                               7                   $125,730
+percent of the amount claimed may be charged if you
+                                                                                  8 or more                $139,890
+knowingly claim or knowingly assist someone in claiming
+this credit falsely. The penalty is in addition to the credit
+being adjusted or denied.                                        Definitions
+                                                                 Qualifying individual
+ What's New
+                                                                 A qualifying individual is:
+WFHDC for Students. If you (or your spouse, if filing mar-
+ried filing jointly) were a student during the tax year, you     1. A qualifying child under age 13 whom you can claim as a
+may be eligible to claim the WFHDC credit. Use Schedule             dependent. If the child turned 13 during the year, they are
+OR-WFHDC-ST in addition to Schedule OR-WFHDC to fig-                a qualifying individual for the part of the year they were
+ure your WFHDC credit. Begin by reading the instructions            under 13. If you were divorced or separated, see “Special
+for Schedule OR-WFHDC to see if you qualify.                        rule for children of divorced or separated parents” below.
+                                                                 2. Your disabled spouse who wasn’t physically or mentally
+                                                                    capable of self-care and lived with you for more than half
+ General information                                                of the year.
+                                                                 3. Any disabled person who lived with you for more than
+You can claim this credit if all of the following are true:
+                                                                    half of the year, wasn’t physically or mentally capable
+1. You incurred dependent care expenses so you (and your            of self-care and could be claimed as your dependent, or
+   spouse, if filing jointly) could work or look for work.          could be claimed as your dependent except:
+150-101-195-1 (Rev. 09-20-22)                                                                Schedule OR-WFHDC Instructions, Page 1 of 8
+    a. They had gross income of $4,400 or more;                    Qualified expenses
+    b. They filed a joint return; or
+    c. You (or your spouse, if filing jointly) could be claimed    Qualified expenses include amounts you paid for house-
+       as a dependent on another taxpayer’s 2022 return.           hold services and care of the qualifying individual(s) while
+                                                                   you worked or looked for work. The expenses may also be
+Special rule for children of divorced or separated parents.        allowed if you (or your spouse, if filing jointly) attended
+Even if you can’t claim your child as a dependent, they are        school. If your filing status is married filing joint, both of you
+treated as your qualifying individual if:                          must be working, looking for work or attending school at the
+• The child was a qualifying individual; and                       time the expenses were incurred for the expenses to qualify.
+• You were the child’s custodial parent. The custodial par-        Generally, if you worked or actively looked for work during
+  ent is the parent with whom the child lived for the greater      only part of the period in which you incurred the expenses,
+  number of nights during 2022. If the child was with each         you must figure your expenses for each day worked. How-
+  parent for an equal number of nights, the custodial parent       ever, there are special rules for temporary absences or part-
+  is the parent with the higher adjusted gross income. For         time work. See IRS Publication 503 for more information.
+  details and an exception for a parent who works at night,
+  see federal Publication 501.                                     Note: You may be asked for proof that you worked or looked
+                                                                   for work. You can provide time sheets and pay stubs to show
+The noncustodial parent can’t treat the child as a qualifying      when you were working. You can show your efforts to find
+individual even if that parent is entitled to claim the child as
+                                                                   work with written communication from prospective employ-
+a dependent under the special rules for a child of divorced
+                                                                   ers, as well as details about where and when you applied for
+or separated parents.
+                                                                   work and the results.
+Example 1. Hilda and Roberto are divorced with two chil-
+                                                                   You may include only the expenses you actually paid. Your
+dren. The children live with Hilda in her home for more than
+                                                                   actual expenses can include up to $5,000 ($2,500 if mar-
+half of the year. The children stay with Roberto on certain
+                                                                   ried filing separately) of pre-tax dependent care benefits
+weekends, holidays, and one month during the summer.
+                                                                   described under IRC Section 129. For the purposes of the
+Hilda pays child-care expenses for 11 months during the
+                                                                   WFHDC credit, the following dependent care benefits are
+year. Roberto pays child-care expenses for the one month
+                                                                   considered as being paid by you:
+in the summer when the children are with him. Hilda
+releases the exemption for one child to Roberto. Only Hilda        • Amounts the employer paid directly to either the tax-
+may claim the WFHDC credit because the children are her              payer or to the care provider for the care of the qualifying
+qualifying individuals. Roberto may not claim the WFHDC              person(s) while the taxpayer worked;
+credit for the month he had the children and worked because        • The fair market value of care in a daycare facility provided
+he doesn’t have a qualifying individual.                             or sponsored by the employer; and
+Example 2. Jaxon and Brenda live together but aren’t mar-          • Pre-tax contributions the taxpayer made under a depen-
+ried. They have a child together who lives with them. Based          dent care flexible spending arrangement (FSA).
+upon the special rules for divorced or separated parents,          Note: The dependent care benefits will be included in the
+Jaxon qualifies to claim the child as a qualifying individual      total expenses you paid; however, the expense limitation
+(even if he decides to let Brenda claim the child as a depen-      ($12,000 for one qualifying individual or $24,000 for two or
+dent). Jaxon will include the child in his household size          more qualifying individuals) will be reduced by the pre-tax
+calculation; Brenda will not. They can't split the exemption       amount (line 17).
+or WFHDC credit.
+                                                                   You can’t claim expenses that are paid by someone else, such
+Disability                                                         as a state assistance agency, family member, or the child’s
+                                                                   other parent.
+An individual is disabled if they are physically or mentally
+incapable of self-care as a result of a physical or mental         Qualified expenses don’t include amounts you paid for:
+impairment that causes the individual to be incapable of           • Public or private school (K–12).
+caring for their hygiene or nutritional needs, or requires         • Summer school or tutoring.
+full-time attention of another person for their own safety or      • Sports.
+the safety of others.                                              • Overnight camps.
+The inability of an individual to engage in any substantial        • Child support payments.
+gainful activity or to perform the normal household functions      • Food, lodging, gas, or supplies.
+of a homemaker or care for minor children by reason of a           • Late payments and most fees (see federal Publication 503
+physical or mental impairment doesn’t by itself establish that       for more information).
+the individual is physically or mentally incapable of self-care.
+                                                                   For expenses for after-school activities and boarding school,
+If you are disabled, you may still qualify for the credit even     only the portion that is for dependent care is eligible for this
+if you had no earned income, see the "Earned Income" sec-          credit. The dependent care portion of the expenses must be
+tion, page 4 of the instructions.                                  listed separately to qualify.
+150-101-195-1 (Rev. 09-20-22)                                                                  Schedule OR-WFHDC Instructions, Page 2 of 8
+Medical expenses. If you itemized your deductions                  or someone with whom you have a personal relationship
+for Oregon, some disabled spouse and dependent care                with, such as a friend. Those who pay child-care expenses
+expenses may qualify as medical expenses. You can use              by check are generally better able to prove that they paid the
+these expenses for either the WFHDC credit or as a medical         expenses claimed. Acceptable proof of payment includes,
+expense deduction, but not both. If your expenses qualify          but isn’t limited to:
+as both, see the instructions for Schedule OR-A for more
+                                                                   • Cancelled check (front and back).
+information.
+                                                                   • Money order stub, along with a corresponding bank state-
+                                                                     ment showing the withdrawal.
+Provider
+                                                                   • Cashier’s check, along with a corresponding bank state-
+A provider is an individual or organization that provides            ment showing the withdrawal.
+household services or care for the qualifying individual.          • Duplicate check, along with a corresponding bank state-
+The person who provided the care can’t be your spouse, the           ment showing the withdrawal.
+parent of your qualifying individual, or a person whom you         • Bank statement showing the cash withdrawal, along with
+can claim as a dependent. If your child provided the care,           receipts or detailed year end statement.
+they must be age 19 or older by the end of 2022, and they          • Electronic history report or statement showing money
+can’t be your dependent.                                             was sent by you, to whom it was sent and indicate what
+                                                                     the payment was for.
+If the provider is a dependent care center, the center must
+meet all applicable state and local regulations. A dependent       Acceptable receipts must be received at the time of pay-
+care center is a place that provides care for more than six        ment, must match the proof of payment, and must include
+people (other than people who live there) and receives a fee,      the following:
+payment, or grant for providing services for any of those          • Qualifying individual’s full name.
+people, even if the center isn’t run for profit.                   • Dates of care.
+                                                                   • Date and amount paid.
+Household services                                                 • Name of the person or agency paying.
+Household services are services needed to care for the quali-      • Provider’s name, address, and phone number.
+fying individual, as well as to run the home. They include,        • Provider’s SSN, individual taxpayer identification number
+but aren’t limited to: the services of a cook, maid, babysitter,     (ITIN), or federal employer identification number (FEIN).
+housekeeper, or cleaning person if the services were partly        • Method of payment (check, money order, cash, etc.).
+for the care of the qualifying individual. Don’t include ser-      If you have more than one qualifying individual, be sure the
+vices of a chauffeur or gardener. You can also include your        information is listed separately for each.
+share of the employment taxes paid on wages for qualifying
+child and dependent care services.                                 Important: We may ask that your provider fill out Form
+                                                                   OR-PS to verify the amount you paid. Documents provided
+Care of the qualifying individual                                  won’t be returned. Ask for a signed receipt from your pro-
+                                                                   vider each time you pay for care.
+Care includes the cost of services for the qualifying indi-
+vidual’s well-being and protection. It doesn’t include the         Example 3. Mary has two children and works full-time.
+cost of food, lodging, education, clothing, or entertainment.      Mary’s friend, Connie, is her child-care provider. Mary pays
+                                                                   Connie $500 a month in cash. During the processing of her
+You can include the cost for care provided outside your            tax return, Mary was asked for proof of expenses. She didn’t
+home for your dependent child or for any other qualifying          provide receipts or other proof of payment, so her credit was
+individual who regularly spends at least eight hours a day         denied. Mary filed a written objection and provided receipts
+in your home.                                                      that Connie filled out after the credit denial. Mary can’t be
+You can include amounts paid for items other than the care         allowed the credit because the receipts weren’t provided to
+of your child (such as food and schooling) only if the items       her at the time of payment and she has no other proof that
+are incidental to the care of the child and can’t be separated     she paid Connie.
+from the total cost. You can include the cost of a day camp,
+                                                                   Submitting proof of qualified expenses. If we ask for proof
+even if it specializes in a particular activity, such as com-
+                                                                   of your qualified expenses, you can submit your documents
+puters or soccer. See "Qualified expenses" in the definition
+                                                                   online. Visit www.oregon.gov/dor and look for Revenue
+section for more information on what can be included.
+                                                                   Online. You also have the option to mail your documents.
+                                                                   Follow the instructions included in the letter requesting the
+Proof of qualifying individual’s care expenses                     information.
+You must be able to prove that you paid qualified expenses
+in order to claim this credit. Legible proof of both the pay-      Attending school
+ment and the receipt are required for each expense paid.
+                                                                   You (and/or your spouse, if filing jointly) are considered a
+Note: The level of evidence we require increases when pay-         student if you enrolled and attended school as a full or part-
+ments are made in cash or when the provider is a relative          time student in a degree-seeking program and qualified for
+150-101-195-1 (Rev. 09-20-22)                                                                Schedule OR-WFHDC Instructions, Page 3 of 8
+financial aid. A school doesn’t include an on-the job training    4 and 5 or lines 18 and 19. Only one spouse may qualify as
+course, correspondence school, training center or a school        being disabled each month.
+offering courses only through the internet. We may request
+                                                                  Married persons filing separately. Generally, married per-
+a copy of your school records.
+                                                                  sons must file a joint return to claim the WFHDC credit. If
+You may still qualify for the credit even if you had no earned    your filing status is married filing separately and all of the
+income. See the "Earned Income" section below.                    following apply, you’re considered unmarried for purposes
+                                                                  of this credit and may claim the credit if all other credit
+In order to qualify as a student, your Oregon AGI on Form
+                                                                  requirements are met:
+OR-40, line 7, must be less than the limit for your household
+size. Forms OR-40-N and OR-40-P filers, the greater of your       • You lived apart from your spouse for the last six months
+federal AGI on Form OR-40-N or Form OR-40-P, line 29F, or           of 2022;
+your Oregon AGI on Form OR-40-N or Form OR-40-P, line             • Your home was a qualifying individual’s main home for
+29S, must be less than the limit for your household size.           more than half of 2022; and
+                                                                  • You paid more than half of the cost of keeping up that
+                  Household size     AGI limit                      home for 2022.
+                                2     $20,141                     See IRS Publication 501 for information and a worksheet for
+                                3     $25,333                     keeping up a home. Note: We may ask for proof that your
+                                                                  qualifying individual lived with you or that you and your
+                                4     $30,525
+                                                                  spouse lived apart.
+                                5     $35,717
+                                                                  Example 4. Andrew separated from his spouse in March.
+                                6     $40,909
+                                                                  He isn’t separated under a divorce decree or separate main-
+                                7     $46,101                     tenance agreement. Andrew maintains a home for himself
+                       8 or more      $51,293                     and Logan, his disabled brother. Logan is permanently
+                                                                  and totally disabled and goes to an adult care center while
+                                                                  Andrew is at work.
+Financial aid. You must have qualified to receive financial
+aid as either a full-time or part-time student. However, to       Andrew can’t claim Logan as a dependent because Logan’s
+qualify, you are not required to have received the financial      gross income is more than $4,400. Because Andrew isn’t able
+aid. If you do not qualify for financial aid, you cannot claim    to claim Logan as a dependent, and he is still married as of
+WFHDC for the dependent care expenses when you were               the end of the year, he can’t use the head of household filing
+attending school.                                                 status. Andrew will instead file as married filing separately.
+For more information, see Schedule OR-WFHDC-ST                    Andrew is able to claim the credit with Logan as his qualify-
+Instructions.                                                     ing individual, even though Andrew uses the married filing
+                                                                  separately filing status, because:
+Earned income                                                     • He didn’t live with his spouse for the last six months of
+Generally, the earned income amounts for the WFHDC                  the year;
+credit are tied to IRC Section 21. Earned income amounts          • He has maintained a home for himself and Logan (a
+are reported on federal Form 2441, lines 4 and 5. If you did        qualifying individual) since he separated from his spouse
+not qualify for the federal credit because of your non-taxable      in March;
+dependent care benefits, your earned income amounts are           • He maintains his own household and provides more than
+reported on Form 2441, lines 18 and 19.                             half of the cost of maintaining that home for himself and
+                                                                    Logan; and
+Forms OR-40-N and OR-40-P filers, only consider the               • Andrew pays an adult care center to care for Logan to
+amounts that are taxable to Oregon when calculating your            allow him to work.
+earned income. Earned income taxable to Oregon includes
+income earned while working in Oregon as a nonresident
+plus all earned income earned while a resident (if applicable),   Form instructions
+unless the income is exempt from Oregon tax.
+                                                                  You must complete the entire schedule and submit it with
+Your earned income must be greater than $0 to claim this          your Oregon return. Failure to include a completed schedule
+credit unless you (or your spouse, if filling jointly) qualify    may result in both a delay and denial of your WFHDC credit.
+as a student or are disabled.                                     Your refund may take longer to process when claiming
+                                                                  this credit.
+Disabled. If you’re married filing jointly and you or your
+spouse were disabled, you may count $250 ($500 if two or
+more qualifying individuals were cared for) per month
+                                                                  Check the boxes
+towards earned income for each month or portion of a month        Attending school. Check this box if you or your spouse, if
+that the qualifications for being disabled are met. These         filing jointly, qualify as a student and paid care expenses
+amounts are already included in federal Form 2441, lines          while attending school. We may request a copy of your
+150-101-195-1 (Rev. 09-20-22)                                                               Schedule OR-WFHDC Instructions, Page 4 of 8
+school records. For requirements, see “Attending school” in      Relationship code table
+the definition section.
+                                                                 Title          Code Relationships included
+Disabled. Check this box if you’re married and either you        Son/Daughter    SD Son, daughter, adopted child.
+or your spouse weren’t physically or mentally capable of         Stepchild       SC Stepson, stepdaughter.
+self-care. Only one spouse can qualify as disabled. The          Foster child    FC Foster child.
+                                                                 Sibling         SB Brother, sister, half‑brother,
+other spouse must still work or be looking for work. We
+                                                                                     half‑sister, stepbrother, stepsister,
+may request proof of the disability. For requirements, see                           brother‑in‑law, sister‑in‑law.
+“Disability” in the definition section.                          Parent          PT Father, mother, stepfather,
+                                                                                     stepmother, father‑in‑law,
+Example 5. Jean and Glen are married and have three chil-                            mother‑in‑law.
+dren in child care. Jean works full time and Glen doesn’t        Spouse          SP Husband, wife.
+work or attend school and is receiving disability payments.      Grandparent     GP Grandmother, grandfather.
+Despite his disability, Glen is physically and mentally able     Grandchild      GC Grandson, granddaughter.
+to care for himself. Jean and Glen can’t claim this credit for   Aunt/Uncle      AU Aunt, uncle.
+                                                                 Niece/Nephew NN Niece, nephew.
+their child-care expenses because Glen didn’t work, look
+                                                                 Other relative  OR Son‑in‑law, daughter‑in‑law, cousin,
+for work, or go to school; and he is able to care for himself.                       etc.
+                                                                 No relation     NR Any other qualifying individual.
+Section 1—Providers
+Enter the provider's full name or business name and com-
+                                                                 Section 2—Qualifying individuals
+plete address. Enter the rest of the provider’s information.     List each qualifying individual in order from youngest to
+                                                                 oldest. Enter their full name, SSN or ITIN, relationship to
+If you have more than three providers, fill out and include      you (using the codes from the relationship code table), and
+an additional page 2 of Schedule OR-WFHDC. Add the total         date of birth. Check the box if the qualifying individual is
+                                                                 disabled. Don’t list anyone who isn’t a qualifying individual
+from the additional page onto line 4 of the original page 2.
+                                                                 even if you paid for their care.
+Provider’s SSN, ITIN, or FEIN. You must enter your pro-          If you have more than three qualifying individuals, fill out
+vider’s Social Security Number (SSN) or Individual Taxpayer      and include an additional page 3 of Schedule OR-WFHDC.
+Identification Number (ITIN) in the “Provider’s SSN” box or      Add the totals from the additional page onto lines 8, 9, and
+                                                                 10 of the original page 4.
+enter the Federal Employer Identification Number (FEIN) in
+the “Provider’s FEIN” box.                                       Lines 5h, 6h, and 7h. Enter the total amount of expenses paid
+                                                                 for each qualifying individual in lines 5h, 6h and 7h. Include
+If the provider is a tax-exempt organization, leave these two    all expenses that would be considered a qualified expense
+boxes blank and have the provider fill out federal Form W-10.    even if you didn’t pay for them yourself.
+If you file electronically, submit federal Form W-10 with        Lines 5i, 6i, and 7i. Enter the portion of expenses that were
+the Oregon return or as a PDF attachment. If you don’t file      paid by someone else on your behalf, such as the Employ-
+                                                                 ment Related Day Care program, a family member, the
+electronically, include federal Form W-10 with your return
+                                                                 child’s other parent, etc.
+and keep a copy with your records.
+                                                                 Lines 5j, 6j, and 7j. Enter the portion of total expenses that
+Provider’s phone. Enter a daytime phone number for the           you paid or that were deducted from your salary. These are
+provider. We need a current phone number to contact the          your qualified expenses (see page 2).
+provider; otherwise, your refund may be delayed.                 Limitation on qualified expenses. Enter the maximum
+                                                                 amount of expenses that will be allowed on line 16. Enter
+Qualifying individual to provider relationship code.             $12,000 for one qualifying individual or $24,000 for two or
+Identify the relationship of the qualifying individual to the    more qualifying individuals.
+provider using the code from the relationship code table.        The limit doesn’t need to be divided equally between the
+                                                                 qualified individuals. For example, if you paid $2,000 for the
+Amount you paid to provider. Enter the total amount of
+                                                                 care of one qualifying individual and $13,000 for the care
+qualified expenses (see page 2) you paid in 2022 to the pro-     of another qualifying individual, you can use the total of
+vider. Don’t include amounts someone else paid for you.          $15,000 to figure your credit. It’s also possible one qualifying
+
+
+
+150-101-195-1 (Rev. 09-20-22)                                                               Schedule OR-WFHDC Instructions, Page 5 of 8
+individual could have no expenses and a second qualify-            Section 3—Household size calculation
+ing individual could have expenses exceeding $12,000. You
+should list 0 for the first qualifying individual and the actual   Lines 11–15. Generally, your household size is the number of
+amount for the second qualifying individual. The $24,000           people who qualify as your dependents and can be claimed
+limit is still used to figure your credit.                         as an exemption on your 2022 Oregon tax return, who are
+                                                                   related to you by blood, marriage, or adoption, and live in
+Example 6. Lois works for a company that offers dependent          your home.
+care benefits. She contributes $4,000 pre-tax to a flexible
+spending arrangement. Lois’s employer reports the $4,000 of        Household size can include your child for whom you have
+dependent care benefits in box 10 of her W-2. Lois also paid       primary custody, even if you allowed the child’s other parent
+$1,000 with after-tax dollars for qualified expenses. Lois will    to claim the exemption on their tax return. It can also include
+enter $5,000 on line 5h for the total expenses. She will enter     disabled qualifying individuals who are not related to you
+$0 on line 5i and $5,000 on line 5j for the amount she paid.       or who you couldn’t claim on your return because:
+
+Example 7. Thalia receives government assistance to pay            • They had gross income of $4,400 or more; or
+her child-care expenses. The child-care provider charges           • They filed a joint return; or
+Thalia $600 per month to care for her qualifying child. Of         • You (or your spouse, if filing jointly) could be claimed as
+                                                                     a dependent on another taxpayer’s 2022 return.
+the $600 per month, the state paid $450, and Thalia paid a
+co-pay of $150. Thalia’s credit will only be based upon the        Household size can also include your spouse, if you:
+amount she paid herself. Thalia will enter $7,200 ($600 x 12)      • Filed jointly on your federal return;
+on line 5h for the total expenses paid. She will enter $5,400      • Filed separately for Oregon because your residency status
+($450 x 12) on line 5i for the state assistance that was paid        is different; and
+on her behalf. She will enter $1,800 ($150 x 12) on line 5j for    • Lived together for the majority of the year.
+the amount she paid.
+                                                                   Line 14 . Enter the number of people you claimed on your
+Example 8. Wally and Donna are married and have two chil-          tax return who didn’t live with you in your home for more
+dren, Amy and Jim. Wally works full time. Donna is unable          than half of 2022. A person can’t be counted in the household
+to work because of an illness that renders her physically          size calculation on more than one return.
+and mentally unable to care for herself. A home care worker
+                                                                   Example 10. Eduardo and Paula are unmarried and are the
+comes to their home daily to take care of Donna while Wally
+                                                                   parents of two children: Vivian and Nicolas. They maintain
+is at work. Wally and Donna pay $750 a month for child care
+                                                                   separate households and have joint custody of the children.
+($450 per month for Amy’s care and $300 per month for Jim’s
+                                                                   Because the children live with Paula more than half the year,
+care). They also pay $800 a month for Donna’s care.
+                                                                   they are her qualifying individuals even though she releases
+Wally and Donna will enter $5,400 ($450 x 12) on lines 5h and      the exemption for Vivian and allows Eduardo to claim her
+5j for Amy’s care. They will enter $3,600 ($300 x 12) on lines     instead. Only Paula may claim the credit based on the child-
+6h and 6j for Jim’s care. They will enter $9,600 ($800 x 12)       care expenses she paid because she is the custodial parent.
+on lines 7h and 7j for Donna’s care. For their total qualified
+                                                                   Paula’s household size is three (her and both children). She
+expense on line 8 and line 10, they will enter $18,600 ($5,400
+                                                                   will enter “2” on line 11, “1” on line 12, and a total of “3” on
++ $3,600 + $9,600).
+                                                                   lines 13 and 15.
+If you paid for the expenses in a different year than the
+                                                                   Example 11. Justin and Cortney have never been married
+care was provided, claim the credit in the later year in
+                                                                   and have two children: Kyle, who lives with Justin all year,
+which expenses were paid or care was provided. See below
+                                                                   and Michael, who lives with Cortney all year. In the summer,
+to ensure you claim the credit in the correct tax year.
+                                                                   each child spends one month with the child’s other parent
+• If the expenses were paid in 2021 for care provided in 2022,     and sibling. Both Kyle and Michael live with Justin in July
+  claim the expenses in 2022.                                      and both children live with Cortney in August. In addition
+• If the expenses were paid in 2022 for care provided in           to the child care for the child that lives with them, each par-
+  2021, see the instructions for line 28 (under the Section 4      ent also has daycare expenses during those months where
+  instructions).                                                   both children are living in the parent’s home.
+• If the expenses were paid in 2022 for care provided in 2023,
+                                                                   Justin may claim one qualifying individual because Kyle
+  claim the expenses in 2023.
+                                                                   lives with him. He may claim the expenses he paid for
+• If the expenses were paid in 2023 for care provided
+                                                                   Kyle. He may not claim the child-care expenses he paid for
+  in 2022, claim the expenses in 2023, using Schedule
+                                                                   Michael because Michael is Cortney’s qualifying individual,
+  OR-WFHDC-PR.
+                                                                   not Justin’s. Cortney may claim one qualifying individual
+Example 9. In December 2022, Jayne pays for the care of her        because Michael lives with her. She may claim the expenses
+disabled mother, who qualifies as her dependent, for the           she paid for Michael, but she may not claim the child-care
+services that will be provided in January 2023. Jayne may          expenses she paid for Kyle because Kyle is Justin’s qualifying
+only claim these expenses in 2023, the later of the years in       child. Justin and Cortney each have a household size of two.
+which the expenses are paid or the services are performed.         They will each enter “2” on lines 11, 13, and 15.
+150-101-195-1 (Rev. 09-20-22)                                                                 Schedule OR-WFHDC Instructions, Page 6 of 8
+Example 12. Jessica and Jay have three qualifying children.        Student imputed income worksheet:
+They also support Jay’s parents who live in Mexico. They
+                                                                   1 Enter the earned income, reported on
+claim seven exemptions on their tax return. Jessica and Jay’s
+                                                                     Form 2441, line 4 (or if aplicable, Form
+household size is five, because only five individuals live in
+their home. They will enter “7” on lines 11 and 13, “2” on           2441, line 18).                                  1.___________
+line 14, and a total of “5” on line 15.                            2 Enter the amount of imputed income
+Example 13. Dominic and Quentin are brothers. They live               you received for being a student that was
+together with their disabled mother, Jenny. Jenny’s care              included on Form 2441, line 4 (or if
+expense for the year is $4,600. Dominic and Quentin each              applicable, Form 2441, line 18). Do not
+pay half of the care expense. Either Dominic or Quentin can           enter imputed income received for being
+claim the dependency exemption for Jenny, but not both.               disabled.                                 2.___________
+They agree that Dominic will claim Jenny as his qualifying         3. Line 1 minus line 2. This is your earned
+individual; therefore, Quentin can’t claim her. Dominic may           income. Enter this amount here and on
+claim the WFHDC credit based on $2,300 of care expenses               Schedule OR-WFHDC, line 20.               3._ _________
+he paid, and a household size of two. Even though Quentin
+                                                                   Student spouse imputed income worksheet:
+paid for care, he may not claim the WFHDC credit because
+Jenny isn’t his qualifying individual.                             1. Enter the earned income, reported on Form
+                                                                      2441, line 5 (or if applicable, Form 2441,
+Section 4—Computation of credit                                       line 19).                                  1._ _________
+Line 16. If you’re claiming one qualifying individual, enter       2. Enter the amount of imputed income your
+$12,000. If you’re claiming two or more qualifying individu-          spouse received for being a student that
+als, enter $24,000.                                                   was included on Form 2441, line 5 (or if
+Line 17. Enter the amount of dependent care benefits as               applicable, Form 2441, line 19). Don't enter
+reported on federal Form 2441, line 28. Use this amount even          imputed income received for being
+if you didn’t claim the federal child and dependent care              disabled.                                    2._ _________
+credit on your federal return. If this amount is more than         3. Line 1 minus line 2. This is your spouse's
+line 16, you can't claim this credit.                                 earned income. Enter this amount here
+                                                                      and on Schedule OR-WFHDC, line 21.           3._ _________
+Lines 20 and 21. If filing jointly, figure your and your
+spouse’s earned income separately. On line 20, enter your          Line 23. Your credit percentage is based upon your house-
+earned income as reported on federal Form 2441, line 4. If         hold size (line 15), your adjusted gross income, and the
+you did not qualify for the federal credit because of your         birthdate of your youngest qualifying individual. Form
+non-taxable dependent care benefits, use the earned income         OR-40 filers, your AGI is the amount on Form OR-40, line 7.
+amount from Form 2441, line 18. Don’t enter any amount less        Forms OR-40-N and OR-40-P filers, your AGI is the larger
+than zero. If you were a student, use the Student imputed          of line 29F or line 29S on your Form OR-40-N or OR-40-P.
+income worksheet below.                                            To determine this percentage, use our WFHDC online calcu-
+On line 21, if you are filing jointly, enter your spouse’s         lator or Publication WFHDC-TB. You can find the publica-
+earned income from federal Form 2441, line 5. If you did not       tion at www.oregon.gov/dor or you can contact us to order it.
+qualify for the federal credit because of your non-taxable         Line 25. If you (or your spouse if married filing jointly) are
+dependent care benefits, use the earned income amount              a qualifying student (see Attending School section above),
+from Form 2441, line 19. Don’t enter an amount less than           complete Schedule OR-WFHDC-ST. Enter the amount from
+zero. If your spouse was a student, use the Student spouse         Schedule OR-WFHDC-ST, line 34. Otherwise, enter 0.
+imputed income worksheet below. If you aren’t filing jointly,
+enter the amount from line 20 on line 21 also.                     Line 27. Form OR-40 filers, enter the amount from line 26.
+                                                                   Forms OR-40-N and OR-40-P filers, multiply the amount on
+Students. If you (or your spouse, if filing a joint return) were   line 26 by your Oregon percentage (Form OR-40-N or Form
+a full-time student for some part of 5 calendar months dur-        OR-40-P, line 35). The amount on line 27 will never be more
+ing the tax year, you are allowed to add $250 (or $500 if you      than the amount listed on line 26.
+have two or more qualifying persons) per month in imputed
+income to the amounts listed on federal Form 2441, lines 4 or      Line 28. If you had qualified expenses for 2021 that
+5. (See the instructions for federal Form 2441 for more infor-     yo u d id n’t p ay u nt i l 20 2 2, yo u m ay b e a bl e t o
+mation.) If you or your spouse added this imputed income           increase the amount of credit you can take in 2022.
+to federal Form 2441, lines 4 or 5, complete the applicable        To deter m i ne you r el ig ibi l it y, complete Sc hedu le
+worksheet(s) below to determine the amount you must claim          OR-WFHDC-PR, then enter the result on line 28. Keep Sched-
+on Schedule OR-WFHDC, lines 20 and 21.                             ule OR-WFHDC-PR with your records.
+
+
+
+
+150-101-195-1 (Rev. 09-20-22)                                                                Schedule OR-WFHDC Instructions, Page 7 of 8
+Example 14. In 2021, Jan and Steve had child-care expenses       If you assist someone in claiming this credit, complete
+of $4,600 for their disabled 10-year old child. Of the $4,600,   Schedule OR-WFHDC-CL. This checklist can be found at
+they paid $4,000 in 2021 and $600 in 2022. Their adjusted        www.oregon.gov/dor/forms. You are responsible for review-
+gross income for 2021 was $50,000. Steve’s earned income         ing the supporting documentation to verify credit eligibility
+of $20,000 was less than Jan’s earned income. Their 2021         and for asking clarifying questions to ensure false informa-
+WFHDC percentage was 0.30 (30 percent). A credit for             tion isn’t supplied. Also, inform the taxpayer a penalty may
+their 2021 expenses paid in 2022 isn’t allowed in 2021. It is    be assessed if they knowingly claim the credit falsely.
+allowed for the 2022 tax year, but they must use their 2021
+WFHDC percentage and adjusted gross incomes to compute
+the amount.                                                      Additional resources
+Jan and Steve will enter $180 ($600 x 0.30) on Schedule OR-      For additional information refer to the following publications:
+WFHDC-PR , line 13 and on Schedule OR-WFHDC , line 28.           • Schedule OR-WFHDC-ST, Oregon Working Family Household
+Example 15. This is the same scenario as Example 14, except        and Dependent Care Credit for Students form.
+Jan and Steve are part-year Oregon residents. Their 2021         • Schedule OR-WFHDC-ST Instructions, Oregon Working
+federal adjusted gross income was $50,000 and their 2021           Family Household and Dependent Care Credit for Students
+Oregon adjusted gross income was $40,000. Their Oregon             instructions.
+percentage is 0.8 (80 percent).                                  • Schedule OR-WFHDC-CL, Due Diligence Checklist for
+                                                                   Claiming the Working Family Household and Dependent Care
+Jan and Steve will enter $144 ($600 x 0.30 x 0.8) on line 15       (WFHDC) credit.
+of Schedule OR-WFHDC-PR, line 15 and on Schedule OR-             • Federal Form 2441, Child and Dependent Care Expenses, and
+WFHDC, line 28.                                                    instructions.
+Line 29. Add lines 27 and 28. This is your WFHDC credit          • Federal Form W-10, Dependent Care Provider’s Identification
+amount. Form OR-40 filers, enter the result on Schedule OR-        and Certification.
+ASC, Section F, using code 895. Form OR-40-N or OR-40-P          • Federal Publication 503, Child and Dependent Care Expenses.
+filers, enter the result on Schedule OR-ASC-NP, Section H,       • Federal Publication 501, Exemptions, Standard Deduction,
+using code 895.                                                    and Filing Information.
+
+
+ Penalty                                                         Do you have questions or need help?
+You may be charged a penalty if you knowingly claim or           ­www.oregon.gov/dor
+knowingly assist someone in claiming this credit falsely. The     503-378-4988 or 800-356-4222
+penalty is up to 25 percent of the amount claimed and is in       questions.dor@​dor.oregon.gov
+addition to the credit being adjusted or denied.
+
+
+
+
+150-101-195-1 (Rev. 09-20-22)                                                               Schedule OR-WFHDC Instructions, Page 8 of 8
+

@@ -1,0 +1,259 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/HI/2024/schcr_i.pdf
+SHA-256 of the PDF: d84b3f713233a6c1bd0c6e24e1a27c0e33dbfbde6180b3cef615b61f3198ecee
+
+SCHEDULE CR                                                       STATE OF HAWAII—DEPARTMENT OF TAXATION                                                                      TAX YEAR
+
+                                                                                                                                                                              2024
+(REV. 2024)
+                                                     SCHEDULE OF TAX CREDITS
+                            or other tax year beginning                                                   and ending
+                                                Attach this schedule directly behind Form N-11, N-15,
+SCHCR_I 2024A 01 VID01
+                                                                N-30, N-40 or N-70NP
+Name(s) as shown on return                                                                                                                      SSN(s) or Federal Employer I.D. No.
+
+
+
+     PART I              Refundable Tax Credits
+
+ 1    Capital Goods Excise Tax Credit (attach Form N-312).................................................................................. 		
+                                                                                                                                                                                 .00       1
+
+
+ 2    Fuel Tax Credit for Commercial Fishers (attach Form N-163). ...................................................................... 		
+                                                                                                                                                                                 .00       2
+
+
+ 3    Motion Picture, Digital Media, and Film Production Income Tax Credit (attach Form N-340)........................
+                                                                                                                                                                                 .00       3
+
+
+ 4    Fill in the appropriate oval to indicate the type of energy system installed and placed in service:                                                          Solar           Wind
+
+
+                                                                                                                                                                                 .00
+      Renewable Energy Technologies Income Tax Credit (For Systems Installed and
+      Placed in Service on or After July 1, 2009) (attach all Form(s) N-342).......................................................... 		                                                  4
+
+
+ 5    Important Agricultural Land Qualified Agricultural Cost Tax Credit (attach Form N-344)............................... 		
+                                                                                                                                                                                 .00       5
+
+
+ 6    Tax Credit for Research Activities (attach Form N-346)................................................................................. 		
+                                                                                                                                                                                 .00       6
+
+
+ 7    Renewable Fuels Production Tax Credit for Tax Years After December 31, 2021 (attach Form N-360)........ 		
+                                                                                                                                                                                 .00       7
+
+
+ 8
+ 9
+      Earned Income Tax Credit (attach Form N-356)............................................................................................ 		
+      Other refundable credits
+                                                                                                                                                                                 .00       8
+
+
+
+
+                                                                                                                                       .00
+      a. Pro rata share of taxes withheld and paid by a partnership or
+          S corporation on the sale of Hawaii real property interests 9a
+
+
+      b.    Credit From a Regulated Investment Company.............                          9b
+                                                                                                                                       .00
+                                                                                                                                       .00
+      c.    Credit for repayment of amounts included in income from
+            earlier years................................................................... 9c
+
+
+
+10
+      d.    Add lines 9a through 9c......................................................................................................................... 		
+      Total Refundable Credits. Add lines 1 through 8 and line 9d. Enter here and on Form N-11, line 32;
+                                                                                                                                                                                 .00      9d
+
+
+      N-15, line 49; N-30, line 12; N-40, Schedule G, line 2; or N-70NP, line 18.
+      Attach this schedule directly behind your Form N-11, N-15, N-30, N-40 or N-70NP. .................................... 		                                                   .00      10
+
+     PART II             Nonrefundable Tax Credits
+11    Income tax paid to another state or foreign country (N-11, N-15, N-40, and N-70NP filers) (Attach
+
+
+                                                                                                                                                                                 .00
+      copy of tax return(s) from other state(s) or federal Form(s) 1116. See Instructions for Schedule CR
+      for more information.)..................................................................................................................................... 		                      11
+
+
+12    Enterprise Zone Tax Credit (attach Form N-756)........................................................................................... 		
+                                                                                                                                                                                 .00      12
+
+                                                              Column (a)                                   Column (c)                                        Column (d)
+                                                       Total Unused Carryover                          Total Credit Applied                           Unused Credit to Carryover
+                                                      Credit from Prior Tax Year                        to 2024 Tax Year                                  to 2025 Tax Year
+
+
+13    Carryover of the Credit for Energy Conservation (attach Form N-323)		
+
+
+                                                                                        .00                                            .00                                       .00      13
+
+
+
+
+SCR1K1W3
+		       ID NO 01 SCHEDULE CR (REV. 2024)
+SCHEDULE CR		                                                                                                                       Page 2
+(REV. 2024)
+                         Name(s) as shown on return                                                         SSN(s) or Federal Employer I.D. No.
+
+
+
+
+                                                    Column (a)                     Column (c)                           Column (d)
+SCHCR_I 2024A 02 VID01                       Total Unused Carryover            Total Credit Applied              Unused Credit to Carryover
+                                            Credit from Prior Tax Year          to 2024 Tax Year                     to 2025 Tax Year
+
+     14   Carryover of the High Technology Business Investment Tax Credit (attach Form N-323)		
+
+
+                                                                         .00                          .00                                 .00          14
+
+
+     15   Carryover of the Cesspool Upgrade, Conversion or Connection Income Tax Credit (attach Form N-323)		
+
+
+                                                                         .00                          .00                                 .00          15
+
+
+     16   Carryover of the Technology Infrastructure Renovation Tax Credit (attach Form N-323)		
+
+
+                                                                         .00                          .00                                 .00          16
+
+
+     17   Carryover of the Hotel Construction and Remodeling Tax Credit (attach Form N-323)		
+
+
+                                                                         .00                          .00                                 .00          17
+
+
+     18   Carryover of the Residential Construction and Remodeling Tax Credit (attach Form N-323)		
+
+
+                                                                         .00                          .00                                 .00          18
+
+
+     19   Carryover Renewable Energy Technologies Income Tax Credit (For Systems Installed & Placed in Service Before July 1, 2009) (attach Form N-323)
+
+
+                                                                         .00                          .00                                 .00          19
+
+
+     20   Carryover of the Organic Foods Production Tax Credit (attach Form N-323)		
+
+
+                                                                         .00                          .00                                 .00          20
+
+
+     21   Carryover of the Renewable Fuels Production Tax Credit (For Tax Years Before January 1, 2022) (attach Form N-323)
+
+
+                                                                         .00                          .00                                 .00          21
+
+
+     22   Carryover of the Capital Infrastructure Tax Credit (attach Form N-348)		
+
+
+                                                                         .00                          .00                                 .00          22
+
+
+     23   Carryover of the Earned Income Tax Credit (attach Form N-356)		
+
+
+                                                                         .00                          .00                                 .00          23
+
+             Column (a)                            Column (b)                      Column (c)                           Column (d)
+      Total Unused Carryover                Total New Credit Claimed           Total Credit Applied              Unused Credit to Carryover
+     Credit from Prior Tax Year                 for 2024 Tax Year               to 2024 Tax Year                     to 2025 Tax Year
+
+
+24   Tax Credit for Low-Income Housing (attach Form N-586)
+
+
+                                 .00                                     .00                          .00                                 .00     24
+
+
+25   Credit for Employment of Vocational Rehabilitation Referrals (attach Form N-884)		
+
+
+                                 .00                                     .00                          .00                                 .00     25
+
+
+
+SCR2K1W3
+		       ID NO 01 SCHEDULE CR (REV. 2024)
+SCHEDULE CR		                                                                                                                          Page 3
+(REV. 2024)
+                     Name(s) as shown on return                                                                SSN(s) or Federal Employer I.D. No.
+
+
+
+
+SCHCR_I 2024A 03 VID01
+
+             Column (a)                        Column (b)                          Column (c)                             Column (d)
+      Total Unused Carryover            Total New Credit Claimed               Total Credit Applied                Unused Credit to Carryover
+     Credit from Prior Tax Year             for 2024 Tax Year                   to 2024 Tax Year                       to 2025 Tax Year
+
+26   Credit for School Repair and Maintenance (attach Form N-330)
+
+
+                             .00                                   .00                                   .00                                 .00     26
+
+
+27   Nonrefundable Renewable Energy Technologies (For systems Installed and Placed in Service on or After July 1, 2009) (attach all Form(s) N-342)
+     Fill in the appropriate oval to indicate the type of energy system installed and placed in service:                   Solar             Wind
+
+
+                             .00                                   .00                                   .00                                 .00     27
+
+
+28   Healthcare Preceptor Income Tax Credit (attach Form N-358)
+
+
+                             .00                                   .00                                   .00                                 .00     28
+
+
+29   Historic Preservation Income Tax Credit (attach Form N-325)		
+
+
+                             .00                                   .00                                   .00                                 .00     29
+
+
+30   Nonrefundable Renewable Fuels Production Tax Credit (For Tax Years Beginning After December 31, 2021) (attach Form N-360)		
+
+
+                             .00                                   .00                                   .00                                 .00     30
+
+
+31   Pass-Through Entity Tax Credit (attach Form N-362)		
+
+
+                                                                   .00                                   .00                                 .00     31
+
+
+
+32   Total Nonrefundable Credits. Add lines 11 and 12 and Column (c) of lines 13 through 31.
+     Enter here and on Form N-11, line 35; N-15, line 52; N-30, line 14; N-40, Schedule G, line 4; or
+     N-70NP, line 20. Attach this schedule directly behind your Form N-11, N-15, N-30, N-40 or N-70NP.                                 .00      32
+
+
+
+
+SCR3K1W3
+		       ID NO 01 SCHEDULE CR (REV. 2024)
+

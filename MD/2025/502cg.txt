@@ -1,0 +1,146 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MD/2025/502cg.pdf
+SHA-256 of the PDF: 8e0a3f2928d010aef85a28ac5480414875dc6778b4a2f57d3ae099bcddd6055f
+
+                MARYLAND
+                  FORM
+                                            CAPITAL GAIN                                                                                                                             2025
+                                            INCOME
+              502CG                         Attach to Forms 502 or 505.
+
+
+
+
+Chapter 604 of the Acts of 2025 imposes a 2% tax on certain capital gain income for individuals with a federal adjusted
+gross income of more than $350,000.
+
+Part 1
+
+
+
+First Name                                                      MI        Last Name                                                                                Social Security Number
+
+
+
+Spouse’s First Name                                             MI        Last Name                                                                                Social Security Number
+
+
+
+
+Part 2
+
+Taxable Capital Gain Income Calculation
+
+1.   Net capital gain income included in Maryland adjusted gross income (Line 1c of Form 502 or Line 7 Column 2
+     of Form 505. If less than or equal to 0 enter 0 and go to Line 9.). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1.                                     00
+1a. Net capital gain income reported on Maryland Schedule(s) K-1. . . . . . . . . . . . . . . . . . . . . 1a.                                                 00
+
+2.   Net capital gain income from the sale or exchange of your primary residence reported on federal Form 8949
+     or 6252 (see instructions). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2.                     00
+
+3.   Net capital gain income from the sale or exchange of assets held in a tax-advantaged retirement savings plan
+     reported on federal Form 1040 Line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3.                            00
+
+4.   Net capital gain income from the sale or exchange of cattle, horses, or breeding livestock reported on
+     federal Form 4797 (see instructions). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4.                           00
+
+5.   Net capital gain income from the sale or exchange of land subject to a conservation, agricultural, or forest preservation
+     easement reported on federal Form 8949 (see instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      5.                      00
+
+6.   Net capital gain income from the sale or exchange of property used in a trade or business reported on
+		federal Form(s) 4797, 8824, or 6252 (see instructions). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                   6.                      00
+
+7.   Net capital gain income from the sale or exchange of affordable housing owned by a nonprofit organization reported
+		on federal Form 1040 Line 7. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          7.                      00
+
+8.   Net capital gain income not subject to additional tax (enter the sum of Lines 2 through 7). . . . . . . . . . . . . . . . . . .                                8.                      00
+
+9.   Net capital gain income subject to additional tax (subtract Line 8 from Line 1. Enter the amount
+     here and on Line 20a of Form 502 or Line 31a of Form 505. If less than 0 enter 0.). . . . . . . . . . . . . . . . . . . . . . . .                              9.                      00
+
+
+
+
+             COM/RAD - 011             09/25
+           MARYLAND
+             FORM
+                              CAPITAL GAIN                                                                                  2025
+                              INCOME
+          502CG               INSTRUCTIONS
+
+
+GENER AL INSTRUCTIONS                                                eral Form 8949 or 6252. Do not include net capital gain income
+                                                                     attributable to a sale totaling $1,500,000 or more. If a primary
+Chapter 604 of the Acts of 2025 imposes a 2% tax on                  residence is owned by a trust, for the period that a beneficiary
+certain capital gain income.                                         is treated under IRC §§ 671 through 679 as the owner of the
+Complete Form 502CG if you or your spouse were required to           trust or the portion of the trust that includes the residence, the
+file a 2025 Maryland individual tax return AND:                      beneficiary will be treated as owning the residence for purposes
+                                                                     of satisfying the 2-year ownership requirement of IRC § 121,
+  1. Reported a federal adjusted gross income of more than           and the sale or exchange by the trust will be treated as if made
+     $350,000 on Line 1 of Form 502 or Line 17, Column 1, of         by the beneficiary. Accordingly, if the proceeds from the sale
+     Form 505; and                                                   are distributed to a beneficiary, net capital gain income is re-
+                                                                     ported by the beneficiary on their Maryland income tax return.
+  2. Reported net capital gain income on federal Form 1040
+                                                                     If the proceeds from the sale are reinvested in the trust, net
+     Line 7.
+                                                                     capital gain income on the sale of a primary residence owned by
+If your federal adjusted gross income is $350,000 or less or         a trust is reported on Form 504CG.
+you have no net capital gain income included in your Maryland
+adjusted gross income, you do not need to complete this form.        Line 3: The sale or exchange of assets held in a cash or de-
+                                                                     ferred arrangement plan under Internal Revenue Code (IRC) §
+Note to members of pass-through entities and                         401(k), a tax-sheltered annuity or custodial account under IRC
+beneficiaries of trusts                                              § 403(b), a deferred compensation plan under IRC § 457(b), an
+                                                                     individual retirement account or individual retirement annuity
+A member of a pass-through entity (PTE) with net capital gain        under IRC § 458, a Roth individual retirement account under
+income from the PTE must report their distributive or pro rata       IRC § 458A, a defined contribution plan, a defined benefit plan,
+share of the PTE’s net capital gain income on the correspond-        or a similar retirement savings plan.
+ing Lines 1-7 of this form. A PTE must report members’ capital
+gain income on Maryland Form 510/511 K-1, Part H, Lines 1-7.         Line 4: The sale or exchange of cattle, horses, or breeding live-
+For additional information, see instructions to Maryland Form        stock reportable on federal Form 4797. If less than 50% of your
+510/511 K-1.                                                         gross income for the taxable year is from farming or ranching,
+                                                                     leave blank.
+A beneficiary of a trust with net capital gain income from the
+trust must report their distributive or pro rata share of the        Line 5: The sale or exchange of land subject to a conservation,
+trust’s net capital gain income on the corresponding Lines 1-7       agricultural, or forest preservation easement reportable on
+of this form. A trust must report beneficiaries’ capital gain in-    federal Form 8949. Do not include any net capital gain income
+come on Maryland Form 504 K-1, Box 9, Lines 1-7. For additional      already reported on Line 2.
+information, see instructions to Maryland Form 504 K-1.
+                                                                     Line 6: The sale or exchange of property used in a trade or
+SPECIFIC INSTRUCTIONS                                                business, the cost of which is deductible under IRC § 179, re-
+                                                                     portable on federal Form(s) 4797, 8824, or 6252. Do not include
+Print or enter all information using blue or black ink               any amounts classified as ordinary gain or the amount of any
+Part 1                                                               recaptured deductions claimable in Parts 2 and 4 of Form 4797.
+
+Enter your first name, middle initial, last name and Social Se-      Line 7: The sale or exchange of affordable housing owned by a
+curity number exactly as entered on your Maryland individual         nonprofit organization.
+income tax return. If you are filing a joint Maryland return, also   Line 8: Add Lines 2 through 7 and enter the result on Line 8.
+enter the name and Social Security number of your spouse.
+                                                                     Line 9: Subtract Line 8 from Line 1 and enter the result on Line
+Form 502CG must be attached to the annual return (Form               9 and Line 20a of Form 502 or Line 31a of Form 505. If less than
+502 or 505).                                                         0 enter 0.
+Part 2
+
+Line 1: Enter the amount of federal net capital gain income in-
+cluded in your Maryland adjusted gross income. Residents use
+Line 1c of Form 502. Nonresidents use Line 7 Column 2 of Form
+505.
+
+Line 1a. Total the net capital gain income amounts from all
+Maryland Schedules K-1 (510/511) and Maryland Schedules K-1
+(504) and enter on Line 1a.
+
+Residents: Total the amounts from Section H, Line 1, Column 1.
+
+Nonresidents: Total the amounts from Section H, Line 1, Column 2.
+
+Attach all Schedules K-1 to your return.
+
+To the extent included in the amount on Line 1, enter the
+net capital gain income from all sources attributable to:
+
+Line 2: The sale or exchange of your primary residence on fed-
+
+
+
+
+         COM/RAD - 011     09/25
+

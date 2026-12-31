@@ -1,0 +1,773 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MI/2025/MI-1040CR-7%20Book.pdf
+SHA-256 of the PDF: f540a3dd0ea1c7546f853e9027b0e6258e9c13d318c56908ddf54589461926f9
+
+  MI-1040CR-7
+
+
+
+
+                                                                                                MICHIGAN 2025
+Home Heating Credit Claim
+
+
+
+                 W W W. M I FA S T F I L E . O R G
+     E-file your Michigan Home Heating Credit Claim (MI-1040CR-7) and eliminate
+     many of the errors that lengthen processing times. E-filed returns are usually
+     processed within 14 business days. Allow 14 days before checking the status of
+     your e-filed return.
+     Visit www.MIfastfile.org for a list of e-file resources, how to find an e-file
+     provider, and more information on free e-file services.
+
+
+
+ FILING DEADLINE. The deadline for filing your 2025 home heating credit is
+ September 30, 2026. The filing of an extension for income taxes does not extend the
+ due date for the home heating credit.
+
+ IMPORTANT INFORMATION. Michigan’s home heating credit is funded by
+ the federal Low-Income Home Energy Assistance Program block grant. If you need
+ assistance paying for your home heating costs, file the home heating credit claim
+ with or without a Michigan Individual Income Tax Return (MI-1040). The credit
+ may be issued directly to your heat provider, or may be issued directly to you as a
+ draft or check. Your credit may be larger or smaller than the credit you received last
+ year because the amount of money Michigan receives from this grant varies every
+ year. For general information visit www.michigan.gov/heatingassistance.
+
+
+FILING DUE DATE: SEPTEMBER 30, 2026
+
+                                                             Scan the QR Code to access the
+                                                             new Michigan Treasury eServices.
+
+
+             W W W. M I C H I G A N . G OV/ TA X E S
+              Issued under Public Act 281 of 1967. This booklet is intended as a guide to
+               help you prepare your credit claim. It does not take the place of the law.
+                                    Tax Information and Assistance
+Tax Assistance                                               Forms
+The Michigan Department of Treasury (Treasury) offers        Find tax forms using the Internet and Telephone Options
+a variety of services designed to assist you, and most are   listed on this page. Commonly used forms are also
+available 24 hours a day, seven days a week.                 available at most public libraries, Northern Michigan post
+                                                             offices, and Michigan Department of Health and Human
+ IMPORTANT: To obtain information about your                 Services (MDHHS) county offices.
+ account using the Internet and Telephone Options listed
+ below, you will need the following information from         Additional Help
+ your return:
+                                                             If you need help completing your credit form, contact
+ • Social Security number (SSN)                              your local community service agency or senior citizen
+ • Tax year of the return                                    center to find out if a volunteer tax assistance program is
+ • Adjusted gross income (AGI) or total household            available in your area.
+    resources                                                Completing Your Forms
+ • Filing status (single, married filing jointly, married    Review your claim for the following common errors that
+    filing separately).                                      may delay your refund:
+Internet Options                                             • The MI-1040CR-7 is a three-page form; all pages must
+www.michigan.gov/iit                                            be completed and filed to be processed
+Find the following information on this website:              • Illegible writing
+• Current year forms and instructions                        • Transposing numbers in the SSN
+• Answers to many tax preparation questions                  • Entering figures on wrong lines
+• Most commonly used tax forms                               • Math errors
+• Free assistance in preparing your return                   • Filling in lines if they do not apply to you or if the
+• Other tax resources.                                          amount is zero
+                                                             • Missing, incomplete, or applied for Social Security
+Select the Michigan Treasury eServices where you can:           number. If your household member does not have an
+ • File your return (no fee)                                    SSN, apply for one through the Social Security
+ • View the status and summary of your return or                Administration. Do not report them on your
+   correspondence                                               MI-1040CR-7, line 16, until you have received their
+ • Ask questions to a non-AI generative Chat Bot                SSN.
+ • Change your address                                       • Failing to report total household resources from all
+ • Submit a response to letters received from Treasury          sources, both taxable and nontaxable
+ • Submit questions and receive responses on your            • Failing to reduce the heating credit by 50 percent when
+   account                                                      heat is included in your rent.
+ • Make payments
+                                                             Before you mail your claim, review it carefully and
+ • Submit an Authorized Representative Declaration
+                                                             make sure it is complete. Keep a copy of your claim and
+   (Power of Attorney), Form 151
+                                                             all schedules for six years.
+ • Request an installment agreement
+ • Submit an Offer in Compromise                             Mail your claim to: Michigan Department of Treasury
+• Request and manage third party access.                                             Lansing, MI 48956
+Telephone Options                                                  You can file a home heating credit for the
+517-636-4486                                                                 current tax year only.
+Automated Information Service
+With Treasury’s automated phone system, you can:             Identity Theft
+• Request the status of your refund                          Tax-related identity theft occurs when someone
+• Check the status of letters you have sent to Treasury      uses your Social Security number to file a tax return
+• Request information on estimated payments                  claiming a fraudulent refund. Refer to the “Identity
+• Order current tax year forms.                              Theft” section on page 4 of the MI-1040 booklet or visit
+While most questions can be answered by the Automated        www.michigan.gov/identitytheft for more information.
+Information Service, customer service representatives
+are available from 8 a.m. to 4:30 p.m., Monday through
+Friday.
+Assistance is available using TTY through the Michigan
+Relay Service by calling 711.
+
+
+2
+                                             General Information
+Important Information for All Claimants                       If you answered yes to either of these questions, you
+                                                              cannot claim a home heating credit. If you answered no
+This booklet contains forms and instructions to file          to both questions, the following must apply in order to be
+and calculate your home heating credit. Please read           eligible for a credit:
+these instructions carefully. The request for your Social
+                                                              • Your homestead must be in Michigan, and
+Security number is authorized under United States Code
+(USC) Section 42. Social Security numbers are used by         • You must own a home or have a lease agreement to pay
+Treasury to conduct matches against benefit income               rent for the home where you live.
+provided by the Social Security Administration and other      • You cannot live in college- or university-operated
+sources to verify the accuracy of the home heating and           housing (including dormitories, residence halls, or
+property tax credit claims filed, for mandatory federal          apartments)
+reporting requirements and to deter fraudulent filings.       • Your household resources must be within the income
+Social Security numbers must be provided for all                 limits listed in Tables A and B on page 23.
+household members. Household members include the              You can have only one homestead at a time and you must
+filer, spouse, dependents and all other individuals who       be the occupant as well as the owner or renter. Your
+normally live with you that are not dependents. All Social    homestead can be a rented apartment or a mobile home on
+Security numbers must be valid and assigned to a U.S.         a lot in a mobile home park. A vacation home or income
+citizen or qualified alien. When full nine-digit Social       property is not considered your homestead.
+Security numbers are not provided or are invalid, the         Your homestead is in your state of domicile. Domicile is
+credit will be denied.                                        the place where you have your permanent home. It is the
+You may claim a home heating credit if you owned or           place to which you plan to return whenever you go away.
+rented a homestead in 2025 regardless if you currently        College students and others whose permanent homes are
+receive Family Independence Program (FIP) assistance or       not in Michigan are not Michigan residents. Domicile
+other public assistance.                                      continues until you establish a new permanent home.
+If you receive FIP assistance, State Disability Assistance    If you owned or rented only part of the year, you must
+(SDA), or you are enrolled with the MDHHS for direct          prorate your credit. See “Part-Year Resident or Occupied
+payment, by law Treasury must send your credit directly       Homestead Less Than 12 Months” on page 5.
+to your heat provider.                                        Spouses who share a home are entitled to only one
+If your heat is provided by DTE Energy, Consumers             home heating credit based upon the number of allowable
+Energy, or SEMCO Energy Gas, your home heating                exemptions in the household or the heating costs for the
+credit may be sent directly to your heat provider.            home, and joint total household resources.
+(See instructions for line 46 on page 10.)                    If you were separated for all or part of the year and file
+If, at the time you file this claim, your heating costs are   a joint federal or Michigan income tax return with your
+included in your rent, your credit must be reduced by 50      spouse, your credit claim is based upon either the heating
+percent. Your credit will be issued as a check, rather than   costs of only one home or the number of exemptions in
+an energy draft (see MI-1040CR-7, lines 10 and 39).           each household. The total household resources must be
+If you file an income tax return (MI-1040), do not staple     the combined income of both spouses for the entire year.
+your home heating credit claim to the MI-1040. Fold it        Spouses who maintain separate homes for the entire
+and leave it loose in the envelope. You cannot apply your     year and do not file joint federal or Michigan income
+home heating credit to your income tax liability.             tax returns may each claim a credit based upon
+If you file a property tax credit claim (Michigan             their separate heating costs or exemptions and total
+Homestead Property Tax Credit Claim (MI-1040CR) or            household resources. Include Married Filing Separately
+Michigan Homestead Property Tax Credit for Veterans           and Divorced or Separated Claimants Schedule
+and Blind People (MI-1040CR-2)) without an MI-1040,           (Form 5049), which can be found on Treasury’s website.
+you should include your home heating credit claim with        If you were separated or divorced during 2025 and do not
+the property tax credit claim form.                           file joint income tax returns, your credit must be based
+Who May Claim a Credit                                        on your share of the heating costs or exemptions before
+                                                              separation, plus your exemptions and individual heating
+This credit helps low income families pay their home          costs after separation. Include a schedule showing your
+heating costs. To see if you may claim a credit, answer the   computation and Form 5049.
+following questions:
+                                                              When to File
+• Are you a full-time student who is claimed as a
+                                                              The final date for filing a 2025 home heating credit is
+   dependent on another person’s income tax return?
+                                                              September 30, 2026. (Your claim must be postmarked
+• Did you live in a licensed care facility for the entire     by September 30, 2026) The filing of an extension for
+   year? (See “Licensed Care Facilities” on page 5.)          income taxes does not extend the due date for the home
+                                                              heating credit. File early to receive priority processing.
+
+                                                                                                                      3
+Amending Your Credit Claim                                     Total Household Resources
+File a new claim form and check the Amended Return             Total household resources are the total income (taxable
+box at the top of page 1 of the form. If applicable, include   and nontaxable) of both spouses or of a single person
+a copy of your heat statement(s).                              maintaining a household. They are AGI, excluding net
+NOTE: An amended MI-1040CR-7 claim requesting                  business and farm losses, net rent and royalty losses, and
+an additional refund will not be accepted after                any carryover of a net operating loss, plus all income
+September 30, 2026.                                            exempt or excluded from AGI.
+                                                               Total household resources must be sufficient to pay
+Exemptions
+                                                               property taxes or rent plus all other living expenses
+You may claim one exemption for each of the following:         unless there are resources available not reportable in total
+• Yourself, unless you are eligible to be claimed as a         household resources. If income appears too low to cover
+   dependent on someone else’s return                          reported living expenses, include an explanation of the
+• Your spouse, unless you are filing a married filing          extenuating circumstances.
+   separately claim                                            Total household resources include the following items
+• Your children who live with you, even if their support       not listed on the form:
+   comes from FIP assistance or someone else. If you do        • Capital gains on the sale of your residence regardless if
+   not have custody of your children, you cannot claim            the gains are exempt from federal income tax
+   them on your MI-1040CR-7, even if you can claim             • Compensation for damages to character or for personal
+   them on your MI-1040                                           injury or sickness
+• Any other dependent who lives with you and for               • An inheritance (except an inheritance from your
+   whom you provided more than half of their support.             spouse)
+A special exemption may be taken if you, your spouse or        • Proceeds of a life insurance policy paid on the death of
+your dependents qualify. Special exemptions are available         the insured (except benefits from a policy on your
+for individuals that are deaf, disabled or blind. An              spouse)
+additional exemption is available for qualified disabled       • Death benefits paid by or on behalf of an employer
+veterans. If your dependent files a credit claim, you or       • Minister’s housing allowance
+your dependent, but not both, may claim the dependent’s
+exemption(s). See instructions for line 15.                    • Forgiveness of debt, even if excluded from AGI
+                                                                  (e.g., mortgage foreclosure)
+Deceased Claimants                                             • Reimbursement from dependent care and/or medical
+If the taxpayer died during 2025, the personal                    care spending accounts
+representative may claim the standard heating credit but       • Scholarships, stipends, grants, and payments, except
+may not claim the alternate heating credit. If your spouse        government payments, made directly to third parties
+died in 2025, use the same number of exemptions you               such as an educational institution or subsidized
+would have used had your spouse lived all year.                   housing project
+The surviving spouse may file a joint claim for 2025.          • Forgiven Paycheck Protection Program loans, include
+Write your name and the deceased’s name and both Social           the amount of the forgiven loan reduced by business
+Security numbers on the MI-1040CR-7. Write “DECD”                 expenses related to payroll, rent and utilities that were
+after the deceased’s name. You must report the deceased’s         not deducted in determining AGI.
+income. Sign the claim on the deceased’s signature line,       Total household resources do NOT include:
+write “Filing as surviving spouse.” Enter the deceased’s
+date of death in the “Deceased Taxpayer” box on the            • Net operating loss deductions taken on your federal
+bottom of page 3 of the form.                                     return
+                                                               • Payments received by participants in the foster
+If filing as a personal representative or claimant for            grandparent or senior companion program
+a single deceased taxpayer or when both taxpayers are
+                                                               • Energy assistance grants
+deceased:
+                                                               • Government payments made directly to a third party
+• You must include a U.S. Form 1310 or Michigan Claim             (e.g., payments to a doctor, GI Bill benefits, payments
+   for Refund Due a Deceased Taxpayer (Form MI-1310)              from a PELL grant to the extent not included in AGI).
+• Enter the name(s) of the deceased person(s) in the              NOTE: If payment is made from money withheld
+   Filer’s and/or Spouse’s name fields with “DECD” next           from your benefit, the payment is part of total
+   to the name(s) and the representative’s or claimant’s          household resources. (For example, the MDHHS may
+   name, title and address in the home address field              pay your rent directly to the landlord.)
+• Use the deceased’s Social Security number on the             • Money received from a government unit to repair or
+   form                                                           improve your homestead
+• Enter the date(s) of death in the designated boxes on        • Surplus food or food assistance program benefits
+   the bottom of page 3
+                                                               • State and city income tax refunds and homestead
+• You must prorate for the number of days from                    property tax credits
+   January 1 until the date of death. See page 5 for more
+   information on prorating the credit.
+4
+• Chore service payments (these payments are income to          a share of the home. Each claimant should file a home
+  the provider of the service)                                  heating credit based on their total household resources
+• The first $300 from gambling, bingo, lottery, awards,         and their share of the heat costs. First, determine the
+  or prizes                                                     standard allowance from Table A on page 23 by adding
+• The first $300 in gifts of cash or merchandise received,      the personal exemptions of all the claimants sharing a
+  or expenses paid on your behalf (rent, taxes, utilities,      home. Divide this standard allowance by the number of
+  food, medical care, etc.) by parents, relatives, or friends   claimants in the home.
+• Amounts deducted from Social Security or Railroad             Example: Three men share an apartment. Each has
+  Retirement benefits for Medicare premiums                     a signed lease and pays 1/3 of the rent. The standard
+• Life, health, and accidental insurance premiums paid          allowance for three exemptions is $1,027. Each person
+  by your employer                                              must use a standard allowance of $342 ($1,027 ÷ 3 = $342)
+                                                                to compute his credit.
+• Loan proceeds
+• Inheritance from a spouse                                     If you are eligible for a special exemption, compute
+                                                                your standard allowance following this example:
+• Life insurance benefits from a spouse
+• Payments from a long-term care policy made to a               Example: Gertrude and Betty share a home and each
+  nursing home or other care facility                           pays one half of the rent. Gertrude is age 59, and Betty
+                                                                is age 65 and totally and permanently disabled. They file
+• Most payments from The Step Forward Michigan
+                                                                separate MI-1040CR-7 claims. They must first divide
+  program
+                                                                $815 (the standard allowance for two exemptions) by two.
+• Compensation for wrongful imprisonment                        Gertrude’s allowance is $408 ($815 ÷ 2 = $408). Because
+For more information on Total Household Resources,              Betty qualifies for a special exemption for being disabled
+visit www.michigan.gov/taxtotalhouseholdresources.              (she is entitled to a disabled exemption until she is eligible
+Special Provisions for Farmers                                  for full Social Security at age 66 and 8 months), she may
+                                                                add the difference between the standard allowance for
+If you received a farmland preservation tax credit in           three ($1,027) and the standard allowance for two ($815)
+2025, you must include it in total household resources.         to $408.
+You may subtract the business portion of your homestead
+                                                                         $1,027 - $815 = $212 + $408 = $620
+property tax credit if you included it in taxable farm
+income.                                                                  $620 is the standard allowance for Betty.
+Licensed Care Facilities                                        If you are eligible for a dependent exemption, compute
+                                                                your standard allowance following this example:
+If you live in a licensed care facility, generally you
+do not qualify for the home heating credit. Licensed            Example: Marlin and Brody share an apartment.
+care facilities include adult foster care homes, licensed       Each person has signed the lease agreement and pays
+homes for the aged, nursing homes, and substance abuse          one-half of the rent in 2025. The standard allowance for
+treatment centers. If you lived in a licensed care facility     two exemptions is $815. Each person must use a standard
+only part of the year, you could qualify for a partial          allowance of $408 ($815 ÷ 2 = $408) to compute the
+credit for the period you lived outside the facility. See       credit.
+“Part-Year Resident or Occupied Homestead Less Than             Brody is eligible for a dependent exemption for his son,
+12 Months” on this page.                                        Logan, so he would then compute his credit as follows:
+If your spouse lives in a licensed care facility and you        The standard allowance as computed above is $408.
+live in the family homestead, you may still qualify for a       Then add the difference between the standard allowance
+credit. File a joint credit claim and do not check a box        for three ($1,027) and the standard allowance for two
+on line 14.                                                     ($815) to $408.
+Subsidized senior citizen apartments are not licensed                    $1,027 - $815 = $212 + $408 = $620
+care facilities. If you live in a subsidized senior citizen              $620 is the standard allowance for Brody.
+apartment, you may apply for a credit.                          Part-Year Resident or Occupied Homestead Less Than
+Standard Credit                                                 12 Months
+The standard credit computation uses standard                   You must prorate your standard allowance for the
+allowances established by law. Use Table A on page 23 to        number of days you owned or rented and occupied
+find the standard allowance for the number of exemptions        your Michigan homestead. For example, you moved to
+you claimed.                                                    Michigan on September 1. It is 122 days from September 1
+Shared Housing Standard Allowance
+                                                                to December 31. Divide 122 by 365 days and multiply
+                                                                the result by your standard allowance. Enter the prorated
+If you share a home but are not the owner or you do             standard allowance on line 36 of your claim.
+not have a contract to pay rent, you cannot claim a
+                                                                If you are a part-year resident, you must include all
+credit.
+                                                                income received from any sources while a Michigan
+When two or more single adults share a home, each may           resident in total household resources.
+claim a credit if each has contracted to pay rent or owns
+                                                                                                                            5
+Alternate Credit                                                 by checking the box on line 46. See the instructions for
+The alternate credit uses heating costs to compute               line 46 on page 10 for more information.
+a home heating credit. Add the amounts you were                  If you receive a draft and your heat provider is not
+billed for heat from November 1, 2024 through                    enrolled in Michigan’s energy assistance program, your
+October 31, 2025 (see instructions for line 13). If you buy      heat is in someone else’s name, or if you use bulk fuel
+bulk fuel (oil, coal, wood, or bottled gas), add your receipts   and have already bought your energy supply for the year,
+to get your total heating cost. Treasury may request             return the draft with a note of explanation to Treasury.
+receipts to verify your heating costs. If your claim is for      Treasury will review your explanation and, if appropriate,
+less than 12 months or your heating costs are currently          reissue your credit in the form of a check. It may take 120
+included in your rent, you cannot claim an alternate             days or more to issue a check to replace the draft.
+credit. You may claim heating costs on your Michigan             If you receive FIP assistance or other MDHHS benefits
+homestead only. You may not claim heating costs on a             or you are enrolled with MDHHS for direct payment, the
+vacation home or a home outside of Michigan.                     law requires your credit to be sent directly to your heat
+For assistance in determining the credit for which you           provider, who will then apply it to your account.
+may qualify, visit www.michigan.gov/heatingassistance.           If your heat is provided by DTE Energy, Consumers
+Credit Payments                                                  Energy, or SEMCO Energy Gas, your home heating
+                                                                 credit may be sent directly to your heat provider.
+If you are responsible for paying your heating bills, State      (See instructions for line 46 on page 10.)
+law requires Treasury to issue your credit in the form of
+a State of Michigan Energy Draft. You can only use the           Hearings
+draft to pay heat bills. Give the draft to your enrolled heat    You have the right to request a hearing if you do not agree
+provider who will apply it to current or future heating          with any action or decision Treasury makes regarding
+bills for your home. If the amount of your draft is more         your home heating credit.
+than you owe, you may request a refund of the difference
+
+
+
+
+6
+                              Line-by-Line Instructions for MI-1040CR-7
+Lines not listed are explained on the form.                     may take 120 days or more to issue a check to replace the
+Amended Return box: If amending your 2025 credit,               draft.
+check the box at the top of the form. See page 4.               Line 11: Based on information you provide in this
+Lines 1, 2 and 3: Enter your name(s), current address,          application, you may be qualified for other support
+and full nine-digit Social Security number(s). If you are       programs. Check this box if you would like the State of
+married filing separately, enter both Social Security           Michigan to investigate and alert you to any opportunities
+numbers but do not enter your spouse’s name. All Social         for other assistance.
+Security numbers must be valid and assigned to a U.S.           Line 13: If you checked the box on line 10 or the
+citizen or qualified alien. When full nine-digit Social         taxpayer died during the tax year and the credit is being
+Security numbers are not provided or are invalid, the           claimed by a personal representative or claimant, skip this
+credit will be denied.                                          line. If you were not a full-year Michigan resident and/
+                                                                or were not billed for 12 months’ heating costs between
+Line 4: Enter your two-digit county code from the               November 1, 2024 and October 31, 2025, skip this line.
+County Code Table on page 23.                                   Otherwise, enter the heating costs you were billed from
+Line 5: Check one box to describe the filer’s homeowner/        November 1, 2024 to October 31, 2025 on your Michigan
+renter status. If the homeowner/renter status is not listed,    homestead. Many fuel companies include the total heating
+mark “Other” and describe.                                      cost for those 12 months on the October bill. If you cannot
+                                                                find your bills or the information is not on your October
+Line 6: Enter your heat provider name code from Table 1 on      bill, contact your heat provider.
+page 11. If you have heat included in your rent, ask your
+landlord to identify the heat provider for your homestead.      Line 14: If you lived in one of the care facilities listed
+                                                                on line 14 for all of 2025, you are not eligible for a home
+Line 7: Enter your three-digit heat type code from              heating credit and should not file this form. If you are
+Table 2 on page 11. The heat type entered here must be for      married and your spouse lived in a licensed care facility
+your primary household heating source. If you have heat         while you lived in your homestead, do not check a box.
+included in your rent, ask your landlord to identify the        Also, do not check the “Licensed Home for the Aged”
+heat type for your homestead.                                   box if you live in subsidized senior citizen housing.
+Line 8: Filing Status. Check the box to identify your           See “Licensed Care Facilities” on page 5.
+filing status. All couples who are married under the laws       Line 15: Exemptions.
+of the State of Michigan, or under the laws of another          Line 15a: Personal Exemption. Enter “1” if you are
+state, and are treated as married for federal tax purposes      single or married filing separately; “2” if you are married
+must claim either married filing jointly or married filing      filing jointly.
+separately status on the home heating credit. If you file
+a joint federal return, you must file a joint home heating      Line 15b: Michigan Special Exemptions: Deaf, Blind,
+                                                                or Certain Disabilities. Complete this line, claiming only
+credit. Married couples who live together all year and file
+                                                                one exemption per person as it applies to you, your spouse
+returns as married filing separately must check the box for     and your dependents. If your dependent files a credit
+joint filing status and include the total household resources   claim, you or your dependent, but not both, may claim
+of both spouses. An individual who became separated             the dependent’s special exemption. You qualify for this
+from their spouse during the tax year but is still married      exemption if you are deaf, blind, hemiplegic, paraplegic,
+as of December 31 and who filed a return as married filing      quadriplegic, or totally and permanently disabled.
+separately should check the married filing separately box
+and include Form 5049. If you filed your federal return         • Deaf means the primary way you receive messages is
+as head of household or qualifying surviving spouse, you             through a sense other than hearing (e.g., lip reading or
+must file the home heating credit as single.                         sign language).
+                                                                • Blind means your better eye permanently has
+Line 9: Residency. Check the box that describes your
+                                                                     20/200 vision or less with corrective lenses, or your
+Michigan residency for 2025. If you and your spouse
+                                                                     peripheral field of vision is 20 degrees or less.
+had a different residency status during the year, check a
+box for each of you. If you checked box c, enter the dates      • Totally and permanently disabled means disabled as
+of Michigan residency in 2025. You must then prorate                 defined under Social Security Guidelines 42 USC 416.
+your standard allowance following the instructions on                If you were age 66 by February 28, 2025, you may
+page 5 for “Part-Year Resident or Occupied Homestead                 not claim an exemption as totally and permanently
+Less Than 12 Months”. If you are a nonresident, you                  disabled.
+are not eligible for the home heating credit; do not file       Line 15c: Qualified disabled veteran. Taxpayers may
+this form. College students and others whose permanent          claim an extra exemption if the taxpayer or spouse is a
+homes are not in Michigan are not Michigan residents.           qualified disabled veteran, or a dependent of the taxpayer
+                                                                is a qualified disabled veteran. To be eligible for the
+Line 10: If your heating costs are included in your rent,       additional exemption an individual must be a veteran
+you must check the box on line 10 and complete line 39 of       of the active military, naval, marine, coast guard, or air
+the form to receive a check. Failure to do so will result in    service who received an honorable or general discharge
+your credit being issued as a draft. You will then have to      and has a disability incurred or aggravated in the line
+return the draft with a note of explanation to Treasury. It     of duty as described in 38 USC 101(16). This additional
+                                                                                                                           7
+exemption may not be claimed on more than one credit           Line 19: Enter the amount to the extent included in AGI
+claim.                                                         from:
+Line 15g: Dependent Adults. Include dependents                 • U.S. Schedule C (Profit or Loss from Business)
+over the age 18 who live with you and for whom you             • Part II (Ordinary Gains and Losses) of the
+provided more than half of their support. If your                  U.S. Form 4797
+dependent files a credit claim, you or your dependent, but
+not both, may claim an exemption for the dependent.            • Part II (Income or Loss from Partnerships and
+                                                                   S Corporations) and Part III (Income or Loss from
+Line 16: To comply with the federal Personal                       Estates and Trusts) of the U.S. Schedule E
+Responsibility and Work Opportunity Reconciliation
+Act (PRWORA), the names, Social Security numbers,              • U.S. Schedule F (Profit or Loss from Farming)
+and status as a dependent and U.S. citizen or qualified        • Include income items reported as a distributive share.
+alien for all household members must be reported. The          If the total is negative enter “0.” Include amounts
+collection of additional demographic information is            from sources outside Michigan. Include the above
+required in accordance with the federal Low Income             federal schedules with your claim.
+Home Energy Assistance Program (LIHEAP) statute                Line 20: Enter the amount to the extent included in AGI
+(Public Law 97-35, as amended), and 45 CFR 96.82. Use
+                                                               from:
+the charts provided to enter this information. Enter both
+filer’s and spouse’s (if filling jointly) age, one ethnicity   • Part I (Income or Loss from Rental Real Estate and
+code, one race code, one gender (biological sex) code, and         Royalties) of the U.S. Schedule E
+check the remaining box, if applicable. For purposes of        • Part IV (Income or Loss from Real Estate Mortgage
+the chart household members include:                               Investment Conduits (REMIC)) of the U.S. Schedule E
+• All those claimed as dependent children on lines 15d             (rents, royalties)
+     through 15f                                               • Part V (Net farm rental income or (loss) from
+• All those claimed as dependent adults other than your            Form 4835) of the U.S. Schedule E.
+     spouse on line 15g                                        If the total is negative enter “0.” Include amounts
+• All other individuals living with you and not                from sources outside Michigan. Include the above
+     already included on lines 15d through 15g.                federal schedules with your claim.
+     Include individuals temporarily absent from the           Line 21: Enter all annuity, retirement, pension, and
+     homestead due to illness or employment. Do not            individual retirement account (IRA) benefits. This should
+     include individuals absent from the homestead for         be the taxable amount shown on your U.S. Form 1099-R.
+     90 consecutive days or more during 2025. Do not           If no taxable amount is shown on your U.S. Form 1099-R,
+     include individuals who are filing a separate form for    use the amount required to be included in AGI. Enter
+     their own home heating credit.                            zero if all of your distribution is from your contributions
+For each household member, enter their SSN, age, one           made with income previously included in AGI. Include
+ethnicity code, one race code, and one gender (biological      reimbursement payments such as an increase in a pension
+sex) code in the appropriate box. For children 12 months       to pay for Medicare charges. Also include the total
+and under, enter one year. Check all the boxes that apply      amount of any lump sum distribution including amounts
+to each household member in the remaining fields. If the       reported on your U.S. Form 4972. Do not include
+SSN is left blank, the credit will be denied.                  recoveries of after-tax contributions or amounts rolled
+                                                               over into another plan (amounts rolled over into a Roth
+If you have more than five household members, complete         IRA must be included to the extent included in AGI).
+the Michigan Home Heating Credit Claim MI-1040CR-7
+Supplemental (Form 4976) on page 21.                           You must include any part of a distribution from a Roth
+                                                               IRA that exceeds your total contributions to the Roth
+Total Household Resources                                      IRA regardless of whether this amount is included in
+You must complete lines 17 through 35 on MI-1040CR-7           AGI. Assume that all contributions to the Roth IRA are
+even if you filed a homestead property tax credit claim        withdrawn first. NOTE: Losses from Roth IRAs cannot
+(MI-1040CR or MI-1040CR-2). Include all taxable and            be deducted.
+nontaxable income you and your spouse received in 2025.        Line 22: Enter net capital gains and losses. This is the
+If your family lived in Michigan and one spouse earned         total of short-term and long-term gains less short-term
+wages outside Michigan, include the income earned both         and long-term losses from your U.S. Schedule D (losses
+in and out-of-state in your total household resources.         cannot exceed $3,000 if single or married filing jointly
+Line 17: Enter all compensation received as an employee.       or $1,500 if married filing separately). Include gains
+Include strike pay, supplemental unemployment benefits         realized on the sale of your residence whether or not these
+(SUB pay), sick pay, or long-term disability benefits,         gains are exempt from federal income tax.
+including income protection insurance and any other            Line 23: Enter alimony received and other taxable
+amounts reported to you on Form W-2.                           income. Only include alimony received if due to a divorce
+Line 18: Do not include business dividend and interest         granted prior to 2019. Other taxable income includes:
+income reported as a distributable share on your federal       awards, prizes, lottery, bingo, and other gambling
+Schedule K-1. See line 19 instructions.                        winnings over $300; farmland preservation tax credits
+                                                               if not included in net farm income on line 19; and
+8
+forgiveness of debt to the extent included in federal AGI        NOTE: If you received a 2025 FEN-851 (include a copy),
+(e.g., mortgage foreclosure).                                    subtract the amount of child support payments entered on
+Line 24: Enter all Social Security, Supplemental                 line 25 from the total MDHHS payments and enter the
+Security Income (SSI), and/or Railroad Retirement                difference here.
+benefits. Include death benefits and amounts received            Line 32: Enter       total   adjustments    from     your
+for minor children or other dependent adults who live            U.S. Form 1040, Schedule 1. Describe adjustments
+with you. Report the amount actually received. Medicare          to income. These adjustments reduce total household
+premiums reported on your Social Security or Railroad            resources and include some of the following:
+Retirement statement should be deducted.                         • Payments to IRAs, SEP, SIMPLE, or qualified plans
+Line 25: Enter child support and all payments received           • Student loan interest deduction
+as a foster parent. NOTE: If you received a 2025                 • Moving expenses incurred by members of the Armed
+Custodial Party (CP) End of Year Statement (FEN-851)                Forces on active duty and, due to a military order,
+showing child support payments paid to the Friend of the
+                                                                    move into or within Michigan because of a
+Court, enter the child support portion here and include a
+                                                                    permanent change in station. Moving expenses when
+copy of the statement. Also see line 30 instructions.
+                                                                    moving out of Michigan cannot be included in “Other
+Line 26: Enter all unemployment compensation received               Adjustments” to reduce total household resources.
+during 2025.                                                     • Deduction for self-employment tax
+Line 27: Enter the value over $300 in gifts of cash or           • Self-employed health insurance deduction
+merchandise received, or expenses paid on your behalf            • Penalty on early withdrawal of savings
+(rent, taxes, utilities, food, medical care, etc.) by parents,
+relatives, or friends. This includes the amount of financial     • Alimony paid if deductible on your U.S. Form 1040
+support you received if you are claimed as a dependent           • Jury duty pay you gave to your employer
+on someone else’s return. Do not include government              • Archer Medical Savings Account (MSA) deduction
+payments made directly to third parties such as an               • Health Savings Account (HSA) deduction
+educational institution or subsidized housing project.           • Any other adjustments to gross income included on
+Line 28: Enter other nontaxable income. This includes:              your 2025 U.S. Form 1040, Schedule 1. This does not
+• Nongovernmental scholarship, stipend or grant                     include Medicaid waiver payments.
+  payments paid directly to an educational institution           Line 33: Enter health insurance premiums, Health
+• Compensation for damages to character or for personal          Maintenance Organization (HMO) premiums, or other
+                                                                 insurance premiums you paid for yourself and your
+  injury or sickness
+                                                                 family. Include the following premiums:
+• An inheritance (except an inheritance from your
+                                                                 • Medical insurance
+  spouse)
+                                                                 • Dental insurance
+• Proceeds of a life insurance policy paid on the death of
+                                                                 • Vision insurance
+  the insured (except benefits from a policy on your
+  spouse)                                                        • Prescription drug plan
+                                                                 • Automobile insurance (medical care portion only).
+• Death benefits paid by or on behalf of an employer
+• Minister’s housing allowance                                   Do not include any insurance premiums deducted on
+                                                                 line 24 or line 32, amounts paid for income protection
+• Forgiveness of debt to the extent not included in              insurance (long-term disability), long-term care
+  federal AGI (e.g., mortgage foreclosure)                       insurance, or amounts paid by an employer with pre-tax
+• Reimbursement from dependent care and/or medical               payroll contributions.
+  care spending accounts.                                        You must reduce an insurance premium by the federal
+For more information, see “Total Household Resources”            premium tax credit received under the Patient Protection
+on page 4.                                                       and Affordable Care Act. Use the 2025 U.S. Premium Tax
+Line 29: Enter        workers’    compensation,     service      Credit Form 8962 to calculate the net insurance premium.
+connected disability compensation and pension benefits           The annual total insurance premium (line 11(a) of U.S.
+from the Veterans Administration. Veterans receiving             Form 8962 or the sum of lines 12(a) through 23(a) of U.S.
+retirement benefits should enter the benefits on line 21.        Form 8962) less the total premium tax credit (line 24 of
+                                                                 U.S. Form 8962) may be claimed.
+Line 30: Enter the total payments made to your
+household by MDHHS and all other public assistance               Your Credit
+payments such as state adoption subsidies. Your 2025             There are two ways to compute a home heating credit: the
+Client Annual Statement (DHS-1241) mailed by MDHHS               standard credit and the alternate credit. If you are eligible
+in January 2026 will show your total MDHHS payments.             to claim either credit, figure your credit both ways and
+Your statement(s) may include the following: FIP                 claim the larger amount.
+assistance, State Disability Assistance (SDA), Refugee           Lines 36 through 38: Standard credit. See Table A on
+Assistance, Repatriate Assistance, and vendor payments           page 23. Find the number of exemptions you are allowed
+for shelter, heat, and utilities.                                and the corresponding income ceiling amount. If your
+                                                                                                                            9
+total household resources are less than this amount, you are     Direct Deposit
+eligible to use this method to calculate your credit.            Check with your financial institution to (1) make sure it
+Example: You and your spouse have three dependent                will accept Direct Deposit, (2) obtain the correct Routing
+children, so you are allowed five exemptions. Your total         Transit Number (RTN) and account number, and (3) if
+household resources are $15,000. This is less than the           applicable, verify that your financial institution will allow
+$41,414 income ceiling for five exemptions. Complete the         a joint refund to be deposited into an individual account.
+form using the standard credit method.                           Direct Deposit requests associated with a foreign bank
+If you are a part-year resident or occupied your homestead       account are classified as International ACH Transactions
+less than 12 months, see page 5 for information on how to        (IAT). If your Direct Deposit is forwarded or transferred
+prorate your standard allowance.                                 to a bank account in a foreign country, it will be returned
+Line 39: If your heat is included in your rent at the            to Treasury. If this occurs, your refund will be converted
+time you file this claim, you must reduce your computed          to a check and mailed to the address on your tax return.
+standard credit by 50 percent (0.50). Multiply line 38 by        Contact your financial institution for questions regarding
+0.50. Enter this amount on lines 39 and 44. Your credit may      the status of your account.
+be direct deposited if approved to be issued as a check.         a. RTN. Enter the nine-digit RTN. The RTN is usually
+Lines 40 through 43: Alternate credit. If your claim is          found between the symbols |: and |: on the bottom of your
+for less than 12 months or your heat cost is included with       check. The first two digits must be 01 through 12 or 21
+your rent, you are not eligible to use the alternate credit      through 32.
+method.                                                          b. Account Number. Enter your financial institution
+If your total household resources are less than the maximum
+                                                                 account number up to 17 characters (both numbers
+                                                                 and letters). The account number is usually found
+income for your number of Michigan exemptions, you may
+                                                                 immediately to the right of the RTN on the bottom of
+claim this credit. See Table B on page 23.
+                                                                 your check. Include hyphens but omit spaces and special
+Example: You are single, have one dependent child and            symbols. Do not include the check number.
+your 70-year old father is also your dependent. You are
+                                                                 c. Type of Account. Check the box for checking or
+allowed three exemptions. Your annual heat costs were
+$1,100 and your total household resources are $5,500.            savings.
+This is less than $31,449 the maximum income for three           Heat Provider Contact Information
+exemptions.
+                                                                 Consumers Energy....................................1-800-477-5050
+Line 44: If you completed line 39, you must enter that                                            www.consumersenergy.com
+amount here. Otherwise, enter the larger amount from line
+38 or line 43.                                                   DTE Energy ..............................................1-800-477-4747
+Line 45: Multiply the amount on line 44 by                                                                          www.dteenergy.com
+60 percent (0.60) (the percentage of federal home heating        SEMCO Energy Gas .................................1-800-624-2019
+assistance funds available for this year) and enter here. This                                    www.semcoenergygas.com
+is the amount of your 2025 home heating credit.                  Upper Peninsula Power Company .............1-906-449-2013
+Line 46: If your heat is provided by DTE Energy,                                                           www.uppco.com
+Consumers Energy, or SEMCO Energy Gas, your home
+                                                                 When You Have Finished
+heating credit may be sent directly to your heat provider. If
+the credit amount exceeds your heat account balance, check        Sign your return
+this box to receive a refund from your heat provider for the     Review your claim to make sure your name(s), Social
+overpayment, when eligible.                                      Security number(s), address, and all other important
+If you received heating assistance from MDHHS, a                 information are on the claim. If the return is completed by
+governmental agency, or a nonprofit organization in the          a tax preparer he or she must include the name, address,
+12 months prior to the receipt of your home heating credit,      telephone number of the firm he or she represents, and
+your heat provider will apply your credit to any outstanding     preparer tax identification number or federal employer
+balance still remaining on your account. If, after nine          identification number. Check the box to indicate if
+months, a refund balance still remains on account with your      Treasury may discuss your return with your preparer.
+heat provider, your heat provider will issue a refund to you.    The Taxpayer Protection Act requires paid preparers
+If you have not received heating assistance in the past 12       to sign the return and provide their preparer tax
+months, your heat provider will first apply your credit to       identification    number.      Additional       information
+any outstanding balance on your account and then issue any       on the Taxpayer Protection Act is available at
+remaining balance to you as a refund. The home heating
+                                                                 www.michigan.gov/taxes.
+credit is not considered heating assistance for determining
+when you may receive a refund.                                   A paid preparer must not engage in any fraudulent tax
+                                                                 activity. Any concerns related to fraudulent activity
+                                                                 of a paid preparer may be reported to the Michigan
+                                                                 Department of Treasury, Fraud Unit, P.O. Box 30140,
+                                                                 Lansing, MI 48909. Any tax-related identity theft
+                                                                 concerns, see page 4 of the MI-1040 booklet.
+10
+ Table 1: Heat Provider Name Codes. Heat Provider Name Codes are listed alphabetically within each heat type
+ with code numbers to the left of the names.
+ Electric Heat                                          Natural Gas                                           Wood and Other Heat Types
+                                                                                                              Not Listed
+                                                        900198    Citizens Gas Fuel Co.
+ 901832     Cherryland Electric Cooperative
+                                                        0900213   Consumers Energy                            96492     B. Decare
+ 901748     City of Bay City
+                                                        0900720   DTE Energy                                  8244138   B. Kirschner
+ 900203     Cloverland Electric Cooperative
+                                                        1111171   Michigan Gas Utilities (MGU)                4289      B. Moeke
+ 0900213    Consumers Energy
+                                                        900908    Presque Isle Electric & Gas Cooperative     24034     Cooks Forest Products
+ 0900257    DTE Energy
+                                                        0901035   SEMCO Energy Gas                            195425    Countryside Firewood
+ 900815     Great Lakes Energy Cooperative
+                                                        6541563   Superior Energy Co. LLC                     202175    DT Firewood
+ 900550     Indiana Michigan Power Company
+                                                        901247    Wisconsin Public Service Corp               3425749   Enchanted Acres
+ 901334     Lansing Board of Water and Light
+                                                        900656    Xcel Energy/Northern States Power Company   672       Family Farm and Home
+ 901413     Tri County Electric Cooperative
+                                                        9999999   Other                                       8451      Hauger Forest Products
+ 901142     Upper Peninsula Power Company
+                                                                                                              200734    Hess Corn Energy Products
+ 901207     Wisconsin Electric Power Co.                Propane/LP Gas                                        9424005   J. Blades
+ 900656     Xcel Energy/Northern States Power Company
+                                                        96531     Amerigas                                    1930205   J. Helsel
+ 9999999    Other
+                                                        900098    Blarney Castle                              8922999   K. Sadler
+                                                                                                              2121270   Kellys Tree Service
+ Fuel Oil                                               3460040   Blue Flame
+                                                                                                              2100252   K. Walraven
+                                                        900347    CF Fick & Sons
+ 901212     American Gas & Oil                                                                                6873115   Lutke Forest Products
+ 900486     Blarney Castle                              9913090   Coyne Propane                               669       M. Heikkinen
+ 900115     Bowman Gas & Oil Co                         900238    Crystal Flash                               160747    Mid Michigan Tree Service
+ 900166     Cass City Oil & Gas                         900292    Ellsworth Farmers Exchange                  202769    Ryan’s Firewood Processing
+ 900347     CF Fick & Sons                              900793    Ferrellgas                                  2155410   Services by Tim
+ 900231     Coyne Oil                                                                                         9999999   Other
+                                                        6187524   Fischer LP Gas
+ 900238     Crystal Flash
+                                                        900360    Forward Energy
+ 900292     Ellsworth Farmers Exchange
+ 900360     Forward Energy                              3914321   Fruitport LP Gas
+ 900415     Gary Oil Company                            0900416   Gas Production Company Inc
+ 900573     Johnson Oil Co.                             44650     Heintz Propane
+ 5264520    Keweenaw Petroleum Services                 7468172   Irons Bottle Gas Inc.
+ 902042     Krist Oil Co
+                                                        42923     Suburban Propane LP
+ 901297     Marlette Oil & Gas
+                                                        3225004   Sunrise Gas
+ 900764     Naser Oil & Propane
+ 900863     Peterson Oil Co.                            7889343   Tall Pines Propane
+ 900992     Scotland Oil Co.                            5118611   Tapper Propane
+ 1321795    Suburban Propane LP                         901131    Tri Gas Dist Co.
+ 901181     Webster & Garner                            1573603   UP Propane LLC
+ 6951893    Wesco Inc.
+                                                        4939245   Ziehm LP Gas
+ 9999999    Other
+                                                        9999999   Other
+
+
+
+
+Table 2: Heat Type Codes
+
+ 100        Electric Heat
+ 200        Fuel Oil
+ 300        Natural Gas
+ 400        Propane/LP Gas
+ 500        Wood and Other Heat Types Not Listed
+
+
+
+
+                                                                                                                                                     11
+                   TABLE A: 2025 Home Heating Credit Standard Allowance
+                  NOTE: If you lived in your homestead for less than 12 months, you must prorate
+                                    your standard allowance (see instructions).
+
+      Your Exemptions                Standard                         Income
+       (from line 16h)              Allowance                         Ceiling
+           0 or 1                      $604                          $17,243
+              2                        $815                          $23,271
+              3                       $1,027                         $29,329
+              4                       $1,239                         $35,385
+              5                       $1,451                         $41,443
+              6                       $1,662                         $47,471
+                                  + $212 for each                + $6,057 for each
+                                 exemption over 6                exemption over 6
+                                     TABLE B
+         Exemptions and Maximum Income for the Alternate Credit Computation
+                          Your Exemptions                              Maximum
+                           (from line 16h)                              Income
+                              0 or 1                                    $18,592
+                              2                                         $25,018
+                              3                                         $31,449
+                              4 or more                                 $34,227
+
+
+
+                                          COUNTY CODE TABLE
+
+01   Alcona                 22   Dickinson                  43   Lake                       64     Oceana
+02   Alger                  23   Eaton                      44   Lapeer                     65     Ogemaw
+03   Allegan                24   Emmet                      45   Leelanau                   66     Ontonagon
+04   Alpena                 25   Genesee                    46   Lenawee                    67     Osceola
+05   Antrim                 26   Gladwin                    47   Livingston                 68     Oscoda
+06   Arenac                 27   Gogebic                    48   Luce                       69     Otsego
+07   Baraga                 28   Grand Traverse             49   Mackinac                   70     Ottawa
+08   Barry                  29   Gratiot                    50   Macomb                     71     Presque Isle
+09   Bay                    30   Hillsdale                  51   Manistee                   72     Roscommon
+10   Benzie                 31   Houghton                   52   Marquette                  73     Saginaw
+11   Berrien                32   Huron                      53   Mason                      74     St. Clair
+12   Branch                 33   Ingham                     54   Mecosta                    75     St. Joseph
+13   Calhoun                34   Ionia                      55   Menominee                  76     Sanilac
+14   Cass                   35   Iosco                      56   Midland                    77     Schoolcraft
+15   Charlevoix             36   Iron                       57   Missaukee                  78     Shiawassee
+16   Cheboygan              37   Isabella                   58   Monroe                     79     Tuscola
+17   Chippewa               38   Jackson                    59   Montcalm                   80     Van Buren
+18   Clare                  39   Kalamazoo                  60   Montmorency                81     Washtenaw
+19   Clinton                40   Kalkaska                   61   Muskegon                   82     Wayne
+20   Crawford               41   Kent                       62   Newaygo                    83     Wexford
+21   Delta                  42   Keweenaw                   63   Oakland
+
+
+
+
+                                                                                                                  23
+Michigan Department of Treasury
+                                                                                                                           PRSRT STD
+Lansing, MI 48922
+                                                                                                                      U.S. POSTAGE PAID
+                                                                                                                      Mich. Dept. of Treasury
+
+
+
+
+                          Index                                                         Help With Child Care Costs
+                                                                    If your family income is at or below levels established by the
+                                                          Page      Michigan Department of Lifelong Education, Advancement, and
+Alternate Credit..........................................6, 10     Potential (MiLEAP) and you have a qualifying need or reason
+Claiming a Credit.............................................3     you may be eligible for help with child care costs. For example, a
+                                                                    family of three with an income of less than $53,304 may qualify
+Computing a Credit..........................................9       for Child Development and Care (CDC) Scholarship to help pay the
+Credit Payments ...............................................6    cost of care. Contact any local Michigan Department of Health and
+Deceased Claimants .........................................4       Human Services (MDHHS) office for assistance in the application
+Direct Deposit of Refund ...............................10          process. For more details about the CDC program, visit www.
+                                                                    michigan.gov/childcare. To find a licensed or registered child
+Farmers, Special Provisions.............................5           care provider in your area, visit www.greatstarttoquality.org or
+General Information.........................................3       reach out to your Great Start to Quality Resource Center for assistance.
+How to Contact Treasury .................................2
+Important Information for All Claimants.........3                                         Winter Protection Plan
+Licensed Care Facilities...................................5        If you are a low income or senior citizen customer of a natural gas or
+Line-by-Line Instructions ................................7         electric utility company, regulated by the Michigan Public Service
+                                                                    Commission and would like to participate in the Winter Protection Plan,
+Part-Year Resident Owner’s or Renter’s                              a payment deferral program that provides winter shut off protection
+  Standard Allowance .....................................5         from November 1 to March 31, contact your local energy supplier or the
+Shared Housing Standard Allowance...............5                   Michigan Public Service Commission at 1-800-292-9555 for details.
+Standard Credit ................................................5
+Total Household Resources..........................4, 8                                  Affordable Rental Housing
+                                                                    Looking for affordable rental housing?
+Forms                                                               Go to www.affordablehousing.com. It is the best source for affordable
+                                                                    rental housing across the State. It’s a free resource for property owners
+MI-1040CR-7, Home Heating Credit Claim 13                           and renters with over 240,000 unit listings.
+4976, MI-1040CR-7 Supplemental ................21
+
+
+
+
+                                                                                                                                          24
+

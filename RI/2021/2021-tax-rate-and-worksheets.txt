@@ -1,0 +1,86 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/RI/2021/2021-tax-rate-and-worksheets.pdf
+SHA-256 of the PDF: 34f025c1346acf0a9b583cbb9b6ada37c290ff5fc9003755f4479fdb3818f0fa
+
+RHODE ISLAND TAX RATE SCHEDULE AND WORKSHEETS                                                                                                                                 2021
+                                     2021 Tax Rate Schedule - FOR ALL FILING STATUS TYPES
+      Taxable Income (from RI-1040 or RI-1040NR, line 7)                                                                                 %                               of the
+                                                                                                                                                                       amount over
+                 Over                       But not over                                    Pay                     +            on excess
+        $                          0       $                66,200               $                           ---                              3.75%                $                 0
+
+                          66,200                          150,550                                 2,482.50                  +                 4.75%                           66,200
+
+                       150,550                               ..........                           6,489.13                  +                 5.99%                          150,550
+
+
+STANDARD DEDUCTION WORKSHEET for RI-1040 or RI-1040NR, Page 1, line 4
+ 1. Enter applicable standard deduction amount from the chart below: ................................................................................. 1.
+
+                                                           Single                                     $9,050
+                                                           Married filing jointly                    $18,100
+                                                           Qualifying widow(er)                      $18,100
+                                                           Married filing separately                  $9,050
+                                                           Head of household                         $13,550
+
+ 2. Enter your modified federal AGI from RI-1040 or RI-1040NR, page 1, line 3............................ 2.
+
+ 3. Is the amount on line 2 more than $210,750?
+
+                 Yes. Continue to line 4.                      No. STOP HERE! Enter the amount from line 1 on form RI-1040 or RI-1040NR, Page 1, line 4.
+
+ 4. Standard deduction phaseout amount ......................................................................................      4.     $210,750
+ 5. Subtract line 4 from line 2                                                           5.
+    If the result is more than $24,000, STOP HERE.
+    Your standard deduction amount is zero ($0). Enter $0 on form RI-1040 or RI-1040NR, Page 1, line 4.
+    Divide line 5 by $6,000 If the result is not a whole number, increase it to the next higher
+ 6.                                                                                                                      6.
+    whole number (for example, increase 0.0004 to 1)....................................................................
+ 7. Enter the applicable percentage from the chart below
+
+
+
+
+                                                                                                      }
+                                               If the number on line 6 is:           then enter on line 7
+
+                                                           1                                  0.8000
+                                                           2                                  0.6000
+                                                           3                                  0.4000
+                                                           4                                  0.2000
+                                                                                                                                   7.    _0 . _ _ _ _
+ 8. Deduction amount. Multiply line 1 by line 7. Enter here and on form RI-1040 or RI-1040NR, Page 1, line 4 ............. 8.
+
+
+EXEMPTION WORKSHEET for RI-1040 or RI-1040NR, Page 1, line 6
+ 1. Multiply $4,250 by the total number of exemptions ........................................................................................................... 1.
+
+ 2. Enter your modified federal AGI from RI-1040 or RI-1040NR, page 1, line 3............................ 2.
+
+ 3. Is the amount on line 2 more than $210,750?
+
+                 Yes. Continue to line 4.                      No. STOP HERE! Enter the amount from line 1 on form RI-1040 or RI-1040NR, Page 1, line 6.
+
+ 4. Exemption phaseout amount ..................................................................................................... 4.   $210,750
+ 5. Subtract line 4 from line 2.                                                                                         5.
+    If the result is more than $24,000, STOP HERE.
+    Your exemption amount is zero ($0). Enter $0 on form RI-1040 or RI-1040NR, Page 1, line 6.
+    Divide line 5 by $6,000. If the result is not a whole number, increase it to the next higher
+ 6.                                                                                                                      6.
+    whole number (for example, increase 0.0004 to 1)....................................................................
+ 7. Enter the applicable percentage from the chart below
+
+
+
+
+                                                                                                      }
+                                               If the number on line 6 is:           then enter on line 7
+
+                                                           1                                  0.8000
+                                                           2                                  0.6000
+                                                           3                                  0.4000
+                                                           4                                  0.2000
+                                                                                                                                   7.    _0 . _ _ _ _
+ 8. Exemption amount. Multiply line 1 by line 7. Enter here and on form RI-1040 or RI-1040NR, Page 1, line 6 ............ 8.
+
+                                                                                              Page i
+

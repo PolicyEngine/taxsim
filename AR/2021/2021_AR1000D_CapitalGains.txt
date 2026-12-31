@@ -1,0 +1,73 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2021/2021_AR1000D_CapitalGains.pdf
+SHA-256 of the PDF: f8a49555b5bcc941c7dc8f177f53f52acdd9f8612936b68e0b51ed0691092940
+
+                                                                   PRINT FORM                                                            CLEAR FORM
+
+$5'                                                                                                                   ITD211
+                                                                                                                                                                              
+                                                                                $5.$16$6,1',9,'8$/,1&20(7$;
+                                                                                                     &$3,7$/*$,16
+ Primary’s legal name                                                                                                                      Primary’s social security number
+
+
+
+,Q$UNDQVDVRQO\RIWKHQHWFDSLWDOJDLQLVWD[HGRIWKHVKRUWWHUPFDSLWDOJDLQLVWD[HG
+3HU$FWRIWKHDPRXQWRIQHWFDSLWDOJDLQLQH[FHVVRIWHQPLOOLRQGROODUV  IURPDJDLQ
+UHDOL]HGRQRUDIWHU-DQXDU\LVH[HPSWIURPVWDWHWD[
+Complete the AR1000D if you have a CAPITAL GAIN OR LOSS reported on federal Schedule D, or if Schedule D is not required, a gain
+UHSRUWHGRQIHGHUDO)RUPOLQH7KHDPRXQWRIFDSLWDOORVVWKDWFDQEHGHGXFWHGDIWHURႇVHWWLQJFDSLWDOJDLQVLVOLPLWHGWR
+ SHUWD[SD\HUIRU¿OLQJVWDWXVRU 6HHLQVWUXFWLRQVIRUOLQH)RUP$5)$515
+$GMXVW\RXUJDLQVDQGORVVHVIRUGHSUHFLDWLRQGLႇHUHQFHVif any, in the federal and Arkansas amounts using lines 2, 5 and 10. *
+1RWH$UNDQVDVGLGQRWDGRSWWKHIHGHUDO³ERQXVGHSUHFLDWLRQ´SURYLVLRQIURPSUHYLRXV\HDUV7KHUHIRUHWKHUHPD\EHDGLႇHUHQFH
+in federal and Arkansas amounts of depreciation allowed.
+
+Full Year Resident Filers - Complete columns (A) and (B) only.
+
+Nonresident or Part Year Resident Filers - Complete columns $  % DQG & .
+
+
+                                                                                             Federal                              (A)                 (B)                       &
+                                                                                            6FKHGXOH'                         Primary              6SRXVH                $UNDQVDV2QO\
+
+  1.   Enter federal long-term capital gain or loss
+       reported on line 15, federal Schedule D or
+       Form 1040, line 7..........................................1
+                                                                                                                       00                 00                       00                 00
+
+  2.   Enter adjustment, if anyIRUGHSUHFLDWLRQGLႇHUHQFHVLQIHGHUDODQG
+       state amounts..............................................................................................2                       00                       00                 00
+  3.   Arkansas long-term capital gain or loss. Add (or subtract) line 1 and
+       line 2.............................................................................................................3               00                       00                 00
+  4.   Enter federal net short-term capital loss, if any,
+       reported on line 7, federal Schedule D ............4                                                            00                 00                       00                 00
+
+  5.   Enter adjustment, if anyIRUGHSUHFLDWLRQGLႇHUHQFHVLQIHGHUDODQG
+       state amounts...............................................................................................5                      00                       00                 00
+  6.   Arkansas net short-term capital loss. Add (or subtract) line 4 and
+       line 5..............................................................................................................6              00                       00                 00
+
+ 7a. Arkansas net capital gain or loss. (If gain, subtract line 6 from 3. If
+     loss, add lines 6 and 3.).................................................................7a
+                                                                                                                                          00                       00                 00
+
+ 7b.   If the amount on line 7a is over $10,000,000, only enter $10,000,000.
+       If less than $10,000,000, enter the total amount................................7b                                                 00                       00                 00
+  8.   Arkansas taxable amount. If a gain multiply line 7b by
+       50 percent (.50), otherwise enter loss.................................................8                                           00                       00                 00
+  9.   Enter federal short-term capital gain, if any,
+       reported on line 7, federal Schedule D..........9                                                               00                 00                       00                 00
+ 10.   Enter adjustment, if anyIRUGHSUHFLDWLRQGLႇHUHQFHVLQIHGHUDODQG
+       state amounts...........................................................................................10                         00                       00                 00
+ 11.   Arkansas short-term capital gain. Add (or subtract) line 9 and
+       line 10.........................................................................................................11                 00                       00                 00
+
+ 12.      Total taxable Arkansas capital gain or loss. Add lines 8 and 11.
+           /RVVOLPLWHGWRIRUÀOLQJVWDWXVDQG
+SHUWD[SD\HULIÀOLQJVWDWXVRU Enter here.
+          Filing status 1,2,3,5 and 6: Add line 12, columns A and B and enter
+          on AR1000F/AR1000NR, line 14.
+          Filing status 4:
+          Enter line 12, column A on AR1000F/AR1000NR, line 14, column A.
+          Enter line 12, column B on AR1000F/AR1000NR, line 14, column B.                                                                 00                       00                 00
+AR1000D (R 6/9/2021)
+

@@ -1,0 +1,250 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/RI/2021/ADV_2020_59%20(1).pdf
+SHA-256 of the PDF: 551bc6a9aa1b6b6ce15a710efe8078f0649b0f1bf52f2578f30bed1e646d7007
+
+                                            Rhode Island Department of Revenue
+                                                    Division of Taxation
+ ADV 2020-59                                                                            ADVISORY FOR TAXPAYERS AND TAX PROFESSIONALS
+ TAX ADMINISTRATION                                                                                                 DECEMBER 10, 2020
+
+
+
+                      Inflation-adjusted amounts set for tax year 2021
+             Division also posts changes for certain items involving 2020 tax year
+PROVIDENCE, R.I. – The Rhode Island Division of Taxation today announced the standard
+deduction amounts, tax bracket ranges, and other key items for the Rhode Island personal income
+tax for tax years beginning on or after January 1, 2021.
+
+The inflation-adjusted amounts apply for tax year 2021, and therefore will not appear on tax
+returns until early 2022 (covering the 2021 tax year). Nevertheless, they are important to know
+now for tax-planning purposes.
+
+The inflation-adjusted numbers will also aid tax professionals and taxpayers throughout 2021 as
+they make any needed adjustments to withholding or estimated payments, or for other purposes.
+The inflation-adjusted amounts are presented in the following tables.
+
+
+                  Rhode Island standard deduction amounts by tax year
+                           Filing status              2020                                                2021
+                               Single                      $8,900                                             $9,050
+                       Married filing jointly*            $17,800                                            $18,100
+                        Head of household                 $13,350                                            $13,550
+                     Married filing separately             $8,900                                             $9,050
+                  * Or qualifying widow or widower.
+                  Note: Amounts are determined based on inflation as calculated by U.S. Bureau of Labor Statistics and
+                  applied to formulas under Rhode Island General Laws § 44-30-2.6.
+
+
+
+
+               Rhode Island personal and dependency exemption amounts by tax year
+                              2020                              2021
+                             $4,150                            $4,250
+
+
+
+Most taxpayers are able to claim the full amount of their applicable standard deduction. The same
+is true for personal exemptions and dependency exemptions. However, if a taxpayer’s federal
+adjusted gross income (as modified for Rhode Island tax purposes) falls within a certain income
+range, the standard deduction amount – and the personal and dependency exemption amounts
+– are limited.
+
+
+
+
+                                              Rhode Island Division of Taxation - Page 1 of 5
+If income exceeds the range, the taxpayer cannot claim a standard deduction or personal or
+dependency exemption amount. The income ranges are listed in the following table.
+
+           Phase-out range for standard deduction, exemption amounts by tax year
+                         2020                                 2021
+                 $207,700 to $231,500                  $210,750 to $234,750
+           Phaseout increment (amount used in computing phaseout), which was $5,950 for 2020, will be $6,000 for 2021.
+
+
+
+
+                               Personal income tax: uniform rate schedule
+
+The Division of Taxation has recalculated tax bracket ranges for tax year 2021, as required by
+statute. The changes were made to the Rhode Island personal income tax’s uniform tax rate
+schedule, which is used by all filers.
+
+If the dollar figures in tax brackets remained constant, a taxpayer might be bumped into a higher
+bracket solely because of an annual wage increase that is intended to help the worker keep pace
+with inflation -- an outcome often referred to as “bracket creep.” To help offset the effects of
+bracket creep, the General Assembly adopted a provision that requires the tax brackets to be
+adjusted annually with inflation. (Standard deduction and exemption amounts are adjusted in
+similar fashion.) The effect can be seen in the following two tables: one for tax year 2020, the
+other for tax year 2021.
+
+
+
+
+            Uniform tax rate schedule for tax year 2020 (personal income tax)
+            Taxable income:
+
+                 Over            But not over              Pay           + percent on                of the amount
+                                                                            excess                        over
+            $          0        $        65,250       $       --            3.75%                $                   0
+                  65,250                148,350           2,446.88          4.75%                               65,250
+                 148,350                --                6,394.13          5.99%                              148,350
+
+
+
+            Uniform tax rate schedule for tax year 2021 (personal income tax)
+            Taxable income:
+
+                 Over            But not over              Pay           + percent on                of the amount
+                                                                            excess                        over
+            $          0        $        66,200       $       --            3.75%                $                   0
+                  66,200                150,550           2,482.50          4.75%                               66,200
+                 150,550                --                6,489.13          5.99%                              150,550
+
+
+
+
+                                           Rhode Island Division of Taxation - Page 2 of 5
+                              Trusts and estates: income tax rate schedule
+
+The Division of Taxation has posted the income tax rate schedule for 2021 that will be used by
+fiduciaries for many trusts and estates.
+
+As a convenience, tables for tax year 2020 and tax year 2021 appear below.
+
+
+            Income tax rate schedule for tax year 2020 (trusts and estates)
+            Taxable income:
+
+                 Over            But not over                Pay            + percent on                of the amount
+                                                                               excess                        over
+            $            0        $           2,600      $      --             3.75%                $                        0
+                     2,600                    8,300            97.50           4.75%                                     2,600
+                     8,300               --                   368.25           5.99%                                     8,300
+            Table is for non-grantor trusts and non-bankruptcy estates. To calculate income tax for grantor trusts and
+            bankruptcy estates, use personal income tax table.
+
+
+
+
+            Income tax rate schedule for tax year 2021 (trusts and estates)
+            Taxable income:
+
+                 Over            But not over                Pay            + percent on                of the amount
+                                                                               excess                        over
+            $            0        $           2,650      $      --             3.75%                $                        0
+                     2,650                    8,450            99.38           4.75%                                     2,650
+                     8,450               --                   374.88           5.99%                                     8,450
+            Table is for non-grantor trusts and non-bankruptcy estates. To calculate income tax for grantor trusts and
+            bankruptcy estates, use personal income tax table.
+
+
+
+
+                             Withholding tables, W-4 withholding certificate
+
+By December 31, 2020, the Division of Taxation plans to post on its website the booklet of income
+tax withholding tables for tax year 2021. Employers use the tables to calculate how much to
+withhold from an employee’s pay for Rhode Island personal income tax purposes.
+
+The booklet will also include a copy of the 2021 version of Form RI W-4, “Employee’s Withholding
+Allowance Certificate.” Both documents will be available via the following website:
+http://www.tax.ri.gov/taxforms/withholding.php.
+
+
+
+
+                                              Rhode Island Division of Taxation - Page 3 of 5
+  THE FOLLOWING ITEMS ARE FOR THE 2020 TAX YEAR
+
+               Social Security and pension modification amounts for TY 2020
+
+The Division of Taxation has set key numbers associated with the Social Security and
+pension/annuity/401(k) modifications for the 2020 tax year. The Division has also established the
+maximum credit amount for the statewide property-tax relief credit (Form RI-1040H) for the 2020
+tax year. These numbers apply retroactively to the tax year beginning on or after January 1, 2020,
+and will appear on forms and instructions during the filing season which begins in January 2021.
+
+                                                        SOCIAL SECURITY
+
+Rhode Island legislation enacted in 2015 established a new modification involving the personal
+income tax. Effective for tax years beginning on or after January 1, 2016, the modification
+decreases federal adjusted gross income for Rhode Island purposes for qualifying taxpayers who
+receive Social Security benefits. In general, a taxpayer is eligible for the modification if all three
+of the following conditions are met:
+   ▪   The taxpayer’s federal adjusted gross income (AGI) includes taxable income from Social
+       Security;
+
+   ▪   The taxpayer has reached “full retirement age” as defined by the Social Security
+       Administration; and
+
+   ▪   The taxpayer’s federal AGI is below a certain amount (see table below).
+
+
+               Social Security modification – income limits by tax year
+                          Filing status                                   2019                        2020
+                              Single                                         $85,150                     $86,350
+                      Married filing jointly*                               $106,400                    $107,950
+                      Head of household                                      $85,150                     $86,350
+                     Married filing separately                               $85,150                     $86,375
+               * Or qualifying widow or widower. For more information on this modification, see Rhode Island General
+               Laws § 44-30-12.
+
+
+
+
+                          PENSIONS, 401(K) PLANS, MILITARY RETIREMENT PAY, ANNUITIES, ETC.
+
+Rhode Island legislation enacted in 2016 established a new modification involving the personal
+income tax. Effective for tax years beginning on or after January 1, 2017, the modification
+decreases federal adjusted gross income for Rhode Island purposes for qualifying taxpayers who
+receive income from 401(k) plans, 403(b) plans, military retirement pay, private‐sector pensions,
+federal government pensions, state government pensions, local government pensions, federal
+Thrift Savings Plan, annuities, and/or certain other sources.
+
+
+                                          Rhode Island Division of Taxation - Page 4 of 5
+In general, a taxpayer is eligible for the modification if all three of the following conditions are met:
+    ▪   The taxpayer’s federal AGI includes taxable income from pensions, 401(k) plans,
+        annuities, and/or other such sources;
+
+    ▪   The taxpayer has reached “full retirement age” as defined by the Social Security
+        Administration; and
+
+    ▪   The taxpayer’s federal AGI is below a certain amount. (Please see table below.)
+
+
+         Pension/401(k)/Annuity modification – income limits by tax year
+                              Filing status                                             2019                         2020
+                                  Single                                                   $83,450                      $84,700
+                          Married filing jointly*                                         $104,350                     $105,850
+                          Head of household                                                $83,450                      $84,700
+                         Married filing separately                                         $83,475                      $84,700
+         * Or qualifying widow or widower.
+         Note: If taxpayer meets all requirements, he or she may reduce federal AGI, for Rhode Island tax purposes, by up to $15,000
+         of federally taxable pension/401(k)/403(b)/annuity income (via the Rhode Island modification). For more information on this
+         modification, see Rhode Island General Laws § 44-30-12.
+
+
+
+
+                                          PROPERTY-TAX RELIEF CREDIT (FORM RI-1040H)
+
+The Division of Taxation has set the maximum property-tax relief credit for the 2019 tax year. The
+credit is claimed on Form RI-1040H. The amount is listed in the table below.
+
+         Property-tax relief credit – maximum credit amount by tax year
+                                     2019                                                            2020
+                                    $385.00                                                         $400.00
+         Rules governing credit are shown on Form RI-1040H. See also Rhode Island General Laws § 44-33-1 et seq.
+
+
+
+
+ The Rhode Island Division of Taxation office is open to the public 8:30 a.m. to 3:30 p.m. business days. To
+ learn more, see the agency's website: www.tax.ri.gov, or call (401) 574‐8829.
+
+
+
+
+                                              Rhode Island Division of Taxation - Page 5 of 5
+

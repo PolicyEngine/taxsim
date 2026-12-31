@@ -1,0 +1,77 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/DE/2024/PIT-RSA_2024-01_PaperInteractive.pdf
+SHA-256 of the PDF: 7b47e0b885fafe8926e6bd42fe99c61fc841c6fa478a38b9d8a6532552a7a5bc
+
+                                        D E  L A  W  A  R E
+                                        DIVISION OF REVENUE
+                                                            2 0 2 4
+                                                                                          PIT-RSA
+                                                                                                                   F        O         R          M           RESET
+                                                      resident SCHEDULE A - Itemized Deductions
+                                                                          ﻿                                                                                    PRINT
+
+NAME                                                                                                                                             TAXPAYER ID
+
+
+                            1.     Medical and dental expenses                                                                                                                    .00
+                            2.     Enter amount from Federal Form 1040, Line 11                                                                                                   .00
+   MEDICAL AND
+ DENTAL EXPENSES
+                            3.     Multiply Line 2 by 7.5% (0.075)                                                                                                                .00
+                            4.     Subtract Line 3 from Line 1. If Line 3 is more than Line 1, enter 0.                                                                           .00
+                            5.     STATE and LOCAL taxes
+                                   a. STATE and LOCAL income taxes not claimed as a credit on Form PIT-RES (see instructions)                                                   .00
+                                   b. STATE and LOCAL general sales taxes (you may include either income taxes or sales taxes, but
+                                   not both). If you elect to include general sales taxes instead of income taxes, check this box.                                                .00
+                                   c. STATE and LOCAL real estate taxes                                                                                                           .00
+  TAXES YOU PAID
+                                   d. STATE and LOCAL personal property taxes                                                                                                     .00
+                                   e. Add Line 5a through Line 5d                                                                                                                 .00
+                                   f. Enter the smaller of Line 5e or $10,000 ($5,000 if married filing separately)                                                               .00
+                            6.     Other taxes. List type and amount:                                                                                                             .00
+                            7.     Add Line 5f and Line 6                                                                                                                         .00
+                                   Home mortgage interest and points. (If you didn’t use all of your home mortgage loan(s) to buy, build,
+                            8.
+                                   or improve your home, check this box.)
+                                   a. Home mortgage interest and points reported to you on Federal Form 1098                                                                      .00
+                                   b. Home mortgage interest not reported to you on Federal Form 1098 (If paid to the person from
+      INTEREST
+                                       whom you bought the home, show that person’s name, identifying no., and address.)                                                          .00
+      YOU PAID
+      Caution:
+Your mortgage interest
+  deduction may be                 c. Points not reported to you on Federal Form 1098                                                                                             .00
+       limited.
+                                   d. Reserved for future use
+                                   e. Add Line 8a through Line 8c                                                                                                                 .00
+                            9.     Investment interest. Attach Federal Form 4952.                                                                                                 .00
+                           10.     Add Line 8e and Line 9                                                                                                                         .00
+                           11.     Gifts by cash or check. If you made any gift of $250 or more, see instructions.                                                                .00
+  GIFTS TO CHARITY                 Gifts other than by cash or check. If any gift of $250 or more, see instructions. You must attach
+                          12.
+If you made a gift and             Federal Form 8283 if over $500.                                                                                                                .00
+got a benefit for it, see
+ Federal Schedule A 13.            Carryover from prior year                                                                                                                      .00
+     instructions.        14.      Add Line 11 through Line 13                                                                                                                    .00
+CASUALTY AND THEFT                 Casualty and theft loss(es) from a federally declared disaster (other than net qualified disaster losses).
+                   15.
+      LOSSES                       (Attach Federal Form 4684 and enter the amount from Line 18 of Federal Form 4684.)                                                             .00
+                           16.     Other Deductions. See list in Federal Schedule A instructions. List type and amount:
+       OTHER
+     ITEMIZED
+    DEDUCTIONS
+                                                                                                                                                                                  .00
+                                   a. Add Line 4, Line 7, Line 10, Line 14, Line 15, and Line 16. (If filing status 1, 2, 3, or 5, enter this
+                           17.
+                                       amount on Form PIT-RES, Line 13, Column B.)                                                                                                .00
+       TOTAL
+     ITEMIZED                      b. If filing status 4, allocate itemized deductions here and enter in the                             (A)                               (B)
+    DEDUCTIONS                         appropriate columns on Form PIT-RES, Line 13 (see instructions).                                              .00                          .00
+                           18.     If you elect to itemize deductions even though they are less than your standard deduction, check here.
+
+                                                                 Attach this form to your Delaware State tax return.
+
+
+
+
+               Revision 20240701                                                         Page 1                                                      DFPITRSA2024019999V1
+

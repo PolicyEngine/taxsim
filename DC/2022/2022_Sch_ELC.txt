@@ -1,0 +1,2096 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/DC/2022/2022_Sch_ELC.pdf
+SHA-256 of the PDF: 7b2aa22a46294968ac43a1979dc1196f0dca58966a3d904fc04d8ec4a4b95f2d
+
+                                                       Schedule
+                                                        ScheduleELC
+                                                       Schedule   ELC
+                                                                  ELC                                                                                                                                 z
+                                                                                                                                                                                                      
+                                                                                                                       *19
+                                                                                                                       *20                                           000 *
+                                        2019
+                                        2020
+                                        2019
+                                                                                                                       *22
+            Government
+             Governmentofofofthe
+            Government
+            District
+                                 the
+                                  the
+             DistrictofofofColumbia
+            District        Columbia
+                                        2022
+                             Columbia
+                                                       Keep
+                                                       Keep Child
+                                                             ChildCare
+                                                        Keep Child  CareAffordable
+                                                                   Care Affordable
+                                                                         Affordable
+                                                       Tax
+                                                        TaxCredit
+                                                       Tax Credit
+                                                            Credit
+  ▶
+  ▶▶Complete
+     Completeand
+    Complete  andattach
+             and  attachto
+                 attach   toForm
+                         to  FormD-40
+                            Form  D-40only
+                                 D-40  onlyifififyou
+                                      only        youhave
+                                                 you  havean
+                                                     have an  eligiblechild.
+                                                           aneligible
+                                                             eligible child.
+                                                                       child.
+                                                                                                                                         OFFICIAL
+                                                                                                                                          OFFICIALUSE
+                                                                                                                                         OFFICIAL  USEONLY
+                                                                                                                                                  USE ONLY
+                                                                                                                                                       ONLY           Vendor
+                                                                                                                                                                       VendorID#
+                                                                                                                                                                      Vendor   ID#0000
+                                                                                                                                                                              ID# 0000
+                                                                                                                                                                                   0000
+  Name
+   Nameshown
+  Name      shownon
+           shown   onreturn
+                  on  return
+                       return
+  Your                                                                                                                                                  Taxpayer
+                                                                                                                                                         TaxpayerIdentification
+                                                                                                                                                        Taxpayer   IdentificationNumber
+                                                                                                                                                                  Identification  Number(TIN)
+                                                                                                                                                                                 Number  (TIN)
+                                                                                                                                                                                          (TIN)
+   Yourfirst
+  Your   firstname
+        first name
+               name                                        M.I
+                                                            M.I Last
+                                                           M.I   Lastname
+                                                                Last name
+                                                                      name
+
+
+  Before
+   Beforeyou
+  Before  youbegin:
+         you begin:
+              begin:
+  vv∝See
+      Seethe
+    ∝See    theinstructions
+           the   instructionson
+                instructions    onback
+                               on  backof
+                                   back   ofthis
+                                         of   thisform
+                                             this   formto
+                                                   form   tomake
+                                                         to   makesure
+                                                             make           that1)
+                                                                     surethat
+                                                                    sure   that  1) you  can   takethe
+                                                                                          cantake
+                                                                                     youcan
+                                                                                 1)you        take      the  Keep   Child  CareAffordable
+                                                                                                                     ChildCare
+                                                                                                              KeepChild
+                                                                                                         theKeep          Care   AffordableTax
+                                                                                                                                Affordable    Tax    Creditand
+                                                                                                                                               TaxCredit
+                                                                                                                                                    Credit    and2)
+                                                                                                                                                             and   2)you
+                                                                                                                                                                  2)       havean
+                                                                                                                                                                       youhave
+                                                                                                                                                                      you have    aneligible
+                                                                                                                                                                                 an  eligible
+                                                                                                                                                                                      eligible
+       child.
+        child.
+         child.
+  vv∝∝ BeBesure
+        Be   surethe
+            sure   thechild’s
+                  the  child’s  nameon
+                        child’sname
+                               name    on  Line222and
+                                        onLine
+                                          Line        andtax
+                                                     and   taxidentification
+                                                          tax   identificationnumber
+                                                               identification   number(TIN)
+                                                                                number     (TIN)on
+                                                                                          (TIN)      onLine
+                                                                                                    on                      withthe
+                                                                                                                  matcheswith
+                                                                                                          Line333matches
+                                                                                                         Line    matches    with                                                    Otherwise,at
+                                                                                                                                                                             card.Otherwise,
+                                                                                                                                                                   securitycard.
+                                                                                                                                                           socialsecurity
+                                                                                                                                                  child’ssocial
+                                                                                                                                        eligiblechild’s
+                                                                                                                                   theeligible
+                                                                                                                                  the  eligible  child’s  social  security  card.  Otherwise,  at
+                                                                                                                                                                                                at
+       the
+         thetime
+        the   timewe
+             time   weprocess
+                   we   processyour
+                       process   your   return,we
+                                  yourreturn,
+                                       return,    wemay
+                                                 we    mayreduce
+                                                      may    reduceor
+                                                            reduce    ordisallow
+                                                                     or  disallowyour
+                                                                         disallow    yourELC
+                                                                                    your ELC          thename
+                                                                                           ELCifififthe
+                                                                                                     the   nameor
+                                                                                                           name           does        matchthe
+                                                                                                                                 notmatch
+                                                                                                                           doesnot
+                                                                                                                      TINdoes
+                                                                                                                   orTIN
+                                                                                                                  or TIN        not  match     thesocial
+                                                                                                                                              the  social    securitycard.
+                                                                                                                                                    socialsecurity
+                                                                                                                                                            security               theSocial
+                                                                                                                                                                             Callthe
+                                                                                                                                                                       card.Call
+                                                                                                                                                                      card. Call  the  Social
+                                                                                                                                                                                        Social
+       Security
+         SecurityAdministration
+        Security    Administrationat
+                   Administration     at1-800-772-1213
+                                     at 1-800-772-1213
+                                         1-800-772-1213
+
+  Eligible
+   EligibleChild
+  Eligible  ChildInformation
+           Child  Information
+                   Information                       Child
+                                                      Child111
+                                                     Child                                             Child
+                                                                                                        Child222
+                                                                                                       Child                                               Child
+                                                                                                                                                            Child333
+                                                                                                                                                           Child
+                                                           Yes.STOP,
+                                                          Yes.
+                                                          Yes. STOP,   yourchild
+                                                                STOP,your
+                                                                      your   childisisis
+                                                                            child                           Yes.STOP,
+                                                                                                           Yes.
+                                                                                                           Yes. STOP,
+                                                                                                                 STOP,your
+                                                                                                                        yourchild
+                                                                                                                       your   childisisis
+                                                                                                                             child                              Yes.STOP,
+                                                                                                                                                               Yes.
+                                                                                                                                                               Yes. STOP,
+                                                                                                                                                                     STOP,your
+                                                                                                                                                                            yourchild
+                                                                                                                                                                           your   childisisis
+                                                                                                                                                                                 child
+1a
+ 1a IIsIssthis
+1a          thischild
+           this  childaaarecipient
+                child      recipientof
+                          recipient of
+                                     of
+     the                                                  not
+                                                           noteligible
+                                                          not   eligiblefor
+                                                               eligible   forthis
+                                                                         for   thiscredit.
+                                                                              this  credit.
+                                                                                     credit.               not
+                                                                                                           not  eligible        thiscredit.
+                                                                                                                           forthis
+                                                                                                                 eligiblefor
+                                                                                                            noteligible   for  this  credit.
+                                                                                                                                      credit.                                  forthis
+                                                                                                                                                                     eligiblefor
+                                                                                                                                                                noteligible
+                                                                                                                                                               not
+                                                                                                                                                               not  eligible  for   thiscredit.
+                                                                                                                                                                                   this  credit.
+                                                                                                                                                                                          credit.
+       theDistrict's
+      the  District'ssubsidized
+           District's subsidized
+                       subsidized
+      child  careprogram?
+       childcare
+     child  care  program?
+                   program?                               No.
+                                                           No.Go
+                                                          No.  Goto
+                                                              Go   toLine
+                                                                  to  Line1b.
+                                                                     Line 1b.
+                                                                           1b.                             No.
+                                                                                                            No.Go
+                                                                                                           No.  Goto
+                                                                                                               Go   toLine
+                                                                                                                   to  Line1b.
+                                                                                                                      Line 1b.
+                                                                                                                            1b.                                No.
+                                                                                                                                                               No.  Goto
+                                                                                                                                                                No.Go
+                                                                                                                                                                   Go   toLine
+                                                                                                                                                                       to  Line1b.
+                                                                                                                                                                          Line 1b.
+                                                                                                                                                                                1b.
+
+1b                                                        Yes.
+                                                           Yes.Go
+                                                          Yes.  Goto
+                                                               Go  to  Line2.
+                                                                    toLine
+                                                                      Line 2.
+                                                                            2.                             Yes.
+                                                                                                            Yes.Go
+                                                                                                           Yes.  Goto
+                                                                                                                Go      Line2.
+                                                                                                                     toLine
+                                                                                                                    to Line 2.
+                                                                                                                             2.                                Yes.
+                                                                                                                                                               Yes.  Goto
+                                                                                                                                                                Yes.Go
+                                                                                                                                                                    Go  to  Line2.
+                                                                                                                                                                         toLine
+                                                                                                                                                                           Line 2.
+                                                                                                                                                                                 2.
+ 1bWas
+1b Wasthe
+   Was  thechild
+       the  childunder
+           child  underage
+                 under  age444
+                       age
+     as
+     as of
+        of 09/30/2019?
+           09/30/2020?
+           09/30/2019?
+           09/30/2022?
+                                                       No.
+                                                        No.STOP,
+                                                       No. STOP,
+                                                            STOP,your
+                                                                   yourchild
+                                                                  your   childisisis
+                                                                        child                             No.
+                                                                                                           No.STOP,
+                                                                                                          No. STOP,
+                                                                                                               STOP,your
+                                                                                                                      yourchild
+                                                                                                                     your   childisisis
+                                                                                                                           child                              No.
+                                                                                                                                                               No.STOP,
+                                                                                                                                                              No.   STOP,
+                                                                                                                                                                     STOP,your  yourchild
+                                                                                                                                                                               your   childisisis
+                                                                                                                                                                                     child
+                                                        noteligible
+                                                       not
+                                                       not   eligiblefor
+                                                            eligible  for   thiscredit.
+                                                                       forthis
+                                                                           this  credit.
+                                                                                  credit.                 not
+                                                                                                          not                  thiscredit.
+                                                                                                                          forthis
+                                                                                                                eligiblefor
+                                                                                                           noteligible
+                                                                                                               eligible  for  this  credit.
+                                                                                                                                     credit.                        eligiblefor
+                                                                                                                                                               noteligible
+                                                                                                                                                              not
+                                                                                                                                                              not  eligible   forthis
+                                                                                                                                                                             for   thiscredit.
+                                                                                                                                                                                  this  credit.
+                                                                                                                                                                                         credit.
+
+222Child's
+    Child'sname
+   Child's name
+            name                                    First
+                                                     Firstname
+                                                    First name
+                                                           name                                         First
+                                                                                                         Firstname
+                                                                                                        First name
+                                                                                                               name                                         First
+                                                                                                                                                             Firstname
+                                                                                                                                                            First name
+                                                                                                                                                                   name
+
+
+                                                    /DVWQDPH
+                                                    /DVWQDPH
+                                                     /DVWQDPH                                          /DVWQDPH
+                                                                                                        /DVWQDPH
+                                                                                                         /DVWQDPH                                          /DVWQDPH
+                                                                                                                                                            /DVWQDPH
+                                                                                                                                                             /DVWQDPH
+
+
+333Child's
+    Child'staxpayer
+   Child's   taxpayeridentification
+            taxpayer  identification
+                       identification
+   number
+   number
+    number
+                                                                    (MMDDYYYY)
+                                                                     (MMDDYYYY)
+                                                                      (MMDDYYYY)                                    (MMDDYYYY)
+                                                                                                                     (MMDDYYYY)
+                                                                                                                      (MMDDYYYY)                                       (MMDDYYYY)
+                                                                                                                                                                        (MMDDYYYY)
+                                                                                                                                                                         (MMDDYYYY)
+
+444Child's
+    Child'sDate
+   Child's  Dateof
+           Date  ofBirth
+                of Birth
+                    Birth
+
+555Child's
+    Child'srelationship
+   Child's   relationshipto
+            relationship   toyou
+                          to you
+                              you
+
+666 Name
+     Nameof
+    Name  ofChild
+         of  ChildDevelopment
+            Child Development
+                   Development
+   Facility
+   Facility
+    Facility
+
+7a
+ 7aChild
+7a  ChildDevelopment
+   Child  DevelopmentFacility
+         Development Facility
+                      Facility                       Street:
+                                                     Street:                                           Street:
+                                                                                                       Street:                                             Street:
+                                                                                                                                                           Street:
+     address
+     address
+      License
+      License Number
+              Number                                 Washington,
+                                                     Washington, DC
+                                                                 DC ZIP___________
+                                                                    ZIP___________                     Washington,
+                                                                                                       Washington, DC
+                                                                                                                   DC ZIP___________
+                                                                                                                      ZIP___________                       Washington,
+                                                                                                                                                           Washington, DC
+                                                                                                                                                                       DC ZIP___________
+                                                                                                                                                                          ZIP___________
+7b
+ 7bIs
+7b  Is the
+        the child
+            child development
+                  development                               Yes.
+                                                            Yes.
+                                                             Yes.                                          Yes.
+                                                                                                           Yes.                                                Yes.
+                                                                                                                                                               Yes.
+                                                                                                            Yes.                                                Yes.
+ facility
+  facility operated
+      facility
+            operated
+               operated by  the
+                         by by   federal
+                             thethe
+                                  federal
+                                     federal
+ government
+  government
+      government  or
+                   or by
+                       by aa
+                       or byprivate
+                             private
+                              a private
+                                                            No.
+                                                            No.
+                                                             No.                                           No.
+                                                                                                           No.
+                                                                                                            No.                                                No.
+                                                                                                                                                               No.
+                                                                                                                                                                No.
+ provider
+  provider   on  federal
+             on on
+      provider    federal   property?
+                      federalproperty?
+                                property?
+888Child
+      ChildDevelopment
+     Child   DevelopmentFacility
+            Development        Facility
+                                Facility
+   taxpayer
+     taxpayeridentification
+    taxpayer    identificationnumber
+               identification      number
+                                   number
+999For
+    Forpayment
+   For  paymentpurposes,
+       payment  purposes,was
+               purposes,  wasthe
+                         was  the
+                               the                         Yes.
+                                                            Yes.  Include   paymentsmade
+                                                                   Includepayments
+                                                             Yes.Include   payments made
+                                                                                     made                  Yes.   Includepayments
+                                                                                                            Yes. Include  paymentsmade
+                                                                                                                                  made                         Yes.
+                                                                                                                                                                Yes.            paymentsmade
+                                                                                                                                                                       Includepayments
+                                                                                                                                                                 Yes.Include
+                                                                                                                                                                      Include  payments made
+                                                                                                                                                                                         made
+  child
+   childunder
+  child  underage
+        under  age333as
+              age     asof
+                     as of
+                         of                                for
+                                                            forcare
+                                                            for carefrom
+                                                                care from 01/01/2019
+                                                                     from  01/01/2020
+                                                                           01/01/2019
+                                                                            01/01/2022                     for       from 01/01/2019
+                                                                                                                carefrom
+                                                                                                            forcare       01/01/2020
+                                                                                                                          01/01/2019
+                                                                                                                          01/01/2022                                     from 01/01/2019
+                                                                                                                                                                    carefrom
+                                                                                                                                                                forcare
+                                                                                                                                                               for             01/01/2020
+                                                                                                                                                                               01/01/2019
+                                                                                                                                                                               01/01/2022
+                                                           through
+                                                            through12/31/2019
+                                                            through  12/31/2020
+                                                                     12/31/2019
+                                                                      12/31/2022                           through
+                                                                                                            through12/31/2019
+                                                                                                                     12/31/2020
+                                                                                                                     12/31/2019
+                                                                                                                     12/31/2022                                through
+                                                                                                                                                                through12/31/2019
+                                                                                                                                                                         12/31/2020
+                                                                                                                                                                         12/31/2019
+                                                                                                                                                                         12/31/2022
+  9/30/2019?
+  9/30/2020?
+  9/30/2019?
+  9/30/2022?
+                                                           No.
+                                                            No.  Include   paymentsmade
+                                                                  Includepayments
+                                                             No.Include   payments made
+                                                                                    made
+                                                                                                           No.                  madefor
+                                                                                                                        paymentsmade
+                                                                                                                Includepayments
+                                                                                                           No. Include               for                       No.
+                                                                                                                                                               No.            paymentsmade
+                                                                                                                                                                     Includepayments
+                                                                                                                                                                No.Include
+                                                                                                                                                                    Include  payments made
+                                                                                                                                                                                       made
+                                                           for                                             care
+                                                                                                            carecare
+                                                                                                            for  from
+                                                                                                                  from 01/01/2019
+                                                                                                                       01/01/2020
+                                                                                                                       01/01/2019
+                                                                                                                     from 01/01/2022                           for
+                                                                                                                                                                for
+                                                                                                                                                                for care
+                                                                                                                                                                  for care
+                                                                                                                                                                     care
+                                                                                                                                                                     care from  01/01/2019
+                                                                                                                                                                             from
+                                                                                                                                                                           from
+                                                                                                                                                                           from   01/01/2020
+                                                                                                                                                                                 01/01/2019
+                                                                                                                                                                                 01/01/2022
+                                                            forcare
+                                                            for carefrom
+                                                                care from01/01/2019
+                                                                     from 01/01/2020
+                                                                          01/01/2019
+                                                                           01/01/2022
+                                                           through                                         through
+                                                                                                            through 8/31/2019
+                                                                                                                      8/31/2020
+                                                                                                                      8/31/2019
+                                                                                                                      8/31/2022                                through
+                                                                                                                                                                 through8/31/2019
+                                                                                                                                                                through    8/31/2020
+                                                                                                                                                                           8/31/2019
+                                                                                                                                                                            8/31/2022
+                                                            through8/31/2019
+                                                            through  8/31/2020
+                                                                     8/31/2019
+                                                                      8/31/2022
+
+10
+10 Amount
+   Amount paid.                                     $$$                                .00
+                                                                                        .00
+                                                                                         .00                $$$                                 .00            $$$                              .00
+          paid. See
+                See instructions
+                     instructions                                                                                                                .00
+                                                                                                                                                  .00                                            .00
+                                                                                                                                                                                                  .00
+11
+ 11 The
+11  The maximum
+        maximum credit
+                credit you
+                       you can
+                           can
+   receive
+     receivefor
+    receive     foreach
+               for   eacheligible
+                    each    eligible
+                             eligible
+   child
+    child isis $1,000
+               $1,000
+               $1,010
+               $1,045
+                                                             $$$             4 5 .00
+                                                                             1    .00                              $$$             4 5 .00
+                                                                                                                                   1    .00                          $$$             1  .00
+                                                                                                                                                                                         .00
+                                                                                                                                                                                     4 5.00
+12
+12
+ 12Enter
+     Enterthe
+    Enter   thelesser
+           the    lesserof
+                 lesser   ofLine
+                         of  Line10
+                            Line  10or
+                                  10  or
+                                       or
+Line
+  Line11
+ Line  11for
+      11   foreach
+          for   eacheligible
+               each   eligiblechild
+                     eligible   childhere
+                               child here
+                                      here
+and
+  andon
+ and   onSchedule
+      on  ScheduleU,
+         Schedule     U,Part
+                     U,  Part  1b,   Line2.
+                                1b,Line
+                          Part1b,   Line  2.
+                                          2.
+                                                             $$$                      .00
+                                                                                       .00
+                                                                                        .00                        $$$                      .00
+                                                                                                                                             .00
+                                                                                                                                              .00                    $$$                      .00
+                                                                                                                                                                                               .00
+                                                                                                                                                                                                .00
+
+z
+       Revised
+        Revised06/19
+        Revised  04/20
+                 06/19
+                11/2022
+                                                                                                                                                                                                      z
+                                                                                                                                                                                                      
+                                                                                                                                                                                                     67
+                                                                                                                                                                                                     53
+                                                                                                                                                                                                      53
+                       ,QVWUXFWLRQV for
+                      ,QVWUXFWLRQV  for Keep
+                                        Keep Child
+                                             Child Care
+                                                   Care Affordable
+                                                        Affordable Tax
+                                                                   Tax Credit
+                                                                       Credit (Schedule
+                                                                              (Schedule ELC)
+                                                                                        ELC)
+
+You
+You are
+    are not
+        not eligible
+            eligible to
+                      to receive
+                          receive this
+                                   this credit
+                                        credit if:
+                                                if:                                           Eligible
+                                                                                              Eligible Expenses
+                                                                                                       Expenses
+
+ 1. You
+1.
+�.
+1.  You do
+    ���
+    You  do not
+         ��
+         do  not claim
+            ���
+            not  claim the
+                 �����
+                 claim   the eligible
+                        ���
+                        the  eligible child
+                             ��������
+                             eligible   child as      dependent on
+                                                   �a dependent
+                                               as aa
+                                        child as
+                                        ����� ��      ���������
+                                                      dependent   on your
+                                                                  ��
+                                                                  on  ����
+                                                                      your
+                                                                      your                     1.           expenses    are limited   to the
+                                                                                                                             limited to
+                                                                                                                        are limited
+                                                                                                             expenses are
+                                                                                                   Eligible expenses
+                                                                                               1. Eligible
+                                                                                              1.
+                                                                                               �. ��������
+                                                                                                  Eligible  �x������    ��� �������  ��
+                                                                                                                                     to   the amounts
+                                                                                                                                         ���
+                                                                                                                                         the  amounts paid
+                                                                                                                                              �������
+                                                                                                                                              amounts  paid to
+                                                                                                                                                       ����
+                                                                                                                                                       paid  to aa
+                                                                                                                                                            ��
+                                                                                                                                                            to   �a
+ federal or
+federal
+�������
+federal  or District
+         ��
+         or ��������
+            District  income tax
+            District income
+                     ������
+                     income    ��x
+                               tax  ������
+                                    return  ���
+                                            for  that   taxable year;
+                                                  that taxable
+                                             for that
+                                     return for
+                                tax return       ����   ��x����
+                                                        taxable ����;
+                                                                year;
+                                                                year;                         licensed
+                                                                                              ��������                                           child care
+                                                                                                                                             for child
+                                                                                                                                   facility for
+                                                                                                                  development facility
+                                                                                                           child development
+                                                                                               licensed child
+                                                                                              licensed     �����
+                                                                                                           child  �����������
+                                                                                                                  development      ��������
+                                                                                                                                   facility  ���
+                                                                                                                                             for �����
+                                                                                                                                                 child care services
+                                                                                                                                                       ����
+                                                                                                                                                       care   ��������
+                                                                                                                                                              services
+                                                                                                                                                              services
+                                                                                              of
+                                                                                               of the
+                                                                                              ��
+                                                                                              of   the eligible
+                                                                                                   ���
+                                                                                                   the  eligible child�
+                                                                                                       ��������
+                                                                                                       eligible  ������
+                                                                                                                 child�
+                                                                                                                 child�
+2.2. AA
+ 2.   �A person
+         person other
+         ������
+         person  other than
+                 �����
+                 other  than the
+                        ����
+                        than  the taxpayer
+                              ���
+                              the  taxpayer claimed
+                                   ��x�����
+                                   taxpayer claimed the
+                                            �������
+                                            claimed   ���  ��������  child as
+                                                            eligible child
+                                                      the eligible
+                                                      the  eligible  �����
+                                                                     child ��
+                                                                           as
+                                                                           as
+    dependent on
+ �a dependent
+aa  ���������
+    dependent             �� her federal
+                          or her
+                      his or
+                  on his
+                  ��
+                  on  ���
+                      his or ���
+                             her �������
+                                 federal  and District
+                                  federal and
+                                          ���
+                                          and ��������  ������    tax returns
+                                                         income tax
+                                               District income
+                                              District  income    ��x
+                                                                  tax �������
+                                                                      returns
+                                                                       returns                2.
+                                                                                              2.2. Child
+                                                                                                     Child support
+                                                                                                     �����
+                                                                                                     Child support payments
+                                                                                                           �������
+                                                                                                           support  payments are
+                                                                                                                    ��������
+                                                                                                                    payments   are not
+                                                                                                                               ���
+                                                                                                                               are  not qualified
+                                                                                                                                    ���
+                                                                                                                                    not ���������  expenses even
+                                                                                                                                         qualified expenses
+                                                                                                                                        qualified  �x������
+                                                                                                                                                   expenses ����
+                                                                                                                                                            even
+                                                                                                                                                            even
+ ���
+ for   ����
+       that  taxable year;
+       that taxable
+  for that
+for         ��x����
+            taxable  ����;
+                     year;
+                     year;                                                                    ifif
+                                                                                              ��if intended
+                                                                                                    intended to
+                                                                                                   ��������
+                                                                                                   intended   to be
+                                                                                                             ��
+                                                                                                             to  be used
+                                                                                                                 ��
+                                                                                                                 be used to
+                                                                                                                    ����
+                                                                                                                    used to  pay for  child care services�
+                                                                                                                                      child care
+                                                                                                                                  for child
+                                                                                                                             pay for
+                                                                                                                          to pay
+                                                                                                                         ��  ��� ���  ����� ����
+                                                                                                                                            care ���������
+                                                                                                                                                 services�
+                                                                                                                                                  services�
+
+3.                                                                                             3. Child
+                                                                                              3.
+                                                                                               3. Child care
+                                                                                                  �����
+                                                                                                  Child  ����   expenses that
+                                                                                                          care expenses
+                                                                                                         care   �x������
+                                                                                                                expenses   that are
+                                                                                                                           ����
+                                                                                                                           that are paid
+                                                                                                                                ���
+                                                                                                                                are  paid for
+                                                                                                                                    ����
+                                                                                                                                    paid    for �������  by aa
+                                                                                                                                                upfront by
+                                                                                                                                            for upfront
+                                                                                                                                            ��� upfront  ��
+                                                                                                                                                         by  �a
+    The child
+ 3. The
+3.  ���
+    The child of
+        �����
+        child of the
+              ��
+              of  the taxpayer
+                 ���
+                 the   taxpayer was
+                      ��x�����
+                      taxpayer   was eligible
+                                 ���
+                                 was  eligible for
+                                     ��������
+                                     eligible  ���  and received
+                                                for and
+                                               for  ���
+                                                    and ��������
+                                                        received
+                                                         received                             taxpayer
+subsidized                                                                                     taxpayer but
+                                                                                              ��x�����
+                                                                                              taxpayer    but then
+                                                                                                         ���
+                                                                                                         but  ����   reimbursed by
+                                                                                                               then reimbursed
+                                                                                                              then  ����������
+                                                                                                                    reimbursed    by aa
+                                                                                                                                  ��
+                                                                                                                                  by  �a state
+                                                                                                                                         state social
+                                                                                                                                         �����
+                                                                                                                                         state  social service
+                                                                                                                                                ������
+                                                                                                                                                social          agency are
+                                                                                                                                                       service agency
+                                                                                                                                                       �������
+                                                                                                                                                       service  ������
+                                                                                                                                                                agency ���
+                                                                                                                                                                       are
+                                                                                                                                                                       are
+�������z��  child
+            �����
+            child  care
+                   ����  services
+                         �������� pursuant
+                                   ��������
+                                   pursuant  to
+                                             ��
+                                             to  Chapter
+ subsidized child care services pursuant to Chapter 4,
+subsidized         care  services                 �������
+                                                  Chapter     Title 444 of
+                                                           4, Title
+                                                           4, �����
+                                                              Title     ��
+                                                                        of
+                                                                        of                    not
+the
+ the D.C.
+���
+the  D.C. Code,
+     �.�.
+     D.C. Code, during
+          ����,
+          Code,   during the
+                 ������
+                 during   the taxable
+                          ���
+                          the  taxable year;
+                              ��x����
+                              taxable  ����;
+                                       year;
+                                       year;
+                                                                                              ���
+                                                                                              not  ��������
+                                                                                                   eligible expenses� ��
+                                                                                                   eligible expenses�
+                                                                                               not eligible �x�������
+                                                                                                            expenses�    ��
+                                                                                                                         ��
+                                                                                              4.
+                                                                                              4. Expenses
+                                                                                              4. Expenses do
+                                                                                                 �x������
+                                                                                                 Expenses     do not
+                                                                                                              ��
+                                                                                                              do not include
+                                                                                                                 ���
+                                                                                                                 not   include food,
+                                                                                                                      �������
+                                                                                                                      include   food, lodging,
+                                                                                                                                ����,
+                                                                                                                                food, �������,  �������� or entertainment
+                                                                                                                                                clothing or
+                                                                                                                                       lodging, clothing
+                                                                                                                                      lodging,  clothing ��
+                                                                                                                                                         or �������������
+                                                                                                                                                            entertainment
+                                                                                                                                                            entertainment
+4.
+4. AA
+4.   �A person
+         person other
+        ������
+        person   other than
+                 �����
+                 other  ����
+                        than  the taxpayer
+                        than the
+                             ���
+                             the            ��������      ������  under DC
+                                                           credit under
+                                                       �a credit
+                                             received aa
+                                   taxpayer received
+                                  ��x�����
+                                  taxpayer  received      credit  �����
+                                                                  under ��
+                                                                        DC
+                                                                        DC                    even if  provided  for eligible  child.
+                                                                                              ����
+                                                                                              even ��if provided
+                                                                                              even if   �������� ���
+                                                                                                        provided for  ��������
+                                                                                                                  for eligible �����.
+                                                                                                                      eligible child.
+                                                                                                                               child.
+Code
+����
+Code   47-1806.15
+        47��80�.��
+        47-1806.15     for
+                       ���
+                       for the
+                           ���
+                           the same
+                                ����
+                                same  taxable
+                                       ��x����
+                                       taxable year
+                                               ����
+                                               year for
+                                                    ���
+                                                    for
+Code 47-1806.15 for the same taxable year for the same    the
+                                                          ���
+                                                          the same
+                                                              ����
+                                                              same
+eligible
+eligible child;
+��������
+eligible  �����;
+          child;
+          child;
+
+5.                                                                                            Line
+                                                                                              Line by
+                                                                                                   by Line
+                                                                                                      Line Instructions
+                                                                                                            Instructions for
+                                                                                                                          for Child
+                                                                                                                              Child 1,
+                                                                                                                                    1, 22 and
+                                                                                                                                          and 3:
+                                                                                                                                              3:
+�.
+5.  The payments
+ 5. The
+    ���
+    The  payments for
+         ��������
+         payments     for child
+                     ���
+                     for  child care
+                          �����
+                          child   care services
+                                  ����
+                                  care  services for
+                                        ��������
+                                        services  ��� �����   ���   ����  �a tax
+                                                                    seek aa
+                                                              you seek
+                                                      which you
+                                                  for which
+                                                  for which   you   seek     ��x
+                                                                             tax
+                                                                              tax
+credit
+������
+credit were
+        ����
+        were  paid
+               ����
+               paid to
+                    ��
+                    to  an
+                        ��
+                        an  entity
+                            ������
+                            entity  not
+                                    ���
+                                    not  licensed
+                                         ��������
+                                         licensed   by
+                                                    ��
+                                                    by  the
+                                                        ���
+                                                        the District
+                                                             ��������
+                                                             District
+ credit were paid to an entity not licensed by the District to        to
+                                                                       ��
+                                                                       to
+operate
+ operate aa
+�������
+operate   �a child
+             child development
+             �����
+             child development facility
+                   �����������
+                   development       facility ������
+                                     ��������
+                                     facility ������ ��������
+                                              ������  �������� ��
+                                                      ��������    �� ���
+                                                                 ��   ���
+                                                                      ���                     Line
+                                                                                              Line 1a:
+                                                                                              Line  1a: Is
+                                                                                                    1a:   Is the
+                                                                                                          ��
+                                                                                                          Is  the eligible
+                                                                                                              ���
+                                                                                                              the  eligible child
+                                                                                                                  ��������
+                                                                                                                  eligible     child aa
+                                                                                                                              �����
+                                                                                                                              child       recipient of
+                                                                                                                                      �a recipient
+                                                                                                                                         ���������
+                                                                                                                                         recipient      of the
+                                                                                                                                                        ��
+                                                                                                                                                        of  the District’s
+                                                                                                                                                           ���
+                                                                                                                                                           the  ����������
+                                                                                                                                                                District’s
+                                                                                                                                                                District’s
+�������  ���������� ��
+ ������� ����������
+�������  ����������      �� ��     �������  ��������   ��  ������� ���������
+                                                       �� �������
+                                             �������� ��
+                                   ������� ��������
+                            �� ��� �������
+                         �� ��                            �������   ���������
+                                                                    ���������                 subsidized
+                                                                                              subsidized child
+                                                                                              subsidized
+                                                                                              �������z��     child care
+                                                                                                            child
+                                                                                                            �����   care program?
+                                                                                                                   care
+                                                                                                                   ����  program? IfIf
+                                                                                                                         program?
+                                                                                                                         ��������               yes, your    child does not
+                                                                                                                                                             child does
+                                                                                                                                                      your child
+                                                                                                                                                yes, your
+                                                                                                                                           ��If yes,
+                                                                                                                                                ���, ����    ����� does
+                                                                                                                                                                   ����   not
+                                                                                                                                                                          ���
+                                                                                                                                                                          not
+��
+��                                                                                            qualify
+                                                                                              qualify for
+                                                                                              qualify for
+                                                                                              �������  for the
+                                                                                                      ���  the
+                                                                                                           ���  credit.
+                                                                                                                 credit. IfIf
+                                                                                                            the credit.
+                                                                                                                ������.        no, continue
+                                                                                                                               no, continue
+                                                                                                                          ��If no,
+                                                                                                                               ��,  continue to
+                                                                                                                                   ��������        to
+                                                                                                                                                   ��  Line   1b.
+                                                                                                                                                       Line 1b.
+                                                                                                                                                   to Line
+                                                                                                                                                       ����   1b.
+                                                                                                                                                              ��.
+ ��
+6.
+�.
+6.  The taxpayer’s
+6. The
+    ���
+    The                                 income for
+                               taxable income
+                    District taxable
+         taxpayer’s District
+         ��x�������
+         taxpayer’s ��������
+                    District  ��x����
+                              taxable  ������
+                                       income   for the
+                                                ���
+                                                for  the taxable
+                                                    ���
+                                                    the   taxable year
+                                                         ��x����
+                                                         taxable  ���
+                                                                  year
+                                                                  year                        Line 1b:
+                                                                                              Line 1b:
+                                                                                              Line       The   child  must
+                                                                                                               ����� must
+                                                                                                         ��� child
+                                                                                                   1b: The            ���� bebe under
+                                                                                                                             �� under
+                                                                                                                                ����� the the age
+                                                                                                                                              ��� of
+                                                                                                                                          ��� age    �� 44
+                                                                                                                                                     of    as  of 9/30/��. IfIf��
+                                                                                                                                                                  9/30/1�.
+                                                                                                                                                               �� 9/30/22.
+                                                                                                                                                           �� of
+                                                                                                                                                         4 as     9/30/20.
+exceeds
+ x
+ � �����
+exceeds   the
+          ���
+          the amounts
+              �������
+              amounts   for
+                        ���
+                        for taxable
+                             ��x����
+                             taxable  year
+                                      ����
+                                      year  201�:
+                                            20��:
+                                            2020:                                             under
+                                                                                              under age
+                                                                                              under
+                                                                                              ����� age
+                                                                                                    age 4,
+                                                                                                    ���   4, continue
+                                                                                                              continue to
+                                                                                                          4, continue
+                                                                                                          4, ��������    to  Line
+                                                                                                                             Line 2.
+                                                                                                                         to Line
+                                                                                                                         ��  ���� 2.
+                                                                                                                                  2. IfIf
+                                                                                                                                  2.      age
+                                                                                                                                          age 44
+                                                                                                                                     ��If age
+                                                                                                                                          ���     or
+                                                                                                                                               44 or  over,
+                                                                                                                                                      ����,   you�
+                                                                                                                                                              ����  child
+                                                                                                                                                              you� child
+                                                                                                                                                      over, you�
+                                                                                                                                                  or over,
+                                                                                                                                                  ��                ����� does
+                                                                                                                                                                    child does
+                                                                                                                                                                          does
+                                                                                                                                                                          ����
+ exceeds the amounts for taxable year 2022:                                                   not qualify for  this  credit.
+                                                                                              not qualify
+                                                                                              not
+                                                                                              ��� qualify for
+                                                                                                  �������  for this
+                                                                                                          ���   this credit.
+                                                                                                               ����  credit.
+                                                                                                                     ������.
+      a.
+      �. Single
+      a.   Singleand
+          ������
+          Single  andhead
+                 ���
+                 and  headof
+                     ����
+                     head    ��ofhousehold:
+                             of   household: $�50,000;
+                                 ���������:
+                                 household:   ���0,000;
+                                              $�51,900;
+                                               $�57,200;
+       b.
+       �.
+       b. Married/Registered Domestic
+       b. Married/Registered
+          �������/����������
+          Married/Registered   Domestic Partners
+                              ��������
+                              Domestic  ��������
+                                        Partners
+                                        Partners                                              Line
+                                                                                              Line 2:
+                                                                                              Line
+                                                                                              Line 2:
+                                                                                                   2: Enter
+                                                                                                   2: Enter your
+                                                                                                      Enter your
+                                                                                                      ����� your eligible
+                                                                                                            ���� eligible
+                                                                                                                 �������� child’s        and last
+                                                                                                                                   first and
+                                                                                                                          child’s first
+                                                                                                                 eligible child’s
+                                                                                                                          ������� first
+                                                                                                                                  �����  and
+                                                                                                                                         ��� last
+                                                                                                                                             ����  name.
+                                                                                                                                                   name.
+                                                                                                                                              last name.
+                                                                                                                                                   ����.
+          Filing
+          ������
+          Filing Jointly:
+                 J������:
+                 Jointly: $�50,000;
+                          ���0,000;
+                          $�51,900;
+          Filing Jointly: $157,200 ;                                                          Line
+                                                                                              Line  3:
+                                                                                               Line 3:
+                                                                                              Line       Enter
+                                                                                                    3: Enter
+                                                                                                    3:          your
+                                                                                                         Enter your
+                                                                                                         �����  ����   eligible
+                                                                                                                 your eligible
+                                                                                                                       ��������   child’s   tax
+                                                                                                                                   child’s tax
+                                                                                                                        eligible child’s
+                                                                                                                                  �������       identification    number.
+                                                                                                                                                 identification number.
+                                                                                                                                            tax identification
+                                                                                                                                            ��x ��������������    number.
+                                                                                                                                                                  ������.
+       c.
+       �.
+       c. Married/Registered Domestic
+       c. Married/Registered
+          �������/����������
+          Married/Registered   Domestic Partners
+                               ��������
+                               Domestic  ��������
+                                         Partners
+                                         Partners                                             Ensure
+                                                                                              Ensure
+                                                                                              ������
+                                                                                                       the
+                                                                                               Ensure the
+                                                                                                       ���
+                                                                                                            name
+                                                                                                            name and
+                                                                                                       the name
+                                                                                                            ����
+                                                                                                                     and   tax
+                                                                                                                           tax identification
+                                                                                                                     and tax
+                                                                                                                     ���   ��x
+                                                                                                                               identification     number
+                                                                                                                                identification number
+                                                                                                                               ��������������
+                                                                                                                                                             entered
+                                                                                                                                                   number entered
+                                                                                                                                                  ������     entered
+                                                                                                                                                             �������
+                                                                                              matches    the
+                                                                                               matches the
+                                                                                              matches         eligible
+                                                                                                          the eligible   child’s
+                                                                                                              eligible child’s     social
+                                                                                                                         child’s social    security
+                                                                                                                                   social security     card.
+                                                                                                                                            security card.
+                                                                                                                                                       card.
+          Filing
+          ������ Separately
+          Filing Separately
+          Filing ���������� on
+                            ��
+                 Separately on the
+                                ���
+                            on the  same return:
+                                    same
+                                    ����
+                                the same  ������:
+                                          return:
+                                          return:                                             �������    ���  ��������   �������   ������  ��������    ����.
+          $�50,000�
+          $�51,900�
+          ���0,000�
+             57,200�                                                                          Line  4:
+                                                                                                    4: Enter
+                                                                                               Line 4:  Enter your
+                                                                                                               your eligible
+                                                                                                                       eligible child’s
+                                                                                                                                 child’s date
+                                                                                                                                           date ofof birth
+                                                                                                                                                     birth in
+                                                                                                                                                            in MMDDYYYY
+                                                                                                                                                               MMDDYYYY
+                                                                                              Line
+                                                                                              Line  4: Enter
+                                                                                              format.   ����� your
+                                                                                                               ���� eligible
+                                                                                                                      �������� child’s
+                                                                                                                                 ������� date
+                                                                                                                                           ���� of�� birth
+                                                                                                                                                     ����� in
+                                                                                                                                                            �� MMDDYYYY
+                                                                                                                                                               ��������
+                                                                                               format.
+          Married/Registered
+          �������/���������� Domestic
+          Married/Registered  �������� Partners
+                              Domestic ��������
+                                       Partners                                               format.
+                                                                                              ������.
+       d. Married/Registered Domestic Partners
+       d.
+       �.
+       d.                                                                                     Line
+                                                                                               Line 5:
+                                                                                                    5: Enter
+                                                                                                         Enter the
+                                                                                                                 the eligible
+                                                                                                                      eligible child’s
+                                                                                                                                 child’s relationship
+                                                                                                                                          relationship to  to you.
+                                                                                                                                                              you. Example,
+                                                                                                                                                                     Example,
+          Filing
+          ������
+          Filing Separately: $75,000
+          Filing Separately:
+                 ����������:
+                 Separately: �7�,000
+                             $75,900
+                             $78,600                                                          Line
+                                                                                               son, 5:
+                                                                                              Line
+                                                                                              son,  5:   ����� the
+                                                                                                        Enter
+                                                                                                    daughter,
+                                                                                                    daughter,   ���
+                                                                                                                 grandchild,
+                                                                                                                  grandchild,     niece,relationship
+                                                                                                                      �������� child’s
+                                                                                                                     eligible   �������
+                                                                                                                                  niece,  ������������
+                                                                                                                                          nephew,
+                                                                                                                                           nephew,        to
+                                                                                                                                                          �� you.
+                                                                                                                                                              ���.
+                                                                                                                                                       eligible
+                                                                                                                                                       eligible     Example,
+                                                                                                                                                                    �x�����,
+                                                                                                                                                                foster
+                                                                                                                                                                 foster child.
+                                                                                                                                                                        child.
+                                                                                              son,
+                                                                                              ���, daughter,
+                                                                                                    ��������, grandchild,
+                                                                                                                 ����������, niece,
+                                                                                                                                  �����, nephew,
+                                                                                                                                          ������, eligible
+                                                                                                                                                       �������� foster
+                                                                                                                                                                ������ child.
+                                                                                                                                                                        �����.
+Definitions
+Definitions                                                                                   Line
+                                                                                               Line 6:
+                                                                                                    6: Enter
+                                                                                                         Enter the
+                                                                                                                 the name
+                                                                                                                      name of of the
+                                                                                                                                  the Child
+                                                                                                                                        Child Development
+                                                                                                                                               Development Facility.
+                                                                                                                                                                 Facility.
+                                                                                              Line
+                                                                                              Line 6:
+                                                                                                    6: Enter
+                                                                                                         ����� the
+                                                                                                                ��� name
+                                                                                                                      ���� of �� the
+                                                                                                                                  ��� Child
+                                                                                                                                        ����� Development
+                                                                                                                                               ����������� Facility.
+                                                                                                                                                                 ��������.
+  1. “Eligible
+ 1.
+  �.
+  1.  “Eligible child”
+     “��������
+     “Eligible   child” means
+                �����”
+                child”  means aa
+                        �����
+                        means      ���������,   claimed by
+                                   dependent, claimed
+                                �a dependent,
+                                   dependent,   �������
+                                                claimed   by aa
+                                                         ��
+                                                         by   �a                              Line
+                                                                                               Line 7a:
+                                                                                                    7a: Enter
+                                                                                                           Enter the
+                                                                                                                   the Child
+                                                                                                                        Child Development
+                                                                                                                                Development Facility
+                                                                                                                                                   Facility License
+                                                                                                                                                             License Number.
+                                                                                                                                                                      Number.
+ taxpayer    who
+  taxpayer who
+ ��x�����
+ taxpayer    ���   has
+                   ��� not
+                        not reached
+                   has not
+             who has    ��� reached
+                             reached the
+                            �������   the
+                                      ��� age  of
+                                           age of
+                                       the age
+                                           ���    4 years
+                                               of 44 years
+                                               ��          by September
+                                                           by
+                                                     years by
+                                                     ����� ��    September
+                                                                ���������
+                                                                September                     Line 7a:
+                                                                                              Line                      ������� of
+                                                                                                                   ��� address
+                                                                                                           ����� the
+                                                                                                    7a: Enter                                       ����������� Facility.
+                                                                                                                                            ����� Development
+                                                                                                                                       ��� Child
+                                                                                                                                    �� the                           ��������.
+ 30th
+  30th of
+ 30��
+ 30th   of the
+        ��
+        of  the taxable
+           ���
+           the   taxable year.
+                ��x����
+                taxable  year.
+                         ����.
+                         year.                                                                Line
+                                                                                               Line 7b:
+                                                                                                    7b: �  �����
+                                                                                                            ���� ������ ����������
+                                                                                                                         ���������� ���. ���.
+                                                                                              Line
+                                                                                              Line 7b:
+                                                                                                    7b: ������
+                                                                                                            ���� ������ ����������
+                                                                                                                         ���������� ���.���.
+ 2. “Eligible
+2.
+ 2.  “Eligible child
+    “��������
+    “Eligible  child care
+               �����
+               child   care expenses”
+                       ����
+                       care   expenses” means
+                              �x������”
+                              expenses”     means payments
+                                           �����
+                                           means      payments ���
+                                                     ��������
+                                                     payments     made
+                                                                  made
+                                                                   made
+                                                                                              Line
+                                                                                               Line 8:8: Enter
+                                                                                                           Enter the
+                                                                                                                  the TINTIN of   of the
+                                                                                                                                      the Child
+                                                                                                                                            Child Development
+                                                                                                                                                     Development Facility.Facility.
+by
+ by a
+    a
+by� a  taxpayer
+        taxpayer to
+       ��x����� to
+    � taxpayer    to a
+                  �� aa licensed
+                         licensed
+                      � licensed    child
+                                     child
+                        �������� child     development
+                                           development
+                                    ����� development        facility for child
+                                                            �������� for
+                                                            facility
+                                           ����������� facility       ���
+                                                                      for  child
+                                                                          �����
+                                                                          child               Line
+                                                                                              Line 8: 8: Enter
+                                                                                                           ����� the
+                                                                                                                 ��� TIN ��� of  �� the
+                                                                                                                                      ��� Child
+                                                                                                                                           ����� Development
+                                                                                                                                                    ����������� Facility. ��������.
+ care services
+care
+����
+care    services of
+       ��������
+       services  of an
+                 ��
+                 of  an eligible
+                     ��
+                     an   eligible child
+                          ��������
+                          eligible  child during
+                                    �����
+                                    child ������   ���  ��x����    ����   but does
+                                                                   year but
+                                                         taxable year
+                                                    the taxable
+                                           during the
+                                          during   the  taxable    year  ���
+                                                                         but   does
+                                                                              ����
+                                                                              does
+                                                                                              Line
+                                                                                               Line 9:9: Enter
+                                                                                                           Enter the
+                                                                                                                  the date
+                                                                                                                         date range
+                                                                                                                                  range of of the
+                                                                                                                                               the payments
+                                                                                                                                                     payments made     made during
+                                                                                                                                                                              during the the
+ not include
+not
+���
+not   include any
+     �������
+     include   any payments
+               ���
+               any   payments for
+                     ��������
+                     payments      for child
+                                   ���
+                                   for child care
+                                       �����
+                                       child  care services
+                                              ����
+                                              care   ��������  provided after
+                                                     services provided
+                                                     services  ��������
+                                                               provided     after
+                                                                            �����
+                                                                            after             Line   9:   Enter  the
+                                                                                              taxable
+                                                                                              Line
+                                                                                               taxable9: year.   ��� date
+                                                                                                           �����This
+                                                                                                         year.  This     date range
+                                                                                                                         ����     cannotof
+                                                                                                                                 cannot
+                                                                                                                                 �����        the
+                                                                                                                                           ��be
+                                                                                                                                             be     payments
+                                                                                                                                                 aa date
+                                                                                                                                               ���   ��������
+                                                                                                                                                     date             made
+                                                                                                                                                              after August
+                                                                                                                                                              after           during
+                                                                                                                                                                              ������of
+                                                                                                                                                                      ���� 31st
+                                                                                                                                                                     August    31st   ofthe
+                                                                                                                                                                                        ���
+ August 31st
+August
+������
+August    3���      the taxable
+                of the
+           31st of
+          31st  ��
+                of  ���
+                    the   taxable year
+                          ��x����
+                          taxable   year of
+                                    ����
+                                    year  of an
+                                          ��
+                                          of an eligible
+                                             ��
+                                             an  eligible child
+                                                 ��������
+                                                 eligible  �����   who meets
+                                                           child who
+                                                           child  ���
+                                                                  who    meets
+                                                                         �����
+                                                                         meets                taxable    year. This
+                                                                                                                ����ififdate     cannot
+                                                                                              the
+                                                                                              ��x����
+                                                                                               the       ����.year
+                                                                                                   taxable
+                                                                                                    taxable   year       eligible
+                                                                                                                         ����          childbe
+                                                                                                                                      child
+                                                                                                                                 ������
+                                                                                                                          eligible          �� a
+                                                                                                                                              meets
+                                                                                                                                                 �
+                                                                                                                                              meets date
+                                                                                                                                                    ����  age
+                                                                                                                                                          ageafter   ������ 31st
+                                                                                                                                                                    August
+                                                                                                                                                                requirements
+                                                                                                                                                              �����
+                                                                                                                                                                 requirements 3��� forof
+                                                                                                                                                                                  for ��
+ the age
+the
+���
+the   age requirements
+     ���
+     age   requirements for
+           ������������
+           requirements      for enrollment
+                             ���
+                             for enrollment for
+                                 ����������
+                                 enrollment    for Pre-K.
+                                               ���
+                                               for  Pre-K.
+                                                    ����K.
+                                                    Pre-K.                                    the
+                                                                                              enrollment
+                                                                                              ���  taxable
+                                                                                                   ��x���� in
+                                                                                               enrollment    year
+                                                                                                             in     if�� eligible
+                                                                                                                Pre-K
+                                                                                                              ����
+                                                                                                                 Pre-K      according
+                                                                                                                         ��������
+                                                                                                                            accordingchild  tomeets
+                                                                                                                                      �����to   DC Code
+                                                                                                                                                DC
+                                                                                                                                              �����   Codeage
+                                                                                                                                                          ��� §§requirements
+                                                                                                                                                                   38-273.02(a).
+                                                                                                                                                                ������������
+                                                                                                                                                                   38-273.02(a).  for
+                                                                                                                                                                                  ���
+  3.                                                                                          enrollment
+                                                                                              ���������� in  �� Pre-K
+                                                                                                                ����K according
+                                                                                                                            ��������� to    �� DC
+                                                                                                                                                �� Code
+                                                                                                                                                      ���� §§ 38-273.02(a).
+                                                                                                                                                                   38�273.02���.
+       “Child development
+   3. “Child
+  3.  “�����
+      “Child     development facility”
+                 �����������
+                 development       facility” means
+                                  ��������”
+                                  facility”     means aa
+                                               �����
+                                               means      �a center,
+                                                              center, home,
+                                                             ������,
+                                                             center,   home, or
+                                                                       ����,
+                                                                       home,   ��
+                                                                               or
+                                                                               or
+other
+ �����
+ other    structure
+          ���������    that
+                       ����   provides
+                               ��������    care
+                                           ����   and
+                                                  ���    other
+                                                         �����   services,
+                                                                 ��������,                    Line
+                                                                                               Line 10:     Enter the
+                                                                                                      10: Enter     the total
+                                                                                                                            total amount        actually paid
+                                                                                                                                    amount actually            paid in   2022 but
+                                                                                                                                                                      in 2020    but dodo
+  other structure
+           structure that
+                        that provides
+                               provides carecare and
+                                                  and other
+                                                         other services,
+                                                                  services,                   not  include    any  payments
+  supervision, and
+supervision,
+ �����������,
+ supervision,        and guidance
+                    ���
+                    and    guidance for
+                           ��������
+                           guidance     for children,
+                                        ���
+                                        for   children, infants,
+                                              ��������,
+                                              children,    �������,
+                                                           infants,   ���
+                                                                      and  toddlers on
+                                                                      and toddlers
+                                                           infants, and    ��������
+                                                                           toddlers  ��
+                                                                                     on
+                                                                                     on       Line 10:
+                                                                                              Line
+                                                                                               not  include
+                                                                                                      10:     any the
+                                                                                                            Enter
+                                                                                                            �����  ���     ����� for
+                                                                                                                           total
+                                                                                                                    payments        amount
+                                                                                                                                       for
+                                                                                                                                    ������ child
+                                                                                                                                           child   care
+                                                                                                                                                actually
+                                                                                                                                                   care paid
+                                                                                                                                                ��������     services
+                                                                                                                                                             services
+                                                                                                                                                               ����     provided
+                                                                                                                                                                     �� 201�
+                                                                                                                                                                     in  provided
+                                                                                                                                                                         20��    ���after
+                                                                                                                                                                                 but   do
+                                                                                                                                                                                     after
+                                                                                                                                                                                       ��
+                                                                                              August
+                                                                                              not
+                                                                                              August
+                                                                                              ���       31, any
+                                                                                                   include
+                                                                                                        31,
+                                                                                                   �������    2020 of
+                                                                                                             2020
+                                                                                                              ���  payments
+                                                                                                                   ��������  the taxable
+                                                                                                                         of the       for
+                                                                                                                                   taxable
+                                                                                                                                      ���      year
+                                                                                                                                           child
+                                                                                                                                              year
+                                                                                                                                           �����   care
+                                                                                                                                                   ����    your
+                                                                                                                                                      ifif your   eligible
+                                                                                                                                                            services
+                                                                                                                                                                  eligible
+                                                                                                                                                             ��������       child meets
+                                                                                                                                                                        provided
+                                                                                                                                                                            child
+                                                                                                                                                                        ��������    after
+                                                                                                                                                                                    meets
+                                                                                                                                                                                     �����
+ �a regular
+aa   regular basis
+    �������
+    regular     basis ��������
+                �����
+                basis   �������� ��
+                       ��������     �� �������
+                                   ��   ������� ��
+                                        �������             ��������� �����������
+                                                    �� ��� ���������
+                                                   ��      ���������    �����������
+                                                                        �����������           the  age   requirement         for  enrollment       in    Pre-K    according    to
+                                                                                               the
+                                                                                              Augustage   requirement
+                                                                                                        31,  201�       of    for
+                                                                                                                             the   enrollment
+                                                                                                                                   taxable    year  inif
+                                                                                              ������ 3�, 20�� �� ��� ��x���� ���� �� ���� �������� ����� Pre-K
+                                                                                                                                                           your    according
+                                                                                                                                                                  eligible      to meets
+                                                                                                                                                                            child   �����
+  �������� ��
+��������
+ ��������    �� ���
+            ��   ��� �������
+                ���   ������� ������
+                      �������             �������� ��
+                                ������ ��������
+                                ������    ��������     �� ���
+                                                       ��         ������� ����������
+                                                             ��� �������
+                                                            ���  �������  ����������
+                                                                          ����������          DC   Code
+                                                                                                    Code §§
+                                                                                               DC age        38-273.02(a).
+                                                                                                             38-273.02(a).
+                                                                                              the
+                                                                                              ���  ���   requirement
+                                                                                                         �����������         for
+                                                                                                                             ��� enrollment
+                                                                                                                                  ���������� in    �� Pre-K
+                                                                                                                                                         ����K according
+                                                                                                                                                                  ��������� to ��
+���� ��
+ ��   �� ��� �������
+      ��      ������� ��������
+             �������   �������� ��
+                       ��������    �� �������
+                                   ��    ������� ���������
+                                        �������    ��������� Child
+                                                   ���������       Child development
+                                                                   �����
+                                                                   Child �����������
+                                                                         development
+                                                                         development          DC   Code    § 38-273.02(a).
+                                                                                              �� ���� § 38�273.02���.
+  facility does
+facility
+ ��������
+ facility    does not
+            ����
+            does     not include
+                    ���
+                    not   include aa
+                          �������
+                          include   �a public
+                                       public or
+                                       ������
+                                       public    or private
+                                                 ��
+                                                 or  �������    elementary or
+                                                     private elementary
+                                                     private    ����������
+                                                                elementary    ��
+                                                                              or
+                                                                              or              Line
+                                                                                               Line 11:
+                                                                                                      11: The
+                                                                                                            The maximum
+                                                                                                                  maximum �������     ����� amount
+                                                                                                                                              amount that   that can
+                                                                                                                                                                   can be
+                                                                                                                                                                        be claimed
+                                                                                                                                                                            claimed is  is $1,010.
+                                                                                                                                                                                           $1,045.
+secondary
+  secondary school
+ ���������
+ secondary        school engaged
+                  ������
+                  school    engaged in
+                            �������
+                            engaged     ��
+                                        in            required educational
+                                             legally required
+                                         in legally
+                                            �������
+                                            legally   ��������
+                                                      required      educational and
+                                                                   �����������
+                                                                   educational    and rel�
+                                                                                  ���
+                                                                                  and ����
+                                                                                      rel�
+                                                                                       rel�   Line
+ated                                                                                          Line 11:11: The
+                                                                                                            ��� maximum
+                                                                                                                 ��x���� ������     ������ amount
+                                                                                                                                             ������ that    ���� can
+                                                                                                                                                                   ��� be
+                                                                                                                                                                        �� claimed
+                                                                                                                                                                            ������� is  �� $1,000.
+                                                                                                                                                                                           ��,000.
+         functions or
+  ated functions
+ ����
+ ated    ���������
+         functions     or aa
+                       ��
+                       or  �a pre-kindergarten
+                              pre-kindergarten education
+                              ����������������
+                              pre-kindergarten        education program
+                                                      ���������
+                                                      education      program licensed
+                                                                     �������
+                                                                     program   ��������
+                                                                               licensed
+                                                                                licensed      Line
+                                                                                               Line 12:
+                                                                                                      12: Enter
+                                                                                                            Enter the
+                                                                                                                    the less�r
+                                                                                                                            less� r of of Line
+                                                                                                                                          Line 10 10 or  or Line
+                                                                                                                                                             Line 1111 and
+                                                                                                                                                                        and enter
+                                                                                                                                                                              enter here
+                                                                                                                                                                                      here
+  pursuant to
+pursuant
+ ��������
+ pursuant       to the
+                ��
+                to  the Pre-K
+                   ���
+                   the   Pre-K Act
+                         ����K
+                         Pre-K   Act of
+                                 ���
+                                 Act   of 2008.
+                                       ��
+                                       of  2008.
+                                           2008.                                              and
+                                                                                               and   on
+                                                                                                     on  Schedule
+                                                                                                         Schedule      U,
+                                                                                                                        U,   Part
+                                                                                                                             Part   1B,
+                                                                                                                                     1B,   Line
+                                                                                                                                           Line   2.
+                                                                                                                                                   2.
+                                                                                              Line   12:
+                                                                                              Line 12: ����� ��� ������ �� ���� �0 �� ���� �� ��� ����� here
+                                                                                                            Enter  the     less�r     of Line   10    or    Line   11   and  enter    ����
+                                                                                              and
+                                                                                              ��� on �� Schedule
+                                                                                                         �������� U,   �, Part
+                                                                                                                             ���� 1B,��, Line
+                                                                                                                                           ���� 2.2.
+4.
+ 4. Taxpayer
+ 4.  Taxpayer Identification
+     ��x�����
+     Taxpayer   Identification Number
+                ��������������
+                Identification  Number (TIN)
+                               ������
+                               Number    (TIN) means
+                                        �����
+                                        (TIN)   means aa
+                                               �����
+                                               means     �a valid
+                                                            �����
+                                                            valid
+                                                            valid
+ federal employer identification number (FEIN) issued by
+federal
+�������
+federal   employer
+          ��������
+          employer   identification
+                     ��������������
+                     identification number
+                                    ������
+                                    number   (FEIN)
+                                             ������
+                                             (FEIN)   issued
+                                                      ������
+                                                      issued    ��  the IRS;
+                                                                by the
+                                                                by ���
+                                                                   the  ���;
+                                                                        IRS;
+                                                                         IRS;
+68
+or
+54aa
+54
+��
+or
+ or �a valid
+       valid social
+       �����
+       valid social security
+             ������
+             social security number
+                    ��������
+                    security  number issued
+                              ������
+                              number  issued by
+                                      ������
+                                      issued  ��  ���   Social Security
+                                                   the Social
+                                               by the
+                                              by  the  ������
+                                                       Social   ��������
+                                                                Security
+                                                                Security
+Administration.
+��������������.
+Administration.
+ Administration.
+

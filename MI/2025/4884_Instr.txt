@@ -1,0 +1,459 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MI/2025/4884%20Instr.pdf
+SHA-256 of the PDF: a0e826e052fc43adec7cecd499cffea41abb1a2bda89ec998cc42c24ec87dc20
+
+                                     WORKSHEET 2: TIER 2 AND TIER 3 MICHIGAN STANDARD DEDUCTION
+  Calculation of Tier 2 or Tier 3 Michigan Standard Deduction for taxpayers born during the period January 1, 1946 through
+January 1, 1959. Note: If married, filing a joint return, the older of you or your spouse must be born during this period to qualify for the
+                                                       Michigan Standard Deduction.
+
+
+1. Enter $20,000 if single or married filing separately or $40,000 if married filing a joint return................................................
+
+2. Enter the amount based on your answer to line 2a or line 2b. If you do not qualify under line 2a or 2b, enter $0.............
+     a.   If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1946 through
+          December 31, 1952:
+
+          Enter $15,000 if either box 24C or 24G (if filing jointly) are checked on Schedule 1.
+
+          ii. Enter $30,000 if filing jointly and both spouses checked boxes 24C and 24G on Schedule 1.
+     b.   If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1953 through January
+          1, 1959:
+
+          i. Enter $15,000 if either boxes 24C and 24D or 24G and 24H (if filing jointly) are checked on Schedule 1.
+
+          ii. Enter $30,000 if filing jointly and both spouses checked boxes 24C and 24D, and 24G and 24H on Schedule 1.
+
+
+3. Add lines 1 and 2 ................................................................................................................................................................
+
+4. Enter the amount of compensation received for active duty in the U.S. Armed Forces included in AGI from Schedule 1,
+   line 14. (Nonresidents and part-year residents, enter total compensation; do not enter only the portion attributable to
+   Michigan.) ...........................................................................................................................................................................
+
+5. Enter military retirement and/or pension benefits due to service in the U.S. Armed Forces or Michigan National Guard
+   or taxable railroad retirement benefits included in AGI from Schedule 1, line 11. (Nonresidents and part-year residents,
+   enter total benefits; do not enter only the portion attributable to Michigan.).......................................................................
+
+
+6. Add lines 4 and 5. ...............................................................................................................................................................
+
+
+7. Subtract line 6 from line 3. If line 6 is greater than line 3, enter $0. ...................................................................................
+     a. If the older of your or your spouse (if filing a joint return) was born during the period January 1, 1946 through
+        December 31, 1952, STOP; the amount on line 7 is your Tier 2 Michigan Standard Deduction. If you also receive
+        qualified retirement and/or pension benefits that are included in AGI, you may instead qualify for a more beneficial
+        retirement and/or pension benefits subtraction; see “Which Section of Form 4884 Should I Complete?” on page 22.
+        If you claim the Tier 2 Michigan Standard Deduction, enter the amount from line 7 on Schedule 1, line 25.
+        If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1953 through January
+     b. 1, 1959 and reached age 67, you or your spouse was retired as of January 1, 2013, and also received retirement
+        and/or pension benefits from SSA exempt employment, STOP; the amount on line 7 is your Tier 2 Michigan
+        Standard Deduction. If you also receive qualified retirement and/or pension benefits that are included in AGI, you
+        may instead qualify for a more beneficial retirement and pension benefits subtraction; see “Which Section of Form
+        4884 Should I Complete?” on page 22.
+        If you claim the Tier 2 Michigan Standard Deduction, enter the amount from line 7 on Schedule 1, line 25.
+
+     c. If the older of you or your spouse (if filing a joint return) was born during the period January 1, 1953 through
+        January 1, 1959 and you don’t meet the other qualifications described in line 7b, continue to line 8 to calculate your
+        Tier 3 Michigan Standard Deduction.
+
+
+8. Enter the amount of taxable Social Security benefits included in AGI from Schedule 1, line 14........................................
+
+9. Enter the amounts from MI-1040, lines 9a and 9d. (Nonresidents and part-year residents, enter total of lines 9a and
+   9d multiplied by the percentage from Schedule NR, line 18. If you are required to complete Worksheet 6 – Exemption
+   Allowance from Schedule NR, carry the amount from Worksheet 6, line 22 to this line.) ..................................................
+
+
+10. Add lines 8 and 9 ..............................................................................................................................................................
+
+
+11. Subtract line 10 from line 7. If line 10 is greater than line 7, enter $0...............................................................................
+
+The amount on line 11 is your Tier 3 Michigan Standard Deduction. If you also receive qualified retirement and/or pension benefits that are included
+in AGI, you may instead qualify for a more beneficial retirement and pension benefits subtraction; see “Which Section of Form 4884 Should I
+Complete?” on page 22. If you claim the Tier 3 Michigan Standard Deduction, enter the amount from line 11 on Schedule 1, line 26.
+
+
+
+
+18
+          General Information - Retirement and Pension Schedule (Form 4884)
+What are Retirement and Pension Benefits                            • Amounts received from a deferred compensation plan that
+Under Michigan law, qualifying retirement and pension                 lets the employee set the amount to be put aside and does
+benefits include most payments reported on a 1099-R that are          not set retirement age or requirements for years of service.
+included in AGI. Subject to certain restrictions, this includes       These plans include, but are not limited to, the following:
+defined benefit pensions, IRA distributions, and most                    • 401(k) plans attributable to unmatched employee
+payments from defined contribution plans.                                   contributions alone.
+When referring to retirement or pension benefits, these                  • 403(b) plans attributable to unmatched employee
+instructions will collectively refer to income, benefits, or                contributions, other than plans purchased by an
+distributions from either a retirement or a pension plan as                 organization exempt under IRC 501(c)(3) or a public
+retirement income, benefits, or distributions.                              school system.
+Qualifying benefits include distributions from the                       • 457 plans.
+following sources:                                                       • Retirement distributions from Thrift Savings Plan.
+• Pension plans that define eligibility for retirement and set      Which Benefits are Taxable
+   contribution and benefit amounts in advance
+• Qualified retirement plans for the self-employed                  Retirement benefits may be taxed differently depending on
+                                                                    the age of the recipient. Married couples filing a joint return
+• 401(k) or 403(b) plans attributable to employer
+                                                                    should complete Form 4884 based on the year of birth of
+   contributions or attributable to employee contributions
+                                                                    the older spouse. Military and Michigan National Guard
+   that result in additional employer contributions (e.g.,
+                                                                    retirement, railroad retirement benefits and Social Security
+   matching contributions)
+                                                                    benefits are subtracted from AGI and should be reported
+• IRAs after age 59½ or described by Section 72(t)(2)(A)(iv)        on the Schedule 1, line 11 or line 14, not on Form 4884;
+   of the IRC (series of equal periodic payments made for life)     however, those subtractions may affect the retirement and
+• Any of the previous plans if received due to a disability, or     pension benefits subtraction.
+   as a surviving spouse if the decedent qualified for the
+                                                                    Which Subtraction am I Eligible to Claim
+   subtraction at the time of death and was born prior to
+   January 1, 1953. For exceptions see “Retirement and              For help calculating the retirement subtraction, see “Which
+   Pension Benefits Subtraction as a Qualifying Surviving           Section of Form 4884 Should I Complete?” on page 22.
+   Spouse” on page 20.                                              NOTE: Private pension limits for all filers are reduced by
+   NOTE: Retirement benefits received as a survivor                 the following from Schedule 1, line 11:
+   generally have a distribution code of 4 on the federal Form      • Military retirement from the U.S. Armed Forces
+   1099-R. The 1099-R reports retirement benefits to the            • Retirement from the Michigan National Guard
+   Internal Revenue Service and it is sent by the pension           • Railroad retirement.
+   administrator paying the benefits.
+• Retirement annuity policies paid to a senior citizen (age 65      Recipients of Retirement Benefits from Qualified
+   or older) for life (as opposed to a specified number of years)   Fire, Police, and County Corrections Service
+• Foreign plans that meet Michigan’s qualifications may             A recipient of qualified Fire, Police, and County Corrections
+   also be eligible.                                                retirement benefits is an individual with a qualifying
+Qualifying public benefits include distributions from               distribution included in AGI from Michigan service as one of
+                                                                    the following:
+the following sources:
+                                                                    • Public police or fire department employee subject to the
+• The State of Michigan
+                                                                       Michigan Compulsory Arbitration of Labor Disputes in
+• Michigan local governmental units (e.g., Michigan                    Police and Fire Departments Act,
+   counties, cities, and school districts)
+• Federal civil service.                                            • A state police trooper or state police sergeant subject to
+                                                                       the Michigan Compulsory Arbitration of Labor Disputes
+Retirement benefits that are transferred from one plan
+                                                                       of State Police Troopers and Sergeants Act, or
+to another (rolled over) continue to be treated as if they
+remained in the original plan. All other qualifying benefits        • A corrections officer employed by a county sheriff in a
+are considered private benefits (including public benefits             county jail, work camp, or other facility maintained by a
+from other states that offer a similar or reciprocal subtraction       county that houses adult prisoners.
+or exemption for Michigan public benefits).                         NOTE: Recipients of a qualifying distribution included in
+Public and private retirement benefits that may not be
+                                                                    AGI from service in federal employment that is
+                                                                    substantially similar to Qualified Fire, Police and County
+subtracted (do not include on Form 4884):
+                                                                    Corrections Service also qualify.
+• Amounts received before the recipient could retire under          If a surviving spouse received retirement benefits from a
+  the plan provisions, including amounts paid on separation,        qualified fire, police, or county corrections officer employee
+  withdrawal, or discontinuance of the plan                         they qualify as a recipient of those benefits under this
+• Amounts received as early retirement incentives unless the        section.
+  incentives were paid from a pension trust.                                                                                  19
+A recipient of qualified Fire, Police, and County Corrections       $55,000 if married filing a joint return. If both spouses on a
+retirement benefits may claim the most beneficial:                  joint return qualify, the maximum subtraction increases to
+(a) All qualifying retirement benefits received from federal        $70,000.
+or Michigan public sources, and qualifying private retirement       Recipients born after December 31, 1966
+benefits up to $65,897 if single or married filing separate, or     These recipients, unless allowed under another section, do
+$131,794 if married filing a joint return. If the public            not qualify for a retirement and pension benefits subtraction;
+retirement benefits are greater than the maximum                    all benefits included in AGI are taxable. Exceptions may
+amount, the recipient, and their spouse (if filing a joint          apply for surviving spouses; see “Retirement and Pension
+return) are not entitled to claim an additional subtraction         Benefits Subtraction as a Qualifying Surviving Spouse.”
+for private retirement benefits.
+                                                                    Retirement and Pension Benefits Subtraction as
+(b) If eligible, a Michigan Standard Deduction based on their       a Qualifying Surviving Spouse
+year of birth.
+                                                                    Retirement benefits received as a survivor generally have a
+Recipients born before 1946                                         distribution code of 4 on the federal Form 1099-R. The 1099-R
+These recipients may subtract all qualifying retirement             reports retirement benefits to the Internal Revenue Service and
+benefits received from federal or Michigan public sources           it is sent by the pension administrator paying the benefits.
+and may subtract qualifying private retirement benefits up          If a surviving spouse received retirement benefits of a qualified
+to $65,897 if single or married filing separate, or $131,794 if     fire, police, or county corrections officer employee refer to the
+married filing a joint return. If the public retirement benefits    guidance under that section on page 19 instead.
+are greater than the maximum amount, the recipient, and             A qualifying surviving spouse is an individual that claimed
+their spouse (if filing a joint return) are not entitled to claim   a subtraction for retirement or Social Security benefits on a
+an additional subtraction for private retirement benefits.          return jointly filed with the decedent in the year the spouse
+Recipients born during the period from January                      died, and the surviving spouse has not remarried. A qualifying
+1, 1946 through December 31, 1952                                   surviving spouse may claim the retirement and pension
+These recipients qualify for a retirement and pension benefits      benefits subtraction that would have applied based on the year
+subtraction or a Tier 2 Michigan Standard Deduction.                of birth of the older of the surviving spouse or the deceased
+                                                                    spouse. If a surviving spouse did not claim a subtraction for
+Exceptions may apply for surviving spouses; see “Retirement
+and Pension Benefits Subtraction as a Qualifying Surviving          retirement or Social Security benefits on a return jointly filed
+Spouse.”                                                            with the decedent in the year the spouse died or the surviving
+                                                                    spouse has remarried, claim the retirement and pension
+Recipients born during the period from January                      benefits subtraction based on the year of birth of the filer (or
+1, 1953 through January 1, 1959                                     older spouse if remarried). If the qualifying surviving spouse
+These recipients qualify for a retirement and pension benefits      was born during the period January 1, 1946 through January 1,
+subtraction or a Tier 3 Michigan Standard Deduction.                1959 and has reached the age of 67, they may elect to claim the
+Exceptions may apply for surviving spouses; see “Retirement         most beneficial of either a Michigan Standard Deduction or a
+and Pension Benefits Subtraction as a Qualifying Surviving          retirement and pension benefits subtraction on Form 4884. If
+Spouse.”                                                            a surviving spouse did not claim a subtraction for retirement
+                                                                    or Social Security benefits on a return jointly filed with the
+Recipients born during the period from January
+                                                                    decedent in the year the spouse died or the surviving spouse
+2, 1959 through December 31, 1966                                   has remarried, they are not considered a qualifying surviving
+These recipients may subtract qualifying retirement benefits        spouse and must claim the retirement and pension benefits
+up to $49,423 if single or married filing separate, or $98,846      subtraction based on the year of birth of the filer (or older
+if married filing a joint return.                                   spouse if remarried).
+Recipients of retirement benefits from SSA                          For help determining the most beneficial subtraction refer to
+exempt employment who were born during the                          “Which Section of Form 4884 Should I Complete?” on page 22.
+period from January 1, 1959 through January 1,
+1964 and who have reached age 62
+These recipients may subtract up to $15,000 in qualifying
+retirement benefits. If both spouses on a joint return receive
+Social Security exempt retirement benefits, the maximum
+subtraction increases to $30,000.
+NOTE: Recipients born prior to January 1, 1967 may qualify
+for multiple subtraction options, but may only claim one.
+Recipients of retirement benefits from SSA
+exempt employment who were born after January
+1, 1959 and were retired as of January 1, 2013
+These recipients may subtract up to $35,000 in qualifying
+retirement benefits if single or married filing separately or
+20
+    Line-by-Line Instructions for Retirement and Pension Schedule (Form 4884)
+Visit www.michigan.gov/iit for help calculating the                  Line 8B: For each qualifying retirement benefit attributable
+retirement subtraction. Also see Revenue Administrative              to a deceased spouse put an “X” in column 8B. See
+Bulletin 2023-22, Individual Income Tax - Treatment of               instructions for line 7 for more information on deceased
+Retirement Income Under Public Act 4 of 2023.                        spouse benefits.
+NOTE: For purposes of this form, single limits apply to              Line 8C: If you (or your spouse if filing a joint return) have
+taxpayers who are married filing separately.                         multiple retirement benefits from the same Payer FEIN and
+Lines not listed are explained on the form.                          distribution code, combine those amounts on the same line.
+Lines 1, 2, and 3: Enter your name(s) and Social Security            Line 8D: List the distribution code from box 7 of the federal
+number(s). If you are filing a return as married filing              Form 1099-R.
+separate, enter both Social Security numbers, but do not enter       Line 8F: Include the taxable amount of retirement reported in
+your spouse’s name.                                                  federal AGI. Use these amounts when completing the applicable
+Lines 4 and 5: Enter your year(s) of birth. If you are married       section in Part 4. If you are a part-year resident only use the
+and filing separately, do not enter your spouse’s year of birth.     portion from the Michigan Schedule NR, line 10 column B.
+Line 6a: Check the box if you receive qualifying retirement          NOTE: Before completing Form 4884, Part 4, refer to “Which
+benefits earned from service as any of the following:                Section of Form 4884 Should I Complete?” on page 22.
+(1) Public police or fire department employee subject to the
+                                                                     Line 9: For purposes of this line, single limits apply to
+    Michigan Compulsory Arbitration of Labor Disputes in
+                                                                     taxpayers who are married filing separately.
+    Police and Fire Departments Act,
+(2) A state police trooper or state police sergeant subject to the   Line 10: If you (or your spouse if filing a joint return)
+    Michigan Compulsory Arbitration of Labor Disputes of             reported any retirement benefits from service in the U.S.
+    State Police Troopers and Sergeants Act, or                      Armed Forces or Michigan National Guard, or taxable
+(3) A corrections officer employed by a county sheriff in a          railroad retirement benefits reported on Schedule 1, line 11,
+    county jail, work camp, or other facility maintained by a        enter these amounts on this line.
+    county that houses adult prisoners.                              Line 16: Carry this amount to Schedule 1, line 27. Do not
+NOTE: Recipients of a qualifying distribution included in            complete Section B, Section C, or Section D.
+AGI from service in federal employment that is substantially         Line 17: If you checked either box 24C or 24G from
+similar to Qualified Fire, Police and County Corrections             Schedule 1, the maximum is increased by $15,000. If you
+Service also qualify.                                                checked both boxes 24C and 24G the maximum is increased
+Line 6b: Check the box if both criteria are met:                     by $30,000.
+• The older of you or your spouse (if filing a joint return)         If you (and your spouse if filing a joint return) were born
+     was born after January 1, 1959 (or was born before              after January 1, 1959, and you (or your spouse if filing a
+     January 2, 1959 and died during the tax year before             joint return) were retired as of January 1, 2013 and received
+     reaching age 67).                                               retirement benefits from SSA exempt employment, you
+• You (or your spouse if filing a joint return) were retired as      should use Section B to calculate the subtraction for
+     of January 1, 2013 and also received retirement benefits        retirementbenefits. You may subtract up to: $35,000 in
+     from SSA exempt employment.                                     qualifying retirement benefits if single or married filing
+Lines 7a through 7c: If you are receiving retirement benefits        separately; or $55,000 if married filing a joint return. If both
+from a deceased spouse or are claiming the retirement and            you and your spouse on a joint return receive retirement
+pension benefits subtraction based on your deceased spouse’s         benefits from SSA exempt employment, the maximum
+year of birth, enter your deceased spouse’s name, Social             subtraction increases to $70,000.
+Security number and year of birth. If you are filing your final
+                                                                     If the older of you (or your spouse if filing a joint return)
+joint tax return because your spouse died during the tax year,
+                                                                     was born before January 2, 1959 and died during the tax
+do not complete Part 2 or check box 8B.
+                                                                     year before reaching age 67, retired as of January 1, 2013 and
+NOTE: When completing Form 4884, surviving spouse
+                                                                     received retirement benefits from SSA exempt employment,
+means the deceased spouse died prior to the current tax year
+                                                                     use Section B to calculate the subtraction for retirement
+(e.g., when filing a 2025 return the spouse died in 2024 or
+                                                                     benefits.
+prior). Deceased spouse benefits do not include benefits from
+a spouse who died in 2025.                                           If you are a qualifying surviving spouse of a decedent who
+Line 7d: Check the box if your deceased spouse received              was born during the period from January 1, 1946 through
+retirement benefits from SSA exempt employment, was born             December 31, 1952 who had not reached the age of 67 or
+after 1952, and was retired as of January 1, 2013.                   of a decedent who was born after 1952 who had received
+For more information, see “Retirement and Pension Benefits           retirement benefits from SSA exempt employment in the year
+Subtraction as a Qualifying Surviving Spouse” on page 20.            your spouse died and had retired as of January 1, 2013, use
+Line 8: If you have more than eight qualifying entries,              Section B to calculate the subtraction for retirement benefits.
+continue those entries on the 2025 Michigan Retirement and           If you have taxable railroad retirement benefits or qualifying
+Pension Continuation Schedule (Form 4973). If you are                retirement benefits from service in the U.S. Armed Forces or
+married filing separate returns, only report your qualifying         Michigan National Guard that was subtracted on Schedule
+retirement benefits here, do not include your spouse’s               1, line 11, use Worksheet 3.1 to determine your allowable
+retirement benefits.                                                 subtraction.                                                 21
+Carry this amount to Schedule 1, line 27. Do not complete                   Schedule 1, line 11 use Worksheet 3.2 to determine your
+Section A, Section C, or Section D.                                         allowable subtraction.
+Line 18: If you checked box 24C or 24G on                                   Carry this amount to Schedule 1, line 27. Do not complete
+Schedule 1 and the older of you (or your spouse if filing a                 Section A, Section B, or Section D.
+joint return) was born during the period from January 2,                    Line 19: If the older of you (or your spouse if filing a joint
+1959 through January 1, 1964, enter all qualifying retirement               return) was born during the period from January 1, 1946
+benefits you received, up to $15,000. If both boxes 24C                     through December 31, 1966, or if you are the qualifying
+and 24G on Schedule 1 were checked on a joint return, the                   surviving spouse of a decedent born during that time, you
+maximum subtraction is $30,000. If you are a qualifying                     may subtract up to $49,423 in qualifying retirement benefits
+surviving spouse of a decedent who was born after 1958,                     if single or married filing separately, and up to $98,846 if
+had reached age 62 and received retirement benefits from                    married filing a joint return. If you have taxable railroad
+employment exempt from Social Security in the year your                     retirement benefits or qualifying retirement benefits from
+spouse died, enter all qualifying retirement benefits you                   service in the U.S. Armed Forces or Michigan National
+received up to $15,000.                                                     Guard that was subtracted on Schedule 1, line 11, use
+Recipients who subtract taxable railroad retirement                         Worksheet 3.3 to determine your allowable subtraction.
+benefits or military retirement benefits due to service in                  Carry this amount to Schedule 1, line 27. Do not complete
+the U.S. Armed Forces or Michigan National Guard on                         Section A, Section B, or Section C.
+
+
+
+
+                                       Which Section of Form 4884 Should I Complete?
+ To determine which section of Form 4884 to complete to claim a retirement or pension benefits subtraction or a Michigan
+ Standard Deduction, if applicable, answer the following questions. Questions 3 and 4 will establish information about the
+ key person, which will be referenced through the remainder of the questionnaire and help determine which section should be
+ completed. See page 20 for the definition of qualifying surviving spouse.
+
+1. Did you (or your spouse if filing a joint return) receive qualified retirement benefits that are included in AGI?
+     Yes: Continue to question 2.
+     No: You are not eligible for a retirement and pension benefits subtraction. Do not file Form 4884. If the older of you or your spouse
+         was born during the period January 1, 1946 through January 1, 1959 and have reached age 67, complete Worksheet 2.
+2. Did you (or your spouse if filing a joint return) receive qualified retirement benefits, included in AGI, earned from service
+   by a fire, police, or county corrections retiree (see instructions to determine if you qualify)?
+     Yes: If the older of you (or your spouse if filing a joint return) were born during the period January 1, 1946 through January 1, 1959
+          and reached age 67, complete Worksheet 2 and Section A of Form 4884 and claim the most beneficial subtraction.†
+          If the older of you (or your spouse if filing a joint return) were born prior to January 1, 1946, after January 1, 1959, or did not
+          reach age 67, complete Section A of Form 4884.
+     No: Continue to question 3.
+3. What is your current filing status?
+   Single: If you are a qualifying surviving spouse, the key person is the older of you or your deceased spouse who died prior to 2025,
+           whoever has the earlier year of birth. Otherwise, the key person is you.
+   Married filing jointly: The key person is the older of you or your spouse. If either of you have a deceased spouse who died prior to
+           2025, you are not eligible to claim the retirement and pension benefits subtraction based on the deceased spouse’s year of
+           birth.
+     Married filing separately: The key person is you. If you have a deceased spouse, you are not eligible to claim the retirement and
+             pension benefits subtraction based on your deceased spouse’s year of birth.
+4. What is the key person’s year of birth?
+5. Was the key person born prior to January 1, 1946?
+   Yes: If you are a qualifying surviving spouse who was born during the period January 1, 1946 through January 1, 1959 and have
+        reached age 67, complete Worksheet 2 and Section A of Form 4884 and claim the most beneficial subtraction.†
+          All others, complete Section A of Form 4884.
+     No: Continue to question 6.
+22
+6. Did the key person reach age 67?
+   Yes: If the key person is deceased and you are a qualifying surviving spouse that has not reached the age of 67, continue to question 8.
+        All others, complete Worksheet 2 and Worksheet 3.3 and claim the most beneficial subtraction.†
+   No: If the key person is deceased and you are a qualifying surviving spouse, continue to question 7.
+        All others, continue to question 8.
+7. Was the key person born during the period January 1, 1946 through December 31, 1952?
+   Yes: If you, as a qualifying surviving spouse, have reached the age of 67, complete Worksheet 2, Worksheet 3.1 and Worksheet 3.3 and
+        claim the most beneficial subtraction.†
+        If you, as a qualifying surviving spouse, have not reached age 67, complete Worksheet 3.1 and Worksheet 3.3 and claim the most
+        beneficial subtraction.
+   No: Continue to question 8.
+8. Do you receive retirement benefits from SSA exempt employment?
+   Yes: Continue to question 9.
+   No: If you, as a qualifying surviving spouse, have reached age 67, complete Worksheet 2 and Worksheet 3.3 and claim the most
+       beneficial subtraction.†
+        If the key person, or a qualifying surviving spouse, was born before January 1, 1967, complete Worksheet 3.3.
+        All others are not eligible for a retirement benefit subtraction. Do not file Form 4884.
+9. Answer the question below that corresponds to your current filing status:
+   Single: Do you or your deceased spouse receive retirement benefits from SSA exempt employment and were retired as of
+           January 1, 2013?
+   Married filing jointly: Do you or your spouse receive retirement benefits from SSA exempt employment and were retired as of
+           January 1, 2013?
+   Married filing separately: Do you receive retirement benefits from SSA exempt employment and were retired as of January 1, 2013?
+   Yes: If you, as the qualifying surviving spouse, have reached age 67, complete Worksheet 2 and Worksheet 3.1 and Worksheet 3.3 and
+        claim the most beneficial subtraction.†
+        If the key person, or a qualifying surviving spouse, was born before January 1, 1967, complete Worksheet 3.1 and Worksheet 3.3
+        and claim the most beneficial subtraction.
+        All others, complete Worksheet 3.1.
+   No: Continue to question 10.
+10. Answer the question below that corresponds to your current filing status:
+   Single: Do you or your deceased spouse receive retirement benefits from SSA exempt employment and have reached age 62?
+   Married filing jointly: Do you or your spouse receive retirement benefits from SSA exempt employment and have reached age 62?
+   Married filing separately: Do you receive retirement benefits from SSA exempt employment and have reached age 62?
+   Yes: If you, as a qualifying surviving spouse, have reached age 67, complete Worksheet 2, Worksheet 3.2 and Worksheet 3.3 and claim
+        the most beneficial subtraction.†
+        If the older of you or your spouse (if filing a joint return) were born before January 1, 1967 and has not reached age 67, complete
+        and compare Worksheet 3.2 and Worksheet 3.3 and claim the most beneficial subtraction.
+        All others, complete Worksheet 3.2.
+   No: If a key person, or a qualifying surviving spouse, was born before January 1, 1967, complete Worksheet 3.3.
+        All others are not eligible for a retirement benefit subtraction. Do not file Form 4884.
+
+
+   † If your Michigan Standard Deduction results in a more beneficial subtraction, do not file Form 4884.
+
+
+
+
+                                                                                                                                              23
+                      Worksheet 3.1: Retirement and Pension Benefits Subtraction for Section B of Form 4884
+
+     1. Enter $65,897 if single or $131,794 if filing jointly .........................................................................                 1.   00
+     2. Enter military retirement benefits due to service in the U.S. Armed Forces or Michigan National
+        Guard and taxable railroad retirement benefits reported on Schedule 1, line 11 ..........................                                       2.   00
+
+     3. Enter public retirement and pension benefits reported on Form 4884, line 8................................                                      3.   00
+
+     4. Add lines 2 and 3...........................................................................................................................    4.   00
+
+     5. Subtract line 4 from line 1. If line 4 is greater than line 1, enter $0 ...............................................                         5.   00
+
+     6. Enter private retirement and pension benefits report on Form 4884, line 8 ..................................                                    6.   00
+
+     7. Enter the smaller of line 5 or line 6 ................................................................................................          7.   00
+
+     8. Add lines 3 and 7...........................................................................................................................    8.   00
+
+     9. Enter $20,000 if single or $40,000 if filing jointly ...........................................................................                9.   00
+
+ 10. Enter $15,000 if either box 24C or 24G (if filing jointly) are checked on Schedule 1. Enter
+     $30,000 if filing jointly and both spouses checked boxes 24C and 24G on Schedule 1 ...............                                                10.   00
+
+ 11. Add lines 9 and 10.........................................................................................................................       11.   00
+
+ 12. Enter the smaller of line 8 or line 11 ..............................................................................................             12.   00
+ If you were instructed to complete this worksheet and the amount calculated results in the most beneficial retirement subtraction,
+ you may claim only this subtraction. To claim this subtraction enter the amount from line 12 on Form 4884, line 17.
+
+
+
+                      Worksheet 3.2: Retirement and Pension Benefits Subtraction for Section C of Form 4884
+
+     1. Enter $65,897 if single or $131,794 if filing jointly .........................................................................                 1.   00
+     2. Enter military retirement benefits due to service in the U.S. Armed Forces or Michigan National
+        Guard and taxable railroad retirement benefits reported on Schedule 1, line 11 ..........................                                       2.   00
+
+     3. Enter public retirement and pension benefits reported on Form 4884, line 8................................                                      3.   00
+
+     4. Add lines 2 and 3...........................................................................................................................    4.   00
+
+     5. Subtract line 4 from line 1. If line 4 is greater than line 1, enter $0 ...............................................                         5.   00
+
+     6. Enter private retirement and pension benefits reported on Form 4884, line 8 ..............................                                      6.   00
+     7. Enter the smaller of line 5 or line 6 ................................................................................................          7.   00
+
+     8. Add lines 3 and 7...........................................................................................................................    8.   00
+
+     9. Enter $15,000 if either box 24C or 24G (if filing jointly) are checked on Schedule 1. Enter
+        $30,000 if filing jointly and both spouses checked boxes 24C and 24G on Schedule 1 ...............                                              9.   00
+ 10. Enter the smaller of line 8 or line 9 here........................................................................................                10.   00
+ If you were instructed to complete this worksheet and the amount calculated results in the most beneficial retirement subtraction,
+ you may claim only this subtraction. To claim this subtraction enter the amount from line 10 on Form 4884, line 18.
+
+
+
+
+24
+                   Worksheet 3.3: Retirement and Pension Benefits Subtraction for Section D of Form 4884
+
+  1. Enter $65,897 if single or $131,794 if filing jointly .........................................................................           1.   00
+  2. Enter military retirement benefits due to service in the U.S. Armed Forces or Michigan National
+     Guard and taxable railroad retirement benefits reported on Schedule 1, line 11 ..........................                                 2.   00
+
+  3. Subtract line 2 from line 1. If line 2 is greater than line 1, enter $0 ...............................................                   3.   00
+
+  4. Multiply line 3 by 75% (0.75) .........................................................................................................   4.   00
+  5. Enter total public and private retirement and pension benefits, including benefits received from a
+     deceased spouse who died prior to 2025, from Form 4884, line 8 ...............................................                            5.   00
+
+  6. Enter the smaller of line 4 or line 5 ................................................................................................    6.   00
+If you were instructed to complete this worksheet and the amount calculated results in the most beneficial retirement subtraction, you
+may claim only this subtraction. To claim this subtraction enter the amount from line 6 on Form 4884, line 19.
+
+
+
+
+                                                                                                                                                    25
+

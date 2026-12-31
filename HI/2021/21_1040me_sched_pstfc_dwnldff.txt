@@ -1,0 +1,289 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/HI/2021/21_1040me_sched_pstfc_dwnldff.pdf
+SHA-256 of the PDF: bf76681cec5334abe9b6c39586b193e8efddc50be6e708b18629bd790017e1a3
+
+ Clear Form                                                                                                                                                Print Form
+               SCHEDULE                       PROPERTY TAX FAIRNESS CREDIT
+               PTFC/STFC
+              FORM 1040ME                       SALES TAX FAIRNESS CREDIT                                                                                               99
+
+Attachment
+              2021                             For MAINE RESIDENTS and PART-YEAR RESIDENTS ONLY.
+                                                                 Enclose with Form 1040ME.
+                                                                        See instructions.
+                                                                                                                                               *2102205*
+
+Sequence No. 3                                For more information, visit www.maine.gov/revenue/tax-return-forms.
+Name(s) as shown on Form 1040ME                                                                                                         Your Social Security Number
+
+
+
+
+Note: If your filing status is married filing separately, you cannot claim either the property tax fairness credit or the sales tax fairness credit.
+                                                                                                                                    MM          DD       YYYY
+Enter your                                                                                   If married, enter your
+date of birth                                                                                spouse’s date of birth
+                         MM         DD           YYYY
+Physical location of property where you lived during 2021 (if different from your mailing address):
+
+
+
+TOTAL INCOME - Complete line 1 or line 2 below, but not both. Complete line 1 if you do not file federal Form 1040 or Form
+1040-SR. Complete line 2 if you do file federal Form 1040 or Form 1040-SR. Then go to line 3.
+                                                                                                                         DO NOT ENTER $ signs, commas, or decimals.
+IF YOU DO NOT FILE FEDERAL FORM 1040 OR FORM 1040-SR, ENTER:
+1.   (a) Social security benefits and railroad retirement benefits. (See instructions.).................................... 1a.                                        .00
+
+     (b) Interest and dividends. (See instructions.)......................................................................................... 1b.                      .00
+
+     (c) Pensions, annuities and IRA distributions. (See instructions.)........................................................... 1c.                                 .00
+
+     (d) Wages, salaries, tips, etc. (See instructions.).................................................................................... 1d.                       .00
+     (e) Other income. (See instructions.)...................................................................................................... 1e.                   .00
+OR, IF YOU DO FILE FEDERAL FORM 1040 OR FORM 1040-SR, ENTER:
+2. (a) Federal total income. (From federal Form 1040, line 9 or Form 1040-SR, line 9.)
+		     If filing Schedule NRH - see instructions.. ......................................................................................... 2a.                       .00
+  (b) Social security benefits not included on line 2a above. (Federal Form 1040, line 6a minus
+		    line 6b or Form 1040-SR, line 6a minus line 6b) and railroad retirement benefits not included
+		    on line 2a above. (See instructions.). ................................................................................................ 2b.                      .00
+     (c) Interest not included on line 2a above. If filing Schedule NRH - see instructions.. ........................... 2c.                                           .00
+     (d) Loss add-backs. (See instructions.)................................................................................................... 2d.                    .00
+3.   Total Income. Add lines 1a through 1e OR lines 2a through 2d above.. ................................................. 3.                                         .00
+     Note that if the amount on line 3 is more than the amount shown in the table below for your filing
+     status and the number of qualifying children and dependents on Form 1040ME, line 13a, you do not
+     qualify for the property tax fairness credit.
+           If your Filing Status is:     AND                        Form 1040ME, line 13a is:                                                  Continue on next page.
+                                                     0             OR               1             OR        more than 1                        To apply for the property tax
+                                                                 Your income must be less than:                                               fairness credit, go to line
+                                                                                                                                               4. If you are applying only
+          Single                                 $42,000                        $42,000                       $42,000
+                                                                                                                                               for the sales tax fairness
+          Head of Household                      $55,000                        $55,000                       $68,000                          credit, go to line 13.
+          Married filing Jointly or
+                                                 $55,000                        $68,000                       $68,000
+          Qualifying Widow(er)
+
+           If the amount on line 3 is more than the maximum income amount shown in the sales tax fairness
+		         credit table (see instructions for line 13) for your filing status and the number of qualifying children
+		         and dependents on Form 1040ME, line 13a, you do not qualify for the sales tax fairness credit.
+
+
+                                                                                         1
+          2021 Form 1040ME, Schedule PTFC/STFC, page 2
+                                                                                                                                                                               99
+                                                                                                                                                         *2102206*
+PROPERTY TAX FAIRNESS CREDIT (lines 4 through 12):                                                                                DO NOT ENTER $ signs, commas, or decimals.
+
+4.    Enter the property tax you paid on your home in 2021. (See instructions.).............................................. 4.                                               .00
+      If you paid no property tax in 2021, skip to line 5a.
+5.    (a) Enter the rent you paid on your home in 2021. (See instructions.).................................................... 5a.                                            .00
+           If you paid no rent in 2021, skip to line 6.
+      (b) Does the rent entered on line 5a include heat, utilities, furniture or similar items?............................ 5b.                                      Yes       No
+      (c) If line 5b is yes and you know the amount paid for heat, utilities, furniture or
+          similar items, enter that amount on line 5c. If yes, and you do not know the amount paid,
+          multiply line 5a by 15% (.15) and enter the result on line 5c. If line 5b is no, enter “0” on line 5c..... 5c.                                                       .00
+      (d) Line 5a minus line 5c......................................................................................................................... 5d.                   .00
+      (e) Multiply line 5d by 15% (.15).............................................................................................................. 5e.                      .00
+      (f) Landlord’s name and telephone number:
+
+
+
+6.    Add lines 4 and 5e.................................................................................................................................... 6.                .00
+7.    Enter the amount shown in the table below for your filing status and the number of qualifying children
+      and dependents on Form 1040ME, line 13a:............................................................................................ 7.                                  .00
+          If your Filing Status is:        AND                          Form 1040ME, line 13a is:
+                                                        0              OR                1              OR        more than 1
+                                                                     Your maximum benefit base is:
+         Single                                     $2,100                           $2,100                           $2,100
+         Head of Household                          $2,750                           $2,750                           $3,400
+         Married filing Jointly or
+                                                    $2,750                           $3,400                           $3,400
+         Qualifying Widow(er)
+
+8.    Benefit base. Enter the smaller of line 6 or line 7.. ................................................................................... 8.                             .00
+9.    Multiply line 3 by 5% (.05)......................................................................................................................... 9.                  .00
+      (a) Is the amount on line 8 more than the amount on line 9? If yes, go to line 10 below. If no, you do not
+          qualify for the property tax fairness credit. Go to line 13 below to apply for the sales tax fairness credit.. . 9a.                                       Yes       No
+
+10. Subtract line 9 from line 8......................................................................................................................... 10.                   .00
+11. Were you or your spouse (if married filing jointly) at least 65 years of age during the tax year?.............. 11.                                              Yes       No
+
+      (a) If yes, enter $1,500. If no, enter $1,000............................................................................................. 11a.                          .00
+12. Enter line 10 or line 11a, whichever is smaller, here and on Form 1040ME, line 25d............................. 12.                                                        .00
+SALES TAX FAIRNESS CREDIT (lines 13 and 13a):
+
+13. See the table on page 18 for your filing status. Enter the amount shown for your total income from
+    line 3 and the number of qualifying children and dependents. If you are filing Schedule NR or
+    Schedule NRH, go to line 13a. Otherwise, enter this amount on Form 1040ME, line 25e..............................13.                                                       .00
+
+      (a) PART-YEAR RESIDENTS FILING SCHEDULE NR OR SCHEDULE NRH - You must prorate the sales
+          tax fairness credit. Schedule NR, multiply line 13 by the Maine-source income ratio (1.0000
+          minus Schedule NR, line 7). Schedule NRH, multiply line 13 by the Maine-source income ratio
+          of your income (1.0000 minus Schedule NRH, line 7, column C).
+          Enter the result here and on Form 1040ME, line 25e........................................................................ 13a.                                      .00
+
+       Clear Form                                                                                                                                                 Print Form
+                                                                                                2
+           SCHEDULE PTFC/STFC – PROPERTY TAX FAIRNESS CREDIT & SALES TAX FAIRNESS CREDIT INSTRUCTIONS
+                                                       (Form 1040ME, lines 25d and 25e)
+Who is eligible?
+You may qualify for a refundable Property Tax Fairness Credit up to $1,000 ($1,500 if you are 65 years of age or older) if you meet all of the following:
+ • You were a Maine resident during any part of the tax year;
+ • You owned or rented a home in Maine during any part of the tax year and lived in that home as your principal residence during the year;
+ • Your total income during 2021 was less than the amount shown in the table below for your filing status and the number of qualifying children and
+   dependents you claim:
+            If your Filing Status is:   AND                Form 1040ME, line 13a is:
+                                                0          OR           1              OR      more than 1
+                                                        Your income must be less than:
+           Single                             $42,000                $42,000                     $42,000
+           Head of Household                  $55,000                $55,000                     $68,000
+           Married filing Jointly or
+                                              $55,000                $68,000                     $68,000
+           Qualifying Widow(er)
+  • You paid property tax on your home (principal residence) in Maine during the tax year that is greater than 5% of your total income or you paid rent on
+    your home (principal residence) in Maine during the tax year that is greater than 33.33% of your total income. Note that the amount of property tax
+    or rent you can include may be limited. See line 7 on Schedule PTFC/STFC.
+
+You may qualify for a refundable Sales Tax Fairness Credit up to $235, depending on the number of qualifying children and dependents on Form
+1040ME, line 13a, if you meet all of the following:
+ • You were a Maine resident during any part of the tax year;
+ • Your total income during 2021 was not more than $27,350 if filing single; $43,250 if filing head of household; or, $53,700 if married filing jointly or
+   qualifying widow(er).
+ See the line 13 instructions below for more information.
+     You cannot claim either the Property Tax Fairness Credit or Sales Tax Fairness Credit if your filing status is married filing separately.
+                  You cannot claim the Sales Tax Fairness Credit if you are claimed as a dependent on another person’s return.
+                                                  SCHEDULE PTFC/STFC - SPECIFIC INSTRUCTIONS
+Step 1. Complete Form 1040ME according to the form instructions.           security income. Include the gross amount before Medicare is subtracted.
+If you are a resident or part-year resident of Maine filing Form 1040ME This amount can generally be found on federal Form SSA-1099. (See also
+only to claim the property tax fairness credit and/or the sales tax federal Form 1040, line 6a or Form 1040-SR, line 6a). Also enter on this
+fairness credit, you have no Maine income modifications on Form line the amount of railroad retirement benefits received. This amount can
+1040ME, Schedule 1A or Schedule 1S, and you do not file a federal generally be found on federal Form RRB-1099 or RRB-1099-R.
+income tax return, complete Maine Form 1040ME according to the                       Line 1b. Interest and dividends. Enter all interest and ordinary dividends
+instructions below:                                                                  you received. These amounts can generally be found on the federal Form
+  • Fill in your name, address, social security number, telephone number             1099 issued by the payer.
+     and, if married, your spouse’s name and social security number;                 Line 1c. Pensions, annuities and IRA distributions. Enter the amount
+  • Check Box A below your address;                                                  of all pensions, annuities and IRA distributions you received that would be
+  • Enter your correct filing status on lines 3-7;                                   included in federal total income if you filed a federal income tax return.
+  • Enter your correct residency status on lines 8-11;                               These amounts can generally be found on the federal Form 1099 issued
+  • Check the applicable boxes on lines 12a through 12d if either you or             by the payer.
+     your spouse were 65 years or over or blind during 2021;
+                                                                                     Line 1d. Wages, salaries, tips, etc. Enter the total amount of wages,
+  • Enter the number of personal exemptions for yourself and your spouse,
+                                                                                     salaries and other compensation that would be included in federal total
+     if married you can claim on line 13;
+                                                                                     income if you filed a federal income tax return. This amount is generally
+  • Enter the number of qualifying children and dependents you can claim
+                                                                                     reported in box 1 of the federal Form W-2 or on the federal Form 1099
+     on line 13a;
+                                                                                     issued by the payer.
+  • Complete Schedule PTFC/STFC. See the Step 2 instructions below;
+  • Enter the amount from Schedule PTFC/STFC, line 12 on Form                        Line 1e. Other income. Enter alimony received; business income (but do
+     1040ME, line 25d;                                                               not enter business losses); capital gains; other gains; any income from
+  • Enter the amount from Schedule PTFC/STFC, line 13 or line 13a,                   rental real estate, royalties, partnerships, S corporations, trusts, etc.; farm
+     whichever applies, on Form 1040ME, line 25e;                                    income; unemployment compensation; any other income that would be
+  • Enter the sum of Form 1040ME, lines 25d and 25e on Form 1040ME,                  included in federal total income if you filed a federal income tax return. For
+     lines 25f, 27, 28, 32 and 33b. Any refund will be mailed to you. However,       more information on federal total income, see the federal income tax forms
+     if you want your refund deposited directly into your checking or savings        and instructions at www.irs.gov.
+     account, also complete lines 33c, 33d and 33e.                                             If you do file federal Form 1040 or Form 1040-SR:
+Step 2. Complete Schedule PTFC/STFC. Enter your name and social                      Line 2a. Federal Total Income. Enter your federal total income from
+security number as shown on Form 1040ME. Also enter your date of birth               federal Form 1040, line 9 or Form 1040-SR, line 9. If filing Form 1040ME,
+and your spouse’s date of birth, if married.                                         Schedule NRH, enter the amount from Schedule NRH, line 1j, column B.
+Complete EITHER lines 1a through 1e OR lines 2a through 2d. If you do
+                                                                                     Line 2b. To the extent not already included in federal total income on line
+not file federal Form 1040 or Form 1040-SR, complete lines 1a through 1e.
+                                                                                     2a, enter all payments received under the federal Social Security Act and
+If you do file a federal Form 1040 or Form 1040-SR, enter your income on
+                                                                                     the amount of railroad retirement benefits received. See the instructions
+lines 2a through 2d.
+                                                                                     for line 1a above. If filing Form 1040ME, Schedule NRH, enter only those
+           If you do not file federal Form 1040 or Form 1040-SR:                     payments you received.
+Line 1a. Social security and railroad retirement benefits. Enter all                 Line 2c. Enter only amounts not already included in federal total income
+payments received under the federal Social Security Act, including regular           on line 2a. If filing Form 1040ME, Schedule NRH, enter your portion of the
+social security benefits, social security disability benefits and supplemental       interest earned.
+                                                                                 3
+Line 2d. Loss add-backs. Enter on line 2d the amount of any negative                   Line 5a. Enter the total rent you paid for your home (principal residence) in
+amount (net loss) shown on federal Form 1040 or Form 1040-SR, line 7 and               Maine during 2021. If you moved during the tax year, include the rent you
+federal Schedule 1, lines 3, 4, 5, 6, and 8. Enter the total of the amounts as         paid during the tax year to live in each home or apartment. Include Workfare
+a positive number. If filing Form 1040ME, Schedule NRH, enter only those               payments received from your town used to pay your rent. Part-year residents
+amounts shown on Schedule NRH, column B, lines 1f, 1g, 1h, and 1i.                     - enter only rent amounts you paid on your home in Maine during the part of
+After completing line 3, if you are applying only for the Sales Tax                    the tax year you were a Maine resident. Note: You may be asked to provide
+Fairness Credit, skip to line 13.                                                      copies of rent receipts or canceled checks before a refund is issued.
+                                                                                          • Do not include mortgage payments or room and board payments.
+Line 4. Property Tax. If you owned your home in Maine and lived in that
+                                                                                            Mortgage payments and room and board payments are not rent.
+home during 2021, enter the amount of property tax paid during 2021 on
+                                                                                          • Do not include the rent amount paid by a government program.
+your house and house lot up to 10 acres. If your house is on land that is
+                                                                                          • Do not include rent for any part of your home that was rented out to
+more than 10 acres, call your town or city assessor to get the tax on your
+                                                                                            others. For example, you share an apartment with your sister. Each of
+house and the land up to 10 acres. Part-year residents - enter only the
+                                                                                            you are equally responsible for one-half of the rent. Include only the
+property tax amounts you paid for your home in Maine during the part of the
+                                                                                            amount of rent you paid to live in the apartment.
+tax year you were a Maine resident. Note: You may be asked to provide
+                                                                                          • Do not include rent for any part of your home used exclusively for
+proof of the property tax paid before a refund is issued.
+                                                                                            business. For example, you rent a two-story building. You live in a 2nd
+   • Do not use the amount of property tax assessed; enter only the amount                  floor apartment and run a business on the 1st floor. Claim only the
+     of tax actually paid on your home during 2021.                                         portion of rent you paid for the right to live in the 2nd floor apartment.
+   • Do not include amounts paid for interest or special assessments.                     • Do not include rent claimed as a business expense on your federal
+   • Do not include property taxes on property other than your primary                      return.
+     residence.
+   • Do not claim any property tax paid by others. If the home is jointly owned,       Line 5c. If the rent you entered on line 5a includes an amount for heat, utilities,
+     enter only the property tax you paid. You can claim the tax you paid              furniture or other similar items and you know the amount paid toward the
+     on your home even if you have transferred ownership to someone                    heat, utilities, furniture or other similar items, enter the amount on line 5c. If
+     else under a legal agreement that allows you to continue to live in the           your landlord cannot provide the amount you paid for heat, utilities, furniture
+     home, but you can claim the tax on the home only for as long as you               or other similar items, multiply the amount on line 5a by 15% (.15) and enter
+     live in the home.                                                                 the result on line 5c. If the rent entered on line 5a does not include an amount
+   • Do not include taxes on any part of your home or property used                    paid for heat, utilities, furniture or other similar items, enter 0 on line 5c.
+     exclusively for business. For example, you owned a two-story building.            Line 5d. Subtract line 5c from line 5a. The rent you paid can include only
+     You lived upstairs and ran a store downstairs. You can claim one-half             the amount paid for the right to live in your home, excluding amounts paid
+     of the property tax you paid. Do not include property taxes claimed as            for heat, utilities, furniture or other similar items.
+     a business expense on your federal tax return.
+                                                                                       Line 13. Sales Tax Fairness Credit. See the tables below for your filing
+   • Do not include taxes on any part of your home that serves as a
+                                                                                       status (from Form 1040ME, lines 3 through 7).
+     separate dwelling. Include only the taxes paid for the part of the home
+     you occupied as your primary residence. For example, your primary                     a) To find the credit, read down the “At least - But not more than” columns
+     residence is one unit located in a three-unit dwelling. You can claim                    and find the line that includes your Total Income from Schedule PTFC/
+     only one-third of the property tax paid.                                                 STFC, line 3.
+Note: If you owned a home that was on rented land or vice-versa, you can                   b) Then, go to the column that includes the number of qualifying children
+include the property tax you paid during 2021 on line 4 and the rent you paid                 and dependents on Form 1040ME, line 13a. Enter the credit from that
+during 2021 on line 5a. For example, you owned a mobile home located in                       column on Schedule PTFC/STFC, line 13.
+a park. Enter the property tax on your mobile home on line 4 and the lot rent          Example. If your filing status is married filing jointly, your total income
+you paid on line 5a.                                                                   from Schedule PTFC/STFC, line 3 is $50,100, and you claim 3 qualifying
+                                                                                       children and dependents, enter $75 on Schedule PTFC/STFC, line 13.
+
+           If your filing status is Single, find          If your filing status is Married filing jointly             If your filing status is Head of Household,
+           the amount for your income below               or Qualifying widow(er), find the amount                    find the amount for your income and number
+           (Note: you must not be claimed as a            for your income and number of qualifying                    of qualifying children and dependents below:
+           dependent on another person’s return):         children and dependents below:
+                                                                                                                       If Schedule
+           If Schedule                                     If Schedule                                                 PTFC/STFC,
+           PTFC/STFC,              And Form                PTFC/STFC,                   And the number                   line 3 is:
+                                                                                                                                              And the number on
+             line 3 is:             1040ME,                  line 3 is:                on Form 1040ME,                                          Form 1040ME,
+                                                                                                                      		 But not
+                                  line 13 is 1:                                           line 13a is:                                            line 13a is:
+           		 But not                                     		 But not                                                  At		 more
+           At		 more                                      At		 more                                                   least:		 than:          0-1      2       3+
+           least:		 than:		
+                          Enter:                          least:		 than:               0        1      2+             0        32,000        180      205      235
+           0        21,350		 130                          0        42,700          180        205     235             32,001   32,750        165      190      220
+           21,351   21,850		 120                          42,701   43,700          160        185     215             32,751   33,500        150      175      205
+           21,851   22,350		 110                          43,701   44,700          140        165     195             33,501   34,250        135      160      190
+           22,351   22,850		 100                          44,701   45,700          120        145     175             34,251   35,000        120      145      175
+           22,851   23,350		 90                           45,701   46,700          100        125     155             35,001   35,750        105      130      160
+           23,351   23,850		 80                           46,701   47,700           80        105     135             35,751   36,500         90      115      145
+           23,851   24,350		 70                           47,701   48,700           60         85     115             36,501   37,250         75      100      130
+           24,351   24,850		 60                           48,701   49,700           40         65      95             37,251   38,000         60       85      115
+           24,851   25,350		 50                           49,701   50,700           20         45      75             38,001   38,750         45       70      100
+           25,351   25,850		 40                           50,701   51,700            0         25      55             38,751   39,500         30       55       85
+           25,851   26,350		 30                           51,701   52,700            0          5      35             39,501   40,250         15       40       70
+           26,351   26,850		 20                           52,701   53,700            0          0      15             40,251   41,000          0       25       55
+           26,851   27,350		 10                           53,701   54,700            0          0       0             41,001   41,750          0       10       40
+           27,351   27,850		   0                                                                                      41,751   42,500          0        0       25
+                                                                                                                      42,501   43,250          0        0       10
+                                                                                                                      43,251   44,000          0        0        0
+                                                                                   4
+

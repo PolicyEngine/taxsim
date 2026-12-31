@@ -1,0 +1,38 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MT/2025/2025-Tax-Rates-and-Deductions.pdf
+SHA-256 of the PDF: ba6cad1af1b722914afe106f73ab1e62b35b14675684cb6276115fc4f362d6e1
+
+                                   2025 Montana Tax Tables and Deductions
+Montana Ordinary Income Tax Table
+ Single, Married Filing Separately, Estates,              Head of Household                                   Married Filing Jointly/Qualifying Surviving
+ Trusts, and PTE Composite Tax Filers                                                                         Spouse
+
+ If your taxable            But less     The             If your taxable         But less     The            If your taxable        But less     The
+ income without net         than         following       income without net      than         following      income without net     than         following
+ long-term capital                       rate applies    long-term capital                    rate applies   long-term capital                   rate applies
+ gains is                                                gains is                                            gains is
+ $0                         $21,100      4.7%            $0                      $31,700      4.7%           $0                     $42,200      4.7%
+
+ More than $21,100                       5.9%             More than $31,700                   5.9%            More than $42,200                  5.9%
+
+
+
+Montana Net Long-Term Capital Gains Tax Table
+Filing status                      Net long-term capital gains                                                                        Tax Rate
+                                   First $21,100 of capital gains minus Montana Ordinary Income                                       3.0%
+Single and
+                                   Net long-term capital gains that exceed $21,100 minus Montana Ordinary Income                      4.1%
+Married Filing Separately
+                                   If Montana Ordinary Income exceeds $21,100                                                         4.1%
+                                   First $42,200 of capital gains minus Montana Ordinary Income                                       3.0%
+Married Filing Joint and
+                                   Next net long-term capital gains that exceed $42,200 minus Montana Ordinary Income                 4.1%
+Qualified Surviving Spouse
+                                   If MT Montana Ordinary Income exceeds $42,200                                                      4.1%
+                                   First $31,700 of capital gains minus Montana Ordinary Income                                       3.0%
+Head of Household                  Next net long-term capital gains that exceed $31,700 minus Montana Ordinary Income                 4.1%
+                                   If Montana Ordinary Income exceeds $31,700                                                         4.1%
+Deductions
+
+65 and over exemption                                         $5,660
+MSA contribution                                              $4,600
+

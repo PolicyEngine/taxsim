@@ -1,0 +1,1278 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/LA/2025/IT540i-WEB-2025.pdf
+SHA-256 of the PDF: 79a918a73b8f2f0eff7f57d32a0b8699e2d2b15d2c0dfa7ac51b8ef78a099643
+
+                                  WHAT’S NEW FOR LOUISIANA 2025 INDIVIDUAL INCOME TAX?
+ITIN check box – New check box was added on the face of the tax               Bonus Depreciation – Code 32E – La. R.S. 47:297.25 allows businesses
+return for taxpayers with an individual taxpayer identification number for    to elect a bonus depreciation deduction, also known as full expensing,
+identification purposes.                                                      for qualified property placed in service during the tax year. This election
+Exemptions – previously Lines 6A, 6B, 6D, 6E, 6F – Act 11 of the              permits you to deduct 100% of the cost of qualified property on your
+2024 Third Extraordinary Legislative Session repealed the exemption           Louisiana return in the year the property is placed in service. Use
+for additional $1,000 deduction for persons 65 and older, blind and           this code to report the bonus depreciation amount that exceeds the
+dependents. These lines were removed from the tax form.                       depreciation claimed on your federal return. For this deduction, “qualified
+                                                                              property” and “qualified improvement property” have the same meanings
+Age Designation – Line 6A – Line 6A is designated for taxpayers who           as those defined by Sections 168(k) and 168(e)(6) of the Internal
+are 65 or older.                                                              Revenue Code, respectively, as in effect on January 1, 2024. The term
+Dependents – Line 6C – The number of dependents that can be entered           “research and experimental expenditures” is defined as in Section 174
+increased from six to eight. If taxpayers have more than eight dependents,    of the Internal Revenue Code, effective as of January 1, 2024. For more
+attach a statement to the return with the required information.               information, see Revenue Information Bulletin 25-012. Form R-90158,
+                                                                              Bonus Depreciation Schedule, must be attached to your return.
+Louisiana Standard Deduction – Line 8 – Act 11 of the 2024 Third
+Extraordinary Legislative Session increased the standard deduction.           SCHEDULE F – REFUNDABLE PRIORITY 2 CREDITS
+Taxpayers are allowed a standard deduction to determine their tax
+liability. The amount of the deduction is $12,500 for individuals filing      School Readiness Child Care Directors and Staff – Code 66F and
+single and married filing separate; $25,000 for individuals filing married    Line 5A – The credit is for eligible child care directors and eligible child
+filing joint, qualifying surviving spouse and head of household.              care staff based on certain attained qualifications. The amount of the
+                                                                              credit is adjusted each year if there is an increase in the Consumer Price
+Your Louisiana Income Tax – Line 11 – Act 11 of the 2024 Third                Index Urban (CPI-U). The credit amount for 2024 can be found at https://
+Extraordinary Legislative Session changed the income tax rate to a flat       revenue.louisiana.gov/individuals/general-resources/school-readiness-
+tax rate of 3%.                                                               credit/. You must enter the facility license number from Form R-10615 on
+                                                                              Line 5A and attach a copy of Form R-10615 to your return. Failure to do
+SCHEDULE C – NONREFUNDABLE PRIORITY 1 CREDITS
+                                                                              so will result in processing delays. For more information regarding this
+Bone Marrow – Code 120 – The code is no longer available on the               credit, contact the Louisiana Department of Education. (La. R.S. 47:6106)
+return because Act 11 of the 2024 Third Extraordinary Legislative
+                                                                              Prison Industry Enhancement – Code 55F – The code is no longer
+Session repealed this exemption effective December 31, 2024.
+                                                                              available on the return because Act 11 of the 2024 Third Extraordinary
+Donations to Eligible Maternal Wellness Center – Code 190 – La.               Legislative Session repealed this exemption effective December 31, 2024.
+R.S. 47:6113 provides a nonrefundable credit equal to 50 percent of the
+donation made to an eligible maternal wellness center during the taxable      SCHEDULE J – NONREFUNDABLE PRIORITY 3 CREDITS
+year. The credit must be claimed in the tax period in which the donation is   Child Care Credit Carried Forward From 2020 through 2024 – Line
+made and may not exceed 50 percent of the taxpayer’s income tax liability.    3 – The child care tax credit for taxpayers whose federal adjusted gross
+For more information on this credit, see Revenue Information Bulletin         income exceeds $25,000 may not be refunded, and any unused credit
+25-014 posted on LDR’s website. Form R-90156, Receipt for Donations to        amounts can be used over the next five years. For the 2025 tax year,
+Eligible Maternal Wellness Center Credit, must be attached to the return.     credits from 2020 through 2024 can be applied on Line 3. Any remaining
+                                                                              child care credit from 2019 cannot be applied to the 2025 tax liability.
+SCHEDULE D – DONATION SCHEDULE
+                                                                              (La. R.S. 47:297.4)
+The following donations were removed:
+                                                                              School Readiness Credit Carried Forward From 2020 through 2024
+•   Louisiana State Troopers Charities, Inc                                   – Line 5 – The school readiness credit for taxpayers whose federal
+•   Louisiana Coalition Against Domestic Violence, Inc                        adjusted gross income exceeds $25,000 may not be refunded and any
+•   University of New Orleans Foundation                                      unused credit amounts can be used over the next five years. For the 2025
+•   Southeastern Louisiana University Foundation                              tax year, credits from 2020 through 2024 can be applied on Line 5. Any
+•   Holden’s Hope                                                             remaining child care credit from 2019 cannot be applied to the 2025 tax
+•   Louisiana Pet Overpopulation                                              liability. (La. R.S. 47:6104)
+SCHEDULE E – ADJUSTMENTS TO INCOME                                            Owner of Accessible and Barrier-free Home – Code 221 – This credit
+                                                                              is no longer available because the time to carry forward unused credits
+Add back of federal depreciation previously accelerated via state
+                                                                              has ended.
+bonus – Line 2E – La. R.S. 47:297.25 allows businesses to elect a
+bonus depreciation deduction, also known as full expensing, for qualified     New Jobs Credit – Code 224 – This credit is no longer available
+property placed in service during the tax year. This election permits you     because the time to carry forward unused credits has ended.
+to deduct 100% of the cost of qualified property on your Louisiana return     Eligible Re-entrants – Code 228 – This credit is no longer available
+in the year the property is placed in service.                                because the time to carry forward unused credits has ended.
+For each taxable year following the year you claim this deduction, you        Apprenticeship (2007) – Code 236 – This credit is no longer available
+are required to add back to your Federal AGI the amount of federal            because the time to carry forward unused credits has ended.
+depreciation claimed on the same property because the property was
+                                                                              Louisiana Fortified Roof – Code 466 – La. R.S. 47:6028 provides a
+fully expensed on your Louisiana return in the initial year. See Revenue
+                                                                              credit for Louisiana resident taxpayers who install a fortified roof, as
+Information Bulletin 25-012 for additional information.
+                                                                              certified by the Insurance Institute for Business and Home Safety, on
+Annual Retirement Income Exemption for Taxpayers 65 or older –                their primary residence. The credit is equal to the full amount of qualified
+Code 6E – The annual retirement exemption for individuals age 65 and          expenses, up to $10,000 per residence for owner-occupied homes with a
+older has increased from $6,000 to $12,000.                                   homestead exemption. See Revenue Information Bulletin 25-020.
+IRC 280C Expense – Code 25E – The code is no longer available on
+                                                                              VISIT THESE LDR WEBSITES:
+the return because Act 11 of the 2024 Third Extraordinary Legislative
+Session repealed this exemption effective December 31, 2024.                  •   https://revenue.louisiana.gov/tax-forms/ for forms and instructions
+Louisiana Fortify Homes Program Grants – Code 31E – La. R.S.                  •   https://revenue.louisiana.gov/individuals/general-resources/individual-
+47:293(9)(a)(xxvii) provides an exclusion of grants received from the             income-tax/ for tax information
+Louisiana Fortify Homes Program pursuant to La. R.S. 22:1483.1. See
+                                                                              •   https://latap.revenue.louisiana.gov/_/ for free filing and payment options
+Revenue Information Bulletin 25-020.
+                   General Information for Filing Your 2025 Louisiana Resident Individual Income Tax Return
+
+
+     !        • Use black ink only.
+              • Free internet filing is available for most Louisiana taxpayers at https://latap.revenue.louisiana.gov/_/
+
+WHO MUST FILE A RETURN                                                                        FORMS
+ 1. If you are a Louisiana resident who is required to file a federal individual              Forms and instructions are on the Louisiana Department of Revenue
+    income tax return, you must file a Louisiana income tax return reporting                  (“LDR”) website, https://revenue.louisiana.gov/tax-forms/. Submit
+    all income earned in 2025.                                                                comments, questions, suggestions to LDR about forms or instructions at
+ 2. You must file a return to obtain a refund or credit if you overpaid your                  LDRRevAnalysisReportingIIF@la.gov.
+    tax through withholding, declaration of estimated tax, credit carried
+                                                                                              AMENDED RETURNS
+    forward, claiming a 2025 refundable child care credit, or a Louisiana
+    earned income credit.                                                                     If you file your income tax return and later become aware of any changes you
+                                                                                              must make to income, deductions, exemptions, or credits, you must file an
+ 3. If you are not required to file a federal return but had Louisiana
+                                                                                              amended (corrected) Louisiana return. You must use the correct form for the tax
+    income tax withheld in 2025, you must file a return to claim a refund
+                                                                                              year being amended, mark an “X” in the “Amended Return” box on the face of
+    of the amount withheld. Refer to the IRS requirements for filing in order
+                                                                                              the return, and include an explanation of the change and a copy of the federal
+    to determine if you must file a federal return. For additional information,
+                                                                                              amended return, Federal Form 1040X, if one was filed. If you are amending your
+    see the NOTE on page 2.
+                                                                                              income tax return due to utilizing a Net Operating Loss (NOL) carryback, you
+ 4. Military – The federal Servicemembers Civil Relief Act extends                            must mark an “X” in the “Amended Return” box and also in the “NOL Carryback”
+    certain residency protections to servicemembers and their spouse. A                       box on the face of the return. Include an explanation of the change and a copy of
+    servicemember’s state of residence does not change when he or she moves                   the federal amended return, Federal Form 1040X, if one was filed.
+    to a new state under military orders to be in the new state. A spouse’s state
+                                                                                              NOTE: Do not make any adjustments for refunds received or for pay-
+    of residence also does not change when he or she moves to a new state to
+                                                                                              ments made with the original return. This information is already on file.
+    be with a servicemember who is under military orders to be in the new state.
+    See Revenue Information Bulletin 24-015 for more information.                             FEDERAL TAX ADJUSTMENTS
+    If you are an unmarried military personnel whose home of record is                        Louisiana Revised Statute 47:103(C) requires taxpayers whose federal returns
+    Louisiana and you meet the filing requirements of 1 or 2 above, you must                  are adjusted to furnish a statement disclosing the nature and amounts of the
+    file a return and report all of your income, regardless of where you were                 adjustments within 60 days after the adjustments have been made and accepted.
+    stationed. You should file Form IT-540, Louisiana Resident Individual                     This statement must accompany the amended state return.
+    Income Tax Return, reporting all of your income to Louisiana. If your
+    domicile is NOT Louisiana, you must report any nonmilitary Louisiana                      WHEN TO FILE
+    sourced income on Form IT-540B, Louisiana Nonresident Individual                           1. A 2025 calendar year return is due on or before May 15, 2026.
+    Income Tax Return.
+                                                                                               2. Returns for fiscal years are due on or before the 15th day of the fifth
+    A servicemember and their spouse may select between one of three                              month after the close of the taxable year.
+    residency possibilities for purposes of taxation: (1) the residence or
+    domicile of the servicemember, (2) the residence or domicile of the                        3. If the due date falls on a weekend or legal state holiday, the return is due
+    servicemember’s spouse, or (3) the permanent duty station of the                              the next business day.
+    servicemember. Regardless of residency, income earned within or                           WHERE TO FILE AND PAY TAX
+    derived from Louisiana sources, such as rents, royalties, estates, trusts,
+    or partnerships, is taxable to Louisiana. If you are married, you are                     Enter your legal name and social security number on your return and any
+    required to file using the same filing status as you did on your federal                  correspondence. NOTE: On a joint return, list the names and the social security
+    return. If both you and your spouse are residents of Louisiana, you should                numbers in the same order that you listed them on your federal return.
+    file Form IT-540 reporting all of your income to Louisiana. If one of you is              A return for which a payment is due must be mailed to P.O. Box 3550,
+    not a resident of Louisiana, you may file as a resident (Form IT-540) or a                Baton Rouge, LA 70821-3550. Print the last four digits of your social
+    nonresident (Form IT-540B), whichever is more beneficial to you and your                  security number on your check or money order. DO NOT SEND CASH.
+    spouse. Resident taxpayers are allowed a credit for income tax paid to                    An electronic payment option is available on the LDR website at https://
+    another state on nonmilitary income or on income earned by your spouse                    latap.revenue.louisiana.gov/_/.
+    if that income is included on the Louisiana return. Use Nonrefundable                     You can also pay your taxes by credit card over the internet or by
+    Priority 1 Credits, Schedule C, Line 1 to report taxes paid to another state.             telephone. Visit www.revenue.louisiana.gov for more information.
+    Louisiana residents who are members of the armed services and were                        All other individual income tax returns must be mailed to P.O. Box 3440,
+    stationed out-of-state for 120 or more consecutive days on active duty                    Baton Rouge, LA 70821-3440.
+    may be entitled to an exemption of up to $50,000 of military income. See
+    the instructions for Schedule E, Code 10E.
+ 5. Professional Athletes – Louisiana Administrative Code (“LAC”) 61:III.1527
+    requires all professional athletes who participate in athletic events within              EXTENSION OF TIME FOR FILING A RETURN
+    Louisiana to file all tax returns electronically. Nonresident professional athletes       If you cannot file your return by the due date, you do not need to file for an
+    must electronically file Form IT-540B and Schedules NRPA-1 and NRPA-2.                    extension. You will automatically be granted an extension of six months to
+ 6. A temporary absence from Louisiana does not automatically change                          November 16, 2026.
+    your domicile for income tax purposes. You must confirm your intention                    Important: An extension does not relieve you of your obligation to pay all
+    to change your domicile to another state by actions taken to establish a                  tax amounts due by the original due date. If you anticipate that you will owe
+    new domicile outside of Louisiana and by actions taken to abandon the                     additional tax on your return, you should submit your payment with a payment
+    Louisiana domicile and its privileges. Examples of establishing a domicile                voucher (Form R-2868V) by May 15, 2026. An extension means only that you
+    include registering to vote, registering and titling vehicles, obtaining a                will not be assessed a delinquent filing penalty for filing your return after the due
+    driver’s license, changing children’s school of attendance, obtaining a                   date but before the extended due date. Interest on the additional tax due from
+    homestead exemption, or any other actions that show intent to establish a                 the due date of the return and any penalties will be assessed if applicable. If you
+    new domicile outside of Louisiana. These are intended as examples and                     file your return after the extended due date, you will be assessed a delinquent
+    do not necessarily indicate a change in domicile. You are considered to be                filing penalty from the original due date of the return. NOTE: No paper or
+    a Louisiana resident if you continue to maintain a residence in Louisiana                 electronic extension form needs to be filed to obtain the automatic extension.
+    while working in another state. Use Nonrefundable Priority 1 Credits,
+    Schedule C, Line 1 to report taxes paid to another state.                                 INSTALLMENT REQUEST
+ 7. Surviving Spouses, Executors, Administrators, or Legal Representatives                    If you are unable to pay the balance in full by the due date, you may submit an
+    – A final return for a decedent must be filed if you are the surviving                    installment request using Form R-19026, Installment Request for Individual
+    spouse, executor, administrator, or legal representative, and the                         Income, which is available on the LDR website. You may also submit the request
+    decedent met the filing requirements at the date of death. If both                        by accessing your account at https://latap.revenue.louisiana.gov/_/. There is a
+    conditions apply, mark the decedent box, enter the date of death on the                   fee of $105 to establish a standard installment payment agreement.
+    face of the return for the appropriate taxpayer, and attach a copy of the
+                                                                                              INTEREST AND PENALTIES
+    death certificate. If a refund is due to the decedent’s estate, survivor,
+    etc., you must also complete and attach Form R-6642, Refund Claim                         See Interest and Penalty Calculation Worksheet later in the instructions.
+    on Behalf of Deceased Taxpayer. The surviving spouse, executor,
+                                                                                              KEEP YOUR RECORDS
+    administrator, or legal representative may claim the credit for Funeral
+    and Burial Expense for a Pregnancy-Related Death on the final return                      You should keep copies of federal and state tax returns and W-2 statements
+    if applicable. See the instructions for the credit for more information.                  for four years. In most cases, you do not have to submit a copy of your federal
+                                                                                              return with your state return unless requested by LDR.
+www. reve nu e.lo uisian a. gov                                                                                                    L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                          1
+                                                               GENERAL INFORMATION
+CONSUMER EXCISE TAX RETURN                                                           ELECTRIC AND HYBRID VEHICLE ROAD USAGE FEE
+Louisiana imposes an excise tax on tobacco products and alcoholic                    Louisiana imposes a road usage fee on the owner or lessee of an electric
+beverages. If you purchased any of these products on the internet                    or hybrid vehicle registered and operated in Louisiana during the calendar
+or through the mail, you are required to pay the excise tax on those                 year as provided by La. R.S. 32:461. The fee is dedicated to state and
+products. You must use Form R-5629, Consumer Excise Tax Return, to                   local transportation and development funds and is to supplement the
+report and pay the tax due on these products.                                        “road tax” paid on gas. The fee for 2025 is due on or before May 15, 2026.
+                                                                                     See the instructions for Line 23B for more information.
+
+                 Instructions for Preparing Your 2025 Louisiana Resident Income Tax Return Form (IT-540)
+ABOUT THIS FORM                                                                      Line 6A – Age Designation – Mark an “X” in the appropriate boxes, if you
+The return has been designed for electronic scanning, which permits faster           or your spouse are age 65 or older.
+processing with fewer errors. In order to avoid unnecessary delays caused            Line 6B – Enter the names of the dependents claimed on your federal
+by manual processing, taxpayers should follow the guidelines listed below:           return. Complete the required information. If you have more than eight
+1.   Enter amounts only on those lines that are applicable.                          dependents, attach a statement to your return with the required information.
+2. Use only a pen with black ink.                                                    In the box on Line 6B, enter the total number of dependents claimed.
+
+3. Because this form is read by a machine, enter your numbers inside                 Line 7 – Enter the amount of your Federal Adjusted Gross Income
+   the boxes like this:                                                              (Federal AGI). This amount is taken from Federal Form 1040 or 1040-SR,
+                                                                                     Line 11b. If your Federal AGI is less than zero, enter “0.”
+              0 1 2 3 4 5 6 7 8 9 X                                                  If you have any exempt income or deductions other than what is reported
+4.   All numbers should be rounded to the nearest dollar. Numbers                    on Lines 8 and 9D, you need to complete Schedule E to determine your
+     should NOT be entered over the pre-printed zeros in the boxes on                Louisiana Adjusted Gross Income. Mark an “X” in the box on Line 7 if the
+     the far right which are used to designate cents (.00).                          amount from Schedule E, Line 5, is used.
+
+5. To avoid any delay in processing, use this form for 2025 only.                    Line 8 – If your filing status is 1 or 3, enter $12,500; 2, 4, or 5, enter $25,000.
+
+6. If you are filing an amended return, mark an “X” in the “Amended                  Lines 9A through 9D – If you did not itemize your deductions on your
+   Return” box on the face of the return.                                            federal return, skip Lines 9A through 9D and go to Line 10.
+
+Nonresidents must use Form IT-540B to file their Louisiana return.                   Line 9A – If you itemized your deductions on your federal return, enter
+Part-year residents have the option to file a resident or nonresident                the amount of your federal itemized deductions shown on Federal Form
+return, whichever is more beneficial. See Revenue Ruling 05-008 on                   1040 or 1040-SR, Schedule A, Line 17.
+LDR’s website. Nonresident professional athletes must electronically                 Line 9B – If you itemized your deductions on your federal return, enter
+file Form IT-540B and Schedules NRPA-1 and NRPA-2.                                   the amount of your allowable federal itemized deduction for medical and
+NAME, ADDRESS, AND SOCIAL SECURITY NUMBER – Enter your                               dental expenses shown on Federal Form 1040 or 1040-SR, Schedule
+legal name, address, daytime telephone number, social security number,               A, Line 4.
+and date of birth on your return. Mark the box next to SSN to indicate the           Line 9C – If you itemized your deductions on your federal return and
+number entered is an individual taxpayer identification number (ITIN). For           your filing status is 1 or 3, enter $15,750; 2 or 5, enter $31,500; 4, enter
+the unit type, use postal abbreviations such as APT, FL, STE, and RM. If             $23,625.
+you have a foreign address, enter the city name in the appropriate space.
+                                                                                     Line 9D – Subtract Line 9C from Line 9B. If less than zero, enter zero “0.”
+Follow the country’s practice for entering the postal code and the name
+of the province, county, or state. Enter the foreign country name in the             Line 10 – Subtract Lines 8 and 9D from Line 7. If less than zero, enter
+appropriate space. Do not abbreviate the country name.                               zero “0.”
+If there is a change in your name or address since last year’s return (for           Line 11 – Multiply Line 10 by .03. Round to the nearest dollar.
+example, new spouse), mark an “X” in the “Name Change” or “Address                   Line 12 – Enter the amount of the Nonrefundable Priority 1 Credits from
+Change” box. LDR automatically updates your account when you                         Form IT-540, Schedule C, Line 6.
+change your address with the post office. A direct address change can
+                                                                                     Line 13 – Subtract Line 12 from Line 11. If the result is less than zero or
+be accomplished by marking the “Address Change” box when filing your
+                                                                                     if you are not required to file a federal return, enter zero “0” and complete
+return, or it can be submitted by accessing your account at https://latap.
+                                                                                     the remainder of the return.
+revenue.louisiana.gov/_/. If married, enter social security numbers and
+dates of birth for both you and your spouse. On a joint return, your names           Line 14 – Enter the amount of your Louisiana Refundable Child Care
+and social security numbers must be listed in the same order that you                Credit from the 2025 Louisiana Refundable Child Care Credit Worksheet,
+listed them on your federal return.                                                  Line 11. This worksheet must be attached to your return. Your Federal
+                                                                                     Adjusted Gross Income must be $25,000 or less to claim a credit
+NOTE: If you are not required to file a federal return but had Louisiana
+                                                                                     on this line. See the Louisiana Child Care Credit instructions. Retain
+income tax withheld in 2025, complete Lines 1 through 6B. In the
+                                                                                     copies of canceled checks, receipts, and other documentation in order to
+appro­priate boxes above Line 7, enter the total amount of wages and
+                                                                                     support the amount of qualifying expenses, or submit this documentation
+income and mark the box to the right. Skip to Line 13, enter zero “0,” and
+                                                                                     with the return for faster processing.
+complete the remainder of the return. You must enter the total amount of
+wages and income in the boxes above Line 7. Failure to do so will result             Line 14A – Enter the amount from the 2025 Louisiana Refundable Child
+in processing delays.                                                                Care Credit Worksheet, Line 3.
+Lines 1 through 5 – Filing status – You must use the same filing status              Line 14B – Enter the amount from the 2025 Louisiana Refundable Child
+on your Louisiana return as you did on your federal return. In the box               Care Credit Worksheet, Line 6.
+on the left, enter the number corresponding to your filing status: “1” for           Line 15 – Enter the amount of your 2025 Louisiana Refundable
+Single, “2” for Married Filing Jointly, “3” for Married Filing Separately, “4”       School Readiness Credit. Your Federal Adjusted Gross Income
+for Head of Household, and “5” for Qualifying Surviving Spouse. Head                 must be $25,000 or less to claim a credit on this line. The amount
+of Household status is for unmarried people who paid over half the cost              is determined from your Louisiana Refundable School Readiness Credit
+of keeping up a home for a qualifying person. If you file as Head of                 Worksheet. This worksheet must be attached to your return. In the
+Household or Qualifying Surviving Spouse, you must show the child’s                  boxes under Line 15, enter the number of your qualified dependents who
+name if the qualifying person is a child but not your dependent.                     attended the associated star rated facility or facilities.
+
+www. reve nu e.lo uisian a. gov                                                                                          L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                 2
+                 Instructions for Preparing Your 2025 Louisiana Resident Income Tax Return ...Continued
+Line 16 – Enter the amount of your Louisiana Earned Income Credit                       Line 29 – Enter the total amount of estimated payments you made for
+(LA EIC). If you claimed a Federal Earned Income Credit (EIC), you are                  the 2025 tax year.
+entitled to a LA EIC as provided under La. R.S. 47:297.8. The refundable                Line 30 – Enter the amount of extension payment you made for the 2025
+credit is equal to 5 percent of your Federal EIC. The Louisiana Earned                  tax year.
+Income Credit Worksheet must be attached to your return.
+                                                                                        Line 31 – Add Lines 25 through 30.
+Line 17 – Enter the amount of the Other Refundable Priority 2 Credits
+from Form IT-540, Schedule F, Line 9.                                                   Line 32 – Overpayment – If Line 31 is greater than Line 24, subtract Line
+                                                                                        24 from Line 31. Your overpayment may be reduced by the Underpayment
+Line 18 – Add Lines 14 and 15 through 17. Do not include amounts on                     of Estimated Tax Penalty. If Line 31 is equal to Line 24, enter a zero “0”
+Lines 14A and 14B.                                                                      on Lines 32 through 39 and go to Line 40. If Line 31 is less than Line 24,
+Line 19 – If Line 13 is greater than Line 18, subtract Line 18 from Line                enter a zero “0” on Lines 32 through 38 and go to Line 39.
+13. Also, enter a zero “0” on Line 20 and go to Line 21. Otherwise, enter               Line 33 – See instructions for Underpayment Penalty on page 14.
+a zero “0” on Line 19 and go to Line 20.
+                                                                                        Line 34 – If Line 32 is greater than Line 33, subtract Line 33 from Line
+Line 20 – If Line 18 is greater than Line 13, subtract Line 13 from Line 18.            32 and enter the balance on Line 34. If Line 33 is greater than Line 32,
+Line 21 – Enter the amount of the Nonrefundable Priority 3 Credits from                 enter zero “0” on Lines 34 through 38, subtract Line 32 from Line 33, and
+Form IT-540, Schedule J, Line 16. These credits are limited to the tax                  enter the balance on Line 39.
+liability calculated on Line 19.                                                        Line 35 – You may donate all or part of your overpayment (Line 34) to
+Line 22 – Subtract Line 21 from Line 19. If less than zero, enter zero “0.”             various organizations or funds listed on Schedule D, Lines 2 through
+Name Boxes – Enter the first 4 letters of the primary taxpayer’s last                   13. Enter the amount from Schedule D, Line 14. This amount cannot be
+name in the boxes at the bottom of the second, third, and fourth pages.                 greater than Line 34.
+
+Line 23A – During 2025, if you purchased goods or digital products for                  Line 36 – Subtract Line 35 from Line 34. This amount of overpayment is
+use in Louisiana from outside the state and were not charged Louisiana                  available for credit or refund.
+state sales tax, you are required to file and pay the tax directly to LDR.              Line 37 – Enter the amount of available overpayment shown on Line 36
+This includes purchases from catalogs, television, Internet, another                    that you wish to credit to 2026.
+state, or outside the U.S. If any of the items were alcoholic beverages                 Line 38 – Subtract Line 37 from Line 36. This amount is to be refunded.
+or tobacco products, you are required to file Form R-5629. Use the                      You must select how you want to receive your refund. If this is your first
+Consumer Use Tax Worksheet below to calculate your use tax. Do                          time filing, your refund cannot be directly deposited. Enter a “2” in the box
+not include any consumer use tax reported for 2025 on Form R-1035,                      if you want to receive your refund by paper check. Enter a “3” in the box if
+Consumer Use Tax Return, or purchases made for your business. You                       you want your refund directly deposited into your bank account. Carefully
+must register your business with LDR and report the use tax for your                    enter the information in the boxes to indicate the type of bank account,
+business under that account. Mark an “X” in the box to indicate if no use               the routing number, and the account number. Your nine digit routing
+tax is due or the amount is from the Consumer Use Tax Worksheet.                        number appears under the memo line of your check; your bank account
+Line 23B – During 2025 if you owned or leased an electric or hybrid vehicle             number will appear to the right of your routing number. You are required
+that was registered and operated in Louisiana, you are required to file and             to answer the question regarding the location of the bank account.
+pay a road usage fee directly to LDR under La. R.S. 32:461. The fee is for              If the information is unreadable or if you do not select a method to
+the calendar year and is prorated if the vehicle was owned or leased for                receive your refund, you will receive your refund by paper check.
+less than a year. The fee is dedicated to state and local transportation and            Option 1 was omitted intentionally.
+development funds and is to supplement the “road tax” paid on gas. Use                  Line 39 – If Line 24 is greater than Line 31, subtract Line 31 from Line 24.
+Form R-19000A, Schedule A for Electric and Hybrid Vehicle Road Usage                    If you entered an amount from Line 34 as the result of an underpayment
+Fee, to calculate your fee and attach it to your return. You may attach                 penalty exceeding an overpayment, complete Lines 40 through 42, enter
+multiple copies if you own more than two vehicles. See the instructions to              zero “0” on Lines 43 through 45, and go to Line 46.
+Form R-19000. For additional information, see LAC 61:I.5501 and LDR’s
+website. Mark an “X” in the box to indicate if no road usage fee is due or              Lines 40 through 42 – You may make an additional donation to the
+the amount is from Form R-19000A.                                                       funds listed on Lines 40 through 42. You must include payment for the
+                                                                                        amount being donated with your return. The donation will not be made
+Line 24 – Add Lines 22, 23A, and 23B.                                                   unless you make payment, and the donation cannot be refunded at a
+Line 25 – Enter the amount from Line 20, if applicable.                                 later date.
+Line 26 – Enter the amount of the Refundable Priority 4 Credits from                    Line 43 – Interest is charged on all tax amounts not paid by the due date.
+Form IT-540, Schedule I, Line 6.                                                        Enter the amount from the Interest Calculation Worksheet, Line 5.
+Line 27 – Enter the amount of Louisiana income tax withheld in 2025.                    Line 44 – If you fail to file your tax return by the extended due date on or
+You must attach copies of all W-2 and 1099 forms that indicate tax was                  before November 16, 2026, for calendar year filers or on or before your
+withheld.                                                                               fiscal year extended due date, you may be charged a delinquent filing
+Line 28 – Enter the amount of any credit carried forward from 2024. This                penalty. Enter the amount from the Delinquent Filing Penalty Calculation
+amount is shown on your 2024 Form IT-540, Line 36, or IT-540B, Line 38.                 Worksheet, Line 3.
+
+
+                                                     Consumer Use Tax Worksheet
+ Under La. R.S. 47:302(K), LDR is required to collect an 9 percent tax on out-of-state purchases subject to use tax. This 9 percent rate (which includes
+ 4 percent to be distributed by LDR to local governments) is in lieu of the actual rate in effect for your area and is payable regardless of the actual
+ combined state and local rate for your area. See the instructions for Line 23A for more information.
+
+ This law ensures that Louisiana businesses are not at a competitive disadvantage with out-of-state businesses who are not required to collect sales tax.
+                                            1. Taxable purchases .............. $                           .00
+
+                                               Tax rate (9 percent) .............                        X .09
+
+                                            2. Total use tax due ................. $                        .00      ☛ Enter here and on Form IT-540, Line 23A.
+
+
+www. reve nu e.lo uisian a. gov                                                                                           L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                    3
+                  Instructions for Preparing Your 2025 Louisiana Resident Income Tax Return ...Continued
+Line 45 – If you fail to pay the tax due by the due date on or before               Name Boxes – Enter the first four letters of the primary taxpayer’s last
+May 15, 2026, for calendar year filers, you may be charged a delinquent             name in the boxes under the signature line.
+payment penalty. Enter the amount from the Delinquent Payment Penalty               Filing – YOU MUST SIGN AND DATE YOUR RETURN. If married filing
+Calculation Worksheet, Line 7.                                                      jointly, both spouses must sign. Also, enter your email address in the
+Line 46 – See the instructions for Underpayment Penalty on page 14.                 space provided, if applicable.
+Line 47 – Add Lines 39 through 46. You may make an electronic payment               Paid Preparer Instructions – If your return was prepared by a paid
+at https://latap.revenue.louisiana.gov/_/. You may also make payment                preparer, that person must also sign in the appropriate space, complete
+by check or money order. DO NOT SEND CASH. Make your check or                       the information in the “Paid Preparer Use Only” box, and enter his or her
+money order payable to the Louisiana Department of Revenue. Print                   identification number in the space provided under the box. If the paid
+the last four digits of your social security number on your check or money          preparer has a Preparer Tax Identification Number (PTIN), the PTIN must
+order and attach it to your return.                                                 be entered in the space provided under the box; otherwise, enter the Federal
+You can also pay your taxes by credit card over the internet or                     Employer Identification Number (FEIN) or LDR account number. If the paid
+by telephone. Visit https://revenue.louisiana.gov/file-pay-online/ more             preparer represents a firm, the firm’s FEIN must be entered in the “Paid
+information.                                                                        Preparer Use Only” box. The failure of a paid preparer to sign or provide
+                                                                                    an identification number will result in the assessment of the unidentified
+                                                                                    preparer penalty on the preparer. The penalty of $50 is for each occurrence
+                                                                                    of failing to sign or failing to provide an identification number.
+Social Security Numbers – Enter your social security number in boxes                DO NOT SUBMIT A PHOTOCOPY OF THE RETURN. Only submit an
+provided on each page of your return.                                               original return.
+
+
+                       General Information Regarding Tax Credits and Pass-Through Entity Tax Election
+If a schedule is required in the instructions below, you must attach a              to pay Louisiana income tax at the entity level, any credits earned by
+separate schedule for each credit claimed. The schedule should clearly              the entity for 2025 cannot be used on the individual income tax return.
+identify the credit, your name, and your social security number. If                 Credits earned in the year the election was made or after the election was
+documentation is required, you must submit the documentation with your              made are tax items of the entity, and the credit and its future carryforward
+return. For faster processing, you can upload all required information when         must be reported on the entity’s return. Tax credits earned in tax years
+you file your return electronically. Revenue Information Bulletins are posted       prior to the election that have previously passed through to the owners
+on https://revenue.louisiana.gov/tax-policy/ under Policy Documents.                are tax items of the owners, and any credit carryforward remaining can
+A shareholder, partner, or member of an S corporation or other pass-                only be used on the individual income tax return.
+through entity must attach a copy of the Schedule K-1 and other                     If the income earned by a trust or estate as a member, shareholder,
+documentation required to substantiate their share of any credit passed             or partner of an electing entity is distributed to a beneficiary filing an
+down from the entity.                                                               individual income tax return in Louisiana in the same taxable year it is
+Note: If you are claiming a credit that is recorded in the Tax Credit               earned, the individual is allowed to take the exclusion of the distributed
+Registry, you must attach a copy of Form R-6135, Credit Registration                income on their individual income tax return for that taxable year. If the
+Form, to the return and list the State Certification Number in the                  income earned by a partnership as a member, shareholder, or partner of
+appropriate space on the return.                                                    an electing entity is included on individual income tax return in Louisiana
+                                                                                    in the same taxable year it is earned, the individual is allowed to take the
+See Revenue Information Bulletin 14-005 for information on the Tax                  exclusion of the distributed income on their individual income tax return
+Credit Registry and Revenue Information Bulletin 17-008 for claiming a              for that taxable year.
+purchased transferable tax credit.
+                                                                                    See Revenue Information Bulletin 19-019 and LAC 61:l.1001(C)(6) for
+Pass-Through Entity Tax Election – If you are a shareholder, member,                more information.
+or partner of an entity that has made the pass-through entity tax election
+
+
+                                     Instructions for Nonrefundable Priority 1 Credits, Schedule C
+Line 1 – If you are a resident of Louisiana, you are allowed a credit for           for the other state and your Schedule K-1 must be attached to the return.
+income taxes paid to other states for income reported on your Louisiana             Line 1A – Enter the total from Form R-10606, Column 8, Line 15.
+return (La. R.S. 47:33). Note that you may not claim the tax withheld; you
+must file a return with the other state and claim the tax actually paid.            Line 1B – Enter the total from Form R-10606, Column 9, Line 15.
+You may not claim credit for taxes paid to cities or foreign countries. See         Additional Nonrefundable Priority 1 Credits, Lines 2 through
+Revenue Ruling 02-013 for information on taxes paid to the District of              5 – Additional nonrefundable credits available for the tax year ending
+Columbia.                                                                           December 31, 2025, are referenced individually by a three-digit code.
+The credit is allowed ONLY if the other state does not allow a nonresident          Please enter the credit description, identifying code, and the dollar
+credit against the income taxes imposed by that state for taxes paid or             amount claimed in the appropriate spaces on Lines 2 through 5.
+payable to the state of residence. The credit is limited to the amount              NOTE: Use only the codes referenced in the table on Schedule C.
+of Louisiana income tax that would have been imposed if the income                  The codes listed here are not interchangeable with other codes
+earned in the other state had been earned in Louisiana.                             listed on other schedules.
+The credit is equal to the lesser of the amount of taxes paid to the other          Example:
+state or the amount determined by multiplying the taxpayer’s Louisiana
+                                                                                    Credit Description              Code           Amount of Credit Claimed
+income tax liability by a fraction, the numerator of which is the taxpayer’s
+Louisiana taxable income attributable to the other state to which net
+income taxes were paid, and the denominator of which is total Louisiana
+taxable income. See Revenue Information Bulletin 16-052 for information
+                                                                                    Premium Tax                    1 0 0                   5 0 0           . 00
+on qualifying states. A copy of the returns filed with the other states and
+                                                                                    Line 6 – Add Lines 1B and 2 through 5. Also, enter the amount on Form
+Form R-10606, Supplemental Worksheet for Credit for Taxes Paid to
+                                                                                    IT-540, Line 12.
+Other States, must be attached to your return. If the taxes were paid on
+your behalf on a composite return to another state, copies of the return
+
+www. reve nu e.lo uisian a. gov                                                                                      L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                4
+                           Instructions for Nonrefundable Priority 1 Credits, Schedule C ...Continued
+CODE                                              CREDIT DESCRIPTION             CODE                                               CREDIT DESCRIPTION
+100 – Premium Tax – La. R.S. 47:227 provides a credit for premium                        of the amount of the filing fee paid to the Louisiana State Bond
+      taxes paid during the preceding 12 months by an insurance                          Commission, which is incurred by an economic development
+      company authorized to do business in Louisiana. The credit                         corporation in the preparation and issuance of bonds.
+      may be passed through to individuals who are shareholders or
+                                                                                 190 – Donations to Eligible Maternal Wellness Center – La. R.S.
+      members of certain legal entities. A schedule must be attached
+                                                                                       47:6113 provides a nonrefundable credit equal to 50 percent of
+      listing the entities that paid the premium tax and generated the
+                                                                                       the donation made to an eligible maternal wellness center during
+      credit on behalf of the individual.
+                                                                                       the taxable year. The credit must be claimed in the tax period
+150 – Qualified Playgrounds – La. R.S. 47:6008 provides a credit for                   in which the donation is made and may not exceed 50 percent
+      donations to assist qualified playgrounds. The credit is for the                 of the taxpayer’s income tax liability. For more information on
+      lesser of $720 or 36 percent of the value of the cash, equipment,                this credit, see Revenue Information Bulletin 25-014 posted on
+      goods, or services donated. For more information on this credit,                 LDR’s website. Form R-90156, Receipt for Donations to Eligible
+      see Revenue Ruling 02-020.                                                       Maternal Wellness Center Credit, must be attached to the return.
+155 – Debt Issuance – La. R.S. 47:6017 provides a credit for 72 percent          199 – Other – Reserved for future credits
+
+
+                                                   Instructions for Donations, Schedule D
+Line 1 – Enter the amount of adjusted overpayment from Form IT-540,              Line 7 – You may donate all or part of your adjusted overpayment to
+Line 34.                                                                         promote unity among member food banks in Louisiana in support of their
+Line 2 – You may donate all or part of your adjusted overpayment to The          common mission to feed the hungry. For more information, visit www.
+Military Family Assistance Fund. This fund provides assistance to family         feedinglouisiana.org.
+members of active Louisiana military personnel.                                  Line 8 – You may donate all or part of your adjusted overpayment to the
+Line 3 – You may donate all or part of your adjusted overpayment                 Make-A-Wish Foundation of the Texas Gulf Coast & Louisiana. For more
+to the Coastal Protection and Restoration Fund for the purposes of               information, visit www.texgulf.wish.org.
+coastal restoration, conservation, and hurricane protection. For more            Line 9 – You may donate all or part of your adjusted overpayment to
+information, visit www.coastal.la.gov.                                           the American Red Cross. For more information, visit www.redcross.org.
+Line 4 – You may contribute an amount of your adjusted overpayment               Line 10 – You may donate all or part of your adjusted overpayment to the
+to the Louisiana Student Tuition Assistance and Revenue Trust (START)            Honor Guard for Military Funerals Fund. This fund provides for military
+Savings Program. Contributions are not allowed to a START K12                    funeral honors for members of Louisiana’s military forces.
+account. IMPORTANT: If filing a joint return, you or your spouse must be         Line 11 – You may donate all or part of your adjusted overpayment to the
+a registered account owner in the START Savings Program in order to              Dreams Come True, Inc. for the purpose of fulfilling dreams of children
+contribute all or part of your overpayment. If you do not have an account,       with life-threatening illnesses. For more information, visit www.dctofla.
+you may contact the Louisiana Office of Student Financial Assistance             com.
+at 1-800-259-5626, or go to www.startsaving.la.gov to enroll. All
+contributions of your overpayment will be equally distributed among the          Line 12 – You may donate all or part of your adjusted overpayment to
+account holder’s beneficiaries.                                                  the Sexual Trauma Awareness and Response (STAR) organization to
+                                                                                 support survivors of sexual trauma, improve systems response, and
+Line 5 – You may donate all or part of your adjusted overpayment to              create social change to end sexual violence. For more information, visit
+the Wildlife Habitat and Natural Heritage Trust Fund. This fund provides         www.star.ngo.
+for the acquisition and management of lands used for state parks, state
+forests, and wildlife and fishery management areas.                              Line 13 – You may donate all or part of your adjusted overpayment to
+                                                                                 Maddie’s Footprints to help families who have experienced miscarriages,
+Line 6 – You may donate all or part of your adjusted overpayment to the          stillbirths, or the loss of an infant. For more information, visit www.
+Louisiana Cancer Advisory Board for the purpose of combating cancer              maddiesfootprints.org.
+and research into a cure for the disease.
+                                                                                 Line 14 – Add Lines 2 through 13. This amount cannot be more than Line
+                                                                                 1. Also, enter this amount on Form IT-540, Line 35.
+
+
+                                         Instructions for Adjustments to Income, Schedule E
+Line 1 – Enter the amount of your Federal AGI. This amount is shown              Line 2B – Enter any previously exempted Louisiana Student Tuition
+on your Federal Form 1040 or 1040-SR, Line 11b. If the amount is less            Assistance and Revenue Trust (START) contributions that were refunded
+than zero, mark the box on Line 1. Do not use a negative sign with the           to you during 2025 by the Louisiana Office of Student Financial
+amount. For example, if your Federal AGI is a $10,000 loss, mark the box         Assistance.
+on Line 1 and enter 10,000.                                                      Line 2C – Enter any previously exempted Louisiana Student Tuition
+Line 2A – Tax-exempt interest and dividend income reported on your               Assistance and Revenue Trust Grades K-12 (START K12) contributions
+federal return are taxable to Louisiana if ALL of the following conditions       that were refunded to you during 2025 by the Louisiana Office of Student
+are met:                                                                         Financial Assistance.
+  a. You are filing as a resident of Louisiana.                                  Line 2D – La. R.S. 47:297.14 provides for an exclusion for an individual
+  b. The interest or dividend income is received from obligations of             who is a shareholder, member, or partner of an entity that made the pass-
+     a state or political subdivision of a state other than Louisiana.           through entity tax election under La. R.S. 47:287.732.2. This election
+     Obligations of the State of Louisiana, its political subdivisions,          allows S corporations and other entities taxed as partnerships for federal
+     or public corporations created by them and their constituted                income tax purposes to pay Louisiana income tax at the entity level. The
+     authorities are exempt from Louisiana taxes.                                entity must have received LDR’s approval of the election. The add-back
+                                                                                 amount is the Louisiana net operating loss that was reported at the entity
+  c. The obligations were purchased on or after January 1, 1980.                 level for this tax year that is included on Federal Form 1040 or 1040-SR.
+Enter the TOTAL taxable interest and dividends. Do not list interest and         You must also include any net operating loss carried forward from a tax
+dividends separately. See Revenue Ruling 11-001 if you have any Build            year in which the election was made and utilized in this tax year.
+America Bonds.
+
+www. reve nu e.lo uisian a. gov                                                                                  L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                             5
+                                  Instructions for Adjustments to Income, Schedule E ...Continued
+Do not include income not taxed at the entity level such as interest and         CODE                                                  CREDIT DESCRIPTION
+dividend income. See Revenue Information Bulletin 19-019 and LAC
+                                                                                 05E – Other Retirement Benefits – Enter the amount of retirement
+61:I.1001(C)(4) for more information. You must attach a copy of Form
+                                                                                       benefits received from any retirement systems whose benefits
+R-6981, Louisiana Statement of Owner’s Share of Entity Level Tax
+                                                                                       are specifically exempted by law from Louisiana income tax.
+Items, and a pro forma Federal Form 1040 that excludes any income,
+                                                                                       This includes retirement systems for school employees, State
+deductions, or other tax items that were included in the calculation
+                                                                                       Police, municipal employees and police, parochial employees,
+of Louisiana net income on the entity’s Louisiana Form CIT-620. The
+                                                                                       firefighters, Assessors, Clerks of Court, District Attorneys,
+amount that you can exclude is the difference in Federal AGI calculated
+                                                                                       Registrars of Voters, Sheriffs, and certain local retirement
+on your Federal Form 1040 and the pro forma Federal Form 1040. If
+                                                                                       systems. In the space provided, enter the name of the retirement
+the difference is a loss, the loss must be added to your Federal AGI on
+                                                                                       system or the statutory citation exempting these benefits from
+this line. This amount should be included in the amount on Schedule
+                                                                                       Louisiana income tax. A list of the eligible retirement systems
+E, Line 1. Per La. R.S. 47:1624(F), the accrual of interest shall be
+                                                                                       and their statutory citations can be found at https://revenue.
+suspended during any period of time that a delay in the issuance of a
+                                                                                       louisiana.gov/tax-education-and-faqs/faqs/individual-income-
+refund is attributable to the taxpayer’s failure to provide information or
+                                                                                       tax/. This amount should be included in the amount on Schedule
+documentation required by LAC 61:l.1001.
+                                                                                       E, Line 1. Indicate the month and year that you or your spouse
+Line 2E – La. R.S. 47:297.25 allows businesses to elect a bonus                        retired in the appropriate space. You must attach a copy of your
+depreciation deduction, also known as full expensing, for qualified                    1099-R(s) to your return.
+property placed in service during the tax year. This election permits
+                                                                                 06E – Annual Retirement Income Exemption for Taxpayers 65
+you to deduct 100% of the cost of qualified property on your Louisiana
+                                                                                       Years of Age or Older – Up to $12,000 of your annual retirement
+return in the year the property is placed in service. For each taxable
+                                                                                       income may be exempted from state taxation if your filing
+year following the year you claim this deduction, you are required to add
+                                                                                       status is single, head of household, married filing separately,
+back to your Federal AGI the amount of federal depreciation claimed
+                                                                                       or qualifying surviving spouse, and you are 65 years of age or
+on the same property because the property was fully expensed on your
+                                                                                       older. If your filing status is married filing jointly, both you and
+Louisiana return in the initial year. See Revenue Information Bulletin
+                                                                                       your spouse are age 65 years or older, and each of you received
+25-012 for additional information. Form R-90158, Bonus Depreciation
+                                                                                       annual retirement income, up to $12,000 of the annual retirement
+Schedule, must be attached to your return.
+                                                                                       income that each taxpayer receives may be exempt from state
+Line 3 – Add Line 1 through 2E. If the amount is less than zero, enter                 taxation. “Annual retirement income” that is taxable to Louisiana
+zero “0.” This line may not be less than zero.                                         is any distributions from a pension, an annuity, or an individual
+EXEMPT INCOME LINES 4A THROUGH 4G                                                      retirement arrangement (IRA) that you receive and report on
+Income items that are considered exempt by Louisiana law to arrive at                  Federal Form 1040 or 1040-SR, Lines 4b and 5b. Do not include
+Louisiana taxable income are referenced individually by a three-digit                  retirement benefits that are coded as 02E, 03E, 04E, or 05E.
+code. Enter the description, identifying code, and dollar amount in the                Enter the name of the payor on the line provided.
+appropriate spaces on Lines 4A through 4G.                                               If your filing status is single, head of household, married filing
+NOTE: Use only the codes referenced in the table on Schedule E.                          separately, or qualifying surviving spouse, determine the exempt
+The codes listed here are not interchangeable with other codes                           amount that should be entered for code 06E by completing the
+listed on other schedules.                                                               FIRST COLUMN of the worksheet provided below.
+
+Example:                                                                                 If your filing status is married filing jointly, determine the exempt
+                                                                                         amount that should be entered for code 06E by completing
+Exemption Description           Code                  Amount                             BOTH COLUMNS of the worksheet provided below.
+
+                                                                                 Worksheet for Code 06E                               Taxpayer           Spouse
+START Savings Program         0 9 E               7 0 0       . 00                1. Enter retirement income you received and
+                                                                                     reported on Federal Form 1040 or 1040-
+                                                                                                                                            a.               b.
+
+                                                                                     SR, Lines 4b and 5b. Enter taxpayer’s
+CODE                                       EXEMPTION DESCRIPTION                     amount on Line 1(a) and enter spouse’s
+01E – Interest and Dividends on U.S. Government Obligations                          amount on Line 1(b).                              ________         ________
+      – Enter the amount of interest and dividends received from                  2. Enter retirement income you received
+      U.S. government obligations that are included in the amount                    and reported as codes 02E, 03E, 04E,
+      on Line 1 of Schedule E. Include amounts received from                         and 05E of Schedule E. Enter taxpayer’s
+      mutual funds which are identified as income from investments                   amount on Line 2(a) and enter spouse’s
+      in U.S. government obligations. If the amount is not                           amount on Line 2(b).                              ________         ________
+      identified specifically, it is taxable and cannot be excluded.
+                                                                                  3. Subtract Line 2 from Line 1.                      ________         ________
+02E – Louisiana State Employees’ Retirement Benefits – Enter the
+      amount of retirement benefits received from the Louisiana State             4. Maximum exemption for individuals 65 or
+      Employees’ Retirement System. This amount should be included                   older                                              $12,000          $12,000
+      in the amount on Schedule E, Line 1. Indicate the month and year            5. For each taxpayer 65 or older, enter the
+      that you or your spouse retired in the appropriate space.                      amount from Line 3 or Line 4, whichever
+03E – Louisiana State Teachers’ Retirement Benefits – Enter the                      is less.                                          ________         ________
+      amount of retirement benefits received from the Louisiana State             6. If your filing status is single, head of household, married filing sepa-
+      Teachers’ Retirement System. This amount should be included in                 rately, or qualifying surviving spouse, enter the amount from Line
+      the amount on Schedule E, Line 1. Indicate the month and year                  5(a) above on Schedule E and code as 06E. If your filing status is
+      that you or your spouse retired in the appropriate space.                      married filing jointly, add the amounts on Lines 5(a) and 5(b) above
+                                                                                     and enter the result on Schedule E and code as 06E.
+04E – Federal Retirement Benefits – Enter the amount of retirement
+      benefits received from a Federal Retirement System, including              07E – Taxable Amount of Social Security – Social security benefits
+      benefits received from a military survivor benefit plan. This                    that are taxed on your federal return are exempt from Louisiana
+      amount should be included in the amount on Schedule E, Line                      tax. Enter the amount shown on your Federal Form 1040 or
+      1. Indicate the month and year that you or your spouse retired in                1040-SR, Line 6b.
+      the appropriate space.
+
+www. reve nu e.lo uisian a. gov                                                                                     L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                             6
+                                  Instructions for Adjustments to Income, Schedule E ...Continued
+CODE                                        EXEMPTION DESCRIPTION                 CODE                                         EXEMPTION DESCRIPTION
+08E – Native American Income – LAC 61:I.1303 provides that income                        with the taxpayer’s name and the applicable tax year, a lifetime
+      derived from sources on the reservation that have been earned                      membership card, or a copy of the departmental personnel
+      or received by an enrolled member of a federally recognized                        roster for the State Fire Marshal’s Volunteer Fireman’s Insurance
+      Indian tribe who resides on that tribe’s reservation shall be                      Program and a certificate or other document provided to the
+      exempted from Louisiana individual income tax. The income                          taxpayer noting the date of the training, the topic covered, the
+      derived from sources outside of the reservation, including                         duration of the training, and name and contact information of the
+      sources outside of Louisiana, that have been earned or                             person providing the training to support the continuing education
+      received by an enrolled member of a federally recognized Indian                    requirements.
+      tribe residing on that tribe’s reservation is taxable for Louisiana         16E – Voluntary Retrofit Residential Structure – La. R.S. 47:293(9)
+      individual income tax purposes. Income earned by a member of                      (a)(xiii) provides an exclusion for a taxpayer who voluntarily
+      a federally recognized tribe residing off of the tribe’s reservation              retrofits an existing residential structure on which the homestead
+      in Louisiana is taxable regardless of the income source.                          exemption is claimed for ad valorem tax purposes and the
+      Additionally, an enrolled member of a federally recognized Indian                 structure is not rental property. The exclusion is for 50 percent
+      tribe who resides on the reservation for a portion of the year and                of the cost paid or incurred on or after January 1, 2007, less
+      resides off the reservation for a portion of the year is taxed based              the value of any other state, municipal, or federally sponsored
+      on where the enrolled member resided when the income was                          financial incentives and is limited to $5,000 per retrofitted
+      earned.                                                                           residential structure. To qualify, the voluntary retrofitting must
+09E – START Savings Program Contributions – La. R.S. 47:293(9)                          not be a construction, reconstruction, alteration, or repair of an
+      (a)(vi) provides that any Louisiana Student Tuition Assistance                    existing residential structure and must comply with the State
+      and Revenue Trust (START) account holders with a filing                           Uniform Construction Code. See Revenue Information Bulletin
+      status of single, married filing separately, head of household,                   09-007 and 23-028 for more information.
+      and qualifying surviving spouse can exempt up to $2,400 per                 17E – Elementary and Secondary School Tuition – La. R.S.
+      beneficiary from Louisiana taxable income. Account holders with                   47:297.10 provides a deduction for expenses paid for your
+      a filing status of married filing jointly can exempt up to $4,800 per             qualified dependent’s enrollment in a nonpublic elementary
+      beneficiary from Louisiana taxable income. In certain situations,                 or secondary school or any public elementary or secondary
+      the exemption amount can be doubled. See Revenue Information                      laboratory school operated by a public college or university.
+      Bulletin 06-003 on LDR’s website. The exemption for amounts                       Expenses paid with amounts deducted as START K12 Savings
+      contributed to a START K12 account is reported using code 28E.                    Program Contributions (Code 28E) are not eligible for this
+10E – Military Pay Exclusion – La. R.S. 47:293(9)(e) provides an                        deduction. The dependent must be claimed on your 2025 return
+      exclusion to Louisiana residents who were on active duty                          or must have been claimed on your 2024 return. To calculate
+      in the U.S. armed forces for 120 or more consecutive days.                        the amount of the deduction, use the 2025 Louisiana School
+      The exempt portion is the compensation earned outside of                          Expense Deduction Worksheet.
+      Louisiana during and after 120 plus consecutive days of active              18E – Educational Expenses for Home-Schooled Children – La.
+      duty, up to $50,000. Example: If on January 15, 2025, you                         R.S. 47:297.11 provides a deduction for expenses paid for home-
+      went on active duty and continuously remained on active duty                      schooling your qualified dependent. Expenses paid with amounts
+      at least through May 14, 2025, (120 days) during which you                        deducted as START K12 Savings Program Contributions (Code
+      served 40 days in Louisiana and the remainder outside of                          28E) are not eligible for this deduction. The dependent must be
+      Louisiana, income from the 41st day forward is exempt, up to                      claimed on your 2025 return or must have been claimed on your
+      $50,000, once you have served more than 120 consecutive days.                     2024 return. To calculate the amount of the deduction, use the
+      Retain a copy of your official orders, including endorsements                     2025 Louisiana School Expense Deduction Worksheet.
+      that establish your 120 plus consecutive days of active duty
+      with your 2025 return. If filing electronically, bring a copy of            19E – Educational Expenses for a Quality Public Education – La.
+      your orders including endorsements to your tax preparer.                          R.S. 47:297.12 provides a deduction for expenses paid for a quality
+                                                                                        education for your qualified dependent’s enrollment in a public
+11E – Road Home – La. R.S. 47:293(9)(a)(i) provides that any grant,                     elementary or secondary school. Expenses paid with amounts
+      loan, or other benefit directly or indirectly provided to a taxpayer              deducted as START K12 Savings Program Contributions (Code
+      by the Disaster Recovery Unit of the Office of Community                          28E) are not eligible for this deduction. The dependent must be
+      Development shall be excluded if the income was included in                       claimed on your 2025 return or must have been claimed on your
+      the taxpayer’s Federal AGI. Benefits may include payments from                    2024 return. To calculate the amount of the deduction, use the
+      Restore Louisiana for recovery from the Great Flood of 2016. This                 2025 Louisiana School Expense Deduction Worksheet.
+      amount should be included in the amount on Schedule E, Line 1.
+                                                                                  20E – Capital Gain from Sale of Louisiana Business – La. R.S.
+13E – Recreation Volunteer – La. R.S. 47:293(9)(a)(xii) provides an                     47:293(9)(a)(xvii) provides a deduction for net capital gains
+      exclusion of $500 per tax year for individuals who volunteer                      resulting from the sale or exchange of an equity interest or
+      for recreation departments. To qualify for this exclusion, the                    from the sale or exchange of substantially all of the assets of
+      taxpayer must serve as a volunteer for 30 or more hours during                    a nonpublicly traded corporation, partnership, limited liability
+      the taxable year and must be registered as a volunteer with a                     company, or other organization commercially domiciled in
+      recreation department operated by the state of Louisiana or                       Louisiana. To qualify for the deduction, the taxpayer must have
+      a political subdivision of the state. The recreation department                   held the business for a minimum of five years immediately prior
+      must certify that the taxpayer served as a volunteer and was not                  to the sale or exchange. This deduction is limited to those with
+      compensated for their services.                                                   installment and perfected sales prior to January 1, 2025. See
+14E –   Volunteer Firefighter – La. R.S. 47:293(9)(a)(xii) provides an                  LAC 61:l.1312 and Form R-6180, Net Capital Gains Deduction
+        exclusion of $500 per tax year for individuals who serve as                     Worksheet, for more information and documentation required
+        volunteer firefighters. To qualify for this exclusion, the taxpayer             to be attached to your return. This amount should be included
+        must complete 24 hours of continuing education and be an                        in the amount on Schedule E, Line 1. Per La. R.S. 47:1624(F),
+        active member of the Louisiana State Fireman’s Association or                   the accrual of interest shall be suspended during any period of
+        on the departmental personnel roster for the State Fire Marshal’s               time that a delay in the issuance of a refund is attributable to
+        Volunteer Fireman’s Insurance Program. To substantiate the                      the taxpayer’s failure to provide information or documentation
+        exclusion, a taxpayer should retain either a membership card                    required by LAC 61:l.1312.
+
+www. reve nu e.lo uisian a. gov                                                                                   L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                              7
+                                  Instructions for Adjustments to Income, Schedule E ...Continued
+CODE                                             CREDIT DESCRIPTION               CODE                                               CREDIT DESCRIPTION
+21E – Employment of Certain Qualified Disabled Individuals – La.                          Assistance and Revenue Trust K-12 (START K12) account
+      R.S. 47:297.13 provides a deduction for a taxpayer who provides                     holders with a filing status of single, married filing separately,
+      continuous employment to a qualified individual with a disability                   head of household, and qualifying surviving spouse can exempt
+      within this state. Form R-10605, Application for Deduction for                      up to $1,200 per beneficiary from Louisiana taxable income.
+      Employment of Certain Qualified Disabled Individuals, must be                       Account holders with a filing status of married filing jointly
+      attached to your return.                                                            can exempt up to $2,400 per beneficiary from Louisiana
+22E – S Bank Shareholder Income Exclusion – La. R.S. 47:297.3                             taxable income. See Revenue Information Bulletin 22-016 on
+      provides an exclusion for an S Bank shareholder for the portion                     LDR’s website. Amounts deducted that are used to pay costs
+      of the income reported by an S Bank on Federal Form 1120S,                          associated with a student’s enrollment in a school or home-
+      Schedule K-1, or the portion of the income reported by an S                         schooled are not eligible for the deductions authorized pursuant
+      Bank on an equivalent document, which is attributable to the                        to La. R.S 47:297.10, 297.11, and 297.12.
+      net earnings used to compute the S Bank’s shares tax as                     29E –   Digital Nomad – La. R.S. 47:293(9)(a)(xxii) and 47:297.18
+      provided in La. R.S. 47:1967. Attach a copy of Schedule K-1 as                      provides that an individual who meets the requirement of a digital
+      documentation for the amount excluded. The exclusion is only                        nomad is allowed to exclude 50 percent of their gross wages, not
+      allowed if the entity did not make the pass-through entity tax                      to exceed $150,000. The exemption only applies to gross wages
+      election under La. R.S. 47:287.732.2. This amount should be                         resulting from services performed as a digital nomad and earned
+      included in the amount on Schedule E, Line 1.                                       from remote work. To qualify as a digital nomad, the individual
+23E – Entity-Level Taxes Paid to Other States – La. R.S. 47:33(6)                         must establish residency in Louisiana after December 31, 2021,
+      provides a deduction for an individual partner, member, or                          meet other requirements, and apply to LDR to be certificated as
+      shareholder’s proportionate share of an entity-level tax paid to                    a digital nomad. Per La. R.S. 47:1624(F), the accrual of interest
+      other states that is based solely upon net income included in the                   shall be suspended during any period of time that a delay in the
+      entity’s federal taxable income without any capital component.                      issuance of a refund is attributable to the taxpayer’s failure to
+      The deduction is for the taxpayer’s share of the tax paid during                    provide information or documentation required by LAC 61:l.1357.
+      2025 and is limited to the extent that the proportionate share of           30E –   Certain Adoptions – Only one deduction is allowed per child.
+      the related income is or was taxed by Louisiana. The deduction                      The deduction is taken the year in which the adoption becomes
+      is only allowed if the entity did not make the pass-through entity                  final. La. R.S. 47:297.20 provides a deduction of $5,000 for a
+      tax election under La. R.S. 47:287.732.2. You cannot take both                      taxpayer who adopts a child who is in foster care, as defined
+      this deduction and the credit for tax liabilities paid to other state               in Children’s Code Article 603, or a youth receiving extended
+      on Schedule C for the same taxes paid. Proof of payment to the                      foster care services pursuant to the Extended Foster Care
+      other state and copy of the returns filed with the other states must                Program Act. Attach a copy of the letter you received from DCFS
+      be attached to your return.                                                         certifying your eligibility.
+24E – Pass–Through Entity Exclusion – La. R.S. 47:297.14 provides                         Louisiana Revised Statute 47:297.21 provides a deduction of
+      for an exclusion for an individual who is a shareholder, member,                    $5,000 for a taxpayer who adopts an unrelated infant who is
+      or partner of an entity that made the pass-through entity tax                       less than one year of age through a private agency, as defined
+      election under La. R.S. 47:287.732.2. This election allows S                        in Children’s Code Article 1169(1), or through an attorney. The
+      corporations and other entities taxed as partnerships for federal                   age of the infant is determined at the time of the adoption
+      income tax purposes to pay Louisiana income tax at the entity                       placement. You cannot take both this deduction and the credit
+      level. The entity must have received LDR’s approval of the                          for adoption of unrelated infant on Schedule F for the adoption
+      election. See Revenue Information Bulletin 19-019 and LAC                           of the same child. Attach a copy of the adoption order or decree
+      61:I.1001(C)(4) for more information. You must attach a copy                        and a letter from the private agency or attorney stating the date
+      of Form R-6981, Louisiana Statement of Owner’s Share of                             of placement.
+      Entity Level Tax Items, and a pro forma Federal Form 1040 that                      Per La. R.S. 47:1624(F), the accrual of interest shall be
+      excludes any income, deductions, or other tax items that were                       suspended during any period of time that a delay in the issuance
+      included in the calculation of Louisiana net income on the entity’s                 of a refund is attributable to the taxpayer’s failure to provide
+      Louisiana Form CIT-620. The amount that you can exclude is                          information or documentation required by LAC 61:l.1927 and
+      the difference in Federal AGI calculated on your Federal Form                       1929.
+      1040 and the pro forma Federal Form 1040. If the difference is
+      a loss, the loss must be added to your Federal AGI on Line 2D.              31E –   Louisiana Fortify Homes Program Grants – La. R.S.
+      This amount should be included in the amount on Schedule E,                         47:293(9)(a)(xxvii) provides an exclusion of grants received
+      Line 1. Per La. R.S. 47:1624(F), the accrual of interest shall be                   from the Louisiana Fortify Homes Program pursuant to La. R.S.
+      suspended during any period of time that a delay in the issuance                    22:1483.1. See Revenue Information Bulletin 25-020.
+      of a refund is attributable to the taxpayer’s failure to provide            32E –   Bonus Depreciation – La. R.S. 47:297.25 allows businesses
+      information or documentation required by LAC 61:l.1001.                             to elect a bonus depreciation deduction, also known as full
+27E –   COVID-19 Relief Benefits – La. R.S. 47:293(9)(a)(xx) provides                     expensing, for qualified property placed in service during the
+        an exemption for any gratuitous grant, loan, rebate, tax credit,                  tax year. This election permits you to deduct 100% of the cost
+        advance refund, or other qualified disaster relief benefit provided               of qualified property on your Louisiana return in the year the
+        directly or indirectly by the state or federal government as                      property is placed in service. Use this code to report the bonus
+        a COVID-19 relief benefit if the income was included in the                       depreciation amount that exceeds the depreciation claimed on
+        taxpayer’s Federal AGI. Benefits may include payments from                        your federal return. For this deduction, “qualified property” and
+        the Louisiana Main Street Recovery Fund and the Frontline                         “qualified improvement property” have the same meanings as
+        Workers COVID-19 Hazard Pay Rebate Program. See Revenue                           those defined by Sections 168(k) and 168(e)(6) of the Internal
+        Information Bulletin 21-019 and Revenue Ruling 22-002. Attach                     Revenue Code, respectively, as in effect on January 1, 2024.
+        a schedule detailing the source and amount of the excluded                        The term “research and experimental expenditures” is defined
+        benefits and a copy of the Federal Form 1040. This amount                         as in Section 174 of the Internal Revenue Code, effective as of
+        should be included in the amount on Schedule E, Line 1.                           January 1, 2024. For more information, see Revenue Information
+                                                                                          Bulletin 25-012. Form R-90158, Bonus Depreciation Schedule,
+28E –   START K12 Savings Program Contributions – La. R.S.                                must be attached to your return.
+        47:293(9)(a)(xxv) provides that any Louisiana Student Tuition
+
+www. reve nu e.lo uisian a. gov                                                                                   L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                              8
+                                  Instructions for Adjustments to Income, Schedule E ...Continued
+CODE                                             CREDIT DESCRIPTION               CODE                                                CREDIT DESCRIPTION
+49E –   Other – On a separate schedule, list the source and amount of                     use this code to deduct the expenses from their gross income.
+        other income included in Schedule E, Line 1, which Louisiana                      Persons receiving disability income (La. R.S. 47:44.1(B)) for a
+        cannot tax. You must attach copies of supporting documentation                    permanent, total disability may exclude up to $6,000 of annual
+        in order to verify the exemption claimed on this line. Do not list                disability income from their taxable income. See Revenue Ruling
+        income earned in another state. Residents of Louisiana are taxed                  11-001 if you have any Build America Bonds.
+        on all income, regardless of where the income was earned. Credit          Note: Depletion deduction is limited to the amount of federal depletion.
+        for taxes paid to other states may be deducted on Nonrefundable           Louisiana does not have a provision that allows excess depletion on
+        Priority 1 Credits, Schedule C, Line 1. Nonresidents must                 individual income tax.
+        use Form IT-540B to determine their Louisiana tax. Part-year
+        residents have the option to file a resident or nonresident return,       Line 4H – Add Lines 4A through 4G.
+        whichever is more beneficial. Nonresident professional athletes           Line 5 – Subtract Line 4H from Line 3. Enter the result here and on Form
+        must electronically file Form IT-540B and Schedules NRPA-1                IT-540, Line 7. Mark an “X” in the box on Form IT-540, Line 7, indicating
+        and NRPA-2. Disabled individuals claiming an exemption under              that Schedule E was used. If the amount is less than zero, enter zero “0.”
+        La. R.S. 47:59.1 for making adaptations to their home should
+
+
+                                      Instructions for Refundable Priority 2 Credits, Schedule F
+Refundable Priority 2 Credits, Lines 1 through 5 –                                CODE                                                CREDIT DESCRIPTION
+Refundable credits available for the tax year ending December 31,
+                                                                                          the taxpayer’s failure to provide information or documentation
+2025, are referenced individually by a three-digit code. Please enter the
+                                                                                          required by LAC 61:l.1905.
+credit description, identifying code, and the dollar amount claimed in the
+appropriate spaces on Lines 1 through 5.                                          58F – Milk Producers – La. R.S. 47:6032 allows a refundable credit
+                                                                                        for a resident taxpayer engaged in the business of producing
+NOTE: Use only the codes referenced in the table on Schedule F.
+                                                                                        milk for sale. Those milk producers that have obtained permits
+The codes listed here are not interchangeable with other codes
+                                                                                        under Louisiana Administrative Code, Title 51, and have met
+listed on other schedules.
+                                                                                        the requirements of the Food and Drug Administration shall be
+Example:                                                                                certified by the Louisiana Department of Health to receive the
+Credit Description              Code         Amount of Credit Claimed                   credit. For more information, see Revenue Information Bulletin
+                                                                                        08-014 on LDR’s website.
+
+                                                                 . 00
+School Readiness Child 						
+Care Directors and Staff 6 6 F 4 0 0                                              59F – Technology Commercialization – This credit is no longer
+                                                                                        available because Act 5 of the 2024 Third Extraordinary
+                                                                                        Legislative Session ended the credit effective December 31,
+Line 5A – If you are claiming the School Readiness Child Care Directors                 2024. If you have an eligible carryover amount, use this code to
+and Staff credit (code 66F), you must enter the facility license number                 utilize the carryover amount against income tax for any years you
+from Form R-10615, Louisiana School Readiness Tax Credit For Child                      have remaining in your 20 year carryover period.
+Care Director and Staff Member, on Line 5A. Failure to do so will result
+in processing delays.                                                             62F – Musical and Theatrical Production – La. R.S. 47:6034 allows
+                                                                                        a refundable credit for the production expenses, transportation
+Transferable, Refundable Priority 2 Credits, Lines 6 through 8                          costs, employment of college and vocational-technical students,
+–Complete Lines 6 through 8 if you are claiming the Musical and                         employment of residents, and for the construction, repair, or
+Theatrical Production credit. For Lines 6A, 7A, and 8A, enter the LDR                   renovation of facilities related to the live performance industry.
+State Certification Number from Form R-6135 for the credit claimed on                   Taxpayers must apply to the Louisiana Department of Economic
+Lines 6, 7, and 8 respectively. See Revenue Information Bulletin 17-008                 Development to receive certification. A copy of the certification
+for claiming a purchased transferable tax credit.                                       of the credit must be attached to the return. This credit can only
+Line 9 – Add Lines 1 through 8. Also, enter the amount on Form IT-540,                  be claimed on Lines 6 through 8.
+Line 17.                                                                          65F – School Readiness Child Care Provider – La. R.S. 47:6105 allows
+CODE                                            CREDIT DESCRIPTION                      a refundable credit for a child care provider who operates a facility
+                                                                                        or facilities where care is given to foster children in the custody
+52F – Ad Valorem Offshore Vessels – La. R.S. 47:6006.1 allows a                         of the Louisiana Department of Children and Family Services or
+      refundable credit for 100 percent of the ad valorem taxes paid                    to children who participate in the Child Care Assistance Program
+      on vessels in Outer Continental Shelf Lands Act Waters. Copies                    administered by the Louisiana Department of Education (LDE).
+      of the tax assessment, the canceled check in payment of the                       The credit is based on the average monthly number of children
+      tax, and a completed Form LAT 11A from the Louisiana Tax                          who attended the facility multiplied by an amount based on the
+      Commission must be attached to the return.                                        quality rating of the child care facility. A copy of the certification
+54F – Telephone Company Property – La. R.S. 47:6014 allows a                            from the Department of Education and any applicable K-1 must
+      refundable credit for up to 40 percent of the ad valorem taxes                    be attached to the return. For more information regarding this
+      paid to Louisiana political subdivisions by a telephone company                   credit, contact LDE. Per La. R.S. 47:1624(F), the accrual of
+      with respect to that company’s public service properties located                  interest shall be suspended during any period of time that a
+      in Louisiana. The credit may be passed through to individuals                     delay in the issuance of a refund is attributable to the taxpayer’s
+      who are shareholders or members of certain legal entities.                        failure to provide information or documentation required by LAC
+      See the Pass-Through Entity Tax Election note under General                       61:l.1903.
+      Information Regarding Tax Credits. See Revenue Information                  66F – School Readiness Child Care Directors and Staff – La.
+      Bulletin 01-004 on LDR’s website. Copies of the tax assessment,                   R.S. 47:6106 allows a refundable credit for eligible child care
+      the canceled check in payment of the tax, and a schedule                          directors and eligible child care staff. You must enter the facility
+      stating which entity paid the tax and obtained the credit on the                  license number from Form R-10615 on Line 5A and attach a
+      taxpayer’s behalf must be attached. Per La. R.S. 47:1624(F),                      copy of Form R-10615 to your return. Failure to do so will result
+      the accrual of interest shall be suspended during any period of                   in processing delays. The tax credit is based on certain attained
+      time that a delay in the issuance of a refund is attributable to                  qualifications for directors and staff members. The credit amount
+
+www. reve nu e.lo uisian a. gov                                                                                    L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                              9
+                              Instructions for Refundable Priority 2 Credits, Schedule F ...Continued
+CODE                                               CREDIT DESCRIPTION                 CODE                                              CREDIT DESCRIPTION
+        is variable, and the 2025 amount is posted at https://revenue.                77F – Funeral and Burial Expense for a Pregnancy-Related Death
+        louisiana.gov/individuals/general-resources/school-readiness-                       – La. R.S. 47:297.22 allows a refundable credit for the reasonable
+        credit/. For more information regarding this credit, contact the                    funeral and burial expenses associated with the pregnancy-
+        Louisiana Department of Education. Per La. R.S. 47:1624(F),                         related death of a person. A “pregnancy-related death” means
+        the accrual of interest shall be suspended during any period of                     the death of a Louisiana resident while pregnant, during labor
+        time that a delay in the issuance of a refund is attributable to                    and delivery, or within one year after childbirth from a pregnancy
+        the taxpayer’s failure to provide information or documentation                      complication, a chain of events initiated by the pregnancy,
+        required by LAC 61:l.1903.                                                          or the aggravation of an unrelated condition by the normal
+67F – School Readiness Business-Supported Child Care – La.                                  effects of the pregnancy. The credit may be claimed by the
+      R.S. 47:6107 allows a refundable credit for a taxpayer who incurs                     estate of the deceased on the deceased person’s return or the
+      eligible business-supported child care expenses. The percentage                       estate’s return and if not, then by the individual who actually
+      of eligible expenses allowed for the credit depends on the quality                    paid the funeral and burial expense. The credit is equal to the
+      rating of the child care facility to which the expenses are related                   actual reasonable funeral and burial expenses paid or $5,000,
+      or the quality rating of the child care facility that the child attends.              whichever is less, and is claimed for the year in which the death
+      You must attach copies of canceled checks, receipts, and other                        occurred. Reasonable funeral and burial expenses include
+      documentation containing the following information: the name                          costs and fees associated with transportation of the remains,
+      and Louisiana revenue tax identification number of the child care                     embalming or cremation services, caskets, plots, grave markers,
+      facility to or for whom the eligible expenses were paid or made,                      or headstones, funeral home facility and staff services, and other
+      the amount and nature of qualifying expenses at each child care                       related professional services. It does not include costs and fees
+      facility as defined in La. R.S. 47:6102, and the child care facility’s                associated with flowers, vaults, or urns. A copy of the death
+      quality rating. For more information regarding this credit, contact                   certificate, a schedule listing the expenses paid, and copies of
+      the Louisiana Department of Education. Per La. R.S. 47:1624(F),                       the receipts must be attached to the return.
+      the accrual of interest shall be suspended during any period of                 78F – Adoption of Unrelated Infant – La. R.S. 47:297.23 allows a
+      time that a delay in the issuance of a refund is attributable to                      refundable credit of $5,000 for the adoption of a child who is
+      the taxpayer’s failure to provide information or documentation                        unrelated to the taxpayer and who is less than three years of
+      required by LAC 61:l.1903.                                                            age. An adoption of an infant from foster care does not qualify
+68F – School Readiness Fees and Grants to Resource and                                      for the credit. The credit is taken for the year in which the
+      Referral Agencies – La. R.S. 47:6107 allows a refundable                              adoption becomes final. You cannot take both this credit and the
+      credit for a taxpayer whose business pays fees and grants to                          deduction for certain adoptions on Schedule E for the adoption
+      child care resource and referral agencies. The credit cannot                          of the same child. Attach a copy of the adoption order or decree
+      exceed $5,000 per tax year. Attach a copy of the receipt from                         and a letter from the private agency or attorney stating the date
+      the child care resource or referral agency and if applicable, a                       of placement. Per La. R.S. 47:1624(F), the accrual of interest
+      copy of the Schedule K-1 from the entity that made the donation                       shall be suspended during any period of time that a delay in the
+      to substantiate any credit earned from a pass-through entity. For                     issuance of a refund is attributable to the taxpayer’s failure to
+      more information regarding this credit, contact the Louisiana                         provide information or documentation required by LAC 61:l.1931.
+      Department of Education. Per La. R.S. 47:1624(F), the accrual                   79F – Restaurant Recycling of Oyster Shells – La. R.S. 47:6043
+      of interest shall be suspended during any period of time that a                       allows a refundable credit for restaurants that donate oyster
+      delay in the issuance of a refund is attributable to the taxpayer’s                   shells for use in benefitting the environment. The credit is equal
+      failure to provide information or documentation required by LAC                       to $1 per 50 pounds of oyster shell material donated or $2,000
+      61:l.1903.                                                                            per restaurant, whichever is less. To qualify, the oyster shells
+70F – Retention and Modernization – La. R.S. 51:2399.1 et seq.                              must be donated to the Oyster Shell Recycling Program of the
+      allows a refundable credit for an employer who incurs qualified                       Coalition to Restore Coastal Louisiana or any other oyster shell
+      expenditures to modernize existing operations in Louisiana to                         recycling program or activity designated as an approved program
+      retain the business in the state. Taxpayers must apply to the                         or activity by the department. The amount of credits granted by
+      Louisiana Department of Economic Development to receive                               the Department of Revenue is capped at $100,000 per calendar
+      certification. A copy of the certification of the credit must be                      year. See LAC 61:I.1933 for more information and attach Form
+      attached to the return. Per La. R.S. 47:1624(F), the accrual of                       R- 90154, Receipt for Restaurant Oyster Shell Recycling Credit,
+      interest shall be suspended during any period of time that a delay                    to your return. Per La. R.S. 47:1624(F), the accrual of interest
+      in the issuance of a refund is attributable to the taxpayer’s failure                 shall be suspended during any period of time that a delay in the
+      to provide information or documentation required by statute.                          issuance of a refund is attributable to the taxpayer’s failure to
+                                                                                            provide information or documentation required by LAC 61:I.1933.
+73F – Digital Interactive Media & Software – La. R.S. 47:6022
+      allows a refundable credit to individuals for the investment in                 80F – Other Refundable Credit – Reserved for future credits
+      businesses specializing in digital interactive media and software.
+      Taxpayers must apply to the Louisiana Department of Economic
+      Development to receive certification. A copy of the certification
+      of the credit must be attached to the return. See Revenue
+      Information Bulletin 12-017 on LDR’s website.
+76F – Stillborn Child – La. R.S. 47:297.19 allows a refundable credit
+      for an individual who experienced a pregnancy loss resulting
+      in spontaneous fetal death (also referred to as stillbirth). The
+      credit is equal to $2,000 and is claimed for the year in which the
+      stillbirth occurred. The credit can only be claimed on the return
+      of the person listed on the fetal death certificate as the mother.
+      A copy of the certified fetal death certificate must be attached to
+      the return.
+
+
+
+
+www. reve nu e.lo uisian a. gov                                                                                      L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                 10
+                                       Instructions for Refundable Priority 4 Credits, Schedule I
+Refundable Priority 4 Credits, Lines 1 through 5 –                                 CODE                                               CREDIT DESCRIPTION
+Additional refundable credits available for the tax year ending December
+                                                                                          up to a maximum of $750,000 is refundable. Copies of the tax
+31, 2025, are referenced individually by a three-digit code. Please enter
+                                                                                          assessment and the canceled check in payment of the tax must
+the credit description, identifying code, and the dollar amount claimed in
+                                                                                          be attached. The inventory tax credit is nonrefundable for taxes
+the appropriate spaces on Lines 1 through 5.
+                                                                                          paid on inventory by any manufacturer who claimed the property
+NOTE: Use only the codes referenced in the table on Schedule I.                           tax exemption under the Industrial Tax Exemption program
+The codes listed here are not interchangeable with other codes                            (ITEP) during the same year the inventory taxes were paid.
+listed on other schedules.                                                                You must attach Form R-10610, Schedule of Ad Valorem Tax
+Example:                                                                                  Credit Claimed by Manufacturers, Distributors, and Retailers,
+                                                                                          to your return. Per La. R.S. 47:1624(F), the accrual of interest
+Credit Description              Code         Amount of Credit Claimed
+                                                                                          shall be suspended during any period of time that a delay in the
+                                                                                          issuance of a refund is attributable to the taxpayer’s failure to
+Inventory Tax                5 0 F                5 0 0        . 00                       provide information or documentation required by LAC 61:l.1902.
+                                                                                   51F – Ad Valorem Natural Gas – La. R.S. 47:6006 allows a credit
+Line 6 – Add Lines 1 through 5. Also, enter the amount on Form IT-540,                   for ad valorem taxes paid to political subdivisions in Louisiana
+Line 26.                                                                                 on natural gas held, used, or consumed in providing natural
+                                                                                         gas storage services or operating natural gas storage facilities.
+CODE                                            CREDIT DESCRIPTION
+                                                                                         For purposes of the limitations on refundability, members
+50F – Inventory Tax – La. R.S. 47:6006 allows a credit for ad valorem                    included in a consolidated federal tax return will be treated as
+      taxes paid to political subdivisions in Louisiana on inventory held                one taxpayer. If the total amount eligible for the credit is less
+      by manufacturers, distributors, or retailers. For purposes of the                  than or equal to $500,000, 100 percent of any excess credit
+      limitations on refundability, members included in a consolidated                   is refundable, and for total eligible amounts above $500,000,
+      federal tax return will be treated as one taxpayer. If the total                   75 percent of any excess credit up to a maximum of $750,000
+      amount eligible for the credit is less than or equal to $500,000, 100              is refundable. For businesses formed or first registered to do
+      percent of any excess credit is refundable, and for total eligible                 business in Louisiana after April 15, 2016, if the total amount
+      amounts above $500,000, 75 percent of any excess credit up to                      eligible for the credit is less than $10,000, 100 percent of any
+      a maximum of $750,000 is refundable. For businesses formed or                      excess credit is refundable, and for total eligible amounts
+      first registered to do business in Louisiana after April 15, 2016, if              of $10,000 or more, 75 percent of any excess credit up
+      the total amount eligible for the credit is less than $10,000, 100                 to a maximum of $750,000 is refundable. You must attach
+      percent of any excess credit is refundable, and for total eligible                 Form R-10610, Schedule of Ad Valorem Tax Credit Claimed
+      amounts of $10,000 or more, 75 percent of any excess credit                        by Manufacturers, Distributors, and Retailers, to your return.
+
+
+                                    Instructions for Nonrefundable Priority 3 Credits, Schedule J
+NONREFUNDABLE CHILD CARE CREDITS                                                   Number from Form R-6135 for credits claimed on Lines 12 through 15
+Line 1 – If you have claimed a Federal Child Care Credit on Federal                respectively. See Revenue Information Bulletin 17-008 for claiming a
+Form 1040 or 1040-SR, Schedule 3, Line 2, enter the amount.                        purchased transferable tax credit.
+
+Line 2 – Enter the amount of your 2025 Louisiana Nonrefundable                     NOTE: Use only the codes referenced in the table on Schedule J.
+Child Care Credit from the Louisiana Nonrefundable Child Care Credit               The codes listed here are not interchangeable with other codes
+Worksheet. This worksheet must be attached to your return. Your                    listed on other schedules.
+Federal Adjusted Gross Income must be greater than $25,000 to                      Example:
+claim this credit. See the Louisiana Child Care Credit instructions.               Credit Description             Code           Amount of Credit Claimed
+Line 3 – Enter the amount of your Louisiana Nonrefundable Child Care
+                                                                                   Inventory Tax Credit
+                                                                                                                                                        . 00
+Credit carried forward from 2020 through 2024. The amount of your 2019
+Nonrefundable Child Care Credit Carryforward cannot be included in                 Carried Forward              5 0 0                    7 2 0
+this amount. To determine the carry forward amount, use the Louisiana
+Nonrefundable Child Care Credit Worksheet.                                         Line 16 – Add Lines 2 through 15. Also, enter the amount on Form
+Line 4 – Enter the amount of your Louisiana Nonrefundable School                   IT-540, Line 21.
+Readiness Credit. Your Federal Adjusted Gross Income must be
+                                                                                   CODE                                               CREDIT DESCRIPTION
+greater than $25,000 to claim this credit. The amount is determined
+from your Nonrefundable School Readiness Credit Worksheet. This                    202 – Organ Donation – This credit is no longer available because
+worksheet must be attached to your return. In the boxes under Line                       Act 403 of the 2017 Regular Legislative Session ended the credit
+4, enter the number of your qualified dependents who attended the                        effective December 31, 2019. If you have an eligible carryover
+associated star rated facility or facilities.                                            amount, use this code to utilize the carryover amount for any
+                                                                                         years you have remaining in your ten (10) year carryover period.
+Line 5 – Enter the amount of your Louisiana Nonrefundable School
+Readiness Credit carried forward from 2020 through 2024. The amount of             251 – Motion Picture Investment – La. R.S. 47:6007(C)(1) provides a
+your 2019 Nonrefundable School Readiness Credit Carryforward cannot                      credit for an individual taxpayer residing in Louisiana who invests
+be included in this amount. To determine the carry forward amount, use                   in a state-certified motion picture production. Taxpayers taking
+the Louisiana Nonrefundable School Readiness Credit Worksheet.                           this credit may attach Form R-10611, Motion Picture Investment
+                                                                                         Tax Credit Schedule, as documentation for this credit. You
+Additional Nonrefundable Priority 3 Credits, Lines 6 through 11
+                                                                                         must certify certain requirements in order to use the credit. See
+– Additional nonrefundable credits available for the tax year ending
+                                                                                         RIB 23-023 for more information, and attach Form R-90150,
+December 31, 2025, are referenced individually by a three-digit code.
+                                                                                         Taxpayer Certification of Compliance of Tax Obligations for the
+Please enter the credit description, identifying code and the dollar
+                                                                                         Motion Picture Production Credit, to your return. For information
+amount claimed in the appropriate spaces on Lines 6 through 11.
+                                                                                         on the cap, see https://revenue.louisiana.gov/tax-policy/general-
+Transferable, Nonrefundable Priority 3 Credits, Lines 12 through                         resources/credit-caps. This credit can only be claimed on Lines
+15 – Complete Lines 12 through 15 if you are claiming a transferable                     12 through 15.
+credit. For Lines 12A, 13A, 14A, and 15A, enter the State Certification
+
+www. reve nu e.lo uisian a. gov                                                                                    L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                              11
+                           Instructions for Nonrefundable Priority 3 Credits, Schedule J ...Continued
+CODE                                             CREDIT DESCRIPTION                CODE                                                CREDIT DESCRIPTION
+252 – Research and Development – La. R.S. 47:6015 provides                                shall be suspended during any period of time that a delay in the
+      a credit for any taxpayer who earned the credit based on                            issuance of a refund is attributable to the taxpayer’s failure to
+      participation in the Small Business Technology Transfer or the                      provide information or documentation required by statute.
+      Small Business Innovation Research Grant program. This credit                454 – QMC Music Job Creation Credit – La. R.S. 47:6023 provides
+      can only be claimed on Lines 12 through 15.                                        a credit to a Qualifying Music Company (QMC) that is a
+253 – Historic Structures – La. R.S. 47:6019 provides a credit if the                    music publisher, sound recording studio, booking agent, or
+      taxpayer incurs certain expenses during the rehabilitation of a                    artist management that is engaged directly or indirectly in the
+      historic structure that is located in either a downtown development                production, distribution, and promotion of music. Taxpayers must
+      or a cultural district, or a historic structure contributing to                    apply to the Louisiana Department of Economic Development to
+      the National Register of Historic Places. Refer to Revenue                         receive certification. A copy of the certification of the credit must
+      Information Bulletin 14-007 and 14-007A on LDR’s website. This                     be attached to the return. The credit is limited to 50 percent of the
+      credit can only be claimed on Lines 12 through 15.                                 taxpayer’s tax liability.
+257 – Capital Company – La. R.S. 51:1924 provides a credit for any                 457 – Neighborhood Assistance – La. R.S. 47:35 and 47:287.753
+      person who invests in a certified Louisiana Capital Company. This                  provide a credit for an entity engaged in the activities of providing
+      credit must be approved by the Commissioner of the Louisiana                       neighborhood assistance, job training, education for individuals,
+      Office of Financial Institutions. A copy of the certification must be              community services, or crime prevention in Louisiana. The credit
+      attached to the return. This credit can only be claimed on Lines                   is up to 50 percent of the amount contributed and cannot exceed
+      12 through 15.                                                                     $180,000.
+258 – LA Community Development Financial Institution (LCDFI) –                     458 – Research and Development – La. R.S. 47:6015(K) provides a
+      This credit is no longer available because Act 5 of the 2024 Third                 credit for any taxpayer who claims a federal income tax credit
+      Extraordinary Legislative Session ended the credit effective                       under 26 U.S.C. §41(a) for increasing research activities or for
+      December 31, 2024. If you have an eligible carryover amount,                       a taxpayer who employs fewer than 50 employees and who
+      use this code to utilize the carryover amount against income tax                   meets the requirements of La. R.S. 47:6015(B)(3)(i). Beginning
+      for any carryover period.                                                          with the 2018 tax year, credits earned based upon participation
+261 – Motion Picture Infrastructure – La. R.S. 47:6007(C)(2) provides                    in the Small Business Technology Transfer program or the
+      a credit for an approved state-certified infrastructure project for                Small Business Innovative Research Grant program should be
+      a film, video, television, or digital production or postproduction                 claimed using credit code 252. The credit is obtained through
+      facility. Taxpayers must apply to the Louisiana Department of                      the Louisiana Department of Economic Development, and
+      Economic Development to receive certification. A copy of the                       documentation from that agency must be attached to the return.
+      certification of the credit must be attached to the return. You                    See Revenue Information Bulletin 15-019 on LDR’s website.
+      must certify certain requirements in order to use the credit. See            459 – Ports of Louisiana Import Export Cargo – La. R.S. 47:6036(I)
+      RIB 23-023 for more information and attach Form R-90150,                           provides a credit to individuals to encourage the use of state
+      Taxpayer Certification of Compliance of Tax Obligations for the                    port facilities in Louisiana. The credit is based on the number
+      Motion Picture Production Credit, to your return. For information                  of tons of qualified cargo imported and exported from or to
+      on the cap, see https://revenue.louisiana.gov/tax-policy/general-                  manufacturing, fabrication, assembly, distribution, processing,
+      resources/credit-caps. This credit can only be claimed on Lines                    or warehousing facilities located in the state. Taxpayers must
+      12 through 15.                                                                     apply to the Louisiana Department of Economic Development to
+262 – Angel Investor – La. R.S. 47:6020 provides a credit for                            receive certification. A copy of the certification of the credit must
+      taxpayers who make third party investments in certified Louisiana                  be attached to the return.
+      entrepreneurial businesses on or after January 1, 2011. To earn              460 – LA Import – La. R.S. 47:6036.1 provides a credit to encourage
+      the Angel Investor Credit, taxpayers must file an application                      the utilization of Louisiana public port facilities for cargo imports
+      with the Louisiana Department of Economic Development. See                         and the development of new port infrastructure facilities for the
+      Revenue Information Bulletin 12-009 on LDR’s website. This                         manufacturing, distribution, and warehousing of imported goods.
+      credit can only be claimed on Lines 12 through 15.                                 Taxpayers must apply to the Louisiana Department of Economic
+299 – Other – Reserved for future credits                                                Development to receive certification. A copy of the certification
+                                                                                         of the credit must be attached to the return.
+305 – Tax Equalization – La. R.S. 47:3201 et seq. provides a credit for
+      tax equalization for certain businesses locating in Louisiana. The           461 – LA Work Opportunity – La. R.S. 47:287.750 provides a credit for
+      taxpayer must enter into a contract with the Louisiana Department                  a business that hires participants in the work release programs
+      of Economic Development, and a copy of the contract showing the                    provided for in La. R.S. 15:711, 1111, 1199.9, and 1199.10. The
+      credit granted must be attached to the return.                                     Louisiana Department of Public Safety or applicable sheriff must
+                                                                                         certify that the eligible business employed an eligible re-entrant
+310 – Manufacturing Establishments – La. R.S. 47:4301 et seq.                            who is participating in a work release program on or after January
+      provides a credit to certain manufacturing establishments that                     1, 2021, in an eligible job for 12 consecutive months. A copy of the
+      have entered into a contract with the Louisiana Department of                      certification of the credit must be attached to the return.
+      Economic Development. A copy of the contract showing the
+                                                                                   462 – Youth Jobs – La. R.S. 47:6028 provides a credit for a business
+      credit granted must be attached to the return.
+                                                                                         that hires one or more eligible youth on or after July 1, 2021. To
+399 – Other – Reserved for future credits                                                earn the credit, the eligible youth must work at least three (3)
+                                                                                         consecutive months in a full-time or part-time position at the
+412 – Refund by Utilities – La. R.S. 47:287.664 provides a credit for
+                                                                                         business. The credit is equal to $1,250 for each eligible youth
+      certain court ordered refunds made by utilities to its customers.                  hired in a full-time position or $750 for each eligible youth hired
+424 – Donation to School Tuition Organization – La. R.S. 47:6301                         in a part-time position. Taxpayers must apply to the Department
+      provides a credit for donations made to a school tuition                           to receive certification. Attach Form R-90004, Louisiana Youth
+      organization that provides scholarships to qualified students to                   Jobs Tax Credit Employee Certification. See LAC 61:l.1921 for
+                                                                                         more information. Per La. R.S. 47:1624(F), the accrual of interest
+      attend a qualified school. Form R-10604, Receipt for Donations
+                                                                                         shall be suspended during any period of time that a delay in the
+      to School Tuition Organization Tax Credit, must be attached to                     issuance of a refund is attributable to the taxpayer’s failure to
+      your return. See Revenue Information Bulletin 18-024 for more                      provide information or documentation required by LAC 61:l.1921.
+      information. Per La. R.S. 47:1624(F), the accrual of interest
+
+www. reve nu e.lo uisian a. gov                                                                                     L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                              12
+                            Instructions for Nonrefundable Priority 3 Credits, Schedule J ...Continued
+CODE                                              CREDIT DESCRIPTION                 CODE                                              CREDIT DESCRIPTION
+463 – Apprenticeship (2022) – La. R.S. 47:6033 provides a credit to                  500 – Inventory Tax Credit Carried Forward and ITEP – La. R.S.
+      employers for $1.25 for each hour of employment of an eligible                       47:6006 provides a credit for ad valorem taxes paid to political
+      apprentice, limited to $1,250 for each eligible apprentice. An                       subdivisions in Louisiana on inventory held by manufacturers,
+      eligible apprentice is a person who has entered into a written                       distributors, or retailers. Manufacturers, distributors, or
+      apprentice agreement with an employer or an association of                           retailers should use this code for the carryforward of unused
+      employers pursuant to a registered apprenticeship program or                         nonrefundable credits (not current year credit) from 2015 through
+      who is enrolled in a training program accredited by the National                     2024. Manufacturers who claimed the property tax exemption
+      Center for Construction Education and Research which has no                          under the Industrial Tax Exemption Program (ITEP) during the
+      less than four levels of training and no less than 500 hours of                      same year the inventory taxes were paid, and members of those
+      instruction. Use this code for Apprenticeship credits earned for                     manufacturer’s federal consolidated group, should use this code
+      employment of eligible apprentices after December 31, 2021.                          for the carryforward of unused nonrefundable credits from 2015
+      Attach a copy of Form R-90005, Apprenticeship Tax Credit                             through 2024. The current year credit calculated on the 2025
+      Employer Certification, and Form R-6311, Tax Incentives with                         Form R-10610-ITE, Schedule of Ad Valorem Tax Credit Claimed
+      Job Creation Components. Per La. R.S. 47:1624(F), the accrual                        by ITEP Manufacturers for Ad Valorem Tax Paid on Inventory,
+      of interest shall be suspended during any period of time that a                      which must be attached to the return. Per La. R.S. 47:1624(F),
+      delay in the issuance of a refund is attributable to the taxpayer’s                  the accrual of interest shall be suspended during any period of
+      failure to provide information or documentation required by LAC                      time that a delay in the issuance of a refund is attributable to
+      61:l.1909.                                                                           the taxpayer’s failure to provide information or documentation
+464 – Donation to Qualified Foster Care Charitable Organization                            required by LAC 61:l.1902.
+      – La. R.S. 47:6042 provides a credit for donations made to                     502 – Ad Valorem Natural Gas Credit Carried Forward – La. R.S.
+      a qualifying foster care charitable organization that provides                       47:6006 provides a credit for ad valorem taxes paid to political
+      services to a child in a foster care placement program established                   subdivisions in Louisiana on natural gas held, used, or consumed
+      by the Department of Children and Family Services. The credit                        in providing natural gas storage services or operating natural gas
+      is for the amount of the donation used to provide the service,                       storage facilities. Use this code for the carryforward of unused
+      limited to $50,000. Form R-68009, Receipt for Donations to                           nonrefundable credits (not current year credit) from 2015 through
+      Qualifying Foster Care Charitable Organization Credit, must                          2024.
+      be attached to your return. A shareholder of an S corporation                  504 – Atchafalaya Trace – This credit is no longer available because
+      or other pass-through entity must also attach a copy of the                          Act 5 of the 2024 Third Extraordinary Legislative Session ended
+      Schedule K-1 to substantiate the credit. Per La. R.S. 47:1624(F),                    the credit effective December 31, 2024. If you have an eligible
+      the accrual of interest shall be suspended during any period of                      carryover amount, use this code to utilize the carryover amount
+      time that a delay in the issuance of a refund is attributable to                     against income tax for any years you have remaining in your 10
+      the taxpayer’s failure to provide information or documentation                       year carryover period.
+      required by LAC 61:l.1925.
+                                                                                     506 – Cane River Heritage – This credit is no longer available because
+465 – Firearm Safety Devices – La. R.S. 47:297.24 provides a credit                        Act 5 of the 2024 Third Extraordinary Legislative Session ended
+      for the purchase of one or more firearm safety devices from                          the credit effective December 31, 2024. If you have an eligible
+      dealers required to collect Louisiana sales and use tax. Only one                    carryover amount, use this code to utilize the carryover amount
+      credit can be earned per return in a tax year. The credit is for the                 against income tax for any years you have remaining in your 10
+      amount paid for the qualifying items, including sales tax, limited                   year carryover period.
+      to $500. “Firearm” means any pistol, revolver, rifle, shotgun,
+      machine gun, submachine gun, black powder weapon, or assault                   508 – Ports of Louisiana Investor – This credit is no longer available
+      rifle which is designed to fire or is capable of firing fixed cartridge              because Act 5 of the 2024 Third Extraordinary Legislative
+      ammunition or from which a shot or projectile is discharged by                       Session ended the credit effective December 31, 2024. If you
+      an explosive. “Firearm safety device” means a safe, gun safe,                        have an eligible carryover amount, use this code to utilize the
+      gun case, lock box, or other device that is designed to be or can                    carryover amount against income tax for any years you have
+      be used to store a firearm and that is designed to be unlocked                       remaining in your 10 year carryover period.
+      only by means of a key, a combination, or other similar means.                 510 – Enterprise Zone – La. R.S. 51:1781 et seq. provides a credit for
+      Only $500,000 in credits can be granted in a year. A copy of                         private sector investments in certain areas that are designated
+      the receipt must be attached to the return as documentation of                       as “Enterprise Zones.” The taxpayer must enter into a contract
+      the credit. See Revenue Information Bulletin 24-009 on LDR’s                         with the Louisiana Department of Economic Development, and a
+      website. Per La. R.S. 47:1624(F), the accrual of interest shall be                   copy of the contract showing the credit granted must be attached
+      suspended during any period of time that a delay in the issuance                     to the return. Per La. R.S. 47:1624(F), the accrual of interest
+      of a refund is attributable to the taxpayer’s failure to provide                     shall be suspended during any period of time that a delay in the
+      information or documentation required by statute.                                    issuance of a refund is attributable to the taxpayer’s failure to
+466 – Louisiana Fortified Roof – La. R.S. 47:6044 provides a credit                        provide information or documentation required by statute.
+      for Louisiana resident taxpayers who install a fortified roof,                 550 – Recycling Credit – La. R.S. 47:6005 provides a credit for the
+      as certified by the Insurance Institute for Business and Home                        purchase of certain equipment or service contracts related
+      Safety, on their primary residence. The credit is equal to the                       to recycling. The credit must be certified by the Louisiana
+      full amount of qualified expenses, up to $10,000 per residence                       Department of Environmental Quality, and a copy of the
+      for owner-occupied homes with a homestead exemption. See                             certification must be attached to the return.
+      Revenue Information Bulletin 25-020.
+                                                                                     599 – Other – Reserved for future credits
+
+
+
+
+www. reve nu e.lo uisian a. gov                                                                                     L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                13
+  X       DO NOT ATTACH THIS WORKSHEET TO YOUR RETURN.
+
+
+                                                   Interest and Penalty Calculation Worksheets
+You will be charged interest and penalties if you do not pay all amounts           Delinquent Payment Penalty – If you fail to pay the tax due by the due
+due on or before the due date.                                                     date of May 15, 2026, a delinquent payment penalty of 0.5 percent of
+ 1. A 2025 calendar year return is due on or before May 15, 2026, and              the tax not paid by the due date will accrue for each 30 days, or fraction
+    receives an automatic six-month extension to November 16, 2026.                thereof, during which the failure to pay continues. This penalty cannot
+                                                                                   exceed 25 percent of the tax due. Use the worksheet below to calculate
+ 2. Returns for fiscal years are due on or before the 15th day of the fifth        that penalty.
+    month after the close of the taxable year and receive an automatic
+    six-month extension.                                                                Delinquent Payment Penalty Calculation Worksheet
+ 3. If the due date falls on a weekend or legal state holiday, the return           1   Number of days late from the due date
+    is due the next business day.
+                                                                                    2   Divide Line 1 by 30 days.                                     ÷30
+Important: An extension does not relieve you of your obligation to
+                                                                                        Number of 30-day periods (If fraction of
+pay all tax amounts due by the original due date.
+                                                                                    3   days remain, increase the amount to the
+Interest – If your income tax is not paid by the due date, you will be                  nearest whole number.)
+charged interest on the unpaid tax until the balance is paid in full. The
+interest rate is variable, and the 2026 interest rate is posted on LDR’s
+                                                                                    4   30-day penalty percentage                                    .005
+website on Form R-1111, Interest Rate Schedule - Collected on Unpaid                    Total penalty percentage (Multiply Line 3
+Taxes.                                                                              5   by Line 4. The result cannot exceed 25
+                                                                                        percent.)
+                 Interest Calculation Worksheet
+ 1    Number of days late from the due date
+                                                                                    6   Amount you owe (Form IT-540, Line 39)                                  .00
+                                                                                        Total amount of delinquent payment penalty
+ 2    Daily interest rate (See Form R-1111.)              0. ______                 7   (Multiply Line 6 by Line 5, and enter the
+ 3    Interest rate (Multiply Line 1 by Line 2.)                                        result on Form IT-540, Line 45.)                                       .00
+ 4    Amount you owe (Form IT-540, Line 39)                          .00           Underpayment Penalty – Louisiana imposes an underpayment penalty
+                                                                                   on an individual’s failure to sufficiently pay income tax throughout the
+      Total interest due (Multiply Line 4 by Line 3,
+ 5
+      and enter the result on Form IT-540, Line 43.)                 .00           year by withholding or declaration payments. In order to determine if
+                                                                                   an underpayment penalty is due and to compute the amount of the
+Delinquent Filing Penalty – A delinquent filing penalty will be charged            underpayment penalty, you must complete Form R-210R, Underpayment
+for failure to file a return on or before the extended due date of November        of Individual Income Tax Penalty Computation, and attach the completed
+16, 2026. The penalty is five percent of the tax for each 30 days, or              form to your return. See Revenue Information Bulletin 04-004 for the
+fraction thereof, during which the failure to file continues which is              definition of farmer for purposes of applying underpayment penalty.
+calculated from the original due date. Therefore, if you file after the            Line 33 – Although you may have an overpayment, if you failed to suf­
+extended due date, the delinquent filing penalty that will be assessed is          ficiently pay income tax throughout the year, in accordance with La. R.S.
+the maximum of 25 percent of the tax due.                                          47:117.1, you may be subject to the underpayment penalty. Complete the
+                                                                                   2025 Form R-210R available on LDR’s website and enter the amount
+     Delinquent Filing Penalty Calculation Worksheet                               from Line 19 on Line 33. Attach the completed Form R-210R to your
+ 1    Total penalty percentage                                 .25                 return. If you are a farmer, mark the box on Line 33.
+ 2    Amount you owe (Form IT-540, Line 39)                          .00           Line 46 – If you have a tax deficiency, you may be charged an
+                                                                                   underpayment penalty. Complete the 2025 Form R-210R and enter the
+      Total amount of delinquent filing penalty due
+                                                                                   amount from Line 19 on Line 46. Attach the completed Form R-210R to
+ 3    (Multiply Line 2 by Line 1 and enter the result
+                                                                                   your return. If you are a farmer, mark the box on Line 46.
+      on Form IT-540, Line 44.)                                      .00
+Important Notice: The sum of both the delinquent filing and delinquent
+payment penalties cannot exceed 25 percent of the tax due. Thirty-
+day increments are used for the calculation of the delinquent filing
+and delinquent payment penalties. These penalties are based on the
+date LDR receives the return or payment. In addition to the delinquent
+penalties, you may also incur an accuracy-related penalty under La. R.S.
+47:1604.1 if circumstances indicate negligent failure to comply with rules
+and regulations.
+
+
+
+
+www. reve nu e.lo uisian a. gov                                                                                     L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                              14
+                                                2025 Louisiana Child Care Credit Instructions
+Louisiana Revised Statute 47:297.4 allows a state tax credit for child and            3. If your filing status is married filing separately, you will be considered
+dependent care expenses allowed by Internal Revenue Code Section                         single for purposes of calculating the credit if all of the following apply:
+21. The credit is refundable for taxpayers whose Federal Adjusted Gross                 A. You lived apart from your spouse during the last six months of 2025.
+Income is $25,000 or less and is nonrefundable for taxpayers whose
+Federal Adjusted Gross Income is more than $25,000.                                     B. Your qualifying dependent child lived in your home for more than
+                                                                                           half of 2025.
+INCOME EQUAL TO OR LESS THAN $25,000                                                    C. You provided over half the cost of keeping up your home.
+Taxpayers whose Federal Adjusted Gross Income is $25,000 or less are
+                                                                                        If you meet all these requirements and meet the requirements of 2(B),
+allowed a refundable credit whether or not a federal child care credit has
+                                                                                        2(C), and 2(D), you are eligible for the credit.
+been claimed. In order to claim the Louisiana Refundable Child Care
+Credit, the taxpayer must comply with the same laws and rules of Internal             4. Retain copies of canceled checks, receipts, and other documentation
+Revenue Code Section 21 that govern the federal child care credit for the                in order to support the amount of qualifying expenses or submit this
+2025 taxable year. Use Lines 1 through 11 of the Louisiana Refundable                    documentation with the return for faster processing.
+Child Care Credit Worksheet to compute your refundable credit. See
+                                                                                      DEFINITIONS
+instructions for the worksheet below.
+                                                                                      Qualifying Child – A child under age 13 who can be claimed as a
+INCOME GREATER THAN $25,000                                                           dependent by the taxpayer. If the child turned 13 during the year, the child
+Taxpayers whose Federal Adjusted Gross Income is greater than                         qualifies for the part of the year he was under age 13.
+$25,000 are allowed a credit against their Louisiana income tax liability             Qualified Expenses – Amounts paid for household services and care
+for a certain percentage of their federal child care credit. If you are unable        of the qualifying person while the taxpayer worked or looked for work.
+to claim the credit in the year in which it is earned, the unused portion             Child support payments are not qualified expenses. Also, expenses
+of the credit can be used over the next five years. Use Lines 1 through               reimbursed by a state social service agency are not qualified expenses
+15 of the 2025 Louisiana Nonrefundable Child Care Credit Worksheet to                 unless the reimbursement was included in the taxpayer’s income.
+compute your 2025 nonrefundable credit and to appropriately claim any                 Prepaid expenses are treated as paid in the year the care was provided.
+carry forward you may have from previous years.                                       Do not include the following as qualified expenses for 2025:
+
+REFUNDABLE CHILD CARE CREDIT INSTRUCTIONS                                             1. Expenses incurred in 2024 but did not pay until 2025
+1. Your Federal Adjusted Gross Income must be $25,000 or less to claim                2. Expenses incurred in 2025 but did not pay until 2026
+   a Louisiana refundable child care credit. If you did not file and claim a          3. Expenses prepaid in 2025 for care to be provided in 2026
+   federal child care credit, you may still file for and receive a refundable
+                                                                                      Dependent Care Benefits – These include amounts your employer paid
+   Louisiana Child Care Credit, if you meet certain criteria. In order to
+                                                                                      directly to either you or your care provider for the care of your qualifying
+   qualify for the Louisiana credit, you must meet the same tests for
+                                                                                      child while you worked. Also, dependent care benefits include the fair
+   earned income, qualifying dependents, and qualifying expenses as
+                                                                                      market value of care in a daycare facility provided or sponsored by your
+   required by the IRS for the federal child care credit.
+                                                                                      employer and any pre-tax contributions you made under a dependent
+2. In order to claim your Louisiana Child Care Credit, you must meet the              care flexible spending arrangement (FSA). Your salary may have been
+   following requirements:                                                            reduced to pay for these benefits. If you received dependent care
+  A. Your filing status must be single, head of household, qualifying                 benefits, they should be shown on your 2025 Forms W-2 in box 10.
+     surviving spouse, or married filing jointly. See item number 3 below             Earned Income – Earned income includes wages, salaries, tips, other
+     for information on married filing separately.                                    taxable employee compensation, and net earnings from self-employment.
+  B. The care was provided to your dependent child to allow you and                   A net loss from self-employment reduces earned income. Earned income
+     your spouse if married filing jointly, to work or look for work. If you          also includes strike benefits, any disability pay you report as wages, and
+     did not find a job and have no earned income for the year, you                   other taxable compensation. You can elect to include nontaxable combat
+     cannot claim the credit.                                                         pay in earned income. Earned income does not include pensions and
+                                                                                      annuities, social security payments, workers’ compensation, interest,
+  C. The qualifying child must be under age 13.
+                                                                                      dividends, unemployment compensation, scholarship or fellowship
+  D. The person who provided the care cannot be your spouse, the                      grants, nontaxable workfare payment, or any amount received for work
+     parent of the qualifying child, or a person whom you can claim as                while an inmate in a penal institution.
+     a dependent. If your child provided the care, he cannot be your
+                                                                                      For additional definitions, details, and information, see the Internal
+     dependent and must be age 19 or older by the end of 2025.
+                                                                                      Revenue Service’s Publication 503.
+
+
+                        2025 Louisiana Nonrefundable School Readiness Credit Worksheet Instructions
+Louisiana Revised Statute 47:6104 provides a School Readiness Credit                  administered by the Louisiana Department of Education. The qualifying
+in addition to the credit for child care expenses as provided under La.               child care facility must have provided the taxpayer with Form R-10614,
+R.S. 47:297.4. To qualify for this credit, the taxpayer must have Federal             Louisiana School Readiness Tax Credit, which verifies the facility’s
+Adjusted Gross Income GREATER THAN $25,000, must have claimed a                       name, the facility license number, the LDR account number, the quality
+Louisiana Nonrefundable Child Care Credit, and must have incurred child               rating, and the rating award date. Retain copies of canceled checks,
+care expenses for a qualified dependent under age six who attended a                  receipts, and other documentation in order to support the amount of
+child care facility that is participating in the Quality Start Rating program         qualifying expenses.
+
+
+
+
+www. reve nu e.lo uisian a. gov                                                                                          L o u i s i a n a D e p a r t m e n t o f Reve nu e
+                                                                                 15
+

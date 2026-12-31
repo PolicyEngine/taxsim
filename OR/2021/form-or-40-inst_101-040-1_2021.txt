@@ -1,0 +1,1775 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/OR/2021/form-or-40-inst_101-040-1_2021.pdf
+SHA-256 of the PDF: 80d43c81c887d1addb79531bdee8467f02f1887e4c599054f7f6684b98fe34fb
+
+2021 Oregon Income Tax
+Form OR-40 Instructions
+ Full-year Resident
+
+                                                       Check out our online services
+                                                       Revenue Online is a secure online
+                                                       portal that provides access to your
+                                                       tax account at any time. You can:
+                                                       • Check the status of your refund.
+                                                       • View and print letters from us.
+                                                       • Make payments or schedule future
+                                                         payments.
+                                                       • Securely communicate with us.
+                                                       • Update your information.
+                                                       • Check balances and view your
+                                                         account history.
+                                                       • File an appeal.
+
+                                                       Visit ­­www.oregon.gov/dor and
+                                                       click on “Revenue Online” to sign up.
+
+
+• April 18, 2022 is the due date for filing your return and paying your tax due.
+• File electronically—it’s fast, easy, and secure. See “Electronic filing.”
+• Find out if you qualify for the earned income credit. See “Tax payments and refundable credits.”
+• Find out if you qualify for the working family household and dependent care credit. See
+   Schedule OR-WFHDC for details.
+
+• Are you a veteran? Find out about veterans’ benefits at ­­www.oregon.gov/odva.
+• These instructions aren’t a complete statement of laws or Oregon Department of Revenue rules.
+   If you need more information, see Publication OR-17 or contact us.
+
+                                    ­­www.oregon.gov/dor
+150-101-040-1 (Rev. 10-19-21)
+                                                                     Contents
+Electronic filing.................................................................. 3          Form OR-40 line instructions......................................... 13
+Federal tax law................................................................... 3             Additions...................................................................... 13
+New information................................................................ 4                Subtractions. ................................................................ 13
+Important reminders. ....................................................... 4                   Deductions................................................................... 15
+General information. ........................................................ 5                  Oregon tax. ...................................................................16
+   Do I need to file an Oregon return?........................... 5                              Credits—nonrefundable............................................ 17
+   Residency. ...................................................................... 5           Tax payments and refundable credits...................... 17
+   What form do I use?. .................................................... 6                   Penalties and interest. ................................................ 21
+   Military personnel........................................................ 6                  Amount due and payment options.......................... 22
+   What if I need more time to file?................................ 6                           Refund.......................................................................... 23
+   Penalties. ........................................................................ 7         Direct deposit. ............................................................. 24
+   2022 estimated tax. ....................................................... 7                 Before you file.............................................................. 25
+   What if I need to change my return after filing?. ... 7                                       Avoid processing delays. ........................................... 26
+General instructions for Form OR-40. ............................ 9                              Tax return mailing addresses. .................................. 26
+   Check the boxes............................................................. 9              Tax tables.......................................................................... 27
+   Name and address........................................................ 9                  Tax rate charts.................................................................. 29
+   Filing status. .................................................................10
+   Exemptions. ..................................................................10
+
+
+
+
+   Do you have questions or need help?
+    Internet                                                                                    In person
+   ­­­­www.oregon.gov/dor                                                                      Offices are located in Salem, Portland, Eugene, Bend,
+   • Download forms, instructions, and publications.                                           Gresham, and Medford. Find hours and directions to
+   • Access additional information not included in these                                       our offices on our website.
+     instructions.
+                                                                                               Our main office is located at:
+
+    Revenue Online                                                                             955 Center St NE
+                                                                                               Salem, OR 97301-2555
+   ­­­­www.oregon.gov/dor (click on Revenue Online)
+   • Securely communicate with us.                                                              Email or write
+   • Check your refund status.
+   • Make or schedule payments.                                                                ­questions.dor@dor.oregon.gov
+   • View your account history.
+   • Find out how much you owe.
+                                                                                               ­preguntas.dor@dor.oregon.gov
+   • File an appeal.                                                                           Oregon Department of Revenue
+   • View letters and your Form 1099-G, if applicable.                                         955 Center St NE
+                                                                                               Salem OR 97301-2555
+    Phone                                                                                      • Include your name and daytime phone number.
+   503-378-4988 or 800-356-4222                                                                • Include the last four digits of your SSN or ITIN.
+      Monday–Friday, 7:30 a.m.– 5 p.m.                                                         To request printed forms or publications:
+      Closed Thursdays from 9–11 a.m. Closed holidays.
+                                                                                               Forms
+      Wait times may vary.
+                                                                                               Oregon Department of Revenue
+   Contact us for ADA accommodations or assistance in                                          PO Box 14999
+   other languages.                                                                            Salem OR 97309-0990
+Photo on cover: Looking out to the Pacific Ocean from the Devil's Punchbowl near Newport, Oregon.
+
+150-101-040-1 (Rev. 10-19-21)                                                              2                                              2021 Form OR-40 Instructions
+                                    Electronic filing
+E-filing is the fastest way to file your return and receive       1. Ask your tax preparer.
+your refund. The speed and accuracy of computers                     If your tax preparer is an authorized IRS e-file pro-
+allow electronic returns to be received and processed                vider, your preparer can electronically file your fed-
+faster than paper returns, greatly reducing errors and               eral and Oregon returns. Many Tax-Aide and Tax
+delays. E-filing uses secure technology to ensure the                Counseling for the Elderly (TCE) sites set up by the
+safety of your personal information when it’s sent to                IRS are authorized IRS e-file providers.
+the IRS and the Department of Revenue.                            2. Use online tax preparation software.
+Oregon participates in the IRS Federal/State E-file pro-             You can file your federal and state returns from
+                                                                     your home, work, or library computer using Oregon-
+gram. This program allows you to electronically file
+                                                                     approved online tax preparation products. Go to our
+both your federal and Oregon returns at the same time.
+                                                                     website at ­­www.oregon.gov/dor/e-filing for a list of
+If you’ve already filed your federal return, you can still           tax preparation products to use in preparing your
+electronically file your Oregon return.                              federal and Oregon returns.
+If you haven’t tried e-file yet, why not this year? Join             You may be eligible for free e-file. Several tax
+more than 1.8 million other Oregon taxpayers who                     preparation software providers offer free online
+electronically file their Oregon returns.                            electronic tax filing. For free online tax preparation
+You can take advantage of e-file in one of two ways:                 programs, go to ­­www.oregon.gov/dor/e-filing.
+
+
+
+
+                                    Federal tax law
+No extension to pay. Oregon doesn’t allow an exten-               is required. Oregon is also disconnected from IRC Sec-
+sion of time to pay your tax, even if the IRS allows an           tion 139A­, the tax exemption for federal subsidies for
+extension. Your 2021 Oregon tax is due April 18, 2022.            employer prescription drug plans. If you have this type
+                                                                  of business income, you’ll have an addition on your
+Federal law connection. Oregon has a rolling tie to
+                                                                  Oregon return.
+changes made to the definition of federal taxable
+income, with the exceptions noted below. For all other            Oregon is disconnected from IRC Section 529 tax
+purposes, Oregon is tied to federal income tax laws as            exemption for earnings on college savings plan funds
+amended and in effect on April 1, 2021.                           used for K-12 tuition. Oregon College and MFS 529 Sav-
+                                                                  ings Plans may be used for higher education expenses
+Oregon exceptions to federal law. Oregon is discon-
+                                                                  only. If you based a previous subtraction or credit on
+nected from the business income deduction allowed by
+                                                                  contributions that are withdrawn and used for K-12
+Section 199A of the Internal Revenue Code (IRC). Due
+                                                                  tuition, you'll have an addition or credit recapture on
+to the way Oregon’s returns are designed, no addition
+                                                                  your Oregon return.
+
+
+
+
+150-101-040-1 (Rev. 10-19-21)                                 3                               2021 Form OR-40 Instructions
+                                 New information
+Redesigned Oregon tax returns. Oregon’s individual            national service. For more information, see Publication
+income tax returns and some supporting schedules and          OR-17.
+forms have been redesigned for tax year 2021. We have
+                                                              Recapture credits for Oregon 529 College Savings Net-
+changed the layout of our forms to make them easier
+                                                              work and ABLE account contributions. If you claim a
+to be read by our scanning equipment. Our remaining
+                                                              credit based on your contributions to an Oregon Col-
+forms and schedules will be redesigned within the next
+                                                              lege or MFS 529 Savings Plan account or an ABLE
+few years.
+                                                              account and later use the funds for a non-qualified
+Federal tax liability subtraction. The 2021 federal tax       purpose, your credit(s) may have to be recaptured. For
+subtraction limit is $7,050 ($3,525 for married filing        more information, see Publication OR-17.
+separately). Your federal income tax subtraction may be
+                                                              Changes to qualified withdrawals from Oregon 529
+reduced by any 2021 federal economic stimulus pay-
+                                                              College Savings Network accounts. Qualified with-
+ments you received in 2021. It may be limited further
+                                                              drawals now include expenses related to apprentice-
+based on your AGI. See instructions for line 10.
+                                                              ship programs and certain student loan payments. For
+Kicker credit. Oregon’s surplus credit, known as the          more information, see Publication OR-17.
+“kicker,” will be claimed as a credit on your 2021 tax
+                                                              Data security breaches. Tax professionals suffering
+return. See the instructions for line 36.
+                                                              a data breach associated with tax return preparation
+AmeriCorps educational award subtraction. A new               must report the breach promptly to us. See our website
+subtraction is available for AmeriCorps volunteers who        for additional information.
+receive educational awards after completing a term of
+
+
+
+
+                                Important reminders
+Revenue Online. Revenue Online provides convenient,           Schedule OR-ASC. If you’re claiming an addition, sub-
+secure access to tools for managing your Oregon tax           traction, credit, or credit recapture using a code listed
+account. To set up your Revenue Online account, go to­        in Publication OR-CODES, you must include Sched-
+­www.oregon.gov/dor and click on “Revenue Online.”            ule OR-ASC with your return. Without this informa-
+                                                              tion, we may disallow or adjust your claim. Schedule
+Federal return. You must include a copy of your fed-
+                                                              OR-ASC and Publication OR-CODES are available at­­
+eral Form 1040 or 1040‑SR and Schedules 1 through 3
+                                                              www.oregon.gov/dor/forms or you can contact us to
+(if applicable), 1040‑X, or 1040‑NR with your Oregon
+                                                              order them.
+return. Without this information, we may disallow or
+adjust items claimed on your Oregon return.                   Publication OR-17. See Publication OR-17 for more
+                                                              information about filing and personal income tax laws.
+Reminder: If you received unemployment benefits
+                                                              It is available at ­­www.oregon.gov/dor/forms.
+during the year, any benefits that aren't excluded are
+taxable income. If you owe tax on your 2021 benefits,
+consider having tax withheld from any future benefit
+payments to avoid owing tax for 2022.
+
+
+
+
+150-101-040-1 (Rev. 10-19-21)                             4                              2021 Form OR-40 Instructions
+                                General information
+                                                                   don’t have a federal filing requirement, create a substi-
+ Do I need to file an Oregon return?                               tute return and check the “calculated using ‘as-if’ fed-
+                                                                   eral return” box on your return.
+You need to file if your gross income is more than the
+amount shown below for your filing status.                         Returns mailed closer to April 18, when we receive the
+                                                                   most returns, can take longer to process.
+Table 1. Filing thresholds
+                                                                   Also, returns that require additional review can take
+  Amounts apply to full-year residents only.                       more time to process. Typical reasons for additional
+                   Number of boxes And your                        review include: incomplete documentation, iden-
+ Your filing       checked on line gross income                    tity verification needed, claiming the working fam-
+ status is:        17 of return:   is more than:                   ily household and dependent care credit, proof of tax
+ Dependent                 Any          $1,100*                    withheld needed, etc.
+                            0           $6,590                     To check the status of your refund, click on “Where’s
+ Single                     1           $7,790                     my refund?” at ­­www.oregon.gov/dor/personal.
+                            2           $8,990
+                            0          $13,175                     What income does Oregon tax?
+                            1          $14,175
+ Married filing                                                    An Oregon resident is taxed on all income, including
+                            2          $15,175                     income from outside the state. A nonresident of Oregon
+ jointly
+                            3          $16,175                     is taxed only on income from Oregon sources.
+                            4          $17,175
+                            0           $6,590                     Residency
+ Married filing             1           $7,590
+ separately                                                        Am I a resident, a nonresident, or a part-year resident?
+                            2           $8,590
+                            0           $8,265                     • You're a full-year Oregon resident, even if you live
+                                                                     outside Oregon, if all of the following are true:
+ Head of household          1           $9,465
+                                                                     — You think of Oregon as your permanent home.
+                            2          $10,665                       — Oregon is the center of your financial, social, and
+                            0           $9,185                         family life.
+ Qualifying                                                          — Oregon is the place you intend to return.
+                            1          $10,185
+ widow(er)
+                            2          $11,185                     • You're still a full-year resident if:
+  *The larger of $1,100, or your earned income plus $350, up         — You temporarily moved out of Oregon or
+  to the standard deduction amount for your filing status.           — You moved back to Oregon after a temporary
+                                                                       absence.
+In addition, file a return if:                                       You may also be considered a full-year resident if you
+• You’re required to file a federal return.                          spent more than 200 days in Oregon during 2021 or
+• You had $1 or more of Oregon income tax withheld                   you’re a nonresident alien, as defined by federal law.
+  from your wages and you want to claim a refund.                  • You’re a nonresident if your permanent home was
+                                                                     outside Oregon all year.
+ How long will it take to get my refund?                           • You’re a part-year resident if you moved into or out
+                                                                     of Oregon during 2021. You're not considered a part-
+Return processing times vary due to many factors,                    year resident if:
+including the complexity of your return.
+                                                                     — You temporarily moved out of Oregon, or
+Electronically filed returns are generally received                  — You moved back to Oregon after a temporary
+and processed faster.                                                  absence.
+Paper returns must have all required Oregon sched-                 Special-case Oregon residents. If you’re an Oregon
+ules, proof of tax withheld, and a copy of your federal            resident and you meet all of the following conditions,
+return included to ensure smooth processing. If you                you’re considered a nonresident for tax purposes:
+
+150-101-040-1 (Rev. 10-19-21)                                  5                                2021 Form OR-40 Instructions
+• You maintained a permanent home outside Oregon                 for special-case Oregon residents or Oregon residents
+  for the entire year.                                           living abroad, file Form OR-40-N. File Form OR-40 if
+• You didn't keep a home in Oregon during any part of            you don’t meet those requirements.
+  the year.
+                                                                 Residents (or Oregon-domiciled service members) sta-
+• You spent less than 31 days in Oregon during the year.
+                                                                 tioned in Oregon. Your pay is subject to tax, although
+Important. A recreational vehicle (RV) isn’t considered          the pay could qualify for certain subtractions. For more
+a permanent home outside of Oregon.                              information on subtractions available to military per-
+                                                                 sonnel, see Publication OR-17.
+Oregon residents living abroad. You’re considered a
+nonresident if you’re a qualified individual for pur-            Military personnel on active service in Oregon are
+poses of the federal foreign earned income or housing            treated as nonresidents for tax purposes if their address
+exclusion for U.S. residents living abroad.                      in the payroll records of the Defense Finance and
+                                                                 Accounting System (DFAS) is outside Oregon, regard-
+ What form do I use?                                             less of where they are domiciled (ORS 316.027).
+
+Use Form OR-40 if you’re a full-year Oregon resident.
+                                                                 Filing for a deceased person
+Use Form OR-40-P if any ONE of the following is true:
+• You’re a part-year resident.                                   A personal income tax return must be filed for a per-
+• You’re filing jointly and one of you is a full-year Ore-       son who died if the person would have been required
+  gon resident and the other is a part-year resident.            to file. See “Do I need to file?” on the previous page.
+• You’re filing jointly and both of you are part-year            Check the “Deceased” box next to the person’s name on
+  Oregon residents.                                              the return. If you have been appointed personal repre-
+• You qualified as an Oregon resident living abroad for          sentative or you have filed a small estate affidavit, sign
+  part of the year.                                              the return as ”personal representative.” A surviving
+                                                                 spouse must sign if it’s a joint return. If there’s no per-
+Use Form OR-40-N if any ONE of the following is true:
+                                                                 sonal representative, only the surviving spouse needs
+• You’re a nonresident.
+                                                                 to sign a joint return.
+• You’re a special-case Oregon resident.
+• You’re filing jointly and one, or both, of you is a            Note: Oregon has an estate transfer tax on estates val-
+  nonresident.                                                   ued at $1 million or more. The tax is paid by the estate
+• You meet the military personnel nonresident                    using Form OR-706, not by the individuals receiving
+  requirements.                                                  the inheritance. For more information, see the instruc-
+• You qualified as an Oregon resident living abroad for          tions for Form OR-706.
+  the entire year.
+Forms OR-40, OR-40-P and OR-40-N can be found at­­               When should I file my return?
+www.oregon.gov/dor/forms or you can contact us to
+order it.                                                        The filing deadline for calendar year 2021 is
+                                                                 April 18, 2022. If you can’t pay your tax by the due date,
+ Military personnel                                              it’s important to file your return anyway to avoid a late-
+                                                                 filing penalty.
+Nonresidents stationed in Oregon. Oregon doesn’t tax
+                                                                 Returns for fiscal filers are due by the 15th day of the
+your military pay while you’re stationed in Oregon. File
+                                                                 fourth month after the close of their tax year.
+Form OR-40-N if you had other income from Oregon
+sources or to claim a refund of Oregon tax withheld
+from your military pay.                                          What if I need more time to file?
+Military spouses. Federal law does not allow Oregon to           If you requested a federal extension to file, Oregon will
+tax your wages if you’re in Oregon only to be with your          allow the same extension. Don’t include a copy of your
+spouse who is stationed in Oregon. If you’re domiciled           federal extension with your Oregon return; keep it with
+in Oregon and your spouse is a resident of another state,        your records. If you need an extension of time to file
+federal law allows you to choose to be treated for tax           only your Oregon return, see Publication OR-40-EXT.
+purposes as a resident of your spouse’s state. File Form
+OR-40-N if you had other income from Oregon sources              An extension doesn’t mean more time to pay.
+or are claiming a refund of Oregon tax withheld.
+                                                                 To avoid interest charges, you must pay all of the
+Residents (or Oregon-domiciled service members) sta-             tax you expect to owe by April 18, 2022. If you can’t
+tioned outside of Oregon. If you meet the requirements           pay all of the tax you expect to owe, pay what you
+
+150-101-040-1 (Rev. 10-19-21)                                6                                2021 Form OR-40 Instructions
+can. You’ll owe interest on any unpaid tax starting                 withholds from your Oregon wages. For withholding
+April 19, 2022 until the date of your payment. You may              information, go to ­­www.oregon.gov/dor/personal.
+also be charged a penalty for failing to pay your tax on
+                                                                  See Publication OR-ESTIMATE for more information,
+time. See “Penalties” and the instructions for line 41.
+                                                                  including:
+Don’t forget to check the “Extension filed” box on                • Detailed instructions for calculating installment
+your return when you file.                                          payments.
+                                                                  • Tax rate charts for 2022.
+ Penalties                                                        • Installment periods and due dates.
+                                                                  • Helpful worksheets and examples.
+If you don’t pay all of your tax by April 18, 2022, you           • Payment instructions.
+may be charged a 5 percent penalty on the unpaid
+                                                                  Download Publication OR-ESTIMATE from our web-
+amount, even if you requested an extension to file your
+                                                                  site or you can contact us to order it.
+return. Oregon doesn’t allow an extension of time to
+pay tax, even if the IRS does.
+You’ll be charged a 20 percent penalty for failing to file        Interest on underpayment of
+your return if you file it more than three months after the       estimated tax
+due date, including extensions. If both penalties apply,
+the total penalty will be 25 percent of the unpaid tax.           You may owe interest for underpaying your estimated
+                                                                  tax if:
+Note: If you fail to file returns for three consecutive
+years by the due date for the third year’s return, includ-        • The tax on your return after credits and withholding
+ing extensions, you’ll be charged a penalty of 100 per-             is $1,000 or more; or
+cent of each year’s unpaid tax.                                   • You underpaid one or more of your required esti-
+                                                                    mated tax installments.
+For more information about these and other penalties,
+see the instructions for line 41 and “Interest and Penal-         See the instructions for line 42 and Form OR-10 Instruc-
+ties” in Publication OR-17.                                       tions for more information.
+
+
+ 2022 estimated tax                                               What if I’m self-employed?
+Estimated tax is the amount of tax (after credits and             If you’re self-employed and do business in Mult-
+Oregon tax withheld) you expect will be shown on                  nomah, Clackamas, or Washington counties,
+your return when you file.                                        you may need to file Form OR-TM. If you’re self-
+                                                                  employed and do business in Lane County, you
+Oregon estimated tax laws are not the same as fed-                may need to file Form OR‑LTD. Go to our website to
+eral estimated tax laws. For more information on how              download the forms, contact us to order either form,
+to calculate your estimated payments for Oregon, see              or file electronically through Revenue Online at
+Publication OR-ESTIMATE. Vouchers for estimated                   ­­www.oregon.gov/dor.
+payments are available at ­­www.oregon.gov/dor/forms.
+
+Do I need to make estimated payments?                             What if I need to change my Oregon
+In most cases, if you expect your return to show that             return after filing?
+you will owe $1,000 or more in tax after credits and
+withholding you must make estimated payments. You                 It depends on what you need to change. Follow these
+may need to make estimated payments if:                           instructions for amending (changing) your return if:
+• You're self-employed and don’t have Oregon tax                  • You discover that your income, deductions, or other
+  withheld from your income.                                        item(s) were wrong.
+• You have Oregon Lottery single-ticket winnings of               • You used a form that didn’t match your residency
+  less than $1,500.                                                 status.
+• Oregon tax isn’t withheld from other types of income            • Your filing status wasn’t correct.
+  (such as pensions, interest, or dividends) and you              • The IRS or another state adjusted or audited your
+  expect to owe tax of $1,000 or more.                              return and it affects your Oregon tax.
+• You’re a wage earner but after withholding you still            • You have a net operating loss (NOL) carryback.
+  expect to owe tax of $1,000 or more on your 2022 return.        • Changes in federal or state income tax laws affect a
+  You may want to increase the amount your employer                 return you’ve already filed.
+
+
+150-101-040-1 (Rev. 10-19-21)                                 7                              2021 Form OR-40 Instructions
+Don’t amend your Oregon return if:                                How long will it take to process my amended return?
+• We made changes to your return and you object to                It may take six months or longer to process your
+  those changes. You must follow the appeal process in            amended return.
+  the notice we sent you.
+• You’re filing a protective claim for a refund. Use Form         Amended worksheet
+  OR-PCR, which is available on our website or you can
+                                                                  Use this worksheet to figure your amended refund or
+  contact us to order it.
+                                                                  tax to pay. Keep the completed worksheet with your
+There’s a time limit for filing an amended return. See the        records. Note: If we adjusted any of the amounts on
+instructions for lines 45 through 49, and for more infor-         your original 2021 return, use the adjusted amounts.
+mation, see “Amended returns” in Publication OR-17.                  1. Amended tax after standard,            1.
+                                                                        carryforward credits, and credit
+ How do I amend my 2021 return?                                         recapture (amended Form OR-40,
+                                                                        line 31).
+General instructions                                                 2. Amended total payments and             2.
+• Complete the return as it should’ve been filed, includ-               refundable credits (amended
+  ing adjustments we made.                                              Form OR-40, line 38).
+• Check the “Amended return” box on the first page.                  3. Line 1 minus line 2. If less than 0,   3.
+• In the “Amended statement” space, provide the                         use a minus sign.
+  return line number and reason for each change.
+• Use the Amended worksheet, below, to figure your                   4. Refund you already had for 2021        4.
+  amended tax due or refund.                                            (original Form OR-40, line 45;
+• If you’re amending your federal return or a return                    Form OR-40-N, line 71; or Form
+  you filed with another state, include a copy of those                 OR-40-P, line 70). If you didn’t
+  amended returns with your amended Oregon return.                      have a refund, enter 0.
+  If you’re only amending your Oregon return, include
+                                                                     5. Amended tax to pay or refund.          5.
+  a copy of your original federal return. Don’t include
+                                                                        Line 3 plus line 4. If less than 0,
+  a copy of your original Oregon return.
+                                                                        you have a refund; go to line 6. If
+Residency. Use the form that matches your residency                     more than 0, you owe tax; skip to
+status for the year you’re amending, even if your origi-                line 8.
+nal return was filed on a different form.
+                                                                     6. Refund applications that weren’t       6.
+Adjustment made by the IRS or another state. Include                    on your original return (amended
+a copy of the corrected federal or other state return or                Form OR-40, lines 46 through 49),
+audit report.                                                           up to the refund amount on line
+                                                                        5. Don’t use a minus sign.
+Electronically file your amended return. You can now
+                                                                        Example: If line 5 is –$500, you
+electronically file your Oregon amended return, if your
+                                                                        may apply up to $500 on your
+chosen software supports filing a federal amended
+                                                                        amended Form OR-40, lines 46
+return. You will need to contact your software provider
+                                                                        through 49.
+to find out if they support filing a federal amended
+return.                                                              7. Net amended refund. Line 5 plus        7.
+NOL carryback. Enter the loss year in the NOL-year box                  line 6. This can’t be more than 0.
+on the first page of the return. If you’re carrying back an          8. Penalty and interest on amended        8.
+NOL from more than one year, file a separate amended                    tax to pay (amended Form OR-40,
+return for each NOL year. In the “Amended statement”                    line 43).
+space, tell us the section number of the Internal Rev-
+enue Code that allows you to carry back the NOL(s) to                9. Total amount to pay with your          9.
+the 2021 tax year. See “Net operating losses for Oregon”                amended return. Line 5 plus
+in Publication OR-17 for more information.                              line 8.
+
+What if I need to change a return I filed for an earlier
+year?
+Refer to the instructions for the tax year you need to
+amend. Visit our website or you can contact us if you
+need the form and instructions for a different year.
+
+150-101-040-1 (Rev. 10-19-21)                                 8                               2021 Form OR-40 Instructions
+    General instructions for Form OR-40
+Step 1: Complete your federal return                           Calculated using “as if” federal return
+Complete your federal return first. Do this even if            Check this box if:
+you aren’t required to file a federal return. You must         • You’re filing as an Oregon RDP.
+use the information from your federal return to com-           • Your filing status is married filing separately for Ore-
+plete your Oregon return. You must include a copy                gon only because you and your spouse don’t have the
+(front and back) of your federal Form 1040 or 1040‑SR            same residency status.
+with Schedules 1 through 3 (if applicable), or 1040‑NR         • You didn’t file a federal return.
+with your Oregon return. If you're amending your               Short-year tax election
+Oregon return and your federal return, include a copy
+                                                               If you’re filing a short-year return due to a bankruptcy,
+of Form 1040‑X and an amended Form 1040 or 1040‑SR
+                                                               check this box and write the ending date in the “Fiscal
+with Schedules 1 through 3 (if applicable).
+                                                               year ending” box.
+If you don’t provide a copy of your federal return,            Extension filed
+we may adjust or deny your Oregon subtractions,
+deductions, and credits. Include federal Schedules 1           Check this box if you requested an extension to file
+through 3 (if applicable); don’t include any other fed-        your return. See “What if I need more time to file?”
+eral schedules unless otherwise instructed. We may             in the “General information” section and Publication
+ask you for copies of other schedules or additional            OR‑40-EXT for more information.
+information later.                                             Form OR-24—Like-kind property exchange
+Oregon same-sex registered domestic partners                   or conversions
+(RDPs): To correctly determine your Oregon tax liabil-         Check this box if you’re deferring gain on like-kind prop-
+ity, you must complete a federal income tax return as          erty that was exchanged or converted. You will report the
+if you were filing as married filing jointly or married        gain to Oregon when it’s reported on your federal return
+filing separately. Check the “Calculated using ‘as if’         (federal Form 8824). You must include Form OR-24 with
+federal return” box on your Oregon return.                     your Oregon return or provide it electronically through
+                                                               your Revenue Online account at ­­www.oregon.gov/dor.
+For more information on how to file as an RDP, go to
+­­www.oregon.gov/dor and search for “RDP.”                     Federal Form 8379
+Step 2: Select the appropriate Oregon form                     Check this box if you’re requesting your joint refund be
+                                                               apportioned and you are attaching federal Form 8379.
+To decide which form to use, see “What form do I use?”         For additional information, see “Injured spouse refund
+in the “General information” section.                          claims” in Publication OR-17.
+Step 3: Fill out the Oregon return                             Federal Form 8886
+Use blue or black ink only for easier reading and faster       Check this box if you filed federal Form 8886, Reportable
+processing. The equipment used to scan documents               Transaction Disclosure Statement.
+and checks can’t read gel ink or certain colors, and           Disaster relief
+using them will delay the processing of your return.           If you were affected by a presidentially-declared natu-
+                                                               ral disaster in 2021, check this box.
+ Fiscal-year filers
+                                                               Name and address
+Write the ending date of your fiscal year in the “Fiscal
+year ending” box on the return.                                Type or clearly print names, Social Security numbers
+                                                               (SSN), and dates of birth for you and your spouse.
+                                                               Enter your spouse’s information even if you’re filing
+ Check the boxes                                               as married filing separately. If you’re filing for some-
+                                                               one who died in 2021 or 2022, check the “Deceased” box
+Amended return                                                 next to their name.
+If you’re amending your 2021 return, check this box.           Enter your current mailing address. This is where
+See “What if I need to change my return after filing?”         we’ll send any refund or correspondence, if needed.
+in the “General information” section for instructions.         Enter your current daytime phone number.
+
+150-101-040-1 (Rev. 10-19-21)                              9                               2021 Form OR-40 Instructions
+Date of birth. Enter the month, day, and year that you           Table 2. Spouses with different residency status
+and your spouse were born. For example, “11/01/1978.”
+                                                                     Spouses’              If you file         If you file
+SSN. You must provide your SSN per Section 405, Title            residency status:           a joint        separate returns:
+42, of the United States Code. We will only use it to                                     return, use:
+establish your identity for tax purposes.                        Part-year and
+                                                                 nonresident                OR-40-N         Each spouse uses
+Follow these instructions if you’ve filed previous tax                                                        the form that
+                                                                 Nonresident and
+returns using an individual taxpayer identification              full-year resident         OR-40-N           matches their
+number (ITIN) and this is your first year filing using                                                          individual
+                                                                 Part-year and full-                        residency status
+your new SSN:                                                    year resident              OR-40-P
+• Check the “First time using this SSN” box.
+• Write your previous identification number on the               How to file separate returns for Oregon
+  first line of the “Amended statement” space on page 8          If you’re filing a joint federal return but separate
+  of your return.                                                Oregon returns, enter your spouse’s name, SSN, and
+                                                                 date of birth on your return. Report your own share
+ITIN. If the IRS assigned you an ITIN because you don’t          of federal AGI and deductions. Also, report your share
+qualify for an SSN, enter your ITIN wherever an SSN is           of any Oregon additions or subtractions using this for-
+requested. Refunds will not be issued without a valid            mula to determine your percentage:
+SSN or ITIN.
+                                                                      Your share of federal AGI          Your percentage
+                                                                                                   =
+If you don’t have an ITIN, you must request one from                     Joint federal AGI             (not to exceed 100%)
+the IRS. To get an ITIN application (federal Form W-7),
+                                                                 Check the “Calculated using ‘as if’ federal return”
+go to ­­www.irs.gov or call 800-829-1040.                        box on your return. You must include the following
+If you’ve applied for an ITIN but you haven’t received           forms with both Oregon returns:
+it yet:                                                          • A federal Form 1040 or 1040‑SR with Schedules 1
+• Check the “Applied for ITIN” box.                                through 3 (if applicable), or 1040‑NR prepared as if
+                                                                   you had filed as married filing separately.
+• File your return by April 18, 2022.
+                                                                 • A copy of the joint Form 1040 or 1040‑SR with
+• Don’t include Form W-7 with your return. Keep it                 Schedules 1 through 3 (if applicable), or 1040‑NR that
+  with your records.                                               you actually filed with the IRS.
+• Once the IRS issues your ITIN, mail a copy of your
+                                                                 If the federal form you filed is an amendment, include
+  ITIN letter to us at PO Box 14999, Salem OR 97309-0990.        Form 1040‑X and federal returns as amended for your
+                                                                 actual and “as if” returns.
+ Filing status                                                   If possible, mail both spouses’ Oregon returns in the
+                                                                 same envelope. Don’t staple the returns together.
+                Check the box next to your filing status.
+  1 – 5         Generally, you must use the same fil-
+                                                                 For more information, see “Filing status” in Publication
+                                                                 OR-17.
+ing status for your Oregon and federal returns. Choose
+only one filing status.                                          Exemptions
+Exception for Oregon RDPs. As an Oregon RDP, you’re                             Yourself and spouse. If you can’t be
+not eligible to use the single filing status on your Ore-
+                                                                  6a & 6b
+                                                                                claimed as a dependent on someone
+gon return. For Oregon, you’re generally required to             else’s return, check the “Regular” exemption box
+use married filing jointly or married filing separately.         below line 6a; otherwise, check the "Someone else
+For more information, go to our website, see “Filing an          can claim you as a dependent" box, even if the other
+                                                                 person doesn’t actually claim you as a dependent.
+Oregon return” in Publication OR-17, or contact us.
+                                                                 Check the “Regular” exemption box below line 6b if
+Exceptions for married persons who filed a joint fed-            no one else can claim your spouse as a dependent and
+eral return when each person had a different residency           you’re filing as:
+status. Use this table to determine which return form            • Married filing jointly.
+to use if you file a joint return or separate returns for        • Married filing separately and your spouse has no
+Oregon.                                                            income.
+
+150-101-040-1 (Rev. 10-19-21)                               10                                    2021 Form OR-40 Instructions
+Otherwise, check the "Someone else can claim you as a             Table 3. Relationship codes
+dependent" box, even if the other person doesn’t actu-
+ally claim your spouse as a dependent.                            Title          Code Relationships included
+Severely disabled. Did you or your spouse have a                  Son/Daughter    SD Son, daughter, adopted child.
+severe disability at the end of 2021? If so, you can claim        Stepchild       SC Stepson, stepdaughter.
+an additional exemption. This is different from the dis-          Foster child    FC Foster child.
+abled child exemption. You may qualify for and claim              Sibling         SB Brother, sister, half‑brother,
+the severely disabled exemption even if someone else                                  half‑sister, stepbrother,
+can claim you as a dependent. You're considered to                                    stepsister, brother‑in‑law,
+have a severe disability if any of the following apply:                               sister‑in‑law.
+• You permanently lost the use of one or both feet.               Parent          PT Father, mother, stepfather,
+• You permanently lost the use of both hands.                                         stepmother, father‑in‑law,
+• You’re permanently blind.                                                           mother‑in‑law.
+• You have a permanent condition that, without special            Spouse          SP Husband, wife.
+  equipment or outside help, limits your ability to earn          Grandparent     GP Grandmother, grandfather.
+  a living, maintain a household, or transport yourself.          Grandchild      GC Grandson, granddaughter.
+• You're unable to earn a living due to a permanent               Aunt/Uncle      AU Aunt, uncle.
+  condition or an impairment of indefinite duration.              Niece/Nephew NN Niece, nephew.
+If you have a severe disability, your physician must              Other relative  OR Son‑in‑law, daughter‑in‑law,
+write a letter describing it. Keep the letter with your                               cousin, and other related
+records in case we request a copy.                                                    individuals not listed above.
+                                                                  No relation     NR Any other qualifying individual.
+If you qualify, check the “Severely disabled” exemption
+box below line 6a. If your spouse qualifies, check the
+                                                                         Children with a disability. You may be entitled
+“Severely disabled” exemption box below line 6b.                  6d     to an additional personal exemption for your
+Total exemptions for you and spouse. Enter the total              dependent child who has a qualifying disability. To
+number of exemptions claimed for yourself on line 6a              qualify, all of the following must be true:
+and for your spouse on line 6b.
+                                                                  • Your child (age 21 or younger) qualified as your
+  6c All dependents. Enter your dependents’ infor-                  dependent for 2021.
+       mation in order from youngest to oldest. For               • Your child was eligible for early intervention services
+each dependent, list their first name, last name, rela-             or special education as defined by the State Board of
+tionship code (see Table 3), SSN, and date of birth. In             Education of the state where the child attends school.
+most cases, you will list the same dependents you                 • Your child had an eligible disability as of Decem-
+claimed on your federal return.                                     ber 31, 2021 under the federal Individuals with Dis-
+If you have more than three dependents, check the box               abilities Education Act. Eligible disabilities include:
+and fill out Schedule OR-ADD-DEP with your remain-                  — Autism spectrum disorder.
+ing dependents. Don’t list the same dependents on your              — Communication disorder.
+return and Schedule OR-ADD-DEP. Include Schedule                    — Deafblindness.
+OR-ADD-DEP with your return. You can download                       — Developmental delay.
+Schedule OR-ADD-DEP from our website or you can                     — Emotional disturbance.
+contact us to order it. If you have more than eight                 — Hearing impairment.
+dependents, fill out and include an additional Schedule             — Intellectual disability.
+OR-ADD-DEP.                                                         — Orthopedic impairment.
+On line 6c, enter the total number of your depen-                   — Other health impairment.
+dents, including the number from line 1 of Schedule                 — Specific learning disability.
+OR-ADD-DEP.                                                         — Traumatic brain injury.
+                                                                    — Visual impairment.
+
+
+
+
+150-101-040-1 (Rev. 10-19-21)                                11                               2021 Form OR-40 Instructions
+Each year, you must be able to provide an eligibility           box next to the name of each child with a qualifying
+statement confirming that your child has been diag-             disability. Enter the total number of children with a
+nosed with one of the disabilities listed above and a           qualifying disability, including the number of children
+cover sheet from one of the following:                          on line 2 of Schedule OR-ADD-DEP, on line 6d.
+• The child’s Individualized Education Program (IEP).                  Total exemptions. Add lines 6a through 6d and
+• The child’s Individualized Family Service Plan (IFSP).         6e    enter the total on line 6e. This is your total num-
+Keep the statement and cover sheet with your records.           ber of exemptions.
+Check the “Check if child has a qualifying disability“
+
+
+
+
+150-101-040-1 (Rev. 10-19-21)                              12                               2021 Form OR-40 Instructions
+                     Form OR-40 line instructions
+Don’t enter cents. You must round off cents to the near-              Caution: Don’t include any of the following in your
+est dollar. For example, $99.49 becomes $99, and $99.50               calculation:
+becomes $100. If you don’t round entries to the nearest               • Self-employment tax.
+dollar, there may be small variations in the totals we use.           • Social Security and Medicare tax on tips.
+                                                                      • Household employment taxes.
+       Federal adjusted gross income (AGI). Enter
+  7                                                                   • Penalties or interest.
+       your federal AGI from Form 1040, 1040-SR
+or 1040‑NR, line 11; or Form 1040‑X, line 1C. You
+must include a copy (front and back) of your fed-                      Federal tax worksheet
+eral return, including Schedules 1 through 3 (if
+applicable), with your Oregon return. This helps us                   Note: All references to federal 1040 in this worksheet
+verify your income and process your return faster.                    also includes references to Forms 1040-SR and 1040-
+If you don’t include your federal return with your                    NR, unless otherwise indicated. This also includes the
+Oregon Form OR-40, items claimed on your return                       Spanish versions of these forms.
+may be adjusted or denied.                                            Part A: Instructions for Federal tax liability subtraction
+                                                                      worksheet
+ Additions                                                            Line 1: Enter your federal tax liability after nonrefund-
+                                                                      able credits but before other taxes. This is found on
+      Total additions from Schedule OR-ASC. Enter
+  8   the total from Schedule OR-ASC, Section A.
+                                                                      Form 1040, line 22.
+
+Include the schedule with your return.                                Line 2: Do you qualify for the refundable child tax
+                                                                      credit (CTC)?* If so, enter the amount of your nonre-
+For more information about additions, see the
+                                                                      fundable CTC, if any, from Form 1040, line 19. Other-
+Schedule OR-ASC and OR-ASC-NP Instructions or
+                                                                      wise, enter $0.
+“Additions” in Publication OR-17.
+                                                                      Line 3: Add lines 1 and 2.
+ Subtractions                                                         Line 4: Do you have to repay some of the advance pre-
+                                                                      mium tax credit that you received during the year?
+       2021 federal tax liability subtraction. Complete
+ 10    the following worksheet to determine your fed-
+                                                                      If so, enter your excess advance premium tax credit
+                                                                      repayment. This is found on Form 1040, Schedule 2, line
+eral tax liability subtraction for 2021. Carefully follow             2. Otherwise, enter $0.
+the instructions. Don’t confuse your federal tax liabil-
+ity on your federal return with the federal tax with-                 Line 5: Line 3 minus line 4. If the result is less than zero,
+held on a Form W-2. They aren’t the same. RDPs and                    enter $0.
+those filing as “married filing separately for Oregon                 Line 6: Enter the total of any other taxes, plus any
+only,” use amounts from your actual federal return(s),                additions to tax that include only income tax, such
+not your “as if” return.                                              as tax credit recaptures, from Form 1040, Schedule 2,
+The federal tax liability subtraction limit for 2021 is $7,050        lines 8, 10,* 16, and 17. Include any tax on non-effec-
+($3,525 if married filing separately). The subtraction is             tively connected income from Form 1040-NR, line 23a.
+further limited by the AGI phase-outs shown in Table 5.               Don’t include any additions to tax from Schedule 2,
+Note: Use the worksheet(s) in the “Federal income tax                 line 17 that are penalties, interest, excise tax, or other
+liability” section of Publication OR-17 if any of these               amounts that aren’t income tax. If you have no other
+situations apply:                                                     taxes, enter $0.
+• You’re amending your 2021 federal return or we cor-                 Line 7: Add lines 5 and 6.
+  rected the federal tax liability subtraction on your
+                                                                      Line 8: If you qualify for the refundable CTC*, enter the
+  original 2021 Oregon return.
+                                                                      amount from Schedule 8812, line 14e. Otherwise, enter 0.
+• A prior year’s federal return was audited or amended,
+                                                                      This is your allowable CTC, including any nonrefundable
+  resulting in additional federal tax paid or refunded
+                                                                      amount for other dependents, regardless of any advance
+  in 2021.
+                                                                      amount that must be paid back or the amount of refund-
+• You paid income tax to a foreign country.
+                                                                      able credit you’re claiming on your federal return.
+• You filed your federal return on Form 1040‑NR.
+• You reported recapture taxes or credits on your fed-                Line 9: Enter your American opportunity credit from
+  eral return.                                                        Form 1040 or 1040-SR, line 29.
+
+150-101-040-1 (Rev. 10-19-21)                                    13                                 2021 Form OR-40 Instructions
+Line 10: Enter any 2021 federal economic stimulus pay-               15. Maximum subtraction amount               15.
+ments you received in 2021 plus your recovery rebate                     from Table 5.
+credit, if any, from Form 1040 or 1040-SR, line 30. Refer
+to your IRS Notice 1444-C for the amount of stimulus                 16. Smaller of line 14 or line 15.           12.
+payments you received in 2021.                                           This is your federal tax liability
+                                                                         subtraction.
+Line 11: Enter your total premium tax credit amount
+from federal Form 8962, line 24. This is your allowable                * The refundable CTC is not the same as the additional
+premium credit regardless of any excess advance pay-                   child tax credit (ACTC) for tax year 2021. You're claim-
+ments you received or credit you’re claiming on your                   ing the refundable CTC only if you checked one of the
+federal return.                                                        boxes on Schedule 8812, line 13, and if the amount on
+                                                                       Schedule 8812, line 14e is more than the amount on
+Line 12: Enter your credit for child and dependent care
+                                                                       Schedule 8812, line 14h.
+expenses from Form 1040, Schedule 3, line 13g.
+                                                                       **Did you file federal Form 5405? If you are required
+Line 13: Add lines 8 through 12.
+                                                                       to repay your 2008, 2009, or 2010 first-time homebuyer
+Line 14: Line 7 minus line 13. If less than zero, enter $0.            credit because you disposed of your home or stopped
+This is your federal income tax liability after refund-                using it as your main home, include the amount reported
+able credits (other than the EITC).                                    on your federal 1040, Schedule 2, line 10 on line 4 of
+                                                                       the worksheet above. Don't add this amount if you are
+Line 15: Enter your maximum allowable federal tax
+                                                                       repaying your 2008 credit and still live in your qualify-
+liability subtraction amount from Table 8. Don’t enter
+                                                                       ing home as your main residence.
+more than your limit or less than zero.
+                                                                   Are you amending your 2021 return? Usually you can't
+Line 16: Enter the smaller of line 14 or line 15. This is
+                                                                   change your federal tax subtraction on your amended
+your federal tax liability subtraction.
+                                                                   return. See the “Federal income tax liability” section in
+     1. Federal tax liability (Form 1040      1.                   Publication OR-17 for more information before making
+        line 22).                                                  changes to this subtraction.
+    2. Nonrefundable CTC* (Form 1040,         2.                   Table 5. Federal tax liability subtraction AGI phaseout
+       line 19)
+                                                                                       And your                  Then your
+    3. Line 1 plus line 2.                    3.                                       federal adjusted          maximum
+    4. Excess advance premium tax             4.                                       gross income is:          allowable
+                                                                                                                 tax liability
+       credit from Form 1040, Schedule                             If your filing                  But less      subtraction
+       2, line 2.                                                  status is:          At least— than—           is:
+    5. Line 3 minus line 4. (If less than     5.                                            0       $125,000         $7,050
+       $0, enter 0).                                                                    $125,000 $130,000            $5,650
+    6. Other taxes (see instructions).        6.                                        $130,000 $135,000            $4,200
+                                                                   Single
+                                                                                        $135,000 $140,000            $2,800
+     7. Line 5 plus line 6.                   7.
+                                                                                        $140,000 $145,000            $1,400
+    8. Child tax credit* (Schedule 8812,      8.                                       $145,000 or more                 0
+       line 14e).
+                                                                                            0       $125,000         $3,525
+     9. American Opportunity credit           9.                                        $125,000 $130,000            $2,825
+        (Form 1040, line 29).
+                                                                   Married filing       $130,000 $135,000            $2,100
+   10. Economic stimulus payments            10.                   separately           $135,000 $140,000            $1,400
+       and recovery rebate credit (see
+       instructions).                                                                   $140,000 $145,000             $700
+   11. Premium tax credit (Form 8962,        11.                                       $145,000 or more                 0
+       line 24.)                                                                           0       $250,000         $7,050
+                                                                   Married filing
+   12. Credit for child and dependent        12.                   jointly; or          $250,000 $260,000           $5,650
+       care expenses (Form 1040, Sched-                            Head of              $260,000 $270,000           $4,200
+       ule 3, line 13g).                                           household; or        $270,000 $280,000           $2,800
+   13. Add lines 8 through 12.               13.                   Qualifying           $280,000 $290,000           $1,400
+                                                                   widow(er)
+   14. Line 7 minus line 13. (If less than   14.                                       $290,000 or more                0
+       $0, enter 0).
+
+150-101-040-1 (Rev. 10-19-21)                                 14                                2021 Form OR-40 Instructions
+       Social Security and tier 1 Railroad Retirement            Standard deduction—Age 65 or older, or blind. If
+ 11    Board benefits income. Enter the amount from              you or your spouse turned age 65 by January 1, 2022
+federal Form 1040 or 1040‑SR, line 6b. If you have tier          or were blind at the end of the tax year, you're entitled
+2, windfall/vested dual, or supplemental Railroad                to a larger standard deduction. If you or your spouse
+Retirement Board benefits, these are subtracted in Sec-          are permanently blind, you may also qualify for the
+tion B of the Schedule OR-ASC, using code 330. For               severely disabled exemption credit; see the instructions
+more information, see this topic under “Income” in               for lines 6a and 6b.
+Publication OR-17.
+                                                                 Check the applicable boxes below line 17, then multiply
+ 12 Oregon      income tax refund included in federal            the number of boxes checked by:
+        income. Enter your Oregon state income tax
+                                                                 • $1,200 if single or head of household filing status; or
+refund from federal Form 1040 or 1040‑SR, Schedule 1,
+line 1. Don’t include local, county, or other states’ tax        • $1,000 for all other filers.
+refunds.                                                         Add this amount to the standard deduction for your fil-
+                                                                 ing status from Table 6. Enter the total on line 17.
+      Total subtractions from Schedule OR-ASC. Other
+ 13   subtractions not explained here are claimed on             Example: Joni and Mike are married. By January 1,
+Schedule OR-ASC. Enter the total from Schedule OR-               2022, Joni had turned 61 and Mike had turned 67. Joni
+ASC, Section B. Include the schedule with your return.           files the return as the primary taxpayer. She checks the
+For more information about subtractions, see the Sched-          box for spouse age 65 or older and adds $1,000 to their
+ule OR-ASC and OR-ASC-NP Instructions or “Subtrac-               standard deduction. Joni enters $5,700 ($4,700 + $1,000)
+tions” in Publication OR-17.                                     on line 17.
+                                                                 Standard deduction—Dependents who can be claimed
+ Deductions                                                      on another taxpayer’s return. If someone else can claim
+                                                                 you as a dependent, your standard deduction is limited
+In general, you can claim Oregon itemized deductions             to the larger of:
+or the standard deduction, whichever is larger, but not
+both.                                                            • Your earned income plus $350, up to the maximum
+                                                                   allowed for your filing status (see Table 6); or
+See the exceptions below for:                                    • $1,100.
+• Dependents who can be claimed on another taxpay-
+  er’s return.                                                   This limit applies even if the other person doesn't actu-
+• Nonresident aliens.                                            ally claim you as a dependent on their return.
+• Spouses filing separate returns.                               If you’re a dependent and not married, use the follow-
+                                                                 ing worksheet to figure your standard deduction. If
+       Itemized deductions. If you’re itemizing your
+ 16    deductions for Oregon, enter the amount from              you’re a dependent and married, see “Deductions and
+Schedule OR-A, line 23. Note: Don’t enter your federal           modifications” in Publication OR-17.
+itemized deductions; the amount allowed for Oregon
+                                                                 Standard deduction worksheet for single dependents
+may be different. You can download Schedule OR-A
+and instructions from our website or you can contact                1. Enter your earned income (see           1.
+us to order it.                                                        definition below).
+If you’re not itemizing, enter 0.
+                                                                    2. Additional $350.                        2.    $350
+     Standard deduction. Generally, your standard
+ 17 deduction                                                       3. Add lines 1 and 2.                      3.
+                  is based on your filing status, as
+shown in Table 6:                                                   4. Minimum standard deduction.             4.   $1,100
+Table 6. Standard deduction                                         5. Enter the larger of line 3 or line 4.   5.
+ Single                                           $2,350            6. Basic standard deduction for            6.   $2,350
+ Married filing jointly                           $4,700               single.
+ Married filing separately                                          7. Enter the smaller of line 5 or line     7.
+ • If spouse claims standard deduction            $2,350               6.
+ • If spouse claims itemized deductions                0
+ Head of household                                $3,780            8. If you turned age 65 by 1/1/2022,       8.
+                                                                       enter $1,200. Otherwise, enter 0.
+ Qualifying widow(er)                             $4,700
+
+150-101-040-1 (Rev. 10-19-21)                               15                                2021 Form OR-40 Instructions
+     9. If you’re blind, enter $1,200.        9.                Tax on the first $50,000                          $3,861
+        Otherwise, enter 0.                                     (from the chart)
+   10. Add lines 7, 8, and 9. This is your   10.                Oregon taxable income                 $75,500
+       standard deduction.                                      Minus the first $50,000              – 50,000
+                                                                Excess over $50,000                   $25,500
+Earned income includes salaries, wages, tips, profes-           Multiply excess by 8.75%             x 0.0875
+sional fees, or other amounts received as pay for work          Tax on excess over $50,000                      + $2,231
+you actually performed, and any part of a scholarship           Total Oregon tax                                  $6,092
+or fellowship grant you received that is included in
+your gross income.                                              Other tax methods. If you qualify, you can compute
+                                                                your Oregon tax using any of the following methods:
+Standard deduction­—Nonresident aliens. The stan-
+dard deduction for nonresident aliens (as defined by            Farm income averaging method. Did you have income
+                                                                from a farm? You may use the federal farm income
+federal law) is 0.
+                                                                averaging method to compute your Oregon tax even if
+Standard deduction—Married filing separately. The               you didn’t use farm income averaging on your federal
+standard deduction for married individuals filing sep-          return. Download Schedule OR-FIA-40 from our web-
+                                                                site or you can contact us to order it.
+arately is 0 if one spouse itemizes. This applies even
+if the standard deduction is more than your itemized            If you use Schedule OR-FIA-40 to calculate your tax,
+deductions.                                                     enter the tax amount from Schedule OR-FIA-40, line 24
+                                                                and check box 20a. Don’t include Schedule OR‑FIA-40
+                                                                with your return. Keep it with your records.
+ Oregon tax                                                     Farm asset capital gain method. Did you sell or
+                                                                exchange capital assets primarily used in farming
+       Tax tables. Use the tax tables to find your tax
+ 20                                                             because you were getting out of a farming business?
+       if your taxable income on line 19 is less than           Or, did you sell or exchange a farming business in
+$50,000. Find the range for your taxable income, then           which you held at least a 10 percent ownership interest?
+locate your tax in Column S or Column J:                        If so, you may be eligible for a reduced tax rate on the
+                                                                net capital gain from the proceeds. Download Publica-
+• Use Column S if your filing status is single or mar-          tion OR-FCG from our website or you can contact us to
+  ried filing separately.                                       order it.
+• Use Column J if your filing status is married filing          Enter the tax amount from Publication OR-FCG, line 9
+  jointly, head of household, or qualifying widow(er)           and check box 20b. Don’t include Publication OR-FCG
+  with dependent child.                                         with your return. Keep it with your records.
+Tax rate charts. If your taxable income on line 19 is           Oregon qualified business income reduced tax rate.
+$50,000 or more, calculate your tax using the formula in        Did you have business income from a sole proprietor-
+                                                                ship, partnership, or S corporation in which you mate-
+the tax rate chart for your filing status.
+                                                                rially participated? If so, you may qualify to use this
+• Use Chart S if your filing status is single or married        reduced tax rate. For details, see Schedule OR-PTE-FY
+  filing separately.                                            on our website or you can contact us to order it.
+• Use Chart J if your filing status is married filing           Note: If you elect to use this reduced tax rate for quali-
+  jointly, head of household, or qualifying widow(er)           fying income, the election is irrevocable and must
+  with dependent child.                                         be made on your original return. An original return
+                                                                includes an amended return filed on or before the due
+Example 1: Emily, a single taxpayer, has taxable income         date, including extensions. You can’t change the elec-
+of $19,525. She uses Column S in the tax tables to find         tion after your original return has been filed.
+the tax on income that is at least $19,500 but less than        If you use Schedule OR-PTE-FY to calculate your tax,
+$19,600. Emily enters $1,454 on line 20.                        enter the tax amount from Schedule OR-PTE-FY, line
+                                                                14a and check box 20c. Include the schedule with your
+Example 2: Daniel and Madison are filing a joint return.        Oregon return or submit it at ­­www.oregon.gov/dor;
+Their Oregon taxable income is $75,500. They use the            click the link for Revenue Online and log in or create
+formula in Chart J to calculate their tax as follows:           an account.
+
+150-101-040-1 (Rev. 10-19-21)                              16                               2021 Form OR-40 Instructions
+        Interest on certain installment sales. Did you             • Qualified candidate for federal, state, or local elective
+ 21     have installment sales that required you to pay              office, or the candidate’s campaign, for an election in
+interest on the deferred tax liability for federal pur-              Oregon.
+poses? If so, you must also compute interest for Oregon            • Political action committee certified in Oregon.
+using the same method as for federal. The annual inter-
+                                                                         Total standard credits from Schedule OR-ASC.
+est rate is 4 percent for 2021 and 2022.                            25   All other standard credits are claimed on Sched-
+                                                                   ule OR-ASC. Enter the total of your standard credits
+ Credits—Nonrefundable                                             from Section C of the schedule. Include Schedule OR-
+                                                                   ASC with your return.
+Nonrefundable credits can’t be more than your Ore-
+gon tax liability. Carryforward credits allow you to                      Total carryforward credits from Schedule OR-
+                                                                    28
+claim unused amounts in a later year. Standard cred-                      ASC. All carryforward credits are claimed on
+its can’t be used in any other year. For more informa-             Schedule OR-ASC. Enter your total carryforward cred-
+tion about these and other nonrefundable credits, see              its from Section D of the schedule. Include Schedule
+the Schedule OR-ASC and OR-ASC-NP Instructions or                  OR-ASC with your return.
+“Credits” in Publication OR-17.                                           Total credit recaptures from Schedule OR-ASC.
+                                                                    30    All credit recaptures are claimed on Schedule
+ 23    Exemption credit. If your federal AGI is more
+                                                                   OR-ASC. Enter your total credit recaptures from Sec-
+       than $200,000 ($100,000 if your filing status is
+                                                                   tion E of the schedule. Include Schedule OR-ASC with
+single or married filing separately), enter 0; otherwise,          your return.
+use this worksheet to figure your exemption credit.
+
+Exemption credit worksheet                                         Tax payments and refundable credits
+     1. If your federal AGI is more           1.
+                                                                          Oregon income tax withheld. Enter the total
+        than $100,000 and your filing                               32    Oregon tax withheld from your wages and other
+        status is single or married filing
+                                                                   income. State tax withheld from wages is shown in box
+        separately, or more than $200,000
+        for all others, enter 0; otherwise,                        17 of Form W-2 and in the State area of various 1099
+        enter the number of “regular”                              forms. Don’t include FICA (Social Security) tax with-
+        exemptions from lines 6a and 6b                            held or tax withheld from your wages by other states.
+        plus the number of dependents                              You must include a legible, unaltered copy of your
+        from line 6c.                                              Form W-2 from each job and any Form 1099 showing
+                                                                   Oregon income tax withheld with your Oregon return.
+    2. If your federal AGI is more than       2.
+       $100,000, enter 0; otherwise,                               If you don’t have a Form W-2 or 1099, you must provide
+       enter the number of “Severely                               other proof of Oregon tax withheld. Proof may include
+       disabled” exemptions from line                              a copy of a final paycheck stub or a letter from your
+       6a and 6b.                                                  employer. If you file before February 1, 2022, we can
+                                                                   only accept a Form W-2 or 1099 as proof.
+    3. If your federal AGI is more than       3.
+       $100,000, enter 0; otherwise,                               If you have tax to pay, you may want to increase the
+       enter the number of exemptions                              amount your employer or other payer withholds
+       for children with a qualifying                              from your wages. For withholding information, go to
+       disability from line 6d.                                    ­www.oregon.gov/dor/personal.
+
+                                                                          Amount applied from your prior year’s
+    4. Add lines 1, 2, and 3.                 4.                    33    tax refund. Enter the amount of any
+    5. Line 4 times $213. This is your        5.                   prior-year refund you applied as a payment of
+       exemption credit.                                           2021 estimated tax. If we adjusted your applied
+                                                                   refund, be sure to use the adjusted amount. If you
+        Political contribution credit. If your federal AGI
+ 24                                                                need to verify your applied refund amount, log
+        isn’t more than $75,000 ($150,000 if you’re filing         into or create your Revenue Online account at
+a joint return), you may claim a standard credit of up to          ­­www.oregon.gov/dor or contact us.
+$50 ($100 if you’re filing a joint return) for cash contri-
+                                                                         Estimated tax payments for 2021. Enter the total
+butions you made during 2021 to any:                                34   estimated tax payments you made before filing
+• Qualified political party.                                       your 2021 Oregon return. For calendar-year filers, these
+
+150-101-040-1 (Rev. 10-19-21)                                 17                                2021 Form OR-40 Instructions
+payments were due April 15, 2021; June 15, 2021; Sep-            returned to taxpayers as a kicker. If there’s a surplus,
+tember 15, 2021; and January 18, 2022. Include all pay-          the kicker may be claimed on the return as a refund-
+ments you made up to the date you filed your original            able tax credit. If there’s no surplus, there’s no kicker.
+or amended return. Don’t include the amount reported
+                                                                 Eligibility. To be eligible for a kicker, you must:
+on line 33. If you need to verify your estimated pay-
+ments, log into or create your Revenue Online account            1. File your 2020 Oregon return before you file your
+at ­­www.oregon.gov/dor or contact us.                             2021 return.
+                                                                 2. Have an Oregon tax liability for 2020.
+ Refundable credits                                              3. File a 2021 Oregon return, even if you don’t otherwise
+                                                                    have a filing requirement.
+Refundable credits reduce the amount of tax that you
+owe. Any amount that is more than your tax liability             Kicker amount. In general, your kicker is a percentage
+is treated the same way as an overpayment. Refund-               of your total Oregon personal income tax liability for
+able credits not explained here are claimed on Schedule          the prior year, as adjusted or amended. Your total per-
+OR-ASC.                                                          sonal income tax liability is your Oregon income tax
+                                                                 before all payments or credits other than the credit
+For more information about refundable credits, see
+                                                                 for taxes paid to another state. For 2021, your kicker
+the Schedule OR-ASC and OR-ASC-NP Instructions or
+                                                                 is 17.341 percent of your 2020 total Oregon personal
+“Credits” in Publication OR-17.
+                                                                 income tax liability.
+        Earned income credit. Oregon’s earned income
+ 35                                                              Amended 2020 returns. If your 2020 return is amended
+        credit is a percentage of the earned income tax          or adjusted after you file your 2021 return, we will auto-
+credit (EITC) claimed on your federal return. The per-           matically adjust your kicker amount. If the changes to
+centage is based on the age of your youngest dependent           your 2020 return reduce your tax liability, your kicker
+at the end of the tax year. You may claim the Oregon             amount may be reduced as well. If so, we may send you
+earned income credit only if you qualify for the federal         a bill for the amount of the reduction along with any
+EITC. Note to RDPs: You may claim this credit if you             interest or penalty.
+would otherwise qualify for the EITC using your “as if”
+federal return.                                                  Kicker donation. Personal income taxpayers may elect
+                                                                 to donate their kicker to the Oregon State School Fund
+Use Table 7 and the following worksheet to figure your           for public K-12 education. This election is irrevocable
+credit.                                                          after the due date of the original return. When you file
+Table 7. EIC percentage                                          your return, you must choose to do one of the following:
+                                                                 • Claim all of your kicker credit; or
+  Age of youngest dependent             Percentage of            • Donate all of your kicker to the State School Fund.
+       at end of tax year                federal EITC
+                                                                 If you want to donate only a part of your kicker, you
+ At least 3 years old, or no
+                                        9 percent (0.09)         first have to claim all of your kicker credit on your
+ dependents
+                                                                 return. Then, once you receive it, use it to make your
+ Younger than 3                         12 percent (0.12)        donation. The Oregon State School Fund’s address is:
+                                                                   Oregon Department of Education
+Earned income credit worksheet                                     Attn: OFA Cashier
+ 1. Enter your federal EITC from Form           1.                 255 Capitol St NE
+    1040 or 1040‑SR, line 27a.                                     Salem OR 97301
+
+ 2. Enter the percentage from the table        2.                How to calculate your kicker amount.
+    as a decimal.
+                                                                 Online assistance. Revenue Online can calculate your
+ 3. Line 1 times line 2. This is your           3.               kicker amount if:
+    Oregon earned income credit.
+                                                                 • Your filing status was the same for 2020 and 2021, and
+                                                                 • You filed with the same spouse (if married) for both
+       Kicker (Oregon surplus) credit. The Oregon                  years.
+ 36    surplus credit, known as the “kicker,” is a way
+                                                                 Look for “What’s my Kicker” on Revenue Online at
+for state government to return some of your taxes to
+                                                                 ­www.oregon.gov/dor.
+you when revenues are more than predicted. The
+Oregon Department of Administrative Services deter-              Kicker worksheet. This worksheet can help you calcu-
+mines whether there is a surplus and the amount to be            late your kicker amount. It’s divided into three parts:
+
+150-101-040-1 (Rev. 10-19-21)                               18                                2021 Form OR-40 Instructions
+Part A— Calculate your 2020 total personal income tax                       Joint          Joint      You had the same spouse in
+        liability and kicker amount.                                                                  both 2020 and 2021.
+Part B— Prorate your total personal income tax liabil-                   Non-joint       Non-joint
+        ity, if necessary.
+                                                                            Joint         Joint or    Your spouse died in 2020 and
+Part C— Add individual kicker amounts together for                                       non-joint    no separate 2021 return is
+        joint 2021 returns, if necessary.                                                             being filed on their behalf, or
+                                                                                                      your spouse died in 2021.
+If you’re completing Part B or Part C, you may need to
+use Part A or Part B more than once.                                   Deceased taxpayer. The surviving spouse of a deceased
+                                                                       taxpayer may claim the full amount of the kicker if a
+Same filing and marital status. For most taxpayers, all
+                                                                       joint return was filed for 2020. A deceased taxpayer’s
+you need to do is multiply your 2020 total Oregon per-
+                                                                       personal representative may file a 2021 return on the
+sonal income tax liability times 17.341 percent. You can
+                                                                       taxpayer’s behalf to claim their kicker.
+also use Part A of the worksheet.
+                                                                       How do I find my 2020 total Oregon personal income
+Change in filing or marital status. Some taxpayers who
+                                                                       tax liability? Use Table 9 and your 2020 Oregon return
+filed a joint return for 2020 must prorate their kicker
+                                                                       to locate your tax before credits and any credit(s)
+based on their share of 2020 federal AGI. Some taxpayers
+                                                                       you claimed for income taxes you paid to another
+whose filing or marital status was different in 2020 may
+                                                                       state (using code 802 or 815) on Schedule OR-ASC or
+need to combine their kickers on a joint 2021 return. Use
+                                                                       OR-ASC-NP.
+Table 8 to see if you need to prorate your kicker using
+Part B and/or combine your kickers using Part C.                       Table 9. Where to find tax liability
+Table 8. Prorated and/or combined kickers                                If you filed:    Tax before     Credits using code 802
+                                                                                           credits:           or 815 from:
+                  Complete Parts A, B, and C if:
+                                                                         Form OR-40         Line 22     Schedule OR-ASC, Section 3
+    Your filing status in
+                                             And:
+  2020 was:           2021 is:                                         Form OR-40-N         Line 48     Schedule OR-ASC-NP,
+      Joint             Joint    You were married in 2021              Form OR-40-P         Line 47     Section 5
+                                 and you (or your spouse, or
+                                 both) had a different spouse          Kicker worksheet
+                                 in 2020.
+  Non-joint             Joint    You were married in 2021 and          Part A—Total personal income tax liability and kicker.
+                                 your spouse had a different           1.    Tax before credits (see Table 9).       1.
+                                 spouse in 2020.
+  Non-joint             Joint    You were married in 2021 and          2.    Credit for income taxes paid to         2.
+                                 neither of you were married                 another state using code 802 or
+                                 in 2020. (You may skip Part B)              815 (see Table 9).
+                                                                       3.    Line 1 minus line 2. This is your       3.
+                     Complete Parts A and B if:                              total personal income tax liabil-
+    Your filing status in                                                    ity for 2020.
+                                             And:                      4.    Line 3 times 0.17341. Round to          4.
+  2020 was:           2021 is:                                               the nearest dollar. This is your
+      Joint          Non-joint   You were divorced in 2020                   kicker.
+                                 or you’re married but filing
+                                 separate returns.                     Part B – Prorated kicker.
+      Joint          Non-joint   Your spouse died in 2020 and
+                                                                       See Table 8. Complete lines 5 through 8 only if you filed
+                                 their personal representative
+                                                                       a joint return in 2020 and your 2021 filing status is non-
+                                 or estate is filing a separate
+                                                                       joint or joint but with a different spouse. Before you
+                                 2021 return on their behalf.
+                                                                       start, determine your share of 2020 federal AGI.*
+
+                  Optional: Complete Part A if:                        5.    Federal AGI for 2020. Form              5.
+                                                                             OR-40, line 7; Form OR-40-N or
+    Your filing status in
+                                             And:                            OR-40-P line 29F.
+  2020 was:           2021 is:                                         6.    Your share of federal AGI for           6.
+                                                                             2020.
+
+150-101-040-1 (Rev. 10-19-21)                                     19                                   2021 Form OR-40 Instructions
+ 7.     Line 6 divided by line 5. Round      7.                     9. Hudson’s kicker from
+        to two decimal places.                                          line 4 of his worksheet     $ 1,301
+ 8.     Line 4 times line 7. This is your    8.                     10. Olivia’s kicker from
+        prorated kicker.                                                line 4 of her worksheet     $ 520
+                                                                    11. Line 9 plus line 10		       $ 1,821
+Part C – Combined kicker.
+                                                                  Hudson and Olivia’s combined kicker is $1,821.
+Complete Part C only if you’re filing a joint return for
+                                                                  Example 2: Ella and Emerson filed a joint 2020 Oregon
+2021 and you and your spouse didn’t file a joint return
+                                                                  return. They were divorced in 2021 and are filing sepa-
+together for 2020.
+                                                                  rate returns. On their 2020 return, their tax before cred-
+ 9.  Kicker amount from your              9.                      its was $6,500, and they had a $300 credit for income tax
+     worksheet, line 4 (or line 8 if you                          they paid to another state. Their 2020 federal AGI was
+     completed Part B).                                           $90,000; Ella’s share was $40,000 and Emerson’s share
+ 10. Your spouse’s kicker from their 10.                          was $50,000. Each completes Parts A and B of the work-
+     worksheet, line 4 (or line 8, if                             sheet to find their prorated kicker.
+     they completed Part B).                                        Ella’s worksheet:
+ 11. Line 9 plus line 10. This is your   11.
+     combined kicker.                                               Part A:
+                                                                    1. Tax before credits 		        $ 6,500
+                                                                    2. Credit for tax paid 		         – 300
+*Consider each spouse's individual income (such as                  3. Total personal tax liability $ 6,200
+wages, pensions, or self-employment) and adjustments.               4. Line 3 times 0.17341		        $ 1,075
+Use a reasonable method to divide joint income (such
+as capital gains from the sale of jointly-owned property            Part B:
+or interest on joint bank accounts) and adjustments. If             5. Federal AGI 		               $ 90,000
+the 2020 federal AGI on a joint return was zero or less,            6. Ella’s share of AGI 		       $ 40,000
+but the Oregon tax liability was more than zero, contact            7. Line 6 divided by line 5         0.44
+us for help.                                                        8. Line 4 times line 7		        $    473
+
+Example 1: Hudson and Olivia each filed their 2020                  Emerson’s worksheet:
+Oregon return using the single filing status. Hudson’s
+tax liability was $8,000 and he claimed a $500 credit               Part A:
+for income taxes paid to another state on Schedule OR-              1. Tax before credits		         $ 6,500
+ASC. Olivia’s tax liability was $3,000, and she paid state          2. Credit for tax paid		          – 300
+income tax only to Oregon. Hudson and Olivia were                   3. Total personal tax liability $ 6,200
+married in 2021 and are filing a joint Oregon return.               4 Line 3 times 0.17341		        $ 1,075
+They each complete Part A of the worksheet as follows:
+                                                                    Part B:
+   Hudson’s worksheet:                                              5. Federal AGI 		               $ 90,000
+   Part A:                                                          6. Emerson’s share of AGI       $ 50,000
+   1. Tax before credits 		        $ 8,000                          7. Line 6 divided by line 5         0.56
+   2. Credit for tax paid 		         – 500                          8. Line 4 times line 7		        $    602
+   3. Total personal tax liability $ 7,500
+   4. Line 3 times 0.17341		       $ 1,301                        Ella’s prorated kicker is $473 and Emerson’s prorated
+                                                                  kicker is $602.
+   Olivia’s worksheet:                                            Example 3: Orlando and Cortney filed a joint Oregon
+   Part A:                                                        return in 2020. Their Oregon tax before credits was
+   1. Tax before credits		         $ 3,000                        $7,500, and they didn’t claim a credit for income taxes
+   2. Credit for tax paid		             0                         paid to any other state. Their federal AGI was $80,000;
+   3. Total personal tax liability $ 3,000                        Cortney’s share was $48,000 and Orlando’s share was
+   4. Line 3 times 0.17341         $ 520                          $32,000. They were divorced in early 2021, and Cortney
+                                                                  married Justin later that year. Justin had filed a non-
+They skip Part B because neither one filed a joint return         joint Oregon return for 2020. His Oregon tax before
+for 2020. They complete Part C to find their combined             credits was $2,000 and he claimed a $200 credit for
+kicker:                                                           taxes paid to another state. Orlando didn’t remarry in
+
+150-101-040-1 (Rev. 10-19-21)                                20                               2021 Form OR-40 Instructions
+2021. Orlando, Cortney, and Justin figure their kickers            be treated like a refund of overpaid tax. This means
+as follows:                                                        that it may be offset (applied as a payment) against any
+                                                                   tax or other liabilities you owe before the balance is
+   Orlando’s worksheet:
+                                                                   refunded to you or applied (see Refund applications,
+   Part A:                                                         below). If you donate your kicker, it may be used first to
+   1. Tax before credits 		        $ 7,500                         offset tax or other liabilities you owe, with any remain-
+   2. Credit for tax paid 		             0                         ing amount donated to the Oregon State School Fund.
+   3. Total personal tax liability $ 7,500                         If this happens, we’ll send you a notice to let you know.
+   4. Line 3 times 0.17341         $ 1,301
+                                                                         Total refundable credits from Schedule OR‑ASC.
+                                                                    37
+   Part B:                                                               Enter your total refundable credits from Sched-
+   5. Federal AGI		                $ 80,000                        ule OR-ASC, Section F. Include Schedule OR-ASC
+   6. Orlando’s share of AGI       $ 32,000                        with your return.
+   7. Line 6 divided by line 5         0.40
+   8. Line 4 times line 7		        $ 520
+                                                                   Penalties and interest
+   Cortney’s worksheet:
+                                                                          Your 2021 tax must be paid by April 18, 2022,
+   Part A:                                                          41    even if you requested an extension of time to file
+   1. Tax before credits		         $ 7,500                         your return. Your 2021 return must be filed by April 18,
+   2. Credit for tax paid 		             0                         2022. If you requested an extension, your return must
+   3. Total personal tax liability $ 7,500                         be filed by October 15, 2022.
+   4. Line 3 times 0.17341		       $ 1,301
+                                                                   Round the total of penalties and interest to the near-
+   Part B:                                                         est whole dollar. For more information and examples
+   5. Federal AGI 		               $ 80,000
+                                                                   showing how penalties and interest are calculated, see
+   6. Cortney’s share of AGI       $ 48,000
+                                                                   “Interest and penalties” in Publication OR-17.
+   7. Line 6 divided by line 5         0.60
+   8. Line 4 times line 7		         $ 781                          Penalties
+   Justin’s worksheet:                                             Penalty amounts are based on the tax after all credits
+   Part A:                                                         shown on your return minus payments that you made
+   1. Tax before credits		         $ 2,000                         by the due date of the return. To find your tax after all
+   2. Credit for tax paid		          – 200                         credits, start with your tax after standard, carryforward
+   3. Total personal tax liability $ 1,800                         credits, and credit recaptures on line 31, then subtract
+   4. Line 3 times 0.17341		       $ 312                           the refundable credit amounts on lines 35, 36, and 37.
+Justin skips Part B because he filed a non-joint return            • Failure-to-file penalty. Include a penalty for failure
+for 2020. He and Cortney complete Part C:                            to file a return if:
+                                                                     —— Your return is filed more than three months after
+   9. Cortney’s kicker from
+                                                                         the due date (or extension due date); and
+      line 8 of her worksheet      $   781
+   10. Justin’s kicker from                                          —— You didn’t pay all of your tax by April 18, 2022.
+       line 4 of his worksheet     $ 312                           The penalty for failure to file is 20 percent of your tax
+   11. Line 9 plus line 10         $ 1,093                         after all credits that wasn’t paid by April 18, 2022.
+Cortney and Justin’s combined kicker is $1,093. Orlan-             • Failure-to-pay penalty. Include a penalty for failure
+do’s kicker is $520.                                               to pay if:
+Claim your kicker credit. If you’re claiming your kicker             —— Less than 90 percent of your tax after all credits
+credit, enter the amount from line 4, line 8, or line 11 of             (including credit recaptures) was paid by April 18,
+the worksheet, as applicable, on line 36.                               2022, or
+Donate your kicker. If you elect to donate your kicker               —— You paid at least 90 percent of your tax after cred-
+to the Oregon State School Fund, enter 0 on line 36 and                 its (including credit recaptures) by April 18, 2022
+see the instructions for line 53. Reminder: This elec-                  but you aren’t paying the balance of unpaid tax in
+tion is irrevocable after the due date of the original                  full when you file.
+return.
+                                                                   The penalty for failure to pay is 5 percent of your tax
+Note about offsets: If you claim the kicker credit and it          after all credits (including credit recaptures) that wasn’t
+reduces your 2021 tax liability to zero, any excess will           paid by April 18, 2022.
+
+150-101-040-1 (Rev. 10-19-21)                                 21                                2021 Form OR-40 Instructions
+Failure to file and pay. If both penalties apply, your total        • You don’t qualify for an exception.
+penalty will be 25 percent of your tax after all credits
+                                                                    Note: You could be charged interest on underpayment
+that wasn’t paid by April 18, 2022.
+                                                                    of estimated tax even if line 39 shows a refund.
+First-time home buyer savings account (FTHBSA) pen-
+                                                                    See Form OR-10 to determine if you owe underpayment
+alty for nonqualified withdrawal. Include penalty of 5
+                                                                    interest or qualify for an exception. Download the publi-
+percent of the funds withdrawn from your FTHBSA if
+                                                                    cation from our website or you can contact us to order it.
+you withdrew funds from your account for a purpose
+other than pur­chasing a home.                                      If you owe underpayment interest, enter the amount
+                                                                    from line 33 of Form OR-10. If you qualify for an excep-
+No penalty will be imposed if:
+                                                                    tion, enter the exception number from line 1 of the form
+• The account holder:                                               inside box 42a. If you used the Annualized Income
+  —— Dies.                                                          Worksheet (located in the Form OR-10 Instructions)
+  —— Files bankruptcy.                                              to figure your interest, check box 42b. Include Form
+  —— Becomes permanently unable to regularly per­                   OR-10 with your return (along with any required state-
+     form work at a gainful and suitable occupation                 ments if you’re claiming an exception). Keep the Annu-
+     due to loss of any bodily function.                            alized Income Worksheet with your records.
+• The funds are withdrawn more than 10 years after
+  the account was opened.
+                                                                    Amount due
+This penalty is in addition to all other penalties pro-
+vided by law. Withdrawn funds that are subject to this                     Amount you owe. Enter your total unpaid tax
+penalty also must be added back to Oregon income. See                44    plus penalties and interest. Note: If you have
+this topic in “Additions” in Publication OR-17.                     an overpayment on line 39 and the overpayment is
+                                                                    less than the total penalties and interest you entered
+Interest on unpaid tax
+                                                                    on line 43, enter the amount from line 43 minus the
+You’ll owe interest on the amount of tax that wasn’t paid           amount on line 39.
+by April 18, 2022. Interest starts accruing on April 19
+and continues to accrue every day, including the date
+of your payment.                                                    Payment options
+Interest is figured daily, based on a 365-day year. The             You may pay electronically from your checking or sav-
+annual interest rate for 2022 is 4 percent, or 0.0110 per-          ings account, by credit card, or with a check, cashier’s
+cent per day.                                                       check, or money order. Cash payments can be made
+                                                                    only at our main office in Salem. If the amount due is
+To figure your interest, count the number of days start-
+                                                                    less than $2, no payment is required.
+ing with April 19, 2022 and ending with the date of your
+payment. Multiply your unpaid tax by the number of                  Electronic payment from your checking or
+days, then multiply that amount by 0.000110 (the daily              savings account
+rate converted to a decimal).
+                                                                    You can pay your current year income taxes, 2022 esti-
+Interest rate increase. If we bill you for unpaid tax, and          mated income taxes, any prior year taxes due, and
+the tax isn’t paid in full within 60 days from the date of          amended return taxes directly from your checking or
+our billing notice, the annual interest rate increases by           savings account. There is no fee to use this service.
+4 percentage points, to 8 percent.
+                                                                    This option is available only through our website. Go
+Amended return. If you’re amending your return, cal-                to ­­www.oregon.gov/dor and click the link for Revenue
+culate the interest based on the additional amount of
+                                                                    Online.
+tax you must pay (line 5 of the Amended worksheet).
+                                                                    Direct debit may be available with e-filed returns at the
+          Interest on underpayment of estimated tax.
+ 42                                                                 time of filing.
+          Underpayment interest is charged if:
+                                                                    Credit card payments
+• Your tax after all credits and withholding is $1,000
+  or more;                                                          You can pay with your Discover, MasterCard, or Visa
+• You were required to make estimated tax payments;                 credit card. The service provider will charge you a con-
+• One or more of your required installments was                     venience fee. The service provider will tell you what the
+  underpaid; and                                                    fee is during the transaction; you will have the option
+
+150-101-040-1 (Rev. 10-19-21)                                  22                               2021 Form OR-40 Instructions
+to continue or cancel the transaction before entering               • Make a deposit to an Oregon college or MFS 529 sav-
+your credit card information. If you complete the credit              ings plan account.
+card transaction, you will receive a confirmation num-
+                                                                    Each of these applications will reduce your refund. The
+ber. Keep this confirmation number as proof of pay-
+                                                                    combined total of all applications can’t be more than the
+ment—don’t send it with your return.
+                                                                    amount of your refund.
+To pay by credit card, go to ­­www.oregon.gov/dor and
+click the link for Revenue Online.                                  Note: A refund of overpaid tax will be offset against
+                                                                    outstanding debt before any amount is applied or
+Check or money order                                                refunded to you.
+• Make your check or money order payable to “Oregon                 Instructions for amended returns. If line 5 of the
+  Department of Revenue.”                                           Amended worksheet shows a refund, you can use
+• Write all of the following on your payment:                       some or all of it for the refund applications listed above.
+  —— The tax year (2021).                                           However, you can’t reduce any amounts you’ve already
+  —— The form you’re filing (Oregon Form OR-40).                    applied from a refund on your original return. See the
+  —— The last four digits of your SSN or ITIN.                      instructions for each application for details.
+• Use blue or black ballpoint ink. Don’t use red or pur-                   Open estimated tax account. Enter the amount
+  ple ink or gel pens.                                               46    of your refund you want to apply as a tax pay-
+• Don’t send cash or a postdated check.                             ment for a later year. This amount will be applied to
+Form OR-40-V. Use the voucher only if you’re mak-                   your open estimated tax account (to a year where you
+ing a separate payment by check, cashier’s check, or                will be filing a tax return). Generally, unless you’re fil-
+money order. Don’t use the voucher if you’re including              ing a delinquent or amended return, the payment will
+a payment with your return or making an electronic                  be applied to the 2022 tax year. For more information,
+payment. You can download Form OR-40-V from our                     see “Payments and refunds” in Publication OR-17.
+website or you can contact us to order it.
+                                                                    Instructions for amended returns. Enter the amount, if
+Payment plan. If you can’t pay in full now, pay what                any, from a refund on your original return that you’ve
+you can. Contact us and we will help you set up a pay-              already applied as an estimated tax payment for a
+ment plan for the amount you don’t pay with your                    later year. If line 5 of the Amended worksheet shows
+return.                                                             a refund and you want to apply some or all of it as an
+                                                                    estimated tax payment, include the amount you want
+                                                                    to apply.
+ Refund
+                                                                            Charitable checkoff. Enter the amount from line
+ 45    Refund. Enter your overpayment from line                      47     30 of Schedule OR-DONATE. For more informa-
+       39 minus any penalty or interest from line 43.
+Note: If the amount on line 43 is more than the over-               tion, see the schedule instructions. You can download
+payment on line 39, see the instructions for line 44.               Schedule OR-DONATE and instructions from our web-
+                                                                    site or you can contact us to order it.
+You have three years from the due date of the return
+to file a claim for your refund. By law, we can’t issue             Note: If your refund—after any application to an open
+a refund if you file your return more than three years              estimated tax account—is less than your total donation
+after the return’s due date (without extensions) or if the          amount, your donations will be prorated.
+refund is less than $1. For more information about the              To make direct donations instead, you can find each
+time limit for claiming a refund, see “Payments and                 charity’s address listed on our website. Don’t mail your
+refunds” in Publication OR-17.                                      donations to us.
+Interest on refunds. See “Payments and refunds” in                  Instructions for amended returns. Enter the amount,
+Publication OR-17 for information about interest paid
+                                                                    if any, from a refund on your original return that you
+on refunds.
+                                                                    applied as charitable donations using Schedule OR-
+Refund applications                                                 DONATE. If line 5 of the Amended worksheet shows
+                                                                    a refund, you can donate some or all of it to one or
+If line 45 shows a refund, you may use some or all of it to:        more of the listed charities. Include this amount and an
+• Make an estimated tax payment for a later year.                   amended Schedule OR-DONATE with your amended
+• Donate to one or more of the charitable organizations             return. Note: The refund from your amended return
+  listed on Schedule OR-DONATE.                                     will be applied as a donation for the calendar year in
+• Contribute to the political party of your choice.                 which you’re filing it.
+
+150-101-040-1 (Rev. 10-19-21)                                  23                                2021 Form OR-40 Instructions
+                                                                   Note: If the amount of your refund—after any applica-
+ 48                                                                tion to an open estimated tax account, charitable check-
+       Political party checkoff. You may use your
+                                                                   off donation, or political party contribution—is less
+refund to contribute $3 to the Oregon political party of
+                                                                   than the total amount you want to deposit, no deposit
+your choice. If you’re filing a joint return, you and your
+                                                                   will be made.
+spouse may each contribute $3. Note: Your contribution
+will reduce your refund and does not qualify for the               Instructions for amended returns. Enter the amount,
+political contribution credit.                                     if any, from a refund on your original return that you
+                                                                   applied as an Oregon college or MFS 529 savings plan
+To make a contribution:
+                                                                   deposit. If line 5 of the Amended worksheet shows a
+1. Designate the political party of your choice using the          refund, add the amount you want to apply as a deposit
+   party’s code from the alphabetized list below.                  and include an amended Schedule OR-529 with your
+   —— If you contribute, enter one code in box 48a.                amended return. The refund will be applied for the
+   —— If your spouse contributes on a joint return, enter          year in which you’re filing the amended return.
+      one code in box 48b.
+                                                                          Net refund. You must reduce your refund by
+Enter only one code per taxpayer. Spouses filing a joint
+                                                                    51    any amounts applied to your open estimated tax
+return don’t have to enter the same code.                          account, charitable checkoff donations, political party
+                                                                   contributions, and Oregon college or MFS 529 savings
+• Constitution Party of Oregon [code 500].
+                                                                   plan accounts. By law, we can’t issue or apply a refund
+• Democratic Party of Oregon [code 501].
+                                                                   if you file your return more than three years after the
+• Independent Party of Oregon [code 502].
+                                                                   return’s due date (excluding extensions).
+• Libertarian Party of Oregon [code 503].
+• Oregon Republican Party [code 504].
+• Pacific Green Party of Oregon [code 505].                        Direct deposit
+• Progressive Party [code 506].
+                                                                          Direct deposit. In most cases, we can deposit
+• Working Families Party of Oregon [code 507].                      52    your refund directly into your checking or sav-
+2. Enter your total contribution amount.                           ings account instead of mailing you a check. However,
+  —— If you or your spouse contribute, enter $3.                   federal banking regulations prevent us from making a
+  —— If both you and your spouse contribute on a joint             refund by direct deposit if the final destination is an
+     return, enter $6.                                             account outside the U.S. In that case, we must issue a
+                                                                   paper check instead.
+Note: Your political party contribution won’t be made if:
+• Your refund—after any application to an open esti-               Before you enter your information, verify that your
+  mated tax account or charitable checkoff donation—               deposit will be accepted and confirm your routing and
+  is less than your total contribution amount.                     account numbers. You can find a diagram of a personal
+• You enter an amount but don’t designate a party (or              check showing where these numbers are located in the
+                                                                   “Payments and refunds” section of Publication OR-17.
+  parties).
+• You designate a party (or parties) but don’t enter an            Follow these steps to make sure your refund will be
+  amount.                                                          deposited into the correct account:
+• You enter more than one party code per taxpayer.
+                                                                   1. Check the box if the final destination for your
+Instructions for amended returns. Enter the amount,                   refund would be an account outside the U.S. Note: If
+if any, from a refund on your original return that you                you check this box, you will be issued a paper check.
+applied as a political party contribution. If line 5 of the        2. Check the appropriate box, either checking or sav-
+Amended worksheet shows a refund and you didn’t                       ings, but not both.
+make the maximum political party contribution on                   3. Enter your nine-digit routing number. Routing
+your original return, you may use the refund to make a                numbers begin with the digits 01 through 12, 21
+contribution on your amended return.                                  through 32, or 61 through 72.
+                                                                   4. Enter your account number. Account numbers can
+       Oregon college or MFS 529 savings plan. Enter
+ 49                                                                   be up to 17 characters (both numbers and letters).
+       the total from Schedule OR-529. For minimum                    Don’t include hyphens, spaces, or special symbols.
+deposit amounts and other information, see the sched-              5. Double-check the account and routing numbers.
+ule instructions. You can download Schedule OR-529                    These numbers can’t be changed after the return is
+from our website or you can contact us to order it.                   filed.
+
+
+
+150-101-040-1 (Rev. 10-19-21)                                 24                              2021 Form OR-40 Instructions
+                                                                • State Board of Accountancy at 503-378-4181 (Salem)
+ Kicker donation                                                  for public accountants and certified public accoun-
+                                                                  tants, or go to ­­www.oregon.gov/boa.
+       Kicker donation. You may choose to donate all
+ 53                                                             Preparer license number. Licensed tax consultants and
+       of your kicker to the Oregon State School Fund.
+The election to donate your kicker cannot be changed            tax preparers: enter your license number. CPAs: enter
+after the due date of the original return. No partial           your certificate number. Tax-Aide volunteers: enter
+                                                                your TCE site number. All others: leave blank. Don’t
+donations are allowed. If any amount other than 0 is
+                                                                enter your driver license number.
+entered on line 36, your donation won’t be made.
+To make the donation:
+                                                                Before you file
+1. See the instructions for line 36 to calculate your
+   kicker amount.                                               Copy of federal return. Before you assemble your Ore-
+2. Make sure that you’ve entered 0 on line 36.                  gon return, make a copy of both sides of your federal
+3. Check box 53a.                                               Form 1040 or 1040‑SR along with Schedules 1 through 3
+4. Enter your entire kicker amount on line 53b.                 (as applicable), 1040‑X, or 1040‑NR.
+                                                                Don’t include any other federal schedules or an exten-
+Reminder: This election is irrevocable. The election to         sion request unless instructed otherwise. Keep these
+donate your kicker can not be changed or revoked after          with your records; we may ask for them later.
+the due date of the original return. To make a change or
+                                                                If you created an “as if” federal return, use blue or black
+correction to your election, your amended return must           ink to label it “as if” on the top left corner. Include it
+be received by the due date of the original return.             along with the copy of your actual federal return (and
+See the instructions for calculating your kicker for            any amendments).
+more information.                                               Failure to include your federal return will delay pro-
+                                                                cessing, and items claimed on your Oregon return
+                                                                may be adjusted or denied.
+ Signature block
+                                                                Amended Oregon return. If you’re amending your Ore-
+Signature(s). Be sure to sign and date your return. If          gon return due to changes to your federal return or a
+you’re filing a joint return, both taxpayers must sign.         return you filed with another state, include a copy of
+By signing the return, you acknowledge, under penalty           your amended or corrected federal or other state return
+of false swearing, that the information on the return is        or audit report. If you’re amending only your Oregon
+true, correct, and complete.                                    return, include a copy of your original federal or other
+                                                                state return.
+Minor child’s return. If your child can’t sign their tax        Assemble your Oregon return. Assemble your return
+return, you may sign the child’s name as their legal            in the order shown below. If a form has more than one
+agent. Sign the child’s name and then write “By [your           page, be sure that you’ve included all pages and that
+signature], parent (or other legal guardian) of minor           they’re all from the same 2021 form. For example, if
+child.”                                                         you’re filing Schedule OR-WFHDC, Schedule OR-A,
+                                                                or Schedule OR-ASC, be sure that “2021 Schedule
+Preparer signature. Anyone who prepares, advises,
+                                                                OR-WFHDC”, "2021 Schedule OR-A", or "2021 Sched-
+or assists in preparing personal income tax returns
+                                                                ule OR-ASC" is printed at the top of each page and
+in exchange for compensation of any kind must be
+                                                                that you’ve included all pages associated with each
+licensed to prepare Oregon returns and must sign the
+                                                                schedule.
+return.
+                                                                Important: Don’t use staples, paperclips, tape, or
+Signing the return doesn't grant your preparer the right        other fasteners. Doing so will delay processing.
+to represent you or make decisions on your behalf. See
+                                                                1. 		Payment by check or money order, if any. Don’t use
+the Tax Information Authorization and Power of Attorney
+                                                                      a voucher.
+for Representation form and instructions on our website
+                                                                2. 		 Form(s) W-2 and 1099 showing Oregon tax withheld.
+for more information.
+                                                                3. 		Form OR-40.
+Contact the following agencies to check the status of           4. 		Schedule OR-A.
+your Oregon tax practitioner:                                   5. 		Schedule OR-ASC.
+• State Board of Tax Practitioners at 503-378‑4034              6. 		Schedule OR-ADD-DEP.
+  (Salem) for licensed tax consultants or preparers, or         7. 		Schedule OR-DONATE.
+  go to ­­www.oregon.gov/obtp.                                  8. 		Schedule OR-529.
+
+150-101-040-1 (Rev. 10-19-21)                              25                                2021 Form OR-40 Instructions
+9. 		Schedule OR-PTE-FY.                                            Verify your account information if you’re requesting a
+10.		 Form OR-10.                                                   refund by direct deposit.
+11. Schedule OR-WFHDC.                                              Sign your return. Both spouses must sign a joint return.
+12. Other Oregon schedules required to be included
+      with your return.                                             Include legible copies of all W-2 and 1099 forms show-
+13. If you’re an RDP filing separately for Oregon, your             ing Oregon income tax withheld. Place them on top of
+      RDP’s Oregon return.                                          your return along with any payment by check, cashier’s
+14. Your federal return(s) and schedules.                           check, or money order.
+
+Note: If you’re making an estimated tax payment for                 Include a copy of your federal return (front and back)
+2022 by check or money order, send the payment in a                 with your Oregon return. Include federal Schedules 1
+separate envelope with a completed Form OR-40-V.                    through 3 (if applicable), but don’t include other fed-
+Don’t include your 2022 payment or voucher with your                eral schedules unless otherwise instructed. Place it
+2021 return.                                                        behind all Oregon forms and schedules.
+                                                                    Payment by check, cashier’s check, or money order
+ Avoid processing delays                                            should be placed on top of your return. Don’t mail cash.
+                                                                    Don’t use a voucher.
+Type or clearly print your name, SSN, date of birth,
+complete mailing address, and daytime phone number                  Don’t use staples, paper clips, tape, or other fasteners.
+on your return.                                                     Mail your return in a stamped envelope. Use a busi-
+Include all pages of your Oregon return.                            ness-size (4 × 9½ inches) or larger envelope with ade-
+                                                                    quate postage. Don’t use a smaller envelope—it delays
+Double-check your figures and other numbers, includ-                processing.
+ing your SSN. Errors will delay processing. Common
+mistakes are:
+• Math errors.
+                                                                    Tax return mailing addresses
+• A wrong amount claimed for the federal tax liability              Mail refund returns or    Mail tax-to-pay
+  subtraction.                                                      no-tax-due returns to:    returns to:
+• Using the wrong line or column on the tax tables.
+                                                                    REFUND                    Oregon Department of Revenue
+• Using the wrong tax chart.
+                                                                    PO Box 14700              PO Box 14555
+If you have tax to pay, review the instructions for line 44.        Salem OR 97309‑0930       Salem OR 97309‑0940
+
+
+
+
+150-101-040-1 (Rev. 10-19-21)                                  26                               2021 Form OR-40 Instructions
+ 2021 Tax Tables                                                                                                Use column J if you are:
+
+                                                        S                                                  J
+                                                              Use column S if you are:
+                                                                                                                • Married filing jointly.
+                                                              • Single.
+ for Form OR-40
+                                                                                                                • Head of household.
+                                                              • Married filing separately.
+                                                                                                                • Widow(er) with dependent child.
+
+
+
+  If income from                           If income from                          If income from                     If income from
+    Form OR-40,             And you          Form OR-40,        And you              Form OR-40,       And you          Form OR-40,       And you
+      line 19 is:         use column:          line 19 is:    use column:              line 19 is:   use column:          line 19 is:   use column:
+
+
+                          S J                                 S J                                    S J                                SJ
+                  But                                  But                                   But                                But
+   At             less                      At         less                         At       less                      At       less
+ least:          than:                    least:      than:                       least:    than:                    least:    than:
+                          Your tax is:                        Your tax is:                           Your tax is:                       Your tax is:
+
+ $0                                       $ 4,000                                 $ 9,000                            $ 14,000
+                                            4,000 –   4,100    200    192           9,000 – 9,100    538     465     14,000 – 14,100 972         803
+                                            4,100 –   4,200    207    197           9,100 – 9,200    544     472     14,100 – 14,200 981         809
+                                            4,200 –   4,300    214    202           9,200 – 9,300    552     479     14,200 – 14,300 990         816
+                                            4,300 –   4,400    220    207           9,300 – 9,400    561     485     14,300 – 14,400 999         823
+                                            4,400 –   4,500    227    211           9,400 – 9,500    570     492     14,400 – 14,500 1,007       830
+                                            4,500 –   4,600    234    216           9,500 – 9,600    579     499     14,500 – 14,600 1,016       836
+                                            4,600 –   4,700    241    221           9,600 – 9,700    587     506     14,600 – 14,700 1,025       843
+                                            4,700 –   4,800    247    226           9,700 – 9,800    596     512     14,700 – 14,800 1,034       850
+           0–        20         0     0     4,800 –   4,900    254    230           9,800 – 9,900    605     519     14,800 – 14,900 1,042       857
+          20 –       50         2     2     4,900 –   5,000    261    235           9,900 – 10,000   614     526     14,900 – 15,000 1,051       863
+ $ 50                                     $ 5,000                                 $ 10,000                           $ 15,000
+       50 –   100            4       4      5,000 –   5,100    268    240         10,000 – 10,100    622     533     15,000 – 15,100 1,060       870
+      100 –   200            7       7      5,100 –   5,200    274    245         10,100 – 10,200    631     539     15,100 – 15,200 1,069       877
+      200 –   300           12      12      5,200 –   5,300    281    249         10,200 – 10,300    640     546     15,200 – 15,300 1,077       884
+      300 –   400           17      17      5,300 –   5,400    288    254         10,300 – 10,400    649     553     15,300 – 15,400 1,086       890
+      400 –   500           21      21      5,400 –   5,500    295    259         10,400 – 10,500    657     560     15,400 – 15,500 1,095       897
+      500 –   600           26      26      5,500 –   5,600    301    264         10,500 – 10,600    666     566     15,500 – 15,600 1,104       904
+      600 –   700           31      31      5,600 –   5,700    308    268         10,600 – 10,700    675     573     15,600 – 15,700 1,112       911
+      700 –   800           36      36      5,700 –   5,800    315    273         10,700 – 10,800    684     580     15,700 – 15,800 1,121       917
+      800 –   900           40      40      5,800 –   5,900    322    278         10,800 – 10,900    692     587     15,800 – 15,900 1,130       924
+      900 – 1,000           45      45      5,900 –   6,000    328    283         10,900 – 11,000    701     593     15,900 – 16,000 1,139       931
+ $ 1,000                                  $ 6,000                                 $ 11,000                           $ 16,000
+    1,000 –      1,100      50      50      6,000 –   6,100    335    287         11,000 – 11,100    710     600     16,000 – 16,100 1,147       938
+    1,100 –      1,200      55      55      6,100 –   6,200    342    292         11,100 – 11,200    719     607     16,100 – 16,200 1,156       944
+    1,200 –      1,300      59      59      6,200 –   6,300    349    297         11,200 – 11,300    727     614     16,200 – 16,300 1,165       951
+    1,300 –      1,400      64      64      6,300 –   6,400    355    302         11,300 – 11,400    736     620     16,300 – 16,400 1,174       958
+    1,400 –      1,500      69      69      6,400 –   6,500    362    306         11,400 – 11,500    745     627     16,400 – 16,500 1,182       965
+    1,500 –      1,600      74      74      6,500 –   6,600    369    311         11,500 – 11,600    754     634     16,500 – 16,600 1,191       971
+    1,600 –      1,700      78      78      6,600 –   6,700    376    316         11,600 – 11,700    762     641     16,600 – 16,700 1,200       978
+    1,700 –      1,800      83      83      6,700 –   6,800    382    321         11,700 – 11,800    771     647     16,700 – 16,800 1,209       985
+    1,800 –      1,900      88      88      6,800 –   6,900    389    325         11,800 – 11,900    780     654     16,800 – 16,900 1,217       992
+    1,900 –      2,000      93      93      6,900 –   7,000    396    330         11,900 – 12,000    789     661     16,900 – 17,000 1,226       998
+ $ 2,000                                  $ 7,000                                 $ 12,000                           $ 17,000
+    2,000 –      2,100     97        97     7,000 –   7,100    403    335         12,000 – 12,100    797     668     17,000 – 17,100 1,235     1,005
+    2,100 –      2,200    102       102     7,100 –   7,200    409    340         12,100 – 12,200    806     674     17,100 – 17,200 1,244     1,012
+    2,200 –      2,300    107       107     7,200 –   7,300    416    344         12,200 – 12,300    815     681     17,200 – 17,300 1,252     1,019
+    2,300 –      2,400    112       112     7,300 –   7,400    423    350         12,300 – 12,400    824     688     17,300 – 17,400 1,261     1,025
+    2,400 –      2,500    116       116     7,400 –   7,500    430    357         12,400 – 12,500    832     695     17,400 – 17,500 1,270     1,032
+    2,500 –      2,600    121       121     7,500 –   7,600    436    364         12,500 – 12,600    841     701     17,500 – 17,600 1,279     1,039
+    2,600 –      2,700    126       126     7,600 –   7,700    443    371         12,600 – 12,700    850     708     17,600 – 17,700 1,287     1,046
+    2,700 –      2,800    131       131     7,700 –   7,800    450    377         12,700 – 12,800    859     715     17,700 – 17,800 1,296     1,052
+    2,800 –      2,900    135       135     7,800 –   7,900    457    384         12,800 – 12,900    867     722     17,800 – 17,900 1,305     1,059
+    2,900 –      3,000    140       140     7,900 –   8,000    463    391         12,900 – 13,000    876     728     17,900 – 18,000 1,314     1,066
+ $ 3,000                                  $ 8,000                                 $ 13,000                           $ 18,000
+    3,000 –      3,100    145       145     8,000 –   8,100    470    398         13,000 – 13,100    885     735     18,000 – 18,100 1,322     1,073
+    3,100 –      3,200    150       150     8,100 –   8,200    477    404         13,100 – 13,200    894     742     18,100 – 18,200 1,331     1,079
+    3,200 –      3,300    154       154     8,200 –   8,300    484    411         13,200 – 13,300    902     749     18,200 – 18,300 1,340     1,086
+    3,300 –      3,400    159       159     8,300 –   8,400    490    418         13,300 – 13,400    911     755     18,300 – 18,400 1,349     1,093
+    3,400 –      3,500    164       164     8,400 –   8,500    497    425         13,400 – 13,500    920     762     18,400 – 18,500 1,357     1,100
+    3,500 –      3,600    169       169     8,500 –   8,600    504    431         13,500 – 13,600    929     769     18,500 – 18,600 1,366     1,109
+    3,600 –      3,700    173       173     8,600 –   8,700    511    438         13,600 – 13,700    937     776     18,600 – 18,700 1,375     1,118
+    3,700 –      3,800    180       178     8,700 –   8,800    517    445         13,700 – 13,800    946     782     18,700 – 18,800 1,384     1,127
+    3,800 –      3,900    187       183     8,800 –   8,900    524    452         13,800 – 13,900    955     789     18,800 – 18,900 1,392     1,135
+    3,900 –      4,000    193       188     8,900 –   9,000    531    458         13,900 – 14,000    964     796     18,900 – 19,000 1,401     1,144
+
+
+150-101-040-1 (Rev. 10-19-21)                                                27                                     2021 Form OR-40 Instructions
+  2021 Tax Tables                                                                                         Use column J if you are:
+
+                                                      S                                             J
+                                                            Use column S if you are:
+                                                                                                          • Married filing jointly.
+                                                            • Single.
+  for Form OR-40
+                                                                                                          • Head of household.
+                                                            • Married filing separately.
+                                                                                                          • Widow(er) with dependent child.
+
+
+
+  If income from                          If income from                     If income from                     If income from
+    Form OR-40,            And you          Form OR-40,       And you          Form OR-40,       And you          Form OR-40,       And you
+      line 19 is:        use column:          line 19 is:   use column:          line 19 is:   use column:          line 19 is:   use column:
+
+
+                         S J                                S J                                S J                                SJ
+                But                                 But                                 But                               But
+   At           less                       At       less                      At        less                     At       less
+ least:        than:                     least:    than:                    least:     than:                   least:    than:
+                          Your tax is:                      Your tax is:                       Your tax is:                       Your tax is:
+
+  $ 19,000                               $ 24,000                           $ 29,000                           $ 34,000
+  19,000 – 19,100 1,410         1,153    24,000 – 24,100 1,847    1,590     29,000 – 29,100 2,285    2,028      34,000 – 34,100 2,722    2,465
+  19,100 – 19,200 1,419         1,162    24,100 – 24,200 1,856    1,599     29,100 – 29,200 2,294    2,037      34,100 – 34,200 2,731    2,474
+  19,200 – 19,300 1,427         1,170    24,200 – 24,300 1,865    1,608     29,200 – 29,300 2,302    2,045      34,200 – 34,300 2,740    2,483
+  19,300 – 19,400 1,436         1,179    24,300 – 24,400 1,874    1,617     29,300 – 29,400 2,311    2,054      34,300 – 34,400 2,749    2,492
+  19,400 – 19,500 1,445         1,188    24,400 – 24,500 1,882    1,625     29,400 – 29,500 2,320    2,063      34,400 – 34,500 2,757    2,500
+  19,500 – 19,600 1,454         1,197    24,500 – 24,600 1,891    1,634     29,500 – 29,600 2,329    2,072      34,500 – 34,600 2,766    2,509
+  19,600 – 19,700 1,462         1,205    24,600 – 24,700 1,900    1,643     29,600 – 29,700 2,337    2,080      34,600 – 34,700 2,775    2,518
+  19,700 – 19,800 1,471         1,214    24,700 – 24,800 1,909    1,652     29,700 – 29,800 2,346    2,089      34,700 – 34,800 2,784    2,527
+  19,800 – 19,900 1,480         1,223    24,800 – 24,900 1,917    1,660     29,800 – 29,900 2,355    2,098      34,800 – 34,900 2,792    2,535
+  19,900 – 20,000 1,489         1,232    24,900 – 25,000 1,926    1,669     29,900 – 30,000 2,364    2,107      34,900 – 35,000 2,801    2,544
+  $ 20,000                               $ 25,000                           $ 30,000                           $ 35,000
+  20,000 – 20,100 1,497         1,240    25,000 – 25,100 1,935    1,678     30,000 – 30,100 2,372    2,115      35,000 – 35,100 2,810    2,553
+  20,100 – 20,200 1,506         1,249    25,100 – 25,200 1,944    1,687     30,100 – 30,200 2,381    2,124      35,100 – 35,200 2,819    2,562
+  20,200 – 20,300 1,515         1,258    25,200 – 25,300 1,952    1,695     30,200 – 30,300 2,390    2,133      35,200 – 35,300 2,827    2,570
+  20,300 – 20,400 1,524         1,267    25,300 – 25,400 1,961    1,704     30,300 – 30,400 2,399    2,142      35,300 – 35,400 2,836    2,579
+  20,400 – 20,500 1,532         1,275    25,400 – 25,500 1,970    1,713     30,400 – 30,500 2,407    2,150      35,400 – 35,500 2,845    2,588
+  20,500 – 20,600 1,541         1,284    25,500 – 25,600 1,979    1,722     30,500 – 30,600 2,416    2,159      35,500 – 35,600 2,854    2,597
+  20,600 – 20,700 1,550         1,293    25,600 – 25,700 1,987    1,730     30,600 – 30,700 2,425    2,168      35,600 – 35,700 2,862    2,605
+  20,700 – 20,800 1,559         1,302    25,700 – 25,800 1,996    1,739     30,700 – 30,800 2,434    2,177      35,700 – 35,800 2,871    2,614
+  20,800 – 20,900 1,567         1,310    25,800 – 25,900 2,005    1,748     30,800 – 30,900 2,442    2,185      35,800 – 35,900 2,880    2,623
+  20,900 – 21,000 1,576         1,319    25,900 – 26,000 2,014    1,757     30,900 – 31,000 2,451    2,194      35,900 – 36,000 2,889    2,632
+  $ 21,000                               $ 26,000                           $ 31,000                           $ 36,000
+  21,000 – 21,100 1,585         1,328    26,000 – 26,100 2,022    1,765     31,000 – 31,100 2,460    2,203      36,000 – 36,100 2,897    2,640
+  21,100 – 21,200 1,594         1,337    26,100 – 26,200 2,031    1,774     31,100 – 31,200 2,469    2,212      36,100 – 36,200 2,906    2,649
+  21,200 – 21,300 1,602         1,345    26,200 – 26,300 2,040    1,783     31,200 – 31,300 2,477    2,220      36,200 – 36,300 2,915    2,658
+  21,300 – 21,400 1,611         1,354    26,300 – 26,400 2,049    1,792     31,300 – 31,400 2,486    2,229      36,300 – 36,400 2,924    2,667
+  21,400 – 21,500 1,620         1,363    26,400 – 26,500 2,057    1,800     31,400 – 31,500 2,495    2,238      36,400 – 36,500 2,932    2,675
+  21,500 – 21,600 1,629         1,372    26,500 – 26,600 2,066    1,809     31,500 – 31,600 2,504    2,247      36,500 – 36,600 2,941    2,684
+  21,600 – 21,700 1,637         1,380    26,600 – 26,700 2,075    1,818     31,600 – 31,700 2,512    2,255      36,600 – 36,700 2,950    2,693
+  21,700 – 21,800 1,646         1,389    26,700 – 26,800 2,084    1,827     31,700 – 31,800 2,521    2,264      36,700 – 36,800 2,959    2,702
+  21,800 – 21,900 1,655         1,398    26,800 – 26,900 2,092    1,835     31,800 – 31,900 2,530    2,273      36,800 – 36,900 2,967    2,710
+  21,900 – 22,000 1,664         1,407    26,900 – 27,000 2,101    1,844     31,900 – 32,000 2,539    2,282      36,900 – 37,000 2,976    2,719
+  $ 22,000                               $ 27,000                           $ 32,000                           $ 37,000
+  22,000 – 22,100 1,672         1,415    27,000 – 27,100 2,110    1,853     32,000 – 32,100 2,547    2,290      37,000 – 37,100 2,985    2,728
+  22,100 – 22,200 1,681         1,424    27,100 – 27,200 2,119    1,862     32,100 – 32,200 2,556    2,299      37,100 – 37,200 2,994    2,737
+  22,200 – 22,300 1,690         1,433    27,200 – 27,300 2,127    1,870     32,200 – 32,300 2,565    2,308      37,200 – 37,300 3,002    2,745
+  22,300 – 22,400 1,699         1,442    27,300 – 27,400 2,136    1,879     32,300 – 32,400 2,574    2,317      37,300 – 37,400 3,011    2,754
+  22,400 – 22,500 1,707         1,450    27,400 – 27,500 2,145    1,888     32,400 – 32,500 2,582    2,325      37,400 – 37,500 3,020    2,763
+  22,500 – 22,600 1,716         1,459    27,500 – 27,600 2,154    1,897     32,500 – 32,600 2,591    2,334      37,500 – 37,600 3,029    2,772
+  22,600 – 22,700 1,725         1,468    27,600 – 27,700 2,162    1,905     32,600 – 32,700 2,600    2,343      37,600 – 37,700 3,037    2,780
+  22,700 – 22,800 1,734         1,477    27,700 – 27,800 2,171    1,914     32,700 – 32,800 2,609    2,352      37,700 – 37,800 3,046    2,789
+  22,800 – 22,900 1,742         1,485    27,800 – 27,900 2,180    1,923     32,800 – 32,900 2,617    2,360      37,800 – 37,900 3,055    2,798
+  22,900 – 23,000 1,751         1,494    27,900 – 28,000 2,189    1,932     32,900 – 33,000 2,626    2,369      37,900 – 38,000 3,064    2,807
+  $ 23,000                               $ 28,000                           $ 33,000                           $ 38,000
+  23,000 – 23,100 1,760         1,503    28,000 – 28,100 2,197    1,940     33,000 – 33,100 2,635    2,378      38,000 – 38,100 3,072    2,815
+  23,100 – 23,200 1,769         1,512    28,100 – 28,200 2,206    1,949     33,100 – 33,200 2,644    2,387      38,100 – 38,200 3,081    2,824
+  23,200 – 23,300 1,777         1,520    28,200 – 28,300 2,215    1,958     33,200 – 33,300 2,652    2,395      38,200 – 38,300 3,090    2,833
+  23,300 – 23,400 1,786         1,529    28,300 – 28,400 2,224    1,967     33,300 – 33,400 2,661    2,404      38,300 – 38,400 3,099    2,842
+  23,400 – 23,500 1,795         1,538    28,400 – 28,500 2,232    1,975     33,400 – 33,500 2,670    2,413      38,400 – 38,500 3,107    2,850
+  23,500 – 23,600 1,804         1,547    28,500 – 28,600 2,241    1,984     33,500 – 33,600 2,679    2,422      38,500 – 38,600 3,116    2,859
+  23,600 – 23,700 1,812         1,555    28,600 – 28,700 2,250    1,993     33,600 – 33,700 2,687    2,430      38,600 – 38,700 3,125    2,868
+  23,700 – 23,800 1,821         1,564    28,700 – 28,800 2,259    2,002     33,700 – 33,800 2,696    2,439      38,700 – 38,800 3,134    2,877
+  23,800 – 23,900 1,830         1,573    28,800 – 28,900 2,267    2,010     33,800 – 33,900 2,705    2,448      38,800 – 38,900 3,142    2,885
+  23,900 – 24,000 1,839         1,582    28,900 – 29,000 2,276    2,019     33,900 – 34,000 2,714    2,457      38,900 – 39,000 3,151    2,894
+
+
+150-101-040-1 (Rev. 10-19-21)                                          28                                     2021 Form OR-40 Instructions
+  2021 Tax Tables                                                                                               Use column J if you are:
+
+                                                       S                                                  J
+                                                             Use column S if you are:
+                                                                                                                • Married filing jointly.
+                                                             • Single.
+  for Form OR-40
+                                                                                                                • Head of household.
+                                                             • Married filing separately.
+                                                                                                                • Widow(er) with dependent child.
+
+
+
+  If income from                          If income from                        If income from                        If income from
+    Form OR-40,            And you          Form OR-40,        And you            Form OR-40,         And you           Form OR-40,        And you
+      line 19 is:        use column:          line 19 is:    use column:            line 19 is:     use column:           line 19 is:    use column:
+
+
+                         S J                                 S J                                    S J                                   SJ
+               But                                   But                                   But                                   But
+   At          less                        At        less                        At        less                        At        less
+ least:       than:                      least:     than:                      least:     than:                      least:     than:
+                          Your tax is:                        Your tax is:                           Your tax is:                         Your tax is:
+
+  $ 39,000                               $ 42,000                              $ 45,000                              $ 48,000
+  39,000 – 39,100 3,160         2,903    42,000 – 42,100 3,422       3,165     45,000 – 45,100 3,685       3,428      48,000 – 48,100 3,947      3,690
+  39,100 – 39,200 3,169         2,912    42,100 – 42,200 3,431       3,174     45,100 – 45,200 3,694       3,437      48,100 – 48,200 3,956      3,699
+  39,200 – 39,300 3,177         2,920    42,200 – 42,300 3,440       3,183     45,200 – 45,300 3,702       3,445      48,200 – 48,300 3,965      3,708
+  39,300 – 39,400 3,186         2,929    42,300 – 42,400 3,449       3,192     45,300 – 45,400 3,711       3,454      48,300 – 48,400 3,974      3,717
+  39,400 – 39,500 3,195         2,938    42,400 – 42,500 3,457       3,200     45,400 – 45,500 3,720       3,463      48,400 – 48,500 3,982      3,725
+  39,500 – 39,600 3,204         2,947    42,500 – 42,600 3,466       3,209     45,500 – 45,600 3,729       3,472      48,500 – 48,600 3,991      3,734
+  39,600 – 39,700 3,212         2,955    42,600 – 42,700 3,475       3,218     45,600 – 45,700 3,737       3,480      48,600 – 48,700 4,000      3,743
+  39,700 – 39,800 3,221         2,964    42,700 – 42,800 3,484       3,227     45,700 – 45,800 3,746       3,489      48,700 – 48,800 4,009      3,752
+  39,800 – 39,900 3,230         2,973    42,800 – 42,900 3,492       3,235     45,800 – 45,900 3,755       3,498      48,800 – 48,900 4,017      3,760
+  39,900 – 40,000 3,239         2,982    42,900 – 43,000 3,501       3,244     45,900 – 46,000 3,764       3,507      48,900 – 49,000 4,026      3,769
+  $ 40,000                               $ 43,000                              $ 46,000                              $ 49,000
+  40,000 – 40,100 3,247         2,990    43,000 – 43,100 3,510       3,253     46,000 – 46,100 3,772       3,515      49,000 – 49,100 4,035      3,778
+  40,100 – 40,200 3,256         2,999    43,100 – 43,200 3,519       3,262     46,100 – 46,200 3,781       3,524      49,100 – 49,200 4,044      3,787
+  40,200 – 40,300 3,265         3,008    43,200 – 43,300 3,527       3,270     46,200 – 46,300 3,790       3,533      49,200 – 49,300 4,052      3,795
+  40,300 – 40,400 3,274         3,017    43,300 – 43,400 3,536       3,279     46,300 – 46,400 3,799       3,542      49,300 – 49,400 4,061      3,804
+  40,400 – 40,500 3,282         3,025    43,400 – 43,500 3,545       3,288     46,400 – 46,500 3,807       3,550      49,400 – 49,500 4,070      3,813
+  40,500 – 40,600 3,291         3,034    43,500 – 43,600 3,554       3,297     46,500 – 46,600 3,816       3,559      49,500 – 49,600 4,079      3,822
+  40,600 – 40,700 3,300         3,043    43,600 – 43,700 3,562       3,305     46,600 – 46,700 3,825       3,568      49,600 – 49,700 4,087      3,830
+  40,700 – 40,800 3,309         3,052    43,700 – 43,800 3,571       3,314     46,700 – 46,800 3,834       3,577      49,700 – 49,800 4,096      3,839
+  40,800 – 40,900 3,317         3,060    43,800 – 43,900 3,580       3,323     46,800 – 46,900 3,842       3,585      49,800 – 49,900 4,105      3,848
+  40,900 – 41,000 3,326         3,069    43,900 – 44,000 3,589       3,332     46,900 – 47,000 3,851       3,594      49,900 – 50,000 4,114      3,857
+  $ 41,000                               $ 44,000                              $ 47,000
+  41,000 – 41,100 3,335         3,078    44,000 – 44,100 3,597       3,340     47,000 – 47,100 3,860       3,603
+  41,100 – 41,200 3,344         3,087    44,100 – 44,200 3,606       3,349     47,100 – 47,200 3,869       3,612
+  41,200 – 41,300 3,352         3,095    44,200 – 44,300 3,615       3,358     47,200 – 47,300 3,877       3,620
+  41,300 – 41,400 3,361         3,104    44,300 – 44,400 3,624       3,367     47,300 – 47,400 3,886       3,629
+  41,400 – 41,500 3,370         3,113    44,400 – 44,500 3,632       3,375     47,400 – 47,500 3,895       3,638
+  41,500 – 41,600 3,379         3,122    44,500 – 44,600 3,641       3,384     47,500 – 47,600 3,904       3,647
+  41,600 – 41,700 3,387         3,130    44,600 – 44,700 3,650       3,393     47,600 – 47,700 3,912       3,655
+  41,700 – 41,800 3,396         3,139    44,700 – 44,800 3,659       3,402     47,700 – 47,800 3,921       3,664
+  41,800 – 41,900 3,405         3,148    44,800 – 44,900 3,667       3,410     47,800 – 47,900 3,930       3,673
+  41,900 – 42,000 3,414         3,157    44,900 – 45,000 3,676       3,419     47,900 – 48,000 3,939       3,682
+
+
+
+   2021 Tax rate charts
+   Chart S: For persons filing single or married/RDP filing separately—
+   If your taxable income is $50,000 or more but not over $125,000 ......your tax is $4,118 plus 8.75% of excess over $50,000
+   If your taxable income is over $125,000 ..................................................... your tax is $10,681 plus 9.9% of excess over $125,000
+
+   Chart J: For persons filing jointly, head of household, or qualifying widow(er) with dependent child—
+   If your taxable income is $50,000 or more but not over $250,000 .....your tax is $3,861 plus 8.75% of excess over $50,000
+   If your taxable income is over $250,000.....................................................your tax is $21,361 plus 9.9% of excess over $250,000
+
+
+
+
+150-101-040-1 (Rev. 10-19-21)                                             29                                        2021 Form OR-40 Instructions
+

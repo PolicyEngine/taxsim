@@ -1,0 +1,202 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NY/2024/it213i_2024.pdf
+SHA-256 of the PDF: b31b263569bd0c08148e0ba30ea86cc9e215074c7bd1110d6f060e0899ceece0
+
+                                                                                                                           IT-213-I
+                                        Department of Taxation and Finance
+
+                                        Instructions for Form IT-213
+                                        Claim for Empire State Child Credit
+
+
+General information                                                          Line 4: Include in the line 4 total, any child with an SSN or ITIN
+                                                                             under age 17 on December 31 of the tax year who qualifies for
+The Empire State child credit is available to full-year New York
+                                                                             the federal:
+State residents (see Spouses required to file separate New York
+State returns) who have at least one qualifying child and meet               • child tax credit,
+certain income limits. If the amount of the credit is more than the          • additional child tax credit, or
+amount of your tax for the tax year, the excess will be refunded             • credit for other dependents.
+to you without interest.
+                                                                             Include these children, regardless of whether you actually
+The credit amount allowed is:                                                claimed the corresponding credit on your federal return (see the
+• 33% of the portion of the federal child tax credit and additional          instructions for federal Form 1040 or Form 1040NR).
+  child tax credit (calculated using the federal credit amounts,
+  income thresholds, and rules that were in effect for tax                   Caution: If your child is claimed as a dependent on the federal
+  year 2017, before the enactment of [Public Law 115-97])                    return of their noncustodial parent, you cannot claim that child
+  attributable to qualifying children, or                                    for purposes of the Empire State child credit. Do not include that
+                                                                             child on line 4.
+• $100 times the number of qualifying children, whichever is
+  greater.
+                                                                             Credit calculation
+Caution: To be eligible to claim the Empire State child credit,              Line 6: If you answered Yes on Worksheet A, line 13; complete
+you must provide a valid Social Security number (SSN) or IRS                 Worksheet B: Additional child tax credit amount, to calculate the
+individual taxpayer identification number (ITIN), for you and for            amount to enter on line 6.
+each child listed on your Form IT-213.
+                                                                             Spouses required to file separate New York State
+Qualifying child                                                             returns
+For purposes of the Empire State child credit, a qualifying child:           Lines 11 and 12: If you filed a joint federal income tax return but
+• is your child, stepchild, foster child, sibling, stepsibling,              are required to file separate New York State income tax returns
+  half-sibling, or a descendant of any of them (for example, your            because you were a full-year New York State resident and your
+  grandchild, or your sibling’s child),                                      spouse was a part-year resident or nonresident, either spouse
+• was less than 17 years old on December 31,                                 may claim the credit and you may divide it in any manner you
+                                                                             choose.
+• did not provide over half of their own support,
+• lived with you for more than half of the year,                             The spouse who is the New York State resident must complete
+                                                                             Form IT-213 as follows:
+• is claimed as a dependent on your federal income tax return,
+                                                                             1. Include both spouses’ names and SSNs, listing the resident
+• does not file a joint federal income tax return (or files it only to
+                                                                                spouse’s name and SSN first.
+  claim a refund of withholding or estimated tax paid), and
+                                                                             2. Enter 0 on line 11 if the part-year resident or nonresident
+• was a citizen, national, or resident noncitizen of the United
+                                                                                spouse is claiming the entire line 10 amount.
+  States.
+                                                                             3. Enter 0 on line 12 if the resident spouse is claiming the entire
+If your child has an ITIN, that child must be considered a                      line 10 amount.
+resident of the United States for federal income tax purposes,
+see IRS Publication 519, U.S. Tax Guide for Aliens, for more                 Submit a copy of Form IT-213, and, if applicable, a copy of
+information.                                                                 Form IT-213-ATT, Child Information for Empire State Child
+                                                                             Credit, with each spouse’s New York State income tax return.
+If you are a U.S. citizen or U.S. national and your adopted child            However, if you entered 0 on line 12, you do not need to submit
+lived with you all year as a member of your household, that child            a copy of Form IT-213 with your spouse’s part-year resident or
+is also considered a U.S. citizen or U.S. national for purposes of           nonresident Form IT-203, Nonresident and Part-Year Resident
+the Empire State child credit.                                               Income Tax Return.
+
+How to claim the credit
+You must file Form IT-213 with your New York State income tax
+return.
+
+Line instructions
+Determine eligibility
+Line 3: For purposes of this credit, federal adjusted gross
+income (FAGI) means the amount entered on Form IT-201,
+Resident Income Tax Return, line 19, minus any interest
+included on federal Form 1040, U.S. Individual Income Tax
+Return, or Form 1040NR, U.S. Nonresident Alien Income Tax
+Return, line 2b, for Build America Bonds as defined in Internal
+Revenue Code section 54AA.
+Page 2 of 4      IT-213-I (2024)
+
+Worksheet A for Form IT-213, Line 5
+                                                                           Worksheet A: Part 1
+     1 Multiply the number of children from Form IT-213, line 4 by $1,000 and enter the result here.......................... 1
+     2 Enter your FAGI from Form IT-201, line 19 . ..................................................................            2
+     3 If you filed federal Form 1040, enter the total of any:
+          • Exclusion of income from Puerto Rico, plus
+          • Amounts from Forms 2555, lines 45 and 50, and 4563, line 15
+ 		 If you filed federal Form 1040NR, enter 0 . ....................................................................             3
+     4 Add lines 2 and 3. Enter the total . .................................................................................    4
+     5 Enter the amount shown below for your filing status:
+         • Married filing jointly – $110,000
+         • Single, head of household, or qualifying surviving spouse – $75,000
+         • Married filing separately – $55,000 ........................................................................          5
+     6 Is the amount on line 4 more than the amount on line 5?
+                  No. Leave line 6 blank. Enter 0 on line 7 and go to line 8.
+                  Yes. Subtract line 5 from line 4.
+ 		 If the result is not a multiple of $1,000, increase it to the next multiple of $1,000.
+ 		 For Example, increase $425 to $1,000, increase $1,025 to $2,000 ..............................                               6
+     7 Multiply the amount on line 6 by 5% (.05). Enter the result ............................................................................. 7
+     8 Is the amount on line 1 more than the amount on line 7?
+                  No. Stop here. Enter 0 on Form IT-213, line 5 and 0 on Form IT-213, line 6.
+                  Yes. Subtract line 7 from line 1. Enter the result and complete Part 2 . .............. 8
+
+                                                                           Worksheet A: Part 2
+    9 Enter your 2024 federal tax (Form 1040 or Form 1040NR, line 18) ................................................................ 9
+   10 Enter the credits claimed on your 2024 federal income tax return, if applicable:
+      a Form 1040, Schedule 3, line 1 .............................................. a
+      b Form 1040, Schedule 3, line 2 .............................................. b
+      c Form 1040, Schedule 3, line 3 .............................................. c
+      d Form 1040, Schedule 3, line 4 .............................................. d
+      e Form 1040, Schedule 3, line 5b ........................................... e
+       f Form 1040, Schedule 3, line 6d ........................................... f
+      g Form 1040, Schedule 3, line 6f ............................................. g
+      h Form 1040, Schedule 3, line 6l ............................................. h
+       i Form 1040, Schedule 3, line 6m ........................................... i
+ 		 Add lines a through i ...................................................................................................... 10
+   11 Did you claim any of the following federal credits on your 2024 federal income tax return?
+        • Mortgage interest credit (federal Form 8396)
+        • Adoption credit (federal Form 8839)
+        • Residential clean energy credit (federal Form 5695, Part 1)
+        • District of Columbia first-time homebuyer credit (federal Form 8859)
+                     No. Enter the amount from line 10.
+                     Yes. If you filed federal Form 2555, enter the amount from line 10. Otherwise, complete the
+                     Line 11 for worksheet A below, to calculate the amount to enter here .............................................. 11
+    12 Subtract line 11 from line 9. Enter the result .................................................................................................... .12
+    13 Is the amount on line 8 of this worksheet more than the amount on line 12?
+                     No. Stop here. Enter the amount on line 8 here and on Form IT-213, line 5;
+                     and enter 0 on Form IT-213, line 6.
+                     Yes. Enter the amount from line 12 here and on Form IT-213, line 5; and complete Worksheet B:
+                     Additional child tax credit amount . .................................................................................................... 13
+                                                                                                                                                                          IT-213-I (2024)      Page 3 of 4
+
+                                                                                  Line 11 for worksheet A
+Note: You will need your completed federal worksheets contained in the federal instructions for Schedule 8812, to complete
+lines 2, 6, and 9 of this worksheet.
+ 1 Enter the amount from line 8 of Worksheet A.. ..................................................................................................... 1
+ 2 Enter your earned income from the federal instructions for Schedule 8812, Earned
+     Income Worksheet, line 7................................................................................................ 2
+ 3 Is the amount on line 2 more than $3,000?
+                No. Leave line 3 blank. Enter 0 on line 4 and go to line 5.
+                Yes. Subtract $3,000 from the amount on line 2 and enter the result...................... 3
+ 4 Multiply the amount on line 3 by 15% (.15) and enter the result........................................................................... 4
+ 5 Is the amount on line 1 of Worksheet A $3,000 or more?
+                 No.
+                 • If line 4 is zero, do not complete the rest of the worksheet. Instead, go back to Worksheet A
+                   and do the following: Enter the amount from line 10 on line 11 and complete lines 12 and 13.
+                 • If line 4 is more than zero, enter 0 on line 6 and go to line 7.
+                 Yes. If line 4 is equal to or more than line 1, enter 0 on line 6 and go to line 7. Otherwise, continue with line 6.
+ 6 Enter the amount from your federal instructions for Schedule 8812, Credit Limit Worksheet B, line 11, if
+     applicable......................................................................................................................................................... 6
+ 7 Enter the larger of line 4 or line 6.......................................................................................................................... 7
+ 8 Is the amount on line 7 more than the amount on line 1?
+                 No. Subtract line 7 from line 1 and enter the result.
+                 Yes. Enter 0............................................................................................................................................................. 8
+ 9 Enter the amount from your federal instructions for Schedule 8812, Credit Limit Worksheet B, line 15, if
+     applicable......................................................................................................................................................... 9
+10 Enter the amount from line 10 of Worksheet A.. ................................................................................................... 10
+11 Add lines 9 and 10, enter the result here and on line 11 of Worksheet A.................................................................... 11
+
+
+
+
+                                                                                                                                                                                                 (continued)
+Page 4 of 4        IT-213-I (2024)
+
+Worksheet B: Additional child tax credit amount
+• You must complete Worksheet A before completing
+  Worksheet B.
+• If the amount from Worksheet A, line 8, is zero, do not
+  complete Worksheet B. Go to Form IT-213, skip lines 5
+  through 8 and continue with line 9.
+• If you filed federal Form 2555, stop here; do not complete
+  Worksheet B. Enter 0 on Form IT-213, line 6.
+You will need your completed 2024 federal Schedule 8812,
+Credits for Qualifying Children and Other Dependents, to
+complete this worksheet.
+
+                                                          Worksheet B: Additional child tax credit amount
+   1 Enter the amount from Worksheet A, line 8 . ........................................................................................................ 1
+   2 Enter the amount from Form IT-213, line 5.
+       • If the amount on line 2 is greater than or equal to the amount on line 1, stop here; you do not qualify
+          for the additional child credit. Enter 0 on Form IT-213, line 6.
+       • If the amount on line 2 is less than the amount on line 1, go to line 3................................................................ 2
+   3 Subtract line 2 from line 1, Enter the result........................................................................................................... 3
+  4a Enter your earned income from your federal instructions for Schedule 8812, Earned Income Worksheet,
+       line 7................................................................................................................................................................. 4a
+  4b Nontaxable combat pay (from federal Form W-2, Wage and Tax Statement, box 12,
+       with code Q) ...................................................................................................................4b
+   5 Is the amount on line 4a more than $3,000?
+                    No. Leave line 5 blank and enter 0 on line 6.
+                    Yes. Subtract $3,000 from the amount on line 4a. Enter the result on line 5 .............................................. 5
+   6 Multiply the amount on line 5 by 15% (.15). Enter the result . .............................................................................. 6
+   7 Do you have three or more children (from Form IT-213, line 4)?
+                    No. Stop here and enter the smaller of lines 3 or 6 on Form IT-213, line 6.
+                    Yes.
+                    • If line 6 is equal to or more than line 3, stop here and enter the amount from line 3 on
+                      Form IT-213, line 6.
+                    • If line 6 is less than line 3, enter the amount from your federal Schedule 8812, line 25 here
+                      and continue with line 8 ....................................................................................................................... 7
+   8 Enter the larger of line 6 or line 7 ......................................................................................................................... 8
+   9 Enter the smaller of line 3 or line 8 here and on Form IT-213, line 6 . ......................................................................... 9
+

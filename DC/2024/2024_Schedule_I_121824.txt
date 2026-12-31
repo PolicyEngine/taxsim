@@ -1,0 +1,143 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/DC/2024/2024_Schedule%20_I_121824.pdf
+SHA-256 of the PDF: 8663c77cdd513597618d1e631f488d228f286828d2875b9851f19269f5d3c26a
+
+       Government of the
+                               20Ó4 SCHEDULE I Additions
+                                                                                                                                                                         z
+                                                                                                      * 40400180000*
+       District of Columbia
+                                    to and Subtractions from
+                                    Federal Adjusted Gross Income
+Important: Print in CAPITAL letters using black ink. Attach to your D-40.
+ Last name                                                             Taxpayer Identiﬁcation Number (TIN)                               OFFICIAL USE ONLY
+                                                                                                                                         Vendor ID#0000
+
+Calculation A Additions to federal adjusted gross income. Fill in only those that apply.                                              Dollars only, do not enter cents
+
+  1   Part-year DC resident – enter the portion of adjustments (from Federal Form                                          1 $                                  .00
+      104043 or 1040NR) that relate to the time you resided outside DC. For
+      Lines 2 – 7 below include only the amounts related to the time you resided in DC.
+  2   Income distributions eligible for income averaging on your federal tax return                                            2 $                                  .00
+      (from federal Form 4972).
+  3   100% federal bonus depreciation and/or extra IRC §179 expenses claimed onÊvi`°ÊÀiÌÕÀ°                                   3 $                                  .00
+  4   Any part of a discrimination award subject to income averaging.                                                          4 $                                  .00
+  5   Deductions for S Corporations from Schedule K-I, Form 1120-S.                                                            5 $                                  .00
+  6   *ass-through losses from DC unincorporated businesses that exceed the $12,000Ê
+      threshold (reported as a loss on federal 1040 PS43return).                                                        6 $                                  .00
+  7   Other. See instructions on other side.                                                                                   7 $                                  .00
+  8    >«Ì>Ê}>ÃÊ`iviÀÀi`ÊÊvi`iÀ>ÊÀiÌÕÀÊ`ÕiÊÌÊÛiÃÌiÌÊÊ+Õ>vi`Ê"««ÀÌÕÌÞÊÕ`                                 8 $                                  .00
+     Total additions. Add entries on Lines 1n. Enter the total here and on D-40, Line È.                                      $                                  .00
+ Calculation B Subtractions from federal adjusted gross income. Fill in only those that apply.
+ 1    Taxable interest and dividends from US Treasury bonds and other obligations. See instructions 1 $                                                             .00
+ 2    Disability income exclusion from DC Form D-2440, Line 10. See instructions on other side.                                2 $                                  .00
+ 3    Interest and dividend income of a child from Federal Form 8814.*                                                         3 $                                  .00
+ 4    Awards, other than front and back pay, received due to unlawful                                                          4 $                                  .00
+      employment discrimination.
+
+ 5    Excess of DC allowable depreciation over federal allowable depreciation. See instructions.                               5 $                                  .00
+ 6ÊÊ Amount paid (or carried over) to DC College Savings plan in 20Ó4Ê(maximum $4,000 per                                      6 $                                  .00
+     person, $8,000 for joint ﬁlers if each is an account owner). Part-year residents see instructions.
+ 7a Exclusion of up to $10,000 for DC residents (certiﬁed by the Social Security Adm.                                         7a $                                  .00
+    as disabled) with adjusted annual household income of less than $100,000. See instructions.
+  7b Annual household adjusted gross income.                  C $                                     .00
+ 8    Expenditures by DC teachers for necessary classroom teaching materials, $500 annual limit                               8 $                                   .00
+      per person. See instructions on other side.
+ 9    Expenditures by DC teachers for certain tuition and fees, $1500 annual limit per person.                                9 $                                   .00
+      See instructions on other side.
+
+10    Loan repayment awards received by health-care professionals from DC government.                                         10 $                                  .00
+      See instructions on other side.
+
+11    Health-care insurance premiums paid by an employer for an employee’s registered                                         11 $                                  .00
+      domestic partner or same sex spouse.
+      Make no entry if the premium was deducted on your federal return. See instructions on other side.
+
+12    DC Poverty Lawyer Loan Assistance. See instructions on other side.                                                      12 $                                  .00
+13    Other. See instructions on other side. _____________________________________________                                    13 $                                  .00
+14    Military Spouse Residency Relief Act. See instructions on other side.                                                   14 $                                  .00
+15Ê    >«Ì>Ê}>ÃÊ`iviÀÀi`Ê`ÕiÊÌÊ            Ê>««ÀÛi`ÊÛiÃÌiÌÊÊ            Ê+Õ>vi`Ê"««ÀÌÕÌÞÊÕ`Ê              15 $                                  .00
+16Ê Total subtractions.ÊAdd entries on Lines 1–7a and 8-15. Enter the total here and on D-40, Line 1{.                        16 $                                  .00
+            *Note: Since income reported on Federal Form 8814, Parents’ Election to Report Child’s Interest and Dividends, and included in the parents’ federal
+
+z            return income is subtracted above on Line 3 of Calculation B, the child must ﬁle a separate DC return reporting this income.
+
+                   Revised 09/2024
+                                                                                                                                                                         z
+SCHEDULE I                 Additions to and Subtractions from Federal Adjusted Gross Income
+
+Calculation A Instructions                                                        the amount the teacher paid during the year for basic and neces-
+Additions to federal adjusted gross income (AGI)                                  sary classroom teaching materials and supplies – up to $500
+                                                                                  per person whether ﬁling individually or jointly.
+Line 6 ass-through losses from DC unincorporated businesses
+that exceed the $12,000 threshold (reported as a loss on federal                  the tuition and fees paid during the year for postgraduate
+1040 or 1040-SR return).                                                          education, professional development, or state licensing
+Line 7 Other is for those items not subject to federal tax but subject            examination and testing for improving teaching credentials
+to DC tax. Please attach a list.                                                  or maintaining professional certiﬁcation – up to $1,500 per
+                                                                                  person whether ﬁling individually or jointly.
+        I      r                         gains on
+       an i                                    it
+                                                                            Interaction between DC deductions and similar federal deductions.
+ a
+                                                                            To prevent a “double deduction” situation – if a DC classroom teacher
+Calculation B Instructions                                                  claims a deduction on their federal return for personal expenses,
+Subtractions from federal adjusted gross income                             the federal tax deduction claimed reduces the amount that may be
+                                                                            claimed for those same expenses on the DC return. For example: a DC
+Line 1 Interest and dividend income on obligations or securities of         classroom teacher who claims $1,500 or more for tuition and fees on
+the United States, or its agencies or instrumentalities, to the extent      the federal return (Form 1040 or 1040-SR) may not take any
+that this income is included in federal gross income. Attach a              deduction for these same expenses on the DC return.
+detailed statement including an explanation of the amount of exempt
+                                                                            Line 10 Loan repayment awards. “Loan repayment awards” of up
+interest and/or dividends and the name of the payor(s).                     to $120,000 paid over four years by DC to healthcare professionals
+Line 2 Disability income exclusion from DC Form D-2440. Enter               to reduce their medical education debt are not taxed by DC. (This
+the amount from Form D-2440, Line 10. Attach a completed                    program is administered by the DC Department of Health.)
+D-2440. If disability payments were included in your federal gross          Line 11 Healthcare insurance premiums. Any healthcare insurance
+income, you may be able to claim an exclusion for them on your DC           premium paid by an employer for an employee’s domestic partner reg-
+return.                                                                     istered with the Vital Records Division of the DC Department of Health
+                                                                            (see DC Code §32-701 (3) and 702) or an employee's spouse is
+Line 5 Excess of DC allowable depreciation over federal allowable           deductible, unless on your federal return the employee’s registered
+depreciation. If you claimed the federal bonus depreciation                 domestic partner or spouse is considered a dependent pursuant
+(100%) on your federal return, the DC basis for the depreciated             to IRC §152 and a deduction from income was taken for the
+property will be more than the federal basis. Use this line to subtract     premium on the employee’s federal tax return.
+the excess depreciation from the federal AGI to show the proper DC
+                                                                            Line 12 DC Poverty Lawyer Loan Assistance. Attach a copy of your
+depreciation allowable.                                                     Form 1099C (Cancellation of Debt) issued by the DC Ofﬁce of the
+Line 6 DC College Savings Plan payments. Enter the amount con-              Attorney General (OAG). Lawyers eligible for this award are those
+tributed to a qualiﬁed DC “529” College Savings Plan. You may deduct        whose legal practice has been certiﬁed by the DC OAG as serving the
+                                                                            public interest.
+up to $4,000 annually for contributions you made to all qualiﬁed col-
+lege savings accounts of which you are the owner. If you are married        Line 13 Other. Other items not subject to DC tax subtracted
+and ﬁle a joint or combined separate return, each spouse/registered         from federal adjusted gross income include: rebates/grants receivedÊ
+domestic partner may deduct up to $4,000 for contributions made to          from the Private Security Camera Systems Program, the HomeÊ
+all accounts for which that spouse/registered domestic partner is the       Composting Incentive Program]Êthe Safe at Home Grant Program]Ê
+sole owner. A rollover distribution is not a contribution for purposes of   >`ÊViÀÌ>ÊÌ iÀÊ}À>ÌÃÊiÝVÕ`i`ÊvÀÊ ÃÌÀVÌÊ}ÀÃÃÊVi°Ê-iiÊ
+this deduction. Contributions made to one or more accounts in excess of     D-40 instruction booklet page 7 and DC Code § 47-1803.02(a)(2).
+the allowable $4,000 ($8,000 for eligible joint ﬁlers) annual deduction
+may be carried forward as a deduction (subject to the annual limitation)    Line 14 Military Spouse Residency Relief ActÊIf you have
+for up to ﬁve years. If you were a part-year DC resident during the tax     determined that you are required to ﬁle a District of Columbia tax
+year, you may deduct only the amount contributed when you resided in        return and you are in one of the U.S. military services, one of the
+                                                                            following may apply:
+DC.
+Line 7a and 7b Exclusions for DC residents. Income not to exceed
+                                                                            (1) If a servicemember’s legal residence for taxes is not in DC but
+$10,000 is excludable in computing DC gross income for persons
+determined by the Social Security Administration to be totally and          theÊservice member and spouse reside in DC due to military
+permanently disabled and who are receiving: Supplemental Security           orders, theÊmilitary compensation and the non-military spouse’s
+Income or Social Security Disability; or railroad retirement disability     compensationÊshould be deducted on Schedule I, Line 14. If this
+beneﬁts; or federal or DC government disability beneﬁts; and whose          applies to you, aÊ copy of the Department of Defense form providing
+annual household adjusted gross income is less than $100,000.               the service member’sÊlegal residence for taxes and a copy of the non-
+    Household income includes income received by all household              military spouse’s legalÊresidence for taxes should be kept with your
+members in the year, even income excluded from federal adjusted             tax recordsÊin case it is subsequently needed.
+gross income.                                                               (2) If a servicemember’s legal residence for taxes is in DC and theÊ
+   Adjusted gross income is that of all persons residing in a household,    service member and spouse reside in DC in compliance with the ser-
+excluding the adjusted gross income of any person who is a tenant           vicemember’s military orders, they will ﬁle Form D-40 and will report
+under a written lease for fair market value.                                all their income in DC, as either married ﬁling jointly or married ﬁling
+Lines 8 and 9 Expenditures by DC teachers. An individual who:               separately.
+1) has been approved by the DC public schools; and                          Line 15 DC Opportunity Fund Investment
+2) has been a classroom teacher in a DC public school or public             vÊÞÕÊ >ÛiÊ`iviÀÀi`ÊV>«Ì>Ê}>ÃÊ`ÕiÊÌÊ>ÊÛiÃÌiÌÊÊ>Ê Ê
+   charter school for this entire tax year or the entire prior tax year     >««ÀÛi`Ê+Õ>vi`Ê"««ÀÌÕÌÞÊÕ`]ÊÃÕLÌÀ>VÌÊÌ iÊ>ÕÌÊvÊ
+   may deduct:                                                              deferment here, provided this amount is also included in Calcula-tion
+                                                                            A, Line 8 of Schedule I.
+
+
+         Revise`Ê09/2024
+

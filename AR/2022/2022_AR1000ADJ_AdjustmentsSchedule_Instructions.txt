@@ -1,0 +1,89 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2022/2022_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf
+SHA-256 of the PDF: 2d2aa93eb1b0285f67e3ce571be6dfa239e81789d681d909f57f0f59c4da4952
+
+                                                                                INSTR
+
+AR1000ADJ INSTRUCTIONS                                   PD\LQFUHDVHWKHPD[LPXPSHUPLWWHGDQQXDO                  <RXFDQWDNHWKLVGHGXFWLRQLI\RXPRYHGIRU
+                                                         FRQWULEXWLRQE\XSWR                               \RXUMRERUEXVLQHVVDQGDGGHGDWOHDVW¿IW\  
+LINE 1. To claim the Texarkana exemption,                LINE 4.&RQWULEXWLRQWRDQ$UFKHU0HGLFDO6DYLQJV          PLOHVWRWKHGLVWDQFHIURP\RXUROGKRPHWR\RXU
+\RXPXVW¿OHDUHWXUQDQGUHSRUWDOO$UNDQVDV           $FFRXQW 06$ $Q06$LVDWUXVWRUFXVWRGLDODFFRXQW      ROGZRUNSODFH,I\RXKDGQRIRUPHUZRUNSODFH
+LQFRPH \RX UHFHLYHG GXULQJ WKH \HDU$WWDFK        WKDWLVFUHDWHGRURUJDQL]HGH[FOXVLYHO\IRUWKHSXUSRVH   \RXUQHZZRUNSODFHPXVWEHDWOHDVWPLOHV
+AR-TX Form. (AR-TX Form is supplied by                   RISD\LQJWKHTXDOL¿HGPHGLFDOH[SHQVHVRIWKH             IURP\RXUROGKRPH $WWDFKDFRPSOHWHGFRS\
+your employer.) The AR-TX Form is not                    WD[SD\HU DFFRXQW KROGHU  DQG WKH WD[SD\HU¶V           RI)RUP$5
+UHTXLUHGIRUQRQZDJHLQFRPHVXFKDVLQWHUHVW          VSRXVH DQGRU GHSHQGHQWV 7R EH HOLJLEOH D          ,I\RXZHUHUHLPEXUVHGIRUDQ\PRYLQJH[SHQVHV
+GLYLGHQGV6FKHGXOH&6FKHGXOH)6FKHGXOH             WD[SD\HUPXVWKDYHKDGLQVXUDQFHFRYHUDJHXQGHU            DQG WKH DPRXQW ZDV LQFOXGHG RQ \RXU :
+(RUUHWLUHPHQW$GGLWLRQDOLQIRUPDWLRQPD\EH          DKLJKGHGXFWLEOHKHDOWKSODQ +'+3 RQO\$+'+3         report this amount as income on Form AR1000F/
+UHTXLUHGLIDQDGMXVWPHQWIRUWKHVHW\SHVRILQFRPH     ZLOOKDYHWKHIROORZLQJGHGXFWLRQVDQGOLPLWDWLRQV        $515/LQH
+LVFODLPHG                                              IRUVHOIRQO\FRYHUDJHWKHPLQLPXPGHGXFWLEOH         LINE 9.,I\RXZHUHVHOIHPSOR\HGDQGKDGD
+NOTE:7D[SD\HUVZKRFODLPWKLVH[HPSWLRQ               LVPD[LPXPGHGXFWLEOHLVDQGWKH            QHWSUR¿WIRU\RXPD\EHDEOHWRGHGXFW
+PXVW¿OHXVLQJWKHLUVWUHHWDGGUHVVLQ7H[DUNDQD       PD[LPXPRXWRISRFNHWH[SHQVHLVDQG               SDUW RI WKH DPRXQW SDLG IRU KHDOWK LQVXUDQFH
+$UNDQVDVRU7H[DUNDQD7H[DV,I\RXXVHD3RVW          IRUIDPLO\FRYHUDJHWKHPLQLPXPGHGXFWLEOH            IRU\RXUVHOI\RXUVSRXVHDQGRUGHSHQGHQWV
+2ႈFH%R[WKLVH[HPSWLRQZLOOQRWEHDOORZHG            LVPD[LPXPGHGXFWLEOHLVDQGWKH            &RPSOHWHWKHZRUNVKHHWRQSDJHRIWKHERRNOHW
+                                                         PD[LPXPRXWRISRFNHWH[SHQVHLV7KH               WRGHWHUPLQH\RXUGHGXFWLRQ
+,I\RXOLYHGZLWKLQWKHFLW\OLPLWVRI7H[DUNDQD       FRQWULEXWLRQOLPLWDWLRQIRUDQ\PRQWKLVWKHDPRXQW
+$UNDQVDV\RXDUHDOORZHGDIXOOH[HPSWLRQIURP         HTXDOWRRIRIWKHDQQXDOGHGXFWLEOHIRUDQ       LINE 10. ,I \RX ZHUH VHOIHPSOR\HG DQG
+$UNDQVDV LQFRPH WD[  3DUW \HDU 7H[DUNDQD         LQGLYLGXDOZLWKVHOIRQO\FRYHUDJHDQGRI         FRQWULEXWHGWRD³.HRJK´+5UHWLUHPHQWSODQ
+UHVLGHQWVFODLPWKHH[HPSWLRQRQO\RQLQFRPH            RIWKHDQQXDOGHGXFWLEOHIRUIDPLO\FRYHUDJH1HZ          RUD6,03/(SODQHQWHUWKHWRWDOFRQWULEXWLRQV
+HDUQHGZKLOHDUHVLGHQWRI7H[DUNDQD$UNDQVDV          $UFKHU06$VPD\QRWEHHVWDEOLVKHGDIWHU              7KHDPRXQWRIWKHGHGXFWLRQGHSHQGVXSRQWKH
+,I\RXOLYHGLQWKHFLW\OLPLWVRI7H[DUNDQD7H[DV    EXWFRQWULEXWLRQVFDQEHPDGHWRH[LVWLQJDFFRXQWV         W\SHRISODQ
+\RXPD\GHGXFWWKHLQFRPH\RXHDUQHGLQWKHFLW\        LINE 5.&RQWULEXWLRQWRD+HDOWK6DYLQJV$FFRXQW          LINE 11.(QWHUWKHWRWDOSHQDOWLHVSDLGIRUHDUO\
+OLPLWVRI7H[DUNDQD$UNDQVDV$OORWKHU$UNDQVDV       +6$ 7REHHOLJLEOHDWD[SD\HUPXVWKDYHKDG            ZLWKGUDZDORIFHUWL¿FDWHVRIGHSRVLW
+LQFRPHLVWD[DEOHWR\RX                                LQVXUDQFHFRYHUDJHXQGHUD+'+3RQO\$+'+3ZLOO
+                                                                                                                     LINE 12. ,I \RX SDLG DOLPRQ\ RU VHSDUDWH
+LINE 2.  ,I \RX PDGH FRQWULEXWLRQV WR D          KDYHWKHIROORZLQJGHGXFWLRQVDQGOLPLWDWLRQV  IRU
+                                                                                                                     PDLQWHQDQFHDVWKHUHVXOWRIDFRXUWRUGHUHQWHU
+WXLWLRQVDYLQJVDFFRXQWHVWDEOLVKHGXQGHUWKH           VHOIRQO\FRYHUDJHWKHPLQLPXPGHGXFWLEOHLV
+                                                                                                                     WKHWRWDODPRXQW(QWHUWKHQDPHDQG6RFLDO
+$UNDQVDV7D['HIHUUHG7XLWLRQ6DYLQJV3URJUDP           DQGWKHPD[LPXPRXWRISRFNHWH[SHQVHLV
+                                                                                                                     6HFXULW\1XPEHURIWKHSHUVRQ\RXSDLG
+HQWHUWKHDPRXQWKHUH7KHGHGXFWLEOHFRQWULEXWLRQ     DQG  IRUIDPLO\FRYHUDJHWKHPLQLPXPGHGXFWLEOH
+FDQQRW H[FHHG  SHU WD[SD\HU ,I \RX         LVDQGWKHPD[LPXPRXWRISRFNHWH[SHQVH            LINE 13. ,I \RX KDYH DQ LQGLYLGXDO ZLWK
+FRQWULEXWHPRUHWKDQLQDWD[\HDU\RX          LV<RXFDQPDNHSUHWD[FRQWULEXWLRQV             GLVDELOLWLHVZKRTXDOL¿HVIRUWKHGHGXFWLRQ\RX
+FDQFDUU\IRUZDUGWKHDPRXQWRYHUWR             RIXSWRHDFK\HDU IRUIDPLOLHV WR         FDQWDNHDQDGMXVWPHQWIURPLQFRPHRI
+WKHQH[WVXFFHHGLQJWD[\HDUV 7KHGHGXFWLEOH         FRYHUKHDOWKFDUHFRVWV,QGLYLGXDOVZKRUHDFKHG          IRUHDFKLQGLYLGXDOZLWKGLVDELOLWLHV$WWDFK)RUP
+FRQWULEXWLRQVIRUDWD[GHIHUUHGWXLWLRQVDYLQJV        DJHE\WKHHQGRIWKHWD[\HDUFDQLQFUHDVHWKHLU       $5'&
+SURJUDPHVWDEOLVKHGE\DQRWKHUVWDWHWKDWLVUROOHG     DQQXDOFRQWULEXWLRQE\IRU0D[LPXP
+                                                                                                                     L I N E 1 4 . ,I \RX SDLG XQUHLPEXUVHG
+RYHULQWRDQ$UNDQVDV7D['HIHUUHG7XLWLRQ6DYLQJV      FRQWULEXWLRQVDOORZHGWRDQ+6$DUHUHGXFHGE\
+                                                                                                                     H[SHQVHVIRU\RXUVHOIRURQHRI\RXUGHSHQGHQWV
+SURJUDPVKDOOQRWH[FHHGSHUWD[SD\HULQ         DQ\FRQWULEXWLRQVPDGHWRDQ$UFKHU06$$WWDFK
+                                                                                                                     UHODWHGWRWKHGRQDWLRQRIDQRUJDQ\RXPD\WDNHD
+WKHWD[\HDULQZKLFKLWZDVUROOHGSURYLGHGWKDWWKH   IHGHUDO)RUP
+                                                                                                                     WD[GHGXFWLRQXSWR7KHGHGXFWLRQGRHV
+UROOHGRYHUDPRXQWZDVQRWSUHYLRXVO\GHGXFWHGLQ       LINE 6. <RX PD\ WDNH DQ DGMXVWPHQW IRU               QRWDSSO\WRRUJDQVKDUYHVWHGIURPDGHFHDVHG
+FRPSXWLQJ$UNDQVDVWD[DEOHLQFRPHLQDSULRU\HDU      LQWHUHVW SDLG RQ VWXGHQW ORDQV LI DOO RI WKH       GRQRU)RUPRUHGHWDLOVVHH)RUP$52',I
+)RU7XLWLRQ6DYLQJV3URJUDPVHVWDEOLVKHGLQRWKHU       IROORZLQJDSSO\                                            \RXTXDOLI\FRPSOHWHDQGDWWDFK)RUP$52'
+VWDWHVDGHGXFWLRQRIXSWRLVDOORZHGLIWKH
+                                                         <RX SDLG LQWHUHVW LQ  RQ D TXDOLILHG
+DPRXQWLVQRWGHGXFWHGRQWKHRWKHUVWDWH¶VLQFRPH                                                                  LINE 15. ,I\RXKDYHPLOLWDU\UHVHUYHH[SHQVHV
+WD[HV4XDOL¿HGZLWKGUDZDOVIURPDWXLWLRQVDYLQJV      VWXGHQWORDQ
+                                                                                                                     enter the total amount.
+DFFRXQW HVWDEOLVKHG XQGHU WKH$UNDQVDV7D[           <RXU¿OLQJVWDWXVLVDQ\VWDWXVRWKHUWKDQPDUULHG
+                                                         ¿OLQJVHSDUDWHO\RQGLႇHUHQWUHWXUQV 6WDWXV             LINE 16. ,I\RXKDYHUHIRUHVWDWLRQGHGXFWLRQV
+'HIHUUHG 7XLWLRQ 6DYLQJV 3URJUDP RU D
+                                                                                                                     enter the total amount.
+WD[GHIHUUHGWXLWLRQVDYLQJVSURJUDPHVWDEOLVKHG        <RXU$*,LVOHVVWKDQLI¿OLQJ6WDWXV
+E\DQRWKHUVWDWHZLOOEHH[HPSWIURP$UNDQVDV           RULI¿OLQJ6WDWXVRU6WDWXV         LINE 17. ,I \RX DUH D WHDFKHU DQG KDYH
+LQFRPH WD[ ZLWK UHVSHFW WR WKH GHVLJQDWHG         ¿OHUVQRWHWKDWWKLVLVDFRPELQHGLQFRPHDPRXQW          XQUHLPEXUVHG  H[SHQVHV IRU \RXU FODVVURRP
+EHQH¿FLDU\¶VLQFRPH                                     <RXDUHQRWFODLPHGDVDGHSHQGHQWRQDQRWKHU            \RXPD\EHDEOHWRFODLPDWD[GHGXFWLRQ)RU
+LINE 3.&RQWULEXWLRQWRDQ,QGLYLGXDO5HWLUHPHQW       WD[SD\HU¶VWD[UHWXUQ                                PRUHGHWDLOVVHH)RUP$5&(,I\RXTXDOLI\
+$FFRXQW ,5$ ,I\RXFRQWULEXWHGWR\RXURZQ,5$      )LJXUH \RXU DOORZDEOH GHGXFWLRQ XVLQJ WKH             FRPSOHWHDQGDWWDFK)RUP$5&(
+certain limitations may apply to the amount you          ZRUNVKHHWRQSDJHRIWKHERRNOHWDo not                LINE 18.$%/( &RQWULEXWLRQV ,I \RX PDGH
+PD\XVHDVDQDGMXVWPHQWWRLQFRPH,IQHLWKHU         enter more than $2,500 on AR1000ADJ.                        FRQWULEXWLRQV WR D GLVDELOLW\ VDYLQJV DFFRXQW
+\RXQRU\RXUVSRXVHZDVFRYHUHGE\DQHPSOR\HU                                                                      HVWDEOLVKHGXQGHUWKH$FKLHYLQJ$%HWWHU/LIH
+                                                         LINE 7. &RQWULEXWLRQV PDGH WR D ORQJWHUP
+SURYLGHGUHWLUHPHQWSODQWKHHQWLUHFRQWULEXWLRQLV    LQWHUJHQHUDWLRQDOWUXVW7KLVLVDWUXVWHVWDEOLVKHG      ([SHULHQFH 3URJUDP $%/(  HQWHU KHUH7KH
+GHGXFWLEOHXSWRHDFKIRUDOO¿OLQJVWDWXVHV    IRUDQLQGLYLGXDOXQGHUDJHWRSURYLGHIXQGV            GHGXFWLEOHFRQWULEXWLRQFDQQRWH[FHHGPRUHWKDQ
+,IHLWKHU\RXRU\RXUVSRXVHZDVFRYHUHGE\VXFK        IRUWKHPLQRU¶VUHWLUHPHQW7KHWUXVWHHPXVWEH            SHUWD[SD\HULQDWD[\HDU,I\RXFRQWULEXWH
+DSODQWKHDPRXQWRIWKHGHGXFWLRQGHSHQGVRQ          D UHVLGHQW RI$UNDQVDV DQG FDQQRW GLVWULEXWH          PRUHWKDQLQDWD[\HDU\RXFDQFDUU\
+WKHDPRXQWRI\RXU$GMXVWHG*URVV,QFRPH $*,           DQ\RIWKHWUXVWIXQGVWRWKHEHQH¿FLDU\XQWLOWKH         IRUZDUGWKHDPRXQWRYHUWRWKHQH[W
+EHIRUHWKH,5$GHGXFWLRQDVVKRZQLQWKHWDEOHRQ      EHQH¿FLDU\UHDFKHVDJH&RQWULEXWLRQVDUH              VXFFHHGLQJWD[\HDUV
+SDJHRIWKHERRNOHW8VHWKLVWDEOHDORQJZLWK       OLPLWHGWRSHU\HDU
+\RXU$UNDQVDV$*,WRGHWHUPLQH\RXUDOORZDEOH                                                                       LINE 19. 7RWDO$GMXVWPHQWV$GG/LQHVWKURXJK
+                                                         LINE 8. (PSOR\HHVDQGVHOIHPSOR\HGSHUVRQV
+GHGXFWLRQ&DWFKXS&RQWULEXWLRQV,QGLYLGXDOV                                                                     DQGHQWHURQWKLVOLQHDQGRQ)RUPV$5)
+                                                         FDQGHGXFWFHUWDLQPRYLQJH[SHQVHVLQFXUUHG
+ZKRWXUQHGEHIRUHWKHFORVHRIWKHWD[\HDU                                                                      RU$515/LQH
+                                                         in 2022.
+AR1000ADJ Inst. (R 10/24/2022)
+

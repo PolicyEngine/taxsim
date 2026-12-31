@@ -1,0 +1,78 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/KS/2025/scha25.pdf
+SHA-256 of the PDF: a840c789b187d26b045a88c592c0e1a9f54fd1dd7800b1fe4bbcc8ee66c938aa
+
+SCHEDULE A                                                                                              2025
+                                                                                                                                                                                   Sch A
+                                                                                                                                                                                   110325
+DO NOT STAPLE
+                                   KANSAS ITEMIZED DEDUCTIONS SCHEDULE
+                                                                                                                                           Enter the first four letters of your last name.
+Your First Name                                         Initial     Last Name                                                              Use ALL CAPITAL letters.
+
+
+                                                                                                                                           Your Social
+                                                                                                                                           Security number
+Spouse’s First Name                                     Initial     Last Name
+                                                                                                                                           Enter the first four letters of your spouse’s
+                                                                                                                                           last name. Use ALL CAPITAL letters.
+
+                                                                                                                                           Spouse’s Social
+      Check this box if you claimed itemized deductions on your federal return                                                             Security number
+
+
+
+
+Medical and         1.    Medical and dental expenses (see instructions) .........................................................................                           1
+Dental                                                                                                                                                                       2
+Expenses             2.   Enter your adjusted gross income amount from Form 1040 or 1040-SR, line 11b......................
+
+(I.R.C. § 213)       3.   Multiply line 2 by 7.5% (0.075) .....................................................................................................              3
+                     4. Total medical and dental expenses allowed (subtract line 3 from line 1. If line 3 is more                                                            4
+                        than line 1, enter zero)...............................................................................................................
+
+Taxes you            5.    State and local real estate taxes (see instructions) ....................................................................                         5
+Paid
+                     6.    State and local personal property taxes ......................................................................................                    6
+(I.R.C. § 164(a))
+                     7.    Total taxes you paid (add lines 5 and 6) ...................................................................................                      7
+
+
+Interest You         8.     Home mortgage interest and points. If you didn’t use all of your home mortgage loan(s) to buy,
+Paid
+(I.R.C. § 163(h))
+                            build, or improve your home, check this box ..............................................................................
+                                                                                                                                                                             o
+                            8.a. Home mortgage interest and points reported to you on Form 1098 (see instructions if
+                                 limited) ................................................................................................................................   8a
+
+                            8.b. Home mortgage interest NOT reported to you on Form 1098
+                                 (see instructions if limited)...................................................................................................            8b
+
+                                  If paid to the person from whom you bought the home, show that person’s name,
+                                  identifying number and address: ___________________________________________
+
+                                   _____________________________________________________________________
+                                                                                                                                                                             8c
+                            8.c. Points not reported to you on Form 1098 (see instructions for special rules) ....................
+
+                            8.d. Reserved .............................................................................................................................      8d
+
+
+                     9.     Total interest you paid (add lines 8a through 8d) .....................................................................                          9
+
+
+Gifts to            10.    Gifts by cash or check (see instructions if you made any gift of $250 or more .                                                                   10
+Charity
+                    11.    Gifts made other than by cash or check (see instructions if you made any gift of $250 or more)                                                    11
+(I.R.C. § 170)
+                    12.    Carryover from prior year ............................................................................................................            12
+
+                    13.    Total gifts to charity (add lines 10 through 12) .........................................................................                        13
+
+Total Kansas 14.           Total Kansas Itemized Deductions (add lines 4, 7, 9 and 13. Enter the result here and on
+Itemized                   line 4, form K-40 .........................................................................................................................       14
+Deductions
+
+
+                              IMPORTANT: You must enclose all supportive documentation where indicated in the instructions.
+

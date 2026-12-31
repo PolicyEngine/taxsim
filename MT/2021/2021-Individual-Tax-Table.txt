@@ -1,0 +1,40 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MT/2021/2021-Individual-Tax-Table.pdf
+SHA-256 of the PDF: 9080d71a5d4b4b9446e5791b98bd920c7dc4858109f80086d37b809190088528
+
+2021 Montana Income Tax Tables, Exemptions and
+Deductions
+2021 Individual, Estate and Trust, and Pass-Through Income Tax Rates
+If your taxable       But not more than          Your tax is this             Minus
+income is more than                              percent of your
+                                                 taxable income
+$0                    $3,100                     1%                           $0
+$3,100                $5,500                     2%                           $31
+$5,500                $8,400                     3%                           $86
+$8,400                $11,400                    4%                           $170
+$11,400               $14,600                    5%                           $284
+$14,600               $18,800                    6%                           $430
+$18,800                                          6.9%                         $599
+
+2021 Individual Deductions and Exemptions
+Deduction or Exemption Type                                         Amount
+Maximum Standard                Single                              $4,830
+Deduction                       Married Filing Separately           $4,830
+                                Married Filing Jointly              $9,660
+                                Head of Household                   $9,660
+Minimum Standard                Single                              $2,140
+Deduction                       Married Filing Separately           $2,140
+                                Married Filing Jointly              $4,280
+                                Head of Household                   $4,280
+Personal Exemption                                                  $2,580
+Partial Pension and          Maximum Exemption                      $4,400
+Annuity Exemption            Federal AGI Phase-out Amount           $36,700
+Capital Gains Tax Credit                                            2%
+Montana Medical Savings Account Contribution Limit                  $4,000
+
+
+
+
+                                           MTRevenue.gov
+                                           (406) 444-6900
+                                           TDD Montana Relay 711
+

@@ -1,0 +1,339 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NY/2022/it214i_2022.pdf
+SHA-256 of the PDF: 9654729ba9586e2aad1f03f506d20cbd2b94f2312f321a8d3aba98c48fa1d48c
+
+                                                                                                                                    IT-214-I
+                        Department of Taxation and Finance
+
+                        Instructions for Form IT-214
+                        Claim for Real Property Tax Credit for Homeowners and Renters
+Did you know? You may choose direct deposit of all or part of your New         Where and when do I file Form IT-214?
+York State personal income tax refund in up to three New York State            If you are filing a New York State income tax return, the due date
+529 college savings accounts (NYS 529 accounts). If you choose direct          and mailing address are the same for Form IT-214. Simply submit
+deposit of your refund into a NYS 529 account, you must file Form IT-214       Form IT-214 with your return.
+with a completed Form IT-201, Resident Income Tax Return (even if you
+are not otherwise required to file a New York State return), and attach        If you are filing Form IT-214 by itself, send it to: NYS Tax Processing,
+Form IT-195, Allocation of Refund. There is no minimum deposit into            PO Box 15192, Albany NY 12212-5192. File your 2022 claim after
+the College Savings Program Direct Plan. The minimum deposit into              January 1, 2023, but not later than April 15, 2026.
+the Advisor Guided College Savings Program is $25. For information
+                                                                               The deadlines for previous years are as follows:
+about filing Forms IT-201 and IT-195, see Form IT-201-I, Instructions for
+Form IT-201.                                                                               Year                 Last date to file:
+                                                                                           2019                 July 17, 2023
+For information about the NYS 529 college savings program, visit their                     2020                 May 17, 2024
+website at www.nysaves.org.                                                                2021                 April 15, 2025
+
+General information                                                            How to fill in Form IT-214
+                                                                               Follow these guidelines:
+What is the real property tax credit?
+                                                                               • Use black ink only (no red or other color ink or pencils) to print or type
+The real property tax credit may be available to New York State residents
+                                                                                 all entries.
+who have household gross income of $18,000 or less, and pay real
+property taxes or rent for their residences, or both. If all members of your   • Do not write in dollar signs, commas, decimal points, dashes, or
+household are under age 65, the credit can be as much as $75. If at least        slashes when making entries.
+one member of your household is age 65 or older, the credit can be as          • When entering amounts on this claim, enter whole dollar amounts only
+much as $375.                                                                    (zeros have been preprinted). Use the following rounding rules when
+                                                                                 entering your amounts; drop amounts below 50 cents and increase
+Do I qualify for this credit?                                                    amounts from 50 to 99 cents to the next dollar. For example, $1.39
+To qualify for the real property tax credit, you must meet all of these          becomes $1 and $2.50 becomes $3.
+conditions for tax year 2022:                                                  • Mark an X to fill in boxes as appropriate. Do not use a check mark.
+• Your household gross income was $18,000 or less.                               Keep your entries inside the boxes.
+• You occupied the same New York residence for six months or more.
+• You were a New York State resident for all of 2022.
+                                                                               Specific instructions
+• You could not be claimed as a dependent on another taxpayer’s                Step 1 – Enter identifying information
+  federal income tax return.                                                   Enter the following in the spaces provided:
+• Your residence was not completely exempted from real property taxes.         • Name: First name, middle initial, and last name for you, and, if you are
+• The current market value of all real property you owned, such as               filing a joint claim, your spouse.
+  houses, garages, and land, was $85,000 or less.                              • Date(s) of birth and Social Security number(s): Enter your date
+• Additionally, you must meet all the conditions listed under either             of birth and Social Security number (SSN) in the spaces beside your
+  Homeowners or Renters below:                                                   name. Enter all four digits for the year. If you are married filing a
+                                                                                 joint claim, also enter your spouse’s date of birth and Social Security
+  Homeowners                                                                     number.
+  – You or your spouse paid real property taxes.                               • Mailing address: PO Box or street address, city, state, ZIP code,
+  – Any rent you received for nonresidential use of your residence was           and country where you wish to receive your mail (refund and
+    20% or less of the total rent you received.                                  correspondence). Do not abbreviate the country name.
+  Renters                                                                        Foreign addresses: Enter the information in the following order: city,
+  – You or a member of your household paid rent for your residence.              abbreviation for the province or state, postal code (follow the country’s
+                                                                                 practice), and country. Do not abbreviate the country name.
+  – The average monthly rent you and other members of your
+    household paid was $450 or less, not counting charges for heat,              If you move, notify the U.S. Postal Service of the new address.
+    gas, electricity, furnishings, or board.                                   • New York State county of residence: Enter the county in New York
+                                                                                 State where you lived on December 31, 2022.
+How do I claim the credit?                                                       If you live in New York City, enter one of the following county names:
+Complete Form IT-214, Claim for Real Property Tax Credit for                               If you live in       enter county
+Homeowners and Renters, and submit it with your New York State
+                                                                                           Bronx                Bronx
+personal income tax return, Form IT-201. If you don’t have to file a
+                                                                                           Brooklyn             Kings
+New York return, but you qualify for this credit, just complete and file
+                                                                                           Manhattan            New York
+Form IT-214 to claim a refund of the credit.
+                                                                                           Queens               Queens
+Only one credit is allowed per household. If more than one household                       Staten Island        Richmond
+member qualifies for the credit, you may divide the credit. Each member        • Street address: Next, enter the street address of the New York
+of your household who qualifies for the credit has to file a separate            residence that qualifies you for this credit if it is different from your
+Form IT-214 (see the line 33 instructions for division of the credit).           current mailing address or if your mailing address is a PO box. If not,
+However, if you and your spouse are filing a joint return, you must              enter the word same on the street address line.
+file a joint claim on Form IT-214. The term spouse should be read as
+gender-neutral and includes a person in a marriage with a same-sex spouse.
+                                                                               Step 2 – Determine eligibility
+You cannot file a claim for the real property tax credit for a taxpayer who    Answer the questions on lines 1 through 4.
+died before filing a 2022 New York State personal income tax return or
+Form IT-214.                                                                   Line 5 – The management of your housing facility can tell you if the
+                                                                               facility is completely exempt from paying real property taxes. If you mark
+Amending Form IT-214 – If you need to amend a claim, write Amended             the Yes box on line 5, you cannot claim this credit.
+at the top of a blank Form IT-214 for that year and complete the form with
+the corrected information.
+Page 2 of 4     IT-214-I (2022)
+Line 6 – Generally, residents of nursing homes do not qualify for this            •   workers’ compensation;
+credit because the nursing home is considered one household, and the              •   support money, including foster care support payments;
+residents’ combined income and rent expense usually exceed the limits set
+for this credit. If you are a resident of a nursing home, you must submit a       •   income earned abroad exempted by section 911 of the IRC;
+statement explaining how your household does not exceed the income level          •   nontaxable strike benefits; and
+of $18,000 or the average monthly rent of $450.                                   •   the gross amount of loss-of-time insurance (for example, an accident
+Line 7 – Enter the name, Social Security number, and date of birth                    or health insurance policy and disability benefits received under a
+(mmddyyyy) of any household member who is filing Form IT-214 and was                  no-fault automobile policy, etc.).
+65 or older on January 1, 2023. If more than one household member is              Do not include food stamps, Medicare, Medicaid, scholarships, grants,
+over age 65, enter only one on this line and all others on line 8.                surplus food, or other relief in kind. Do not include payments made to
+Household members include all who share your residence and its                    veterans under the Federal Veterans’ Dioxin and Radiation Exposure
+furnishings, facilities, and accommodations, whether they are related to          Compensation Standards Act because of exposure to herbicides
+you or not.                                                                       containing dioxin (agent orange), or pursuant to certain agent orange
+                                                                                  product liability litigation. Also do not include payments made to
+However, tenants, subtenants, roomers, or boarders are not members                individuals because of their status as victims of Nazi persecution as
+of your household unless they are related to you in one of the following          defined in federal Public Law 103-286.
+ways:
+                                                                                  Line 16 – Your household gross income cannot be an amount less than
+• A child or the descendant of a child;                                           zero. If the amount is less than zero, enter 0 on line 16.
+• A stepchild;
+                                                                                  Line 17 – From Table 1 below, enter the rate that applies to your
+• A sibling or stepsibling;                                                       household gross income (line 16).
+• A parent or the ancestor of a parent;
+• A stepparent;                                                                                                    Table 1
+• A sibling’s child;                                                                       If the amount on line 16 is: Your rate is:
+• A parent’s sibling; or                                                                            $   0 to $ 3,000		         .035
+                                                                                                  $ 3,001 to $ 5,000		         .040
+• An individual married to a child or sibling.
+                                                                                                  $ 5,001 to $ 7,000		         .045
+No one can be a member of more than one household at one time.                                    $ 7,001 to $ 9,000		         .050
+                                                                                                  $ 9,001 to $11,000		         .055
+Line 8 – Enter the name, Social Security number, and date of birth                                $11,001 to $14,000		         .060
+(mmddyyyy) of all household members not included on line 7 who lived in                          $14,001 to $18,000		          .065
+the household in 2022. If you need more space, list additional names and
+the requested information in the same format on a separate sheet (be
+sure to include your name and Social Security number) and submit it with          Step 4 – Compute real property tax
+Form IT-214.                                                                      A residence is a dwelling that you own or rent, and up to one acre of
+                                                                                  land around it. It must be located in New York State. If your residence is
+Step 3 – Determine household gross income                                         on more than one acre of land, only the amount of real property taxes
+Note: If someone was a member of your household for only part of the              or rent paid that applies to the residence and only one acre around it
+tax year, include on lines 9 through 15 the income he or she received             may be used to figure the credit. (If you do not know how much rent or
+while a member of your household.                                                 real property tax you paid for the one acre surrounding your residence,
+                                                                                  contact your local assessor.) Each residence within a multiple dwelling
+Line 9 – Federal adjusted gross income (FAGI) includes but is not limited         unit may qualify. A condominium, a cooperative, or a rental unit within a
+to: wages, salaries, tips; taxable interest income; ordinary dividends;           single dwelling is also a residence.
+capital gain distributions; taxable amount of pensions and annuities; and
+taxable amount of Social Security benefits.                                       A trailer or mobile home that is used only for residential purposes is also
+                                                                                  a residence if the trailer or mobile home is assessed for real property tax
+Note: For 2022, certain taxpayers (partners, shareholders, or                     purposes.
+beneficiaries in a fiscal year entity) are required to file Form IT-558. If you
+or any member of your household filed Form IT-558, you must use the               Lines 19 through 22 are for renters only; homeowners skip to line 23.
+New York recomputed FAGI (IT-201 or IT-203, line 19a) when calculating            Line 19 Renters: Enter the total rent that you and all members of your
+the line 9 amount.                                                                household paid during 2022; do not include any subsidized part of your
+Enter the total FAGI or recomputed FAGI for all members of your                   rental charge. If any part of your residence was rented by someone who
+household from your federal or New York returns. If you or any member             was not a member of your household, do not include the rent paid by this
+of your household does not have to file a federal or New York State               individual on line 19.
+return, use the instructions for the federal forms to calculate your federal      Line 20 – Adjusted rent is the rent paid after subtracting any charges for
+adjusted gross income.                                                            heat, gas, electricity, furnishings, and board.
+Line 10 – The most common New York State additions to FAGI are                    If you moved from one rented residence to another rented residence,
+interest on federal and other states’ bonds; public employees 414(h)              calculate the adjusted rent for each residence. Add the total adjusted rent
+retirement contributions; and NYC flexible benefit program contributions.         for all rented residences and enter on line 20.
+See lines 20 through 23 of Form IT-201. For a full list of the additions,
+see the instructions for Form IT-201 and Form IT-225, New York State              Line 22 – Only 25% of your adjusted rent is considered real property
+Modifications, and its instructions.                                              taxes paid. Multiply the amount on line 20 by 25% (.25).
+
+Line 11 – Enter on line 11 Social Security payments not included on               Lines 23 through 27 are for homeowners only; renters skip to Step 5.
+line 9, including all payments received under the Social Security Act             Line 23 Homeowners: Enter any real property taxes paid for your
+and veterans disability pensions, reduced by any Medicare premiums                residence by you or your spouse during 2022 to a county, city, town,
+deducted from your benefit, reported on federal Form SSA-1099, Social             village, or school district. In computing the amount of taxes paid, you
+Security Benefit Statement.                                                       must reduce taxes paid by any School Tax Relief (STAR) credit (Tax Law
+Line 14 – Enter cash public assistance and relief (for example, cash grants       section 606(eee)). Do not include any penalty and interest charges.
+to clients, emergency aid to adults, value of food vouchers received by           Real property taxes paid are all current, prior, and prepaid real property
+clients, etc.). Do not include amounts received from the Home Energy              taxes, special ad valorem levies and assessments levied upon a
+Assistance Program (HEAP) or medical assistance for the needy.                    residence owned or previously owned by a qualified taxpayer (or spouse,
+Line 15 – Other income may include:                                               if the spouse occupied the residence for at least six months) and paid
+                                                                                  during the tax year.
+• nontaxable interest received from New York State, its agencies,
+  instrumentalities, public corporations, or political subdivisions;
+                                                                                                                           IT-214-I (2022)     Page 3 of 4
+Real property taxes paid also include any real estate taxes allowed (or         If the amount on           and you made an          and you did not make
+which would be allowable if the taxpayer had filed a return on a cash           line 16 is:                entry on line 7,         an entry on line 7,
+basis) as a deduction for tenant-stockholders in a cooperative housing                                     enter on line 32:        enter on line 32:
+corporation under IRC section 216.
+                                                                                   $   0   to    1,000		            $375                       $75
+If any part of your residence was owned by someone who was not a                   1,001   to    2,000               358                        73
+member of your household, include only the real property taxes paid that           2,001   to    3,000               341                        71
+apply to the part you and other qualified members of your household own.           3,001   to    4,000               324                        69
+If your residence was part of a larger unit, include only the amount of            4,001   to    5,000               307                        67
+real property taxes paid that can be reasonably applied to your residence.         5,001   to    6,000               290                        65
+                                                                                   6,001   to    7,000               273                        63
+If you owned and occupied more than one residence during the tax year,             7,001   to    8,000               256                        61
+add together the prorated part of real property taxes paid for the period          8,001   to    9,000               239                        59
+you occupied each residence.                                                       9,001   to   10,000               222                        57
+Line 24 – Enter any special assessments, but do not include any penalty           10,001   to   11,000               205                        55
+and interest charges.                                                             11,001   to   12,000               188                        53
+                                                                                  12,001   to   13,000               171                        51
+Line 26 Option for homeowners age 65 or older – If you are a                      13,001   to   14,000               154                        49
+homeowner age 65 or older, you may elect to include real property taxes           14,001   to   15,000               137                        47
+not paid due to the exemption from tax under the Real Property Tax                15,001   to   16,000               120                        45
+Law (RPTL) section 467. However, if you choose to include this amount             16,001   to   17,000               103                        43
+on line 26, your credit before limitation will be 25% (instead of 50%) of         17,001   to   18,000                86                        41
+your eligible real property taxes. Complete the Worksheet below to see
+if including the exemption amount on this line will result in a greater tax     Line 33 – If more than one member of your household is filing
+credit.                                                                         Form IT-214, you can divide the line 33 amount equally among all filers,
+If you do not know the amount exempted from tax, contact your local             or you can divide the amount any way you want if you each agree to
+assessor. Do not include the veterans’ tax exemption or the STAR                the amount of your share and submit a copy of the agreement with
+exemption on this line.                                                         your Form IT-214. Enter only your share of the credit on line 33 (and on
+                                                                                your return if you have to file one). If you are married and filing a joint
+                                        Worksheet                               Form IT-214, do not divide the credit.
+
+ a) Enter the amount from line 25 of                                            If you are filing this claim with your New York State income tax
+		 Form IT-214. .......................................................... a    return, enter the line 33 amount on Form IT-201, line 67.
+
+    b) Enter the RPTL section 467 exemption amount. ...... b                    If you are not submitting your claim with an income tax return, you
+                                                                                must mark an X in only one box below line 33 to indicate your refund
+    c) Add lines a and b................................................... c   choice. You have two ways to receive your refund: direct deposit into
+    d) Enter the amount from line 18 of Form IT-214....... d                    your bank account or paper check by mail.
+    e) Subtract line d from line c. ..................................... e     Direct deposit – The Tax Department will deposit the amount of your
+                                                                                refund into your bank account. Direct deposit is secure and is the fastest
+     f) Multiply line e by 25% (.25).................................... f
+                                                                                way to get your refund.
+    g) Subtract line d from line a...................................... g
+                                                                                Paper check refunds – We will mail your refund check to the mailing
+    h) Multiply line g by 50% (.5)...................................... h      address entered on your claim. Paper checks for joint filers will be issued
+                                                                                with both names and must be signed by both spouses. Paper checks take
+  If line f is larger than line h, enter the RPTL section 467
+                                                                                weeks to be processed, printed, and mailed.
+  exemption amount on line 26.
+  If line h is larger than line f, leave line 26 blank.                         Step 6 – Enter account information for direct deposit
+                                                                                (skip Step 6 if you are filing Form IT-214 with your NYS
+                                                                                income tax return)
+Step 5 – Compute credit amount                                                  If you marked the box that indicates your refund would go to an account
+Line 28 – If you rented your residence for all of 2022, enter the amount        outside the U.S., stop. Do not complete lines 34a, 34b, or 34c (see Note
+from line 22.                                                                   below). All others, supply the information requested for lines 34a, 34b,
+If you owned your residence for all of 2022, enter the amount from              and 34c.
+line 27.                                                                        Note: Banking rules prohibit us from honoring requests for direct deposit
+If you owned your residence for part of the tax year and rented your            when the funds for your refund would go to an account outside the U.S.
+residence for part of the tax year, add the amount from line 27 to the          Therefore, if you marked this box, we will send a check to the mailing
+amount from line 22. Enter the total on line 28.                                address on your claim form.
+
+The amount on line 28 must be greater than zero to claim this credit. Do        If you chose direct deposit at line 33, enter your account information on
+not submit this form if line 28 is zero or less.                                line 34 for a fast and secure direct deposit of your refund. If you do not
+                                                                                enter complete and correct account information at line 34, the deposit
+Line 31 – If you entered an amount on line 26 for the exemption for             cannot be done, and you will receive a check in the mail.
+taxpayers 65 and older, multiply line 30 by 25% (.25). If you made no
+entry on line 26, multiply line 30 by 50% (.5) and enter the result.                  Use the sample image on page 4 as a guide; enter your own
+                                                                                      information exactly as it appears on your own check or bank
+Line 32 – The credit cannot be more than the amount listed in the               records. Do not enter the information from the sample check below.
+chart below that applies to your household. Select your household
+limitation from the proper column, and enter the credit limit on line 32.       Line 34a – Mark an X in the box for the type of account.
+                                                                                Line 34b – Enter your bank’s 9‑digit routing number (refer to your check
+                                                                                or contact your bank). The first two digits always begin with 01 through
+                                                                                12, or 21 through 32. On the sample check below, the routing number is
+                                                                                111111111.
+                                                                                Note: If your check states that it is payable through a bank different from
+                                                                                the one where you have your checking account, do not use the routing
+                                                                                number on that check. Instead, contact your bank for the correct routing
+                                                                                number to enter on line 34b.
+Page 4 of 4         IT-214-I (2022)
+Line 34c – Enter your account number.                                                                   Private delivery services – If you are not submitting your form by U.S.
+• If you marked personal or business checking on line 34a, enter the                                    Mail, see Publication 55, Designated Private Delivery Services, for the
+  account number shown on your checks.                                                                  address and other information.
+• If you marked personal or business savings on line 34a, enter your
+  savings account number from a preprinted savings account deposit                                      Paid preparer’s signature
+  slip, your passbook or other bank records, or from your bank.                                         If you pay someone to prepare your Form IT-214, the paid preparer must
+                                                                                                        also sign it and fill in the other blanks in the paid preparer’s area of your
+The account number can be up to 17 characters (both numbers and                                         form. A person who prepares your form and does not charge you should
+letters). Include hyphens (-) but omit spaces and special symbols. Enter                                not fill in the paid preparer’s area.
+the number from left to right. On the sample check below, the account
+number is 9999999999.                                                                                   Paid preparer’s responsibilities – Under the law, all paid preparers
+                                                                                                        must sign and complete the paid preparer section of the form. Paid
+                                                                                                        preparers may be subject to civil and/or criminal sanctions if they fail to
+            JOHN SMITH                                                                           X
+                                                                                                1234
+                                                                                                        complete this section in full.
+            999 Maple Street
+                                                      e
+                                                   pl
+            Someplace, NY 10000                                                          15-0000/0000
+
+                                                                                                        When completing this section, enter your New York tax preparer
+                                                          Date
+                                                m
+            Pay to the
+            Order of                        Sa                                  $                       registration identification number (NYTPRIN) if you are required to have
+                                     Sample               Sample                          Dollars       one. If you are not required to have a NYTPRIN, enter in the NYTPRIN
+                                     routing              account
+            SOME BANK                number               number                                        excl. code box one of the specified 2-digit codes listed below that
+            Someplace, NY 10000
+            For                                                           Do not include the
+                                                                                                        indicates why you are exempt from the registration requirement. You
+                                                                           check number                 must enter a NYTPRIN or an exclusion code. Also, you must enter your
+                                                       X
+                                                                                                        federal preparer tax identification number (PTIN) if you have one; if not,
+                  111111111       9999999999          1234
+
+          Note: The routing and account numbers may appear in different places on your check.
+                                                                                                        you must enter your Social Security number.
+The department will not notify you that your refund of real property tax
+credit has been deposited. Any refund to which you may be entitled will                                  Code Exemption type                 Code Exemption type
+be reflected in your bank statement. However, if the amount we deposit is
+different from the amount of real property tax credit you claimed on your                                 01     Attorney                      02    Employee of attorney
+Form IT-214, we will send you a written explanation of the adjustment                                     03     CPA                           04    Employee of CPA
+within two weeks from the date your refund of your real property tax credit
+is deposited.                                                                                             05     PA (Public Accountant)        06    Employee of PA
+
+For information relating to collection of debts and disclaiming of spouse’s                               07     Enrolled agent                08    Employee of enrolled agent
+debt, see the instructions for Form IT-201.                                                               09     Volunteer tax preparer        10    Employee of business
+                                                                                                                                                     preparing that business’
+Third-party designee                                                                                                                                 return
+Complete this section only if you are not filing this claim with your New
+York State personal income tax return.                                                                  See our website for more information about the tax preparer registration
+Do you want to authorize a friend, family member, return preparer, or any                               requirements.
+other person (third-party designee) to discuss your claim with the New                                  Privacy notification
+York State Tax Department?
+                                                                                                        New York State Law requires all government agencies that maintain a
+If No, mark an X in the No box.                                                                         system of records to provide notification of the legal authority for any
+If Yes, mark an X in the Yes box. Print the designee’s name, phone                                      request for personal information, the principal purpose(s) for which the
+number, email address, and any five numbers the designee chooses                                        information is to be collected, and where it will be maintained. To view this
+as their personal identification number (PIN). If you want to authorize                                 information, visit our website, or, if you do not have Internet access, call
+the paid preparer who signed your claim to discuss it with the Tax                                      and request Publication 54, Privacy Notification. See Need help? for the
+Department, print the preparer’s name and phone number in the spaces                                    Web address and telephone number.
+for the designee’s name and phone number (you do not have to provide
+an email address or PIN).
+If you mark the Yes box, you (and your spouse, if filing a joint claim)
+                                                                                                         Need help?
+are authorizing the Tax Department to discuss with the designee any
+questions related to this claim. You are also authorizing the designee to
+                                                                                                                       Visit our website at www.tax.ny.gov
+give and receive confidential taxpayer information relating to:                                                        • get information and manage your taxes online
+• this claim, including missing information,                                                                           • check for new online services and features
+• the status of your claim or refund, and
+• any notices arising from this filing that you share with the designee                                  Telephone assistance
+    (they will not be sent to the designee).                                                             Automated income tax refund status:                       518-457-5149
+This authorization will not expire but will only cover matters relating to this                          Personal Income Tax Information Center:                   518-457-5181
+claim. If you decide to revoke this designee’s authority at any time, call us                            To order forms and publications:                          518-457-5431
+(see Need help?).
+                                                                                                         Text Telephone (TTY) or TDD                          Dial 7-1-1 for the
+You are not authorizing the designee to receive your refund, bind you to                                   equipment users                              New York Relay Service
+anything, or otherwise represent you before the Tax Department. If you
+want someone to represent you or perform services for you beyond the
+scope of the third-party designee, you must designate the person using                                  Note: If you need translation or interpretation services in your language,
+a power of attorney, (for example, Form POA-1, Power of Attorney).                                      see www.tax.ny.gov/language/ or call 518-453-8137.
+For additional information on third-party designees and other types of
+authorizations, visit our website.
+
+Step 7 – Sign and mail
+Sign Form IT-214 and submit it with the return you are filing. If you
+are not filing a return, mail Form IT-214 to: NYS Tax Processing,
+PO Box 15192, Albany NY 12212-5192. Be sure to keep a copy.
+

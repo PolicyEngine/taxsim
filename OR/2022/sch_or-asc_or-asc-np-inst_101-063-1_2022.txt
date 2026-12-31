@@ -1,0 +1,434 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/OR/2022/sch_or-asc_or-asc-np-inst_101-063-1_2022.pdf
+SHA-256 of the PDF: 82e1213de698421bf6b44b2a4146276ec2a3fb2b0620fac6aca8755aed446234
+
+                                Schedule OR-ASC and OR-ASC-NP Instructions                                           2022
+                                                                    filing jointly) were a student during the tax year, you may
+ New information                                                    be eligible to claim the WFHDC credit. Use Schedule OR-
+                                                                    WFHDC-ST in addition to Schedule OR-WFHDC to figure
+Additions                                                           your WFHDC credit. Begin by reading the instructions for
+                                                                    Schedule OR-WFHDC to see if you qualify.
+Pass-through Entity Elective (PTE-E) tax addition. If you
+were a member of a PTE who elected to pay Oregon’s PTE-E            PTE-E tax credit. If you were a member of a PTE who elected
+tax and the PTE claimed a deduction for PTE-E elective tax          to pay Oregon’s PTE-E tax, you may be entitled to a refund-
+on their federal return, you must report an addition on             able credit claimable on Schedule OR-ASC or OR-ASC-NP.
+Schedule OR-ASC or OR-ASC-NP. See Form OR-21 Instruc-               See Form OR-21 Instructions or Publication OR-17 for addi-
+tions or Publication OR-17 for additional information.              tional information.
+
+Subtractions
+                                                                    General instructions
+Oregon College or MFS 529 Savings Plan and ABLE
+account limits. If you made a contribution in a tax year that       Use the schedule that matches the return form you’re filing
+started before January 1, 2020, that was more than the max-         to identify adjustments, additions, subtractions, modifica-
+imum allowable subtraction for that year, you may carry             tions and credits.
+forward the amount not subtracted over the next four years.
+The maximum amount you can carry forward and subtract               • Form OR-40 filers: Use Schedule OR-ASC.
+on your 2022 return is $5,185 if you file a joint return and        • Form OR-40-N and Form OR-40-P filers: Use Schedule
+$2,590 for all others. The maximum applies to the combined            OR-ASC-NP.
+total of ABLE account and Oregon College or 529 Savings             Include the schedule when you file your return.
+Plan contributions carried forward.
+                                                                    If your schedule has more than one page, be sure that you
+Credits                                                             have included all pages and that they are all from the same
+                                                                    tax year. For example, if you are filing Schedule OR-ASC, in
+Oregon Individual Development Account (IDA) Initiative
+                                                                    the top left corner of the form it will say “2022 Schedule OR-
+Fund donation. You may now make a contribution to an
+                                                                    ASC” and how many pages are in that form. Double check
+Oregon IDA Initiative Fund up to April 15 and claim the
+                                                                    that you have included all pages and that all pages are for
+credit on your prior year’s return. See Publication OR-17 for
+additional information.                                             the tax year you are filing.
+
+Rural Health Practitioners Credit. Physicians who practice          Note for Schedule OR-ASC-NP filers: Just as it is on your
+emergency medicine in a frontier rural practice county are          nonresident or part-year resident return, the federal column
+no longer subject to the $300,000 adjusted gross income             is where you enter amounts that would be reported on your
+(AGI) limitation. See Publication OR-17 for additional              Oregon return if you were a full-year resident. The Oregon
+information.                                                        column is for reporting amounts for the part of the year you
+                                                                    were a resident or had income from Oregon sources when
+Refundable credits                                                  you were a nonresident.
+
+Earned income credit for ITIN filers. If you can’t claim the        Not enough room? Use extra copies of the schedule if
+federal earned income credit (EITC) or you can only claim           you need more space, and enter only the total(s) of the
+a portion of the federal EITC because you, your spouse, or          schedule(s) on your return. Include any extra copies of the
+your child(ren) do not have a Social Security number (SSN)          schedule when you file your return.
+that is valid for work or are using an individual taxpayer
+                                                                    Round all cents to the nearest dollar. For example, $99.49
+identification number (ITIN), you may qualify for the
+Oregon earned income credit for ITIN filers. See Schedule           becomes $99, and $99.50 becomes $100.
+OR-EIC-ITIN Instructions or Publication OR-17 for addi-             Codes. Every item entered on the schedule must be identi-
+tional information.                                                 fied with a numerical code. A list of these can be found in
+Working Family Household and Dependent Care Credit                  Publication OR-CODES, which you can download from our
+(WFHDC) for Students. The WFHDC credit is a refund-                 website or contact us to order. If you’re using the same code
+able credit available to low and middle-income working              for several amounts (other than code 802 or 815, for income
+families with qualifying expenses for household services            taxes paid to other states), total the amounts and enter the
+or dependent care. If you (or your spouse, if filing married        code only once.
+
+
+150-101-063-1 (Rev. 10-04-22)                                   1                  2022 Schedule OR-ASC and OR-ASC-NP Instructions
+                                                                       Step 1: Schedule OR-ASC: Enter the code and the
+ Section instructions                                                          amount of each subtraction in Section B.
+Follow the instructions below for completing each section                      Schedule OR-ASC-NP: Enter the code, the federal
+of the schedule. Explanations are provided for some items                      amount, and the Oregon amount for each subtrac-
+that are commonly claimed by many taxpayers. For more                          tion that isn’t listed on the return in Section C.
+details about these or other items, refer to Publication OR-17.                The federal and Oregon amounts may be differ-
+Note: The Adjustments and Modifications sections don’t                         ent, but the amount in the Oregon column can’t be
+apply to Schedule OR-ASC, they only apply to Schedule                          more than the amount in the federal column.
+OR-ASC-NP.
+                                                                               Use each code only once.
+
+Adjustments (codes 001–099)                                            Step 2: Enter the total(s) on Form OR-40, line 13; Form
+                                                                               OR-40-N or Form OR-40-P, lines 33F and 33S.
+Schedule OR-ASC-NP filers only: Section A
+                                                                      Interest and dividends on U.S. bonds and notes [code 315].
+Adjustments claimed on your federal return reduce your                Subtract interest and dividends from qualifying U.S. bonds
+federal taxable income. For detailed information, see                 reported on your federal return, such as interest from U.S.
+“Adjustments” in Publication OR-17.
+                                                                      Series EE and I Bonds. See this topic under “Subtractions”
+  Step 1: Enter adjustments you claimed on your federal               in Publication OR-17 for a complete list of qualifying bonds
+          return that aren’t listed on Form OR-40-N or Form           and notes.
+          OR-40-P. Enter the code, the federal amount, and
+                                                                      Schedule OR-ASC-NP filers:
+          the Oregon amount for each adjustment. Use each
+          code only once.                                             Federal column. Enter qualifying interest or dividends that
+  Step 2: Enter the totals for the federal and Oregon col-            you reported on line 8F or 9F of the federal column on your
+          umns on Form OR-40-N or Form OR-40-P, lines                 return.
+          27F and 27S.                                                Oregon column. Enter qualifying interest or dividends that
+Additions (codes 100–199)                                             you reported on line 8S or 9S of the Oregon column of your
+                                                                      return.
+Schedule OR-ASC: Section A
+                                                                      Oregon income tax refund [code 325 , Schedule OR-ASC-NP
+Schedule OR-ASC-NP: Section B                                         filers only]. This subtraction is for Oregon state income tax
+Additions are items the federal government doesn’t tax but            refunds only. Do not include local, county, or other states’
+Oregon does. For detailed information, see “Additions” in             tax refunds.
+Publication OR-17.
+                                                                      Schedule OR-ASC filers: This subtraction is reported on
+  Step 1: Schedule OR-ASC: Enter the code and the                     line 12 of Form OR-40, not on this schedule.
+          amount of each addition in Section A.
+                                                                      Schedule OR-ASC-NP filers:
+              Schedule OR-ASC-NP: Enter the code, the fed-
+              eral amount, and the Oregon amount for each             Federal column. Enter your Oregon state income tax refund
+              addition in Section B. The federal and Oregon           only if you included it on line 10F of the federal column on
+              amounts may be different.                               your return.
+
+              Use each code only once.                                Oregon column. Enter your Oregon state income tax refund
+                                                                      only if you included it on line 10S of the Oregon column on
+  Step 2: Enter these total(s) on Form OR-40, line 8; Form
+                                                                      your return.
+          OR-40-N or Form OR-40-P, lines 30F and 30S.
+                                                                      Special Oregon medical subtraction [code 351]. You may
+Subtractions (codes 300–399)                                          qualify for the special Oregon medical subtraction if:
+Schedule OR-ASC: Section B                                            • You or your spouse turned age 66 by the end of the tax
+Schedule OR-ASC-NP: Section C                                            year;
+                                                                      • Your federal AGI isn’t more than $200,000 ($100,000 if your
+Subtractions are items the federal government taxes but                  filing status is single or married filing separately); and
+Oregon doesn’t. Some commonly claimed subtractions                    • You or your spouse have qualifying medical or dental
+are explained below. Note: You can only subtract amounts                 expenses.
+that are included in your Oregon income. Amounts that
+aren’t included in your Oregon income can’t be sub-                   Medical or dental expenses qualify if they can be included
+tracted. For detailed information, see “Subtractions” in              in itemized deductions. Refer to IRS Publication 502 to see
+Publication OR-17.                                                    which expenses qualify.
+150-101-063-1 (Rev. 10-04-22)                                     2                  2022 Schedule OR-ASC and OR-ASC-NP Instructions
+You can’t subtract expenses:                                         Special Oregon medical subtraction worksheet
+• For anyone under age 66;
+                                                                                                     Column (A) Column (B)
+• For dependents, regardless of their age; or
+                                                                                                        You      Spouse
+• That are deducted elsewhere on your return.
+                                                                       1. Medical and dental          1.              1.
+If you qualify, use the Special Oregon medical subtrac-
+                                                                          expenses for each
+tion worksheet and the limits in Table 1 to determine the                 qualifying taxpayer.
+amount of your subtraction.
+                                                                      2. Total medical and            2.              2.
+Shared expenses. Did you have medical expenses or dental                 dental expenses
+expenses for more than one person? If so, you must deter-                claimed (Schedule
+mine which expenses belong to each qualifying taxpayer.                  OR-A, line 1).
+Start by totaling all expenses for each qualifying taxpayer.
+                                                                       3. Line 1 divided by           3.              3.
+If you have expenses that are for more than one person,
+                                                                          line 2. Round to three
+such as insurance premiums, split the expense by the most
+                                                                          decimal places.
+reasonable method. For example, two qualifying taxpayers
+filing jointly who paid $4,000 in insurance premiums dur-             4. Enter the smaller            4.              4.
+ing the year could split the expenses in half, or $2,000 each.           of line 2, above, or
+For more information and examples, see “Special Oregon                   Schedule OR-A, line 3.
+medical” under “Subtractions” in Publication OR-17.                    5. Line 3 times line 4.        5.              5.
+                                                                          Round to the nearest
+Special Oregon medical subtraction worksheet instructions                 dollar.
+For worksheet lines 1 through 7, complete column (A) for              6. Maximum allowable            6.              6.
+yourself first, then complete column (B) for your spouse.                medical subtraction
+Line 1: Medical and dental expenses for each taxpayer—                   from Table 1.
+Enter each person’s qualifying medical and dental expenses             7. Enter the smaller of        7.              7.
+that you’re claiming as itemized deductions on Schedule                   line 5 or line 6.
+OR-A. Enter your expenses in column (A) and your spouse’s
+                                                                      8. Combine the amounts          8.
+expenses in column (B). If you’re not including medical
+                                                                         from line 7, columns
+expenses in your Oregon itemized deductions or you’re
+                                                                         (A) and (B). This is
+claiming the standard deduction on your Oregon return,                   your special Oregon
+skip lines 2–4, enter the amount from line 1 on line 5, and              medical subtraction.
+go to line 6.
+                                                                     Table 1. Special     Oregon           medical     subtraction—
+Line 2: Total medical and dental expenses—Enter the total
+medical and dental expenses you’re claiming as an item-              maximum amount
+ized deduction (Schedule OR-A, line 1).
+Line 3: Line 1 divided by line 2. Round to three decimal                                 And your federal adjusted
+                                                                                         gross income from Form        Then your
+places. For example, 0.7308 is rounded to 0.731.                                         OR-40, line 7 or Form OR-     maximum
+                                                                                         40-N or OR‑40-P, line 29F is: allowable
+Line 4: Enter the lesser of the amount on line 2, above, or                                                            medical
+the amount on line 3 of your Schedule OR-A.                                                                            subtraction
+                                                                        If your filing                  But less       per qualifying-
+Line 5: Multiply line 3 times line 4 and round to whole dol-            status is:       At least— than—               taxpayer is:
+lars. (For example: $101.49 is rounded to $101.)                        Married filing        0             $50,000        $1,800
+                                                                        jointly; or
+Line 6: Enter the maximum allowable medical subtraction                 Head of            $50,000         $100,000        $1,400
+for your filing status and federal AGI from Table 1. Don’t              household; or
+enter more than $1,800 in each column.                                  Qualifying        $100,000         $200,001        $1,000
+                                                                        surviving
+                                                                        spouse           $200,001 or more                     0
+Line 7: Enter the smaller of line 5 or line 6.
+                                                                                              0            $25,000         $1,800
+Line 8: Combine the amounts from line 7, columns (A)                    Single; or         $25,000         $50,000         $1,400
+and (B). This is your special Oregon medical subtrac-                   Married
+tion. Enter this amount in Section B of Schedule OR-ASC                 filing             $50,000         $100,001        $1,000
+                                                                        separately
+or in both the federal and Oregon columns on Schedule                                    $100,001 or more                     0
+OR-ASC-NP, Section C.
+
+150-101-063-1 (Rev. 10-04-22)                                    3                   2022 Schedule OR-ASC and OR-ASC-NP Instructions
+Example 1. Jerry and Claudia were ages 67 and 66 on                  Step 1: Enter the code and the amount of any modifica-
+December 31, 2022. They are filing a joint nonresident return                tions that aren’t listed on the return. Use each
+with a federal AGI of $55,000 and Oregon source income of                    code only once. Use a minus sign if the modifica-
+$40,000. They are itemizing deductions for Oregon. In 2022,                  tion is negative.
+they paid $5,700 in medical expenses that they claimed on            Step 2: Enter the total on Form OR-40-N or Form OR-40-P,
+Schedule OR-A. Of that, $3,500 was for Jerry’s expenses,                     line 41.
+$1,000 was for Claudia’s expenses, and $1,200 was for Clau-
+dia’s mother, whom they claim as a dependent. Both Jerry’s          Standard credits (codes 800–834)
+and Claudia’s expenses qualify for the special Oregon med-
+ical subtraction. Since Claudia’s mother is a dependent, her        Schedule OR-ASC: Section C
+expenses don’t qualify for the subtraction. Jerry and Clau-         Schedule OR-ASC-NP: Section E
+dia determine their subtraction as follows.
+                                                                    Standard credits are nonrefundable credits that can only be
+                                                                    claimed on the current year’s tax return. Credit amounts
+Special Oregon medical subtraction worksheet                        that aren’t used in the current tax year are lost. If you’re also
+                                Column (A) Column (B)               claiming carryforward or refundable credits, use your stan-
+                                   Jerry    Claudia                 dard credits first. For detailed information, see “Standard
+                                                                    credits” in Publication OR-17.
+  1. Medical and dental         1.    $3,500   1.   $1,000
+     expenses for each                                              Schedule OR-ASC-NP filers: Some Oregon credits must
+     qualifying taxpayer.                                           be multiplied by your Oregon percentage. These prorated
+                                                                    credits are signified by “PR” in Publication OR-CODES. To
+  2. Total medical and          2.    $5,700   2.   $5,700          prorate a credit, multiply the credit amount by your Oregon
+     dental expenses                                                percentage on line 35 of Form OR-40-N or Form OR-40-P
+     claimed (Schedule                                              before you enter it on Schedule OR-ASC-NP.
+     OR-A, line 1).
+                                                                     Step 1: Enter the code and the amount for each credit
+  3. Line 1 divided by          3.     0.614   3.    0.175                   you’re claiming with a code from 802 through 834.
+     line 2. Round to three                                                  If you’re using code 802 or 815 to claim credits for
+     decimal places.                                                         taxes paid to more than one other state on income
+  4. Enter the smaller          4.    $4,125   4.   $4,125                   that was also taxed by Oregon, enter each credit
+     of line 2, above, or                                                    on a separate line. Note: Credit for taxes paid to
+     Schedule OR-A, line 3.                                                  another state on mutually-taxed income (codes
+                                                                             802 and 815) is for taxpayers who have mutually
+  5. Line 3 times line 4.       5.    $2,533   5.    $722                    taxed income in more than one state. Except for
+     Round to the nearest                                                    codes 802 and 815, use each code only once.
+     dollar.
+                                                                      Step 2: If you’re claiming a credit for income taxes paid
+  6. Maximum allowable          6.    $1,400   6.   $1,400                    to another state on mutually-taxed income, enter
+     medical subtraction                                                      that state’s two-letter postal abbreviation in the
+     from Table 1.                                                            corresponding box. If you aren’t claiming this
+   7. Enter the smaller of       7.   $1,400   7.    $722                     credit, leave the box blank.
+      line 5 or line 6.                                              Step 3: Enter the total standard credit amount on Form
+  8. Combine the amounts        8.    $2,122                                 OR-40, line 25; Form OR-40-N, line 50; or Form
+     from line 7, columns                                                    OR-40-P, line 49.
+     (A) and (B). This is
+     your special Oregon                                            Carryforward credits (codes 835–889)
+     medical subtraction.
+                                                                    Schedule OR-ASC: Section D
+Modifications (codes 600–699)                                       Schedule OR-ASC-NP: Section F
+                                                                    Carryforward credits are nonrefundable credits for which
+Schedule OR-ASC-NP filers only: Section D
+                                                                    any unused portion in the current tax year may be carried
+Modifications are items that further adjust your Oregon             forward to the next tax year. The number of years that a
+taxable income. For detailed information, see “Additions,”          credit may be carried forward varies according to the car-
+“Subtractions,” or “Other items” in Publication OR-17.              ryforward rules of that credit.
+
+
+
+
+150-101-063-1 (Rev. 10-04-22)                                   4                   2022 Schedule OR-ASC and OR-ASC-NP Instructions
+When we process your return, we’ll apply your credits                           claimed, any excess credit not used this year may
+against your tax in the order in which they’re listed on the                    be carried forward to tax year 2023.
+schedule. If you’re claiming more than one type of carryfor-
+                                                                                Note: The total of all carryforward credits used
+ward credit and the total you can use is more than your tax
+                                                                                can’t be more than your 2022 tax liability. If the
+liability for the year, enter your credits in the order in which
+                                                                                total is more than your tax liability, you’ll need
+they expire. Start with credits that expire earlier, followed
+                                                                                to reduce the amount of one or more credits that
+by credits that expire later. List all credits you have avail-
+                                                                                you’re using. See Example 5.
+able even if you can’t use them this year. See Example 4.
+                                                                                Note: Some credits are limited to a maximum
+For detailed information about each credit, see “Carryfor-
+                                                                                amount that can be claimed in any one year,
+ward credits” in Publication OR-17.
+                                                                                called an annual limit. If an annual limit applies,
+For each credit with a code between 835 and 889, follow                         the total used this year for that credit can’t exceed
+these steps:                                                                    the limit, even if the credit amount you can use is
+                                                                                less than your tax liability for the year.
+  Step 1: Enter the carryforward codes in the order in
+          which they expire. If two or more expire in the               Step 5: Add up the carryforward credits you’re using this
+          same year, enter those codes in the order that you                    year. Enter the total on Form OR-40, line 28; Form
+          would like to claim each credit. Combine amounts                      OR-40-N, line 53; or Form OR-40-P, line 52. The
+          if you’re claiming more than one amount per                           total of all carryforward credits can’t be more than
+          credit code. Use each code only once.                                 your tax on Form OR-40, line 27; Form OR-40-N,
+  Step 2: Amount from prior year: This is the amount, if                        line 52; or Form OR-40-P, line 51. If your carryfor-
+          any, that was available in a prior year but wasn’t                    ward credits total more than your tax, reduce one
+          used because it was more than your tax liability.                     or more of the carryforward credits you’re using
+          In the “Amount from prior year” column, enter                         this year.
+          the total amount of the credit that was available            Example 2. In 2022, Neil and David received a $25,000 credit
+          but couldn’t be used in a prior year and was car-            for contributing to the IDA Initiative Fund. For 2022, their
+          ried forward to tax year 2022 (see Example 3). If            tax reported on Form OR-40-P, line 51 is $16,500. This credit
+          no amount of the credit was carried forward to               is not multiplied by the Oregon percentage. Here’s how they
+          2022, enter 0. Don’t enter amounts used in 2021;             enter their credit information on Schedule OR-ASC-NP:
+          only enter unused amounts.
+                                                                               Amount from         Amount awarded Total used this
+  Step 3: Amount awarded this year: In the “Amount                     Code    prior year          this year      year
+          awarded this year” column, enter the credit
+                                                                         852              $0.00          $25,000.00       $16,500.00
+          amount that is available for you to use for the first
+                                                                                             .00                .00              .00
+          time in 2022. For some credits, the full amount is
+          awarded all at once (see Example 2), but for others,                               .00                .00              .00
+          only a portion is awarded each year for a number
+          of years (see Example 6). Report only the amount             Neil and David will carry forward $8,500 ($25,000–$16,500)
+          of the credit that is awarded for this year.                 to tax year 2023.
+
+              Note for Schedule OR-ASC-NP filers: Some                 Example 3. Use the same facts as Example 2, except that
+              credits must be prorated using your Oregon per-          Neil and David also contributed to the IDA Initiative Fund
+              centage for the year they’re awarded. Prorated           in 2021. Their 2021 credit was $10,000. They were able to use
+              credits are signified by “PR” in Publication OR-         $3,000 and carried forward $7,000 to 2022. Here’s how they
+              CODES. To prorate a credit, multiply this year’s         enter the information for the 2021 and 2022 credits on the
+              Oregon percentage (line 35 of Form OR-40-N or            same line:
+              Form OR-40-P) by the amount of the credit that’s
+                                                                               Amount from         Amount awarded Total used this
+              available for the first time this year. Enter the
+                                                                       Code    prior year          this year      year
+              result on Schedule OR-ASC-NP as the amount
+                                                                         852           $7,000.00         $25,000.00       $16,500.00
+              awarded this year.
+                                                                                             .00                .00              .00
+  Step 4: Total used this year: In the “Total used this year”
+                                                                                             .00                .00              .00
+          column, enter the credit amount you’re using this
+          year. This amount cannot be more than the com-               When we process their return, we’ll apply $7,000 carried
+          bined total of the “Amount from prior year” and              forward from 2021 to their tax first, and they’ll carry for-
+          the “Amount awarded this year” for that credit.              ward $15,500 [($7,000+$25,000)–$16,500] of their 2022 credit
+          If 2022 isn’t the last year for a carryforward to be         to tax year 2023.
+
+
+
+150-101-063-1 (Rev. 10-04-22)                                      5                  2022 Schedule OR-ASC and OR-ASC-NP Instructions
+Example 4. Valerie and Tony received a $6,000 credit for                     In 2018, they used another $700 of their 2017 credit and
+contributing to a university venture development fund                        didn’t use any amount awarded in 2018. They carried for-
+after moving to Oregon in 2022. This credit must be pro-                     ward a total of $1,900 ($400 from 2017 plus $1,500 from 2018).
+rated using their Oregon percentage. Their 2022 Oregon                       In 2019, they used $400 of their 2017 credit and didn’t use
+percentage reported on Form OR-40-P, line 35 is 70 percent,                  any of the amount awarded in 2018 or 2019. They carried
+so their amount awarded this year is $4,200 ($6,000 x 0.70).                 forward a total of $3,000 ($1,500 from 2018 plus $1,500 from
+Their 2022 tax on Form OR-40-P, line 51 is $0. Here’s how                    2019).
+they enter their credit information:
+                                                                             Chad and Jolene moved out of Oregon in 2020, and filed
+            Amount from               Amount awarded Total used this         Form OR-40-P. Their 2020 Oregon percentage on line 35
+ Code       prior year                this year      year                    of their return was 80 percent. Because the $1,500 credit
+                                                                             awarded for 2020 must be prorated using their 2020
+   864                      $0.00           $4,200.00            $0.00
+                                                                             Oregon percentage, their 2020 allowable credit was $1,200
+                                .00                .00             .00       ($1,500 x 0.80).
+                                .00                .00             .00
+                                                                             In 2020, they used $500 of their 2018 credit and didn’t use
+                                                                             any of the amount awarded in 2019 or 2020. They carried
+They enter the credit information even though they can’t
+                                                                             forward a total of $3,700 ($1,000 from 2018 plus $1,500 from
+use it this year, and carry forward $4,200 to tax year 2023.
+                                                                             2019 plus $1,200 from 2020).
+Example 5. Senait qualified for a $5,000 Opportunity Grant                   In 2021, they filed Form OR-40-N and used $1,000 of the
+Fund credit in 2021. She used $500 of $5,000 credit awarded                  amount carried forward from the 2018 credit and didn’t use
+that year. She carried forward a total of $4,500 from her                    any of the amount awarded in 2019 or 2020. They carry for-
+2021 credit.                                                                 ward a total of $2,700 ($1500 from 2019 plus the $1200 from
+                                                                             2020).
+In 2022, Senait qualified for a $10,000 employer scholarship
+credit.                                                                      Chad and Jolene file Form OR-40-N for tax year 2022. They
+                                                                             calculate their 2022 tax on line 52 as $1,900. This is the
+On Form OR-40 for tax year 2022, Senait’s calculated tax
+                                                                             maximum amount that may be claimed as a nonrefundable
+on line 27 is $7,500. She cannot claim more than $7,500 of                   credit.
+nonrefundable credits.
+                                                                             Here’s how they enter their information on Schedule
+Here is how she will enter her information on Schedule                       OR-ASC-NP:
+OR-ASC:
+                                                                                     Amount from         Amount awarded Total used this
+            Amount from               Amount awarded Total used this          Code   prior year          this year      year
+ Code       prior year                this year      year                      861           $2,700.00             $0.00         $1,900.00
+   871                $4,500.00                    .00       $4,500.00
+   847                      $0.00           $10,000.00       $3,000.00       Chad and Jolene will use $1,900 of their residential energy
+                                                                             credit. They will then carryforward $800 of their residential
+Senait will use all $4,500 of her Opportunity Grant Fund                     energy credit ($800 from 2020). The 2020 carryforward will
+credit, as it expires the soonest. She will also use $3,000 of               need to be used no later than 2025.
+her employer scholarship credit. She will carry the remain-
+ing $7,000 forward to be used no later than 2027.                            Tax recaptures (codes 950-999)
+
+Example 6. Chad and Jolene qualified for a $6,000 resi-                      Schedule OR-ASC: Section E
+dential energy credit in 2017, with $1,500 awarded for 2017,                 Schedule OR-ASC-NP: Section G
+$1,500 awarded for 2018, $1,500 awarded for 2019 and the
+                                                                             Tax recaptures increase your tax for the year when you
+remaining $1,500 awarded for 2020.
+                                                                             must forfeit a prior credit. For information about forfeiting
+The residential energy tax credit may be carried forward                     a credit, see “Additions to tax” in Publication OR-17.
+for five years after the year the credit was first awarded.                   Step 1: For recaptures with a code between 950 and 999,
+Their residential energy credit carryforwards expire in                               enter the code and the amount of tax you’re add-
+2022, 2023, 2024, and 2025 respectively.                                              ing. Use each code only once.
+In 2017, Chad and Jolene used $400 of the $1,500 residen-                     Step 2: Add up all the tax recaptures reported on the
+tial energy credit awarded that year. They carried forward                            schedule. Enter the total on Form OR-40, line 30;
+$1,100 from their 2017 credit.                                                        Form OR-40-N, line 55; or Form OR-40-P, line 54.
+
+
+
+
+150-101-063-1 (Rev. 10-04-22)                                            6                  2022 Schedule OR-ASC and OR-ASC-NP Instructions
+Refundable credits (codes 890–900)
+                                                                       Do you have questions or need help?
+Schedule OR-ASC: Section F                                             ­www.oregon.gov/dor
+Schedule OR-ASC-NP: Section H                                           503-378-4988 or 800-356-4222
+                                                                        questions.dor@​dor.oregon.gov
+Like standard credits, refundable credits can be claimed
+only on the current year’s tax return, but any amount that             Contact us for ADA accommodations or assistance in other
+is more than your tax will be refunded to you. For detailed            languages.
+information about other refundable credits, see “Refund-
+able credits” in Publication OR-17.
+Note for Schedule OR-ASC-NP filers: Some Oregon
+credits must be multiplied by your Oregon percentage.
+Prorated credits are signified by “PR” in Publication OR-
+CODES. To prorate your credit, multiply the credit amount
+by your Oregon percentage. This is the amount you can
+claim on your Oregon return.
+ Step 1: For credits with a code between 890 and 900, enter
+         the code and the amount you’re claiming. Use each
+         code only once. Note for Schedule OR-ASC-NP
+         filers: For prorated credits, first multiply the credit
+         amount by your Oregon percentage (Form OR-
+         40-N or Form OR-40-P, line 35) , then enter the pro-
+         rated amount on Schedule OR-ASC-NP, Section H.
+ Step 2: Add up all of the refundable credits reported
+         on the schedule. Enter the total on Form OR-40,
+         line 38; Form OR-40-N, line 63; or Form OR-40-P,
+         line 62.
+
+
+
+
+150-101-063-1 (Rev. 10-04-22)                                      7                  2022 Schedule OR-ASC and OR-ASC-NP Instructions
+

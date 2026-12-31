@@ -1,0 +1,189 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NY/2021/it229i.pdf
+SHA-256 of the PDF: 2a6b4719092565f7e3c9707b29972e0116b8d3ce74189229846ea53056721d59
+
+                                                                                                                          IT-229-I
+                                       Department of Taxation and Finance
+
+                                       Instructions for Form IT-229
+                                       Real Property Tax Relief Credit
+
+General information                                                         • If a residence is an integral part of a larger unit, QRPT is
+For tax years beginning on or after January 1, 2021, eligible                 reasonably apportioned to such residence.
+individual taxpayers may claim the real property tax relief credit          • If a taxpayer owned and occupied two residences in the same
+on qualified real properties.                                                 tax year, QRPT is the sum of the prorated QRPT attributable
+                                                                              to the taxpayer during the periods such taxpayer occupied
+Any unused amount of the credit for the current tax year will                 each residence.
+be treated as a refund or overpayment of tax to be credited to
+the next year’s tax. Interest will not be paid on the refund or             • A taxpayer who owned and occupied a residence and rented
+overpayment.                                                                  a residence in the state for part of the same tax year, may
+                                                                              include the proration of QRPT on the residence owned. For
+Note: If you itemize deductions on your New York State income                 purposes of the credit allowed under § 606(e-2), QRPT may
+tax return, you must reduce the amount of real property taxes                 be included by a qualified taxpayer only to the extent that
+claimed by the amount of this credit (see Form IT-196).                       such taxpayer or the spouse of such taxpayer occupied such
+                                                                              residence for 183 days or more of the tax year, owned the
+Eligibility                                                                   residence and paid such taxes.
+To be eligible for this credit, you must meet all the following             Excess real property tax is the excess of QRPT over 6% of QGI.
+requirements:
+• you are subject to tax under Tax Law Article 22;                          Specific instructions
+• you were a NYS resident for all of the tax year;                          See the instructions for your tax return for the Privacy notification
+• you owned and primarily resided for six months or more of the             or if you need help contacting the Tax Department.
+  tax year in real property that received the STAR exemption or
+  that qualified you for the STAR credit;                                   Part 1 – Determine taxpayer and property
+• any rent you received from nonresidential use of your                     eligibility
+  residence was 20% or less of the rental income;                           Line 2 – The amount from line 8 is your QGI. If your QGI is more
+• you are the one that paid the real property taxes on the                  than $250,000, then you are not eligible for the credit.
+  property fully or partially; and                                          Line 5 – The credit is not allowed to a property owner if that
+• your qualified gross income must be $250,000 or less.                     person has more than 20% of the rental income from the
+                                                                            property.
+Definitions                                                                 Note: If no rent was received, then mark an X in the Yes box on
+Qualified gross income (QGI) means the adjusted gross income                this line.
+(AGI) of the qualified taxpayer for the tax year for federal income
+tax purposes and, for tax year 2021 computed without regard
+to New York State decoupling from changes to the IRC that
+                                                                            Part 2 – Determine qualified gross income (QGI)
+would normally be required. In computing QGI, the net amount                In computing QGI, the net amount of loss reported on each
+of loss reported on each of federal Schedule C, D, E, or F                  federal Schedule C, D, E, or F or any other separate category of
+cannot exceed $3,000 per schedule. In addition, the net amount              loss, cannot exceed $3,000 per schedule. In addition, the total
+of any other separate category of loss cannot exceed $3,000.                amount of all losses included in computing QGI cannot exceed
+The aggregate amount of all losses included in computing QGI                $15,000.
+cannot exceed $15,000.
+Residence:                                                                                                                            (continued)
+• is a dwelling owned and used by the taxpayer as primary
+  residence;
+• may consist of a part of a cooperative or condominium; and
+• includes a trailer or mobile home used for residential purposes.
+Qualifying real property taxes (QRPT) means:
+• All real property taxes, special ad valorem levies and special
+  assessments (exclusive of penalties and interest) on the
+  residence owned and occupied by a qualified taxpayer, and
+  paid by the qualified taxpayer, less STAR credit.
+• A qualified taxpayer who is receiving the senior citizens
+  exemption authorized by the Real Property Tax Law § 467
+  may elect to include any additional amount that would have
+  been levied by a taxing jurisdiction and paid by the qualified
+  taxpayer in the absence of that exemption.
+• If tenant-stockholders in a co-op or condominium are allowed
+  a deduction on real estate taxes under IRC § 2016, the
+  amount of taxes so allowable, or which would be allowable if
+  the taxpayer had filed returns on a cash basis, is QRPT.
+Page 2 of 3       IT-229-I (2021)
+
+Part 2, Line 7 Worksheet                                                             Column B – Enter the amount from column A; however, if the
+Column A – Enter all losses reported on each federal schedule                        total amount in column A, lines 1, 2, 3, 4, or 5 is $3,000 or more,
+filed as a positive amount. Enter 0 if the amount reported is a                      enter 3000. Note: The total of all losses allowed cannot exceed
+gain for any schedule. If you have more than three schedules for                     $15,000.
+each category, use an additional worksheet following a similar
+format. Add the amounts in each category and enter the total on
+lines 1, 2, 3, 4, and 5.
+                                                                   Part 2, Line 7 Worksheet
+                                                                          A                             B                                C
+                   Federal schedules                          Amount of losses reported      Amount of losses allowed               Excess losses
+                                                                on federal schedules              per category              (subtract column B from column A)
+                                                                                             (enter amount from column A,
+                                                                                               if over 3,000, enter 3000)
+
+                 Schedule C
+ 1a Amount of loss reported on the 1st
+    Schedule C .........................................
+ 1b Amount of loss reported on the 2nd
+    Schedule C .........................................
+ 1c Amount of loss reported on the 3rd
+    Schedule C .........................................
+ 1d Total losses reported on additional
+    Schedule Cs . ......................................
+  1 Total Schedule C losses (add lines 1a,
+    1b, 1c, and 1d) . .....................................
+                 Schedule D
+  2 Total amount of loss reported on
+    Schedule D .........................................
+                 Schedule E
+  3 Total amount of loss reported on
+    Schedule E . ........................................
+                 Schedule F
+ 4a Amount of loss reported on the 1st
+    Schedule F ..........................................
+ 4b Amount of loss reported on the 2nd
+    Schedule F ......................................... .
+ 4c Amount of loss reported on the 3rd
+    Schedule F ..........................................
+ 4d Total losses reported on additional
+    Schedule Fs ........................................
+  4 Total Schedule F losses (add lines 4a,
+		 4b, 4c, and 4d) . .....................................
+                Other losses
+ 5a Amount of other loss included in
+		 federal adjusted gross income (FAGI)
+
+ 5b Amount of other loss included in FAGI
+
+ 5c Amount of other loss included in FAGI
+
+ 5d Total additional other losses included
+		 in FAGI ................................................
+  5 Total other losses included in FAGI
+		  (add lines 5a, 5b, 5c, and 5d) . .................
+                      Total
+   6 Total excess losses (add all amounts in column C, and enter on Form IT-229, line 7) . ..............................
+IT-229-I (2021)    Page 3 of 3
+
+Part 3 – Residence information and computation
+of qualified real property taxes (QRPT) paid
+Schedule A, column C – Divide column B by total number of
+days in tax year and carry the result to four decimal places.
+Schedule B, columns B, C, and D – Each column amount is
+only for the residence listed.
+Schedule B, column B – Enter all amounts of real property
+taxes paid timely in 2021. You may include installment payments
+for real property taxes made in 2021 for the prior tax year if paid
+timely. However, you may only include installment payments for
+2021 real property taxes if the payments were made in 2021.
+Schedule B, column C – Report any penalty and interest paid
+included in the real property taxes.
+Schedule B, column D – Enter the amount of STAR credit
+received this tax year.
+Schedule B, column G – If you occupied the residence
+only part of the year, QRPT is based on the prorated QRPT
+attributable to you during the periods you occupied the
+residence.
+Line 9 – QRPT is the sum of the prorated QRPT attributable to
+you during the periods you occupied each residence.
+
+Part 4 – Compute the credit
+Line 12
+The amount from line 8 is your QGI.
+– If QGI is $75,000 or less, enter .1400 on line 12.
+– If QGI is $75,001 or more, use worksheets below.
+
+
+          Worksheet 1 (QGI from $75,001 - $150,000)
+ 1 Enter QGI amount ..................................... 1
+ 2 Subtract 75,000 from line 1 ....................... 2
+ 3 Divide line 2 by 75,000
+       (carry result to four decimal places) ............. 3
+
+ 4 Multiply line 3 by .05
+       (carry result to four decimal places) ............. 4
+
+ 5 Subtract line 4 from .1400 and enter the
+     result on Form IT-229, line 12 ................ 5
+
+         Worksheet 2 (QGI from $150,001 - $250,000)
+ 1 Enter QGI amount ..................................... 1
+ 2 Subtract 150,000 from line 1 ..................... 2
+ 3 Divide line 2 by 100,000
+       (carry result to four decimal places) ............. 3
+
+ 4 Multiply line 3 by .06
+       (carry result to four decimal places) ............. 4
+
+ 5 Subtract line 4 from .0900 and enter the
+     result on Form IT-229, line 12 ................ 5
+
+Line 13 – The credit amount allowed is the product of the
+excess real property tax on line 11 and the applicable rate
+computed on line 12.
+Line 14 – The maximum amount of the credit allowed is $350.
+Line 15 – No credit is allowed if the amount of the credit
+computed on line 13 is less than $250. Enter the amount from
+line 15 and code 229 on Form IT-201-ATT, line 12.
+

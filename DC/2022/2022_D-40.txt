@@ -1,0 +1,622 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/DC/2022/2022_D-40.pdf
+SHA-256 of the PDF: 999b8ce85d43b825aaa6cfdd79c035dcef8326ade4f4f10ddad033dedb3da6ff
+
+                                                                                                              D
+
+                                                                                                                                                                                                                                                          
+                                                                                                                                                                         *220400110000*
+                                                                     Government of the
+                                                                     District of Columbia
+                                                                                             2022 D-40 Individual
+                                                                                                  Income Tax Return
+                        Important: Print in CAPITAL letters using black ink.
+
+                                                              Personal information                                                                      Fill in          if: Filing an amended return. See instructions.                 OFFICIAL USE ONLY
+                                                              Your telephone number                                                                                                                                                      Vendor ID#0000
+
+
+
+
+              STAPLE OTHER DOCUMENTS IN UPPER LEFT IN BACK
+                                                              Your taxpayer identification number (TIN)     and Date of Birth (MMDDYYYY)                 Spouse’s/registered domestic partner’s TIN              and Date of Birth (MMDDYYYY)
+
+
+                                                              Your first name                                                 M.I.   Last name                                                                                               Fill in if Deceased
+
+
+                                                              Spouse’s/registered domestic partner’s first name              M.I.     Last name                                                                                              Fill in if Deceased
+
+
+                                                              Home address (number, street and suite/apartment number if applicable)
+
+
+
+
+                                                              City                                                                                                                State         Zip Code +4
+
+
+
+
+                                                             Email Address
+
+
+
+
+                                                             Filing status
+
+                                                             1        Fill in only one:          Single,          Married filing jointly,              Married filing separately,                   Dependent claimed by someone else
+
+
+
+
+STAPLE W-2s AND ANY OTHER WITHHOLDING STATEMENTS HERE
+                                                                                                 Married filing separately on same return Enter combined amounts for Lines 5–43. See instructions.
+
+                                                                                                 Registered domestic partners filing jointly                       filing separately on same return Enter combined amounts
+                                                                                                 for Lines 5-43. See instructions.
+
+                                                                                                 Head of household Enter qualifying dependent and/or non-dependent information on Schedule S.
+
+                                                                                                 Qualifying widow(er) with dependent child Enter qualifying dependent and/or non-dependent information on Schedule S.
+
+
+
+
+                                                             2        Fill in if you are:        Part-year resident in DC from                                               to                                      See instructions.
+                                                                                                                                               (MMDDYYYY)                                 (MMDDYYYY)
+
+                                                             3        Did you have qualifying health care coverage for all members of your shared responsibility family for the entire year? Yes                                        No
+                                                                      If no, or if claiming an exemption, complete Schedule HSR (see instructions).
+
+
+                                                                                     Complete your federal return first – Enter your dependents’ information on DC Schedule S
+                                                                                                                                                                  Round cents to nearest dollar. If amount is zero, leave line blank;
+                                                             Income Information                                                                                                if minus, enter amount and fill in oval.
+
+                                                             a       Wages, salaries, unemployment compensation and/or tips,                               a $                                                                  .00
+                                                                      see instructions.
+                                                             b       Business income or loss, see instructions.                      Fill in if loss       b $                                                                  .00
+                                                             c       Capital gain or loss.                                           Fill in if loss       c $                                                                  .00
+                                                             d       Rental real estate, royalties, partnerships, etc.               Fill in if loss       d $                                                                  .00
+
+                                                             Computation of DC Gross and Adjusted Gross Income
+                                                             4       Federal adjusted gross income. From adjusted gross income lines on federal                    Fill in if loss        4     $                                                        .00
+                                                                     Forms 1040, 1040-SR, 1040-NR or 1040-NR-EZ.
+
+
+
+
+                                                                     Revised 11/2022
+                                                                                                                                                                                                                                                          
+ D-40 PAGE 2
+                                                                                                                                                                                              
+                                                                                                            *190400120000*
+                                                                                                            *220400120000*
+                                                                                                            *200400120000*
+ Enter your last name.
+
+ Enter your TIN
+
+
+Additions to DC Income
+5     Franchise tax deducted on federal forms, see instructions.                                                                        5 $                                                    .00
+6                                                             9.
+      Other additions from DC Schedule I, Calculation A, Line 8.                                                                        6 $                                                    .00
+7     Add Lines 4, 5 and 6.                                                                                   Fill in if loss           7 $                                                    .00
+Subtractions from DC Income
+8     Part year residents, enter income received during period of nonresidence, see instructions.                                       8  $                                                   .00
+9     Taxable refunds, credits or offsets of state and local income tax.                                                                9 $                                                    .00
+10 Taxable amount of social security and tier 1 railroad retirement                                                                     10 $                                                   .00
+11 Income reported and taxed this year on a DC franchise or fiduciary return.                                                           11 $                                                   .00
+12 DC and federal government survivor benefits, see instructions.                                                                       12 $                                                   .00
+13 Other subtractions
+   Unemployment       from DCBenefits,
+                   Insurance  Schedule���I,�������������
+                                            Calculation B, Line 16.                                                                     13 $                                                   .00
+14 Total
+   Other subtractions
+         subtractions from
+                       from DC
+                            DC income,
+                                ScheduleLines
+                                          I, 8-13.
+                                            Calculation B, Line 16.                                                                     14 $                                                   .00
+15 DC
+   Total subtractions
+      adjusted  gross from DC Line
+                      income, income,   Lines
+                                   7 minus     8-14.
+                                           Line 14.                                                           Fill in if loss           15 $                                                   .00
+16 DC
+16    adjusted
+   Deduction   grossTake
+             type.    income,   Line 7 minus Line 15.
+                         the same type as you took on your federal return. Fill in which type:   Fill in if loss or
+                                                                                               Standard                                  16 $
+                                                                                                                                        Itemized                                               .00
+                                                                                                                                                   See instructions for amount to enter on Line 17.
+17 Deduction type. Take the same type as you took on your federal return. Fill in which type: Standard                             or   Itemized
+17 DC deduction amount.                                                                                                                   17 $                                                .00
+                                                                                                                                                   See instructions for amount to enter on Line 17.
+
+18 DC
+18 Tentative
+   DC taxable�� taxa�le
+              income.
+      deduction         income. ����
+                       ��������
+                 amount.        �������� ��������
+                                     �7 ���   �7 �5�
+                                                  ���� ���� �5�                                                  Fill in if loss         18
+                                                                                                                                         18$$                                                ..00
+                                                                                                                                                                                               00
+19 DC
+19 �et ca�ital
+   Tax. If
+      taxable    gain
+           Line �8 is  from
+                 income.     sale
+                      $100,000 or  or
+                            ��������  exc�ange
+                                         ����
+                                  less, use tax�8  of
+                                                   ����
+                                               tables     eligi�le
+                                                      anfind
+                                                      to  ����
+                                                             the�6� investment
+                                                                 tax, if more, use in a  ��T��
+                                                                                   Calculation I in instructions.
+                                                                                                          Fill in if loss                19 $
+                                                                                                                                         19 $                                                .00
+                                                                                                                                                                                              00
+      ����in��������
+      Fill            ����� ����
+                  if filing      3� �� ��40
+                            separately      ���� �8 ��
+                                        on same        ���� ��
+                                                  return.      ����� �����
+                                                          Complete         ���� �����
+                                                                      Calculation J on Schedule S.
+                                                                                                                                            $
+                                                                                                                                                                                               ..0000
+20
+20 Tax.
+   DC   tIf Line
+   Credit axable
+             for �9 is $100,000 or less, use tax tables to find the tax, if more, use Calculation I in instr Fill
+                   income.
+                 child       Subtract Line
+                        and dependent      care 19   from Line 18 $
+                                                 expenses                                       .00 X .32   uctions.
+                                                                                                                  in if loss             20 $
+                                                                                                                                         20
+                                                                                                                                         20
+      Fill
+      FrominfederalifForm
+                      filing2441;
+                             separately   on same   return.from
+                                                            Complete
+                                                                Line 5,Calculation J on Schedule S.
+                                  if part-year DC resident,             DC Form 2441
+21 Tentative Tax. If Line 20 is $100,000 or less, use tax tables to find the tax, if more, use Calculation I in instructions. 21 $                                                             .00
+21 Credit for child and dependent care expenses                               $                    .00 X .32                     21 $                                                           .0000
+                                                                                                                                 21 $
+                                                                                                                                                                                              ..00
+21 Non-refundable          credits from DC Schedule U, Part 1a, Line 7. Attach Schedule U.
+22 3�
+    From tax   on Form
+          federal  eligi�le
+                         2441;��T�    ca�ital
+                               if part-year    gains income�
+                                            DC resident, from Line����
+                                                                    5, DC  Form 2441
+                                                                         ��������   ����� ���� 4.�� ��40 ���� �8 �� ����         22 $
+                                                                                                                                                                                                ..00
+    �� ����� ����� ���� �����
+22 Total non-refundable credits. Add Line 20 and Line 2�.                                                                        22 $                                                              00
+22 �dd
+23  Non-refundable
+           �ine 21 andcredits      from DC Schedule U, Part 1a, Line 7. Attach Schedule U.
+                            �ine 22.                                                                                             22 $
+                                                                                                                                 23 $
+23 Fill
+    Subtract    Line    22separately
+                            from Lineon19.same�� return.
+                                                 ���� ����Complete
+                                                            ����� ����� �����                                                    23 $                                                         .00
+        in       if filing
+23 Total non-refundable credits. Add Line 2� and Line 22.            Calculation  J on Schedule S.
+                                                                                                                                 23 $                                                            .00
+24 ��    �ealt�
+    Credit         �areand
+             for child     ��ared   �es�onsi�ility
+                               dependent     care expenses                    $ ������� �� ����� .00
+                                                        ��� ������������� �� �����
+24 Subtract Line 23 from Line 20. �� ���� ���� ����� ����� �����
+                                                                                                        X .32
+                                                                                                   ������� ����� ����.           24 $
+                                                                                                                                 24 $                                                          .00 00
+                                                                                                                                                                                                 ..00
+    From federal Form 2441; if part-year DC resident, from Line 5, DC Form 2441
+25 Total tax. ��� ���� 23 ��� ���� 24�
+25 �� �ealt� �are ��ared �es�onsi�ility ��� ������������� �� ����� ������� �� ����� ������� ����� ����.                          25 $
+                                                                                                                                 25 $
+                                                                                                                                                                                                   00
+25 Non-refundable credits from DC Schedule U, Part 1a, Line 7. Attach Schedule U.
+26 DC Earned Income Tax Credit                                                                                                   25 $                                                          .00
+26 Total tax and DC �ealth Care Shared Responsibility. ��� ���� 24 ��� ���� 25�                                                  26 $                                                             .00
+26 Total non-refundable credits. Add Line 24 and Line 25.
+26a Enter    the   number
+27 DC Earned Income Tax Creditof  qualified   EITC    children.                  26b    Enter  earned    income     amount       26 $
+                                                                                                                                26b $                                                        ..00  00
+27 �u�tract �ine 26 from �ine 23. �� ���� 23 �� ���� ���� ���� 26�$����� ����.                                                   27 $                                                         .00
+26c For filers with qualifying children. Enter federal EIC
+27a Enter the number of qualified EITC children.
+                                                                                                    .00 X .40 Enter result > 26d $
+                                                                                 27b Enter earned income amount 27b $
+                                                                                                                                                                                             ..00  00
+                                                                                                                                 28 $
+                                                                                                                                                                                              ...0000
+28 �� �ealt� �are ��ared �es�onsi�ility ��� ������������� �� ����� ������� �� ����� ������� ����� ����.
+26e For filers without qualifying children. See instructions for$special calculations..00 X .70 Enter
+27c For filers with qualifying children. Enter federal EIC                                                      Enter result
+                                                                                                                       result >     $
+                                                                                                                                26e $
+                                                                                                                              > 27d                                                                00
+29 Total tax. ��� ���� 27 ��� ���� 28�                                                                                           29 $                                                             .00
+27 Property Tax Credit. From your DC Schedule H; attach a copy.
+27e For filers without qualifying children. See instructions for special calculations.
+30 DC Earned Income Tax Credit
+                                                                                                                                 27 $
+                                                                                                                Enter result > 27e $                                                            ..00
+                                                                                                                                                                                                   00
+28 Property Tax Credit. From your DC Schedule H; attach a copy.
+30a Enter the number of qualified EITC children.                                  30b Enter earned income amount 30b $
+                                                                                                                                 28 $
+                                                                                                                                                                                             ..00
+                                                                                                                                                                                               00
+30c For filers with qualifying children. Enter federal EIC $                                          .00 X .40 Enter result > 30d $                                                         .00
+30e For filers without qualifying children. See instructions for special calculations.                              Enter result >      30e $                                                .00
+31 Property Tax Credit. From your DC Schedule H; attach a copy.                                                                             31 $                                              .00
+
+                                                                                                                                                                                                
+                                     D-40 PAGE 3
+                                                                                                                                                                                                                                                         
+                                                                                                                                                                     190400130000*
+                                                                                                                                                                     210400130000*
+                                                                                                                                                                    *220400130000*
+                                                                                                                                                                     200400130000*
+                                     Enter your last name.
+
+                                     Enter your TIN
+
+                                    29
+                                    32 Refundable credits from DC Schedule U, Part 1b, Line 3. Attach
+                                    28                                                         Attach Schedule
+                                                                                                      Schedule U.
+                                                                                                               U.                                                                                  29 $
+                                                                                                                                                                                                   32
+                                                                                                                                                                                                   28                                                    .00.
+
+                                    33 DC
+                                    29
+                                    30 Totalincome
+                                              refundable credits. ���
+                                                    tax withheld  shown����
+                                                                         on 27� ��W-2
+                                                                            Forms 27� and
+                                                                                      �����g� ����
+                                                                                          1099.    29� these forms.
+                                                                                                 Attach                                                                                            33 $
+                                                                                                                                                                                                   29
+                                                                                                                                                                                                   30                                                    .00.
+
+                                    34 DC
+                                    30
+                                    31 2019
+                                       2020  estimated
+                                          income       income tax
+                                                  tax withheld shownpayments
+                                                                      on
+                                                                shownon Forms  andand
+                                                                              W-2
+                                                                         FormsW-2   amount
+                                                                                   and 1099.Attach
+                                                                                      1099.  applied
+                                                                                             Attach    from
+                                                                                                    these
+                                                                                                   these      2018 return.
+                                                                                                              2019
+                                                                                                          forms.
+                                                                                                         forms.                                                                                    31 $
+                                                                                                                                                                                                   34
+                                                                                                                                                                                                   30 $                                                  .00
+                                                                                                                                                                                                                                                           00
+                                    35 2022
+                                    31
+                                    32
+                                    32 Tax paid
+                                       2021     with Form
+                                            estimated
+                                             estimated     FR-127
+                                                       income
+                                                        income      Extension and
+                                                               tax payments
+                                                               tax payments   of Time
+                                                                              and     to File.
+                                                                                  amount
+                                                                                   amount applied
+                                                                                           applied from
+                                                                                                    from2021
+                                                                                                        2020 return.
+                                                                                                             return.                                                                               31 $
+                                                                                                                                                                                                   35
+                                                                                                                                                                                                   32                                                    .00
+                                    36 If
+                                    32
+                                    33 Taxthis is an
+                                            paid     amended
+                                                  with       2019 return,
+                                                             2020
+                                                       Form FR-127        enter
+                                                                   Extension    payments
+                                                                             of Time                         2019 D-40 return.
+                                                                                          made with original 2020
+                                                                                     to File.                                                                                                      33 $
+                                                                                                                                                                                                   36
+                                                                                                                                                                                                   32                                                    .00
+                                    37
+                                    33 If this is an amended 2022
+                                    34                       2019
+                                                             2020 return, enter refunds
+                                                             2021                       requested
+                                                                                payments made     with
+                                                                                                with   original
+                                                                                                     original   2019
+                                                                                                                2020
+                                                                                                              2021
+                                                                                                              2022   D-40
+                                                                                                                   D-40   return.
+                                                                                                                        return.                                                                    33 $
+                                                                                                                                                                                                   37                                                    .00
+                                                                                                                                                                                                   34
+                                    38
+                                    34 IfTotal
+                                    35         payments
+                                          this is an    and 2022
+                                                     amendedrefundable
+                                                             2021      credits.
+                                                                   return,       refunds
+                                                                           enterAdd Line 26d requested
+                                                                                         30d or 26e
+                                                                                                30e        with32.
+                                                                                                    through Line  original
+                                                                                                                 36. (Do       2021
+                                                                                                                               2022
+                                                                                                                         not include    D-40
+                                                                                                                                     Line 37). return.
+                                                                                                                                          33).
+                                                                                                                                                                                                   35 $
+                                                                                                                                                                                                   38
+                                                                                                                                                                                                   34 $                                                  ..00
+                                                                                                                                                                                                                                                           00
+                                    39
+                                    35 Tax
+                                    36 TotalDue.
+                                             payments   and
+                                                 Subtract     refundable
+                                                          Line 38
+                                                               34          credits. Add Line 30 through Line 34. (Do not include Line 35).
+                                                                  from Line 29.
+                                                                            25.
+                                                                                                                                                                                                   36 $
+                                                                                                                                                                                                   39
+                                                                                                                                                                                                   35 $                                                  .00
+                                                                                                                                                                                                                                                           00
+                                    40
+                                    36 Tax
+                                       Amount
+                                           Due.toSubtract
+                                                  be  overpaid.
+                                               overpaid.                                                                                                                                                                                                 .00
+
+
+
+DC tax,
+     DC credit and and
+                    payments
+
+
+     DC tax,
+         tax, credit and payments
+                                                                                                                                                                                                   37 $
+                                    37                             Subtract
+                                                            Subtract Line 25Line
+                                                                             from29 from
+                                                                                  Line   Line 38.
+                                                                                       34.
+                                                          Line 36 from  Line 26.                                                                                                                   40
+                                                                                                                                                                                                   36 $                                                    00
+                                    41 Amount overpaid.
+                                    37 Amount
+                                    38        to be applied  to your
+                                                        Subtract      2020
+                                                                         from estimated
+                                                                      2021
+                                                                 Line 26      Line 36.  tax.
+                                                                                                                                                                                                   38 $
+                                                                                                                                                                                                   41
+                                                                                                                                                                                                   37 $                                                  ..00
+                                                                                                                                                                                                                                                           00
+
+
+
+
+              credit     payments
+                                    42
+                                    38Amount
+                                        Underpayment   Interest. Fill
+                                                                 yourin the oval and tax.
+                                                                                      attach
+                                                                                        tax. Form D-2210.                                                                                                                                                .00
+                                    39  Amount
+                                             to be be
+                                                to    applied
+                                                   applied to to
+                                                              your     2022
+                                                                    2023     estimated
+                                                                           stimated                                                                                                                39 $
+                                                                                                                                                                                                   42
+                                                                                                                                                                                                   38 $                                                    00
+                                    43
+                                    39 Underpayment
+                                    40 Contribution amount  from
+                                                      Interest. FillSchedule U, Part
+                                                                     in the oval and ll, Line Form
+                                                                                     attach   5. (Cannot exceed refund
+                                                                                                    D-2210.            amount
+                                                                                                                amount on Lineon
+                                                                                                                               36)    40)
+                                                                                                                                 Line 36)
+                                                                                                                                                                                                   40 $
+                                                                                                                                                                                                   43
+                                                                                                                                                                                                   39 $                                                  ..00
+                                                                                                                                                                                                                                                           00
+                                    44
+                                    40 Contribution
+                                    41 Total Amountamount
+                                                    Due. Add
+                                                          from  Schedule
+                                                             Lines 39,
+                                                                   35, 42   U,43.
+                                                                       38 and  Part ll, Line 5. (Cannot exceed amount on Line 38)
+                                                                              39.
+                                                                                                                                                                                                   41 $
+                                                                                                                                                                                                   44
+                                                                                                                                                                                                   40 $                                                  ..00
+                                                                                                                                                                                                                                                           00
+                                    45
+                                    41 Net
+                                    42 TotalRefund.     Subtract ���
+                                              Amount Due.        total of
+                                                                      �����Lines
+                                                                              37� 4�,
+                                                                                   40 42
+                                                                                  37, ���and
+                                                                                      38  4�� 43
+                                                                                              39 from Line 40.
+                                                                                                             36.
+                                                                                                                                         42 $
+                                                                                                                                         45
+                                                                                                                                         41 $                                                                                                            ..00
+                                                                                                                                                                                                                                                           00
+                                       Will this refund go to an account outside the U.S.?                      Yes No See instructions.
+                                    43 Net Refund.
+                                             Refund*.Subtract
+                                                         Subtractotal
+                                                                  totalofofLines
+                                                                             Lines39,
+                                                                                   39,40
+                                                                                       40and
+                                                                                          and4�4�from
+                                                                                                   fromLine
+                                                                                                         Line38.
+                                                                                                              38.                        43 $                                                                                                             .00
+                                    46 Will
+                                    42 Fill in     if either spouse is claiming injured spouse protection. You must attach Form DC-8379.
+                                             this refund go to an account outside the U.S.?                     Yes No See instructions.
+
+                                    44  Fill in
+                                    Refund        if For
+                                            Options: either spouse ison the
+                                                         information  claiming   injured
+                                                                            tax refund   spouse
+                                                                                       card      protection.
+                                                                                            and program      You must
+                                                                                                        limitations, see attach  Formor visit
+                                                                                                                         instructions  DC-8379.
+                                                                                                                                              our website MyTax.DC.gov.
+
+                                    Mark
+                                    Refundone refund choice:
+                                            Options:  For information Direct
+                                                                        on the deposit
+                                                                                tax refund            Reliacard
+                                                                                          or card and program    (See instructions)
+                                                                                                              limitations,                or or visit our
+                                                                                                                           see instructions             Paper    checkMyTax.DC.gov.
+                                                                                                                                                             website
+                                    Direct Deposit.
+                                    Mark one  refundTochoice:          Direct deposit or checking orReliacard
+                                                       have your refund deposited to your                   savings account, fill in oval and enter bank routing and account numbers. See instructions.
+                                                                                                                 (See instructions) or                  Paper check
+                                    Direct Deposit.
+                                            Routing To
+                                                    Number
+                                                       have your refund deposited to your                         checking or                   Account
+                                                                                                                                              Account
+                                                                                                                                           savings       Number
+                                                                                                                                                       Number
+                                                                                                                                                   account, fill in oval and enter bank routing and account numbers. See instructions.
+
+                                                Routing Number                                                                                Account Number
+                                    Fill in
+                                          in         if you agree to receive your 1099-G Income Tax refund statement electronically (see instructions).
+
+                                    Thirdin
+                                    Fill  party if you To
+                                               designee agree to receive
+                                                          authorize another your  1099-G
+                                                                            person to        Income
+                                                                                      discuss this returnTax  refund
+                                                                                                          with OTR,     statement and
+                                                                                                                    fill in here electronically   (seeand phone
+                                                                                                                                      enter the name   instructions).
+                                                                                                                                                                number of that person. See instructions.
+
+                                    Designee’s name                                                                                                                   Phone number
+                                    Third party designee To authorize another person to discuss this return with OTR, fill in here                           and enter the name and phone number of that person. See instructions.
+                                    Signature name
+                                    Designee’s Under penalties of law, I declare that I have examined this return and, to the best of my knowledge, it is correct. Declaration
+                                                                                                                                                                   Declaration of
+                                                                                                                                                          correct. Phone       of paid
+                                                                                                                                                                            numberpaid preparer
+                                                                                                                                                                                       preparer is
+                                                                                                                                                                                                 is based
+                                                                                                                                                                                                    based on
+                                                                                                                                                                                                          on information
+                                                                                                                                                                                                              information available
+                                                                                                                                                                                                                          available to
+                                                                                                                                                                                                                                     to the
+                                                                                                                                                                                                                                         the preparer.
+                                                                                                                                                                                                                                             preparer.
+                                    Your signature                                                                                 Date                   Preparer’s signature                                                           Date
+                                    Signature Under penalties of law, I declare that I have examined this return and, to the best of my knowledge, it is correct. Declaration of paid preparer is based on information available to the preparer.
+                                    Your signature
+                                    Spouse’s/registered                                                                             Date
+                                                        domestic partner’s signature if filing jointly or separately on same return Date                  Preparer’s signature
+                                                                                                                                                          Preparer's Tax Identification Number (PTIN)        PTIN telephone number       Date
+
+
+                                    Spouse’s/registered domestic partner’s signature if filing jointly or separately on same return Date                   Preparer's Tax Identification Number (PTIN)       PTIN telephone number
+
+
+
+
+                                    *Pursuant to the "Earned Income Tax Credit as Basic Income Amendment Act of 2021", for tax year 2022, eligible EITC taxpayers with qualified children
+                                    may have a portion of their EITC paid in 11 monthly payments. If you are a taxpayer receiving monthly EITC payments, OTR will calculate the distribution of
+                                    your net refund amount for you and your initial lump sum payment received will differ from the Line 43 Net Refund amount. OTR shall send a notice to
+                                    every individual whose refund, or any portion thereof, will be paid in monthly refund payments pursuant to the Act.
+                                    Eligible DC EITC part-year taxpayers with qualifying children, eligible DC EITC taxpayers without a qualifying child, and Schedule N DC Non-Custodial
+                                    Parent EITC claimants will NOT have a portion of their EITC paid in monthly payments. They will receive their DC EITC refunds in one lump sum
+                                    payment.
+                                    If you have selected the ReliaCard as your refund choice and are eligible to receive monthly EITC refund payments, please retain your U.S. Bank ReliaCard.
+                                    Monthly payments will be reloaded onto the initial card that you received containing your initial lump sum refund payment.
+                                    All DC EITC credits are immediately subject to the offset provisions of DC Code § 47-4431.
+
+
+
+
+                                                                                                                                                                                                                                                        
+

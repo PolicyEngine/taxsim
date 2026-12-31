@@ -1,0 +1,139 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AZ/2024/FORMS_INDIVIDUAL_2024_140SchedAi.pdf
+SHA-256 of the PDF: ee637b5957df5de514c30fcfa8709a921d7523cf00e879faa449fbdd4ae8c678
+
+2024 Form 140 Schedule A Itemized Deduction Adjustments
+For Full-Year Residents Only                                       If any of those items (1 through 4) apply to you, complete
+                                                                   federal Form 1040 Schedule A, and then complete Form 140
+Before you complete Arizona Form 140 Schedule A, you must
+                                                                   Schedule A as instructed.
+complete a federal Form 1040 Schedule A even if you do not
+itemize deductions on your 2024 federal return. You may            Do not complete Form 140 Schedule A if those items do not
+                                                                   apply to you.
+itemize your deductions on your Arizona return even if you do
+                                                                   If you do not have to complete Form 140 Schedule A, enter
+not itemize on your federal return. For the most part, you can
+                                                                   the amount from federal Form 1040 Schedule A on Arizona
+deduct those items that are allowable itemized deductions
+                                                                   Form 140, page 2, line 43.
+under the Internal Revenue Code (IRC).
+Use Form 140 Schedule A, Itemized Deduction Adjustments,           Line-by-Line Instructions
+to adjust the amount shown on the federal Schedule A.
+Complete Form 140 Schedule A only if you are making                Lines 1 through 4 - Medical and Dental Expenses
+changes to the amount shown on the federal Schedule A. You         Skip lines 1 through 4 if you are not deducting medical and
+must include the federal Form 1040 Schedule A with this            dental expenses.
+form.                                                              In most cases, the deduction allowed on the Arizona return
+                                                                   will be larger than the deduction allowed on the federal return.
+General Instructions                                               On your Arizona return, you do not have to reduce your
+Arizona is a community property state. If you are married          medical expenses by a percentage of your federal adjusted
+filing a separate return and claiming itemized deductions, see     gross income.
+the department’s ruling, ITR 93-19, Deductions, Exemptions,        In most cases, you may deduct more medical expenses on your
+and Credits for Married Taxpayers who file Separate Returns,       Arizona return than you can deduct on your federal return.
+for more information claiming itemized deductions.                 Complete lines 1 through 4 to deduct those expenses that were
+When married taxpayers file separate Arizona income tax            not allowed on federal return due to limitations.
+returns, both filers must either claim the standard deduction or   Line 1
+itemize deductions. One spouse may not claim a standard            Enter the total of your medical and dental expenses. Do not
+deduction when the other spouse itemizes deductions. If this       include any expenses that were paid by insurance or other
+situation does occur, the standard deduction will be               sources. Do not include the following amounts you paid
+disallowed, regardless of which return may have been filed         through an employer-sponsored health insurance plan
+first.                                                             (cafeteria plan) unless your employer included the amounts in
+The treatment of itemized deductions by spouses who file           Box 1 of your Form W-2.
+separate returns depends on whether the deductible expenses        • Insurance premiums you paid through the plan.
+were paid with community funds or with separate funds. If the      • Other medical and dental expenses paid by the plan.
+expenses were paid with community funds, the deduction is
+                                                                   If you are self-employed, do not include any amount that you
+divided equally between each spouse. Expenses paid with
+                                                                   paid for health insurance that you deducted in computing your
+separate funds are deductible by the spouse who paid the
+                                                                   federal adjusted gross income.
+expenses. Under no circumstances may more than 100 percent
+of the allowable deductions be claimed.                            For details about what types of expenses you may deduct, see
+                                                                   federal Form 1040 Schedule A.
+NOTE: If you or your spouse claim 100% of the allowable            Lines 2 through 4
+itemized deductions, the other spouse must enter “0” on
+                                                                   Complete lines 2 through 4 as instructed on the form.
+Form 140, line 43, and that spouse cannot claim an
+adjustment for either itemized deductions or the standard          Line 5 - Interest Paid on Mortgage Credit Certificates
+deduction.                                                         Skip line 5 if you are not claiming a federal credit for interest
+You must complete Form 140 Schedule A only if any of the           paid on mortgage credit certificates on your federal return.
+following items apply to you:                                      If you claimed this credit on your federal return (using federal
+1. You are deducting medical and dental expenses.                  Form 8396), you may deduct the amount of mortgage interest
+2. You are claiming a federal credit (from federal Form 8396)      you paid in 2024 that is equal to the amount of that credit.
+     for interest paid on mortgage credit certificates.            Enter the amount of that interest on line 5.
+3. Your deductions claimed on the federal Schedule A               Line 6 - Adjustments to Charitable Contributions
+     include expenses related to income not subject to Arizona
+                                                                   Skip line 6a if you are not claiming an Arizona tax credit for
+     tax.
+                                                                   any amount allowed as a charitable contribution.
+4. You are claiming an Arizona credit for any amount
+                                                                   You cannot claim both a deduction and a credit for the same
+     allowed as a charitable contribution or a state income tax
+                                                                   charitable contributions. Enter the amount of charitable
+     deduction.
+                                                                   contributions for which you are claiming a credit.
+                                                                             Form 140 Schedule A Itemized Deduction Adjustments
+
+                       For Example:                                     Line 8 - Other Adjustments
+ If you                                                                 You may not deduct any expense that relates to income not
+ claimed a                   For:                                       subject to Arizona tax. You must complete line 7 if your
+ credit on                                                              federal Schedule A includes such expenses. Such expenses
+ AZ Form:                                                               include:
+              Contributions to Qualifying                               1.    Interest or other related expenses incurred to purchase
+     321
+              Charitable Organizations                                        or carry U.S. obligations, when the income is not
+              Contributions Made or Fees Paid       You must
+     322                                                                      subject to Arizona tax.
+              to Public Schools                     make an
+              Contributions to Private School                           2.    State taxes paid to other states for prior years if you
+     323                                            entry on line
+              Tuition Organization                  6 if you                  were not an Arizona resident for that prior year.
+     331      Donation of School Site               deducted the        3.    Employee business expenses that relate to income not
+              Contributions made by an              amount                    subject to Arizona tax.
+    335-I     S Corporation to a School Tuition     contributed
+                                                                        This list is not complete. There may be other items included
+              Organizations - Individual            as an
+                                                                        in your federal Schedule A that you cannot deduct on the
+              Donations to the Military Family      itemized
+     340                                            deduction on        Arizona return.
+              Relief Fund
+              Contributions made by an              federal             Enter the amount of expenses deductible on federal
+              S Corporation to a School Tuition     Form 1040           Schedule A that are allocable to income that is not subject to
+    341-I     Organization       for    Displaced   Schedule A.         Arizona income tax.
+              Students or Students with
+                                                                        Lines 9 through 14 - Adjusted Itemized Deductions
+              Disabilities - Individual
+              Contributions to Certified School                         Complete lines 9 through 14 as instructed on the form.
+     348
+              Tuition Organizations - Individual
+                                                                        Line 15 – Arizona Itemized Deductions
+              Contributions to Qualifying Foster
+     352
+              Care Charitable Organizations                             Subtract line 14 from line 13 and enter the difference. If less
+                                                                        than zero, enter “0”. Also, enter the amount on Form 140,
+If you claimed a credit on your 2023 return for a contribution
+                                                                        page 2, line 43.
+that you made during 2024 (see Arizona Forms 321, 322, 323,
+348, and 352), you must exclude this deduction on your 2024             NOTE: The amount entered on line 15 cannot be a negative
+return, because you claimed the credit on your 2023 return.             number. Entering a negative number on Form 140, line 43
+If you are claiming a credit on your 2024 return for a                  may delay the processing of your return.
+contribution made during 2025 (see Arizona Forms 321, 322,
+323, 348, and 352), you must exclude this deduction on your
+2025 return, because you are claiming the credit on your 2024
+return.
+Line 7 – Adjustment to State Income Taxes
+Arizona Revised Statutes § 43-1042 was amended to require
+taxpayers to reduce the amount of itemized deductions for
+amounts used to claim an Arizona credit, even if the amount
+was deducted on the federal return as taxes paid rather than as
+charitable contributions.
+Did you claim sales taxes rather than income taxes on your
+federal Schedule A?
+• If yes, stop. No adjustment is necessary. Go to line 8.
+• If no, complete the worksheet on page 2 of Form 140
+    Schedule A to determine the amount of your adjustment
+    to enter on line 7.
+
+
+
+
+                                                                    2
+

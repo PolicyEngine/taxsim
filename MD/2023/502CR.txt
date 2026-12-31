@@ -1,0 +1,964 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MD/2023/502CR.pdf
+SHA-256 of the PDF: e4ddfcf8602c7b83b192bd6e403772e8cdaad28500d9ce93f0e5c26c18bb9df0
+
+                                                    MARYLAND                     INCOME TAX CREDITS                                                                                                           2023
+                                                      FORM                       FOR INDIVIDUALS
+                                                  502CR                          Attach to your tax return.
+
+
+
+
+                                     Your Social Security Number                      Spouse's Social Security Number
+
+
+
+
+Print Using Blue or Black Ink Only
+                                     Your First Name                                                 MI
+
+
+
+
+                                     Your Last Name
+
+
+
+
+                                     Spouse's First Name                                             MI
+
+
+
+
+                                     Spouse's Last Name
+
+                                     Read Instructions for Form 502CR. Note: You must complete and submit pages 1 through 4 of this form to receive credit for the
+                                     items listed.
+                                     PART A - TAX CREDITS FOR INCOME TAXES PAID TO OTHER STATES AND LOCALITIES
+                                     If you were a part-year resident, do not claim a credit for tax paid on nonresident income you included on line 12 of the Form 502.
+                                     If you are claiming a credit for taxes paid to multiple states and/or localities, see instructions.
+
+                                     1.    Enter your taxable net income from line 20, Form 502 (or line 10, Form 504). . . . . . . . . . . . . . . . . . . . . . . . . 1.                                      00
+                                     2.    Taxable net income in other state. Write on this line only the net income which is taxable in both the other state
+                                           and Maryland. If you are taxed in the other state on income which is not taxable in Maryland, do not include that
+                                           amount here. NOTE: When the tax in the other state is a percentage of a tax based on your total income
+                                           regardless of source, you must apply the same percentage to your taxable income in the other state to
+                                           determine the income taxable in both states.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2.                     00
+                                     3.    Revised taxable net income (Subtract line 2 from line 1.) If less than zero, enter zero.. . . . . . . . . . . . . . . . . . . 3.                                     00
+                                     4.    Enter the Maryland tax (sum of lines 21 and 21a, Form 502; or line 11, Form 504). This is the Maryland tax based
+                                           on your total income for the year.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4.               00
+                                     5.    Tax on amount on line 3. Compute the Maryland tax that would be due on the revised taxable net income by
+                                           using the Maryland Tax Table or Computation Worksheet contained in the instructions for Forms 502 or 504.
+                                           Do not include the local income tax. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5.                      00
+                                     6.    Tentative State tax credit (Subtract line 5 from line 4.) If less than zero, enter zero.. . . . . . . . . . . . . . . . . . . . 6.                                   00
+                                     7.    Enter the Local tax from line 28, Form 502 (or line 18, Form 504). This is the Local tax based on your total
+                                           income for the year.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  7.          00
+                                     8.    Local tax on amount on line 3. Compute the Local tax that would be due on the revised taxable net income by
+                                           multiplying line 3 by your Local tax rate .0                        . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8.     00
+                                     9.    Tentative Local tax credit (Subtract line 8 from line 7.) If less than zero, enter zero.. . . . . . . . . . . . . . . . . . . . 9.                                   00
+                                     10. Tentative Total tax credit (Add line 6 and line 9.). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10.                       00
+                                     11. Total state and local tax shown on tax return(s) filed with the state of (Enter 2-letter state code, code must be
+                                           entered for credit to be allowed)                              Enter the amount of your 2023 income tax liability (after deducting
+                                           any credits for personal exemptions) to the other state and locality in the other state (where applicable). Do not
+                                           enter state or locality tax withheld from your W-2 forms. It is important that a copy of the tax return that
+                                           was filed with the other state and/or locality be attached to your Maryland return. . . . . . . . . . . . . . 11.                                                    00
+                                     12. Credit for income tax paid to other state and/or locality. Your credit for taxes paid to another state and/or locality
+                                           is the smaller of the tax actually paid (line 11) or the reduction in Maryland tax resulting from the exclusion of
+                                           income in the other state and/or locality (line 10). Write the lesser of line 11 or line 10. . . . . . . . . . . . . . . . . 12.                                     00
+                                     State and Local Credits Allowed
+                                     13. State Credit for Income Tax Paid to other state (Lesser of line 6 or line 12). Enter on line 1, Part AA. . . . . .                                           13.       00
+                                     14. Local Credit for Income Tax Paid to other state (Subtract line 13 from line 12.) Enter on line 1, Part BB . . .                                              14.       00
+
+
+
+
+                                                 COM/RAD-012
+                MARYLAND
+                  FORM
+                                              INCOME TAX CREDITS                                                                                                               2023
+                                              FOR INDIVIDUALS                                                                                                                    Page 2
+              502CR                           Attach to your tax return.
+
+NAME                                                             SSN
+
+PART B - CREDIT FOR CHILD AND DEPENDENT CARE EXPENSES
+1.     Enter your federal adjusted gross income from line 1 of Form 502. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  1.                                 00
+2.     Enter your federal Child and Dependent Care Credit from federal Form 2441 . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.                                       00
+3.     Enter the decimal amount from the chart in the instructions that applies to the amount on line 1 . . . . . . . . . . . . .  3. .
+4.     Multiply line 2 by line 3. Enter here and on Part AA, line 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  4.                               00
+PART C - QUALITY TEACHER INCENTIVE CREDIT                                                                                            Enter the Name of Qualified Employer
+1.     Enter the Maryland public school system or a State or local correctional                                                     Taxpayer A             Taxpayer B
+       facility or qualified juvenile facility in which you are employed and teach. . . . . . .  1.                                                        1.
+2.     Enter amount of tuition paid to:                                                 . . . . . . . . . . . . . . . .  2.                        00      2.                      00
+3.
+                                                      Name of Institution(s)
+       Enter amount of tuition reimbursement. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3.                                      00      3.                      00
+4.     Subtract line 3 from line 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  4.                              00      4.                      00
+5.     Maximum Credit. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  5.                        1500 00      5.                 1500 00
+6.     Enter the lesser of line 4 or line 5 here. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  6.                                  00      6.                      00
+7.     Total (Add amounts from line 6, for Taxpayers A and B). Enter here and
+       on Part AA, line 3. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    7.                        00
+PART D - CREDIT FOR AQUACULTURE OYSTER FLOATS
+1.     Enter the amount paid to purchase an aquaculture oyster float(s)
+       Enter here and on Part AA, line 4. This credit is limited. See Instructions. . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 1.                     00
+PART E - LONG-TERM CARE INSURANCE CREDIT: (THIS IS A ONE-TIME CREDIT.)
+Answer the questions and see instructions below before completing Columns A through E for each person
+for whom you paid long-term care insurance premiums.
+Question 1 - Did the insured individual have long-term care insurance prior to July 1, 2000? . . . . . . . . . . . . . . . . . . . . . . . .                            Yes      No
+Question 2 - Is the credit being claimed for the insured individual in this year by any other taxpayer?. . . . . . . . . . . . . . . . . .                              Yes      No
+Question 3 - Has credit been claimed by anyone for the insured individual in any other tax year? . . . . . . . . . . . . . . . . . . . .                                Yes      No
+Question 4 - Is the insured individual for whom the credit is being claimed a nonresident of Maryland?. . . . . . . . . . . . . . . . .                                 Yes      No
+If you answered YES to any of the above questions, that insured person does NOT qualify for the credit.
+Complete Columns A through D only for insured individuals who qualify for credit. Enter in Column E the lesser of the amount of premium paid for
+each insured person or:             • $480 for those insured who are 40 or less, as of 12/31/23
+                                    • $500 for those insured who are over age 40, as of 12/31/23
+Add the amounts in Column E and enter the total on line 5 (total) and on Part AA, line 5.
+
+                  Column A                                              Column B                     Column C                       Column D                       Column E
+          Name of Qualifying Insured                     Age        Social Security No.           Relationship to               Amount of Premium                Credit Amount
+                  Individual                                            of Insured                   Taxpayer                         Paid
+1.                                                                                                                                                    00 1.                        00
+2.                                                                                                                                                    00 2.                        00
+3.                                                                                                                                                    00 3.                        00
+4.                                                                                                                                                    00 4.                        00
+5.                                                                                                                                                 TOTAL 5.                        00
+PART F - CREDIT FOR PRESERVATION AND CONSERVATION EASEMENTS
+PTE members may not use the Form 502CR to claim this credit.                                                                      Taxpayer A                     Taxpayer B
+1.     Enter the portion of the total current-year conveyance amount, and any
+       carryover from prior year(s), attributable to each taxpayer. . . . . . . . . . . . . . . . . . 1.
+                                                                                                                                                     00     1.
+                                                                                                                                                                                   00
+2.     Enter the amount of any payment received for the easement by each
+       taxpayer during 2023. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2.
+                                                                                                                                                     00     2.
+                                                                                                                                                                                   00
+3.     Subtract line 2 from line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3.
+                                                                                                                                                     00     3.
+                                                                                                                                                                                   00
+4.     Enter the amount from line 21 and 21a of Form 502; line 32d of Form 505; line 33 and 33a
+       of Form 515; line 13 of Form 504 or $5,000, whichever is less. See instructions. .. 4.
+                                                                                                                                                     00     4.
+                                                                                                                                                                                   00
+5.     Enter the lesser of line 3 or 4 here. (If you itemize deductions,
+       see Instruction 14.). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5.
+                                                                                                                                                     00     5.
+                                                                                                                                                                                   00
+6.     Total (Add amounts from line 5 for Taxpayers A and B). Enter here and on Part AA, line 6. . . . . . . . . . . . . . . .                              6.
+                                                                                                                                                                                   00
+7.     Excess credit carryover. Subtract line 6 from the sum of lines 3A and 3B. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  7.
+                                                                                                                                                                                   00
+
+
+
+
+             COM/RAD-012
+                MARYLAND
+                  FORM
+                                              INCOME TAX CREDITS                                                                                                                          2023
+                                              FOR INDIVIDUALS                                                                                                                              Page 3
+              502CR                           Attach to your tax return.
+
+NAME                                                              SSN
+
+PART G – RESERVED . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           XXXXXXXXXXX
+PART H – COMMUNITY INVESTMENT TAX CREDIT ** must attach required certification
+This credit is limited to individual taxpayers who have elected not to claim this credit on Form 500CR. If you have an Excess Carryover on Form
+500CR attributable to any credit other than the Community Investment Tax Credit (CITC), you are not eligible to claim the CITC on Form 502CR.
+You must use Form 500CR. Also, PTE members may not elect to use Form 502CR to claim the CITC.
+1.     Enter the amount of Excess CITC Carryover from 2022. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  1.                                        00
+2.     Amount of approved contributions. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.                             00
+3.     Enter 50% of line 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3.                      00
+4.     Enter the amount from line 3 or $250,000, whichever is less. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  4.                                          00
+5.     Add line 1 and line 4. Enter the result here and on Part AA, line 8. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           5.                     00
+PART I – ENDOW MARYLAND TAX CREDIT **must attach required certification
+This credit is limited to individual taxpayers who have elected not to claim this credit on Form 500CR.
+1.     Enter the amount of Excess Endow Maryland Tax Credit Carryover from 2022 . . . . . . . . . . . . . . . . . . . . . . . . . . .  1.                                                    00
+2.     Amount of approved donation to a qualified permanent endowment fund. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.                                                  00
+3.     Enter 25% of line 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3.                      00
+4.     Enter the amount from line 3 or $50,000, whichever is less . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  4.                                        00
+5.     Add line 1 and line 4. Enter the result here and on Part AA, line 9. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           5.                     00
+Note: Line 2 of Part I requires an addition to income. See Instruction 12.
+PART J – PRECEPTORS IN AREAS WITH HEALTH CARE WORKFORCE SHORTAGES TAX CREDIT ** must attach
+required certification
+
+1.     Physician Preceptorship Tax Credit: Enter amount certified by Maryland Department of Health
+       (See Instructions for specific requirements.) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  1.                                 00
+2.     Nurse Practitioner Preceptorship Tax Credit: Enter amount certified by Maryland Department of Health
+       (See Instructions for specific requirements.) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.                                 00
+3.     Physician Assistant Preceptorship Tax Credit: Enter amount certified by Maryland Department of Health
+       (See Instructions for specific requirements). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3.                                 00
+4.     Add line 1, 2, and 3. Enter the result here and on Part AA, line 10 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                            4.                     00
+PART K - INDEPENDENT LIVING TAX CREDIT ** must attach required certification
+1.     Credit (Certified by the Maryland Department of Housing and Community Development)
+       Enter here and on Part AA, line 11. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              1.                     00
+PART L - ENDOWMENTS OF MARYLAND HISTORICALLY BLACK COLLEGES AND UNIVERSITIES TAX CREDIT
+  ** must attach required certification
+1.     Credit (Certified by the Office of The Comptroller). Enter here and on Part AA line 12.. . . . . . . . . . . . . . . . . . .                                   1.                     00
+PART M - SENIOR TAX CREDIT
+1.     Enter the credit claimed here and on Part AA, line 13 (See Instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                             1.                     00
+PART AA - INCOME TAX CREDIT SUMMARY
+1.     Enter the amount from Part A, line 13 (If more than one state, see Instructions.) . . . . . . . . . . . . . . . . . . . . . . . .  1.                                                 00
+2.     Enter the amount from Part B, line 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.                              00
+3.     Enter the amount from Part C, line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3.                              00
+4.     Enter the amount from Part D, line 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  4.                              00
+5.     Enter the amount from Part E, line 5. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5.                              00
+6.     Enter the amount from Part F, line 6. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  6.                             00
+7.     Reserved . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  7.    XXXXXXXXXXX     00
+8.     Enter the amount from Part H, line 5 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  8.                              00
+9.     Enter the amount from Part I, line 5. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  9.                             00
+10. Enter the amount from Part J, line 4. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10.                                00
+11. Enter the amount from Part K, line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11.                                  00
+12. Enter the amount from Part L, line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12.                                  00
+13. Enter the amount from Part M, line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13.                                  00
+14. Total (Add lines 1 through 13.) Enter this amount on line 24 of Form 502; line 14 of Form 504;
+       line 34 of Form 505 or line 35 of Form 515 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14.                                  00
+
+
+
+
+             COM/RAD-012
+                MARYLAND
+                  FORM
+                                              INCOME TAX CREDITS                                                                                                             2023
+                                              FOR INDIVIDUALS                                                                                                                  Page 4
+             502CR                            Attach to your tax return.
+
+NAME                                                             SSN
+
+
+PART BB – LOCAL INCOME TAX CREDIT SUMMARY
+1. Enter the amount from Part A, line 14 (If more than one state, see Instructions.) . . . . . . . . . . . . . . . . . . . . .                                      1.             00
+       Enter this amount on line 31 of Form 502; line 19 of Form 504.
+PART CC- REFUNDABLE INCOME TAX CREDITS
+1.     Student Loan Debt Relief Tax Credit (See Instructions.). Enter the amount and attach certification. . . . . . . .                                            1.             00
+2.     Heritage Structure Rehabilitation Tax Credit (See Instructions for Form 502S). Attach certification(s).. . . . . .                                           2.             00
+3.     Refundable Business Income Tax Credit (See Instructions for Form 500CR.)                                                            You must file your return electronically to
+                                                                                                                                                claim a business income tax credit.
+4.     IRC Section 1341 Repayment Credit. (See Instructions and Administrative Release 40.) Attach documentation.                                                   4.             00
+5.     Catalytic Revitalization Projects and Historic Revitalization Tax Credit
+       (See Instructions for required attachments). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                   5.             00
+6.     Flow-through Nonresident PTE tax (See Instructions for required attachments.) . . . . . . . . . . . . . . . . . . . . . . .                                  6.             00
+7.     Refundable credit for Child and Dependent Care Expenses. (See Instructions.). . . . . . . . . . . . . . . . . . . . . . .                                    7.             00
+8.     Refundable Maryland Child Tax Credit (See worksheet 21C Instructions) . . . . . . . . . . . . . . . . . . . . . . . . . . .                                  8.             00
+9.     PTE Tax paid on members' distributive or pro rata shares of income. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                9.             00
+10. Total. (Add lines 1 through 9.) Enter this amount on line 43 of Form 502, line 46 of Form 505
+       or line 51 of Form 515. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   10.             00
+PART DD- RECAPTURE OF PREVIOUSLY CLAIMED CREDIT
+1. Recapture of Student Loan Debt Relief Tax Credit for 2020 (See Instructions). Enter this amount on line 21a of
+       Form 502, line 32d of Form 505, or line 33a of Form 515 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                          1.             00
+
+
+
+
+             COM/RAD-012
+           MARYLAND
+             FORM
+                               INCOME TAX CREDITS FOR                                                                                      2023
+                               INDIVIDUALS INSTRUCTIONS                                                                                       Page 1
+         502CR
+GENERAL INSTRUCTIONS                                                 tion, record the total amount from line 13 of the separate Forms
+Purpose of Form. Form 502CR is used to claim personal                502CR on line 1, Part AA of the summary Form 502CR. Record
+income tax credits for individuals (including resident fiducia-      the total amount from line 14 of the separate Forms 502CR on
+ries).                                                               line 1, Part BB of the summary Form 502CR.
+The following tax credits are nonrefundable and may not exceed
+                                                                     GROUP I - Nonreciprocal - Credit is taken on the Maryland resi-
+the state income tax: Income Taxes Paid to Other States and
+                                                                     dent return.
+Localities, Child and Dependent Care Expenses, Quality Teacher
+Incentive, Aquaculture Oyster Floats, Long-Term Care                 •   Alabama - AL         •   Mississippi - MS       •   Vermont - VT
+In­surance, Preservation and Conservation Ease­ments, Commu-         •   Arizona - AZ         •   Missouri - MO          •   Virginia - VA
+nity Investment, Endow Maryland, Precep­     tors in Areas with      •   Arkansas - AR        •   Montana - MT               (except wage income)
+                                                                         California - CA          Nebraska - NE              Washington, DC - DC
+Health Care Workforce Shortages, Independent Living, Endow-
+                                                                     •                        •
+
+
+
+
+                                                                         Colorado - CO            New Hampshire - NH
+                                                                                                                         •
+
+
+
+
+ments of Maryland Historically Black Colleges and Universities,
+                                                                     •                        •
+
+
+
+
+                                                                                                                             (except wage income)
+                                                                         Connecticut - CT         New Jersey - NJ
+and Senior Tax Credit.                                                                                                       West Virginia - WV
+                                                                     •                        •
+
+
+
+
+                                                                         Delaware - DE            New Mexico - NM        •
+
+
+
+
+Excess credit for the Preservation and Conservation Easements,                                                               (except wage income)
+                                                                     •                        •
+
+
+
+
+                                                                     •   Georgia - GA         •   New York - NY
+Community Investment, En­dow Maryland, and Endowments of             •   Hawaii - HI          •   North Carolina - NC    •   Wisconsin - WI
+Maryland Historically Black Colleges and Universities may be             Idaho - ID               North Dakota - ND
+                                                                                                                             Territories and
+                                                                     •                        •
+
+
+
+
+carried forward to the next tax year. All other nonrefundable            Illinois - IL            Ohio - OH
+                                                                                                                         •
+
+
+
+
+                                                                                                                             Possessions of the
+                                                                     •                        •
+
+
+
+
+                                                                         Indiana - IN             Oklahoma - OK
+credits cannot be carried forward.                                                                                           United States
+                                                                     •                        •
+
+
+
+
+                                                                         Iowa - IA                Oregon - OR
+The following tax credits are refundable: Student Loan Debt                                                                  American Samoa - AS
+                                                                     •                        •
+
+
+
+
+                                                                         Kansas - KS              Pennsylvania - PA      •
+
+
+
+
+Relief, Heritage Structure Rehabilitation, IRC Section 1341                                                                  Guam - GU
+                                                                     •
+
+
+
+
+                                                                         Kentucky - KY            (except wage income)   •
+
+
+
+
+Repayment, Catalytic Revitalization Projects, Flow-Through                                                                   Northern Mariana
+                                                                     •
+
+
+
+
+                                                                         Louisiana - LA           Rhode Island - RI
+                                                                                                                         •
+
+
+
+
+                                                                                                                             Island - MP
+                                                                     •
+
+
+
+
+Nonresident PTE, Child and Dependent Care Expenses, Mary-                Maine - ME
+                                                                                              •
+
+
+
+
+                                                                                                  South Carolina - SC
+                                                                                                                         •
+
+
+
+
+                                                                                                                             Puerto Rico - PR
+                                                                     •
+
+
+
+
+land Child Tax, and PTE paid on members’ distributive or pro             Massachusetts - MA
+                                                                                              •
+
+
+
+
+                                                                                                  Tennessee - TN
+                                                                                                                         •
+
+
+
+
+                                                                                                                             U.S. Virgin Islands - VI
+                                                                     •
+
+
+
+
+                                                                         Michigan - MI
+                                                                                              •
+
+
+
+
+rata shares of income.                                                                            Texas - TX
+                                                                                                                         •
+
+
+
+
+                                                                     •
+
+
+
+
+                                                                         Minnesota - MN
+                                                                                              •
+
+
+
+
+NOTE:
+                                                                     •
+
+
+
+
+                                                                                              •   Utah - UT
+
+ • You must file Form 500CR electronically to claim any busi-        A Maryland resident (including a resident fiduciary) having in-
+   ness income tax credit other than the Community Invest-           come from one of these states must report the income on the
+   ment and En­dow Maryland Tax Credits.                             Maryland return Form 502 or 504. To claim a credit for taxes
+                                                                     paid to the other state, and/or local jurisdiction in the other
+ • Resident fiduciaries may use Form 502CR to claim only a           state, complete Form 502CR and attach it and a copy of the
+   credit for income taxes paid to other states and/or localities    other state’s nonresident income tax return (not just your W-2
+   or a credit for Preservation and Conser­vation Easements.         Form) and, if applicable, the local jurisdiction's nonresident in-
+Name and Other Information. Type or print the name(s)                come tax return to your Maryland return.
+as shown on Form 502, 505, 515 or 504 in the designat-               GROUP II - Reciprocal for wages, salaries, tips and commission
+ed area. Enter the Social Security number for each taxpayer.         income only.
+Form 502CR must be attached to the annual return (Form
+502, 504, 505 or 515).                                                         Pennsylvania - PA                Washington, DC - DC
+                                                                               Virginia - VA                    West Virginia - WV
+PART A - CREDIT FOR INCOME TAXES PAID TO OTHER
+STATES AND LOCALITIES                                                Maryland has a reciprocal agreement with the states included
+Review Administrative Release 42 for additional instruc-             in Group II. The agreement applies only to wages, salaries, tips
+tions and required documentation.                                    and commissions. It does not apply to business income, farm
+                                                                     income, rental income, gain from the sale of tangible property,
+If you are a Maryland resident (including a resident fiduciary)
+                                                                     etc. If you had such income subject to tax in these states, com-
+and you paid income tax to another state, you may be eligible
+                                                                     plete Form 502CR and attach it and a copy of the other state’s
+for State and local tax credits on your Maryland return. Non-
+                                                                     nonresident income tax return (not just your W-2 Form) and,
+residents (filing Form 505, 515 or 504) are not eligible for this
+                                                                     if applicable, the local tax jurisdiction's nonresident income tax
+credit.
+                                                                     return to your Maryland return.
+Find the state to which you paid a nonresident tax or the state
+of the locality to which you paid a nonresident tax in one of the    If you had wages, plus income other than wages from a state
+following groups. The instructions for that group will tell you if   listed in Group II, you should contact the taxing authorities in
+you are eligible for credit and should complete Part A of Form       the other state to determine the proper method for filing the
+502CR. You must file your Maryland income tax return on Form         nonresident return.
+502 and complete lines 1 through 21a and line 28 of that form,
+                                                                     NOTE: If you had wages subject to tax in a locality in Pennsyl-
+or on Form 504 and complete lines 1 through 11 and line 18.
+                                                                     vania, you may file Form 502CR to claim a State and local tax
+Then complete Form 502CR Parts A, AA, and BB and attach to
+                                                                     credit. Enter the amount of tax that you paid to the locality on
+Form 502 or 504.
+                                                                     line 11, Part A of the Form 502CR.
+A completed, signed copy of the income tax return filed in the
+other state and/or locality must also be attached to Form 502        GROUP III - No state income tax - No credit allowed.
+or 504.
+                                                                               Alaska - AK                      South Dakota - SD
+CAUTION: Do not use the income or withholding tax reported
+                                                                               Florida - FL                     Washington - WA
+on the wage and tax statement (W-2 form) issued by your em-
+                                                                               Nevada - NV                      Wyoming - WY
+ployer for the credit computation. Use the taxable income and
+the income tax calculated on the return you filed with the other     You must report income from these states on your Maryland
+state.                                                               resident return. You cannot claim any credit for income earned
+                                                                     in these states because you did not pay any income tax to the
+Claiming Credit for Taxes Paid to Multiple States and Lo-
+                                                                     other state.
+calities If you are claiming credit for taxes paid to multiple
+states, a separate Form 502CR must be completed for each                   There is an addback required for the portion of the credit for
+state. Total the amount from each Form 502CR, Part A, line               taxes paid to another state that represents tax an out-of-state
+13 and line 14. Using only one Form 502CR as a summary sec-
+          MARYLAND
+            FORM
+                               INCOME TAX CREDITS FOR                                                                             2023
+                               INDIVIDUALS INSTRUCTIONS                                                                           Page 2
+         502CR
+pass-through entity paid on the member’s pro rata share of in-        determine where the credit should be taken:
+come in that state and passed through to the member. Individual
+                                                                         1. A person who is domiciled in Maryland and who is subject to
+taxpayers, see Resident Booklet instructions for addition modifica-
+                                                                            tax as a resident of any of the states listed in Group I or II
+tion t. Fiduciary taxpayers, see Fiduciary Booklet Instruction 7.
+                                                                            can claim a credit on the Maryland return (Form 502) using
+PART A – IMPORTANT NOTE FOR DUAL RESIDENTS                                  Part A of Form 502CR.
+A person may be a resident of more than one state at the same            2. A person domiciled in any state listed in Group I or II who
+time for income tax purposes. If you must file a resident return            must file a resident return with Maryland must take the credit
+with both Maryland and another state, use the following rules to            in the state of domicile.
+
+                                      CREDIT FOR CHILD AND DEPENDENT CARE EXPENSES CHART
+  Individual taxpayer, if your federal adjusted gross     Decimal Amount            Married Taxpayer, if your federal adjusted gross
+                      income is:                         (multiply by federal                         income is:
+         At Least                 But Less Than                credit)                    At Least                  But Less Than
+            $0                       $30,001                   0.3200                        $0                        $50,001
+         $30,001                     $32,001                   0.3168                      $50,001                     $53,001
+         $32,001                     $34,001                   0.3136                      $53,001                     $56,001
+         $34,001                     $36,001                   0.3104                      $56,001                     $59,001
+         $36,001                     $38,001                   0.3072                      $59,001                     $62,001
+         $38,001                     $40,001                   0.3040                      $62,001                     $65,001
+         $40,001                     $42,001                   0.3008                      $65,001                     $68,001
+         $42,001                     $44,001                   0.2976                      $68,001                     $71,001
+         $44,001                     $46,001                   0.2944                      $71,001                     $74,001
+         $46,001                     $48,001                   0.2912                      $74,001                     $77,001
+         $48,001                     $50,001                   0.2880                      $77,001                     $80,001
+         $50,001                     $52,001                   0.2848                      $80,001                     $83,001
+         $52,001                     $54,001                   0.2816                      $83,001                     $86,001
+         $54,001                     $56,001                   0.2784                      $86,001                     $89,001
+         $56,001                     $58,001                   0.2752                      $89,001                     $92,001
+         $58,001                     $60,001                   0.2720                      $92,001                     $95,001
+         $60,001                     $62,001                   0.2688                      $95,001                     $98,001
+         $62,001                     $64,001                   0.2656                      $98,001                     $101,001
+         $64,001                     $66,001                   0.2624                     $101,001                     $104,001
+         $66,001                     $68,001                   0.2592                     $104,001                     $107,001
+         $68,001                     $70,001                   0.2560                     $107,001                     $110,001
+         $70,001                     $72,001                   0.2528                     $110,001                     $113,001
+         $72,001                     $74,001                   0.2496                     $113,001                     $116,001
+         $74,001                     $76,001                   0.2464                     $116,001                     $119,001
+         $76,001                     $78,001                   0.2432                     $119,001                     $122,001
+         $78,001                     $80,001                   0.2400                     $122,001                     $125,001
+         $80,001                     $82,001                   0.2368                     $125,001                     $128,001
+         $82,001                     $84,001                   0.2336                     $128,001                     $131,001
+         $84,001                     $86,001                   0.2304                     $131,001                     $134,001
+         $86,001                     $88,001                   0.2272                     $134,001                     $137,001
+         $88,001                     $90,001                   0.2240                     $137,001                     $140,001
+         $90,001                     $92,001                   0.2208                     $140,001                     $143,001
+         $92,001                     $94,001                   0.2176                     $143,001                     $146,001
+
+         $94,001                     $96,001                   0.2144                     $146,001                     $149,001
+         $96,001                     $98,001                   0.2112                     $149,001                     $152,001
+         $98,001                     $100,001                  0.2080                     $152,001                     $155,001
+         $100,001                    $102,001                  0.2048                     $155,001                     $158,001
+         $102,001                    $103,651                  0.2016                     $158,001                     $161,001
+            ---                         ---                    0.1984                     $161,001                     $161,101
+         $103,651                     and up                   0.0000                     $161,101                      and up
+             MARYLAND
+               FORM
+                                     INCOME TAX CREDITS FOR                                                                       2023
+                                     INDIVIDUALS INSTRUCTIONS                                                                      Page 3
+           502CR
+PART B - CREDIT FOR CHILD AND DEPENDENT CARE EX-                       Waxter Children's Center; the Victor Cullen Center; the Garrett
+PENSES **For Maryland Residents Only**                                 Children's Center; the Western Maryland Children's Center; and
+                                                                       the youth centers.
+If you were a Maryland resident eligible for a Child and Depen-
+dent Care Credit on your federal income tax return for tax year        INSTRUCTIONS
+2023, you may be entitled to a credit on your Maryland state           Line 1 Enter the name of the Maryland public school system
+income tax return. The credit starts at 32% of the federal credit             or State or local correctional facility or qualified juvenile
+allowed, but is phased out for taxpayers with federal adjust-                 facility in which you are employed and teach.
+ed gross incomes above $161,100* for married filing joint and
+$103,650* for all other filing statuses. Use the CREDIT FOR CHILD      Line 2 Enter the amount of tuition paid for graduate-level
+AND DEPENDENT CARE EXPENSES CHART to determine the decimal                    courses for each qualifying teacher and the name of the
+amount to be entered on line 3 of Part B.                                     institution(s) to which it was paid.
+
+*NOTE: The FAGI figures indicated have been adjusted for tax-          Line 3 Enter the amount received as a reimbursement for tu-
+able year 2023. For more information, visit marylandtaxes.gov.                ition from your employer.
+                                                                       Line 5 The maximum amount of credit allowed is $1,500 for
+REFUNDABLE CHILD AND DEPENDENT CARE EXPENSES                                  each qualifying individual.
+TAX CREDIT WORKSHEET (21B)                                             Line 6 The credit is limited to the amount paid less any reim-
+1. Enter your Federal Adjusted Gross Income                                   bursement up to the maximum amount allowed for each
+   (FAGI) from line 1 of Form 502. If you are                                 qualifying individual. Enter the lesser of line 4 or line 5.
+   filing an Individual return and your FAGI                           Line 7 Enter the total of line 6, for Taxpayers A and B. Also en-
+   is greater than $56,300* STOP, you are                                     ter this amount on Part AA, line 3.
+   not eligible for this refundable tax
+   credit. If you are filing a Joint return                            PART D - CREDIT FOR AQUACULTURE OYSTER FLOATS
+   and your FAGI is greater than $84,500*                              A credit is allowed for 100% of the amounts paid to purchase
+   STOP, you are not eligible for this                                 new aquaculture oyster floats that are designed to grow oysters
+   refundable tax credit. . . . . . . . . . . . . . . . 1.             at or under an individual homeowner’s pier. The devices must
+2. Enter your Child and Dependent Care                                 be buoyant and assist in the growth of oysters for the width of
+   Expenses tax credit from Part B, line 4 of                          the pier. In the case of a joint return, each spouse is entitled to
+   Form 502CR . . . . . . . . . . . . . . . . . . . . . . . 2.         claim the credit, provided each spouse purchases or contributes
+                                                                       to the purchase of a float. The credit amount is limited to the
+3. Enter Maryland tax (sum of lines 21 and                             lesser of the individual’s state tax liability for that year or the
+   21a of Form 502). . . . . . . . . . . . . . . . . . . . 3.          maximum allowable credit of $500. In the case of a joint return,
+4. Subtract line 3 from line 2. If this                                each spouse must calculate their own state tax liability for limita-
+   amountis zero (0) or less than zero (0),                            tion purposes.
+   enter zero (0). This is your Refundable                             PART E - LONG-TERM CARE INSURANCE CREDIT
+   Child and Dependent Care Expenses Tax
+   Credit. Enter this amount in Part CC, line 7                        A one-time credit may be claimed against the state income
+   of Form 502CR. . . . . . . . . . . . . . . . . . . . . . 4.         tax for the payment of qualified long-term care (LTC) insurance
+                                                                       premiums as defined by the IRS (Publication 502) for a policy
+*NOTE: The FAGI figures indicated have been adjusted for taxable       to insure yourself, or your spouse, parent, stepparent, child or
+year 2023. For more information, visit marylandtaxes.gov.              stepchild, who is a resident of Maryland.
+PART C - QUALITY TEACHER INCENTIVE CREDIT                              A credit may not be claimed if:
+If you are a qualified teacher, you may be able to claim a credit       a. The insured was covered by LTC insurance prior to July 1,
+against your State tax liability for tuition paid to take graduate-        2000;
+level courses required to maintain certification. This credit ap-       b. The credit for the insured is being claimed in this year by
+plies to individuals who:                                                  another taxpayer;
+ a. Currently hold a standard professional certificate or ad-           c. The credit is being or has been claimed by anyone in any
+    vanced professional certificate;                                       other tax year; or
+ b. Are employed by a county/city board of education in Mary-           d. The insured is a nonresident of Maryland.
+    land, a state or local correctional facility, or a juvenile cor-
+    rectional facility as listed below in the note;                    The credit is equal to the LTC premiums paid per insured up to
+                                                                       the following amounts.
+ c. Teach in a public school or qualified facility and receive a
+    satisfactory performance;                                                  Amount            Age of Insured as of 12/31/23
+
+ d. Successfully complete the courses with a grade of B or bet-                 $480             40 or less
+    ter; and                                                                    $500             over 40 years
+ e. Have not been fully reimbursed by the state/county/city for        SPECIFIC INSTRUCTIONS
+    these expenses.                                                     • Answer Questions 1 through 4. If you answered “yes” for
+Only the unreimbursed portion qualifies for the credit.                   any of the questions, no credit is allowed for that individual.
+Each spouse that qualifies may claim this credit. Complete a sep-       • Complete Columns A through D of the worksheet for each
+arate column in the worksheet for each spouse.                            qualifying insured individual who qualifies for the credit. If
+                                                                          more space is required, attach a separate statement.
+NOTE: Qualified juvenile facilities are: the Alfred D. Noyes Chil-
+dren's Center; the Baltimore City Juvenile Justice Center; the          • Enter in Column E the amount of premiums paid for each
+Charles H. Hickey, Jr. School; the Cheltenham Youth Facility;             qualifying insured individual up to the maximum for that age
+the Lower Eastern Shore Children's Center; the Thomas J. S.               group.
+           MARYLAND
+             FORM
+                                INCOME TAX CREDITS FOR                                                                           2023
+                                INDIVIDUALS INSTRUCTIONS                                                                          Page 4
+         502CR
+ • Add the amounts in Column E and enter the total on line 5.          Tax Credit (CITC), and who are not PTE members may elect to
+   Also enter this amount on Part AA, line 5.		                        claim this credit on Part H of Form 502CR, instead of claiming the
+                                                                       credit on Form 500CR. However, an individual may not claim this
+PART F - CREDIT FOR PRESERVATION AND CONSERVA-                         credit on both Form 500CR and Form 502CR. PTE members who
+TION EASEMENTS                                                         are eligible for this credit must claim the credit on Form 500CR.
+Businesses or individuals may be eligible for a credit for an ease-    Individuals who anticipate having a carryover of the CITC are
+ment conveyed to the Maryland Environmental Trust, the Mary-           advised to use Form 500CR instead of Form 502CR. Individuals
+land Agricultural Land Preservation Foundation or the Maryland         who have an existing carryover on their 2022 Form 500CR may
+Department of Natural Resources to preserve open space, natu-          elect to use Form 502CR if their Excess Carryover Credit is at-
+ral resources, agriculture, forest land, watersheds, significant       tributable only to the CITC.
+ecosystems, viewsheds or historic properties if:
+                                                                       The credit is limited to 50% of the approved contributions (in-
+   1. The easement is perpetual;                                       cluding real property) not to exceed $250,000.
+   2. The easement is accepted and approved by                         NOTE: A copy of the required approval from the DHCD must be
+      the Board of Public Works; and                                   included with Form 502CR.
+   3. The fair market value of the property before                     SPECIFIC INSTRUCTIONS
+      and after the conveyance of the easement is                      Line 1 Enter the amount of excess CITC carryover from 2022.
+      substantiated by a certified real estate appraiser.
+                                                                       Line 2 Enter the amount of approved contributions on line 2.
+Individuals who are eligible to claim the Credit for Preservation
+and Conservation Easements and who are not PTE members                 Line 3 Enter 50% of line 2.
+must claim this credit on Part F of the Form 502CR. PTE mem-           Line 4 Enter the amount from line 3 or $250,000, whichever is less.
+bers who are eligible for this credit must claim the credit on Form
+500CR.                                                                 Line 5 Add line 1 and line 4. Enter the result on line 5 and on
+                                                                              Part AA, line 8.
+The credit is equal to the difference in the fair market values of
+the property reduced by payments received for the easement.            This credit is not refundable and is applied only against the Mary-
+If the property is owned jointly by more than one individual,          land State income tax. To the extent the credit is earned in any
+such as a married couple, each individual owner is entitled            year and it exceeds the State income tax, you are entitled to an
+to the credit based on their percentage of ownership. The              excess carryover of the credit until it is used or it expires five
+credit amount is limited to the lesser of the individual’s state tax   years after the credit was earned, whichever comes first.
+liability for that year or the maximum allowable credit of $5,000,     For more information contact:
+per owner, who qualifies to claim the credit. Complete a sepa-
+rate column in the worksheet for each spouse. In the case of             Department of Housing and Community Development
+a joint return, each spouse must calculate their own state tax           Division of Neighborhood Revitalization
+liability for limitation purposes. Use the rules for filing separate     2 N. Charles St., Suite 450
+returns in Instruction 8 in the Resident booklet to calculate each       Baltimore, MD 21202
+spouse’s Maryland tax. In the case of a fiduciary return, the fidu-      410-209-5800
+ciary will complete the column for Taxpayer B only.                      citc.nr@mdhousing.org
+If the individual’s allowable credit amount exceeds the maximum        PART I – ENDOW MARYLAND TAX CREDIT
+of $5,000, up to $5,000 can be carried forward each subsequent
+year until the allowable credit is used up or 15 years, whichever      A taxpayer who makes a donation to a qualified permanent
+first occurs.                                                          endowment fund at an eligible community foundation may be
+                                                                       eligible for a credit against the Maryland State income tax. The
+Complete lines 1-7 of Part F. If you itemize deductions, see           taxpayer must apply to the Maryland Department of Housing
+Instruction 14 in the Resident booklet. For line 1, enter the          and Community Development (DHCD) for a certification for the
+amount by which the fair market value of the property before           donation. This certification must be attached to the Form 502CR
+the conveyance of the easement exceeds the fair market value           at the time the Maryland income tax return is filed.
+after the conveyance as substantiated by a certified real estate
+appraiser, plus any carryover from the prior year.                     Individuals who are eligible to claim the Endow Maryland income
+                                                                       tax credit, and who are not PTE members may elect to claim this
+The carryover amount can be found on Part F, line 7 of Form            credit on Part I of Form 502CR, instead of claiming the credit on
+502CR for tax year 2022.                                               Form 500CR. However, an individual may not claim this credit
+For additional information, contact the Maryland Environmental         on both Form 500CR and Form 502CR. PTE members who are
+Trust at 410-514-7900, dnr.maryland.gov/met, the Maryland              eligible for this credit must claim the credit on Form 500CR.
+Agricultural Land Preservation Foundation at 410-841-5860, or          Individuals who anticipate having a carryover of the Endow
+the Department of Natural Resources at 410-260-8367.                   Maryland income tax credit are advised to use Form 500CR, in-
+PART G- RESERVED                                                       stead of Form 502CR.
+
+PART H - COMMUNITY INVESTMENT INCOME TAX CREDIT                        The credit is limited to 25% of the approved donation (in cash or
+                                                                       publicly traded securities) not to exceed $50,000.
+Businesses or individuals who contribute to approved Commu-
+nity Investment Programs may be eligible for a credit against          NOTE: A copy of the required approval from the DHCD must be
+the Maryland State income tax. Contributions must be made to           included with Form 502CR.
+
+a nonprofit organization approved by the Department of Housing         SPECIFIC INSTRUCTIONS
+and Community Development (DHCD). The taxpayer must apply              Line 1 Enter the amount of excess Endow Maryland Income Tax
+to and receive approval by the DHCD for each contribution for                 Credit carryover from 2022.
+which a credit is claimed.                                             Line 2 Enter the amount of approved donation to a qualified
+Individuals who are eligible to claim the Community Investment                permanent endowment fund.
+           MARYLAND
+             FORM
+                                INCOME TAX CREDITS FOR                                                                          2023
+                                INDIVIDUALS INSTRUCTIONS                                                                         Page 5
+         502CR
+Line 3 Enter 25% of line 2.                                           nurse practitioner or licensed physician must have worked a
+                                                                      minimum of three rotations, each consisting of at least 100
+Line 4 Enter the amount from line 3 or $50,000, whichever is
+                                                                      hours of community-based clinical training. The amount of this
+       less.
+                                                                      credit may not exceed $10,000.
+Line 5 Add line 1 and line 4. Enter the result on line 5 and on       A health care practitioner (i.e., a licensed physician, a physician
+       Part AA, line 9.                                               assistant, or a registered nurse practitioner) who served as a
+This credit is not refundable and is applied only against the Mary-   preceptor in a preceptorship program approved by the Mary-
+land State income tax. To the extent the credit is earned in any      land Department of Health may claim a credit on line 3 in the
+year and it exceeds the State income tax, you are entitled to an      amount of $1,000 for each physician assistant student rotation
+excess carryover of the credit until it is used, or it expires five   for which the health care practitioner served as a physician
+years after the credit was earned, whichever comes first.             assistant preceptor without compensation. For purposes of
+                                                                      claiming the credit on line 3, “preceptorship program” means
+NOTE: The amount of donation shown on line 2 requires an ad-          an organized system of clinical experience that, for the purpose
+dition to income. See Instruction 12 in the Maryland Resident         of attaining specified learning objectives, pairs an enrolled stu-
+Instruction Booklet.                                                  dent of a physician assistant program in the State with a health
+For more information contact:                                         care practitioner who meets the qualifications of a preceptor. To
+                                                                      qualify for the credit, a health care practitioner must have
+ Department of Housing and Community Development                      worked in an area of Maryland identified as having a health
+ Division of Neighborhood Revitalization                              care workforce shortage by the Maryland Department of Health.
+ 2 N. Charles St., Suite 450                                          The health care practitioner must have worked a minimum of
+ Baltimore, MD 21202                                                  three rotations, each consisting of at least 100 hours of com-
+ 410-209-5800                                                         munity-based clinical training in family medicine, general inter-
+ endowmaryland.nr@maryland.gov                                        nal medicine, or general pediatrics. The amount of this credit
+                                                                      may not exceed $10,000.
+PART J – PRECEPTORS IN AREAS WITH HEALTH CARE
+                                                                      Eligibility for these credits is limited to funds budgeted. Appli-
+WORKFORCE SHORTAGES TAX CREDIT
+                                                                      cants seeking certification will be approved on a first-come,
+If you are a qualified licensed physician, a qualified physician      first-served basis. For more information, visit the Maryland
+assistant, or a qualified nurse practitioner who served without       Department of Health website at health.maryland.gov.
+compensation as a preceptor, you may be eligible to claim a           INSTRUCTIONS
+nonrefundable credit against your State tax liability. There are      Line 1 Enter on line 1 the amount of the tax credit certified
+three credits for qualified preceptors. The first credit on line 1              by MDH for a licensed physician who served as a physi-
+is available for licensed physicians. The second credit on line 2               cian preceptor in a preceptorship program, paired with
+is available for nurse practitioners or licensed physicians. The                enrolled student(s) of a liaison committee on medical
+third credit on line 3 is available for physician assistants, nurse             education-accredited medical school in Maryland or an
+practitioners, or licensed physicians.                                          individual in a postgraduate medical training program in
+A licensed physician who served as a physician preceptor in a                   Maryland
+preceptorship program authorized by an accredited medical
+school in Maryland may claim a credit on line 1 in the amount         Line 2 Enter on line 2 the amount of the tax credit certified by
+of $1,000 for each student rotation for which the licensed phy-              MDH for a nurse practitioner or licensed physician who
+sician served as a physician preceptor without compensation.                 served as a preceptor in a preceptorship program, paired
+For purposes of claiming the credit on line 1, “preceptorship                with nurse practitioner student(s) enrolled in a nursing
+program” means an organized system of clinical experience                    education program recognized by the Maryland Board of
+that, for the purpose of attaining specified learning objectives,            Nursing.
+pairs an enrolled student of a Liaison Committee on Medical           Line 3 Enter on line 3 the amount of the tax credit certified
+Education-accredited medical school in Maryland or an individu-              by MDH for a physician assistant, nurse practitioner,
+al in a postgraduate medical training program in Maryland with               or licensed physician who served as a preceptor in a
+a licensed physician who meets the qualifications as a precep-               preceptorship program, paired with physician assistant
+tor. To qualify for the credit, the licensed physician must have             student(s) enrolled in an education program recognized
+worked in an area of Maryland identified as having a health                  by the Maryland Board.
+care workforce shortage by the Maryland Department of Health
+(MDH). The licensed physician must have worked a minimum of           Line 4 Add line 1, 2, and 3. Enter the result on line 4 and on
+three rotations, each consisting of 100 hours of community-                  Part AA, line 10. This credit is limited to the State tax.
+based clinical training. The amount of this credit may not                   There is no carryover to another year.
+exceed $10,000.                                                       NOTE: A copy of the required certification from the Maryland
+A nurse practitioner or licensed physician who served as a pre-       Department of Health must be included with Form 502CR.
+ceptor in a preceptorship program approved by the Maryland
+Board of Nursing may claim a credit on line 2 in the amount of        PART K – INDEPENDENT LIVING TAX CREDIT
+$1,000 for each nurse practitioner student for whom the nurse         An individual may claim a credit against their Maryland State
+practitioner or licensed physician served as a preceptor without      income tax equal to 50% of the qualified expenses incurred
+compensation. For purposes of claiming the credit on line 2,          during a taxable year to install accessibility and universal visit-
+“preceptorship program” means an organized system of clinical         ability features to or within a home.
+experience that, for the purpose of attaining specified learning      “Accessibility and universal visitability features” means compo-
+objectives, pairs a nurse practitioner student enrolled in a nurs-    nents of renovation to an existing home that improves access
+ing education program that is recognized by the Maryland Board        to or within the home for individuals with disabilities.
+of Nursing with a nurse practitioner or licensed physician who        “Qualified expenses” means costs incurred to install accessibil-
+meets the qualifications as a preceptor. To qualify for the cred-     ity and universal visitability features to or within a home.
+it, a nurse practitioner or licensed physician must have worked       For any taxable year, the credit may not exceed the lesser of:
+in an area of Maryland identified as having a health care work-       (i) $5,000; or (ii) the State income tax imposed for the taxable
+force shortage by the Maryland Department of Health. The              year calculated before the application of the credits allowed
+           MARYLAND
+             FORM
+                                INCOME TAX CREDITS FOR                                                                            2023
+                                INDIVIDUALS INSTRUCTIONS                                                                             Page 6
+         502CR
+under §§ 10–701, 10–701.1, and 10-741 of the Tax-General                PART BB - LOCAL TAX CREDIT SUMMARY
+Article but after the application of any other credit allowed.          This part is to summarize the total local tax credit available
+The unused amount of the credit may not be carried over to any          from Part A. If the total from Part BB, line 1 exceeds the local
+other taxable year. The credit amount is limited to the lesser of       tax, the excess will not be refunded. See the Instructions to Part
+the individual's state tax liability for that year or the maximum       A for questions concerning credit claimed for taxes paid to mul-
+allowable credit of $5,000. The qualified expenses incurred must        tiple states and/or localities.
+be certified by the Maryland Department of Housing and Commu-           PART CC - REFUNDABLE INCOME TAX CREDITS
+nity Development. To claim the credit, an individual shall: (i) file
+an amended income tax return for the taxable year in which the          Line 1   Student Loan Debt Relief Tax Credit
+qualified expenses were incurred; and (ii) attach a copy of the                  The Student Loan Debt Relief Tax Credit may be
+Maryland Department of Housing and Community Development’s                       claimed by certain qualified taxpayers in the amount
+certification of the approved credit amount to the amended income                certfied by the Maryland Higher Education Commission.
+tax return.                                                                      Note: A copy of the required certification from
+For more information, contact:                                                   the Maryland Higher Education Commission must
+   Maryland Department of Housing                                                be included with Form 502CR. “Qualified taxpayer”
+   and Community Development                                                     means an individual who has incurred at least $20,000
+   7800 Harkins Road                                                             in undergraduate and/or graduate student loan debt
+   Lanham, MD 20706                                                              and has at least $5,000 in outstanding undergraduate
+   301-429-7400                                                                  and/or graduate student loan debt when submitting
+   dhcd.maryland.gov/Pages/Contact-Us.aspx                                       an application for certification to the Maryland Higher
+                                                                                 Education Commission. The amount of any tax credit
+   customerservice.dhcd@maryland.gov
+                                                                                 approved by the Maryland Higher Education Commission
+PART L - ENDOWMENTS OF MARYLAND HISTORICALLY                                     may not exceed $5,000. The refundable tax credit must
+BLACK COLLEGES AND UNIVERSITIES TAX CREDIT.                                      be claimed against the State income tax for the taxable
+                                                                                 year in which the Maryland Higher Education Commis-
+Taxpayers making donation to a qualified permanent endowment                     sion certifies the tax credit.
+fund held at an eligible institution of higher education (Bowie State
+University, Coppin State University, Morgan State University, or                 Individuals applying for certification should submit an ap-
+University of Maryland Eastern Shore), may be eligible for a credit              plication to the Maryland Higher Education Commission
+of 25% of the amount of donation.                                                by September 15th of each year. The Maryland Higher
+The tax credit application can be found at marylandtaxes.gov                     Education Commission shall prioritize tax credit recipients
+and must be emailed to HBCUtaxinfo@marylandtaxes.gov and will                    and amounts based on qualified taxpayers who:
+be approved on a first-come, first served basis by the Comptroller               (1) Have higher debt burden to income ratios;
+of Maryland. The application must be submitted in the calendar
+year the donation was made. Donors are required to submit docu-                  (2) Graduated from an institution of higher education
+mentation from the institution showing proof of donation within 30                   located in Maryland;
+days before a final tax credit certificate is issued.                            (3) Did not receive a tax credit in a prior year;
+A taxpayer may claim the tax credit against the State income
+tax in the amount stated on the tax credit certificate issued by                 (4) Were eligible for in-state tuition; or
+the Comptroller. If the credit exceeds the State income tax for                  (5) Are a state employee.
+the taxable year, the excess credit is non-refundable, but it
+                                                                                 SPECIFIC INSTRUCTIONS
+may be carried forward and applied to succeeding taxable years
+                                                                                 Enter the amount of the certified tax credit by the
+until fully utilized. A taxpayer is required to add back the amount
+                                                                                 Maryland Higher Education Commission on line 1.
+of the credit claimed to Maryland adjusted gross income or
+Maryland modified income to the extent excluded from federal                     The total amount of the credit claimed under this section
+adjusted gross income.                                                           shall be recaptured if the individual does not use the
+Individual taxpayers that are eligible and are NOT PTE mem-                      credit approved under this section for the repayment
+bers, may elect to claim the credit using Form 502CR instead of                  of the individual’s undergraduate and/or graduate stu-
+Form 500CR. However, a donor should NOT claim the credit on                      dent loan debt within 3 years from the close of the tax-
+both Form 500CR and Form 502CR. PTE members and corpora-                         able year for which the credit is claimed. The individual
+tions must claim this credit on Form 500CR. Fiduciaries will                     who claimed the credit shall pay the total amount of the
+claim this credit on Form 504CR.                                                 credit claimed as taxes payable to the State for the tax-
+PART M - SENIOR TAX CREDIT                                                       able year in which the event requiring recapture of the
+                                                                                 credit occurs.
+A resident individual who is at least age 65 may claim a nonre-
+fundable credit against the State income tax if the taxpayer's                   For more information contact:
+federal adjusted gross income does not exceed $100,000. The                      Maryland Higher Education Commission
+amount of the tax credit is equal to $1,000. For married filing
+                                                                                 6 North Liberty Street
+jointly, qualifying surviving spouse, and head of household
+                                                                                 Baltimore, MD 21201
+whose federal adjusted gross income does not exceed $150,000,
+the credit amount is $1,750 (reduced to $1,000 if only one                       410-767-3300 or 800-974-0203
+spouse filing jointly is at least age 65).                                       studentdebttaxcredit.mhec@maryland.gov
+PART AA - INCOME TAX CREDIT SUMMARY                                     Line 2		HERITAGE STRUCTURE REHABILITATION TAX
+This part is to summarize Parts A through M. If the total from                  CREDIT
+Part AA, line 14 exceeds the state tax, the excess will not be                  See Form 502S Instructions.
+refunded.                                                               Line 3		REFUNDABLE BUSINESS INCOME TAX CREDITS
+                                                                                NOTE: You must file your income tax return electroni-
+                                                                                cally to claim any of the refundable credits listed below:
+          MARYLAND
+            FORM
+                                INCOME TAX CREDITS FOR                                                                           2023
+                                INDIVIDUALS INSTRUCTIONS                                                                          Page 7
+         502CR
+         See Form 500CR Instructions for qualifications for the One    Line 8 MARYLAND CHILD TAX CREDIT
+         Maryland Economic Development Tax Credit, the Biotech-               The Maryland Child Tax Credit may be claimed by cer-
+         nology Investment Incentive Tax Credit, Catalytic Revital-           tain individual and joint married filers with one or more
+         ization Projects Credits, Small Business Relief Tax Credit,          qualifying children. Such filers with a federal adjusted
+         Film Production Activity Tax Credit, Small Business Re-              gross income of $15,000 or less may claim a credit for
+         search and Development Tax Credit, the Innovation and                each qualifying child in the amount of $500. There is
+         Cybersecurity Incentive Tax Credits, and Theatrical Pro-             no limit on the number of qualifying children for which
+         duction Tax Credit. You may download instructions from               the credit may be claimed, so long as they satisfy the
+         our website at marylandtaxes.gov.                                    requirements.
+
+Line 4		IRC SECTION 1341 REPAYMENT CREDIT                                       A “qualified child” is (1) a dependent under the age
+        If you repaid an amount this year reported as income                    of 6 on the last day of the tax year, or (2) a depen-
+        on a prior year federal return that was greater than                    dent over age 5 and under age 17 who has a disability.
+        $3,000, you may be eligible for an IRC Section 1341                     “Child with a disability” means a child who has been
+        Repayment credit. Attach documentation. For addition-                   determined through appropriate assessment as having
+        al information, see Administrative Release 40.                          autism, deaf-blindness, hearing impairment, includ-
+                                                                                ing deafness, emotional disability, intellectual disabil-
+Line 5		CATALYTIC REVITALIZATION PROJECTS AND                                   ity, multiple disabilities, orthopedic impairment, other
+        		
+         HISTORIC REVITALIZATION TAX CREDIT                                     health impairment, specific learning disability, speech
+        This is a refundable income tax credit for substantial                  or language impairment, traumatic brain injury, visual
+        renovation of a property formerly owned by the state                    impairment, including blindness, and who because of
+        or federal government that was previously used as                       that impairment needs special education and related
+        a college, K-12 school, hospital, mental health facil-                  services. Note: A copy of the required certification from
+        ity, or military facility. The Department of Housing                    a qualified physician stating the nature of the disability
+        administers the credit/issues certificates to projects.                 must be included with Form 502CR.
+         If you are an individual, business entity or nonprofit
+         organization, you may claim a tax credit in an amount         REFUNDABLE CHILD TAX CREDIT WORKSHEET (21C)
+         equal to 20% of the amount stated in the final tax
+         credit certificate issued by the Secretary of this sub-       YOU MAY CLAIM THIS CREDIT IF:
+         title for 5 consecutive taxable years beginning with
+         the taxable years in which the Catalytic Revitalization        • YOUR federal adjusted gross income is $15,000 or less; and
+         Projects is completed.
+                                                                        • YOUR qualified dependent must be: (1) a child under the age
+         If the tax credit allowed in any taxable year exceeds the        of 6 on the last day of the tax year, or (2) a child over age 5
+         total tax otherwise payable by the individual, business          and under age 17 who has a disability.
+         entity or nonprofit organization, a refund in the amount
+         of the excess may be claimed.                                      1. Enter your Federal Adjusted Gross
+                                                                               Income that is equal or less than
+         An individual may not claim this credit on both Form
+                                                                               $15,000 from line 1 of Form 502. Is
+         502CR and Form 500CR. PTE members who are eligible
+                                                                               line 1 greater than $15,000? If yes,
+         for this credit must claim the credit on Form 500CR.
+                                                                               then STOP. YOU ARE NOT ELIGIBLE
+         NOTE: A copy of the required certification from the                   TO CLAIM THIS CREDIT. If no,
+         Maryland Department of Housing and Community De-                      proceed to line 2 . . . . . . . . . . . . . 1.
+         velopment must be included.
+
+Line 6		FLOW-THROUGH NONRESIDENT PTE TAX CREDIT                             2. Maryland child tax credit (multiply
+        If you are the beneficiary of a trust or a Qualified Sub-              $500 by the number of qualified
+        chapter S Trust for which nonresident PTE tax was paid,                children included on Form 502B)
+        you may be entitled to a credit for your share of that                           X $500 . This is your child
+        tax. Enter the amount on this line and attach both the                 tax credit. Enter the amount here and
+        Maryland Schedule K-1 (504) for the trust and a copy                   on Part CC line 8 of Form 502CR . . . .2.
+        of the Maryland Schedule K-1 (510/511) issued to the
+        trust by the PTE.                                              Line 9		PTE TAX PAID ON MEMBERS’ DISTRIBUTIVE OR
+         If you are a member of a PTE for which nonresident tax                		
+                                                                                PRO   RATA SHARES OF INCOME TAX CREDIT
+         was paid, you may be entitled to a credit for your share              If you are a member of a PTE (pass-through entity)
+         of that tax. Enter the amount on this line and attach                 or a beneficiary of a business trust which elected to
+         Maryland Schedule K-1 (510/511) issued to you and to                  pay the tax imposed with respect to members’ distribu-
+         the partnership, limited liability company, or S Corpora-             tive or pro rata shares, you may be entitled to a credit
+         tion, by the PTE.                                                     for your share of that tax paid. Enter the amount on
+                                                                               this line and attach Maryland Schedule K-1 (Form
+Line 7 CREDIT FOR CHILD AND DEPENDENT CARE                                     510/511) issued to you.
+       EXPENSES
+       This credit is applicable to residents only. If your Mary-
+       land credit for child and dependent care expenses ex-           Line 10 Add lines 1 through 9. Enter the total on the
+       ceeds your Maryland Tax, you may qualify for this cred-                 appropriate line of the income tax form being filed.
+       it. See Form 502 Instructions.
+           MARYLAND
+             FORM
+                               INCOME TAX CREDITS FOR                 2023
+                               INDIVIDUALS INSTRUCTIONS               Page 8
+         502CR
+PART DD - RECAPTURE OF PREVIOUSLY CLAIMED
+CREDIT
+If you: (1) received a student loan debt relief tax credit certifi-
+cate in tax year 2020, (2) claimed the credit on your 2020
+return, AND (3) did not use the entire amount of the credit to
+repay student loan debt or failed or provide the Maryland High-
+er Education Commission proof that you used the entire amount
+to repay student loan debt, then the amount of the credit must
+be repaid as taxes for tax year 2023. If any amount of the
+credit claimed on the tax return is not used to repay under-
+graduate or graduate student loan debt, the entire credit
+amount must be repaid. Enter the amount of the credit to be
+recaptured on Part DD, line 1.
+

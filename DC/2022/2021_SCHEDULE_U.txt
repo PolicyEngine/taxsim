@@ -1,0 +1,130 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/DC/2022/2021_SCHEDULE%20U.pdf
+SHA-256 of the PDF: 7f9ff4bf9abcfc625f6191485d7303509ac2af485180efed507838d970316459
+
+         Government of the
+                                2021 SCHEDULE U Additional                                                                                        l
+                                                                                                 *210400170000*
+         District of Columbia
+                                     Miscellaneous Credits and
+                                     Contributions
+Important: Print in CAPITAL letters using black ink. Attach to D-40.
+NOTE: Contribution(s) will either decrease a refund or increase the tax owed by the                            OFFICIAL USE ONLY
+amount of the contribution(s).                                                                                 Vendor ID#0000
+
+    Enter your last name                                                                                  Taxpayer Identification Number (TIN)
+
+
+    Part I Credits
+        a. Non-refundable Credits
+           1 Enter state income tax credit. List additional states on a separate sheet, attach it to this Schedule.
+                                                (Enter total of all state tax credits on Line 2 below.)
+
+            State (a)            $                           .00 (b)                  $                         .00
+            State (c)            $                           .00 (d)                  $                         .00
+           2 Total of Line 1 state tax credits and any additional tax credits from the attachments.              2 $                             .00
+           3 Enter alternative fuel credits, see instructions.                       $                                         .00
+             3(a) Alternative fuel infrastructure - private residence. # of stations
+
+               3(b) Alternative fuel infrastructure - public use.              # of stations
+                                                                                               $                               .00
+               3(c) Alternative fuel vehicle conversion.                       # of vehicles
+                                                                                               $                               .00
+           4 Total of Line 3 alternative fuel credits. Add Lines 3(a) - 3(c) only and enter here.                4 $                             .00
+           5 DC Low-Income Housing Tax Credit. See reverse page.                                                 5 $                             .00
+           6                                                 RESERVED                                            6$                              .00
+           7 Total your non-refundable credits, enter here and on Form D-40, Line 22.                            7$                              .00
+        b. Refundable Credits
+
+           1 DC Non-custodial parent EITC. See Schedule N.                                                       1$                              .00
+           2 ���� ����� ���� ���������� Tax Credit. See Schedule ELC.                                            2$                              .00
+           3 Total your refundable credits, enter here and on Form D-40, Line 29.                                3$                              .00
+    Part II Contributions (The minimum contribution is $1.00.)
+
+           � �� ��������� ���������� ����.                                                                       1$                              .00
+           2 Taxpayer Support for Afterschool Programs for At-Risk Students.                                     2$                              .00
+           3 Anacostia River Cleanup and Protection Fund.                                                        3$                              .00
+           4                                                 RESERVED                                            4$                              .00
+           5 Total your contributions, enter here and on Form D-40, Line 41.                                     5$                              .00
+ If you are not due a refund and do not owe tax, you may still make contributions. Total your contributions and enter on Form D-40, Line 41
+ If you owe tax, make the payment plus any contributions, payable to the DC Treasurer and mail it with your return.
+
+                                                         Attach this schedule to your D-40 Return.
+
+
+
+
+l           Revised 07/2021
+                                                                                                                                                  l
+                                   DISTRICT OF COLUMBIA LOW-INCOME HOUSING TAX CREDIT
+
+
+     The federal Low-Income Housing Tax Credit (LIHTC) was                   An owner, transferee, purchaser, assignee, or taxpayer to whom
+     established by the Tax Reform Act of 1986 and is a dollar-for-          a credit is allocated desiring to make a transfer, sale assignment
+     dollar tax credit for federal taxpayers who invest in the               or allocation must submit to the CFO and the Commissioner of
+     construction and rehabilitation of housing for low and moderate-        the Department of Insurance, Securities, and Banking
+     income individuals and families in the United States.                   (Commissioner) a statement that describes the amount of
+                                                                             District low-income housing tax credit for which such transfer,
+     Pursuant to the District of Columbia Low-Income Housing Tax             sale, assignment, or allocation of District credit is eligible. The
+     Credit Clarification Amendment Act of 2020, (D.C. Law                   owner, transferor, seller, assignor, or taxpayer must provide to
+     23-149, § 7201), the District of Columbia has also acted to             the CFO and the Commissioner appropriate information so that
+     establish a low-income housing tax credit for qualified projects        the low-income housing tax credit can be properly allocated.
+     located in the District of Columbia. Effective October 1, 2020, a
+     “qualified project” means a rental housing development in the           The District low-income housing tax credit can be recaptured if
+     District that receives an allocation of federal low-income housing      the owner fails to submit a copy of the eligibility statement
+     tax credits under IRC §42(h)(1) or IRC §42(h)(4) after October 1,
+                                                                             issued by the Department with respect to the qualified project at
+     2021, and receives an executed extended low-income housing
+                                                                             the time of filing the return, or, if under IRC §42, a portion of
+     commitment pursuant to IRC §42(h)(6)(B) from the District of
+                                                                             any federal low-income tax credits taken on a low-income
+     Columbia Department of Housing and Community Development
+                                                                             qualified project is required to be recaptured. If a recapture is
+     (DHCD) dated on or after October 1, 2021.
+                                                                             required, any statement submitted to the CFO as required by DC
+     The District of Columbia low-income housing tax credit (DC              Code §47-4806(b) must include the proportion of the credit
+     LIHTC) can be taken against income tax, franchise tax, and              required to be captured, the identity of each transferee subject
+     insurance premium tax. The credit can be claimed equally for            to recapture, and the amount of credit previously transferred,
+     10 years and subtracted from the amount of District tax                 sold, assigned, or allocated to such transferee, purchaser,
+     otherwise due for each taxable period. The credit cannot be             assignee, or taxpayer to whom a credit is allocated.
+     taken against any tax that is dedicated in whole or in part to the
+     Healthy DC and Health Care Expansion Fund established by DC             Except for unused credits carried forward and for credits claimed
+     Code §31-3514.02.                                                       under regulations promulgated by the Department consistent
+                                                                             with the special rule set forth in IRC §42, a qualified District of
+     The credit is not refundable, but any amount of the credit that         Columbia project is not eligible for any District tax credits for
+     exceeds the tax due for a taxable year can be carried forward to        more than 11 taxable years.
+     any of the 10 remaining subsequent taxable years. The owner of
+     a qualified project eligible for the District low-income housing tax    Claiming the Credit
+     credit must submit a copy of the eligibility statement issued by
+     the Department of Housing and Community Development with                The DC Low-Income Housing Tax Credit can only be claimed for
+     respect to the qualified project at the time of filing the project      buildings allocated a credit after October 1, 2021. To claim the
+     owner’s DC tax return. If the eligibility statement is not              DC Low-Income Housing Tax credit on a District tax return, the
+     attached, no credit will be allowed with respect to such qualified      owner/transferor/transferee of a project credit must file with the
+     project for that year until the copy is provided to the Office of Tax   return:
+     and Revenue.
+                                                                              • a copy of the DC LIHTC Eligibility Statement Letter from
+                                                                                DHCD;
+     All or any portion of District low-income tax credits may be             • properly executed Forms D-8609, D8609A, D8609DS; and
+     transferred, sold, assigned, or allocated to parties who are             • Schedule U.
+     eligible pursuant to Chapter 48 of Title 47 of the District of
+     Columbia Official Code. There is no limit on the total number of        Failure to attach these documents will result in disallowance of
+     allocations of all or part of the total credit authorized.              the credit. Do NOT submit a claim for any property for which a
+     Collectively, all transfers, sales, assignments, and allocations are    Federal Form 8609 has not been issued.
+     subject to the maximum credit allowable to a particular qualified
+     project. A tax credit earned or purchased by, or transferred or         See DC Code §47-4801 through 4812. For more information
+     assigned to, a partnership, limited liability company, S                about the DC low-income housing tax credit approval process
+     corporation, or other pass-through entity may be allocated to the       and qualified projects, contact DHCD at (202) 442-7200 or visit
+     partners, members, or shareholders in accordance with the               dhcd.dc.gov.
+     provisions of any agreement among the partners, members, or
+     shareholders and without regard to the ownership interest of the
+     partners, members, or shareholders in the qualified project. A
+     partner, member, or shareholder to whom a tax credit is
+     allocated may further allocate all or part of the allocated credit
+     or may transfer, sell, or assign the allocated credit. Collectively
+     all transfers, sales, assignments, and allocations are subject to
+     the maximum credit allowable to a particular qualified project.
+
+
+
+
+54
+

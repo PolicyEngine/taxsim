@@ -1,0 +1,131 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2022/2022_AR1000TC_Schedule_of_TaxCredits_andBusiness_IncentiveCredits_Instructions.pdf
+SHA-256 of the PDF: df8ab811e973daf5514eaa21af982ca0b6213aa16c7146665eb580e8566fbc12
+
+                                                                     INSTR
+
+
+
+                                         INSTRUCTIONS FOR AR1000TC
+
+LINE 1.           A credit of up to $50.00 per taxpayer ($100.00 for a joint return) is allowed against your Arkansas individual income
+                  tax liability for cash contributions made by the taxpayer(s) to one of the following:
+
+                       $FDQGLGDWHVHHNLQJQRPLQDWLRQRUHOHFWLRQWRDSXEOLFRႈFHRUWRWKHFDQGLGDWH¶VFDPSDLJQFRPPLWWHH
+                      $QDSSURYHGSROLWLFDODFWLRQFRPPLWWHHDVGH¿QHGE\$UNDQVDV&RGH$QQRWDWHG
+                      $QRUJDQL]HGSROLWLFDOSDUW\DVGH¿QHGLQ$UNDQVDV&RGH$QQRWDWHG
+
+                  )RUWKHSXUSRVHVRIWKLVFUHGLW³SXEOLFRႈFH´PHDQVDQ\RႈFHFUHDWHGE\RUXQGHUWKHDXWKRULW\RIWKHODZVRI
+                  WKH6WDWHRI$UNDQVDVRUDVXEGLYLVLRQWKHUHRIWKDWLV¿OOHGE\WKHYRWHUVThe credit does not apply to
+                  FRQWULEXWLRQVPDGHWRFDQGLGDWHVIRUIHGHUDORIÀFHV The contribution must be made by April 15,
+                  2023 to be claimed on the 2022 tax return.
+
+                  (QWHUWKHDPRXQWRIDOORZDEOH6WDWH3ROLWLFDO&RQWULEXWLRQV&UHGLW V RQWKLVOLQH7KHDOORZDEOHFUHGLW V FDQQRW
+                  H[FHHGIRU¿OLQJVWDWXVRURUWRWDOIRU¿OLQJVWDWXVRU
+
+
+LINE 2.           The purpose of the other state tax credit is to prevent Arkansas residents from being taxed twice on income earned
+                  outside of the state of Arkansas. Nonresidents cannot claim this credit on their Arkansas return.
+                  The credit amount is the lesser of the two (2) amounts below:
+
+                  1. Either the actual tax liability amount from outside states,
+                     or
+                 7KHRWKHUVWDWHV¶WD[DEOHLQFRPH WD[HGDW$UNDQVDVUDWHV
+
+                  To calculate #2 listed above, there are three (3) steps:
+
+                  Step 1:&DOFXODWHRQDQ$5)ZKDWWKHWD[SD\HU¶V7RWDO7D[ OLQHRIWKH$5) ZRXOGEHZLWKHYHU\WKLQJ
+                  LQFOXGHGDV\RXZRXOGQRUPDOO\²$UNDQVDVDQGWKHRWKHUVWDWHV¶LQFRPHORVVHVLQFOXGHG
+
+                  Step 2: 7HPSRUDULO\ UHGRWKH$5)EXWZLWKDOOWKHRWKHUVWDWHV¶LQFRPHORVVHVUHPRYHG0DNHDQRWHRIWKH
+                  new Total Tax amount.
+
+                  Step 3:6XEWUDFWWKH7RWDO7D[LQ6WHSIURPWKH7RWDO7D[LQ6WHS7KLVOHWV\RXVHHH[DFWO\KRZPXFKDႇHFW
+                  WKHRWKHUVWDWHV¶LQFRPHKDGRQ$5WD[HVWKLVLVKRZPXFKWKHWD[ZRXOGEHRQWKHRXWVLGHLQFRPHLIDGGHGWR
+                  the Arkansas income, and calculated at Arkansas income tax rates.
+
+                  NOTE: ,WLVLPSRUWDQWWRNHHSLQPLQGWKDWVRPHGHGXFWLRQVRQWKH$5)UHWXUQDUHGLUHFWO\OLQNHGWRLQFRPH
+                 DQGPLJKWQHHGWREHDGMXVWHGLQ6WHSRIWKHDERYHFDOFXODWLRQV$QH[DPSOHZRXOGEHRWKHUVWDWHV¶JDPEOLQJ
+                  losses.
+
+                  YOU MUST ATTACH TO YOUR ARKANSAS RETURN A SIGNED COPY OF THE TAX RETURN(S) YOU FILED
+                  WITH THE OTHER STATE(S).
+
+                 $WD[FUHGLWLVDOORZHGIRUDUHVLGHQWVKDUHKROGHU¶VSURUDWDVKDUHRIDQ\QHWLQFRPHWD[SDLGE\D6XE6&RUSRUDWLRQ
+                  WRDVWDWHWKDWGRHVQRWUHFRJQL]H6XE6&RUSRUDWLRQVWDWXV
+
+                  7KH6WDWHRI0LVVLVVLSSLHQDFWHGDVSHFLDOWD[WKDWDSSOLHVH[FOXVLYHO\WRJDPEOLQJZLQQLQJV7KLVWD[LVVHSDUDWH
+                  DQG GLVWLQFW IURP 0LVVLVVLSSL¶V LQFRPH WD[$V VXFK DQ$UNDQVDV WD[SD\HU FDQQRW FODLP D FUHGLW DJDLQVW WKHLU
+                  $UNDQVDVLQFRPHWD[OLDELOLW\IRUSD\PHQWRIWKHJDPEOLQJZLQQLQJVWD[WRWKH6WDWHRI0LVVLVVLSSL
+
+
+LINE 3.          7KH$GRSWLRQ([SHQVH&UHGLWDOORZHGLVWZHQW\SHUFHQW(20%) of the amount allowed on your federal
+                  return. A copy of federal Form 8839 must be attached to your Arkansas return.
+
+
+$57&,QVW3DJH 5
+                                                                          INSTR
+
+
+
+                                     INSTRUCTIONS FOR AR1000TC (CONT.)
+
+LINE 4.          (QWHUWKHDOORZDEOH3KHQ\ONHWRQXULD'LVRUGHU&UHGLW$WWDFK)RUP$5
+
+LINE 5.          (QWHUWKHDOORZDEOHDPRXQW$WWDFK&HUWL¿FDWHRI%LUWKUHVXOWLQJLQVWLOOELUWK PD[LPXPFUHGLWLVSHUVWLOOERUQ
+                  birth. Total credit cannot exceed amount of Total Tax).
+
+LINE 6.          (QWHUWKHDOORZDEOHDPRXQW8VHZRUNVKHHWIRU$GGLWLRQDO7D[&UHGLWIRU4XDOL¿HG,QGLYLGXDOVWRGHWHUPLQHDOORZDEOH
+                  amount.
+
+LINE 7.          (QWHUWKHDOORZDEOHDPRXQW8VHZRUNVKHHWIRU,QÀDWLRQDU\5HOLHI,QFRPH7D[FUHGLWWRGHWHUPLQHDOORZDEOHDPRXQW
+
+LINE 8.          (QWHUWKHWRWDODOORZDEOHFUHGLW V FODLPHG(QWHUWKH7D[&UHGLW&RGH V DQGDPRXQW V RQ/LQHV$WR),I
+                  WKHSULPDU\DQGRUVSRXVHDUHFODLPLQJFUHGLWVHDUQHGE\DSDVVWKURXJKHQWLW\WKHQWKH)(,1RIWKDWHQWLW\
+                  PXVWDOVREHHQWHUHG(QWHUWKHWRWDODPRXQWVIURP/LQHV$WR)LQ%R[A copy of the tax credit
+                  FHUWLÀFDWH V RUDSSURSULDWHGRFXPHQWDWLRQDVVRFLDWHGZLWKWKHWD[FUHGLW V FODLPHG
+                  must be attached to AR1000TC.
+
+                  NOTE: 5HFHQWOHJLVODWLRQPD\KDYHDPHQGHGLQFUHDVHGRUH[WHQGHGVRPHRIWKHSURYLVLRQVIRU7D[&UHGLWV
+                  Use of any credit is subject to the limitations and carryover provisions provided by the respective Arkansas
+                  VWDWXWH$VXPPDU\RIWKH7D[&UHGLW3URJUDPVFDQEHIRXQGDWZZZGIDDUNDQVDVJRY,I\RXKDYHTXHVWLRQV
+                  SOHDVHFRQWDFWWKH7D[&UHGLWV6SHFLDO5HIXQGV6HFWLRQDW  
+
+
+                                                           TAX CREDIT TYPES
+
+          Code Credit Type                                                    Code Credit Type
+          0001….Advantage Arkansas                                            «:DWHU6XUIDFH,QVLGH&ULWLFDO,QGXVWULDORU&RPPHUFLDO
+          «$൵RUGDEOH+RXVLQJ                                             «:DWHU/DQG/HYHOLQJ
+          «$53OXV                                                       «:HWODQG5LSDULDQ=RQH&UHDWLRQ5HVWRUDWLRQ
+          «$53OXV7HFKQRORJ\%DVHG                                  «:HWODQG5LSDULDQ=RQH&RQVHUYDWLRQ
+          «$53OXV7HFKQRORJ\%DVHG                                  «&HQWUDO%XVLQHVV,PSURYHPHQW'LVWULFW5HKDEDQG'HY
+          «$53OXV7HFKQRORJ\%DVHG                                 «%LRGLHVHO,QFHQWLYH&UHGLW
+          «&KLOG&DUH)DFLOLW\                                           «5HF\FOH(TXLSPHQWIRU6WHHO0DQXIDFWXUHU
+          «&RDO0LQLQJ3URGXFLQJDQG([WUDFWLQJ                          «5HF\FOH6WHHO0DQXIDFWXUHU$PHQGPHQW3URMHFW$FW
+          «'HOWD*HRWRXULVP                                              «5HF\FOH([SDQVLRQ3URMHFW$FW
+          «(TXLSPHQW'RQDWLRQ6DOH                                       «5HF\FOH6WHHO0)*6SHFLDOW\3URGXFWV)DFLOLW\0$FW
+          «(TXLW\,QYHVWPHQW,QFHQWLYH                                   «5HF\FOH6WHHO0)*6SHFLDOW\3URGXFWV)DFLOLW\0$FW
+          «([LVWLQJ:RUNIRUFH7UDLQLQJ                                   «5HF\FOH6WHHO0)*6SHFLDOW\3URGXFWV)DFLOLW\0$FW
+          «)DPLO\6DYLQJV,QLWLDWLYH$FW                                 $SSUHQWLFHVKLS3URJUDP
+          «+LVWRULF5HKDELOLWDWLRQ                                       0DMRU+LVWRULF5HKDELOLWDWLRQ
+          «/RZ,QFRPH+RXVLQJ                                            'HOWD0XVLF7UDLO
+          «3XEOLF5RDGV,QFHQWLYH                                        $UNDQVDV:RRG(QHUJ\3URGXFWVDQG)RUHVW0DLQWHQDQFH
+          «5HVHDUFK3DUN$XWKRULW\                                       5DLOURDG0RGHUQL]DWLRQ
+          «5HVHDUFKDQG'HYHORSPHQWZLWK8QLYHUVLWLHV                   0RWLRQ3LFWXUH
+          «,Q+RXVH5HVHDUFK,QFRPH7D[&UHGLW                           5HWLUHG/DZ(QIRUFHPHQW&ROG&DVH
+          «,Q+RXVH5HVE\7DUJHWHG%XVLQHVV,QFRPH7D[&UHGLW        3KLODQWKURSLF,QYHVWPHQW
+          «,Q+RXVH5HV$UHDRI6WUDWHJLF9DOXH,QFRPH7D[&UHGLW
+          «4XDOL¿HG5HVHDUFK
+          «7RXULVP'HYHORSPHQW
+          «7XLWLRQ5HLPEXUVHPHQW3URJUDP
+          «7DUJHWHG%XVLQHVV3D\UROO
+          «9HQWXUH&DSLWDO,QYHVWPHQW
+          «:DVWH5HGXFWLRQ5HXVHRU5HF\FOH(TXLSPHQW
+          «:DWHU,PSRXQGHG2XWVLGH&ULWLFDO
+          «:DWHU,PSRXQGHG:LWKLQ&ULWLFDO
+          «:DWHU6XUIDFH2XWVLGH&ULWLFDO
+          «:DWHU6XUIDFH,QVLGH&ULWLFDO
+
+
+$57&,QVW3DJH 5
+

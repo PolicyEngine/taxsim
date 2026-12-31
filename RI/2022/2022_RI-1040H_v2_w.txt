@@ -1,0 +1,249 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/RI/2022/2022%20RI-1040H_v2_w.pdf
+SHA-256 of the PDF: b73927605308b488f20deeb065a7d671645d6eba8a273d1063a0227d95ca8a94
+
+                State of Rhode Island Division of Taxation
+                2022 Form RI-1040H
+                                                                                                                                     22100299990101
+                Rhode Island Property Tax Relief Claim
+
+First name
+Your first name                                          MI
+                                                         MI       Lastname
+                                                                 Last  name                                               Suffix      Deceased?            Your social security number
+                                                                                                                                        Yes
+Spouse’s first name                                      MI      Last name                                                Suffix      Deceased?            Spouse’s social security number
+                                                                                                                                        Yes
+Mailing address                                                                                                                       New address? Daytime telephone number
+                                                                                                                                         Yes
+City, town or post office                                                                                                  State      ZIP code             City or town of legal residence
+
+Home Address if using a PO Box or if your Mailing Address is different from Home Address                                              Email address
+
+
+
+PART 1 ELIGIBILITY. IF YOU ANSWER NO TO ANY OF THESE QUESTIONS, YOU ARE NOT ELIGIBLE FOR THIS CREDIT.
+                              STOP HERE.               DO NOT COMPLETE THE REST OF THIS FORM.
+                  A Were you domiciled in Rhode Island for all of 2022?..................................................................................         A     YES               NO
+
+
+
+
+  ELIGIBILITY
+                  B In 2022 did you live in a household or rent a dwelling that was subject to property tax?............................                          B     YES               NO
+
+                 C Are you current for property taxes or rent due on the homestead for 2022 and all prior years?.................                                 C     YES               NO
+
+                 D Were you or your spouse 65 years of age or older and/or disabled as of December 31, 2022?................                                      D     YES               NO
+
+                  E Was your 2022 total household income from page 2, line 32 $35,000 or less?..........................................                          E     YES               NO
+
+PART 2 ADDITIONAL INFORMATION - ATTACH A COPY OF YOUR 2022 SOCIAL SECURITY AWARD LETTER OR FORM 1099 TO 1040H FORM
+                  1a Enter the total amount of public assistance received by all members of your household........................... 1a
+                   b Enter your total household income from page 2, line 32............................................................................. 1b
+
+
+                      c Enter your date of birth ............................        /       /                 1d Enter spouse's date of birth .....................          /   /
+  INFO
+                      e Were you or your spouse disabled and receiving Social Security Disability payments during 2022?                                          1e     YES               NO
+
+                      f Indicate the number of persons in your household ..................................................................................... 1f
+                      g Enter the number of persons from 1f who are dependents under the age of 18........................................                       1g
+
+
+PART 3                 TO BE COMPLETED BY HOMEOWNERS ONLY– ATTACH A COPY OF YOUR 2022 PROPERTY TAX BILL TO 1040H FORM
+                  2 Enter the amount of property taxes you paid or will pay for 2022...............................................................               2
+ HOME             3 Using your household income from line 1b enter percentage from the computation table located on pg 3                                          3                   %
+                  4 Multiply amount on line 1b by percentage on line 3....................................................................................        4
+
+OWNERS
+                  5 Tentative credit. Subtract line 4 from line 2. If line 4 is greater than line 2, enter zero..............................                     5
+                  6 PROPERTY TAX RELIEF. Line 5 or $600.00, whichever is LESS..............................................................                       6
+
+
+PART 4 TO BE COMPLETED BY RENTERS ONLY– ATTACH A COPY OF YOUR 2022 LEASE OR 3 RENT RECEIPTS TO 1040H
+LANDLORD INFORMATION (REQUIRED)
+Name:                                                                Address:                                                                   Telephone number:
+                  7     Enter the amount of rent you paid in 2022.................................................................................................. 7
+
+
+
+
+  RENTERS
+                  8     Multiply the amount on line 7 by twenty (20) percent (0.2000) .................................................................... 8
+                  9     Using your household income from line 1b enter percentage from the computation table located on pg 3 9                                                        %
+                 10     Multiply amount on line 1b by percentage on line 9.................................................................................... 10
+                 11     Tentative credit. Subtract line 10 from line 8. If line 10 is greater than line 8, enter zero.......................... 11
+                 12     PROPERTY TAX RELIEF. Line 11 or $600.00, whichever is LESS............................................................ 12
+
+
+CREDIT           13 PROPERTY TAX RELIEF. Line 6 or line 12, whichever applies. Enter here and on Form RI-1040, line 14c....... 13
+
+
+                                              RETURN MUST BE SIGNED - SIGNATURE IS LOCATED ON PAGE 2
+                                       Mailing address: RI Division of Taxation, One Capitol Hill, Providence, RI 02908-5806
+                                State of Rhode Island Division of Taxation
+                                2022 Form RI-1040H
+                                                                                                                                                                       22100299990102
+                                Rhode Island Property Tax Relief Claim
+
+  Your name                                                                                                                                                                               Your social security number
+
+
+PART 5 ENTER ALL INCOME RECEIVED BY YOU AND ALL OTHER PERSONS LIVING IN YOUR HOUSEHOLD
+Enter the income amounts from your 2022 federal 1040 on the appropriate lines below. If you did not file a federal 1040, enter your income amounts on
+the appropriate lines below.
+
+                                14   Wages, salaries, tips, etc. from Federal Form 1040 or 1040-SR, line 1z........................................................... 14
+
+                                15   Interest and dividends (taxable and nontaxable) from Federal Form 1040 or 1040-SR, lines 2a, 2b and 3b......... 15
+
+                                16   Taxable refunds, credits or offsets of state and local income taxes from Federal Form 1040 or 1040-SR,
+                                                                                                                                                                                                          16
+                                     Sch 1, line 1.......................................................................................................................................................
+
+                                17   Alimony received from Federal Form 1040 or 1040-SR, Schedule 1, line 2a.............................................. 17
+
+
+                                18   Business income (or loss) from Federal Form 1040 or 1040-SR, Schedule 1, line 3.................................. 18
+
+                                19   Sale or exchange of property from Federal Form 1040 or 1040-SR line 7 or Federal Form 1040 or 1040-
+                                                                                                                                                                                             19
+                                     SR Schedule 1, line 4..................................................................................................................................
+
+
+
+
+   HOUSEHOLD INCOME WORKSHEET
+                                20    IRA distributions, and pensions and annuities from Federal Form 1040 or 1040-SR, line 4a and 5a........ 20
+
+                                21   Rental real estate, royalties, S corps, trusts, etc. from Federal Form 1040 or 1040-SR, Sch 1, line 5........ 21
+
+                                22   Farm income or loss from Federal Form 1040 or 1040-SR, Schedule 1, line 6..........................................                                                22
+
+
+                                23   Unemployment compensation from Federal Form 1040 or 1040-SR, Schedule 1, line 7...............................                                                     23
+
+                                24   Social security benefits (including Medicare premiums) taxable and nontaxable, and Railroad
+                                                                                                                                                                 24
+                                     Retirement Benefits from Federal Form 1040 or 1040-SR, line 6a.............................................................
+
+                                25   Other income from Federal Form 1040 or 1040-SR, Schedule 1, line 9.....................................................                                            25
+
+                                26   Total income from Federal 1040 or 1040-SR- taxable and nontaxable. Add lines 14 through 25....................                                                     26
+
+
+                                27   Deductions from Federal Form 1040 or 1040-SR, line 10.................................................................................. 27
+
+                                28   Adjusted income. Subtract line 27 from line 26..........................................................................................                           28
+
+                                29   Cash public assistance received. Enter here and on page 1, Part 2, line 1a............................................. 29
+
+
+                                30   Other non-taxable income including child support, worker’s compensation and monetary gifts................. 30
+
+                                31   Addback of rental losses, etc. from lines 18, 19, 21, 22 or 25 above.......................................................... 31
+
+                                32   TOTAL 2022 HOUSEHOLD INCOME. Add lines 28, 29, 30 and 31. Enter here and on page 1, line 1b ....... 32
+
+                                33   Bank Account Withdrawals (see instructions).............................................................................................. 33
+
+Under penalties of perjury, I declare that I have examined this return and accompanying schedules and statements, and to the best of my knowledge and
+ belief, it is true, accurate and complete. Declaration of preparer (other than taxpayer) is based on all information of which preparer has any knowledge.
+Your signature                                                Spouse’s signature                              Date                 Telephone number
+
+
+Paid preparer signature                                                                                      Print name                                                      Date                              Telephone number
+
+Paid preparer address                                                                         City, town or post office                          State                     ZIP code                                  PTIN
+
+
+
+                                                                               May the Division of Taxation contact your preparer? YES
+
+
+                                                                                                                                                                                                                                  Revised
+                                                                                                                                                                                                                                  08/2022
+                 State of Rhode Island Division of Taxation
+                 2022 Form RI-1040H
+                 Rhode Island Property Tax Relief Claim
+
+                                                                     GENERAL INSTRUCTIONS
+WHEN AND WHERE TO FILE                                                                         IMPORTANT DEFINITIONS
+Form RI-1040H must be filed by April 15, 2023.                                                 What is meant by “bank account withdrawals” - The term “bank account withdrawals”
+                                                                                                 means withdrawals made by any persons of a household from a bank account to
+Since April 15, 2023 falls on a Saturday, and Emancipation Day, a Washington DC
+                                                                                                 pay rent, property taxes or other personal expenses for the year. Report this amount
+Holiday is being observed on Monday, April 17, 2023, Rhode Island income tax re-
+                                                                                                 on line 33. This is not classified as additional taxable income, but it is understood
+turns will be considered timely filed if post-marked by Tuesday, April 18, 2023.
+                                                                                                 that some individuals may use prior deposits to pay current year rent, property tax
+Even if you are seeking a filing extension for your Rhode Island income tax return, RI-          or other personal expenses. As with all reported items on this return, documentation
+   1040, Form RI-1040H must be filed by April 15, 2023. An extension of time to file             may be requested.
+   Form RI-1040, does NOT extend the time to file Form RI-1040H.
+                                                                                               What is meant by a “dependent” - The term “dependent” means any person living in
+If filing with Form RI-1040, your property tax relief credit will decrease any income tax        the household who is under the age of 18 who can be claimed by someone else on
+     due or increase any income tax refund.                                                      their tax return.
+
+If you are not required to file a Rhode Island income tax return, Form RI-1040H may be         What is meant by “disabled” - The term "disabled" means you are receiving a social
+    filed by itself without attaching it to a Rhode Island income tax return. However, Form      security disability benefit.
+    RI-1040H must be filed by April 15, 2023.
+                                                                                               What is meant by “homestead” - The term "homestead" means your Rhode Island
+Your property tax relief claim should be filed as soon as possible after                         dwelling, whether owned or rented, and so much of the land around it as is reason-
+   December 31, 2022. However, no claim for the year 2022 will be allowed unless                 ably necessary for the use of the dwelling as a home, but not exceeding one acre.
+   such claim is filed by April 15, 2023. For additional filing instructions, see RIGL           It may consist of a part of a multi-dwelling, a multi-purpose building or another shel-
+   §44-33. Mail your property tax relief claim to the Rhode Island Division of Taxation          ter in which people live. It may be an apartment, a houseboat, a mobile home or a
+   - One Capitol Hill - Providence, RI 02908-5806.                                               farm.
+
+Since April 15, 2023 falls on a Saturday, and Emancipation Day, a Washington DC                What is meant by a “household” - The term "household" means one or more persons
+Holiday is being observed on Monday, April 17, 2023, Rhode Island income tax re-                 occupying a dwelling unit and living as a single nonprofit housekeeping unit. House-
+turns will be considered timely filed if post-marked by Tuesday, April 18, 2023.                 hold does not mean bona fide lessees, tenants or roomers and borders on contract.
+
+WHO MAY QUALIFY                                                                                What is meant by “household income” - The term "household income" means all income
+To qualify for the property tax relief credit you must meet all of the following conditions:     received both taxable and nontaxable by all persons of a household in a calendar
+a) You must be sixty-five (65) years of age or older and/or disabled.                            year while members of the household.
+b) You must have been domiciled in Rhode Island for the entire calendar year 2022.
+c) Your household income must have been $35,000.00 or less.                                    What is meant by “public assistance” - The term “public assistance” means cash as-
+d) You must have lived in a household or rented a dwelling that was subject to property          sistance from government assistance programs informally known as welfare assis-
+    taxes.                                                                                       tance, and more commonly known as “Temporary Assistance for Needy Families
+e) You must be current on property tax and rent payments due on your homestead for               (TANF)”. Under R.I. Gen. Laws § 44-33-16, a claim for property tax relief shall ex-
+    all prior years and on any current installments.                                             clude all taxes or rent paid with public assistance.
+
+WHO MAY CLAIM CREDIT                                                                              Note: Part 5, line 29 and Part 2, line 1a must be equal.
+If you meet all of the qualifications outlined above, you should complete Form RI-1040H
+to determine if you are entitled to a credit.                                                  What is meant by "rent paid for occupancy only" - The term "rent paid for occupancy
+                                                                                                 only" means the gross rent paid only for the right of occupying your homestead. If
+Only one person of a household may claim the credit. If there are multiple individuals           you rented furnished quarters, or if utilities were furnished, such as heat, electricity,
+within a household, the taxable and non-taxable income of all household members                  etc., then you must reduce the amount of gross rent by the reasonable rental value
+must be included in part 5 of this return. If the household income of all members is             (not cost) of the furniture and the reasonable value of such utilities as were fur-
+less than or equal to the $35,000 threshold, the credit may still be claimed, but only by        nished.
+one member of the household.
+                                                                                               LIMITATIONS ON CREDIT
+The right to file a claim does not survive a person's death; therefore a claim filed on        Under the provisions of R.I. Gen. Laws § 44-33-16, a claim for relief shall exclude all
+behalf of a deceased person cannot be allowed. If the claimant dies after having filed         taxes or rent paid with public assistance funds. The maximum amount of credit allow-
+a timely claim, the amount thereof will be disbursed to another member of the house-           able under Chapter 44-33, Property Tax Relief Act, for calendar year 2022 is $600.00.
+hold as determined by the Tax Administrator.                                                   In the event that more than one person owns the residence, the taxes will be divided
+                                                                                               by the owner's share.
+ATTACHMENTS - Keep your originals - send in copies
+Attached to this claim shall be:                                                               RENTED LAND
+For homeowners: A copy of your 2022 property tax bill.                                         If you live on land that is rented and your home or trailer is subject to property tax. Mul-
+For renters: Copies of three (3) rent receipts for the year 2022, or a copy of your 2022       tiply the amount of rent you paid in 2022 by 20% and add the amount to the property
+lease agreement. You should keep your original rent receipts and send in photo-                tax paid. Then enter the total on RI-1040H, line 2.
+copies printed on letter sized (8 1/2” x 11”) paper.
+                                                                                                          Example:
+If you lived in subsidized housing, attach a copy of your HUD statement.
+
+If you are a claimant under age 65, you MUST attach a copy of your social secu-                           Rent ($3,600 X 20%)........................ ___________
+rity disability award letter or Form 1099-SSA for the year 2022.
+                                                                                                          Property Tax...................................... ___________
+
+                                                                                                          Amount to be entered on line 2......... ___________
+
+     COMPUTATION TABLE INSTRUCTIONS                                                                                     Household                     Percentage of income
+     Step 1 Read down the column titled household income until you find the income range                                 income                        allowable as credit
+            that includes the amount shown on line 32.                                                                                                1 person        2 or more
+                                                                                                                      Less than 6,001                    3%              3%
+     Step 2 Read across from the income range line determined in step 1 to find the percent                            6,001 - 9,000                     4%              4%
+            of income allowed as a credit. Enter this percentage on line 3 or line 9,                                  9,001 - 12,000                    5%              5%
+            whichever applies.                                                                                        12,001 - 15,000                    6%              5%
+                                                                                                                      15,001 - 35,000                    6%              6%
+

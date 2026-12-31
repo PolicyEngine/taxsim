@@ -1,0 +1,72 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2025/2025_AR4_Interest_and_Dividend.pdf
+SHA-256 of the PDF: d6f6a9eb157eafd88cd1207f8b04d3256ec5365724556ee050ca1375768484c4
+
+                                              PRINT FORM                                                    CLEAR FORM
+
+AR4                                                                             ITDI251
+                                                                                                                                                        2025
+                                                      ARKANSAS INDIVIDUAL INCOME TAX
+                                                      INTEREST AND DIVIDENDS
+ Primary’s legal name                                                                                      Primary’s social security number
+
+
+
+Full Year Resident Filers - Complete columns (A) and (B) LIXVLQJ¿OLQJVWDWXV PDUULHG¿OLQJVHSDUDWHO\RQthe same
+UHWXUQ $OORWKHU¿OLQJVWDWXVHVPXVWFRPSOHWHFROXPQ(A) only.
+
+
+Nonresident or Part Year Resident Filers - Complete columns (A), (B), and (C)LIXVLQJ¿OLQJVWDWXV (married ¿OLQJ
+VHSDUDWHO\RQWKHVDPHUHWXUQ $OORWKHU¿OLQJVWDWXVHVPXVWFRPSOHWHFROXPQV(A) and (C) only.
+
+
+      Part I - TAXABLE INTEREST
+      Interest on bank deposits, notes, mortgages from individuals, corporation bonds, savings and loan deposits, and credit
+      union deposits are taxable. Interest on obligations of other states and subdivisions are also fully taxable.
+                                                                                                                                   (B)
+                                                                                                     (A)                                                  (C)
+                            NAME OF PAYER                                                                                        Spouse
+                                                                                                Primary/Joint                                        Arkansas Only
+                                                                                                                          (If Filing Status 4)
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+ Add the amounts listed and enter the total here and on line 10, Form AR1000F/
+ AR1000NR.                                                                                                           00                         00               00
+
+
+      Part II - TAXABLE DIVIDENDS
+      Dividends and other distributions on stock are fully taxable. There is no dividend exclusion applicable to Arkansas.
+                                                                                                                                   (B)
+                                                                                                     (A)                                                  (C)
+                            NAME OF PAYER                                                                                        Spouse
+                                                                                                Primary/Joint                                        Arkansas Only
+                                                                                                                          (If Filing Status 4)
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+                                                                                                                     00                         00               00
+ Add the amounts listed and enter the total here and on line 11, Form AR1000F/
+ AR1000NR.                                                                                                           00                         00               00
+
+
+      Part III - INCOME NOT SUBJECT TO ARKANSAS TAX (See instructions on pages 10 and 11)
+Social security                                                                    00                                                                            00
+5DLOURDGUHWLUHPHQWEHQH¿WV(Attach 1099-RRB)                                      00                                                                            00
+Ministers housing allowance                                                        00                                                                            00
+Other                                                                              00                                                                            00
+ TOTAL INCOME NOT SUBJECT TO ARKANSAS TAX: .......................................................................................................               00
+Page AR4 (R 4/25/2025)
+

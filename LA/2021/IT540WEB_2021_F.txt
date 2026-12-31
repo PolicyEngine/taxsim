@@ -1,0 +1,1198 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/LA/2021/IT540WEB(2021)%20F.pdf
+SHA-256 of the PDF: 5aa10fccbfddf5711a6f6f1945890ffb850e65bf0f94dd8a31392efe292d539d
+
+      LOUISIANA FILE ONLINE
+    Fast. Easy. Absolutely Free.
+         revenue.louisiana.gov/fileonline
+
+
+Are you due a refund? If you file this paper return, it
+will take up to 14 weeks to get your refund check.
+With Louisiana File Online and direct deposit, you
+       can receive your refund within 45 days.
+                                                                                                                                           IMPORTANT!
+Mark Box:             IT-540-WEB (Page 1 of 4)
+                                                                                                                            You must enter your SSN below in the same
+Name
+Change               2021 LOUISIANA RESIDENT
+                     Your legal first name                               Init. Last name                          Suffix
+                                                                                                                              order as shown on your federal return.
+
+
+Decedent                                                                                                                      Your
+Filing                                                                                                                        SSN
+                     If joint return, spouse’s name                      Init. Last name                          Suffix
+Spouse                                                                                                                       Spouse’s
+Decedent                                                                                                                     SSN
+                     Present home address (number and street including rural route)                Unit Type   Number
+Address
+Change
+                                                                                                                                     Area code and daytime telephone number
+                     City, Town, or APO                                                             State       ZIP
+Amended
+Return
+                     Foreign Nation, if not United States (do not abbreviate)
+NOL
+Carryback
+
+
+                                                                     MM D D Y Y Y Y                            MM D D Y Y Y Y
+                                                                             Your Date of Birth                       Spouse’s Date of Birth
+
+
+           FILING STATUS: Enter the appropriate number in the                          6 EXEMPTIONS:
+           filing status box. It must agree with your federal return.
+                                                                                                                 65 or                           Qualifying
+                  Enter a “1” in box if single.                                       6A   X Yourself            older
+                                                                                                                                 Blind
+                                                                                                                                                 Widow(er)
+                                                                                                                                                                Total of
+                  Enter a “2” in box if married filing jointly.                                                                                                6A & 6B
+                                                                                                                 65 or
+                  Enter a “3” in box if married filing separately.                    6B          Spouse                         Blind
+                                                                                                                 older
+                  Enter a “4” in box if head of household.
+                  If the qualifying person is not your dependent, enter name here.
+
+                  Enter a “5” in box if qualifying widow(er).
+                  If the qualifying person is not your dependent, enter name here.
+
+
+
+6C DEPENDENTS – Enter dependent information below. If you have more than 6 dependents, attach a statement to your return with the
+   required information. Enter the number of dependents claimed on Federal Form 1040 or 1040-SR in the boxes here.                                             6C
+
+
+
+
+            First Name                            Last Name                     Social Security Number           Relationship to you             Birth Date (mm/dd/yyyy)
+
+
+
+
+                             IMPORTANT!
+ All four (4) pages of this return MUST be mailed                                                     6D TOTAL EXEMPTIONS – Total of 6A, 6B, and 6C            6D
+
+ in together along with your W-2s and completed
+ schedules. Please paperclip. Do not staple.
+
+
+
+
+                                                                               FOR OFFICE USE ONLY
+
+
+                                                                                                                                     WEB
+                                                                              Field
+                                                                              Flag
+                                                                                                                                                                    62230
+         2021 Form IT-540-WEB (Page 2 of 4)
+                                                                                     Enter your Social Security Number.
+
+
+
+
+If you are not required to file a federal
+           return, indicate wages here.                                                                        Mark this box and enter zero “0” on Line 13.
+
+
+                                                                                              From Louisiana
+         FEDERAL ADJUSTED GROSS INCOME – If your Federal Adjusted                                                          7
+    7                                                                                         Schedule E,
+         Gross Income is less than zero, enter “0.”                                           attached
+
+   If you did not itemize your deductions on your federal return, leave Lines 8A, 8B, and 8C blank and go to Line 9.
+
+   8A    FEDERAL ITEMIZED DEDUCTIONS                                                                                      8A
+
+
+   8B    FEDERAL STANDARD DEDUCTION                                                                                       8B
+
+
+   8C    EXCESS FEDERAL ITEMIZED DEDUCTIONS – Subtract Line 8B from Line 8A.                                              8C
+
+
+         FEDERAL INCOME TAX – If your federal income tax has been decreased by a                                           9
+    9    federal disaster credit allowed by the IRS, see Schedule H.
+
+         YOUR LOUISIANA TAX TABLE INCOME – Subtract Lines 8C and 9 from Line 7. If less than zero,                        10
+   10
+         enter “0.” Use this figure to find your tax in the tax tables.
+
+         YOUR LOUISIANA INCOME TAX – Enter the amount from the tax table that corresponds with your fil-                  11
+   11    ing status.
+
+   12    NONREFUNDABLE PRIORITY 1 CREDITS – From Schedule C, Line 6
+                                                                                                                          12
+         TAX LIABILITY AFTER NONREFUNDABLE PRIORITY 1 CREDITS – Subtract Line 12
+   13    from Line 11. If the result is less than zero, or you are not required to file a federal return,
+         enter zero “0.”                                                                                                  13
+
+
+
+         2021 LOUISIANA REFUNDABLE CHILD CARE CREDIT – Your Federal Adjusted Gross Income
+   14    must be EQUAL TO OR LESS THAN $25,000 to claim the credit on this line. See the instructions                     14
+         and the Refundable Child Care Credit Worksheet.
+                                                                                                                          14A
+   14A   Enter the qualified expense amount from the Refundable Child Care Credit Worksheet, Line 3.
+
+                                                                                                                          14B
+   14B   Enter the amount from the Refundable Child Care Credit Worksheet, Line 6.
+
+         2021 LOUISIANA REFUNDABLE SCHOOL READINESS CREDIT – Your Federal Adjusted Gross
+         Income must be EQUAL TO OR LESS THAN $25,000 to claim the credit on this line. See the
+         Refundable School Readiness Credit Worksheet.
+   15                                                                                                                     15
+                                      5                 4                 3               2
+
+   16    EARNED INCOME CREDIT – See Louisiana Earned Income Credit (LA EIC) Worksheet, Line 3.                            16
+
+   17    OTHER REFUNDABLE PRIORITY 2 CREDITS – From Schedule F, Line 9                                                    17
+
+         TOTAL REFUNDABLE PRIORITY 2 CREDITS – Add Lines 14, and 15 through 17. Do not include
+   18    amounts on Lines 14A and 14B.                                                                                    18
+
+
+
+                                                                                                                          19
+   19    TAX LIABILITY AFTER REFUNDABLE PRIORITY 2 CREDITS
+
+
+   20    OVERPAYMENT AFTER REFUNDABLE PRIORITY 2 CREDITS                                                                  20
+
+
+   21    NONREFUNDABLE PRIORITY 3 CREDITS – From Schedule J, Line 16                                                      21
+
+
+
+
+                                                                                                                           CONTINUE ON NEXT PAGE.
+
+                                             Enter the first 4 letters of your
+                                             last name in these boxes.
+                                                                                                                                  WEB                         62231
+                  2021 Form IT-540-WEB (Page 3 of 4)
+                                                                                               Enter your Social Security Number.
+
+
+
+             22   ADJUSTED LOUISIANA INCOME TAX – Subtract Line 21 from Line 19.                                                           22
+
+
+                                                                                                   No use tax due.                         23
+             23   CONSUMER USE TAX - You must mark one of these boxes.
+                                                                                                   Amount from the Consumer
+                                                                                                   Use Tax Worksheet.
+
+
+             24   TOTAL INCOME TAX AND CONSUMER USE TAX – Add Lines 22 and 23.                                                             24
+
+
+
+
+             25   OVERPAYMENT OF REFUNDABLE PRIORITY 2 CREDITS – Enter the amount from Line 20.                                            25
+
+
+             26   REFUNDABLE PRIORITY 4 CREDITS – From Schedule I, Line 6                                                                  26
+
+
+
+
+             27   AMOUNT OF LOUISIANA TAX WITHHELD FOR 2021 – Attach Forms W-2 and 1099.                                                   27
+
+
+
+
+PAYMENTS
+             28   AMOUNT OF CREDIT CARRIED FORWARD FROM 2020                                                                               28
+
+
+             29   AMOUNT OF ESTIMATED PAYMENTS MADE FOR 2021                                                                               29
+
+
+             30   AMOUNT PAID WITH EXTENSION REQUEST                                                                                       30
+
+
+
+
+             31   TOTAL REFUNDABLE TAX CREDITS AND PAYMENTS – Add Lines 25 through 30.                                                     31
+
+                  OVERPAYMENT – If Line 31 is greater than Line 24, subtract Line 24 from Line 31. Your overpayment may
+             32                                                                                                                            32
+                  be reduced by the Underpayment of Estimated Tax Penalty. Otherwise, go to Line 39.
+
+                  UNDERPAYMENT PENALTY – See the instructions for Underpayment Penalty and Form R-210R.
+             33                                                                                                                            33
+                  If you are a farmer, check the box.
+
+                  ADJUSTED OVERPAYMENT – If Line 32 is greater than Line 33, subtract Line 33 from Line 32, and enter
+             34                                                                                                                            34
+                  on Line 34. If Line 33 is greater than Line 32, subtract Line 32 from Line 33, and enter the balance on Line 39.
+
+             35   TOTAL DONATIONS – From Schedule D, Line 20                                                                               35
+
+
+
+
+             36   SUBTOTAL – Subtract Line 35 from Line 34. This amount of overpayment is available for credit or refund.                  36
+
+
+             37   AMOUNT OF LINE 36 TO BE CREDITED TO 2022 INCOME TAX                                                    CREDIT            37
+
+                  AMOUNT TO BE REFUNDED – Subtract Line 37 from Line 36. If mailing to LDR, use Address 2 on the next page.
+
+
+
+
+REFUND DUE
+             38
+                  Enter a “2” in box if you want to receive your refund by paper check.                                                    38
+                  Enter a “3” in box if you want to receive your refund by direct deposit. Complete            REFUND
+                  information below. If information is unreadable, you are filing for the first time, or if
+                  you do not make a refund selection, you will receive your refund by paper check.
+
+                                                                                DIRECT DEPOSIT INFORMATION
+
+                                                                                          Will this refund be forwarded to a financial
+                   Type:      Checking                Savings                             institution located outside the United States?        Yes   No
+
+                  Routing                                                                  Account
+                  Number                                                                   Number
+
+
+
+                                                                                                                              COMPLETE AND SIGN RETURN ON NEXT PAGE.
+
+
+
+
+                                                      Enter the first 4 letters of your
+                                                      last name in these boxes.
+                                                                                                                                                WEB             62232
+                             2021 Form IT-540-WEB (Page 4 of 4)
+                                                                                                          Enter your Social Security Number.
+
+
+
+                        39   AMOUNT YOU OWE – If Line 24 is greater than Line 31, subtract Line 31 from Line 24.                                        39
+
+
+                        40   ADDITIONAL DONATION TO THE MILITARY FAMILY ASSISTANCE FUND                                                                 40
+
+
+
+
+AMOUNTS DUE LOUISIANA
+                        41   ADDITIONAL DONATION TO THE COASTAL PROTECTION AND RESTORATION FUND                                                         41
+
+
+                        42   ADDITIONAL DONATION TO LOUISIANA FOOD BANK ASSOCIATION                                                                     42
+
+
+                        43   INTEREST – From the Interest Calculation Worksheet, Line 5.                                                                43
+
+
+                        44   DELINQUENT FILING PENALTY – From the Delinquent Filing Penalty Calculation Worksheet, Line 7.                              44
+
+
+                        45   DELINQUENT PAYMENT PENALTY – From Delinquent Payment Penalty Calculation Worksheet, Line 7.                                45
+
+                             UNDERPAYMENT PENALTY – See the instructions for Underpayment Penalty and Form R-210R.
+                        46                                                                                                                              46
+                             If you are a farmer, check the box.
+
+                             BALANCE DUE LOUISIANA – Add Lines 39 through 46.
+                        47   If mailing to LDR, use address 1 below. For electronic payment                               PAY THIS AMOUNT.              47
+                             options, see instructions.
+
+
+                         IMPORTANT !
+                                                                                                                                                             DO NOT SEND CASH.
+                All four (4) pages of this return
+               MUST be mailed in together along
+                with your W-2s and completed
+                schedules. Please paperclip.
+                         Do not staple.
+
+
+
+
+    Under penalties of perjury, I declare that I have examined this return and accompanying schedules and statements, and to the best of my knowledge and belief,
+    they are true, correct, and complete. Declaration of preparer (other than taxpayer) is based on all information of which preparer has any knowledge. If I made
+    a contribution to the START Savings Program, I consent that my Social Security Number may be given to the Louisiana Office of Student Financial Assistance
+    to properly identify the START Savings Program account holder. If married filing jointly, both Social Security Numbers may be submitted. I understand that by
+    submitting this form I authorize the disbursement of individual income tax refunds through the method as described on Line 38.
+    Your Signature                                                                        Date (mm/dd/yyyy)    Spouse’s Signature (If filing jointly, both must sign.)          Date (mm/dd/yyyy)
+
+
+
+                                           Print/Type Preparer’s Name                              Preparer’s Signature                            Date (mm/dd/yyyy)
+                                                                                                                                                                          Check ■ if Self-employed
+         PAID
+       PREPARER                              Firm’s Name ➤                                                                                             Firm’s FEIN ➤
+       USE ONLY
+                                           Firm’s Address ➤                                                                                             Telephone ➤
+
+
+                        Enter the first 4 letters of your
+                         last name in these boxes.                                           Individual Income Tax Return
+                                                                                           Calendar year return due 5/15/2022
+
+                                                                                            Mail Balance Due Return with Payment                        PTIN, FEIN, or LDR Account Number
+
+
+
+
+                                                                  { Ad d r es s }
+                                                                                    1       TO: Department of Revenue                                            of Paid Preparer
+                                                                                                 P. O. Box 3550
+
+                                                                                                                                                                           WEB
+                                                                                                 Baton Rouge, LA 70821-3550
+
+                                                                                        Mail All Other Individual Income Tax Returns
+
+                                                                                    2       TO: Department of Revenue                                        For Office
+                                                                                                                                                             Use Only.
+                                                                                                                                                                                         62233
+                                                                                                  P. O. Box 3440
+                                                                                                  Baton Rouge, LA 70821-3440
+                    ATTACH TO RETURN IF COMPLETED.
+                                                                                     Enter your Social Security Number.
+
+
+SCHEDULE C – 2021 NONREFUNDABLE PRIORITY 1 CREDITS
+      CREDIT FOR TAX LIABILITIES PAID TO OTHER STATES – A copy of the return filed with the other states and Form
+ 1    R-10606 must be submitted with this schedule.
+
+      1A Enter the total of Net Tax Liability Paid to Other States from Form R-10606.                                                  1A
+
+
+      1B Enter the Credit for Taxes Paid to Other States from Form R-10606.                                                            1B
+
+
+Additional Nonrefundable Priority 1 Credits
+Enter credit description and associated code, along with the dollar amount of credit claimed. See the instructions.
+                                       Credit Description                                       Credit Code                                 Amount of Credit Claimed
+
+  2                                                                                                                                    2
+
+
+  3                                                                                                                                    3
+
+
+  4                                                                                                                                    4
+
+
+  5                                                                                                                                    5
+
+        TOTAL NONREFUNDABLE PRIORITY 1 CREDITS – Add Lines 1B, and 2 through 5.
+  6                                                                                                                                    6
+        Also, enter this amount on Form IT-540, Line 12.
+
+
+          Description             Code                Description             Code                  Description                 Code
+                                                                                         Conversion of Vehicle to Alternative
+Premium Tax                        100      Qualified Playgrounds              150                                              185
+                                                                                         Fuel
+Bone Marrow                        120      Debt Issuance                      155       Other                                  199
+
+
+
+
+                                                                            File
+                                                                      electronically!
+                                                                      www.revenue.louisiana.gov/fileonline
+                                                                                                                                       WEB                       62234
+                                  ATTACH TO RETURN IF COMPLETED.
+                                                                                            Enter your Social Security Number.
+
+
+
+SCHEDULE D – 2021 DONATION SCHEDULE
+Individuals who file an individual income tax return and have overpaid their tax may choose to donate all or part of their overpayment
+shown on Line 34 of Form IT-540 to the organizations or funds listed below. Enter on Lines 2 through 19, the portion of the overpayment
+you wish to donate. The total on Line 20 cannot exceed the amount of your overpayment on Line 34 of Form IT-540.
+
+
+                      1    Adjusted Overpayment – From IT-540, Line 34                                                                                       1
+
+
+
+
+                           The Military Family Assistance
+                      2                                       2                                                          11   American Red Cross                        11
+                           Fund
+
+                           Coastal Protection and                                                                             Louisiana National Guard Honor
+                      3                                       3                                                          12                                             12
+                           Restoration Fund                                                                                   Guard for Military Funerals
+
+
+
+
+DONATIONS OF LINE 1
+                                                                                                                              Louisiana State Troopers
+                      4    The START Program                  4                                                          13                                             13
+
+
+
+
+                                                                                                   DONATIONS OF LINE 1
+                                                                                                                              Charities, Inc.
+
+                           Wildlife Habitat and Natural
+                      5                                       5                                                          14   Friends of Palmetto State Park            14
+                           Heritage Trust Fund
+
+                                                                                                                              Louisiana Horse Rescue                    15
+                      6    Louisiana Cancer Trust Fund        6                                                          15
+                                                                                                                              Association
+
+                           Louisiana Pet Overpopulation                                                                       Louisiana Coalition Against
+                      7                                       7                                                          16                                             16
+                           Advisory Council                                                                                   Domestic Violence
+
+                      8    Louisiana Food Bank Association    8                                                          17   Dreams Come True, Inc.                    17
+
+
+                           Make-A-Wish Foundation of the                                                                      Sexual Trauma Awareness and               18
+                      9                                       9                                                          18
+                           Texas Gulf Coast and Louisiana                                                                     Response (STAR)
+
+                           Louisiana Association of United                                                                    Louisiana State University Agricultural
+                      10                                      10                                                         19   Center Grant Walker Educational           19
+                           Ways/LA 2-1-1                                                                                      Center (4-H Camp Grant Walker)
+
+
+                           TOTAL DONATIONS – Add Lines 2 through 19. This amount cannot be more than Line 1. Also, enter this amount
+                      20                                                                                                                                     20
+                           on Form IT-540, Line 35.
+
+
+
+
+                                                                                                                                                              WEB            62235
+       ATTACH TO RETURN IF COMPLETED.
+                                                                                     Enter your Social Security Number.
+SCHEDULE E – 2021 ADJUSTMENTS TO INCOME
+       FEDERAL ADJUSTED GROSS INCOME – Enter the amount from your Federal Form 1040 or 1040-SR,                          1
+ 1
+       Line 11. Check box if amount is less than zero.
+
+       INTEREST AND DIVIDEND INCOME FROM OTHER STATES AND THEIR POLITICAL                                                2A
+ 2A    SUBDIVISIONS
+
+ 2B    RECAPTURE OF START CONTRIBUTIONS                                                                                  2B
+
+
+ 2C    ADD BACK OF DONATION TO SCHOOL TUITION ORGANIZATION CREDIT                                                        2C
+
+
+ 2D    ADD BACK OF PASS – THROUGH ENTITY LOSS                                                                            2D
+
+
+ 3     TOTAL – Add Lines 1, 2A, 2B, 2C, and 2D.                                                                          3
+
+EXEMPT INCOME – Enter on Lines 4A through 4G the amount of exempted income included in Line 1 above.
+Enter the description and associated code, along with the dollar amount. See the instructions.
+                              Exempt Income Description                                       Code                                                   Amount
+ 4A                                                                                                    E                 4A
+
+
+ 4B                                                                                                    E                 4B
+
+
+ 4C                                                                                                    E                 4C
+
+
+ 4D                                                                                                    E                 4D
+
+
+ 4E                                                                                                    E                 4E
+
+
+ 4F                                                                                                    E                 4F
+
+
+ 4G                                                                                                    E                 4G
+
+       EXEMPT INCOME BEFORE APPLICABLE FEDERAL TAX – Add Lines 4A
+ 4H                                                                                                                      4H
+       through 4G.
+
+       FEDERAL TAX APPLICABLE TO EXEMPT INCOME – Use Option 1 or Option 2, see
+ 4I                                                                                                                      4I
+       instructions.
+
+ 4J    EXEMPT INCOME – Subtract Line 4I from Line 4H.                                                                    4J
+
+       LOUISIANA ADJUSTED GROSS INCOME BEFORE IRC 280C EXPENSE ADJUSTMENT –
+ 5A                                                                                                                      5A
+       Subtract Line 4J from Line 3.
+
+ 5B    IRC 280C EXPENSE ADJUSTMENT                                                                                       5B
+
+       LOUISIANA ADJUSTED GROSS INCOME – Subtract Line 5B from Line 5A. Also, enter this
+ 5C    amount on Form IT-540, Line 7. Mark the box on Form IT-540, Line 7, indicating that Schedule E                    5C
+       was used.
+
+Description - See instructions.                                                                        Code   Description - See instructions.                          Code
+Interest and Dividends on U.S. Government Obligations                                                  01E    Taxable Amount of Social Security                        07E
+Louisiana State Employees’ Retirement Benefits                                                                Native American Income                                   08E
+Taxpayer date retired: M M Y Y Y Y Spouse date retired:                                                02E    START Savings Program Contribution                       09E
+                                                                         M M Y Y Y Y                          Military Pay Exclusion                                   10E
+Louisiana State Teachers’ Retirement Benefits                                                                 Road Home                                                11E
+                                                                                                              Recreation Volunteer                                     13E
+Taxpayer date retired:   M M Y Y Y Y Spouse date retired: M M Y Y Y Y                                  03E
+                                                                                                              Volunteer Firefighter                                    14E
+Federal Retirement Benefits                                                                                   Voluntary Retrofit Residential Structure                 16E
+                                                                                                              Elementary and Secondary School Tuition                  17E
+Taxpayer date retired:   M M Y Y Y Y Spouse date retired: M M Y Y Y Y                                  04E    Educational Expenses for Home-Schooled Children          18E
+                                                                                                              Educational Expenses for Quality Public Education        19E
+                                                                                                              Capital Gain from Sale of Louisiana Business             20E
+Other Retirement Benefits – Provide name or statute: _______________________________________________          Employment of Certain Qualified Disabled Individuals     21E
+                                                                                                       05E    S Bank Shareholder Income Exclusion                      22E
+Taxpayer date retired:   M M Y Y Y Y Spouse date retired: M M Y Y Y Y                                         Entity Level Taxes Paid to Other States                  23E
+Annual Retirement Income Exemption for Taxpayers 65 or over                                                   Pass - Through Entity Exclusion                          24E
+                                                                                                              COVID-19 Relief Benefits                                 27E
+Provide name of pension or annuity: _______________________________________________________________    06E
+                                                                                                              Other, see instructions.
+                                                                                                                                                                       49E
+                                                                                                              Identify: ____________________________________________
+
+                                                                             File
+                                                                       electronically!
+                                                                       www.revenue.louisiana.gov/fileonline
+                                                                                                                                   WEB                               62236
+            ATTACH TO RETURN IF COMPLETED.
+                                           2021 Louisiana School Expense Deduction Worksheet
+ Your Name                                                                          Your Social Security Number
+
+
+I.     This worksheet should be used to calculate the three School Expense Deductions listed below. Refer to Revenue Information Bulletins 09-019 and
+       12-008 on LDR’s website for more information.
+       1.    Elementary and Secondary School Tuition – R.S. 47:297.10 provides a deduction for amounts paid during the tax year for tuition and
+             fees required for your dependent child’s enrollment in a nonpublic elementary or secondary school that complies with the criteria set forth in
+             Brumfield v. Dodd and Section 501(c)(3) of the Internal Revenue Code or to any public elementary or secondary laboratory school that is
+             operated by a public college or university. The school can verify that it complies with the criteria. The deduction is equal to the actual amount of
+             tuition and fees paid per dependent, limited to $5,000. The tuition and fees that can be deducted include amounts paid for tuition, fees, uniforms,
+             textbooks and other supplies required by the school.
+       2.    Educational Expenses for Home-Schooled Children – R.S. 47:297.11 provides a deduction for educational expenses paid during the tax
+             year for home-schooling your dependent child. In order to qualify for the deduction, you must be approved by the State Board of Elementary
+             and Secondary Education (BESE) for home-schooling. The deduction is equal to 50 percent of the actual qualified educational expenses paid
+             for the home-schooling per dependent, limited to $5,000. Qualified educational expenses include amounts paid for the purchase of textbooks
+             and curricula necessary for home-schooling.
+       3.    Educational Expenses for a Quality Public Education – R.S. 47:297.12 provides a deduction for the fees or other amounts paid during the
+             tax year for a quality education of a dependent child enrolled in a public elementary or secondary school, including Louisiana Department of
+             Education approved charter schools. The deduction is equal to 50 percent of the amounts paid per dependent, limited to $5,000. The amounts
+             that can be deducted include amounts paid for uniforms, textbooks and other supplies required by the school.
+II.    On the chart below, list the name of each qualifying dependent and the name of the school the student attends. If the student is home-schooled,
+       enter “home-schooled.” Enter an “X” in the box in column 1 if your dependent qualifies for the Elementary and Secondary School Tuition deduction,
+       column 2 for Educational Expenses for Home-Schooled Children deduction, or column 3 for Quality Public Education deduction. If you have more
+       than six qualifying dependents, attach a statement to your return with the required information.
+
+                                                                                                                                   Deduction as described
+     Student          Name of Qualifying Dependent                                        Name of School                             above in Section I
+                                                                                                                                       1         2         3
+       A
+
+       B
+
+       C
+
+       D
+
+       E
+
+        F
+
+III.   Using the letters that correspond to each qualifying dependent listed in Section II, list the amount paid per student for each qualifying expense. For
+       students attending a qualifying school, the expense must be for an item required by the school. Refer to the information in Section I to determine
+       which expenses qualify for the deduction. Retain copies of canceled checks, receipts and other documentation in order to support the amount of
+       qualifying expenses. If you checked column 1 in Section II, skip the 50% calculation below; however, the deduction is still limited to $5,000.
+
+                                                                         List the amount paid for each student as listed in Section II.
+               Qualifying Expense
+                                                               A                B                 C                 D                  E               F
+ Tuition and Fees
+
+ School Uniforms
+
+ Textbooks or Other Instructional Materials
+
+ Supplies
+
+ Total (add amounts in each column)
+ If column 2 or 3 in Section II was checked,
+                                                             50%               50%               50%              50%               50%              50%
+ multiply by:
+ Deduction per Student – Enter the result
+ or $5,000, whichever is less.
+
+IV.     Total the Deduction per Student in Section III, based on the deduction for which the students qualified as marked in boxes 1, 2, or 3 in Section II.
+
+ Enter the Elementary and Secondary School Tuition Deduction here and on IT-540, Schedule E, code 17E.                             $
+ Enter the Educational Expenses for Home-Schooled Children Deduction here and on IT-540, Schedule E, code 18E.                     $
+ Enter the Educational Expenses for a Quality Public Education Deduction here and on IT-540, Schedule E, code 19E.                 $
+
+
+
+
+                                                                                                                        WEB                           62208
+                     ATTACH TO RETURN IF COMPLETED.
+                                                                                     Enter your Social Security Number.
+
+
+SCHEDULE F – 2021 REFUNDABLE PRIORITY 2 CREDITS
+Enter credit description and associated code, along with the dollar amount of credit claimed. See the instructions.
+                                    Credit Description                                          Credit Code                                       Amount of Credit Claimed
+
+  1                                                                                                                                F          1
+
+
+  2                                                                                                                                F          2
+
+
+  3                                                                                                                                F          3
+
+
+  4                                                                                                                                F          4
+
+
+  5                                                                                                                                F          5
+
+
+ 5A       School Readiness Child Care Directors and Staff Credit - Facility License Number
+
+
+
+
+Transferable, Refundable Priority 2 Credits
+Enter the State Certification Number from Form R-6135, along with the dollar amount of credit claimed. See the instructions.
+
+                                          Credit Description                                                       Credit Code                    Amount of Credit Claimed
+
+
+  6.    Musical and Theatrical Production                                                                             6     2      F          6
+
+
+  6A.
+
+
+  7.    Musical and Theatrical Production                                                                             6     2      F          7
+
+  7A.
+
+
+  8.    Musical and Theatrical Production                                                                             6     2      F
+                                                                                                                                              8
+
+  8A.
+
+  9.    OTHER REFUNDABLE PRIORITY 2 CREDITS – Add Lines 1 through 8. Also, enter this amount on
+        Form IT-540, Line 17.                                                                                                                 9
+
+
+
+Description                        Code      Description                        Code         Description                               Code       Description                            Code
+Ad Valorem Offshore Vessels         52F                                                      School Readiness Child Care
+                                              Milk Producers                     58F                                                   66F        Digital Interactive Media & Software   73F
+                                                                                             Directors and Staff
+Telephone Company Property          54F                                                      School Readiness Business –
+                                              Technology Commercialization       59F                                                   67F        Other Refundable Credit                80F
+                                                                                             Supported Child Care
+Prison Industry Enhancement         55F                                                      School Readiness Fees and Grants to
+                                              Historic Residential               60F                                                   68F
+                                                                                             Resource and Referral Agencies
+Mentor-Protégé                      57F       School Readiness Child Care
+                                                                                 65F         Retention and Modernization               70F
+                                              Provider
+
+
+
+
+                                                                                                                                              WEB                                  62237
+                  ATTACH TO RETURN IF COMPLETED.
+                                                                                     Enter your Social Security Number.
+
+
+SCHEDULE H – 2021 MODIFIED FEDERAL INCOME TAX DEDUCTION
+      Enter the amount of your federal income tax liability as shown on the Federal Income Tax                            1
+  1
+      Deduction Worksheet.
+
+  2   Enter the amount of federal disaster credits allowed by IRS. See the instructions.                                  2
+
+
+      Add Line 1 and Line 2. Also, enter this amount on Form IT-540, Line 9, and mark the box on                          3
+  3
+      Line 9 to indicate that your income tax deduction has been increased.
+
+
+
+
+SCHEDULE I – 2021 REFUNDABLE PRIORITY 4 CREDITS
+Enter credit description and associated code, along with the dollar amount of credit claimed. See the instructions.
+                                         Credit Description                                               Credit Code         Amount of Credit Claimed
+
+  1                                                                                                                F      1
+
+
+  2                                                                                                                F      2
+
+
+  3                                                                                                                F      3
+
+
+  4                                                                                                                F      4
+
+
+  5                                                                                                                F      5
+
+
+      TOTAL REFUNDABLE PRIORITY 4 CREDITS – Add Lines 1 through 5. Also, enter this amount                                6
+  6
+      on Form IT-540, Line 26.
+
+
+
+
+                                                                    Description                    Code
+                                                                    Inventory Tax                   50F
+
+                                                                    Ad Valorem Natural Gas          51F
+
+
+
+
+                                                                                                                          WEB                      62238
+                       ATTACH TO RETURN IF COMPLETED.
+                                                                                          Enter your Social Security Number.
+
+
+
+SCHEDULE J – 2021 NONREFUNDABLE PRIORITY 3 CREDITS
+Nonrefundable Child Care Credits
+        FEDERAL CHILD CARE CREDIT – Enter the amount from your Federal Form 1040 or 1040-SR, Schedule 3, Line 13g, or Line 2
+  1                                                                                                                                                      1
+        if applicable. This amount will be used to compute your 2021 Louisiana Nonrefundable Child Care Credit.
+
+        2021 LOUISIANA NONREFUNDABLE CHILD CARE CREDIT – Your Federal Adjusted Gross Income must be GREATER
+  2                                                                                                                                                      2
+        THAN $25,000 in order to claim a credit on this line. See the Nonrefundable Child Care Credit Worksheet.
+
+        AMOUNT OF LOUISIANA NONREFUNDABLE CHILD CARE CREDIT CARRIED FORWARD FROM 2016 THROUGH 2020
+  3                                                                                                                                                      3
+        – See the Nonrefundable Child Care Credit Worksheet.
+
+        2021 LOUISIANA NONREFUNDABLE SCHOOL READINESS CREDIT – Your Federal Adjusted Gross Income must be GREATER
+        THAN $25,000 in order to claim a credit on this line. See the Nonrefundable School Readiness Credit Worksheet.
+  4                                                                                                                                                      4
+                                              5                  4              3                 2
+
+        AMOUNT OF LOUISIANA NONREFUNDABLE SCHOOL READINESS CREDIT CARRIED FORWARD FROM 2016 THROUGH
+  5                                                                                                                                                      5
+        2020 – See the Nonrefundable School Readiness Credit Worksheet.
+
+
+
+Additional Nonrefundable Priority 3 Credits
+Enter credit description and associated code, along with the dollar amount of credit claimed. See the instructions.
+                                                  Credit Description                                                 Credit Code                    Amount of Credit Claimed
+
+  6                                                                                                                                         6
+
+
+  7
+                                                                                                                                            7
+
+  8                                                                                                                                         8
+
+
+  9                                                                                                                                         9
+
+
+ 10                                                                                                                                         10
+
+
+ 11                                                                                                                                         11
+
+
+
+
+                                              IMPORTANT! Only these codes can be claimed on Lines 6 through 11.
+
+           Description                 Code              Description             Code                     Description                Code                    Description         Code
+Organ Donation                         202    Tax Equalization                      305       Research and Development               458         Atchafalaya Trace               504
+
+Previously Unemployed                  208                                                    Ports of Louisiana Import Export
+                                              Manufacturing Establishments          310                                              459         Cane River Heritage             506
+                                                                                              Cargo
+Owner of Accessible and Barrier-free
+                                       221    Other                                 399       LA Import                              460         Ports of Louisiana Investor     508
+Home
+
+New Jobs Credit                        224    Refunds by Utilities                  412       LA Work Opportunity                    461         Enterprise Zone                 510
+                                              Donation to School Tuition
+Eligible Re-entrants                   228                                          424       Youth Jobs                             462         Recycling Credit                550
+                                              Organization
+                                                                                              Inventory Tax Credit Carried Forward
+Apprenticeship                         236    QMC Music Job Creation Credit         454                                              500         Other                           599
+                                                                                              and ITEP
+                                                                                              Ad Valorem Natural Gas Credit
+Biomed/University Research             300    Neighborhood Assistance               457                                              502
+                                                                                              Carried Forward
+
+                                                                                                                                                    CONTINUE ON NEXT PAGE.
+
+
+
+
+                                                                                 File
+                                                                           electronically!
+                                                                           www.revenue.louisiana.gov/fileonline                             WEB                                62239
+                      ATTACH TO RETURN IF COMPLETED.
+                                                                                   Enter your Social Security Number.
+
+
+
+SCHEDULE J – 2021 NONREFUNDABLE PRIORITY 3 CREDITS ...CONTINUED
+Transferable, Nonrefundable Priority 3 Credits
+Enter credit description, associated code, along with the dollar amount of credit claimed and the State Certification Number from Form R-6135. See the instructions.
+                                       Credit Description                                            Credit Code              Amount of Credit Claimed
+
+
+ 12                                                                                                                     12
+
+
+ 12A
+
+
+ 13
+                                                                                                                        13
+
+ 13A
+
+
+ 14
+                                                                                                                        14
+
+ 14A
+
+
+ 15                                                                                                                     15
+
+
+ 15A
+
+        TOTAL NONREFUNDABLE PRIORITY 3 CREDITS – Add Lines 2 through 15. Also, enter
+ 16                                                                                                                     16
+        this amount on Form IT-540, Line 21.
+
+
+
+
+                                        IMPORTANT! Only these codes can be claimed on Lines 12 through 15.
+
+           Description          Code                 Description            Code                  Description          Code               Description        Code
+Motion Picture Investment        251      Digital Interactive Media          254       New Markets                      259   Angel Investor                  262
+
+Research and Development         252      Capital Company                    257       Motion Picture Infrastructure    261   Other                           299
+
+Historic Structures              253      LCDFI                              258
+
+
+
+
+                                                                            File
+                                                                      electronically!
+                                                                      www.revenue.louisiana.gov/fileonline                    WEB                        62240
+      ATTACH THIS WORKSHEET TO YOUR RETURN IF COMPLETED.
+
+                      2021 Louisiana Refundable Child Care Credit Worksheet (For use with Form IT-540)
+Your Name                                                                    Social Security Number
+
+
+Your Federal Adjusted Gross Income must be $25,000 or less in order to complete this form. See the Louisiana Child Care Credit instructions.
+1.   Care Provider Information Schedule – Complete columns A through E for each person or organization that provided care to your child. You
+     may use Federal Form W-10, supplied by your provider, to obtain the information. If your care provider does not provide a Federal Form W-10,
+     complete those parts of the Care Provider Information Schedule for which you have the information. If your child attended a child care facility that
+     participated in the Quality Start program, you must enter the facility license number from Form R-10614 in column D. You must follow the same
+     rules of “Due Diligence” as the IRS requires if you do not have all of the care provider information. See IRS 2021 Publication 503 for information
+     on “Due Diligence.” Retain copies of canceled checks, receipts and other documentation in order to support the amount of qualifying expenses. If
+     additional lines are required for Lines 1 or 2, attach a schedule. Falsification of any information provided on this form constitutes fraud and
+     can result in criminal penalties.
+                  A                                          B                                     C                      D                    E
+                                            Address (number, street, apartment           Identifying number       Facility license       Amount paid
+       Care provider’s name
+                                               number, city, state, and ZIP)                (SSN or EIN)             number            (See instructions.)
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+2.   For each child under age 13, enter their name in column F, their Social Security Number in column G, and the amount of Qualified Expenses you
+     incurred and paid in 2021 in column H. See the definitions in the instructions for information on Qualified Expenses.
+                                       F                                                           G                                      H
+
+                           Qualifying person’s name                                                                             Qualified expenses you
+                                                                                          Qualifying person’s
+                                                                                                                             incurred and paid in 2021 for
+                  First                                      Last                       Social Security Number
+                                                                                                                            the person listed in column (F)
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+                                                                                                                                                        .00
+
+     Add the amounts in column H, Line 2. Do not enter more than $8,000 for one qualifying person or          3
+ 3
+     $16,000 for two or more persons. Enter this amount here and on Form IT-540, Line 14A.                                                             .00
+ 4   Enter your earned income. See the definitions in the instructions.                                       4                                        .00
+     If married filing jointly, enter your spouse’s earned income (if your spouse was a student or was        5
+ 5
+     disabled, see IRS Publication 503). All other filing statuses, enter the amount from Line 4.                                                      .00
+ 6   Enter the smallest of Lines 3, 4, or 5. Enter this amount on Form IT-540, Line 14B.                      6                                        .00
+ 7   Enter your Federal Adjusted Gross Income from Form IT-540, Line 7, or Schedule E, Line 1, if filed.      7                                        .00
+     Enter on Line 8 the decimal amount shown below that applies to the amount on Line 7.
+ 8         If Line 7 is:       over                     but not over            decimal amount                8                      X .50
+     		                      $0                            $25,000                     .50
+ 9   Multiply Line 6 by the decimal amount on Line 8.                                                         9                                        .00
+10 Multiply Line 9 by 50 percent and enter this amount on Line 11.                                         10                        X .50
+11 Enter this amount on Form IT-540, Line 14.                                                              11                                          .00
+
+
+
+
+                                                                                                                    WEB                          62213
+       ATTACH THIS WORKSHEET TO YOUR RETURN IF COMPLETED.
+
+                      2021 Louisiana Refundable School Readiness Credit Worksheet (For use with Form IT-540)
+Your Name                                                                                             Social Security Number
+
+
+
+R.S. 47:6104 provides a School Readiness Credit in addition to the credit for child care expenses as provided under R.S. 47:297.4. To qualify for this
+credit, the taxpayer must have Federal Adjusted Gross Income of $25,000 or less and must have incurred child care expenses for a qualified dependent
+under age six who attended a child care facility that is participating in the Quality Start Rating program administered by the Louisiana Department of
+Education. The qualifying child care facility must have provided the taxpayer with Form R-10614 which verifies the facility’s name, the facility license
+number, the LA Revenue Account number, the Quality Star Rating, and the rating award date. A copy of Form R-10614 must be attached to your return.
+You must enter the facility license number in column D on Line 1 of the 2021 Louisiana Refundable Child Care Credit Worksheet to receive this credit.
+Retain copies of canceled checks, receipts and other documentation in order to support the amount of qualifying expenses.
+Complete this worksheet only if you claimed a Louisiana Refundable Child Care Credit on Form IT-540, Line 14.
+
+1.   Enter the amount of 2021 Louisiana Refundable Child Care Credit found on
+     the Louisiana Refundable Child Care Credit Worksheet, Line 11.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 1                              . 00
+
+     Using the Quality Star Rating of the child care facility that your qualified dependent attended during 2021, shown on Form R-10614, determine the
+     applicable percentage for the School Readiness Credit from the chart shown below:
+
+                                                          (A) Quality Rating                 (B) Percentages for Star Rating
+                                                                    Five Star                                  200% (2.0)
+                                                                   Four Star                                    150% (1.5)
+                                                                  Three Star                                    100% (1.0)
+                                                                    Two Star                                    50% (.50)
+                                                                    One Star                                     0% (.00)
+
+
+2.   Enter the number of your qualified dependents under age six who attended a:
+
+           Five Star Facility                ________            and multiply the number by 2.0  .  .  .  .  .  .  .  .  .  .  .  (i) __________ . ______
+
+           Four Star Facility                ________            and multiply the number by 1.5  .  .  .  .  .  .  .  .  .  .  .  (ii) __________ . ______
+
+           Three Star Facility               ________            and multiply the number by 1.0  .  .  .  .  .  .  .  .  .  .  .  (iii) __________ . ______
+
+           Two Star Facility                 ________            and multiply the number by .50  .  .  .  .  .  .  .  .  .  .  .  (iv) __________ . ______
+
+
+3.   Add lines (i) through (iv) and enter the result. Be sure to include the decimal.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .                 3 __________ . ______
+
+4.   Multiply Line 1 by the total on Line 3. If the number results in a decimal, round to the nearest dollar
+     and enter the result here and on Form IT-540, Line 15.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  4 ______________ . 00
+
+     On Form IT-540, Line 15 enter in the boxes designated for 5, 4, 3, or 2 the number of your qualified dependents
+     as shown on Line 2 above for the associated star rated facility.
+
+
+
+
+                                                         2021 Louisiana Earned Income Credit Worksheet
+R.S. 47:297.8 allows a refundable credit for resident individuals who claimed and received a Federal Earned Income Credit (EIC). The Federal EIC is
+available for certain individuals who work, have a valid Social Security Number, and have a qualifying child, or are least age 19. These individuals cannot
+be a qualifying child or dependent of another person.
+
+Complete only if you claimed a Federal Earned Income Credit (EIC)
+
+1.   Federal Earned Income Credit – Enter the amount from Federal Form 1040 or 1040-SR, Line 27a. . . . . . . . . . . . . . . . . 1                                                          . 00
+
+2.   Multiply Line 1 above by 5 percent, round to the nearest dollar, and enter the result on Line 3. . . . . . . . . . . . . . . . . . . .  2                               X .05
+3.   Enter this amount on Form IT-540, Line 16. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  3                     . 00
+
+
+
+
+                                                                                                                                                         WEB                         62214
+      ATTACH THIS WORKSHEET TO YOUR RETURN IF COMPLETED.
+
+Your Name                                                                   Social Security Number
+
+
+
+                  2021 Louisiana Nonrefundable Child Care Credit Worksheet (For use with Form IT-540)
+     Enter Federal Child Care Credit from Federal Form 1040 or 1040-SR, Schedule 3, Line 13g, or Line 2 if
+ 1   applicable. NOTE: Retain copies of canceled checks, receipts and other documentation in order to support the      1
+     amount of qualifying expenses.                                                                                                       .00
+     Enter the applicable percentage from the chart shown below.
+         Federal Adjusted Gross Income                  Percentage
+1A
+                $25,001 – $35,000                      30% (.30)
+                                                                                                                       1A   X . _______
+                $35,001 – $60,000                      10% (.10)
+                  over $60,000                         10% (.10)
+     Multiply your Federal Child Care Credit shown on Line 1 by the percentage shown on Line 1A. If your Federal
+ 2   Adjusted Gross Income is less than or equal to $60,000, this is your available Nonrefundable Child Care           2
+     Credit for 2021. Proceed to Line 3.                                                                                                  .00
+   Important! If your Federal Adjusted Gross Income is greater than $60,000, the amount on Line 2 is limited
+2A to the LESSER of $25.00, or 10 percent of the federal credit. If Line 2 is greater than $25.00, enter $25 here. 2A
+   This is your available Nonrefundable Child Care Credit for 2021.                                                                       .00
+
+ 3   Enter the amount of Louisiana income tax from Form IT-540, Line 19.                                               3
+                                                                                                                                          .00
+     If Line 3 is equal to zero, your entire Child Care Credit for 2021 (Line 2 or 2A above) will be carried forward
+     to 2022. Also, any available carryforward from 2016 through 2020 will be carried forward to 2022. If Line 3 is
+ 4                                                                                                                     4
+     equal to zero, enter zero “0” on Form IT-540, Schedule J, Lines 2 and 3. Stop here; you are finished with the
+     worksheet.
+                          Use Lines 5 through 8 to determine the amount of Nonrefundable Child Care Credit
+                                        Carryforward from 2016 through 2020 utilized for 2021.
+
+ 5   If Line 3 above is greater than zero, enter the amount from Line 3.                                               5
+                                                                                                                                          .00
+
+ 6   Enter the amount of any Child Care Credit Carryforward from 2016 through 2020.                                    6
+                                                                                                                                          .00
+
+ 7   Subtract Line 6 from Line 5.                                                                                      7
+                                                                                                                                          .00
+     If Line 7 is less than or equal to zero, the amount of Child Care Credit Carryforward used for 2021 is equal to
+     Line 5 above. Enter the amount from Line 5 above on Form IT-540, Schedule J, Line 3. If Line 7 is less than
+ 8   zero, subtract Line 5 from Line 6 and enter the result here. This amount is your unused Child Care Credit         8
+     Carryforward from 2016 through 2020 that can be carried forward to 2022. Also, your entire Child Care Credit
+     for 2021 (Line 2 or 2A above) will be carried forward to 2022. Stop here; you are finished with the worksheet.                       .00
+                          Use Lines 9 through 13 to determine the amount of Child Care Credit Carryforward
+                           utilized from 2016 through 2020 plus any amount of your 2021 Child Care Credit.
+     If Line 7 above is greater than zero, enter the amount of carryforward shown on Line 6 above on Form IT-540,
+ 9                                                                                                                     9
+     Schedule J, Line 3.
+
+10 If Line 7 above is greater than zero, enter the amount from Line 7.                                                 10
+                                                                                                                                          .00
+
+11 Enter the amount of your 2021 Child Care Credit (Line 2 or Line 2A above).                                          11
+                                                                                                                                          .00
+
+12 Subtract Line 11 from Line 10.                                                                                      12
+                                                                                                                                          .00
+   If Line 12 is greater than or equal to zero, your entire Child Care Credit for 2021 (Line 2 or 2A above) has
+13 been utilized. Enter the amount from Line 11 above on Form IT-540, Schedule J, Line 2. Stop here; you are 13
+   finished with the worksheet.
+                        Use Line 14 to determine what amount of your 2021 Child Care Credit you can claim.
+   If Line 12 above is less than zero, the amount on Line 10 above is the amount of your 2021 Child Care Credit.
+14 Enter the amount from Line 10 above on Form IT-540, Schedule J, Line 2.                                       14
+
+                 Use Line 15 to determine the amount of your 2021 Child Care Credit to be carried forward to 2022.
+     If Line 12 above is less than zero, subtract Line 10 from Line 11 to compute your Child Care Carryforward to
+15                                                                                                                15
+     2022. Enter the result here and keep this amount for your records.                                                                   .00
+
+
+
+
+                                                                                                                  WEB               62215
+      ATTACH THIS WORKSHEET TO YOUR RETURN IF COMPLETED.
+Your Name                                                                        Social Security Number
+
+
+               2021 Louisiana Nonrefundable School Readiness Credit Worksheet (For use with Form IT-540)
+See instructions on page 15.
+
+     Enter the amount of 2021 Louisiana Nonrefundable Child Care Credit found on the Louisiana Nonrefundable
+ 1                                                                                                                          1
+     Child Care Credit Worksheet on either Line 2 or Line 2A.                                                                                          .00
+     Using the star rating of the child care facility that your qualified dependent attended during 2021, shown on Form R-10614, enter the number of your
+     qualified dependents under age six who attended a:
+               Five Star Facility         ________       and multiply the number by 2.0  .  .  .  .  .  .  .  .  .  .  .  (i) __________ . ______
+               Four Star Facility         ________       and multiply the number by 1.5  .  .  .  .  .  .  .  .  .  .  .  (ii) __________ . ______
+ 2
+               Three Star Facility        ________       and multiply the number by 1.0  .  .  .  .  .  .  .  .  .  .  .  (iii) __________ . ______
+               Two Star Facility          ________       and multiply the number by .50  .  .  .  .  .  .  .  .  .  .  .  (iv) __________ . ______
+     On Form IT-540, Schedule J, Line 4 enter in the boxes designated for 5, 4, 3, or 2 the number of your qualified dependents as shown above for
+     the associ­ated star rated facility.
+
+ 3   Add lines (i) through (iv) and enter the result. Be sure to include the decimal.                                       3    X ________________._____
+     Multiply Line 1 by the total on Line 3. If the number results in a decimal, round to the nearest dollar and
+ 4                                                                                                                          4
+     enter the result here. This is your available Nonrefundable School Readiness Credit for 2021.                                                     .00
+
+ 5   Enter the amount from Form IT-540, Line 19.                                                                            5                          .00
+
+ 6   Add the amounts of Nonrefundable credits from Form IT-540, Schedule J, Lines 2 and 3.                                  6                          .00
+
+ 7   Subtract Line 6 from Line 5.                                                                                           7                          .00
+     If Line 7 is less than or equal to zero, your entire School Readiness Credit for 2021 (Line 4) will be carried forward to 2022. Also, any available
+ 8   carryforward from 2016 through 2020 will be carried forward to 2022. If Line 7 above is less than or equal to zero, enter zero “0” on Form IT-540,
+     Schedule J, Lines 4 and 5. Stop here; you are finished with the worksheet.
+             Use Lines 9 through 12 to determine the amount of Nonrefundable School Readiness Credit Carryforward
+                                             from 2016 through 2020 utilized for 2021.
+
+ 9   If Line 7 above is greater than zero, enter the amount from Line 7.                                                    9                          .00
+
+10   Enter the amount of any School Readiness Credit Carryforward from 2016 through 2020.                                  10                          .00
+
+11   Subtract Line 10 from Line 9.                                                                                         11                          .00
+     If Line 11 is less than or equal to zero, the amount of School Readiness Credit Carryforward used for 2021 is
+     equal to Line 9. Enter the amount from Line 9 on Form IT-540, Schedule J, Line 5. If Line 11 is less than zero,
+12   subtract Line 9 from Line 10 and enter the result here. This amount is your unused School Readiness Credit            12
+     Carryforward from 2016 through 2020 that can be carried forward to 2022. Also, your entire School Readi-
+     ness Credit for 2021 (Line 4) will be carried forward to 2022. Stop here; you are finished with the worksheet.                                    .00
+                      Use Lines 13 through 17 to determine the amount of School Readiness Credit Carryforward
+                       utilized from 2016 through 2020 plus any amount of your 2021 School Readiness Credit.
+
+13   If Line 11 above is greater than zero, enter the amount of carryforward shown on Line 10 above on Form IT-540, Schedule J, Line 5.
+
+14   If Line 11 is greater than zero, enter the amount from Line 11.                                                       14                          .00
+
+15   Enter the amount of your 2021 School Readiness Credit (Line 4).                                                       15                          .00
+
+16   Subtract Line 15 from Line 14.                                                                                        16                          .00
+     If Line 16 is greater than or equal to zero, your entire School Readiness Credit for 2021 (Line 4) has been utilized. Enter the amount from Line 15
+17
+     on Form IT-540, Schedule J, Line 4. Stop here; you are finished with the worksheet.
+                      Use Line 18 to determine what amount of your 2021 School Readiness Credit you can claim.
+     If Line 16 is less than zero, the amount on Line 14 is the amount of your 2021 School Readiness Credit. Enter the amount from Line 14 above on
+18
+     Form IT-540, Schedule J, Line 4.
+              Use Line 19 to determine the amount of your 2021 School Readiness Credit to be carried forward to 2022.
+     If Line 16 is less than zero, subtract Line 14 from Line 15 to compute your School Readiness Carryforward
+19                                                                                                             19                                      .00
+     to 2022. Enter the result here and keep this amount for your records.
+
+
+
+
+                                                                                                                            WEB                       62216
+

@@ -1,0 +1,133 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CA/2024/24_Form%201040ME_Sch%201S_ff.pdf
+SHA-256 of the PDF: 8a9c75ac96532ea78694b6014904807426bcd0c5611d44b0fad1b016ae9938a5
+
+       Clear                                                                                                                                                                  Print
+           SCHEDULE 1S                                           Income Subtraction Modifications
+
+                      2024
+                      Form 1040ME                                            See instructions on pages 7 through 8.
+Attachment                                                                     Enclose with your Form 1040ME.                                                                            99
+Sequence No. 5
+                                                            For more information, visit maine.gov/revenue/tax-return-forms.                                  *2402105*
+Name(s) as shown on Form 1040ME                                                                                                                          Your Social Security Number
+
+
+
+                                                                                                                                              DO NOT ENTER $ signs, commas, or decimals.
+
+SUBTRACTIONS from federal adjusted gross income.
+
+1.     U.S. Government Bond interest included in federal adjusted gross income. (See instructions.)....... 1.                                                                          .00
+2.     State income tax refund. (Only if included in federal adjusted gross income.). ................................. 2.                                                             .00
+3.     Social Security and Railroad Retirement Benefits included in federal adjusted gross
+       income. (See instructions.). ............................................................................................................... 3.                                 .00
+
+4.     Pension income deduction. (Complete and attach the worksheet on back.). .................................... 4.                                                                 .00
+       Check here if the amount on line 4 includes military retirement pay
+       (from line P6 of the Worksheet for Pension Income Deduction)............................
+
+5.     Non-Maine active duty military pay received by a Maine resident and military
+       compensation received by a nonresident of Maine. (See instructions.)............................................. 5.                                                            .00
+
+6.     Military annuity payments made to a survivor of a deceased member of the military........................ 6.                                                                    .00
+7.     Maine Public Employees Retirement System pick-up contributions paid to the taxpayer
+       during 2024 which have been previously taxed by the state.. ........................................................... 7.                                                      .00
+
+8.     Contributions to Qualified Tuition Programs - 529 Plans. (Limited to $1,000 per
+       beneficiary. See Instructions)............................................................................................................. 8.                                  .00
+
+9.     Fiduciary adjustment - subtractions only. (Attach a copy of your federal Schedule K-1.).................. 9.                                                                    .00
+
+10. Bonus depreciation and section 179 recapture. (See instructions.).................................................... 10.                                                          .00
+
+11. Medical cannabis business expenses. (See instructions.)................................................................. 11.                                                       .00
+       Enter your registration number or sales tax number:_______________________________
+
+12. Adult use cannabis business expenses. (See instructions.).............................................................. 12.                                                        .00
+       Enter your registration number or sales tax number:_______________________________
+
+13. Net operating loss recapture.............................................................................................................. 13.                                     .00
+
+14. FAME nonprofit student loan repayment program. ............................................................................. 14.                                                   .00
+
+15. Qualified health care student loan payments made by your employer. ............................................. 15.                                                               .00
+
+16. Municipal property tax benefits for senior citizens. ............................................................................ 16.                                              .00
+
+17. Family Development Account proceeds............................................................................................. 17.                                               .00
+
+18. Interest from Maine Municipal General Obligation Bonds, Private Activity Bonds,
+    and Airport Authority Bonds included in federal adjusted gross income. ........................................... 18.                                                             .00
+19. Amount of the reduction in your salaries and wages expense deductions related to
+       claiming the federal Work Opportunity Credit or Empowerment Zone Credit.................................... 19.                                                                 .00
+
+20. Earnings from fishing operations contributed to a capital construction fund...................................... 20.                                                              .00
+
+
+
+                                                                                                                                            Continue on Form 1040ME, Schedule 1S, page 2
+                                                                                                          1
+           2024 Form 1040ME, Schedule 1S, page 2
+                                                                                                                                                                                            99
+                                                                                   DO NOT ENTER $ signs, commas, or decimals.                                *2402203*
+21. All items of income, gain, interest, dividends, royalties and other items of income of
+    a pass-through financial institution due to an ownership share in the financial institution.
+    EIN of financial institution: ____________________ . ........................................................................ 21.                                                  .00
+22. The total of capital gains and ordinary income resulting from depreciation recapture
+    from the sale of multi-family affordable housing property.................................................................... 22.                                                  .00
+
+23. Percentage of gain from the sale of eligible timberlands. .................................................................. 23.                                                   .00
+
+24. Business interest deduction recapture............................................................................................... 24.                                           .00
+25. Enrolled tribal members in Maine. If Schedule ETM, column C, line 5 is greater than zero,
+       enter the amount here. Otherwise, leave this line blank. (Attach Schedule ETM.)............................. 25.                                                                .00
+26. Other. (Attach worksheet(s) - see instructions.)................................................................................. 26.                                              .00
+27. Total Subtractions. (Add lines 1 through 26 - enter here and on 1040ME, line 15b.)...................... 27.                                                                       .00
+
+                                                 Worksheet for Pension Income Deduction - Schedule 1S, Line 4
+                                                        Enclose this worksheet and copies of your 1099 form(s) with Form 1040ME
+Note: Enter eligible non-military pension benefits on line P1 and eligible military retirement
+pay on line P6.		                                                                              Taxpayer Spouse*
+P1. Total eligible non-military pension income (both Maine and non-Maine sources) included
+    in your federal adjusted gross income (from federal Form 1040, lines 4b and 5b or
+     Form 1040-SR, lines 4b and 5b). CAUTION: Include only deductible pension benefits
+    that are not specifically excluded. See the instructions below...........................................P1.                                            .00                             .00
+
+P2. Maximum allowable deduction...........................................................................................P2.                     45,864.00                       45,864.00
+P3. Total social security and railroad retirement benefits you received - whether
+    taxable or not.....................................................................................................................P3.                  .00                             .00
+
+P4. Subtract line P3 from line P2 (if zero or less, enter zero).. ................................................P4.                                       .00                             .00
+
+P5. Enter the smaller of line P1 or line P4 here.. .....................................................................P5.                                 .00                             .00
+P6. Total eligible military retirement pay included in your federal adjusted gross income
+    (from federal Form 1040, lines 4b and 5b or Form 1040-SR, lines 4b and 5b).. ...............P6.                                                         .00                             .00
+
+P7. Add line P5 and line P6 and enter the total for both spouses on Schedule 1S, line 4.......P7.               .00                                                                         .00
+ *Use this column only if you are married filing jointly and only if your spouse separately earned an eligible pension.
+   The benefits received under a United States military retirement plan,                                          457(b) plans received prior to age 55 that is not part of a series of equal
+including survivor benefits, are fully exempt from Maine income tax. See                                          periodic payments made over the life of the recipient and the recipient’s
+line P6 of the worksheet above. Only military retirement pay received as a                                        designated beneficiary, if applicable, may not be included in the deductible
+result of service in the United States Army, Navy, Air Force, Marines, Coast                                      pension amount.
+Guard, or Space Force qualify for the military retirement deduction on line P6.                                   Note that a conversion of benefits from one account to another does
+   In addition, you and your spouse (if married) may each deduct up to                                            not qualify for the pension income deduction. For example, a deduction
+$45,864 of other eligible pension income* that is included in your federal                                        may not be taken when a taxpayer converts a traditional IRA to a Roth
+adjusted gross income. The $45,864 cap must be reduced by any social                                              IRA. The taxpayer, in this case, does not receive a retirement or IRA
+security and railroad retirement benefits received, whether taxable or not.                                       benefit at the time of conversion.
+   Deductible pension income, other than military retirement pay, includes                                           Pension benefits that do not qualify are those received from an ineligible
+state and federal pension benefits and retirement benefits received from plans                                    deferred compensation plan under IRC section 457(f), refunds of excess
+established and maintained by an employer for the benefit of its employees                                        contributions, lump-sum distributions included on federal Form 4972 and
+under Internal Revenue Code (IRC) sections 401(a) (qualified pension plans,                                       distributions subject to the additional 10% federal tax on early distributions.
+including qualified 401 SIMPLE plans), 401(k) (qualified cash or deferred                                         See federal Form 5329, Part 1, or federal Form 1040 or 1040-SR, Schedule
+arrangements) and 403 (employee annuities). Deductible pension income                                             2, line 8. Also, disability benefits reported as wages on your federal income
+also includes benefits received from an individual retirement account under                                       tax return do not qualify.
+IRC section 408, Roth IRA accounts under IRC section 408A, SIMPLE                                                    *Eligible pension income does not include benefits earned by another
+individual retirement accounts under IRC section 408(k), simplified employee                                      person, except in the case of a surviving spouse. Only the individual
+pension plans under IRC section 408(p), benefits received under IRC section                                       who earned the benefit from prior employment may claim the pension
+457(b) (state and local government/tax exempt organizations/eligible deferred                                     income for the deduction. However, a widowed spouse receiving
+compensation plans), except that pick-up contributions received from the                                          survivor’s benefits under an eligible pension plan may claim that amount
+Maine Public Employees Retirement System (“MainePERS”) allowed to be                                              for purposes of this deduction, but the total pension deduction for the
+deducted on Form 1040ME, Schedule 1S, line 7 and pension income from                                              surviving spouse may not exceed $45,864.
+         Clear                                                                                                2
+                                                                                                                                                                                 Print
+

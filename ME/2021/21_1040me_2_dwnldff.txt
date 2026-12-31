@@ -1,0 +1,61 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ME/2021/21_1040me_2_dwnldff.pdf
+SHA-256 of the PDF: 6526008dbc57900ce8f285ada1f82b82c1f18fc2584e051c6cd5a20afafaa426
+
+          Clear                                                                                                                                                                   Print
+               SCHEDULE 2                                             ITEMIZED DEDUCTIONS
+                        FORM 1040ME
+
+                        2021
+                                                                                    for Form 1040ME, line 17
+Attachment                                                                         Enclose with Form 1040ME.                                                                                99
+Sequence No. 6                                           For more information, visit www.maine.gov/revenue/tax-return-forms.                                      *2102204*
+Name(s) as shown on Form 1040ME                                                                                                                              Your Social Security Number
+
+
+
+
+                                                                                                                                                  DO NOT ENTER $ signs, commas, or decimals.
+
+1. Total itemized deductions from federal Form 1040 or 1040-SR, Schedule A, line 17.......................1.                                                                               .00
+2. a. Taxes you paid included in line 1 above from federal Form 1040 or 1040-SR, Schedule A, line 5e........ 2a.                                                                           .00
+     b. Deductible costs, included in line 1 above, incurred in the production of
+        Maine exempt income...............................................................................................................2b.                                              .00
+     c. Amount included in line 1 attributable to income from an ownership interest in a
+        pass-through entity financial institution.....................................................................................2c.                                                  .00
+     d. Medical and dental expenses included in line 1 above from federal Form 1040 or
+        1040-SR, Schedule A, line 4.....................................................................................................2d.                                                .00
+3. a. Deductible costs of producing income exempt from federal income tax, but taxable by
+   		Maine... .....................................................................................................................................3a.                                     .00
+     b. State and local real estate taxes you paid from federal Form 1040 or 1040-SR, Schedule A, line 5b.......3b.                                                                        .00
+     c. Personal property taxes you paid from federal Form 1040 or 1040-SR, Schedule A, line 5c.......3c.                                                                                  .00
+4. Line 1 minus lines 2a, b, c, and d plus lines 3a, b and c... ..................................................................4.                                                       .00
+5. Maximum allowable itemized deduction.. .........................................................................................5.                                 3 0,4 0 0 .00
+
+6. Enter the smaller of line 4 or line 5.. .................................................................................................6.                                             .00
+7. Add line 2d and line 6. Enter the result here and on Form 1040ME, line 17.*..................................7.                                                                         .00
+                            *Note: If the amount on line 7 above is less than your allowable standard deduction, use the standard deduction.
+                              If Married Filing Separately, however, both spouses must either itemize or use the standard deduction.
+
+     CAUTION: Your deduction, on line 7 above may be limited. You must complete the Worksheet for Standard / Itemized Deductions (for Form
+1040ME, line 17) to calculate your reduced deduction amount if the amount on Form 1040ME, line 16 is more than $83,850 if single or married
+filing separately; $125,750 if head of household; or .$167,700 if married filing jointly or qualifying widow(er).
+                                                Schedule 2 - Itemized Deductions Instructions
+
+Line 1. Total Itemized Deductions from federal Form 1040 or Form            Line 3b. State and local real estate taxes you paid from federal Form
+1040-SR. Enter your total itemized deductions as shown on federal           1040 or 1040-SR, Schedule A, line 5b.
+Form 1040 or 1040-SR, Schedule A, line 17.
+                                                                            Line 3c. State and local personal property taxes you paid from federal
+Line 2a. Enter the amount of taxes you paid included in line 1, from        Form 1040 or 1040-SR, Schedule A, line 5c.
+federal Form 1040 or 1040-SR, Schedule A, line 5e.
+                                                                            Line 7. If the amount on this line is less than your allowable standard
+Line 2b. Deductible costs, included in line 1, incurred in the production   deduction, use the standard deduction. If Married Filing Separately,
+of Maine exempt income. Enter any interest or other expense items           however, both spouses must either itemize or use the standard
+attributable to income not taxable under Maine law.                         deduction.
+
+Line 3a. Deductible costs of producing income exempt from federal           CAUTION: The amount on line 7 may be limited. You must complete
+income tax but taxable by Maine. Enter any interest or other expense        the Maine Worksheet for Standard / Itemized Deductions (for Form
+items attributable to income taxable under Maine law, but exempt            1040ME, line 17) to calculate your reduced deduction amount if the
+from federal income tax. Enter only amounts not included on line 1.         amount on Form 1040ME, line 16 is more than $83,850 if single or
+                                                                            married filing separately; $125,750 if head of household; or $167,700
+                                                                            if married filing jointly or qualifying widow(er).
+

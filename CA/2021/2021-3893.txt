@@ -1,0 +1,80 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/CA/2021/2021-3893.pdf
+SHA-256 of the PDF: 348d6761d4cb10286718910b2e772f6b84f7beaa051f9908e66da0c36ab46fcd
+
+2021 Instructions for Form FTB 3893
+Pass-Through Entity Elective Tax Payment Voucher
+What's New                                                                                 Instructions
+Elective Tax for Pass-through Entities (PTE) and Credit for Owners –                       Enter all the information requested on the tax payment voucher using black
+For taxable years beginning on or after January 1, 2021, and before                        or blue ink and complete the first line as applicable.
+January 1, 2026, California law allows entities taxed as a partnership or an               Check only one box to indicate if the PTE elective tax payment is for Form
+“S” corporation to annually elect to pay an elective tax at a rate of 9.3 percent          100S, California S Corporation Franchise or Income Tax Return, Form 565,
+based on its qualified net income. The election shall be made on an original,              Partnership Return of Income, or Form 568, Limited Liability Company
+timely filed return and is irrevocable for the taxable year.                               Return of Income.
+The law allows a credit against the personal income tax to a taxpayer, other               To ensure timely and proper application of the payment to the PTE account,
+than a partnership, that is a partner, shareholder, or member of a qualified               enter the California corporation number, the federal employer identification
+entity that elects to pay the elective tax, in an amount equal to 9.3 percent of           number (FEIN), the California Secretary of State (SOS) file number, and the
+the partner’s, shareholder’s, or member’s pro rata share or distributive share             amount of the payment in the spaces provided.
+of income subject to the election made by the qualified entity. A disregarded
+                                                                                           Private Mail Box (PMB)
+entity and its partners or members cannot claim the credit. For more
+                                                                                           Include the PMB in the address field. Write “PMB” first, then the box
+information, get the following new PTE elective tax forms and instructions:
+                                                                                           number. Example: 111 Main Street PMB 123.
+# Form FTB 3893, Pass-Through Entity Elective Tax Payment Voucher
+                                                                                           Amount of Payment
+# Form FTB 3804, Pass-Through Entity Elective Tax Calculation                              The 2021 elective tax payment is computed at a rate of 9.3% of the entity's
+# Form FTB 3804-CR, Pass-Through Entity Elective Tax Credit                                qualified net income, which is the sum of the pro rata or distributive share of
+General Information                                                                        each consenting qualified taxpayers' income subject to California personal
+                                                                                           income tax. A partner, shareholder, or member that does not consent
+Use form FTB 3893 to pay an elective tax for taxable years beginning on or                 does not prevent the qualified entity from making an election to pay the
+after January 1, 2021, and before January 1, 2022. The qualified PTE shall                 elective tax.
+make an elective tax payment on or before the due date of the original return
+that the qualified PTE is required to file without regard to any extension of              Check or Money Order
+time for filing the return, for the taxable year in which the election is made.            Using black or blue ink, make the check or money order payable to the
+A qualified PTE means an entity that is taxed as a partnership or S corporation            “Franchise Tax Board.” On the check or money order, write the California
+and the entity's owners are exclusively corporations or taxpayers, excluding               corporation number, California SOS file number, or FEIN, the taxable year the
+partnerships. It does not include entities that are publicly traded partnerships           voucher is being submitted for, and “FTB 3893.” A penalty may be imposed
+or an entity that is permitted or required to be in a combined reporting                   if the payment is returned by the bank for insufficient funds. Make all checks
+group.                                                                                     or money orders payable in U.S. dollars and drawn against a U.S. financial
+                                                                                           institution.
+Do not use this form to pay the PTE estimated tax or for automatic
+extension.                                                                                 When and Where to File
+Electronic Payment                                                                         Pay on or before the due date of the original return that the qualified PTE is
+                                                                                           required to file without regard to any extension of time for filing the return,
+Electronic Funds Withdrawal (EFW)                                                          for the taxable year in which the election is made. Payments must be made
+PTEs can make a payment using tax preparation software. Check with                         by March 15, 2022 (calendar year) or the 15th day of the 3rd month (fiscal
+your software provider to determine if they support EFW for elective tax                   year) following the close of the taxable year.
+payments. If paying by EFW, do not file form FTB 3893.                                     When the due date falls on a weekend or holiday, the deadline to file and pay
+Web Pay                                                                                    without penalty is extended to the next business day.
+PTEs can make payments electronically at the FTB’s website using Web Pay                   Enclose, but do not staple, the check or money order with the voucher and
+for Businesses. PTEs can make an immediate payment or schedule payments                    mail to the address below:
+up to a year in advance. Go to ftb.ca.gov/pay for more information. If paying                  FRANCHISE TAX BOARD
+electronically, do not file form FTB 3893.                                                     PO BOX 942857
+                                                                                               SACRAMENTO CA 94257-0531
+
+
+
+        DETACH HERE                                 IF NO PAYMENT IS DUE, DO NOT MAIL THIS FORM                                                           DETACH HERE
+        Fiscal year: See instructions.
+        Calendar year: Pay on or before March 15, 2022.
+ TAXABLE YEAR
+                       Pass-Through Entity                                                                                                            CALIFORNIA FORM
+
+       2021            Elective Tax Payment Voucher                                                                                                 3893 (PTE)
+For calendar year 2021 or fiscal year beginning (mm/dd/yyyy)______________, and ending (mm/dd/yyyy)______________.
+California corporation number         FEIN                                          California Secretary of State file number
+
+
+Pass-Through entity name                                                                                                        This payment is for Form:
+                                                                                                                                ◻ 100S           ◻ 565          ◻ 568
+Address (suite, room, or P M B no.)
+
+
+City                                                                                                                                   State   ZIP code
+
+
+Telephone                                    If paid electronically, do not mail this form. See instructions.                      Amount of payment
+                                                                                                                                                                        . 00
+
+                                                                            6231213                                                       FTB 3893 (NEW 2021)
+

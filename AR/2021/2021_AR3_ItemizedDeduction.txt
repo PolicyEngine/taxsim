@@ -1,0 +1,66 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AR/2021/2021_AR3_ItemizedDeduction.pdf
+SHA-256 of the PDF: 00ec7077e438d2781e1931a5e79a38e2737bfddf09a6331c10106a0eb16e867b
+
+                                                          PRINT FORM                                                                      CLEAR FORM
+
+AR3                                                                                                   ITID211
+                                                                                                                                                                                    2021
+
+                                                                     ARKANSAS INDIVIDUAL INCOME TAX
+                                                                          ITEMIZED DEDUCTIONS
+ Primary’s legal name                                                                                                                            Primary’s social security number
+
+
+ MEDICAL AND DENTAL EXPENSES: [Do not include expense(s) paid by others]. (See instructions)
+  1. Medical and dental expenses: .......................................................................................................... 1                           00
+  2. Enter amount from Form AR1000F/AR1000NR, line 25A and 25B: ..........2                                                          00
+   3. Multiply line 2 by 10% (.10), otherwise enter 0: ............................................................................................................3 00
+   4. TOTAL MEDICAL EXPENSES: (Subtract line 3 from line 1; if more than line 1, enter 0)............................................ 4                                                00
+ TAXES: (See instructions)
+  5. Real estate tax: ................................................................................................................................ 5                   00
+  6. Personal property tax or other taxes: (List type and amount) ___________________________ 6                                                                            00
+  7. TOTAL TAXES: (Add lines 5 and 6) .....................................................................................................................................7           00
+ INTEREST EXPENSES: (See instructions)
+  +RPHPRUWJDJHLQWHUHVWSDLGWR¿QDQFLDOLQVWLWXWLRQV ...................................................................... 8                                     00
+  9. Home mortgage interest paid to an individual: Name: ________________________________
+      Address: ___________________________________________________________________ 9                                                                                     00
+ 10. Deductible points: ........................................................................................................................... 10                   00
+ 11. Investment interest: (Attach federal Form 4952) ......................................................................... 11                                        00
+ 12. TOTAL INTEREST EXPENSE: (Add lines 8 through 11) ................................................................................................ 12                              00
+ CONTRIBUTIONS: (See instructions)
+ 13. Cash contributions:......................................................................................................................... 13    00
+ 14. Art and literary contributions:.......................................................................................................... 14            00
+ 15. Other: ............................................................................................................................................. 15 00
+ 16. Carryover contributions: (List type and amount) ____________________________________ 16                                                                 00
+ 17. TOTAL CONTRIBUTIONS: (Add lines 13 through 16) .................................................................................................... 17                            00
+ CASUALTY AND THEFT LOSSES: (See instructions)
+ 18. TOTAL CASUALTY AND THEFT LOSSES: (Attach Form AR4684) _______________________________________ 18                                                                                  00
+ POST-SECONDARY EDUCATION TUITION DEDUCTION(S): (See instructions)
+ 19. TOTAL POST-SECONDARY EDUCATION TUITION DEDUCTION(S): [Attach AR1075(s)] .......................................... 19                                                             00
+ MISCELLANEOUS DEDUCTIONS SUBJECT TO 2% AGI LIMIT: (See instructions)
+ 20. Unreimbursed employee business expenses: (Attach Form AR2106) ........................................ 20                    00
+ 21. Other expenses: (List type and amount) __________________________________________ 21                                         00
+ 22. Add the amounts on lines 20 and 21. Enter the total: .................................................................... 22 00
+ 23. Enter amount from Form AR1000F/AR1000NR, line 25A and 25B: ......... 23                                                        00
+ 24. Multiply line 23 above by 2% (.02): ................................................................................................ 24        00
+ 25. TOTAL MISCELLANEOUS DEDUCTIONS: (Subtract line 24 from line 22; If line 24 is more than line 22, enter 0). ..... 25                                                               00
+ OTHER MISCELLANEOUS DEDUCTIONS: (See instructions)
+ 9ROXQWHHU¿UH¿JKWHUH[SHQVHV       00
+ 27. Gambling Losses: .......................................................................................................................... 27 00
+ 28. Other miscellaneous deductions: (List type and amount) ........................................................... 28                          00
+ 29. TOTAL MISCELLANEOUS DEDUCTIONS NOT SUBJECT TO THE 2% AGI LIMITATION: (Add lines 26 through 28) . 29                                                                               00
+ TOTAL ITEMIZED DEDUCTIONS:
+ 30. Add amounts on lines 4, 7, 12, 17, 18,19, 25, and 29 and enter the total here: ......................................................................30                           00
+
+        Complete lines 31 - 35 ONLY if Filing Status 4 or 5.                                                     PRIMARY                               SPOUSE’S
+                                                                                                            Adjusted Gross Income                 Adjusted Gross Income
+ 31. Enter adjusted gross income from Form AR1000F/AR1000NR, line 25, columns (A) and (B) here: ....... 31A                            00 31B                        00
+ 32. Total Arkansas adjusted gross income: (Add columns 31A and 31B from above) ...............................................................32                    00
+ 33. Divide the amount on line 31A above by the amount on line 32. Enter the percentage here:..................................................33                                      %
+ 34. Multiply line 30 by the percentage on line 33. Enter here and on Form AR1000F/AR1000NR, line 27, col. (A): .... (Primary) 34                                                      00
+ 35. Subtract line 34 from line 30. Enter here and on Form AR1000F/AR1000NR, line 27, column (B). If you and
+     your spouse are using Filing Status 5, enter on line 27, col. (A) of your spouse’s return: ............................................... (Spouse) 35                            00
+
+
+Page AR3 (R 06/09/2021)
+

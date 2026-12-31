@@ -1,0 +1,94 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/NY/2021/it229_fill_in.pdf
+SHA-256 of the PDF: ab1a8b04a9aed20014138226d62ac2b02ef6337d1156c010877f91863f19d139
+
+                                                 Department of Taxation and Finance
+
+                                                 Real Property Tax Relief Credit                                                                                 IT-229
+                                                 Tax Law – Section 606(e-2)
+
+
+Submit this form with your New York State income tax return Form IT-201.
+Name(s) as shown on return                                                                                                                              Your Social Security number
+
+
+
+
+Part 1 – Determine taxpayer and property eligibility (For lines 1 through 5, mark an X in the appropriate box.)
+
+Taxpayer:
+ 1 Were you a New York State resident for all of this tax year?........................................................................                 1    Yes             No
+
+ 2 Is your qualified gross income (QGI) $250,000 or less during this tax year (see instructions)?. ....................                                 2    Yes             No
+
+ 3 Did you own and primarily reside for six months or more of this tax year in real property that received
+		  the STAR exemption or that qualified you for the STAR credit?...............................................................                        3    Yes             No
+
+Note: If you marked an X in the No box on line 1, 2, or 3 above, stop; you do not qualify for this credit.
+
+Property:
+ 4 Did you pay property taxes on property that you owned and occupied during this tax year?......................                                       4    Yes             No
+
+ 5 Was any rent you received for nonresidential use of your residence 20% or less of the rental income
+    during this tax year? If no rental income was received, mark Yes. (see instructions). ................................                              5    Yes             No
+
+Note: If you marked an X in the No box on line 4 or 5 above, stop; the property does not qualify
+     for this credit.
+
+Part 2 – Determine qualified gross income (QGI) (see instructions)
+
+
+  6 Enter your federal adjusted gross income (FAGI) from Form IT-201, line 19 . ...........................................                             6                           .00
+  7 Enter the total excess losses from Part 2, Line 7 Worksheet, line 6 in the instructions .............................                               7                           .00
+  8 Add lines 6 and 7, this is your QGI . ...........................................................................................................   8                           .00
+
+
+Part 3 – Residence information and computation of qualified real property taxes (QRPT) paid (see instructions)
+
+Schedule A - Residence information
+ Residence                                            A – Physical address of property                                                    B – Days you             C – Allocation
+                                                              (street, city, state, ZIP)                                                  resided in the            percentage
+                                                                                                                                         property during          (see instructions)
+                                                                                                                                           the tax year
+
+       1
+
+       2
+
+
+
+
+           229001210094
+IT-229 (2021) (back)
+
+
+Part 3 – Residence information and computation of QRPT paid (continued)
+
+Schedule B – Computation of QRPT (see instructions)
+
+ Residence         A – Allocation          B – Real property C – Penalties and                  D – Amount of              E – Add                F – Subtract        G – Multiply
+                 percentage (enter         taxes paid on the interest included in                STAR credit           columns C and D           column E from        column F by
+                  the result from          residence this tax the real property                received this tax                                   column B            column A
+                    Schedule A,                  year              tax paid                          year
+                     column C)
+
+
+      1         		 .00                                                                 .00                      .00                       .00                   .00              .00
+      2         		 .00                                                                 .00                      .00                       .00                   .00              .00
+ 9 Total column G amounts, this is your QRPT paid . ..............................................................................................               9               .00
+
+
+Part 4 – Compute the credit
+
+10 Multiply QGI from line 8 by 6% (0.06) ........................................................................................................ 10                             .00
+11 Excess real property taxes: Subtract line 10 from line 9, enter the result here....................................... 11                                                     .00
+12 Enter the applicable rate (see instructions).................................................................................................... 12
+
+13 Multiply line 11 by line 12 ........................................................................................................................... 13                    .00
+14 Enter the amount from line 13 or $350, whichever is less.......................................................................... 14                                         .00
+15 Enter the amount from line 14 (if less than $250, enter 0) This is your credit (see instructions). .......................... 15                                              .00
+
+
+
+
+          229002210094
+

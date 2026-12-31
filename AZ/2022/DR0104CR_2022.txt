@@ -1,0 +1,220 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/AZ/2022/DR0104CR_2022.pdf
+SHA-256 of the PDF: fc52c75e5b5cd419f33e2139b16b8d6008721d24fb21c74dc49b47a5b5b58584
+
+*220104CR19999*
+DR 0104CR (12/09/22)
+COLORADO DEPARTMENT OF REVENUE
+Tax.Colorado.gov
+Page 1 of 4
+                                Form 104CR
+    Individual Credit Schedule 2022
+Taxpayer’s Last Name                               First Name                                      Middle Initial SSN or ITIN
+
+
+
+  Use this schedule to calculate your income tax credits. For best results, visit Tax.Colorado.gov to research eligibility
+  requirements and other information about these credits before following the line-by-line instructions contained below.
+    • Be sure to submit the required supporting documentation as indicated for each credit.
+    • Most e-file software and tax preparers have the ability to submit this schedule and attachments electronically. However,
+      Revenue Online can also be used to file your return and attachments electronically. Otherwise, include all required
+      documents with your paper return.
+    • If you received any of these credits from a pass-through entity, be sure to provide the entity’s name and account
+      number and your ownership percentage where required. If credits were passed through from multiple entities, submit
+      with your return a written statement that includes all relevant information.
+    • Dollar amounts shall be rounded to the nearest whole dollar. Calculate percentages to the fourth decimal place. Round
+      to four significant digits, e.g. xxx.xxxx
+                                             Part I — Refundable Credits
+ 1. CO Child tax credit from line 24 (or 26) of the DR 0104CN. You must submit the
+     DR 0104CN with your return.                                                                    1                          00
+ 2. Child Care Expenses Credit from the DR 0347, you must submit the DR 0347 with
+     your return.                                                                                   2                          00
+SSN Filers Only - Earned Income Tax Credit (EITC) - full or part-year Colorado residents who claim the federal EITC are
+allowed an earned income tax credit against their income tax. Complete the table for each qualifying child. Read the instructions
+in the 104 book and Income Tax Topics: Earned Income Tax Credit for additional guidance on completing this section. Only
+check the “Deceased” box for a qualifying child if the child was born and died in 2022 and was not assigned an SSN. You must
+submit a copy of the child’s birth certificate, death certificate, or hospital records showing a live birth with your return.
+
+ 3. Enter the amount of Earned Income calculated for your federal return.                           3                                  00
+
+ 4. The federal EITC you claimed.                                                                   4                                  00
+ Qualifying Child’s Last Name                    Qualifying Child’s First Name     Year of Birth    SSN                         Deceased*
+
+
+
+
+                                                *Check only if child was deceased before SSN was assigned in 2022, see instructions.
+                                                      DR 0104CR (12/09/22)
+
+*220104CR29999*
+                                                      COLORADO DEPARTMENT OF REVENUE
+                                                      Tax.Colorado.gov
+                                                      Page 2 of 4
+
+Name                                                                                                        SSN or ITIN
+
+
+
+
+ 5. COEITC, multiply line 4 by 20% (0.20)		5                                                                                       00
+ 6. Part-year residents only, multiply line 5 by the percentage on line 34 of the
+    DR 0104PN (If the percentage exceeds 100%, use 100%.)		6                                                                       00
+ 7. Business Personal Property Credit: Use the worksheet in the 104 Book
+    instructions to calculate. You must submit copy of the assessor’s statement
+    with your return.                                                                7                                             00
+ 8. Refundable Renewable Energy Tax Credit from line 86 of the DR 1366. You must
+    submit the DR 1366 with your return.                                             8                                             00
+ 9. ITIN Filers or Certain Filers Under Age 25 Only - COEITC from line 20 (or 21) of
+    DR 0104TN. You must submit DR 0104TN with your return.                           9                                             00
+10. Early Childhood Educator Income Tax Credit.
+    You must submit the DR 1703 with your return.                                    10                                            00
+
+11. Income Qualified Senior Housing Income Tax Credit. See Instructions.                        11                                 00
+
+12. Electing Pass-Through Entity Owner Tax Credit (see instructions).                        12                                    00
+13. Credit for conversion costs to an employee-owned business model. You must
+    submit the certificate from the Office of Economic Development with your return. 13                                            00
+14. Total refundable credits, sum of lines 1, 2, 5 (or 6), 7, 8, 9, 10, 11, 12 and 13. Enter
+    the sum on the DR 0104 line 27.		                                                        14                                    00
+                                    Part II — Credit for Tax Paid to Another State
+ • Colorado nonresidents do not qualify for this credit.
+ • Part-year residents generally do not qualify for this credit.
+ • If you have income and/or losses from two or more states, you must separately calculate lines 16 through 22
+   for each state, regardless of whether any tax was paid on such income. If you do not file electronically, you
+   must submit the DR 0104CR for each state. Then, enter “Combined” on line 15 and complete lines 16 through
+   22 to disclose the combined total for each line. A summary schedule is not acceptable. The Department
+   strongly recommends electronic filing for taxpayers with credits for more than one state. Failure to file
+   electronically may result in delays processing your return.
+
+ Submit a copy of the tax return for each other state when claiming this credit. The portion of the return submitted must include
+ the adjusted gross income calculation, any disallowed federal deductions by that state, and the tax calculation for the other state.
+
+
+15. Name of other state:
+
+16. Total of lines 10 and 11 Form 104                                                           16                                 00
+17. Modified Colorado adjusted gross income from sources in the other state, see
+    FYI Income 17.                                                                              17                                 00
+
+18. Total modified Colorado adjusted gross income                                               18                                 00
+
+19. Divide line 17 by line 18. Round to four significant digits, e.g. xxx.xxxx		 19                                                %
+
+20. Multiply line 16 by the percentage on line 19		
+                                                  20 00
+
+21. Tax liability to the other state                                                            21                                 00
+
+22. Allowable credit, the smaller of lines 20 or 21                                             22                                 00
+                                                             DR 0104CR (12/09/22)
+
+*220104CR39999*
+                                                             COLORADO DEPARTMENT OF REVENUE
+                                                             Tax.Colorado.gov
+                                                             Page 3 of 4
+
+Name                                                                                                 SSN or ITIN
+
+
+
+
+                                                           Part III — Other Credits
+
+ Visit Tax.Colorado.gov for limitations that are specific to each credit. To report this properly, use the first column to
+ report the total credit that is available (the amount generated this year plus any prior-year carryforward). Then, use the
+ second column to report the amount you are using this year to offset your tax liability.
+                                                                             Available Credit          Credit Used
+                                                                              Column (A)               Column (B)
+23. Plastic recycling investment credit, you must submit
+    required receipts with your return.                  23                                     00                            00
+ Plastic recycling net expenditures amount (fill below):
+
+
+
+
+24. Colorado Minimum Tax Credit                                    24                           00                            00
+ 2022 Federal Minimum Tax Credit (fill below):
+
+
+
+25. Carry forward of prior year Historic Property
+    Preservation credit (per §39-22-514, C.R.S.).           25                                  00                            00
+26. Child Care Center Investment credit, you must submit
+    a copy of your facility license and a list of depreciable
+    tangible personal property with your return.            26                                  00                            00
+27. Employer Child Care Facility Investment credit, you
+    must submit a copy of your facility license and a list
+    of depreciable tangible personal property with your
+    return.                                                 27                                  00                            00
+28. School-to-Career Investment credit, you must submit
+    a copy of the certification with your return.           28                                  00                            00
+29. Colorado Works Program credit, you must submit
+    a copy of the letter from the county Department of
+    Social/Human Services with your return.                 29                                  00                            00
+30. Child Care Contribution credit, you must submit each
+    DR 1317 with your return.                               30                                  00                            00
+31. Long-term Care Insurance credit, you must submit a
+    year-end statement to show premiums paid with your
+    return. See FYI Income 37.                              31                                  00                            00
+32. Aircraft Manufacturer New Employee credit, you must
+    submit the DR 0085 and DR 0086 with your return.        32                                  00                            00
+33. Credit for Environmental Remediation of Contaminated
+    Land, you must submit a copy of the CDPHE
+    certification with your return.                         33                                  00                            00
+34. Colorado Job Growth Incentive credit, you must
+    submit certification from OEDIT with your return.       34                                  00                            00
+35. Certified Colorado Disability Funding Committee
+    License Fee credit, you must submit a copy of the
+    certification with your return.                         35                                  00                            00
+36. Advanced Industry Investment credit, you must submit
+    a copy of the certification with your return.           36                                  00                            00
+37. Affordable Housing credit, you must submit CHFA
+    certification with your return.                         37                                  00                            00
+                                                                  DR 0104CR (12/09/22)
+
+*220104CR49999*
+                                                                  COLORADO DEPARTMENT OF REVENUE
+                                                                  Tax.Colorado.gov
+                                                                  Page 4 of 4
+
+Name                                                                                                                               SSN or ITIN
+
+
+
+                                                                                         Available Credit                            Credit Used
+                                                                                          Column (A)                                 Column (B)
+38. Carry forward of prior year Credit for Food
+    Contributed to Hunger-Relief Charitable Organizations,
+    you must submit each DR 0346 and federal schedule
+    F with your return.                                   38                                                         00                                        00
+39. Preservation of Historic Structures credit
+    (per §39- 22-514.5, C.R.S.) carried forward from a
+    prior year.                                           39                                                         00                                        00
+40. Preservation of Historic Structures credit (per
+    §39-22- 514.5, C.R.S.), you must submit the
+    certificate from OEDIT, History Colorado, or local
+    granting authority with your return.                  40                                                         00                                        00
+41. If you are claiming the Preservation of Historic Structures credit enter your credit
+    certificate number issued by OEDIT, History Colorado, or local granting authority.                               41
+42. Rural Jump–Start Zone credit, you must submit
+    certificate from Office of Economic Development
+    AND the DR 0113 with your return.                     42                                                         00                                        00
+43. Rural & Frontier Health Care Preceptor credit, you
+    must submit your certification with your return.      43                                                         00                                        00
+44. Retrofitting a Residence to Increase a Residence’s
+    Visitability Credit, you must submit certificate from
+    Division of Housing.                                  44                                                         00                                        00
+  If you are claiming a Retrofitting a Residence to Increase a Residence’s Visitability Credit, enter your credit certificate number issued by Division of Housing
+
+
+
+45. Credit for employer contributions to employee 529
+    plan, you must submit DR 0289 with your return.       45                            00                                                                     00
+46. Credit for employer paid leave of absence for live
+    organ donation. Employer must complete and submit
+    form DR 0375 with their return.                       46                            00                                                                     00
+47. Total of column A lines 23 through 46 (exclude line 41
+    certificate number)		 47                                                            00
+48. Nonrefundable Credits Used, total of column B plus any amount from line 22, exclude
+    line 41 certificate number. Also enter this amount on the DR 0104 line 14. Credit used
+    cannot exceed credit available.		                                                   48                                                                     00
+

@@ -338,10 +338,15 @@ else:
         result = self.invoke(self.runner, exe)
         self.assertEqual(result.returncode, 0, result)
 
-    def test_last_field_is_data_only_the_header_date_can_change(self):
+    def test_last_field_is_data_only_the_header_name_can_change(self):
+        for name, ok in (("cd2026120414", True), ("taxsim_75_0_0", True),
+                         ("taxsim_75_0_0_rc_1", True), ("taxsim_75_0", False),
+                         ("taxsim_75_0_0_", False), ("taxsim_75_0_0_RC", False)):
+            with self.subTest(name=name):
+                changed = HEADER.replace("cd2026120313", name)
+                exe = self.executable(f"sys.stdout.write({(changed + row())!r})")
+                self.assertEqual(self.invoke(self.runner, exe).returncode == 0, ok)
         changed = HEADER.replace("2026120313", "2026120414")
-        exe = self.executable(f"sys.stdout.write({(changed + row())!r})")
-        self.assertEqual(self.invoke(self.runner, exe).returncode, 0)
         bad = changed + row().rstrip()[:-1] + "88\n"
         script = f"sys.stdout.write({bad!r})"
         result = self.invoke(self.runner, self.executable(script))

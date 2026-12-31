@@ -8,7 +8,7 @@ c Only included pensions and expenses qualify. In 2003-13
 c tcalc supplies the elected sales tax in place of item 50.
       d=raw
       i=int(extnd(49))
-      if(any(i.eq.[20,51,56,58,72])) d(i)=0d0
+      if(any(i.eq.[20,51,56,58,59,72])) d(i)=0d0
       if(i.eq.50.and.law.lt.2003) d(50)=0d0
       if(i.eq.14.and.law.eq.1982) d(14)=0d0
 c Restore only exclusions on receipts left in the return.

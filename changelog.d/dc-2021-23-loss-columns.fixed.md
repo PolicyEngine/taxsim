@@ -1,0 +1,1 @@
+D.C. 2021-23: business losses above $12,000 a spouse are added back to income, as from 2024. Taxpayers with such losses pay more, and some families lose the early learning credit because their income is above its limit. Couples who work out their tax in two columns no longer have Social Security in them, which D.C. doesn't tax; their tax can rise or fall.

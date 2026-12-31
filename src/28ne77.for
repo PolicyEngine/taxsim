@@ -592,8 +592,6 @@ c wages, times the state's percentage.
          rt=rate(law)*sharerate(shares,step)
          tol=nebasetol(d,c)
       else                                                                      
-c Option 36 supplies Nebraska additions to federal AGI (77-2716).
-         agiadd=max(0d0,extnd(36))
          published=in(law,2015,2021).or.law.eq.2023
          fagi=c(2)
          if(published) fagi=cleanfagi(d,c)
@@ -605,7 +603,6 @@ c and at zero federal taxable income through 1992.
             divinc=c(2)-agi
             tol=childtol(d,c,law,.false.,c(24)+c(3))
          endif
-         agi=agi+agiadd
          if(law.ge.1988) agidec=agidec+d(22)                                        
 c 77-2716(13), 2022-2023: AGI of the limit "or less". Compare whole
 c cents. With option 88 compare whole dollars, as Form 1040N says,
@@ -623,7 +620,7 @@ c Test clean federal AGI once, in cents or form dollars.
             if(mst.eq.2) sslimit=ssax(2,law)
 c Remove both the marker and its share of taxable benefits.
             ssagi=fagiround(d,c,clean,benefit)
-            agi=clean+agiadd
+            agi=clean
             if(.not.overcent(ssagi,sslimit)) then
                agidec=agidec+benefit
             else if(law.eq.2021) then
@@ -1142,10 +1139,10 @@ c 2006 a Nebraska Earned Income Credit - refundable
       elseif(law.le.1992) then
 c LB773 sec. 5. Exempt only at zero federal liability. The
 c dividend marker alone can put c(29) and c(137) above zero.
-         if(agiadd.lt.5000d0.and.(c(137).le.0d0.or.
-     &      (c(137).eq.c(28).and.c(29).le.divinc+tol))) statax=0d0
+         if(c(137).le.0d0.or.
+     &      (c(137).eq.c(28).and.c(29).le.divinc+tol)) statax=0d0
       else
-         call nefedcap(d,c,law,agiadd,agidec+ssaded,statax)
+         call nefedcap(d,c,law,agidec+ssaded,statax)
       endif
       statax=statax - chcref 
       credit = credit + earncr + chcref  

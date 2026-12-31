@@ -1032,7 +1032,7 @@ c in c(37) so it cannot offset wages or count as earnings.
 c Schedule CA and the AMT use expenses after option 49.
       d=raw
       i=int(extnd(49))
-      if(any(i.eq.[50,51,58])) d(i)=0d0
+      if(any(i.eq.[50,51,58,59])) d(i)=0d0
 c Through 1986 California builds income from gross receipts.
 c Form 3514 also uses gross wages and gains before loss limits.
       if(law.le.1986.and.any(i.eq.[11,12,14,17,20,68,70,79,82,

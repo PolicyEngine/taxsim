@@ -1,5 +1,5 @@
 
-      subroutine kstax77(d,c,statax,law,fedex,foodex)
+      subroutine kstax77(d,c,statax,law,fedex,foodex,paidfica)
 c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
 c guessed at eicr,xmp,agimax food aifit
       implicit double precision (A-H,O-Z)          
@@ -177,11 +177,8 @@ c separately so losses cannot mask income. Ignore the .001 dividend.
           unearned=max(c(4)-offset,c(6),c(8),
      &       c(78),benefits)
 c Nonwage nonprop is unearned. Negative adjustments do not reduce
-c wages or net business earnings. nlaw restored the option 49 input.
-c Keep the existing 2018-20 worksheet trigger for omitted income.
-          if(law.ge.2018.or.i49.ne.14) unearned=max(unearned,d(14))
-          if(law.ge.2018.or.i49.ne.20) unearned=max(unearned,d(20))
-          if(i49.ne.21) unearned=max(unearned,d(21))
+c wages or net business earnings. kstax already omitted the input.
+          unearned=max(unearned,d(14),d(20),d(21))
           if(wcent(unearned,d).gt.0d0) then
             earned=c(255)
             if(d(101).lt.1987d0) earned=c(37)
@@ -238,8 +235,7 @@ c K-40 itemized deductions (1986 lines 48-49) limit wage FICA
 c and self-employment tax separately. socsec includes both.
 c https://www.kslegislature.gov/historical_data/minutes/1988/
 c 1987_H_Min_TAX_0128.pdf#page=32
-          soc=wagefica(d,law)
-          soc=twn(soc,0d0,socmax(law)*txp)
+          soc=twn(paidfica,0d0,socmax(law)*txp)
           addtx=twn(c(175)+d(44),0d0,selfmx(law)*txp)
           xitded=max(0.d0,c(24)-sttax-c(20)+edm+soc+addtx)
           if(law.ge.1979.and.law.le.1986)                                       
@@ -472,6 +468,7 @@ c Earlier homestead schedules. kstax applies the eligibility
 c test and pays the claim after the income tax credits.
       pcred=0d0
 c K.S.A. 79-4508 bases the refund on accrued homestead tax.
+      ptax=merge(0d0,d51,i49.eq.51)
       if(law.eq.1977.or.law.eq.1978) then                                       
         if(law.eq.1977) then                                                    
            bound=8150.                                                          
@@ -479,7 +476,7 @@ c K.S.A. 79-4508 bases the refund on accrued homestead tax.
            bound=9200.                                                          
         endif                                                                   
         if(d(159).le.bound) then                                             
-         pr1=d51+.12*d(160)
+         pr1=ptax+.12*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -496,7 +493,7 @@ c            if(pcred.lt.5.) pcred=0.
         endif                                                                   
 c formulas interpolate the table in the booklet                                 
       else if(law.ge.1979.and.law.le.1988.and.d(159).le.12800.)then          
-         pr1=d51+.15*d(160)
+         pr1=ptax+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -517,7 +514,7 @@ c using int doesn't give us a monotone function
 c            if(pcred.lt.5.) pcred=0.                                           
          endif                                                                  
       else if(law.ge.1989.and.law.le.1994.and.d(159).le.15000.)then          
-         pr1=d51+.15*d(160)
+         pr1=ptax+.15*d(160)
          if(d(159).le.3400.) then                                            
             pcred = pr1                                                         
          else if(d(159).gt.3400) then                                        
@@ -569,8 +566,6 @@ c the nearest dollar, so $4.50 is $5. The refund itself keeps cents.
          if(anint(pcred).lt.5d0) pcred=0d0
       else if(in(law,1997,2004)) then
 c Option 49 at 51 leaves the property tax out here too.
-         ptax=d51
-         if(i49.eq.51.and.law.ge.1998) ptax=0d0
          ptax=min(600d0,ptax+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
       endif
@@ -682,6 +677,25 @@ c K-40 payments through 2012 include both credits in full.
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/data51/d51
+c Option 49 leaves payroll taxes paid on the original wages.
+      paidfica=0d0
+      if(law.le.1987.and.c(26).gt.0d0) paidfica=wagefica(d,law)
+c Statax passes a private copy. Omit totals with their parts,
+c but keep the whole return when only a spouse's part is named.
+      i=int(extnd(49))
+      select case(i)
+      case(11:84,87:99,124,160,211:215)
+         d(i)=0d0
+         if(i.eq.11) d(85:86)=0d0
+         if(i.eq.17) d(216)=0d0
+         if(i.eq.82) d(180)=0d0
+c Reapply the loss limits after omitting the input. Keep the
+c rate dividend that a zero-dividend CSV return would have.
+         d(159)=hhincome(d)
+         if(i.eq.12.and..not.ispuf) d(159)=d(159)+.001d0/stflate(d)
+         hy=d(159)
+         rent=d(160)
+      end select
 c Exemptions for the food credit, zero if nobody qualifies. From
 c 2013 the filer must be 55 all year (K.S.A. 79-32,271(c)). The
 c K-40 asks for a child under 18 who lived there all year, so a
@@ -720,7 +734,7 @@ c 79-32,271(d) counts no dependent of 18 or older.
       endif
 
       if(law.le.2022) then
-         call kstax77(d,c,statax,law,fedex,foodex)
+         call kstax77(d,c,statax,law,fedex,foodex,paidfica)
       else
          call kstax23(d,c,statax,law,fedex,foodex)
       endif

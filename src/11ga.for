@@ -383,6 +383,17 @@ c can't show the step between the two.
       subroutine gatax(d,c,statax,law,lawyr,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c Statax passes a private copy. Omit totals with their parts,
+c but keep the whole return when only a spouse's part is named.
+      i=int(extnd(49))
+      select case(i)
+      case(11:84,87:99,124,160,211:215)
+         d(i)=0d0
+         if(i.eq.11) d(85:86)=0d0
+         if(i.eq.17) d(216)=0d0
+         if(i.eq.82) d(180)=0d0
+      end select
       if(law.le.2023) then
          call gatax77(d,c,statax,law)
       else

@@ -1,0 +1,1 @@
+From 1977 through 2025, Kansas and Georgia could count income or expenses that option 49 left out. This could raise or lower state tax, including through Kansas homestead and food refunds and Georgia unemployment and child care calculations. Omitting a total now removes both spouses’ shares. Naming one share keeps the total.

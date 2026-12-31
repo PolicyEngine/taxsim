@@ -116,6 +116,16 @@ c dependent has one.
          nage=count(ages.gt.0)
          depvars=max(dep6,dep13,dep17,dep18).gt.0.and.nage.lt.depx
          agevars=nage.gt.0.and..not.depvars
+c Without a count a dependent without an age is a child of 10, as if
+c the request had no ages.
+         if(agevars) then
+            do i=1,10
+               if(ages(i).le.0.and.nage.lt.depx) then
+                  ages(i)=10
+                  nage=nage+1
+               endif
+            enddo
+         endif
          if(depvars) then
 c A count that isn't given takes the next wider one, up to depx, as
 c in a CSV file, less the children whose ages say that they're older.
@@ -131,17 +141,18 @@ c dep17 holds children under 18 in 2021.
                dep17=max(dep17,dep13)
             endif
             dep18=max(dep6,dep13,dep17,dep18)
-            age1=0
-            age2=0
-            age3=0
-            age4=0
-            age5=0
-            age6=0
-            age7=0
-            age8=0
-            age9=0
-            age10=0
+            ages=0
          endif
+         age1=ages(1)
+         age2=ages(2)
+         age3=ages(3)
+         age4=ages(4)
+         age5=ages(5)
+         age6=ages(6)
+         age7=ages(7)
+         age8=ages(8)
+         age9=ages(9)
+         age10=ages(10)
 c Name the counts in the request, as a CSV header does.
          if(depvars) then
             if(dep6.ge.0)  dnames(1)='dep6'

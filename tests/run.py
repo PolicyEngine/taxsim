@@ -1628,6 +1628,12 @@ def check_get_children(exe):
                        for field in (count, "age2=8"))
         if mixed != ages:
             raise ValueError(f"A request with age {age} and {count} loses a child")
+    # A dependent without an age is a child of 10 when no count is given.
+    pair = base.format(0) + "&depx=2&pwages=60000&age1=16"
+    mixed, ages = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]
+                   for field in ("", "&age2=10"))
+    if mixed != ages:
+        raise ValueError("A request with one age for two dependents loses a child")
     # A child under 17 is under 18: Pennsylvania's tax is forgiven.
     child = base.format(39) + "&depx=1&pwages=14000&dep17=1"
     if run(exe, child + "&idtl=5\n") != run(exe, child + "&dep18=1&idtl=5\n"):

@@ -93,10 +93,9 @@ before the election and can retain them for state worksheets.
 
 In law60 and law79 both slots hold the uncapped payment in `d(50)`
 on the final itemized return and zero on a standard return.
-[nlaw](../src/nlaw.for) masks option 49 inputs before dispatch.
 Separate amounts in 51, 52 and 54 stay out of both slots.
 The [runner](../tests/run.py) checks the slots directly, including
-masked income tax with $4,000 of property tax and nonitemizers.
+nonitemizers.
 
 * [Colorado](../src/06co.for) uses the pre-2018 federal branch even
   after [#294](https://github.com/PolicyEngine/taxsim/pull/294).

@@ -19,10 +19,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,nonprop,intrec,dividen
 6,2025,21,8,22,1,2,0,0,15000,1000,0,0,0,2,0,0,0
 # 2023 at $4,700 no EIC and no child tax credit: zero.
 # A cent less: 45% x 34% x $4,599.99 = $703.80.
-# Option 49 drops the nonprop, so $4,600 keeps the credit.
 10,2023,21,8,22,1,2,0,0,4600,100,0,0,0,2,0,0,0
 11,2023,21,8,22,1,2,0,0,4599.99,100,0,0,0,2,0,0,0
-12,2023,21,8,22,1,2,0,0,4600,100,0,0,0,2,49,21,0
 # 2019 at $4,200 zero. A cent less 28% x 34% x $4,099.99 = $390.32.
 13,2019,21,8,22,1,2,0,0,4100,100,0,0,0,2,0,0,0
 14,2019,21,8,22,1,2,0,0,4099.99,100,0,0,0,2,0,0,0
@@ -36,12 +34,10 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,nonprop,intrec,dividen
 21,2025,5,8,22,1,2,0,0,15000,0,0,0,0,2,0,0,0
 22,2023,5,8,22,1,2,0,0,5700,0,0,0,0,2,88,1,0
 # At $4,700 zero. A cent less keeps $1,358.30 and $1,117. $4,600 of
-# wages and $100 of dividends also reach the limit. Option 49 drops
-# the dividends, so $1,329.40 and $1,117 stay.
+# wages and $100 of dividends also reach the limit.
 23,2023,5,8,22,1,2,0,0,4700,0,0,0,0,2,0,0,0
 24,2023,5,8,22,1,2,0,0,4699.99,0,0,0,0,2,0,0,0
 25,2023,5,8,22,1,2,0,0,4600,0,0,100,0,2,0,0,0
-26,2023,5,8,22,1,2,0,0,4600,0,0,100,0,2,49,12,0
 # 2021 limit $4,300, 2019 $4,200, 2015 $4,000 (no young child credit
 # yet). Each pair is the limit and a cent less.
 27,2021,5,8,22,1,2,0,0,4300,0,0,0,0,2,0,0,0

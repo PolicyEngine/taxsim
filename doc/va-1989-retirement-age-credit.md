@@ -29,8 +29,8 @@ tax and reform credit for each. It favors subtraction on a tie.
 
 [§ 58.1-324(B)–(C)](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-324/)
 assigns income to the earner or owner. TAXSIM has household totals.
-For 1989, `penalloc` assigns the taxable pension (`d(20) + d(72)` after
-option 49) to the sole spouse age 55+ and otherwise splits it equally.
+For 1989, `penalloc` assigns the taxable pension (`d(20) + d(72)`)
+to the sole spouse age 55+ and otherwise splits it equally.
 Each subtraction stays with its owner. Gross and federally taxable Social
 Security use the same assumption at age 62 in the credit years.
 

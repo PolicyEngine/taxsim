@@ -33,10 +33,13 @@ c ages, a dependent not younger than the claimant cannot be their child.
          endif
 c From 1997 a dependent is any child whom the claimant can claim on
 c the federal return, "a minor or adult child" (72 P.S. 7301(e.1),
-c PA-40 instructions, Schedule SP, Section II).
+c PA-40 instructions, Schedule SP, Section II). Without the
+c claimant's age a dependent of 19 or older could be a parent.
          cap=19d0
-         if(law.ge.1997) cap=1d3
-         if(older.gt.0d0) cap=min(cap,older)
+         if(older.gt.0d0) then
+            if(law.ge.1997) cap=1d3
+            cap=min(cap,older)
+         endif
          nkid=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
       else
          nkid = int(d(8)-d(209))

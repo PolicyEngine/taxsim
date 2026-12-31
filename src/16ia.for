@@ -746,7 +746,7 @@ c benefits already cancels their share of the dividend marker.
          endif
          xmodinc = agi + penexc + repssb
          if(law.ge.2018.and.d(91).gt.0d0)
-     &      xmodinc=rndup(xmodinc-bump)
+     &      xmodinc=rndhi(xmodinc-bump)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
@@ -802,7 +802,7 @@ c law taxed a share of the couple's total.
       common /psubr/ dummy(13),extnd(0:100)
       i49=int(extnd(49))
       if(in(law,2018,2022).or.(law.lt.2018.and.
-     &   any(i49.eq.[11,12,14,17,20,50,51,58,72,82,91,
+     &   any(i49.eq.[11,12,14,17,20,50,51,58,59,72,82,91,
      &                211,212,214,215]))) then
 c nlaw restores the input that option 49 left out of the federal
 c return. Leave it out of Iowa's too. The wages and the spouse's

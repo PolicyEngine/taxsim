@@ -203,6 +203,8 @@ c pairs PA with 2021, strip the temporary federal expansion.
      &         pct=cdccrate(2022,base,childtol(d,c,law,.false.,0d0))
             chcr=pct*cost
          endif
+c The allowed credit tests eligibility only. Scale line 9a too.
+         chcr=chcr*max(0d0,1d0-extnd(57))
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)
          if(law.eq.2022) chcr=.30d0*chcr
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)

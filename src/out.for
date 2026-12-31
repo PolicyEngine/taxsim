@@ -10,6 +10,7 @@
       character(len=4) statenum(0:51)
       character(len=8) lab3(16)
       character(len=1024) cdate
+      character(len=48) bver,bcmt
       logical in,exist,specitem,primary
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -50,6 +51,15 @@ c keep space in comp date to protect it from m4
       data comp date/1d0/
       if(nrec.eq.1) then
          cdate='"cd'//'2026120313'//trim(adjustl(b(1:80)))//'"'
+c A release names the column after its version, such as taxsim_75_0_0.
+c The executable still holds the build stamp above.
+         call bldver(bver,bcmt)
+         if(bver.ne.'none'.and.bver.ne.'unknown') then
+            do i=1,len(bver)
+               if(bver(i:i).eq.'.'.or.bver(i:i).eq.'-') bver(i:i)='_'
+            enddo
+            cdate='"taxsim_'//trim(bver)//trim(adjustl(b(1:80)))//'"'
+         endif
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo
@@ -85,8 +95,8 @@ c too. Rates use the exact tax.
 c taxsim restores household income after the Montana calculation.
       if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
      &   .and..not.ispuf) then
-         t(1)=rndup(t(1)-.001d0)
-         s(1)=rndup(s(1)-.001d0)
+         t(1)=rndhi(t(1)-.001d0)
+         s(1)=rndhi(s(1)-.001d0)
       endif
       write(x0,'(f20.0)') x(1)
       lenx1=1
@@ -108,7 +118,7 @@ c taxsim restores household income after the Montana calculation.
       elseif(idtl.eq.2.or.idtl.eq.4) then
 c State detail from t, the base pass; s holds the marginal-rate pass
          if(idtl.eq.2.and.nrec.eq.1) then
-           write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
+           write(*,"(a)")trim(lab1//lab2)//trim(cdate)
          endif
          write(line,200) 
      &   x1,int(data(101)),int(data(6)),fout,sout,

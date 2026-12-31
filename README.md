@@ -29,7 +29,7 @@ so a later download can contain unfinished work or debug output.
 
 ## Past versions
 
-Past TAXSIM source is on four branches, one commit for each file date, so
+Past TAXSIM source is on five branches, one commit for each file date, so
 `git log` and `git diff` show what changed. The notice above covers them too.
 
 | Branch | Contents |
@@ -38,6 +38,7 @@ Past TAXSIM source is on four branches, one commit for each file date, so
 | [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
 | [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
 | [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+| [`history/ishapiro`](https://github.com/PolicyEngine/taxsim/tree/history/ishapiro) | Federal and state files from Inna Shapiro's directory at NBER, May 1999 to February 2023 |
 
 ## Layout
 
@@ -53,6 +54,7 @@ Past TAXSIM source is on four branches, one commit for each file date, so
 | `tools/tag_names_commit.sh` | Checks, for the release job, that a tag still names the commit CI built |
 | `tools/is_latest.sh` | Says, for the release job, whether a tag's Release becomes Latest |
 | `tests/test_version.py`, `tests/test_build_tools.py` | Test the version, build and release scripts on small git repositories and fixtures |
+| `tests/last_column.py` | Checks that a release names the results' last column after its version |
 | `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
@@ -103,6 +105,20 @@ when its row passes or leaves the suite. Both cases fail the check.
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
+## Inputs and options
+
+We correct TAXSIM's calculations, but we don't add input columns, options or
+option values. A pull request can fix what an existing option does, including
+in years and states where it does nothing yet.
+
+Some tax rules depend on facts that TAXSIM has no column for. For example,
+[federal law](https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf)
+allows deductions for tips and overtime pay in tax years 2025–2028. TAXSIM has
+no column for either, so it leaves both deductions out.
+[PolicyEngine](https://policyengine.org/us) calculates both. Issues labeled
+[`needs new input`](https://github.com/PolicyEngine/taxsim/issues?q=is%3Aissue+label%3A%22needs+new+input%22)
+describe other facts like these.
+
 ## CSV options
 
 The header names the columns for the run. Each row starts with the run's
@@ -132,12 +148,9 @@ of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
 
-For Nebraska from 1987, option 36 supplies the total additions to federal
-adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`
-and `opt1v=5000` for $5,000 of federally exempt out-of-state municipal
-bond interest. Exclude that amount from `intrec`. The option defaults to
-zero and affects only the Nebraska calculation. Enter additions before
-subtracting any Nebraska deductions.
+Option 49 leaves out the one input whose number `opt1v` gives. TAXSIM works
+out the federal and the state return as if that input were zero. Payroll tax
+and the deduction for half of the self-employment tax stay as they are.
 
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
@@ -473,7 +486,11 @@ fragments give.
 
 ## Versions
 
-TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
+TAXSIM uses semantic versions on its input and results files. Version 1.0.0 is
+the program of June 9, 2009, the first complete one NBER archived on its ftp
+server. The version of December 3, 2026, the date of the program that main's
+source comes from, is 74.0.1, and the next release will be 75.0.0.
+[doc/PAST-VERSIONS.md](doc/PAST-VERSIONS.md) gives every past version's number.
 The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
 date tags, and CI now rejects a new date tag. To see which build you have, send
 `version` to the executable:

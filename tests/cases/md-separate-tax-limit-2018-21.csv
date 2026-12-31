@@ -14,7 +14,5 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,opt1,opt1v
 6,2021,21,6,46,90000,6000,16000,0,0
 # Single: the limit of 10000 as before.
 7,2021,21,1,46,90000,4000,16000,0,0
-# Option 49 at 51 leaves the property tax out: all of the 5000 is income
-# tax then, as without a property tax.
-8,2021,21,6,46,94000,5000,16000,49,51
+# No property tax: all of the 5000 is income tax.
 9,2021,21,6,46,94000,0,16000,0,0

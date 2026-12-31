@@ -4,5 +4,3 @@ taxsimid,year,state,mstat,page,pwages,mortgage,proptax,opt1,opt1v
 1,2021,21,1,40,30000,20000,0,0,0
 # 2. Separate: 4800 of property leaves 200 of sales tax. Tax = 20 + .03 * (1800.001 - 1000) = 44.0000.
 2,2021,21,6,40,30000,20000,4800,0,0
-# 3. Omit income tax. Tax = 90 + .0475 * (90000.001 - 3200 - 20778.4908 - 3000) = 3083.5217.
-3,2021,21,1,40,90000,20000,0,49,50

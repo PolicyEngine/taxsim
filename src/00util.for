@@ -29,6 +29,24 @@ c this calculation when the increment is not all income.
      &          + max(d(68)+d(70),0.d0)
       end
 
+c nlaw restores the omitted input. Apply the omission again to
+c statax's private copy. A share alone leaves the couple intact.
+      subroutine stateomit(d,i)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/calc/s(25)
+      if(any(i.eq.[85,86,180,216])) return
+      if(.not.((i.ge.11.and.i.le.99).or.i.eq.160.or.
+     &   (i.ge.211.and.i.le.215))) return
+      d(i)=0d0
+      if(i.eq.11) d(85:86)=0d0
+      if(i.eq.12) d(176:177)=0d0
+      if(i.eq.17) d(216)=0d0
+      if(i.eq.82) d(180)=0d0
+      d(159)=hhincome(d)
+      s(1:2)=d(159:160)
+      end
+
 c Schedule H and RI-1040H exclude losses by source. Keep signed
 c business amounts for Wisconsin's Schedule SE deduction.
       subroutine hhprofits(d,hd,pse)

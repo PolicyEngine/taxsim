@@ -14,6 +14,8 @@ c and with it what the dividend added there.
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
       double precision tx,dedgan,stdobbb
+c Keep the omission through both calls to nlaw under the old law.
+      call stateomit(d,int(extnd(49)))
       call scmods
       if(law.le.2021) then
          call sctax77(d,c,statax,law,tx,dedgan)

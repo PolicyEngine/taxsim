@@ -169,6 +169,9 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
+c Keep the tax payment for the keepnd and older rules below.
+      nost=int(extnd(49)).eq.50
+      if(.not.nost) call stateomit(d,int(extnd(49)))
 c statax resets option 21 to the year passed by the caller.
 c Use the 1987 schedules when requested, leaving other years alone.
       law=lawyr
@@ -220,7 +223,6 @@ c takes every gift of an itemizer for one to a school. With option 49
 c don't lower the tax any further for that: there keepnd leaves all
 c as it was. A marginal step follows the gifts of the return itself,
 c and the trial without the credit (nogift) has nothing to keep.
-      nost=int(extnd(49)).eq.50
       gifts=d(58)+d(59)+d(60)
       if(in(mtr,58,60)) gifts=gifts-fdiff
       keepnd=nost.and.law.le.1999.and.c(26).gt.0d0.and..not.surtax
@@ -351,7 +353,9 @@ c Only older federal years still include the offset in slot 176.
            qdiv = d(176)
            if(d(101).lt.2003) qdiv = qdiv-divoff
            qdiv = min(c(4),max(0d0,qdiv))
-           if(d(101).ge.1987.and.c(4).eq.d(12)) offset=divoff
+c Omitting dividends also removed the marker from federal income.
+           if(d(101).ge.1987.and.c(4).eq.d(12).and.
+     &        int(extnd(49)).ne.12) offset=divoff
            taxinc=taxinc-offset
            taxinc = taxinc - qrate*qdiv
         endif

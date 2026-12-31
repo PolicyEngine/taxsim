@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,pui,charcash,charprop,opt1,opt1v,idtl
+# SC 1979 without unemployment. Deduct state tax T, 500 federal
+# tax and 78 gas, then exempt 800. T = 400 + .07*(8122-T)
+# gives 1003.54/1.07 = 937.8879.
+1,1979,41,1,40,20000,4000,0,0,49,82,0
+# ND 1978 taxable income = 20000 - 4007 - 2400 - 750 = 12843.
+# 320 + .05*843 = 362.15. Half the remaining 50 is 25,
+# below both 100 and .40*362.15. Tax = 337.1500 either way.
+2,1978,35,1,40,20000,0,500,50,49,58,0
+3,1978,35,1,40,20000,0,50,500,49,59,0

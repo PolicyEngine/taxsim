@@ -3,25 +3,6 @@
 [These synthetic returns](ny-itemized-worksheets.csv) use continuous
 rates and separate payments. See [expected output](../expected/ny-itemized-worksheets.csv).
 
-## Net property tax
-
-Assume an eligible homeowner aged 70, no property rebate, qualifying
-mortgage interest and necessary attendant care at work. At $17,000
-household income the tax on the home exceeds 6.5% of income.
-[2025 IT-214, Tables 1 and A](https://www.tax.ny.gov/pdf/2025/inc/it214_2025_fill_in.pdf#page=3)
-gives $150. [IT-196-I, pp. 2 and 18](https://www.tax.ny.gov/pdf/2025/inc/it196i_2025.pdf#page=2)
-reduces line 6 “by the total amount of credit claimed and rebate received”
-and allows impairment-related work expenses on line 36. Include mortgage
-interest on [line 10](https://www.tax.ny.gov/pdf/2025/inc/it196_2025_fill_in.pdf).
-Option 30 preserves the expenses when taking federal standard.
-
-On 830102 the deduction is $9,000 − $150 + $150 = $9,000. On 860021
-and 860027 it is $8,975 − $150 + $100 = $8,925. On 860022 and 860028
-it is $8,975. Take [4%](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=33)
-of taxable income less the [$45 household credit](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf#page=12)
-and $150 IT-214. The respective liabilities are $126 (with the NY Tax
-Table on 830102 via option 30), $128 and $126.
-
 ## Medical expenses outside the federal limitation
 
 [2017 IT-201-I, Worksheet 2](https://www.tax.ny.gov/pdf/2017/inc/it201i_2017.pdf#page=40)

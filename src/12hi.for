@@ -576,8 +576,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Income without the $.001 of dividends that the CLI adds, which
 c agi already leaves out through 1986, and the same in whole cents.
-      clean=agi
-      if(law.ge.1987) clean=agi-agimill(int(d(101)))
+c The gift of 2021 is on N-11 line 23, after the income of line 20.
+      clean=agi+cashded
+      if(law.ge.1987) clean=clean-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))

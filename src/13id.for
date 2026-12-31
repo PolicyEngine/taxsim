@@ -227,6 +227,8 @@ c and in automatic mode when it takes a nonitemizer allowance.
          retax = d(51)
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+         if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
+     &      c(215)-d(51)-d(54)))
       endif
       xitded = max(0.d0,usitded-sitax)
       if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
@@ -324,6 +326,11 @@ c $300, or $600 on a joint return, are added.
          gifts=twn(d(58),0d0,merge(600d0,300d0,mst.eq.2))
          stded=stded+gifts
       endif
+c Form 40: a separate filer whose spouse itemizes must itemize too
+c (option 51 at 2). The filing chart keeps the amount.
+      chart=stded-gifts
+      if(in(law,2011,2024).and.sep.eq.2.and.
+     &   int(extnd(51)).eq.2) stded=0d0
 c nblage- number of age and blind exemptions                                    
       if(nblage.ge.1.and.law.eq.1987) then                                      
            if(mst.eq.1) then                                                    
@@ -474,7 +481,8 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       if(idyears.and..not.ispuf) gy=gy-.001d0
       if(d(10).eq.0) then
 c The filing chart doesn't count the gifts of 2021.
-         if(idmustfile(d,c,law,stded-gifts,gy)) bfund=10d0
+         if(.not.in(law,2011,2024)) chart=stded
+         if(idmustfile(d,c,law,chart,gy)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -596,6 +604,10 @@ c Deductions
       retax = d(51)
       usitax = sitax+retax
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
+c what it leaves on Schedule A after the property taxes.
+      if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
+     &   c(215)-d(51)-d(54)))
       xitded = max(0.d0,usitded-sitax)
 
 c Filing follows the state year's basic deduction even when
@@ -610,6 +622,8 @@ c forced federal itemization sets c(3) to zero.
       else
          stded=c(3)
       endif  
+c Form 40: a separate filer whose spouse itemizes must itemize too.
+      if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
  
 c Enhanced deduction for seniors
       if(in(law,2025,2028)) then 

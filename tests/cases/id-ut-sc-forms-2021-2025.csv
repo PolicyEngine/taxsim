@@ -14,6 +14,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,dividend
 20,2021,13,1,40,0,0,0,0,12549.99,0,0,0,0,0,300,0,0
 # Separate, 69: 12550 + 1350 + 300 = 14200.
 21,2021,13,6,69,0,0,0,0,125000,0,0,0,0,0,300,27,2
+# Form 40: a separate filer whose spouse itemizes (option 51 at 2) must
+# itemize too, so no standard deduction. 2024: (130000 - 4673) x 5.695%
+# = 7137.37, less the credit of 120, plus 10.
+22,2024,13,6,40,0,0,0,0,130000,0,0,0,0,0,0,51,2
+23,2024,13,6,40,0,0,0,0,130000,0,0,0,0,0,0,0,0
 # 2022: no such step.
 6,2022,13,1,40,0,0,0,0,60000,0,0,0,0,0,300,0,0
 # Utah TC-40 for 2022, Social Security credit, line 8d: 37000 for a

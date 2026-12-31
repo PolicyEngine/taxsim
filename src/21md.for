@@ -971,7 +971,7 @@ c excludes income tax even when it exceeds estimated sales tax.
             if(c(208).gt.0d0.or.int(extnd(49)).eq.50) then
                xitded=c(30)
             else
-               cap=10000.d0
+               cap=10000.d0/sep
                capsalt=min(cap,d(50)+d(51))
                capptax=min(cap,d(51))
                xitded=max(0.d0,c(30)-capsalt)+capptax

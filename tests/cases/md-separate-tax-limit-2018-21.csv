@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage
+# A separate filer's federal limit on state and local taxes is 5000, so
+# the income tax to take out is 5000 less the property tax (2021
+# Resident Booklet, line 17b of Form 502).
+# 2021: 16000 + 4000 + 1000 of income tax = 21000 on Schedule A.
+# Maryland: 90000 - (21000 - 1000) - 3200 = 66800 of taxable income,
+# 90 + 4.75% x 63800 = 3120.50.
+1,2018,21,6,46,90000,4000,16000
+2,2019,21,6,46,90000,4000,16000
+3,2020,21,6,46,90000,4000,16000
+4,2021,21,6,46,90000,4000,16000
+5,2022,21,6,46,90000,4000,16000
+# Property tax above the limit: all of the 5000 stays.
+6,2021,21,6,46,90000,6000,16000
+# Single: the limit of 10000 as before.
+7,2021,21,1,46,90000,4000,16000

@@ -103,6 +103,9 @@ c CSV's own amount leaves out the cent that mtr=82 adds.
       common/uisplitc/uisplit
       logical uisplit,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+c Pay left out by option 49 has no owner to identify.
+      uiopen=.false.
+      if(int(extnd(49)).eq.82) return
       unemp=d(82)
       if(isexe) unemp=max(x(21),x(35)+x(36))
       uiopen=int(d(2)).eq.2.and.d(101).lt.1990.and.unemp.gt.0d0.and.

@@ -1,0 +1,1 @@
+Before federal year 1990, unemployment pay left out by option 49 at 82 could still shift self-employment income between spouses and raise or lower state tax. Keep the same split as for a couple without that pay.

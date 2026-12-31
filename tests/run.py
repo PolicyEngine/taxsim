@@ -1596,16 +1596,25 @@ def check_standard_sentence(exe):
     # filer 54.43 of federal tax and saves 126.50 of state tax.
     base = "taxsimid,year,state,mstat,page,pwages,mortgage,idtl\n1,2024,47,1,40,{},{},5\n"
     words = "takes the standard deduction"
-    # In the second return itemizing saves a cent of federal tax, 27938.50
-    # for 27938.51.
-    for wages, loan in ((160000, 6300), (160000.03, 6059.40)):
-        if words not in run(exe, base.format(wages, loan)):
-            raise ValueError("The report must name the standard deduction")
-    # Itemizing costs a cent of federal tax, or has nothing to deduct, or
-    # leaves it at 27938.50, or saves 111.89 and costs Virginia's 111.89.
-    for wages, loan in ((160000, 6059.35), (160000, 0), (160000.01, 6059.42), (160000, 6554.02)):
-        if words in run(exe, base.format(wages, loan)):
-            raise ValueError("The report names a choice that the filer doesn't have")
+    # The report's own amounts with each deduction forced decide it, also
+    # where they end on half a cent: at 275000.30 the federal tax is
+    # 61514.855 or 61514.8515, and both print as 61514.85.
+    def taxes(wages, loan, choice):
+        out = run(exe, base.replace("idtl\n", "idtl,opt1,opt1v\n").replace(
+            "5\n", f"5,51,{choice}\n").format(wages, loan))
+        return [round(100 * float(line.split()[-1])) for line in out.split("\n")
+                if "IIT Liability:" in line][:2]
+    for wages, loan, expected in (
+        (160000, 6300, True), (160000.03, 6059.40, True), (160000, 6059.35, False),
+        (160000, 0, False), (160000.01, 6059.42, False), (160000, 6554.02, False),
+        (275000.30, 4600.01, False), (275000.31, 4600.01, True),
+        (275000.60, 5150.30, False), (275000.30, 5150.29, True),
+    ):
+        (fed, state), (fed2, state2) = (taxes(wages, loan, choice) for choice in (1, 2))
+        if (fed > fed2 and state2 - state > fed - fed2) != expected:
+            raise ValueError(f"The taxes for {wages}, {loan} aren't as worked out")
+        if (words in run(exe, base.format(wages, loan))) != expected:
+            raise ValueError(f"The report is wrong on the standard deduction for {wages}, {loan}")
 
 
 def check_state_year(exe):

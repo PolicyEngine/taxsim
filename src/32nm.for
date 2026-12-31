@@ -1212,7 +1212,8 @@ c PIT-ADJ line 16: greater of 100% up to $1,000, or 40% (2022-2024)
       if(law.le.2024) then 
          cgded = max(min(ancg,1000d0/sep),.4*ancg)
       else
-         cgded = twn(ancg,0d0,2500d0)                    
+c 2025 PIT-ADJ line 16 halves the joint limit on separate returns.
+         cgded = twn(ancg,0d0,2500d0/sep)
       endif
       if(c(6).gt.0) then 
         agi=agi-cgded

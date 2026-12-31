@@ -452,8 +452,9 @@ c mismatched pairs through 1986.
 c Use each earner's income before the federal SE deduction,
 c including the special 2011-12 amounts. Restore option 49's
 c omission before testing the cost and both earnings limits. At
-c 85, 86, 180 and 216 each spouse keeps the share.
-            if(nohalf) then
+c 85, 86, 180 and 216 each spouse keeps the share. The federal
+c c(254) leaves it out, so don't use that beside any federal year.
+            if(nohalf.or.any(i49.eq.[85,86,180,216])) then
                past=dd
                if(i49.ge.1.and.i49.le.252.and.
      &            all(i49.ne.[85,86,180,216])) past(i49)=0d0

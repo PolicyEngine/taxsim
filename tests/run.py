@@ -1617,17 +1617,19 @@ def check_get_children(exe):
     young = base.format(0).replace("2024", "2021") + "&depx=2&pwages=60000&age1=2&age2=18"
     if run(exe, young + "&dep6=1&dep13=1&dep17=1&dep18=2&idtl=5\n") != run(exe, young + "&idtl=5\n"):
         raise ValueError("Counts change a web request that gives ages")
-    # With an age for one of two children the counts say more.
-    both = base.format(33) + "&depx=2&pwages=60000&dep6=1&dep13=2&dep17=2&dep18=2"
-    if run(exe, both + "&age1=5&idtl=5\n") != run(exe, both + "&idtl=5\n"):
-        raise ValueError("One age of two takes the counts out of a web request")
-    # An age for one child and a count for the other are used together.
-    for age, count in ((16, "dep13=1"), (17, "dep17=1"), (17, "dep13=1")):
-        pair = base.format(0) + f"&depx=2&pwages=60000&age1={age}"
-        mixed, ages = (run(exe, f"{pair}&{field}&idtl=5\n").split("Basic Output:")[1]
-                       for field in (count, "age2=8"))
-        if mixed != ages:
-            raise ValueError(f"A request with age {age} and {count} loses a child")
+    # Ages of only some dependents beside counts are read as neither.
+    for state, extra in ((33, "&dep6=1&dep13=2&age1=5"), (0, "&dep18=1&age1=17"),
+                         (0, "&dep13=1&age1=16&childcare=3000")):
+        pair = base.format(state) + "&depx=2&pwages=60000"
+        if run(exe, pair + extra + "&idtl=5\n") != run(exe, pair + "&idtl=5\n"):
+            raise ValueError(f"A web request with {extra} isn't read as one without")
+    # A child of 10 beside dep13=1 and dep17=2, and one of 17 beside dep18=1.
+    for year, extra, tax in ((2021, "&age1=10&dep13=1&dep17=2&dep18=2", "-5540.00"),
+                             (2024, "&age1=17&dep18=1", "241.00")):
+        pair = base.format(0).replace("2024", str(year)) + "&depx=2&pwages=60000"
+        report = run(exe, pair + extra + "&idtl=5\n")
+        if not re.search(rf"Federal IIT Liability:?\s+{tax}\s", report):
+            raise ValueError(f"A web request with {extra} must owe {tax}")
     # A dependent without an age is a child of 10 when no count is given.
     pair = base.format(0) + "&depx=2&pwages=60000&age1=16"
     mixed, ages = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]

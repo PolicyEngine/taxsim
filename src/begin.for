@@ -116,6 +116,14 @@ c dependent has one.
          nage=count(ages.gt.0)
          depvars=max(dep6,dep13,dep17,dep18).gt.0.and.nage.lt.depx
          agevars=nage.gt.0.and..not.depvars
+c Ages of only some dependents beside counts can contradict each
+c other. Such a request is still read as one without ages, counts
+c and child care costs.
+         if(depvars.and.nage.gt.0) then
+            depvars=.false.
+            ages=0
+            childc=0
+         endif
 c Without a count a dependent without an age is a child of 10, as if
 c the request had no ages.
          if(agevars) then
@@ -128,20 +136,9 @@ c the request had no ages.
          endif
          if(depvars) then
 c A count that isn't given takes the next wider one, up to depx, as
-c in a CSV file, less the children whose ages say that they're older.
-c dep17 holds children under 18 in 2021.
-            top=17
-            if(year.eq.2021) top=18
-            if(dep18.lt.0) dep18=depx-count(ages.ge.19)
-            if(nage.gt.0) then
-               if(dep17.lt.0) dep17=min(dep18,depx-count(ages.ge.top))
-               if(dep13.lt.0) dep13=min(dep17,depx-count(ages.ge.13))
-               if(dep6.lt.0) dep6=min(dep13,depx-count(ages.ge.6))
-               dep13=max(dep13,dep6)
-               dep17=max(dep17,dep13)
-            endif
+c in a CSV file.
+            if(dep18.lt.0) dep18=depx
             dep18=max(dep6,dep13,dep17,dep18)
-            ages=0
          endif
          age1=ages(1)
          age2=ages(2)

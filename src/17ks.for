@@ -573,6 +573,8 @@ c Option 49 at 51 leaves the property tax out here too.
          if(i49.eq.51.and.law.ge.1998) ptax=0d0
          ptax=min(600d0,ptax+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
+      else if(law.ge.2021) then
+         pcred=safesr(d,c,law)
       endif
 c Kansas food sales tax refund
       fd=0.                                                                     
@@ -739,7 +741,7 @@ c disability or survivor status.
          endif
       endif
 c Only one claim per household. Compare K-40H with the K-40PT
-c already calculated for 2023 onward, as Kansas WebFile does.
+c already calculated for 2021 onward, as Kansas WebFile does.
       if(law.ge.2005) then
          call kshome(d,c,law,refund)
          pcred=max(pcred,refund)
@@ -750,6 +752,34 @@ c and the separate food sales tax refund (gcred) intact.
       if(pcred.gt.0d0) then
          statax=statax-pcred
          credit=taxbc-statax
+      endif
+      end
+
+      double precision function safesr(d,c,law)
+c Kansas K-40PT lines 3-12. Either spouse must be 65 all year.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),upper(2021:2025)
+      common/data51/d51
+      common /psubr/ dummy(13),extnd(0:100)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      data upper/20900,22000,23700,24500,25380/
+      safesr=0d0
+      if(max(d(205),d(206)).lt.66d0.or.d51.le.0d0.or.
+     &   int(extnd(49)).eq.51) return
+      if(law.le.2022) then
+c hhincome counts all Social Security and floors net capital
+c gains and business income, but leaves d(17) and d(79) signed.
+c Remove the CSV dividend and compare the sum once in cents.
+         hhy=d(159)+c(59)-min(0d0,d(17))-min(0d0,d(79))
+         if(.not.ispuf) hhy=hhy-.001d0
+         if(wcent(hhy,d).gt.upper(law)) return
+         safesr=.75d0*d51
+         if(int(extnd(88)).eq.1) safesr=dnint(.75d0*dnint(d51))
+      else
+c Preserve the separate cent comparisons used since 2023.
+         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
+         if(hhy.le.100d0*upper(law)) safesr=.75d0*d51
       endif
       end
 
@@ -858,11 +888,9 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       dimension tab24(2,2,2,2024:last)
       dimension d(255),c(255)                
       dimension aifstd(2023:last)            
-      dimension hyprc(2023:last)
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
-      data hyprc/23700d0,24500d0,25380d0/
       data aifstd/1.0d0,1.03d0,1.03/
 
       data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
@@ -955,16 +983,7 @@ c child care credit
       endif                                                                     
 
 c kstax compares this SAFESR amount with the K-40H claim.
-      pcred=0d0
-c K-40PT lines 3-12 require age 65 all year (66 at year-end).
-c Include federal EIC and compare cents at the inclusive limit,
-c ignoring the .001 dividend.
-c Option 49 at 51 leaves the property tax out.
-      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0.and.
-     &   int(extnd(49)).ne.51) then
-         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
-         if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
-      endif
+      pcred=safesr(d,c,law)
 
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     

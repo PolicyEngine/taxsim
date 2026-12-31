@@ -368,6 +368,10 @@ c or the CSV reader adds its dividend marker.
       implicit double precision(a-h,o-z)
       common/xcom/x(55)
       msomit=int(saved49)
+c A federal omission of one spouse's share leaves the total
+c intact. Keep the ordinary state adjustments as well as the split.
+      if(msomit.eq.216) msomit=0
+      if(x(4).eq.2.and.any(msomit.eq.[85,86,180])) msomit=0
       if(iyr.ne.1981) return
       if(msomit.eq.12.and.x(13).eq.0d0) msomit=0
       if(msomit.eq.14.and.x(14).eq.0d0) msomit=0
@@ -388,7 +392,7 @@ c entire payment. Keep the existing 2020 state adjustment once.
       logical function msclear(i)
 c These omissions are reflected in the state inputs below.
       msclear=any(i.eq.[0,11,12,14,17,20,51,56,58,59,66,70,72,82,91,
-     &                  211,212,213,214,215,216])
+     &                  211,212,213,214,215])
       end
 
       subroutine mstax(data,c,statax,law)

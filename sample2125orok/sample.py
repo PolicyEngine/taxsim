@@ -4,9 +4,13 @@ import csv
 import random
 import sys
 
-HEADER = """taxsimid year state mstat page sage depx age1 age2 age3 age4
-pwages swages psemp intrec dividends ltcg stcg pensions gssi ui rentpaid
-proptax mortgage charcash childcare opt1 opt1v idtl""".split()
+HEADER = [
+    "taxsimid", "year", "state", "mstat", "page", "sage", "depx",
+    "age1", "age2", "age3", "age4", "pwages", "swages", "psemp",
+    "intrec", "dividends", "ltcg", "stcg", "pensions", "gssi", "ui",
+    "rentpaid", "proptax", "mortgage", "charcash", "childcare",
+    "opt1", "opt1v", "idtl",
+]
 
 
 def draw():

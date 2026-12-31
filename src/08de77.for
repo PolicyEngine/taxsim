@@ -182,7 +182,7 @@ c Married Filing Combined Return
 c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
 c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
-         call penalloc(d,c(79),55,ssbent,ssbens)
+         call benalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
 c Section 1106(b)(10) leaves neither spouse any taxable UI.
          if(law.eq.2021) then

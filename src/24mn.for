@@ -575,6 +575,7 @@ c To qualify for pcred you can't be claimed as a dependent by another taxpayer
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
       parameter (last=2024,lamn=2024,las=1)           
+      common/oneage/lone
 c zbrack and exem are the federal functions in misc.for (a common
 c block /fed/ with these names, never filled, used to hide them)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -648,10 +649,14 @@ c year's Schedule SE line 13, as the federal deduction does
         endif
         seih = d(211) + d(212) + d(17) - d(216) - sdh
         seis = d(214) + d(215) + d(216) - sds
-c TAXSIM has no owner for pensions or Social Security.
-c Split both equally only from the 2000 expansion (290.0675).
+c M1MA lines 3-4. Only unassigned income belongs in share.
         share = 0d0
         if(law.ge.2000) share = 0.5d0*(d(20) + c(79))
+        if(law.ge.2000.and.lone.gt.0) then
+           share=c(79)/2
+           if(lone.eq.1) seih=seih+d(20)+d(72)
+           if(lone.eq.2) seis=seis+d(20)+d(72)
+        endif
         earnh = d(85) + share + seih
         earns = d(86) + share + seis
         earn = min(earnh, earns)

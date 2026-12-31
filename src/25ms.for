@@ -23,6 +23,7 @@ c All updates from instructions
       dimension tab25(2,2,2025:last)
       integer sep                                                               
       logical in,fix,overcent,adjust,repair,sefix,uiopen
+      common/oneage/lone
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -129,10 +130,12 @@ c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        
 c Early distributions are not considered retirement income and may be subject to
       retiry = d(20) + d(72)   
+      recipients=d(7)
+      if(lone.gt.0) recipients=1d0
       if(law.le.1989) then                                                      
-        agi=agi-min(retiry,5000.*d(7))                                       
+        agi=agi-min(retiry,5000d0*recipients)
       else if(law.ge.1990.and.law.le.1993) then                                 
-        agi=agi-min(retiry,6000.*d(7))                                       
+        agi=agi-min(retiry,6000d0*recipients)
       else if(law.ge.1994) then                                                 
         agi=agi-retiry                                                          
       endif                  
@@ -285,8 +288,8 @@ c Give splitagi only the retirement amounts left in state AGI.
          if(law.ge.1984) c(79)=0d0
          d(20)=0d0
          d(72)=0d0
-         if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
-         if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
+         if(law.le.1989) d(20)=max(0d0,retiry-5d3*recipients)
+         if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*recipients)
          if(adjust) then
             if(law.ne.2020.and.d82.gt.0d0) then
                d(82)=c(78)

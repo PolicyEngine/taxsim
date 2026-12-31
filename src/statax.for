@@ -7,6 +7,7 @@ c subroutine calls appropirate state routine based on d(6)
       common/calc/s(25)
       common/data51/d51
       common/artrials/paid(4),cols(25,4),mode,itry,ntry
+      common/oneage/lone
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 
@@ -73,6 +74,12 @@ c The federal routines reuse some of these slots for dollars.
             coms([185,187,192,193,207])=c([185,187,192,193,207])
          endif
       endif
+
+c nlaw restores omitted income. A pension left out by option 49
+c belongs in neither spouse's column nor a recipient exclusion.
+      if(lone.gt.0.and.any(int(extnd(49)).eq.[20,72]).and.
+     &   any(id.eq.[4,6,8,9,16,18,19,20,21,24,25,26,27,34,35,
+     &              36,37,41,45,47,49,50])) ds(int(extnd(49)))=0d0
 
 c change law to lawyr for updated states
       select case(id)

@@ -11,6 +11,7 @@ c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       common/xcom/t(55)
+      common/oneage/lone
       common /psubr/ dummy(13),extnd(0:100)
       common/mrhc/mrh
       common/data51/d51
@@ -159,8 +160,13 @@ c pnsion exclusions
          if(law.ge.2022.and.max(d(205),d(206)).gt.65d0) then 
             penlim=max(pnsion(law),c(79))
          endif     
-         if(d(9).gt.0) agi=agi-twn(                                               
+         if(lone.gt.0.and.d(9).gt.0.and.d(20)+d(72).gt.0d0) then
+            agi=agi-min(penlim,d(20)+d(72)+c(79)/2)
+     &         -min(penlim,c(79)/2)
+         elseif(d(9).gt.0) then
+            agi=agi-twn(
      &      d(20)+d(72)+c(79),0.0d0,txp*penlim)
+         endif
 c Federal Tax Deduction
          if(law.le.1977.or.mrh.eq.1) then 
             aftax=c(52)-c(58)-c(59)                  
@@ -313,8 +319,10 @@ c Taxable social security is in pension, under the same cap
                pens=0
            endif
 
-           pension=d(20)+d(72)+c(79)
-           call penalloc(d,pension,55,retirt,retirs)
+           call penalloc(d,d(20)+d(72),55,retirt,retirs)
+           call benalloc(d,c(79),55,ssbent,ssbens)
+           retirt=retirt+ssbent
+           retirs=retirs+ssbens
            if(eldt65) then
               subtrt=min(max(0d0,cap65-ssat),retirt)
            elseif(eldt55) then
@@ -1023,7 +1031,7 @@ c CSV counts the supplied ages. With only a count, take filer first.
       age55t=d(205).ge.55.or.age65t
       age55s=d(206).ge.55.or.age65s
       ssben=c(79)
-      call penalloc(d,ssben,55,ssbent,ssbens)
+      call benalloc(d,ssben,55,ssbent,ssbens)
 c 39-22-104(4)(f)(III)(A): from 2025 the $20,000 cap for ages 55-64
 c rises to the taxable social security if AGI is at most $75,000
 c ($95,000 if filing jointly)

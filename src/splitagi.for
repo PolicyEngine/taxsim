@@ -8,6 +8,7 @@ c agi is what agi[ts] should sum to before exclusion
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
+      common/oneage/lone
       logical uisplit,uiopen
       if(int(d(2)).eq.2) then
           seih = d(212)+d(211)+d(17)-d(216)
@@ -39,7 +40,12 @@ c income that the couple shares, and the input doesn't say.
              sui=ui/2d0
           endif
           pension=d(20)+d(72)+c(79)
-          if(d(205).ge.55.and.d(206).lt.55) then 
+          if(lone.gt.0) then
+c Only the pension has a known owner. Share taxable benefits.
+             call penalloc(d,d(20)+d(72),55,pent,pens)
+             pent=pent+c(79)/2
+             pens=pens+c(79)/2
+          elseif(d(205).ge.55.and.d(206).lt.55) then
              pent=pension
              pens=0
           elseif(d(205).lt.55.and.d(206).ge.55) then 

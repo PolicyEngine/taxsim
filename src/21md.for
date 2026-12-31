@@ -531,7 +531,7 @@ c stays. Benefits stay at 55.
          h=h+(pent-oldp)
          w=w+(pens-olds)
       endif
-      call penalloc(d,c(79),55,ht,wt)
+      call benalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
       two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
       end
@@ -793,7 +793,7 @@ c      endif
          if(int(extnd(49)).eq.72) retinc=d(20)
       endif
       call penalloc(d,retinc,59,pent,pens)
-      call penalloc(d, d(91),65,ssit,ssis)
+      call benalloc(d,d(91),65,ssit,ssis)
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
@@ -1418,7 +1418,7 @@ c Pension exclusion - unsure about age limit
          if(int(extnd(49)).eq.72) retinc=d(20)
       endif
       call penalloc(d,retinc,65,pent,pens)
-      call penalloc(d, d(91),55,ssit,ssis)
+      call benalloc(d,d(91),55,ssit,ssis)
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       if(d(205).lt.65) subt=0

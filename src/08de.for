@@ -124,7 +124,7 @@ c and cannot reduce the exclusion for other retirement income.
       penex=x8t+x8s
 
 c Social Security Benefits
-      call penalloc(d,c(79),55,ssbent,ssbens)
+      call benalloc(d,c(79),55,ssbent,ssbens)
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
       agi=c(2)

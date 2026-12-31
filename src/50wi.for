@@ -200,6 +200,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67,wihage,wiretlow
+      common/oneage/lone
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
@@ -305,6 +306,9 @@ c Test AGI without TAXSIM's $.001 dividend, which also moves the
 c taxable benefits.
       agitest=fagi-(c(2)-cleanfagi(d,c))
       if(num65.gt.0.and.wiretlow(d,agitest,agimax)) then
+c Only line 17 requires each spouse's own income. Line 16
+c allows $48,000 regardless of which spouse received it.
+         if(lone.gt.0) num65=1
          retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet

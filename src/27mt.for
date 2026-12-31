@@ -384,7 +384,7 @@ c Use the same age split as the separate columns.
             pensp=.5d0*retinc
             if(d(205).ge.55.and.d(206).lt.55) pensp=0d0
             if(d(205).lt.55.and.d(206).ge.55) pensp=0d0
-            if(lone.gt.0.and.max(d(205),d(206)).ge.55) pensp=0d0
+            if(lone.gt.0) pensp=0d0
          endif
          retexc=min(retcap,retinc-pensp)+min(retcap,pensp)
          if(law.ge.1991)
@@ -582,9 +582,7 @@ c In 1984 keep the joint worksheet split from splitagi.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
-c If only one age was given, the pension is that spouse's.
-         if(lone.eq.1.and.d(205).ge.55) penshare=1d0
-         if(lone.eq.2.and.d(206).ge.55) penshare=0d0
+c Keep the age split for benefits even with a known pension owner.
          ssdiff=0d0
          if(law.le.1984) ssdiff=c(79)-ssagi
 c The input has one benefit amount for a couple. Use the same owner
@@ -596,8 +594,7 @@ c spouse's exclusion is the first retcap of own pension, less $2 for
 c every $1 of the federal AGI "shown on the taxpayer's return"; (B)
 c (joint FAGI, retexc above) is for the joint return only. Pension
 c and federal AGI by column as in splitagi.
-            penh=penshare*(d(20)+d(72))
-            penw=d(20)+d(72)-penh
+            call penalloc(d,d(20)+d(72),55,penh,penw)
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0

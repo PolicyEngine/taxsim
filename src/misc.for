@@ -2,6 +2,7 @@
       subroutine crmarr124(d,c,taxinc,
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
+      common/oneage/lone
       parameter (last=2025,las=1)           
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -45,8 +46,14 @@ c less the SE tax deduction, half of each spouse's SE tax (c(209),
 c c(210); d(209) and d(210) are dependent counts)
         seih = d(211) + d(212) + d(17) - d(216) - .5d0*c(209)
         seis = d(214) + d(215) + d(216) - .5d0*c(210)
-        earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
-        earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
+        share=.5d0*(d(20)+c(79))
+        if(lone.gt.0) then
+           share=c(79)/2
+           if(lone.eq.1) seih=seih+d(20)+d(72)
+           if(lone.eq.2) seis=seis+d(20)+d(72)
+        endif
+        earnh = d(85) + share + seih
+        earns = d(86) + share + seis
         earn = min(earnh, earns)
       endif                                                                     
 c for 1999+
@@ -1468,22 +1475,34 @@ c        ydiff < x
       return
       end
       subroutine penalloc(d,y,iage,pent,pens)
-c Allocate pension (y) income to taxpayer and spouse based
-c on mstat and age. divide equally if both are young or old.
-c Allocate all to >iage if other is >=iage
+      implicit double precision(a-h,o-z)
+      common/oneage/lone
+      dimension d(255)
+c The supplied age identifies the recipient even below iage.
+      if(lone.eq.1) then
+         pent=y
+         pens=0d0
+      elseif(lone.eq.2) then
+         pent=0d0
+         pens=y
+      else
+         call benalloc(d,y,iage,pent,pens)
+      endif
+      end
+
+      subroutine benalloc(d,y,iage,pent,pens)
+c Split benefits or an unassigned pension equally unless only
+c one spouse has reached iage. Then that spouse gets it all.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
-      common/oneage/lone
       dimension d(255)
       namelist/penallocnml/y,iage,pent,pens
       mstat=d(2)
-c If only one age was given, the pension is that spouse's.
+c Social Security uses both ages, including the imputed one.
       aget=d(205)
       ages=d(206)
-      if(lone.eq.1) ages=0d0
-      if(lone.eq.2) aget=0d0
       if(mstat.eq.2) then
             if(aget.ge.iage.and.ages.lt.iage) then 
                pent=y

@@ -104,6 +104,7 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
       subroutine uttax77(d,c,statax,law)                                  
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
+      common/oneage/lone
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
@@ -255,6 +256,10 @@ c https://le.utah.gov/~2005/bills/hbillenr/HB0102.pdf#page=23
          nold = int(d(9))                                                    
          divren = d(12)+d(14)+d(73)                                    
          retinc = d(20)+d(72)+c(79)+divren*min(1.0d0,d(9))        
+c Under 65 only the recipient has the pension. Both may have
+c taxable Social Security. The age deduction stays per person.
+         cap=pnsion(law,1)
+         own=min(cap,d(20)+d(72)+c(79)/2)+min(cap,c(79)/2)
          if(law.ge.1988) then                                                   
             if(mst.eq.1.or.mst.eq.5) then                                       
                phase = 25000.d0                                                 
@@ -268,6 +273,8 @@ c they are eligible for retirement income deduction only if they have
 c qualifying income                                                             
                quainc = min(retinc,pnsion(law,1))                               
                retded = max(0.0d0,-.5*ret + filers*quainc)
+               if(lone.gt.0.and.d(20)+d(72).gt.0d0)
+     &            retded=max(0d0,own-.5d0*ret)
             else if(nold.eq.1) then                                             
                retded = max(0.0d0,-.5*ret + pnsion(law,2))                      
             else if(nold.eq.2) then                                             
@@ -283,6 +290,7 @@ c qualifying income
      &       divren*min(1.0d0,d(9))                                          
             if(nold.eq.0) then                                                  
                retded=twn(retinc,0.0d0,filers*pnsion(law,1))
+               if(lone.gt.0.and.d(20)+d(72).gt.0d0) retded=own
             else if(nold.eq.1) then                                             
                retded=twn(retinc,0.0d0,pnsion(law,2)+(filers-1)
      &          *pnsion(law,1))                                                 

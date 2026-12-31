@@ -55,6 +55,7 @@ c Apply the new tax limit to the clean tentative Schedule R.
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
+      common/oneage/lone
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -139,14 +140,16 @@ c Outside 2003-08, subtr already removes taxable benefits.
       agi=c(2)-agimill(iyr)/stflate(d)
 c Annual retirement income exemption for taxpayers 65 and over.                 
       penexc = 0.                                                               
-      if(law.ge.1981)penexc = twn(d(20)+d(72),0.0d0,6000.*d(9))        
+      pencap=6000d0*d(9)
+      if(lone.gt.0) pencap=min(pencap,6000d0)
+      if(law.ge.1981) penexc=twn(d(20)+d(72),0d0,pencap)
 c Taxable social security benefits                                              
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
 c Option 49 restores the omitted pension after federal tax.
       if(law.ge.2003) then
-         if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
-         if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
+         if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,pencap)
+         if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,pencap)
       endif
       if(period) then
          agi=cleanfagi(d,c)

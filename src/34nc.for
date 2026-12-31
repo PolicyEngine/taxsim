@@ -42,6 +42,7 @@ c other values unchanged
       logical itemize
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
+      common/oneage/lone
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
       integer ch,sep,ifile(7)
       data ifile/1,2,1,3,1,1,3/                                                            
@@ -465,6 +466,7 @@ c There are no longer deductions for retirement benefits in 2014+
         if(d(20)+d(72).gt.0.and.law.le.2013) then                         
           pens = filers
           if(d(9).gt.0) pens = d(9)                                       
+          if(lone.gt.0) pens=1d0
         endif                                                                   
         taxinc = max(0.0d0,fedinc + deduc - d(22)-c(79)                 
      &   - min(d(20)+d(72),pens*2000.)) 

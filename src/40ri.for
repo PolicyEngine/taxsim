@@ -796,23 +796,19 @@ c received and the federal deduction for self-employment tax.
       dimension d(255),c(255),hd(255),pay(255),hc(255)
       common /psubr/ dummy(13),extnd(0:100)
       common/cficachg/foasdi,femtx
-      i49=int(extnd(49))
       call hhprofits(d,hd,pse)
       pay=d
-      if(i49.ge.1.and.i49.le.255) pay(i49)=0d0
-      pay(85:86)=hd(85:86)
       pay(11)=hd(11)
-      pay(216)=hd(216)
       pay(17)=pse+pay(216)
 c Assume the 2010 amendment first excludes losses in 2011.
-c Before then retain signed amounts, including under option 49.
+c Before then retain signed amounts.
       if(law.lt.2011) hd=pay
 c From 1987 option 86 replaces the Schedule E components with
 c one total. Before, the S corporation income stays beside it.
       if(d(101).ge.1987d0.and.extnd(86).gt.0d0) then
-c Match the signed parts left after option 49. If they explain
-c the total, keep only the profits left by hhprofits.
-         parts=sum(pay(73:79))+pay(213)
+c If the original signed inputs explain the total, keep only
+c the profits left by hhprofits.
+         parts=sum(d(73:79))+d(213)
          if(law.lt.2011.or.
      &      abs(parts-c(8))*stflate(d).gt..0100001d0) then
             hd(73:78)=0d0
@@ -823,7 +819,7 @@ c the total, keep only the profits left by hhprofits.
       endif
       gross=hhincome(hd)
 c Restore business losses and the Schedule D loss actually
-c deducted in federal AGI, including any option 49 omission.
+c deducted in federal AGI.
       if(law.lt.2011) then
          gross=gross+min(0d0,sum(hd(211:215)))+min(0d0,c(6))
       endif
@@ -832,10 +828,9 @@ c deducted in federal AGI, including any option 49 omission.
 c Schedule SE line 13 deducts more than half in 2011 and 2012.
          hse=.5d0*c(175)
          if(in(int(d(101)),2011,2012)) hse=c(214)
-c Payroll precedes option 49. Keep signed earnings by spouse
-c for Schedule SE even when household income ignores losses.
-         if(any(i49.eq.[11,17,85,86,211,212,214,215,216])
-     &      .or.hd(216).ne.0d0) then
+c Keep signed earnings by spouse for Schedule SE even when
+c household income ignores losses.
+         if(hd(216).ne.0d0) then
             pay(11)=0d0
             pay(17)=0d0
             pay(216)=0d0

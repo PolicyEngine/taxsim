@@ -31,8 +31,15 @@ c ages, a dependent not younger than the claimant cannot be their child.
             older=xa(5)
             if(mst.eq.2) older=max(older,xa(6))
          endif
+c From 1997 a dependent is any child whom the claimant can claim on
+c the federal return, "a minor or adult child" (72 P.S. 7301(e.1),
+c PA-40 instructions, Schedule SP, Section II). Without the
+c claimant's age a dependent of 19 or older could be a parent.
          cap=19d0
-         if(older.gt.0d0) cap=min(cap,older)
+         if(older.gt.0d0) then
+            if(law.ge.1997) cap=1d3
+            cap=min(cap,older)
+         endif
          nkid=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
       else
          nkid = int(d(8)-d(209))
@@ -45,10 +52,9 @@ c PA allows a full pension income exclusion
 c PA-40 line 4, 61 Pa. Code 121.15(d). Net by owner first.
        if(law.ge.2021) then
 c Federal Schedule E includes scorp from 1987 unless replaced
-c by option 86. Option 49 can omit scorp from Schedule E.
+c by option 86.
           scorp=0d0
-          if(int(extnd(49)).ne.213.and.
-     &       (d(101).lt.1987d0.or.extnd(86).le.0d0)) then
+          if(d(101).lt.1987d0.or.extnd(86).le.0d0) then
              scorp=d(213)
              if(d(101).ge.1987d0) proper=proper-scorp
           endif
@@ -203,6 +209,8 @@ c pairs PA with 2021, strip the temporary federal expansion.
      &         pct=cdccrate(2022,base,childtol(d,c,law,.false.,0d0))
             chcr=pct*cost
          endif
+c The allowed credit tests eligibility only. Scale line 9a too.
+         chcr=chcr*max(0d0,1d0-extnd(57))
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)
          if(law.eq.2022) chcr=.30d0*chcr
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)

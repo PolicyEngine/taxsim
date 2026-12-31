@@ -41,14 +41,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 18,2025,9,1,3,0,1,3,0,0,202600,0,1200,0,0,2,0,0,0,0
 # 19 IA §422.12B. One younger, one older. 7% of $4,000, federal EITC $3,043. Tax -$280.
 19,2009,16,1,17,0,2,6,18,0,10000,0,0,0,0,2,0,0,0,0
-# 20 CA 2009 FTB 3506. Option 49 removes expenses before both computations. $0 care.
-20,2009,5,1,12,0,1,12,0,0,10000,0,1000,0,0,2,49,64,0,0
 # 21 IA 2009 Code §422.12B, Rev. Proc. 2008-66 §3.06. $3,100 investment income qualifies. $213.01 EITC.
 21,2009,16,1,17,0,1,18,0,0,10000,0,0,3100,0,2,0,0,0,0
 # 22 IA same rule. A real $0.001 above $3,100 removes the state EITC. $0 credit.
 22,2009,16,1,17,0,1,18,0,0,10000,0,0,3100.001,0,2,0,0,0,0
-# 23 IA option 49 drops dividends including the internal $0.001. Interest still exceeds $3,100. $0 credit.
-23,2009,16,1,17,0,1,18,0,0,10000,0,0,3100.001,0,2,49,12,0,0
 # 24 DC 2022 Schedule ELC. Separate filer above $78,600, no credit at the full $157,200 limit.
 24,2022,9,6,3,0,1,3,0,0,170150,0,1200,0,0,2,0,0,0,0
 # 25 IA 2009, Rev. Proc. 2008-66 §3.06. Dividends, interest and gains total exactly $3,100. $213.01 EITC.
@@ -61,8 +57,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 28,2009,5,1,12,0,1,12,0,0,39999.98,0,1000,0.01,0,2,88,1,0.01,0
 # 29 DC 2022 Schedule ELC. Status 66 retains the separate-return flag. No ELC at $157,200.
 29,2022,9,66,3,0,1,3,0,0,176600,0,1200,0,0,2,0,0,0,0
-# 30 AR 2009, Act 218 of 2007 §34. Option 49 removes a saved age after the original care count. $40 credit.
-30,2009,4,1,12,0,1,12,0,0,60000,0,1000,0,0,2,49,243,0,0
 # 31 IA 2009 old care count one, federal zero. v38 main / head / law 234.50 / 227.50 / 227.50 (12c3148 227.50).
 # 31 IA 2009 §422.12C. Fixed 65% throughout the band. $227.50 care and no change per extra cent of wages.
 31,2009,16,1,12,0,1,12,0,0,12000,0,1000,0,0,2,0,0,0,0

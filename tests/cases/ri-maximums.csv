@@ -9,10 +9,6 @@ taxsimid,year,state,mstat,page,pwages,proptax,scorp,otherprop,depx,pensions,gssi
 # 1050 - 6% of 15000 = 150.0000 in either mode.
 6,1997,40,1,70,15000,1050,0,0,0,0,0,0,0,0,0,2
 7,1997,40,1,70,15000,1050,0,0,0,0,0,88,1,0,0,2
-# After omitting the loss the total controls. 1500 less at
-# most 6% of 7601 exceeds the 700 and 600 caps.
-8,2025,40,1,70,7600,1500,35000,-35000,0,0,0,86,1,49,79,2
-9,2022,40,1,70,7600,1500,8000,-8000,0,0,0,86,1,49,79,2
 # Two people. 900 - 5% of 13000 = 250.0000.
 10,1997,40,8,70,0,900,0,0,1,9000,4000,88,1,0,0,2
 # 43210.73 rounds to 43211 like the projected limit.

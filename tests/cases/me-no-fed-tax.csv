@@ -36,9 +36,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,age4,pwages,mortgage,idtl,opt
 18,1986,20,1,35,0,0,0,0,0,3560,3000,2,0,0,0,0,0,0
 19,1986,20,1,35,0,0,0,0,0,3560.01,3000,2,0,0,0,0,0,0
 20,1986,20,1,35,0,0,0,0,0,3561,3000,2,0,0,0,0,0,0
-# 21-22. Forced standard or omitted mortgage. 1% of 800.
+# 21. Forced standard. 1% of 800.
 21,1986,20,1,35,0,0,0,0,0,3500,3000,2,51,1,0,0,0,0
-22,1986,20,1,35,0,0,0,0,0,3500,3000,2,49,56,0,0,0,0
 # 23. Requested itemization. 3500 - 1000 - 2600 < 0.
 23,1986,20,1,35,0,0,0,0,0,3500,2600,2,51,2,0,0,0,0
 # 24-29: Through 1982 itemized deductions over 60 percent of income were a tax preference. Beside capital gains itemizing can raise

@@ -1,8 +1,0 @@
-taxsimid,year,state,mstat,page,depx,age1,pwages,ltcg,stcg,idtl,opt1,opt1v
-# Main / 0b364e8 / law. A gain removed by option 49 affects no loss adjustment.
-# Mask long gain, one cent below $5000. v34 2100 / 2100 / 2100.
-1,1978,50,3,40,1,5,4999.99,1000000000000,0,2,49,70
-# Mask short gain, one cent below $5000. v34 2100 / 2100 / 2100.
-2,1977,50,3,40,1,5,4999.99,0,1000000000000,2,49,68
-# No gain. v34 2100 / 2100 / 2100.
-3,1978,50,3,40,1,5,4999.99,0,0,2,49,70

@@ -1,5 +1,3 @@
 taxsimid,year,state,mstat,page,psemp,proptax,opt1,opt1v,idtl
-# Household income keeps the business profit that option 49 leaves out of the federal return: 5% x 20000 is more than 500, no credit.
-1,1981,27,1,70,20000,500,49,17,2
-2,1982,27,1,70,20000,500,49,17,2
+# Household income includes the business profit: 5% x 20000 is more than 500, no credit.
 3,1981,27,1,70,20000,500,0,0,2

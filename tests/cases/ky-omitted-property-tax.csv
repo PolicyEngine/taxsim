@@ -1,11 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,stcg,ltcg,pui,mortgage,proptax,opt1,opt1v,opt2,opt2v,idtl,mtr
-# Option 49 at 51 leaves property tax out, so it is no Kentucky deduction either. Law of 1977-2017 beside a federal year from 2018.
-# 1-2. 1989: 21394 - 3500 = 17894. 6% of it - 200 - 40 = 833.64, the same as without property tax.
-1,2019,18,5,40,0,1,17,19426,0,170,-1000,-7000,5000,3500,1000,79,-30,49,51,2,85
-2,2019,18,5,40,0,1,17,19426,0,170,-1000,-7000,5000,3500,0,79,-30,49,51,2,85
-# 3-4. 2017: 48000 and 32000 after 20000 of interest. 5.8% x 80000 - 2 x (184 + 10) = 4252.
-3,2018,18,2,40,40,0,0,60000,40000,0,0,0,0,20000,12000,79,-1,49,51,2,85
-4,2018,18,2,40,40,0,0,40000,60000,0,0,0,0,20000,12000,79,-1,49,51,2,85
-# 5-6. The state tax left out, or nothing: the property tax counts in full. 5.8% x 68000 - 388 = 3556.
-5,2018,18,2,40,40,0,0,60000,40000,0,0,0,0,20000,12000,79,-1,49,50,2,85
+# Kentucky law of 2017 beside federal 2018. The property tax counts in full: 100000 - 20000 of interest - 12000 = 68000.
+# 6. 5.8% x 68000 - 2 x (184 + 10) = 3556.
 6,2018,18,2,40,40,0,0,60000,40000,0,0,0,0,20000,12000,79,-1,0,0,2,85

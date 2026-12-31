@@ -29,7 +29,7 @@ so a later download can contain unfinished work or debug output.
 
 ## Past versions
 
-Past TAXSIM source is on four branches, one commit for each file date, so
+Past TAXSIM source is on five branches, one commit for each file date, so
 `git log` and `git diff` show what changed. The notice above covers them too.
 
 | Branch | Contents |
@@ -38,6 +38,10 @@ Past TAXSIM source is on four branches, one commit for each file date, so
 | [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
 | [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
 | [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+| [`history/ishapiro`](https://github.com/PolicyEngine/taxsim/tree/history/ishapiro) | Federal and state files from Inna Shapiro's directory at NBER, May 1999 to February 2023 |
+
+[What changed in past TAXSIM versions](doc/history/README.md) describes the changes
+in 200 of the complete programs, one page a year.
 
 ## Layout
 

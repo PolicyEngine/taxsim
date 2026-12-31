@@ -122,11 +122,8 @@ c indexing covers everything.
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c AGI                                                                           
       agi=c(2)-d(22)                                                
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c The exclusion to add back is the federal year's.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
       if(law.le.1980)agi=agi+divexc(d,c,iexyr)
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)  
 c     federal tax deduction is only for withholding and estimated               
@@ -262,7 +259,7 @@ c state income tax is an allowable deduction after 1980
         deduc=max(stded,xitded)                                                 
       else
         charity=gift20
-        deduc=max(stded+.25d0*charity,xitded)
+        deduc=max(stded+azgiftrate(law)*charity,xitded)
       endif
       taxinc=max(agi-deduc,0d0)
       filed=int(extnd(88)).eq.1.and.law.ge.2018
@@ -365,7 +362,6 @@ c A.R.S. 43-1072 limits the credit to property tax paid.
 c Alimony is in AGI, where household income starts (A.R.S.
 c 43-1072(H)(6)(a)).
           other=max(0d0,d(21))
-          if(int(extnd(49)).eq.21) other=0d0
           hy=max(0d0,d(159)-d(91)+other)
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
@@ -402,7 +398,7 @@ c Family income Credit since 1995 --  non-refundable
       endif
 c A.R.S. 43-1073 tests gross income through 1997, then adjusted
 c income before exemptions. Clean the dividend marker for all
-c three credit thresholds, including option 49 and PUF records.
+c three credit thresholds, including PUF records.
       famagi=fedagi
       if(law.ge.1998) famagi=agi+exemp-bump
       if(law.ge.2019) then
@@ -524,8 +520,8 @@ c Price both elections with refundable credits. Use the sales
 c tax estimate as in yearitems. Restore the caller's worksheets.
       double precision function federal20()
       implicit none
-      double precision q(255),fed(255),saved(255),old(13)
-      double precision fica(2),amt(3),cg(2),ct,earn,add,od,sales
+      double precision q(255),fed(255),saved(255),old(12)
+      double precision fica(2),amt(3),cg(2),ct,earn,add,od
       logical idyears
       common/newshr/fed
       common/cficachg/fica
@@ -535,9 +531,8 @@ c tax estimate as in yearitems. Restore the caller's worksheets.
       common/idworksheet/earn,idyears
       common/amtsepa/add
       common/alodc/od
-      common/saltsales/sales
       saved=fed
-      old=[xndx,fica,amt,cg,ct,earn,add,od,sales]
+      old=[xndx,fica,amt,cg,ct,earn,add,od]
       q=d
       q(101)=2020
       q(4)=merge(-2d0,-1d0,trial.eq.1)
@@ -564,7 +559,6 @@ c births or split a band at the earlier year's age cutoff.
       earn=old(10)
       add=old(11)
       od=old(12)
-      sales=old(13)
       end function federal20
 
 c An earlier year of the rebate test: what that year's federal law
@@ -572,19 +566,17 @@ c changes in AGI (shift, and ssmore for taxable social security,
 c which Arizona leaves out), gifts, Schedule A (items) and line 10b.
       subroutine lookback(iy)
       implicit none
-      integer iy,k,i49
+      integer iy,k
       logical itemize
       double precision q(255),v(255),old(2),ui,sui,uiex,exc,excstd,
      &base,cash,asset,fedstd,fedit,eblf,zbrack,rest,ssless
       double precision foasdi,femtx
       logical taxedss
       common/cficachg/foasdi,femtx
-      i49=int(extnd(49))
 c Undo what federal 2020 left out: line 10b and unemployment.
       ui=c(78)
-      if(int(d(101)).eq.2020.and.i49.ne.82) ui=d(82)
+      if(int(d(101)).eq.2020) ui=d(82)
       sui=min(d(180),ui)
-      if(i49.eq.180) sui=0d0
       shift=fedchr+ui-c(78)
 c The Social Security base limits the self-employment tax.
       if(c(175).gt.0d0.and.extnd(87).le.0d0) then
@@ -598,7 +590,7 @@ c The Social Security base limits the self-employment tax.
 c Form 461 limits business losses from 2021. c(239) is the net.
       shift=shift+max(0d0,eblf(iy,d)-c(239))-c(226)
 c The taxable part of social security moves with other income.
-      taxedss=d(91).gt.0d0.and.i49.ne.91
+      taxedss=d(91).gt.0d0
       rest=c(2)-bump-c(79)+shift
       if(taxedss.and.abs(shift-(fedchr+ui-c(78))).gt.1d-9)
      &   ssmore=sstaxed(iy,rest)-c(79)
@@ -700,7 +692,7 @@ c the limit of 2018 to 2024.
          cnew(2)=base+bump-ssmore
          salt=saletx(q,iy)
          cnew(2)=agi2
-         if(int(extnd(49)).ne.51) salt=salt+d(51)
+         salt=salt+d(51)
          salt=min(10000d0/sep,salt)
       endif
 c Replace only gifts still in the current Arizona deduction.
@@ -803,11 +795,21 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       azband=bandtop(hy,hy-eicdiv()/stflate(d),top,0d0,d)
       end
 
+c Share of the gifts added to the standard deduction: Form 140,
+c page 3, line 7C of each year. A.R.S. 43-1041(I) has another rule
+c from 2026, not done here: option 79 keeps the 25% there.
+      double precision function azgiftrate(law)
+      implicit double precision(a-h,o-z)
+      azgiftrate=.25d0
+      if(law.eq.2022) azgiftrate=.27d0
+      if(law.eq.2023) azgiftrate=.31d0
+      if(law.eq.2024) azgiftrate=.33d0
+      if(law.eq.2025) azgiftrate=.34d0
+      end
+
       subroutine aztax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c A.R.S. 43-1022(22). Assume assets acquired after 2011.
 c Form 140 excludes short-term gains and losses from the worksheet.
       cgfrac=0d0
@@ -815,7 +817,6 @@ c Form 140 excludes short-term gains and losses from the worksheet.
       if(law.eq.2014) cgfrac=.20d0
       if(law.ge.2015) cgfrac=.25d0
       cgded=cgfrac*max(0d0,d(70))
-      if(int(extnd(49)).eq.70) cgded=0d0
 c Remove the CSV mill before rounding. Under option 79 the federal
 c year can predate the marker or already exclude it from AGI.
       bump=agimill(int(d(101)))
@@ -841,6 +842,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),tab(2,7)        
       dimension ptabs(2,22),ptabm(2,22)
+      double precision azgiftrate
 
       data ptabm /                                                             
      & 2500,502, 2650,479, 2800,457, 2950,435, 3100,412,
@@ -913,7 +915,7 @@ c even when the federal standard deduction is taken.
       if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
 
 c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+.25*c(23),xitded) 
+      deduc = max(stded+azgiftrate(lawst)*c(23),xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else

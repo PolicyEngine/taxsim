@@ -177,7 +177,8 @@ which bypasses the percentage limits.
 
 `page` is the taxpayer's age and `sage` the spouse's; 0 means that no age is
 given. If a joint return gives only one of the two, TAXSIM takes the same age
-for the other spouse. Give both when you know them.
+for the other spouse, and counts the couple's pension as that of the spouse
+whose age is given. Give both ages when you know them.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children

@@ -5,6 +5,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=2)
       logical in,okage
+      common/oneage/lone
       common/xcom/x(55)
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -238,6 +239,8 @@ c One $15,000 cap for each eligible spouse.
             if(d(205).ge.penage.or.d(205).eq.66d0) nqual=1
             if(mst.eq.2.and.(d(206).ge.penage.or.d(206).eq.66d0))
      &         nqual=nqual+1
+c If only one age was given, the pension is that spouse's.
+            if(lone.gt.0) nqual=min(nqual,1)
             if(nqual.gt.0) agi=agi-min(d(20)+d(72),nqual*retlim(law))
          endif
       endif
@@ -565,6 +568,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,isold,oldt,olds
+      common/oneage/lone
       common/xcom/x(55)
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -673,9 +677,9 @@ c Apply the pension limit per qualifying recipient.
       if((oldt.or.olds).and.fagi-penagilim.lt.-agitol) then
          pension=d(20)+d(72)
          if(mst.eq.2) then
-            if(oldt.and..not.olds) then
+            if(oldt.and.(.not.olds.or.lone.eq.1)) then
                pent=pension
-            elseif(olds.and..not.oldt) then
+            elseif(olds.and.(.not.oldt.or.lone.eq.2)) then
                pens=pension
             else
                pent=pension/2d0

@@ -1475,17 +1475,23 @@ c Allocate all to >iage if other is >=iage
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
+      common/oneage/lone
       dimension d(255)
       namelist/penallocnml/y,iage,pent,pens
       mstat=d(2)
+c If only one age was given, the pension is that spouse's.
+      aget=d(205)
+      ages=d(206)
+      if(lone.eq.1) ages=0d0
+      if(lone.eq.2) aget=0d0
       if(mstat.eq.2) then
-            if(d(205).ge.iage.and.d(206).lt.iage) then 
+            if(aget.ge.iage.and.ages.lt.iage) then 
                pent=y
                pens=0
-            elseif(d(205).lt.iage.and.d(206).ge.iage) then
+            elseif(aget.lt.iage.and.ages.ge.iage) then
                pens=y
                pent=0
-            elseif(d(205).ge.iage.and.d(206).ge.iage) then
+            elseif(aget.ge.iage.and.ages.ge.iage) then
                pens=y/2
                pent=pens
             else

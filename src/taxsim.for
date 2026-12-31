@@ -43,6 +43,7 @@ c Preserve the actual trial increment separately from the sum.
       common/dindiv/data(255)
       common/data51/d51
       common/xcom/x(55)
+      common/oneage/lone
       double precision csvrow(nx+1)
       double precision childage(43:52),filerage
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -160,7 +161,11 @@ c Head of Household is determined way below.
          stop 4
       endif
 c If a joint return gives one age, both spouses count as that old.
+c The couple's pension stays with the spouse whose age is given.
+      lone=0
       if(x(4).eq.2) then
+         if(x(5).gt.0.and.x(6).le.0) lone=1
+         if(x(6).gt.0.and.x(5).le.0) lone=2
          if(x(5).le.0) x(5)=x(6)
          if(x(6).le.0) x(6)=x(5)
       endif

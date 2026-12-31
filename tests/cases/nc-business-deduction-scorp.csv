@@ -8,6 +8,5 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,scorp,nonp
 3,2013,34,1,42,0,60000,0,0,0,0,20000,20000,2,0,0,85
 # 4. Couple, one profit of 100000 and S corporation income of 50000: 50000 for each spouse.
 4,2013,34,2,42,42,60000,0,100000,0,0,50000,0,2,0,0,85
-# 5-6. Option 49 at the spouse's profit leaves it in income, so the deduction stays.
-5,2012,34,2,42,42,150000,0,0,50000,0,0,0,2,49,216,85
+# 6. Couple, the spouse's profit of 50000 comes off.
 6,2012,34,2,42,42,150000,0,0,50000,0,0,0,2,0,0,85

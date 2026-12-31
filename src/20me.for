@@ -115,12 +115,8 @@ c AGI
       agi=agi-workded
 c fed and maine have different div and int exclusions in 1981                   
       if(law.eq.1981) then                                                      
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
-        iexyr=int(d(101))
-        if(int(extnd(49)).eq.14) iexyr=law
-        agi=agi+divexc(d,c,iexyr)
+c The exclusion to add back is the federal year's.
+        agi=agi+divexc(d,c,int(d(101)))
 c PL 1981 c. 463, Part C. Each individual gets the exclusion.
         agi=agi-min(d(12),100d0*txp)
       endif     
@@ -151,13 +147,8 @@ c for taxpayer and his spouse; 2014+ up to $10000
       endif                                             
 
       agitol=basetol+err*(abs(y5t)+abs(y5s)+abs(workded))
-      if(law.ge.1979.and.int(extnd(49)).eq.22)
-     &   agitol=agitol+err*abs(d(22))
-c divexc restores interest and dividends even after omission.
-      if(law.eq.1981) then
-         agitol=agitol+err*abs(d(12))
-         if(int(extnd(49)).eq.14) agitol=agitol+err*abs(d(14))
-      endif
+c divexc restores interest and dividends.
+      if(law.eq.1981) agitol=agitol+err*abs(d(12))
 c Standard Deductions and Exemptions                                            
       if(law.le.1982) then                                                      
         if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                               
@@ -187,8 +178,8 @@ c  no income taxes from ANY jurisdiction are allowed as itemized deds
 c  eventually decided not to subtract d(55)                                  
 c Itemized Deductions                                                           
       if(c(26).gt.0.and.c(30).gt.0.d0) then                           
-c In 1987-2017 slot 215 is Schedule A's income or sales tax
-c after option 49. Earlier returns can deduct both separately.
+c In 1987-2017 slot 215 is Schedule A's income or sales tax.
+c Earlier returns can deduct both separately.
          statit=d(50)
          if(in(int(d(101)),1987,2017)) statit=c(215)
          if(law.le.2012) then
@@ -197,19 +188,15 @@ c PL 1987 c. 819, sec. 7. Subtract the standard amount
 c available before the federal itemization election.
             if(law.eq.1988) xitded=max(0d0,xitded-c(177))
          elseif(law.ge.2018) then
-            xitded=meitem(d,c,xitmax(law),int(extnd(49)))
+            xitded=meitem(d,c,xitmax(law))
          else
 c Schedule 2 line 2a. Federal law87 lines 565-570,623 use
 c deduc1 less d(57) and d(168). In 2013-17 busint cancels
 c d(57), persin and xmov are zero. Keep otheritem, charity
-c and miscellaneous deductions. Skip restored option 49 inputs.
+c and miscellaneous deductions.
             if(c(34).gt.0d0) then
-               iomit=int(extnd(49))
                expense=(/c(23),statit,d(56),c(97),d(66),
      &                   d(51),d(54),-d(168)/)
-               if(iomit.eq.51) expense(6)=0d0
-               if(iomit.eq.54) expense(7)=0d0
-               if(iomit.eq.168) expense(8)=0d0
                subject=sum(expense)
                sharetol=err*sum(abs(expense))
                if(subject.gt.sharetol) then
@@ -394,8 +381,7 @@ c Business losses and the two-earner deduction lower AGI too.
         divtax=c(4)
         if(int(d(101)).ge.1987) divtax=max(0d0,c(4)-.001d0)
 c In federal 1981 c(4) also holds the interest that d(159) counts.
-        if(int(d(101)).eq.1981.and.int(extnd(49)).ne.14)
-     &    divtax=c(4)-d(14)
+        if(int(d(101)).eq.1981) divtax=c(4)-d(14)
         if(law.eq.1981)
      &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
         hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))
@@ -467,9 +453,9 @@ c Keep the earlier worksheets' other adjustments on loss-free rows.
             agix=max(0d0,tis)
          else
 c Restore only deductions included in federal AGI before
-c flooring income. Option 49 can omit the adjustment.
+c flooring income.
             agix=c(2)+d(91)-c(79)
-            if(int(extnd(49)).ne.21) agix=agix-min(0d0,d(21))
+            agix=agix-min(0d0,d(21))
             if(in(int(d(101)),2011,2012)) then
                agix=agix+c(214)
             elseif(d(101).ge.1990) then
@@ -536,10 +522,7 @@ c Only filers without a federal exemption face the earnings cap.
          if(nexem.eq.0) then
 c Use the dependent worksheet's earnings before the 1990
 c deduction for half the self-employment tax.
-            iomit=int(extnd(49))
-            earned=metrade(d,iomit)
-            if(iomit.ne.11) earned=earned+d(11)
-            if(iomit.ne.21) earned=earned+max(0d0,d(21))
+            earned=metrade(d)+d(11)+max(0d0,d(21))
             stdcrd=twn(.02d0*earned,10d0,stdcrd)
          endif                                                                   
 c PL 1987 c. 892, sec. 2. Allow at least one personal credit
@@ -692,9 +675,9 @@ c The state year, including option 79, determines eligibility.
 c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
 c Law79's gain deduction, c(7), already nets short losses, uses
-c the year's exclusion and respects option 49. Test the entire
+c the year's exclusion. Test the entire
 c preference in cents, including any marginal step in gains.
-      logical function mepref(d,c,iyear,iomit,flate)
+      logical function mepref(d,c,iyear,flate)
       implicit double precision(a-h,o-z)
       double precision items
       dimension d(255),c(255)
@@ -704,8 +687,7 @@ c preference in cents, including any marginal step in gains.
 c As for the zero bracket test, use items before the imputed
 c state payment. Otherwise denying the election can itself
 c create a deduction that brings AMTI back under the limit.
-      sched=c(30)
-      if(iomit.ne.50) sched=sched-d(50)
+      sched=c(30)-d(50)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
@@ -714,17 +696,14 @@ c supplies a total instead. Leave out a probe of that total.
          prefs=d(81)
          if(mtr.eq.81) prefs=prefs-fdiff/flate
          if(prefs.le.1d-6) then
-            items=sched-c(20)
-            if(iomit.ne.61) items=items-max(0d0,d(61)-100d0/flate)
+            items=sched-c(20)-max(0d0,d(61)-100d0/flate)
             prefs=c(7)+max(0d0,min(items,c(2))-.6d0*max(0d0,c(2)))
          endif
       else
 c Form 6251 lines 4a-b. Exclude taxes, medical and casualty
 c expenses from both items and AGI. CSV otheritem counts as
 c excluded, as in law79. Other preferences have a separate tax.
-         items=c(31)+c(21)+c(22)
-         if(iomit.ne.53) items=items+d(53)
-         if(iomit.ne.63) items=items+d(63)
+         items=c(31)+c(21)+c(22)+d(53)+d(63)
          reduced=max(0d0,c(2)-(sched-items))
          extra=max(0d0,items-.6d0*reduced)
          prefs=c(2)-sched-c(83)+c(7)+extra
@@ -762,29 +741,21 @@ c Put the remaining income slots in the same law-year dollars.
       iyear=int(d(101))
 c statax passes private copies. Remove taxsim's dividend increment
 c once, before any Maine worksheet. c(4) reflects the federal
-c dividend exclusion and option 49. In 1981 divexc reverses the
+c dividend exclusion. In 1981 divexc reverses the
 c federal exclusion before applying Maine's own.
-c Option 49=12, PUF, law60/law79 (<=1986) and law87 (2001-02)
+c PUF, law60/law79 (<=1986) and law87 (2001-02)
 c already removed the dividend offset federally.
-      iomit=int(extnd(49))
       offset=min(.001d0/flate,max(0d0,c(4)))
-      if(ispuf.or.iomit.eq.12.or.iyear.le.1986.or.iyear.eq.2001
+      if(ispuf.or.iyear.le.1986.or.iyear.eq.2001
      &   .or.iyear.eq.2002.or.meschedr(d,law)) offset=0d0
       c(2)=c(2)-offset
-c nlaw restores the omitted input. Match the pension components
-c included in AGI and the expenses included on Schedule A.
-      select case(iomit)
-      case(20,50,56,66,72)
-         d(iomit)=0d0
-      end select
 c From 2021 law87 and law24 call form461, capping Schedule C plus
 c Schedule E at eblf(iyear,d) while keeping nonprop d(21) outside
 c the cap. Use the allowed loss directly, even with taxable benefits.
 c Adding a huge loss and c(226) later would lose cents of AGI.
       capped=iyear.ge.2021.and.c(226).gt.0d0
       replaceE=iyear.ge.1987.and.extnd(86).gt.0d0
-      other=0d0
-      if(iomit.ne.21) other=d(21)
+      other=d(21)
       beforeSS=c(2)
       if(capped.or.c(79).ne.0d0) then
          if(iyear.lt.1987) then
@@ -793,20 +764,19 @@ c law79 saves the subtotal before gains and unemployment.
          else
             if(capped) then
                allowed=eblf(iyear,d)/flate
-               if(iomit.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
 c Passive rent losses are allowed after the Form 461 test.
                business=allowed+other+min(0d0,c(151))
             else
-               business=metrade(d,iomit)+c(8)+other
+               business=metrade(d)+c(8)+other
             endif
-            beforeSS=sum(d(direct),mask=direct.ne.iomit)
+            beforeSS=sum(d(direct))
      &           +business+(c(4)-offset)+c(6)+c(78)-c(17)
 c Keep rounding error from huge disallowed losses out of federal
 c AGI comparisons in the Maine copy too.
             if(capped) c(2)=beforeSS+c(79)
          endif
       endif
-c The federal charity amounts already reflect option 49 and
+c The federal charity amounts already reflect
 c the selected trial. Reapply the percentage ceilings with
 c mill-free AGI before using Schedule A or the Schedule 2 share.
 c Federal 2020-21 suspends the combined ceiling only.
@@ -827,54 +797,48 @@ c IRC 170(b)(1)(G). Cash alone can reach 60% from 2018.
       endif
 c Count operands actually summed. For a binding Schedule D
 c limit or income floor, only the allowed loss reaches AGI.
-      scale=sum(abs(d(direct(2:))),mask=direct(2:).ne.iomit)
+      scale=sum(abs(d(direct(2:))))
      &     +abs(c(4)-offset)+abs(c(17))+abs(c(78))
-      if(iomit.ne.11) scale=scale+(abs(x(11))+abs(x(12)))/flate
+      scale=scale+(abs(x(11))+abs(x(12)))/flate
      &     +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
       glimit=c(5)
-      if(iyear.lt.1987.and.c(5).lt.0d0.and.iomit.ne.70
-     &   .and.d(70).lt.0d0) then
+      if(iyear.lt.1987.and.c(5).lt.0d0.and.d(70).lt.0d0) then
 c law79 discounts long losses before applying the limit.
-         glimit=.5d0*c(5)
-         if(iomit.ne.68) glimit=glimit+.5d0*min(0d0,d(68))
+         glimit=.5d0*c(5)+.5d0*min(0d0,d(68))
       endif
       if(glimit.lt.0d0.and.glimit.lt.c(6)) then
          scale=scale+abs(c(6))
       else
-         scale=scale+sum(abs(d(gains)),mask=gains.ne.iomit)
-         if(iyear.ge.1997.and.iomit.ne.18) scale=scale+abs(d(18))
+         scale=scale+sum(abs(d(gains)))
+         if(iyear.ge.1997) scale=scale+abs(d(18))
       endif
-      if(iyear.lt.1987.and.iomit.ne.18) scale=scale+abs(d(18))
+      if(iyear.lt.1987) scale=scale+abs(d(18))
 c Count both spouses before SE netting. law79 includes the
 c four business slots in both d17 and the final subtotal.
       sescale=abs(d(17)-d(216))+abs(d(216))
-      gross=sum(abs(d(trades)),mask=trades.ne.iomit)
+      gross=sum(abs(d(trades)))
       if(iyear.lt.1987) scale=scale+gross
       if(.not.capped) scale=scale+gross
       scale=scale+abs(other)
       if(capped) then
          scale=scale+abs(allowed)+abs(min(0d0,c(151)))
       else
-         if(iomit.ne.17) scale=scale+sescale
+         scale=scale+sescale
          if(replaceE) then
-            if(iomit.ne.142) scale=scale+abs(d(142))
+            scale=scale+abs(d(142))
          else
-            scale=scale+sum(abs(d(sched)),mask=sched.ne.iomit)
-            if(iomit.ne.73) then
-               if(iyear.lt.1987) scale=scale+abs(d(73))
-               if(iyear.ge.1987) scale=scale+abs(c(151))
-            endif
-            if(iomit.ne.213) scale=scale+abs(d(213))
-            if(iomit.ne.79) then
-               if(extnd(89).gt.0d0) then
-c taxsim forms d(79) before option 49, even if it omits
-c d(211) or d(212). Include a marginal trial on d(79) too.
-                  prop=x(17)+x(3)+x(23)
-                  scale=scale+abs(d(79)-prop/flate)
-     &                 +(abs(x(17))+abs(x(3))+abs(x(23)))/flate
-               else
-                  scale=scale+abs(d(79))
-               endif
+            scale=scale+sum(abs(d(sched)))
+            if(iyear.lt.1987) scale=scale+abs(d(73))
+            if(iyear.ge.1987) scale=scale+abs(c(151))
+            scale=scale+abs(d(213))
+            if(extnd(89).gt.0d0) then
+c taxsim forms d(79) from three inputs. Include a marginal trial
+c on d(79) too.
+               prop=x(17)+x(3)+x(23)
+               scale=scale+abs(d(79)-prop/flate)
+     &              +(abs(x(17))+abs(x(3))+abs(x(23)))/flate
+            else
+               scale=scale+abs(d(79))
             endif
          endif
       endif
@@ -890,17 +854,13 @@ c The 2020 nonitemizer deduction comes after the benefit test.
       basetol=64d0*epsilon(1d0)*scale
 c 36 MRSA 5213-A and 5219-KK. Net trades separately from
 c Schedule E, which already includes allowed passive losses.
-      trade=metrade(d,iomit)
+      trade=metrade(d)
       estate=c(8)
       if(capped.and.law.ge.2014) then
 c Form 461 prorates the cut over loss activities. Compute the
 c retained fraction directly for losses much larger than the cap.
          separt=(/d(17)-d(216),d(216),d(trades)/)
-         if(iomit.eq.17) separt(1:2)=0d0
-         where(trades.eq.iomit) separt(3:6)=0d0
          epart=(/d(74:79),d(213)/)
-         if(iomit.ge.74.and.iomit.le.79) epart(iomit-73)=0d0
-         if(iomit.eq.213) epart(7)=0d0
          if(replaceE) then
             epart=0d0
             epart(1)=estate
@@ -918,7 +878,7 @@ c retained fraction directly for losses much larger than the cap.
       tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
 c Both credits treat negative nonprop as an AGI adjustment
 c (IRA, alimony paid). The input cannot distinguish an excluded
-c net operating loss. Other already respects option 49.
+c net operating loss.
       if(law.ge.2014) tis=tis-min(0d0,other)
       scale=scale+abs(d(91))
       stol=64d0*epsilon(1d0)*scale
@@ -936,9 +896,7 @@ c the return itself itemizes only by this rule, elect0, the marginal
 c pass keeps that. Any other return chooses again after the step.
          k=1
          if(d(4).eq.-1d0) k=2
-         paid=d(50)
-         if(iomit.eq.50) paid=0d0
-         over=wcent(c(30)-paid,d).gt.wcent(c(3),d)+1d-6
+         over=wcent(c(30)-d(50),d).gt.wcent(c(3),d)+1d-6
          back=.false.
          if(fdiff.eq.0d0) then
             elect0(k)=.false.
@@ -955,7 +913,7 @@ c amount and a nonitemizer's own gifts.
          endif
          if(law.le.1986.and.in(iyear,1977,1986).and.
      &      ((fdiff.ne.0d0.and.elect0(k).and.mtr.ne.70).or.
-     &       .not.mepref(d,c,iyear,iomit,flate)).and.
+     &       .not.mepref(d,c,iyear,flate)).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
      &      .and.(back.or.c(23).eq.0d0).and.over) then
             if(fdiff.eq.0d0) then
@@ -1095,13 +1053,12 @@ c after 2025. Separate returns phase out over $50,000.
 c AGI
       agi=beforeSS-d(22)-penex
       agitol=basetol+err*abs(penex)
-      if(int(extnd(49)).eq.22) agitol=agitol+err*abs(d(22))
 
 c Maine may use its standard amount even on a federal itemizer.
       call mestandard(d,c,law,mst,sep,stded)
       xitded=0d0
       if(int(c(26)).eq.1.and.c(30).gt.0d0) then
-         xitded=meitem(d,c,xitmax(law),int(extnd(49)))
+         xitded=meitem(d,c,xitmax(law))
       endif
       deduc=max(stded,xitded)
       exemp=xmp(law)*txp
@@ -1284,8 +1241,6 @@ c Use the state law year in both federal deduction trials.
       implicit double precision(a-h,o-z)
       integer sep
       logical in
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision metrade
       double precision joint(2003:2013),married(1989:2025)
       dimension d(255),c(255),depmin(1989:2024),unmarried(1989:2025)
@@ -1317,17 +1272,13 @@ c Sections 5124-B and 5124-C(1-B) set Maine basic amounts.
 c Federal earnings already net Schedule C losses and deductible
 c SE tax. Count positive nonprop as taxable fellowships (Pub.
 c 501). A negative adjustment is not a loss of earnings.
-            iomit=int(extnd(49))
-            earned=c(37)
-            if(iomit.ne.21) earned=earned-min(0d0,d(21))
+            earned=c(37)-min(0d0,d(21))
 c Before 1990 payroll is not deductible. Adding it back after
-c law87 floors earnings can resurrect omitted profits. Rebuild
+c law87 floors earnings can overstate them. Rebuild
 c signed earnings then, and if a negative adjustment hit zero.
             if(d(101).lt.1990.or.(c(37).eq.0d0.and.
-     &         d(21).lt.0d0.and.iomit.ne.21)) then
-               earned=metrade(d,iomit)
-               if(iomit.ne.11) earned=earned+d(11)
-               if(iomit.ne.21) earned=earned+max(0d0,d(21))
+     &         d(21).lt.0d0)) then
+               earned=metrade(d)+d(11)+max(0d0,d(21))
                if(in(int(d(101)),2011,2012)) then
                   earned=earned-c(214)
                elseif(d(101).ge.1990) then
@@ -1346,12 +1297,12 @@ c signed earnings then, and if a negative adjustment hit zero.
       end
 
 c Signed trade inputs for the Maine worksheets. Exclude S corps
-c (Schedule E) and the entry removed on the federal trial.
-      double precision function metrade(d,iomit)
+c (Schedule E).
+      double precision function metrade(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
       integer, parameter :: trade(5)=(/17,211,212,214,215/)
-      metrade=sum(d(trade),mask=trade.ne.iomit)
+      metrade=sum(d(trade))
       end
 
 c Form 1040ME, lines 17 and 18. See doc/maine/me-round-3.md.
@@ -1400,24 +1351,18 @@ c by AGI and dependent earnings cancels before any rounding.
 c Section 5125(3)(A) and (A-1). From 2018 Schedule 2 removes
 c Schedule A line 5e (including income or sales tax) and restores
 c lines 5b and 5c in full, even above the federal SALT cap.
-      double precision function meitem(d,c,cap,iomit)
+      double precision function meitem(d,c,cap)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
 c Option 79 can pair Maine with an earlier federal return.
 c Before 1987 slot 215 excludes the separate sales tax in d(52).
       if(d(101).lt.1987) then
-         amount=c(24)
-         if(iomit.ne.50) amount=amount-d(50)
-         if(iomit.ne.52) amount=amount-d(52)
+         amount=c(24)-d(50)-d(52)
       else
          amount=c(24)-c(215)
       endif
 c Before 2018 property is already separate from c(215).
-      if(d(101).ge.2018) then
-c Do not restore property omitted federally by option 49.
-         if(iomit.ne.51) amount=amount+d(51)
-         if(iomit.ne.54) amount=amount+d(54)
-      endif
+      if(d(101).ge.2018) amount=amount+d(51)+d(54)
       meitem=min(cap+c(20),max(0d0,amount))
       end
 
@@ -1570,13 +1515,10 @@ c and choose the next value so the printed tax rounds up.
       end
 
       double precision function bizme(d)
-c Gross trade losses for Form 461, excluding any omitted input.
+c Gross trade losses for Form 461.
       implicit double precision(a-h,o-z)
-      common /psubr/ dummy(13),extnd(0:100)
       dimension d(255)
       integer, parameter :: trades(*)=(/211,212,214,215/)
-      i49=int(extnd(49))
-      bizme=sum(min(0d0,d(trades)),mask=trades.ne.i49)
-      if(i49.ne.17) bizme=bizme+min(0d0,d(17)-d(216))
-     &                        +min(0d0,d(216))
+      bizme=sum(min(0d0,d(trades)))+min(0d0,d(17)-d(216))
+     &     +min(0d0,d(216))
       end

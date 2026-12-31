@@ -24,11 +24,9 @@ taxsimid,year,state,mstat,page,depx,pwages,mortgage,idtl,opt1,opt1v,mtr,sage,ltc
 14,1985,21,2,35,0,5500,3600,2,0,0,85,0,0,0,0
 # 15: federal tax due. Maryland 6700 taxable, 90 + 5% of 3700 = 275.
 15,1986,21,1,35,0,10000,2500,2,0,0,85,0,0,0,0
-# 16-17: 3500 - 2480 - 800 = 220, tax 4.40. Claimed in 1981:
-# 3200 - 2300 = 900, tax 18.
-16,1986,21,1,35,0,3500,2500,2,49,50,85,0,0,0,0
+# 17: claimed in 1981. 3200 - 2300 = 900, tax 18.
 17,1981,21,8,35,0,3200,2400,2,0,0,85,0,0,0,0
-# 18: forced federal standard 4.40. 19: form mode gives 4 as in row 1.
+# 18: forced federal standard, 3500 - 2480 - 800 = 220, tax 4.40. 19: form mode gives 4 as in row 1.
 18,1986,21,1,35,0,3500,2500,2,51,1,85,0,0,0,0
 19,1986,21,1,35,0,3500,2500,2,88,1,85,0,0,0,0
 # 20-25: around 5.005 of state tax, the deduction stays 2475.

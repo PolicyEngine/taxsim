@@ -358,13 +358,15 @@ c income line before rounding it to a whole dollar.
       double precision tabagi
       logical claim
       integer mtr,i49,k,iyr,law
+      double precision biz(211:215)
+      common/nybiz/biz
       common/xcom/x
       common/mtrstep/fdiff,mtr
       step=0d0
       step(mtr)=fdiff
       iyr=int(d(101))
-      profit(:,1)=[x(53),d(211),d(212)]
-      profit(:,2)=[x(54),d(214),d(215)]
+      profit(:,1)=[x(53),biz(211),biz(212)]
+      profit(:,2)=[x(54),biz(214),biz(215)]
 c Option 87 has already replaced the federal SE tax. Option 79
 c may pair this worksheet with a different federal year's rules.
       fedded=0d0

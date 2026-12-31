@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,ssemp,pbusinc,sbusinc,opt1,opt1v,opt2,opt2v
+# New York 2021, whole dollars. A business that option 49 leaves out
+# still owes self-employment tax, so half of it stays deducted.
+# 80000 * .9235 * .153 / 2 = 5652. 50000 - 5652 - 8000 = 36348, table
+# line 36325: 1042 + .0597 * (36325 - 21400) = 1933.
+1,2021,33,1,35,0,50000,0,80000,0,88,1,49,211
+# The next line of the table, and one more cent of wages stays on it.
+2,2021,33,1,35,0,50049.49,0,80000,0,88,1,49,211
+# A loss of 8000 left out beside a profit of 10000: the tax is on
+# 2000, half of it 141. 50000 - 141 - 16050 = 33809, table line
+# 33825: 1202 + .059 * (33825 - 27900) = 1552.
+3,2021,33,2,35,35,40000,10000,0,-8000,88,1,49,214

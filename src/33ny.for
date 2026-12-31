@@ -2,12 +2,16 @@
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),statec(255)
       common/data51/d51
+      common/nybiz/biz(211:215)
       common /psubr/ dummy(13),extnd(0:100)
       dimension raw(255)
 c IT-196 and IT-214 use the expenses paid on this return.
 c The standard trial can clear d(51), so keep its original
 c value for the credit unless option 49 left it out.
+c The self-employment tax of 2021 (IT-201 worksheet) still counts
+c a business that option 49 leaves out of income.
       d=raw
+      biz=raw(211:215)
       i=int(extnd(49))
       if(any(i.eq.[51,56,66])) d(i)=0d0
 c IT-214 and the 1979 deduction use household income.

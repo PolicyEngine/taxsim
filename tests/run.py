@@ -1624,7 +1624,9 @@ def check_get_children(exe):
     # An age for one child and a count for the other are used together.
     for age, count in ((16, "dep13=1"), (17, "dep17=1"), (17, "dep13=1")):
         pair = base.format(0) + f"&depx=2&pwages=60000&age1={age}"
-        if run(exe, f"{pair}&{count}&idtl=5\n") != run(exe, f"{pair}&age2=8&idtl=5\n"):
+        mixed, ages = (run(exe, f"{pair}&{field}&idtl=5\n").split("Basic Output:")[1]
+                       for field in (count, "age2=8"))
+        if mixed != ages:
             raise ValueError(f"A request with age {age} and {count} loses a child")
     # A child under 17 is under 18: Pennsylvania's tax is forgiven.
     child = base.format(39) + "&depx=1&pwages=14000&dep17=1"

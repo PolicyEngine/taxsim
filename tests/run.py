@@ -1617,6 +1617,14 @@ def check_get_children(exe):
     young = base.format(0).replace("2024", "2021") + "&depx=2&pwages=60000&age1=2&age2=18"
     if run(exe, young + "&dep6=1&dep13=1&dep17=1&dep18=2&idtl=5\n") != run(exe, young + "&idtl=5\n"):
         raise ValueError("Counts change a web request that gives ages")
+    # With an age for one of two children the counts say more.
+    both = base.format(33) + "&depx=2&pwages=60000&dep6=1&dep13=2&dep17=2&dep18=2"
+    if run(exe, both + "&age1=5&idtl=5\n") != run(exe, both + "&idtl=5\n"):
+        raise ValueError("One age of two takes the counts out of a web request")
+    # A child under 17 is under 18: Pennsylvania's tax is forgiven.
+    child = base.format(39) + "&depx=1&pwages=14000&dep17=1"
+    if run(exe, child + "&idtl=5\n") != run(exe, child + "&dep18=1&idtl=5\n"):
+        raise ValueError("dep17 without dep18 loses a child in a web request")
     # A blank count is absent, and text in quotes isn't a field.
     count = base.format(6) + "&depx=1&pwages=60000&dep18=1"
     for extra in ("&dep17=", "&PARAMS=%22dep6%3D0,dep17%3D0%22"):

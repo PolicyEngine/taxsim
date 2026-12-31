@@ -109,11 +109,35 @@ c this value.
 c The shared block has another name for child care costs.
          childc=childcare
 c A web form can send every field, so only a positive age or count
-c says how old the children are. Ages win over counts.
-         agevars=max(age1,age2,age3,age4,age5,age6,age7,age8,age9,
-     &               age10).gt.0
-         depvars=.not.agevars.and.
-     &           max(dep6,dep13,dep17,dep18,dep19).gt.0
+c says how old the children are. Ages win over counts if every
+c dependent has one.
+         nage=0
+         if(age1.gt.0) nage=nage+1
+         if(age2.gt.0) nage=nage+1
+         if(age3.gt.0) nage=nage+1
+         if(age4.gt.0) nage=nage+1
+         if(age5.gt.0) nage=nage+1
+         if(age6.gt.0) nage=nage+1
+         if(age7.gt.0) nage=nage+1
+         if(age8.gt.0) nage=nage+1
+         if(age9.gt.0) nage=nage+1
+         if(age10.gt.0) nage=nage+1
+         depvars=max(dep6,dep13,dep17,dep18).gt.0.and.nage.lt.depx
+         agevars=nage.gt.0.and..not.depvars
+         if(depvars) then
+            age1=0
+            age2=0
+            age3=0
+            age4=0
+            age5=0
+            age6=0
+            age7=0
+            age8=0
+            age9=0
+            age10=0
+         endif
+c A child under 13 or 17 is also under 18.
+         if(depvars.and.dep18.lt.0) dep18=max(dep6,dep13,dep17)
 c Name the counts in the request, as a CSV header does.
          if(depvars) then
             if(dep6.ge.0)  dnames(1)='dep6'

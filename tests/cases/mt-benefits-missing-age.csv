@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,idtl
 4,1994,27,2,0,62,7000,13000,12000,24000,2
 5,1994,27,2,63,0,0,45000,0,24000,2
 6,1994,27,2,0,63,45000,0,0,24000,2
-# 7-8. Both ages are given, 40 or 41: the older spouse has all of the benefits.
+# 7-8. An age of 40 still counts as not given here. 41 is given: the older spouse has all of the benefits.
 7,2019,27,2,63,40,0,45000,0,24000,2
 8,2019,27,2,63,41,0,45000,0,24000,2
 # 9. Without a pension in 2022: (45000 - 5090 - 2710) x 6.75% - 602.50 = 1908.50.

@@ -281,8 +281,8 @@ contributions from excluded net operating losses.
 
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
-older, or to the only spouse of 62 or older, and to each spouse by half
-otherwise.
+older, or to the only spouse of 62 or older if both ages are given, and to each
+spouse by half otherwise. An age of 40 counts as not given.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship

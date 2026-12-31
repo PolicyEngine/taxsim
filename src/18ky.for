@@ -401,7 +401,8 @@ c loss uses up all income.
 c Deductions                                                                    
       stded = ded(law)
       if(law.ge.1982.and.law.le.1986) then                                      
-        char=merge(0d0,d(58),i49.eq.58)+d(59)
+        char=merge(0d0,d(58),i49.eq.58)
+     &      +merge(0d0,d(59),i49.eq.59)
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            

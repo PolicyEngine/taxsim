@@ -3,8 +3,6 @@ c No income tax 2021+
       implicit double precision (A-H,O-Z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -14,6 +12,7 @@ c This line is in here to avoid unused variable error
       if(comnew(2).lt.-65435.876) then                                          
          continue                                                               
       endif                                                                     
+      call omitid(data)
       divoff=merge(0d0,.001d0,ispuf)
       rt=.06                                                                    
       mst = int(data(2))                                                        
@@ -57,7 +56,7 @@ c TCA 67-2605, later 67-2-104(b). The all-source income limit
 c includes alimony separately from the shared household income.
       if(law.le.2020.and.data(9).gt.0d0) then
          total=data(159)-divoff
-         if(int(extnd(49)).ne.21) total=total+max(0d0,data(21))
+         total=total+max(0d0,data(21))
          select case(law)
          case(:1977)
             cap=merge(6000d0,4800d0,mst.eq.2)

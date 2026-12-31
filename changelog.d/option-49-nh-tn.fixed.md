@@ -1,0 +1,1 @@
+Option 49 now excludes omitted interest and dividends in New Hampshire (1977–2024) and Tennessee (1977–2020), reducing excess tax, and corrects Tennessee seniors’ exemptions when omitted income or losses made tax too high or too low.

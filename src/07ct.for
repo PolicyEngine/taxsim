@@ -171,8 +171,6 @@ c losses over the federal limit. c(239) is the unrounded net
 c before the addback in c(226). Either net can cross the cap.
       business=0d0
       if(i.ne.17) business=lineup(p1)+lineup(p2)
-c Without the spouse share, round the combined profit once.
-      if(i.eq.216) business=lineup(d(17))
       do k=5,9
          business=business+lineup(e(item(k)))
       enddo

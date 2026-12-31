@@ -15,7 +15,7 @@ taxsimid,year,state,mstat,page,sage,pwages,dividends,intrec,pensions,psemp,ssemp
 8,2025,39,1,45,0,50000,0,60000,0,0,0,0,0,0,49,11,2
 9,2025,39,2,45,45,60000,0,0,0,-5000,5000,0,0,0,49,17,2
 10,2025,39,2,45,45,59000,0,0,0,1000,5000,0,0,0,49,216,2
-# CT Table A: round 0.51 + 0.51 together to 1. The form reaches
-# 48000, keeping the full 24000 exemption and 15% credit.
-# (400 + 4000.02 * .045) * .85 = 493.0008 before CSV rounding.
+# CT Table A: 0.51 and 0.51 round to 1 each, as without the option.
+# The form reaches 48001, the first step, where TAXSIM takes off
+# half of the 1000: (400 + 4500.02 * .045) * .85 = 512.1258.
 11,2024,7,2,45,45,47999,0,0,0,.51,.51,0,0,0,49,216,2

@@ -1,5 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,ltcg,transfers,mtr,idtl,opt1,opt1v,opt2,opt2v,pensions,intrec
-# mtr 11 spreads its cent over both wages, and option 49 leaves the first out. No line of the form changes, so the table stays as it is.
+# mtr 11 spreads its cent over both wages. Both stay in the return.
+# Printed: 83 + 433 - 58 = 458. Default: .02*8800 - 93.98 +
+# .034*19800 - 241.57 - 58 = 455.65. (2 + 2*3.4)/3 = 2.93%.
 1,2020,4,2,35,36,11000,22000.00333333,0,0,4584.51,11,2,49,85,88,1,0,0
 2,2020,4,2,35,36,11000,22000.00333333,0,0,4584.51,11,2,49,85,0,0,0,0
 3,2020,4,2,35,36,11000,22000,0,0,4584.51,11,2,49,85,88,1,0,0

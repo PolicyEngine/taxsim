@@ -43,8 +43,8 @@ c Use statax's private copy. Line 4 needs both the total and
 c its split. Schedule SP removes the CSV dividend marker below.
       i=int(extnd(49))
       if(i.eq.17) d(216)=0d0
-c Omitting the spouse's share leaves the total with the filer.
-      if(any(i.eq.[11,12,14,17,20,72,211,212,214,215,216])) d(i)=0d0
+c At 216 the couple's total stays, so the spouse's share does too.
+      if(any(i.eq.[11,12,14,17,20,72,211,212,214,215])) d(i)=0d0
       if(i.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
        d17 = d(17)+d(211)+d(214)+d(212)+d(215)                   
        proper=c(8)
@@ -209,6 +209,8 @@ c pairs PA with 2021, strip the temporary federal expansion.
      &         pct=cdccrate(2022,base,childtol(d,c,law,.false.,0d0))
             chcr=pct*cost
          endif
+c The allowed credit tests eligibility only. Scale line 9a too.
+         chcr=chcr*max(0d0,1d0-extnd(57))
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)
          if(law.eq.2022) chcr=.30d0*chcr
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)

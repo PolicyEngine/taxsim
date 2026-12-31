@@ -31,12 +31,13 @@ c and must beat the others by more than lost digits.
 c Option 49 takes an amount out of the Arkansas return too, as if the
 c input were 0. nlaw has put it back in d. Wages (11) go with each
 c spouse's (85 and 86), and unemployment pay (82) with the spouse's
-c (180). arcalc has done the same for 17, 85, 86, 180, 211, 212 and
-c 214 to 216, with option 49 off. The dividend increment of the CSV
-c reader stays, and so do counts and ages.
+c (180). arcalc handles 17, 211, 212, 214 and 215 with option 49
+c off. Keep individual shares of totals. The dividend increment of
+c the CSV reader stays, and so do counts and ages.
       dd=d
       i49=int(extnd(49))
-      if(in(i49,11,99).or.any(i49.eq.[124,213])) then
+      if((in(i49,11,99).or.any(i49.eq.[124,213])).and.
+     &   .not.any(i49.eq.[85,86,180,216])) then
          dd(i49)=0d0
          if(i49.eq.11) dd(85:86)=0d0
          if(i49.eq.82) dd(180)=0d0
@@ -96,7 +97,7 @@ c It gives up the exemption, and under 65 its credit is zero.
 c The default smooths the regular tax, but not the low income
 c tables. If the marginal pass goes from one to the other, take the
 c change from the printed amounts of both. rows is false where no
-c printed row applies. tcalc has two trials, and arcalc two runs.
+c printed row applies. Keep each trial and run separate.
          if(rows) then
             k=1
             if(d(4).eq.-1d0) k=2
@@ -116,18 +117,11 @@ c printed row applies. tcalc has two trials, and arcalc two runs.
       return
       end
 
-c tcalc, but Arkansas gets a return of its own when option 49 leaves
-c out one spouse's wages (85, 86) or unemployment pay (180), business
-c income (211, 212, 214, 215) or self-employment income (17 with the
-c spouse's part, or that part, 216). The federal income, care credit
-c and itemized deductions that Arkansas starts from still count that
-c income or half of its self-employment tax then. So run the whole
-c return with the input at 0 and option 49 off first. The spouse's
-c unemployment pay (180) is part of the household's (82), which falls
-c by it, also when the file gives the household's pay in ui. The federal
-c passes that follow deduct that Arkansas tax, trial by trial
-c (statax), and the Arkansas results of the first run are put back
-c at the end.
+c Option 49 at 85, 86, 180 or 216 names a share of wages,
+c unemployment pay or self-employment income. Keep the total
+c and both columns in Arkansas, exactly as without option 49.
+c Only whole inputs need a separate Arkansas calculation. Use its
+c tax in each federal trial and restore its results at the end.
       subroutine arcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
@@ -142,19 +136,22 @@ c at the end.
       i49=int(extnd(49))
 c Option 51=4 calculates no state tax.
       if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
-     &   [17,85,86,180,211,212,214,215,216]).or.
+     &   [17,211,212,214,215]).or.
      &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
          call tcalc(d,lawyr)
          return
       endif
-      dd=d
-      if(i49.eq.216) dd(17)=dd(17)-dd(216)
-      if(i49.eq.17) dd(216)=0d0
-      if(i49.eq.180) dd(82)=dd(82)-dd(180)
-      dd(i49)=0d0
-      if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
       opt49=extnd(49)
+      call federal(d)
+      st=stsave
+      c(74)=tax
+      contains
+      subroutine federal(input)
+      double precision input(255)
       extnd(49)=0d0
+      dd=input
+      if(i49.eq.17) dd(216)=0d0
+      dd(i49)=0d0
       mode=1
       itry=0
       call tcalc(dd,lawyr)
@@ -164,10 +161,9 @@ c Option 51=4 calculates no state tax.
       ntry=itry
       mode=2
       itry=0
-      call tcalc(d,lawyr)
+      call tcalc(input,lawyr)
       mode=0
-      st=stsave
-      c(74)=tax
+      end subroutine federal
       end
 
 c Ark. Code 26-51-301(b): "exempt from state individual income tax"
@@ -973,6 +969,8 @@ c c(205:206) are each spouse's earnings before option 49.
       else
          chcr=.2*c(197)
       endif
+c Apply option 57 to the separate 2021 calculation too.
+      if(d(101).ge.1987) chcr=chcr*max(0d0,1d0-extnd(57))
 
 c AR1000F line 7A grants each filer a personal credit, including
 c a dependent filing their own return (sec. 26-51-501(a)(1)).

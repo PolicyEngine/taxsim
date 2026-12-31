@@ -262,7 +262,7 @@ c state income tax is an allowable deduction after 1980
         deduc=max(stded,xitded)                                                 
       else
         charity=merge(gift20,c(23),law.eq.2020)
-        deduc=max(stded+.25d0*charity,xitded)
+        deduc=max(stded+azgiftrate(law)*charity,xitded)
       endif
       taxinc=max(agi-deduc,0d0)
       filed=int(extnd(88)).eq.1.and.law.ge.2018
@@ -797,6 +797,17 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       azband=bandtop(hy,hy-eicdiv()/stflate(d),top,0d0,d)
       end
 
+c Share of the gifts added to the standard deduction: Form 140,
+c page 3, line 7C of each year.
+      double precision function azgiftrate(law)
+      implicit double precision(a-h,o-z)
+      azgiftrate=.25d0
+      if(law.eq.2022) azgiftrate=.27d0
+      if(law.eq.2023) azgiftrate=.31d0
+      if(law.eq.2024) azgiftrate=.33d0
+      if(law.ge.2025) azgiftrate=.34d0
+      end
+
       subroutine aztax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -835,6 +846,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),tab(2,7)        
       dimension ptabs(2,22),ptabm(2,22)
+      double precision azgiftrate
 
       data ptabm /                                                             
      & 2500,502, 2650,479, 2800,457, 2950,435, 3100,412,
@@ -907,7 +919,7 @@ c even when the federal standard deduction is taken.
       if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
 
 c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+.25*c(23),xitded) 
+      deduc = max(stded+azgiftrate(law)*c(23),xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else

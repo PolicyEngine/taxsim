@@ -906,8 +906,9 @@ c just below the next bracket, including the $75,000 break.
       else
          br=rate(law)
          tax=br*amount
-c Removing the dividend marker exposes exact half-cent ties.
-         if(int(extnd(49)).eq.12.and.tax.gt.0d0) tax=rndup(tax)
+c Couples already remove the marker even without option 49.
+         if(int(extnd(49)).eq.12.and.d(2).ne.2d0.and.tax.gt.0d0)
+     &      tax=rndup(tax)
       endif
       end subroutine bracket
       end

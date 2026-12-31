@@ -170,6 +170,10 @@ c Calculation of Tax
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
       statax=taxinc*rate(law)                                                   
       if(law.eq.1979)statax=statax*.85                                          
+c Only replace a marker that federal AGI would have included.
+      if(int(extnd(49)).eq.12.and.statax.gt.0d0.and.
+     &   iexyr.ge.1987.and.iexyr.ne.2001.and.iexyr.ne.2002)
+     &   statax=rndup(statax)
       taxbc=statax
 c Credits                                                                       
 c Credit before 1981                                                            
@@ -367,6 +371,10 @@ c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
       statax=taxinc*rt                                                   
+      iyr=int(d(101))
+      if(int(extnd(49)).eq.12.and.statax.gt.0d0.and.
+     &   iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
+     &   statax=rndup(statax)
       taxbc=statax
 
 c Credits                                                                       

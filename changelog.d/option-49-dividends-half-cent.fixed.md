@@ -1,0 +1,1 @@
+With option 49 set to 12, exact half cents could leave tax a cent too low in Indiana (1977–2025) and Ohio (1977–2020) when federal income included the dividend marker, or a cent too high for Kentucky couples whose joint return won from 2018 through 2025.

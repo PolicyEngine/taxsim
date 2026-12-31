@@ -46,7 +46,8 @@ c rates from
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
-      logical in,eligible
+      logical in,eligible,omitted
+      common /psubr/ dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -206,7 +207,11 @@ c Retirement income Credit
       data sentab/500.0d0, 0.0d0, 1500.0d0, 25.0d0, 3000.0d0,                   
      & 50.0d0, 5000.0d0, 80.0d0, 8000.0d0, 130.0d0, 1.e20, 200.0d0/             
 
-      rt=0.                                                                     
+c Only replace a marker that federal AGI would have included.
+      iyr=int(d(101))
+      omitted=int(extnd(49)).eq.12.and.iyr.ge.1987.and.
+     &        iyr.ne.2001.and.iyr.ne.2002
+      rt=0.
       mst = int(d(2))                                                        
       sep = 1      
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -348,12 +353,14 @@ c exemption credit - nonrefundable
       if(law.le.1981) then                                                      
 c years before 1982                                                             
         call look(tab77,taxinc,6,n,statax,1.0d00,0.0d0,rt,d)                 
+        if(omitted.and.statax.gt.0d0) statax=rndup(statax)
         taxbc=statax
         statax = max(0.0d0,statax-regcr)
         call ohjoin(d,c,statax,law,busded)
 c 1982                                                                          
       else if(law.eq.1982) then                                                 
         call look(tab,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                   
+        if(omitted.and.statax.gt.0d0) statax=rndup(statax)
         taxbc=statax
         statax = max(0.0d0,statax-regcr)                                        
         call ohjoin(d,c,statax,law,busded)
@@ -365,6 +372,7 @@ c   method 1
         dedy=350*(d(7)+d(8))                                              
         y=max(0.0d0,y-dedy)                                                     
         call look(tab,y,8,n,stax1,1.0d00,0.0d0,rt,d)  
+        if(omitted.and.stax1.gt.0d0) stax1=rndup(stax1)
         taxbc=stax1
         if(law.eq.1983)stax1 = stax1-regcr                                      
         if(law.ne.1983)stax1 = max(0.0d0,stax1-regcr)                           
@@ -374,6 +382,7 @@ c         this is calculated after credits are subtracted
 c         method 2                                                              
         dedtx=20.*(d(7)+d(8))                                             
         call look(tab,taxinc,8,n,stax2,1.0d00,0.0d0,rt2,d)
+        if(omitted.and.stax2.gt.0d0) stax2=rndup(stax2)
         gross2=stax2
         if(law.eq.1983)stax2 = stax2-regcr-dedtx                                
         if(law.ne.1983)stax2 = max(0.0d0,stax2-regcr-dedtx)                     
@@ -463,6 +472,7 @@ c tminus excludes band tops. Keep the unrounded tax base.
           endif
         endif
         statax = statax + statb
+        if(omitted.and.statax.gt.0d0) statax=rndup(statax)
         taxbc=statax           
 c nonrefundable joint filing credit
         statax = max(0.0d0,statax - regcr)

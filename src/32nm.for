@@ -1242,6 +1242,9 @@ c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
 c PIT-1 line 10 uses federal Schedule A lines 5d and 5e,
 c including the federal year's limit and phaseout (option 79).
          xline1 = d(50)
+c NMSA 7-2-2(N)(2) adds back income and sales taxes. When option
+c 49 leaves out the income tax, only a sales tax is on line 5d.
+         if(int(extnd(49)).eq.50) xline1=max(0d0,c(217)-d(51)-d(54))
          xline2 = c(217)
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2

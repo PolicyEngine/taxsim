@@ -17,9 +17,8 @@ cap in `c(217)` and the allowed amount in `c(215)`. Maine removes
 `c(215)` from `c(24)` regardless of the income or sales tax election.
 Even on the first pass, before `d(50)` and the sales tax election
 in `c(208)` are populated, line 5e can include estimated sales tax.
-Option 49 excludes omitted property lines from the addback. Option 79
-shifts the Maine year while the federal year determines which taxes
-are included in `c(215)`.
+Option 79 shifts the Maine year while the federal year determines
+which taxes are included in `c(215)`.
 
 | Schedule 2 | Line 5 cap | Phaseout starts for single or separate / joint / head |
 |---|---:|---:|

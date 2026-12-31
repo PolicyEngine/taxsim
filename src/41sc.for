@@ -26,16 +26,13 @@ c and with it what the dividend added there.
 c SC1040 additions and capital gain subtraction, both schedules.
       subroutine scmods
       integer sep,fedyr
-      i49=int(extnd(49))
       sep=1
       if(d(2).eq.3d0.or.d(2).eq.6d0) sep=2
 
 c Act 189 sec. 62. Only from 1993 does a short loss reduce
-c the base (IL 93-18). nlaw has restored the omitted input.
-      glong=d(70)
-      if(i49.eq.70) glong=0d0
-      if(i49.ne.88) glong=glong-d(88)
-      if(law.ge.1993.and.i49.ne.68) glong=glong+min(0d0,d(68))
+c the base (IL 93-18).
+      glong=d(70)-d(88)
+      if(law.ge.1993) glong=glong+min(0d0,d(68))
       rate=0d0
       if(law.eq.1990) rate=.14d0
       if(law.ge.1991) rate=.29d0
@@ -56,10 +53,7 @@ c c(177) retains the federal standard deduction including age.
       fsded=c(177)
       if(sep.eq.2) fsded=0d0
       prop=d(51)+d(54)
-      if(i49.eq.51) prop=prop-d(51)
-      if(i49.eq.54) prop=prop-d(54)
       paid=max(0d0,d(50))
-      if(i49.eq.50) paid=0d0
       if(fedyr.ge.2018) then
 c Schedule A line 5e already applies the federal year's cap
 c and phaseout. Property uses the available room first.
@@ -236,12 +230,8 @@ c
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
       if(law.le.1984) then                                                      
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
-        iexyr=int(d(101))
-        if(int(extnd(49)).eq.14) iexyr=law
-        agi=c(2)+divexc(d,c,iexyr)+max(0.0d0,d(82)-
+c The exclusion to add back is the federal year's.
+        agi=c(2)+divexc(d,c,int(d(101)))+max(0.0d0,d(82)-
      &    c(78))
         call sccg(cg,d)        
         agi=agi-max(0.0d0,c(6))+max(0.0d0,cg)                              
@@ -274,10 +264,7 @@ c https://www.dor.sc.gov/sites/dor/files/forms/Sc1040Instr_2020.pdf
 c Sections 12-6-1170(A),(B). Limit each owner's income before
 c reducing that person's age deduction, as in sctax22.
       if(law.ge.1983) then
-c Option 49 can leave a pension out of income.
          pension=d(20)+d(72)
-         i49=int(extnd(49))
-         if(i49.eq.20.or.i49.eq.72) pension=pension-d(i49)
          call penalloc(d,pension,55,pent,pens)
          capt=pnsion(law)
          caps=pnsion(law)
@@ -303,9 +290,9 @@ c Social Security amount if taxed by Federal
 c QBI must be added back 2022+
       if(law.ge.2021) agi=agi+c(181)
       
-c The 2022 rebate replays 2021 law. Subtract only a refund that
-c is in federal income. Option 49 can leave it out.
-      if(int(extnd(49)).ne.22) agi=agi-d(22)
+c The 2022 rebate replays 2021 law. Subtract the refund that
+c is in federal income.
+      agi=agi-d(22)
 
       statax=0d0
       if(law.le.1983.and.d(9).gt.0) then
@@ -384,13 +371,9 @@ c Separate itemizers have no standard deduction on the worksheet.
 c From 2018 Schedule A line 5e caps the tax. Property goes first.
             if(sep.eq.2.and.int(d(101)).ge.2018) then
                prop=d(51)+d(54)
-               if(int(extnd(49)).eq.51) prop=prop-d(51)
-               if(int(extnd(49)).eq.54) prop=prop-d(54)
                tx=min(tx,max(0d0,c(215)-prop))
             endif
           endif
-c Option 49 kept this tax out of the federal deduction.
-          if(int(extnd(49)).eq.50) tx=0d0
         endif
 c For 2003, this adjustment is necessary due to                                 
 c a federal law change not adopted by South Carolina                            
@@ -448,8 +431,7 @@ c (IRC 152(b)(1)).
         endif
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.
-        roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0
-     &          .and.int(extnd(49)).ne.70)
+        roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0)
         if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
 c Separate itemizers round to dollars with option 88. Rounding to
@@ -467,9 +449,7 @@ c the form. Round straight from income without the dividend.
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
-c With option 49 at 50 no state tax is deducted, so nothing cycles.
            if(c(26).gt.0d0.and.tx.eq.0d0.and.c(24).lt.c(177)
-     &        .and.int(extnd(49)).ne.50
      &        .and.int(extnd(51)).ne.2) then
               sclose=scform
               scform=.false.
@@ -668,10 +648,7 @@ c      agi=agi-disab(d,c,law)
 
 c retirement exclusion 
 
-c Option 49 can leave a pension out of income.
       pension=d(20)+d(72)
-      i49=int(extnd(49))
-      if(i49.eq.20.or.i49.eq.72) pension=pension-d(i49)
       call penalloc(d,pension,55,pent,pens)
       if(d(205).ge.65) then 
          pendedt=twn(pent,0d0,10000d0)
@@ -717,10 +694,8 @@ c QBI,addsen,stded does not conform to OBBB.
 c CapGain,SocSec,Pension,PE
       ssben=c(79)
 c SC1040 line f, SC Code 12-6-1120(2): subtract a state income tax
-c refund in federal income. Option 49 can leave it out of c(29).
-      refund=d(22)
-      if(int(extnd(49)).eq.22) refund=0d0
-      subtr=dedgan+exemp+child6x+age65x+pended+ssben+refund
+c refund in federal income.
+      subtr=dedgan+exemp+child6x+age65x+pended+ssben+d(22)
       taxinc=max(0.0d0,c(29)+add-subtr)
 c Whole dollars on the form (SC1040 booklet, "Rounding"). By default
 c keep parts of a cent, as through 2021: rounding would spoil the
@@ -731,7 +706,7 @@ c scgap is what whole dollars would add to that trial: tcalc.for
 c counts it when it compares the two.
       scgap=0d0
       roundsc=int(extnd(88)).le.0.or.c(26).eq.0d0.or.tx.gt.0d0.or.
-     &        c(24).ge.c(177).or.i49.eq.50.or.
+     &        c(24).ge.c(177).or.
      &        int(extnd(51)).eq.2.or.
      &        (law.eq.2025.and.int(d(101)).ge.2025.and.
      &         sep.eq.1.and.wcent(c(24),d).lt.c(177))

@@ -9,7 +9,7 @@ c guessed at gr,dstdadd,dstded
       common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      double precision idbasic,idproperty
+      double precision idbasic
       common/idround/resid(0:4,0:1)
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -166,8 +166,7 @@ c They differ only with option 79.
 c Before 1979 the federal exemption includes a claimed filer
 c and age. Neither counts under Idaho's 1987 law.
       dep87=law.eq.1987.and.iyr.le.1978.and.
-     &      d(105).gt.0d0.and.int(extnd(49)).ne.105
-      i49=int(extnd(49))
+     &      d(105).gt.0d0
       phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
@@ -183,7 +182,7 @@ c Keep taxable benefits on the same basis as federal AGI.
      &      taxable=taxable+(agi-(c(2)-agimill(iyr)))
       endif
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
-      if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
+      if(law.ge.2018.and.d(101).ge.1987d0
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
          divoff=.001d0
          if(int(d(101)).gt.2025)
@@ -203,7 +202,7 @@ c dollar limits to Form 2441 earnings, even under option 79.
       endif
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
-        if(.not.idyears.or.i49.ne.22) agi=agi-d(22)
+        agi=agi-d(22)
         agi=agi-d(38)
 c Wages from jobs credit                                                        
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
@@ -213,7 +212,6 @@ c 2020 unemployment compensation taxes in full
       if(law.eq.2020) agi = agi+d(82)-c(78)
 c Deductions                                                                    
       sitax=d(50)
-      if(idyears.and.i49.eq.50) sitax=0d0
       usitded=c(30)
 c Law79 leaves gifts out of Schedule A on the standard trial
 c and in automatic mode when it takes a nonitemizer allowance.
@@ -228,7 +226,7 @@ c and in automatic mode when it takes a nonitemizer allowance.
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
          if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
-     &      c(215)-idproperty(d)))
+     &      c(215)-(d(51)+d(54))))
       endif
       xitded = max(0.d0,usitded-sitax)
       if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
@@ -268,7 +266,7 @@ c separate filer's spouse itemizes, so 63(c)(6) allows none.
          if(nsd.ne.2) add=750d0
          stded=zbrack(nsd,law)/sep
 c Use law87 earnings before the federal basic deduction cap.
-         if(d(105).gt.0d0.and.i49.ne.105)
+         if(d(105).gt.0d0)
      &      stded=min(stded,max(500d0,depearn))
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
@@ -322,7 +320,7 @@ c A separate filer adds the married amount, 1,350 in 2021.
 c Form 40 for 2021, line 16 worksheet, step 6: cash gifts of up to
 c $300, or $600 on a joint return, are added.
       gifts=0d0
-      if(law.eq.2021.and.int(extnd(49)).ne.58) then
+      if(law.eq.2021) then
          gifts=twn(d(58),0d0,merge(600d0,300d0,mst.eq.2))
          stded=stded+gifts
       endif
@@ -510,24 +508,12 @@ c line 20 (2019 or 2020) with current tax before credits.
       return 
       end
 
-c Property taxes on the federal Schedule A. Option 49 can leave one of
-c the two out there.
-      double precision function idproperty(d)
-      implicit double precision(a-h,o-z)
-      dimension d(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      idproperty=0d0
-      if(int(extnd(49)).ne.51) idproperty=d(51)
-      if(int(extnd(49)).ne.54) idproperty=idproperty+d(54)
-      end
-
       subroutine idtax22(d,c,statax,law)                                  
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
-      double precision idbasic,idproperty
+      double precision idbasic
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -592,7 +578,7 @@ c     AGI
 c Basically federal agi definition                                              
       agi=c(2)      
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
-      if(d(101).ge.1987d0.and.int(extnd(49)).ne.12
+      if(d(101).ge.1987d0
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
          divoff=.001d0
          if(int(d(101)).gt.2025)
@@ -619,7 +605,7 @@ c Deductions
 c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
 c what it leaves on Schedule A after the property taxes.
       if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
-     &   c(215)-idproperty(d)))
+     &   c(215)-(d(51)+d(54))))
       xitded = max(0.d0,usitded-sitax)
 
 c Filing follows the state year's basic deduction even when
@@ -809,8 +795,7 @@ c Other filers must file at the threshold itself.
 c Form 40 and Form 1040 Chart A count gross receipts and gains.
 c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
-c Option 49 has restored d(12) by the state filing test. Remove
-c only the CSV dividend marker, including in projected years.
+c Remove only the CSV dividend marker, including in projected years.
       divoff=merge(0d0,.001d0,ispuf)
       lawst=int(d(101))+int(extnd(79))
       if(lawst.gt.2025) then

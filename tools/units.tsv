@@ -129,7 +129,6 @@ idtax22	13id.for
 idtax77	13id.for
 idbasic	13id.for
 idmustfile	13id.for
-idproperty	13id.for
 ileic	14il.for
 iltax	14il.for
 iltax21	14il.for
@@ -197,7 +196,6 @@ mdtax77	21md.for
 mdworksheets	21md.for
 propscale	21md.for
 stepmd	21md.for
-giftinc	22ma.for
 cbdiv	22ma.for
 cbgain	22ma.for
 cblimit	22ma.for
@@ -329,12 +327,9 @@ okitems	37ok.for
 oktax	37ok.for
 oktax22	37ok.for
 oktax77	37ok.for
-orbenefit	38or.for
-orcents	38or.for
 ordepstd	38or.for
 orgcred	38or.for
 orhalf	38or.for
-orkeep	38or.for
 ortax	38or.for
 ortax22	38or.for
 ortax77	38or.for
@@ -540,7 +535,6 @@ eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
 fagiless	misc.for
-fagimore	misc.for
 gainfix	misc.for
 gainround	misc.for
 fagiround	misc.for

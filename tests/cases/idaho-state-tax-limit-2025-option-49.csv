@@ -1,7 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,proptax,opt1,opt1v
-# Option 49 at 51 leaves the property tax out of Schedule A, so all of
-# the state tax comes off: (130000 - 30000 - 4811) x 5.3% - 145 = 4900.02.
-1,2025,13,1,40,130000,30000,5000,49,51
+# Without property tax all of the state tax comes off:
+# (130000 - 30000 - 4811) x 5.3% - 145 = 4900.02.
 2,2025,13,1,40,130000,30000,0,0,0
-3,2025,13,1,40,180000,30000,2000,49,51
 4,2025,13,1,40,180000,30000,0,0,0

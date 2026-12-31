@@ -379,18 +379,14 @@ c Separate returns keep it: their bands need it at an exact edge.
       if(law.le.1985.and.sep.eq.1) agi=cleanfagi(d,c)
       txp=d(7)                                                               
 c Keep the inputs for Form 1, EIC and Schedule H consistent.
-c nlaw restored the input omitted under option 49.
       hd = d
       hd(51) = d51
       if(.not.ispuf) hd(12) = hd(12) - .001d0
-      i49 = int(extnd(49))
-      if(in(i49,1,255)) hd(i49) = 0.d0
 c Schedule I restores ARRA (2009) and ARPA (2020) unemployment
 c exclusions before Form 1 line 1. See 2009 Form 1, pp. 12-13.
       ui = d(82)
       uirest = 0.d0
       if(law.eq.2009.or.law.eq.2020) then
-         ui = hd(82)
          uirest = ui - c(78)
          agi = agi + ui - c(78)
       endif
@@ -615,10 +611,9 @@ c gives up to $100 for each dependent more than the law.
          depadd=tablk(dept79,9,wiagi,d)
       endif
       if(law.le.1978) then
-c WI subtracts UI and can use the capital loss inputs even
-c when option 49 masked them for the federal calculation.
+c WI subtracts UI and can use the capital loss inputs.
          wiscale=c(166)+max(0d0,d(82))
-c Only an active loss adjustment uses federally masked capital inputs.
+c Only an active loss adjustment uses the capital inputs.
          if(cgsub.gt.0d0)
      &      wiscale=wiscale+abs(d(68))+abs(d(70))
          witol=64d0*epsilon(1d0)*wiscale
@@ -701,14 +696,13 @@ c       if(law.le.1983)xitded=xitded+c(76)
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
 c Wis. Stat. 71.02(2)(f) leaves out section 164 taxes from 1979.
-c Take out those the federal year put in c(30), without an input
-c that option 49 omitted. c(215) has the income or sales tax from
-c 1987 and every tax, capped, from 2018. A standard federal return
-c has no property tax in d(51), but hd(51) keeps it for credits.
+c Take out those the federal year put in c(30). c(215) has the
+c income or sales tax from 1987 and every tax, capped, from 2018.
+c A standard federal return has no property tax in d(51), but
+c hd(51) keeps it for credits.
           taxout=c(215)
           if(lawfed.le.1986) taxout=hd(50)+hd(52)+hd(55)
-          if(lawfed.le.2017) taxout=taxout+hd(54)
-          if(lawfed.le.2017.and.i49.ne.51) taxout=taxout+d(51)
+          if(lawfed.le.2017) taxout=taxout+hd(54)+d(51)
           if(in(lawfed,2009,2010)) taxout=taxout+hd(55)
           xitded=max(0.d0,xitded-taxout)
         endif                                                                   
@@ -759,11 +753,10 @@ c their own wages and business income. Split the rest of AGI
 c evenly. A couple could divide its deductions as it chose (Wis.
 c Stat. 71.02(3)(f)-(g)), so give them where they save most tax:
 c to the higher earner until the two incomes are level. gap is the
-c difference in earnings, less any that option 49 left out of AGI.
+c difference in earnings.
       if(law.le.1985.and.mst.eq.2) then
-        gap=hd(211)+hd(212)-hd(214)-hd(215)
-        if(i49.ne.11) gap=gap+d(85)-d(86)
-        if(i49.ne.17) gap=gap+d(17)-2d0*d(216)
+        gap=hd(211)+hd(212)-hd(214)-hd(215)+d(85)-d(86)
+        gap=gap+d(17)-2d0*d(216)
         ylow=min(max(0d0,.5d0*(agi-abs(gap))),.5d0*taxinc)
         yhigh=taxinc-ylow
         if(law.le.1978) then
@@ -1039,7 +1032,7 @@ c still non-refundable
       if(mst.eq.2) then                                                         
          earh = c(211)
          earw = c(212)
-         call wicouple(d,i49,earh,earw)
+         call wicouple(d,earh,earw)
          earmin = min(earh,earw)                                                
          if(law.ge.1986.and.law.le.1988) then                                   
            twocrd = .025*min(18000.0d0,earmin)                                  
@@ -1185,22 +1178,22 @@ c     Refundable Credits
 c  9.  Wisconsin Homestead Credit                                               
 c Wis. Stat. 71.09(7)(a), then 71.52(5)-(6). Rebuild household
 c income from the adjusted inputs used for Form 1.
-c Federal AGI contains the dividend increment unless suppressed
-c or removed federally by law60/law79 (<=1986) or law87 (2001-02).
+c Federal AGI contains the dividend increment except with PUF
+c or if law60/law79 (<=1986) or law87 (2001-02) removed it.
       bump = .001d0
-      if(ispuf.or.i49.eq.12.or.int(d(101)).le.1986.or.
+      if(ispuf.or.int(d(101)).le.1986.or.
      &   int(d(101)).eq.2001.or.int(d(101)).eq.2002) bump = 0.d0
 c Option 86 replaces Schedule E. Option 89 includes business
 c income in both otherprop and the active business fields.
-      dup89 = extnd(89).gt.0.d0.and.i49.ne.79
+      dup89 = extnd(89).gt.0.d0
       if(law.ge.1987.and.extnd(86).gt.0.d0) then
         dup89 = .false.
         hd(73:78) = 0.d0
         hd(79) = c(8)
         hd(213) = 0.d0
       else if(dup89) then
-c Use the original property income even when option 49 removed
-c the repurposed rent. Subtracting it from d(79) loses cents.
+c Use the original property income. Subtracting the added
+c amounts from d(79) loses cents.
         hd(79) = x(17)
         if(mtr.eq.79) hd(79) = hd(79) + fdiff
       endif
@@ -1213,11 +1206,6 @@ c belongs to the primary beyond the original CSV amounts.
       if(mtr.eq.17) seincr = fdiff
       pse = x(53) + seincr
       pscale = abs(x(53)) + abs(seincr)
-      if(i49.eq.17) then
-        pse = 0.d0
-        pscale = 0.d0
-        hd(216) = 0.d0
-      endif
       hd(17) = pse + hd(216)
       sescale = pscale + abs(hd(216))
 c Apply Schedule D before removing S corporation amounts from
@@ -1227,27 +1215,17 @@ c Wisconsin income under 71.05(1)(f) for 1977-78.
       if(law.le.1986) wiloss = wihloss(hd,hc,law,extnd(17),
      &                                gainscale)
       if(law.le.1978) hd(213) = 0.d0
-c Count the two wage increments at their destinations. The combined
-c slot still includes both wages when only 85 or 86 is suppressed.
+c Count the two wage increments at their destinations.
       pwscale = abs(x(11)) + abs(d(85)-x(11))
       swscale = abs(x(12)) + abs(d(86)-x(12))
       wagescale = pwscale + swscale
-      if(i49.eq.11) then
-        wagescale = 0.d0
-        hd(85:86) = 0.d0
-      endif
-      if(i49.eq.11.or.i49.eq.85) pwscale = 0.d0
-      if(i49.eq.11.or.i49.eq.86) swscale = 0.d0
       earnh = hd(85) + pse + hd(211) + hd(212)
       earns = hd(86) + hd(216) + hd(214) + hd(215)
-c Federal payroll runs before option 49. Preserve each signed
-c business sum for Schedule SE before applying the loss floors.
+c Preserve each signed business sum for Schedule SE before
+c applying the loss floors.
 c Use separate business slots so sstax never needs to recover
 c the primary amount by subtracting the spouse from a total.
-      recalcse = law.ge.1990.and.(i49.eq.11.or.i49.eq.17.or.
-     &         i49.eq.85.or.i49.eq.86.or.i49.eq.211.or.
-     &         i49.eq.212.or.i49.eq.214.or.i49.eq.215.or.
-     &         i49.eq.216.or.hd(216).ne.0.d0.or.mtr.eq.216)
+      recalcse = law.ge.1990.and.(hd(216).ne.0.d0.or.mtr.eq.216)
       if(recalcse) then
         pay = hd
         pay(11) = 0.d0
@@ -1332,7 +1310,7 @@ c added back from 1983 and 1987 respectively (WTB 33, 52).
 c CARES Act sec. 2204. In 2020 only, the nonitemizer amount
 c reduces AGI (capped at $300 / $150 MFS, floored at zero).
       gift = 0.d0
-      if(law.eq.2020.and.c(26).eq.0.d0.and.i49.ne.58) then
+      if(law.eq.2020.and.c(26).eq.0.d0) then
         gift = min(max(0.d0,hd(58)),300.d0/sep)
       endif
       hymod = hymod - hd(27) - hd(30) - almpaid - hmove
@@ -1372,13 +1350,13 @@ c ordinary income. Remove the dividend increment before limiting
 c the loss and use Schedule H's own Form 2441 calculation.
       if(in(law,1987,2017).and.c(6).lt.0.d0) then
 c Start before the state adjustments. Do not cancel restored UI
-c against itself. Federal AGI already honors option 49.
+c against itself.
         before = c(2) - bump - c(6) - c(79)
         hadj = hc(17)
         if(dup89.or.recalcse) then
-c No federal slot excludes the option 89 duplicate or the SE
-c deduction on suppressed pay. Use law87's allowed rent, UI
-c and adjustments with the original property income.
+c No federal slot excludes the option 89 duplicate. Use law87's
+c allowed rent, UI and adjustments with the original property
+c income.
           if(recalcse) then
             fedse = .5d0*c(175)
             if(in(law,2011,2012)) fedse = c(214)

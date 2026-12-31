@@ -9,8 +9,6 @@
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),eld1(2,4), eld2(2,4)                      
       dimension ptab(2,9),rate(1977:last)
       dimension  crmax(2011:2022,0:2), ymax(2011:2022,0:2)                      
@@ -60,7 +58,7 @@ c added top bracket without access to any docs
       rt = rate(law)                                                            
       mst = int(d(2))
 c The standard trial saves property tax separately from d(51).
-      paid=merge(0d0,d51,int(extnd(49)).eq.51)
+      paid=d51
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -122,9 +120,7 @@ c New 1997-1998 , an earned income tax deduction if agi<$12,000.
       dedei = 0.                                                                
       if((law.eq.1997.or.law.eq.1998).and.d(8).gt.0.and.                     
      &    agi.lt.12000.and.                                                     
-     &    .8*max(0.0d0,agi).lt.
-     &    merge(0d0,d(11),int(extnd(49)).eq.11)
-     &   +merge(0d0,d(17),int(extnd(49)).eq.17))
+     &    .8*max(0.0d0,agi).lt.d(11)+d(17))
      &           dedei = 12000. - max(0.0d0,agi)                                
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  
@@ -278,21 +274,9 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
       statax=statax-rebate
       return                                                                    
       end                                                                       
-      subroutine intax(inputs,c,statax,law)
+      subroutine intax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      double precision inputs(255)
-      common /psubr/ dummy(13),extnd(0:100)
-c Match the gross inputs to the federal amounts before addbacks.
-      d=inputs
-      i49=int(extnd(49))
-      if(any(i49.eq.[12,14,82])) d(i49)=0d0
-c IT-40P uses household income computed before the omission.
-      if(law.le.1980.and.any(i49.eq.[11,12,14,17,20,68,70,
-     &   79,82,91,211,212,213,214,215])) then
-         d(i49)=0d0
-         d(159)=hhincome(d)
-      endif
       if(law.le.2022) then
          call intax77(d,c,statax,law)
       else
@@ -312,8 +296,6 @@ c IT-40P uses household income computed before the omission.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       dimension eld2(2,4)                     
       dimension rta(2023:last)
@@ -324,7 +306,7 @@ c IT-40P uses household income computed before the omission.
       rt = rta(law)/100d0                                                            
       mst = int(d(2))
 c The standard trial saves property tax separately from d(51).
-      paid=merge(0d0,d51,int(extnd(49)).eq.51)
+      paid=d51
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -401,22 +383,15 @@ c 7-10), so otherprop and scorp, both in c(8), offset each other.
 c TAXSIM has no input for the trust, royalty and personal property
 c losses that count in full (lines 13-16).
       implicit double precision (A-H,O-Z)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),dd(255)
+      dimension d(255),c(255)
       double precision modagi
-c Option 49 drops one input from the federal return and restores it
-c after, so c() excludes it but d() has it back (see eicmagi).
-      dd = d
-      i49 = int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
-      semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      semp = d(17)+d(211)+d(214)+d(212)+d(215)
       bloss=max(0d0,-semp)+max(0d0,-c(8))
       caploss=max(0d0,-c(6))
       if(law.eq.2022) then
 c Step 6 and Worksheet B use wages and net SE earnings, excluding
 c nonprop in c(37). Start Worksheet 3 without the dividend marker.
-         earny=max(0d0,dd(11)+semp-.5d0*c(175))
+         earny=max(0d0,d(11)+semp-.5d0*c(175))
          fagi=cleanfagi(d,c)
       else
          earny=c(255)

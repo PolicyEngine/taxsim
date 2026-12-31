@@ -313,6 +313,13 @@ c Schedule L even when federal itemized deductions are taken.
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
          endif
+c Form 40 for 2021, line 16 worksheet, step 6: cash gifts of up to
+c $300, or $600 on a joint return, are added.
+         if(law.eq.2021.and.int(extnd(49)).ne.58) then
+            cashmx=300d0
+            if(mst.eq.2) cashmx=600d0
+            stded=stded+twn(d(58),0d0,cashmx)
+         endif
       else
          stded=c(3)
       endif

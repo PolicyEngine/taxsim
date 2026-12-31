@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,opt1,opt1v
+# 2024 IN-111: (60150 - 14850 - 3 * 5100) * 3.35% = 1005.
+# Both earners meet the Form 2441 limit. Vermont takes 72% of
+# 3000 * 20% for care. 1005 - 432 = 573.0000 on each return.
+1,2024,46,2,40,40,1,10,30000,30150,3000,0,0
+2,2024,46,2,40,40,1,10,30000,30150,3000,49,85
+3,2024,46,2,40,40,1,10,30000,30150,3000,49,86

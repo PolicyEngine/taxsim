@@ -61,6 +61,10 @@ c Minnesota and Arkansas use the requested year even for projections.
 c Option 49 can exclude a federal input. Slot 4 must still
 c enforce the deduction election through every pass.
       saved49=extnd(49)
+c Vermont uses federal tax and credits. Keep the joint earnings
+c tests intact when option 49 names just one spouse's share.
+      if(abs(d(6)).eq.46d0.and.
+     &   any(int(saved49).eq.[85,86,180,216])) extnd(49)=0d0
       if(int(saved49).eq.4.and.i51.ne.3) extnd(49)=0d0
 
 c Law60 clears Schedule A on a standard trial. Compute it once

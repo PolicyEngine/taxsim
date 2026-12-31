@@ -1,0 +1,1 @@
+Vermont, 1977–2025: option 49 now leaves the selected amount out of the state calculation. Counting omitted income could reduce low-income and housing credits or raise the child care contribution. Counting omitted rent or property tax could inflate refunds. Selecting just one spouse’s share keeps the couple’s earnings and care credit intact.

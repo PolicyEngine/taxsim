@@ -1,0 +1,1 @@
+Kansas 2021 and 2022: homeowners who were 65 all year and have a low household income (up to $20,900 in 2021 and $22,000 in 2022) get 75% of their property tax back, if that is more than the ordinary homestead refund. TAXSIM paid that only from 2023. A person of 66 with a pension of $17,000 and property tax of $600 gets $450 for 2022 instead of $330.

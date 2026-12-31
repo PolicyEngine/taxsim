@@ -126,9 +126,9 @@ give $29,700 for food sales tax and $29,100 for homestead.
   The model withholds payments below $5 in either mode.
 * **Other programs.** [K.S.A. 79-32,263](https://kslegislature.gov/b2025_26/laws/079_000_0000_chapter/079_032_0000_article/079_032_0263_section/079_032_0263_k/)
   makes SAFESR refundable and bars a second claim for the same home.
-  For 2023–25, pay the larger of the existing K-40PT calculation and
+  For 2021–25, pay the larger of the K-40PT calculation and
   K-40H once, following [Kansas WebFile](https://www.ksrevenue.gov/faqs-taxhomestead.html).
-  Earlier SAFESR years and the separate K-40SVR program remain unmodeled.
+  SAFESR before 2021 and the separate K-40SVR program remain unmodeled.
 
 ## Regression checks
 

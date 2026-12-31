@@ -1223,17 +1223,20 @@ c The standard deduction that the filer could claim: PIT-1 line 10,
 c step 7. c(3) can be zero on an itemizing trial. c(177) includes
 c the dependent limit, age and blindness.
       fsded=c(177)
-c With option 79 use the state year's Form 1040 worksheet.
+c With option 79 use the state year's Form 1040 worksheet. Option 49
+c at 105, 9 or 10 leaves out the claim, the ages or the blindness.
       if(law.ne.int(d(101))) then
+         i49=int(extnd(49))
          nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
          fsded=zbrack(nf,law)/sep
-         if(d(105).gt.0d0) then
+         if(d(105).gt.0d0.and.i49.ne.105) then
             earned=merge(c(37),c(255),d(21).gt.0d0)
             extra=merge(450d0,400d0,law.ge.2024)
             fsded=min(fsded,max(depmin(law),earned+extra))
          endif
          ia=merge(2,1,nf.eq.2)
-         fsded=fsded+ageadd(ia,law)*(d(9)+d(10))
+         fsded=fsded+ageadd(ia,law)*
+     &      (merge(0d0,d(9),i49.eq.9)+merge(0d0,d(10),i49.eq.10))
       endif
 c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
       if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0

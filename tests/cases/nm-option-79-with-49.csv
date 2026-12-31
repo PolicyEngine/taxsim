@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,opt1,opt1v,opt2,opt2v
+# Federal 2024 beside New Mexico 2025. Option 49 at 105 leaves out the
+# claim, so row 1 has the same tax as row 2, a filer whom nobody claims.
+1,2024,32,8,20,0,4000,130000,49,105,79,1
+2,2024,32,1,20,0,4000,130000,0,0,79,1
+3,2024,32,8,20,0,4000,130000,0,0,79,1
+# Option 49 at 9 leaves out the ages: rows 4 and 6 are rows 5 and 7.
+4,2021,32,1,70,0,130000,0,49,9,79,4
+5,2021,32,1,60,0,130000,0,0,0,79,4
+6,2021,32,2,70,70,130000,0,49,9,79,1
+7,2021,32,2,60,60,130000,0,0,0,79,1

@@ -1,0 +1,1 @@
+Hawaii 2016–2025: families whose income is exactly $25,000, $30,000 or another $5,000 step up to $50,000 now get the child care percentage of that step, as the law says ("not over"). TAXSIM gave them the next lower one. At $50,000 that took up to $240 of the credit through 2022 and up to $1,000 from 2023.

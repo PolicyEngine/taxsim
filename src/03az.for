@@ -2,7 +2,7 @@
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
-      integer sep                                                              
+      integer sep,trial
       logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
       double precision items
       common/comexe/isexe,agevars,depvars,ispuf
@@ -199,8 +199,14 @@ c Form 140 uses the federal basic HOH amount (A.R.S. 43-1041).
       ag=max(0.0d0,c(2))                                                   
 c what is the difference here between this & medical expenses--see 1992?        
       health = d(47)+d(48)+d(49)                                       
+c A.R.S. 43-102(B): don't deduct Form 1040 line 10b twice.
+c Option 79 can pair federal 2020 with another Arizona year.
+      fedchr=0d0
+      if(int(d(101)).eq.2020) fedchr=c(235)
+      gift20=max(0d0,c(23)-fedchr)
+      azitems=c(30)-min(c(23),fedchr)
       if(law.le.1990) then                                                      
-        xitded = c(30)+health-d(50)-c(20)                          
+        xitded = azitems+health-d(50)-c(20)
      &    +min(d(63),.02*ag)+d(54)+d(55)                               
         if(law.ge.1980)xitded = xitded+min(100.*d(7),d(65))               
 c Child Care Deduction--                                                        
@@ -213,7 +219,7 @@ c ----------------------
         if(law.le.1981)xitded = xitded-max(charity-(.2*ag),0.0d0)                  
 c itemized deduction=federal itemized deduct                                    
       else                                                                      
-        xitded=c(30)                                                       
+        xitded=azitems
 c Under option 79 a pre-1977 federal return has no c(230).
 c Its c(30) contains medical expenses only if it itemizes.
         fedmed=c(230)
@@ -255,10 +261,6 @@ c state income tax is an allowable deduction after 1980
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
       else
-c Only federal 2020 deducted cash gifts in AGI (Form 1040, 10b).
-        fedchr=0d0
-        if(int(d(101)).eq.2020) fedchr=c(235)
-        gift20=max(0d0,c(23)-fedchr)
         charity=merge(gift20,c(23),law.eq.2020)
         deduc=max(stded+.25d0*charity,xitded)
       endif
@@ -450,9 +452,11 @@ c Without a dependent this parent had another filing status.
 c Undo only known seniors who had not turned 65 yet.
             newer=count(d(205:206).ge.65d0.and.
      &                  d(205:206).lt.65d0+lag)
+c Only line 10b can change Arizona's result between elections.
+            trial=0
 c Each earlier year has its own federal law (A.R.S. 43-105), below.
 c The return itself stands for its own state year.
-            shift=0d0
+   30       shift=0d0
             ssmore=0d0
             gifts=c(23)
             items=xitded
@@ -480,10 +484,20 @@ c Count up to three dependents of 2021, youngest group first.
             exciy=0d0
             if(fediy.le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
-c A.R.S. 43-1072 gives no property credit before 65.
+c A.R.S. 43-1072 also covers SSI recipients. TAXSIM has no
+c SSI column, so it goes by age.
             pciy=merge(pcred,0d0,newer.lt.d(9))
-            due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
-     &                  -pciy-rcred-exciy)
+            aziy=max(0d0,taxiy-solcrd-famiy-ctciy)
+     &           -pciy-rcred-exciy
+            if(trial.eq.1) then
+               azstd=aziy
+               totalstd=federal20()+azstd
+               trial=2
+               go to 30
+            else if(trial.eq.2) then
+               if(totalstd.le.federal20()+aziy) aziy=azstd
+            endif
+            due=max(due,aziy)
          enddo
          if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif
@@ -505,6 +519,53 @@ c Round taxable income once, including for the prior-year test.
          azti=wcent(x,d)
       endif
       end function azti
+
+c Price both elections with refundable credits. Use the sales
+c tax estimate as in yearitems. Restore the caller's worksheets.
+      double precision function federal20()
+      implicit none
+      double precision q(255),fed(255),saved(255),old(13)
+      double precision fica(2),amt(3),cg(2),ct,earn,add,od,sales
+      logical idyears
+      common/newshr/fed
+      common/cficachg/fica
+      common/alm/amt
+      common/cgrt/cg
+      common/fedctc/ct
+      common/idworksheet/earn,idyears
+      common/amtsepa/add
+      common/alodc/od
+      common/saltsales/sales
+      saved=fed
+      old=[xndx,fica,amt,cg,ct,earn,add,od,sales]
+      q=d
+      q(101)=2020
+      q(4)=merge(-2d0,-1d0,trial.eq.1)
+      q(50)=0d0
+      q(9)=max(0d0,senior-newer)
+      q(8)=nchild
+      q(208)=nyoung
+c Counts use the next wider band. They cannot identify later
+c births or split a band at the earlier year's age cutoff.
+      if(agevars.or.depvars) then
+         q(207)=ndeplt(13+lag,d)-newborn
+         q(225)=ndeplt(19+lag,d)-newborn
+         q(203)=q(225)
+         q(209)=q(8)-q(203)
+      endif
+      call nlaw(q,2020)
+      federal20=fed(1)
+      fed=saved
+      xndx=old(1)
+      fica=old(2:3)
+      amt=old(4:6)
+      cg=old(7:8)
+      ct=old(9)
+      earn=old(10)
+      add=old(11)
+      od=old(12)
+      sales=old(13)
+      end function federal20
 
 c An earlier year of the rebate test: what that year's federal law
 c changes in AGI (shift, and ssmore for taxable social security,
@@ -579,7 +640,11 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
       case(3:4)
          itemize=fedit.gt.fedstd
       case default
-         itemize=fedit+exc.gt.fedstd+off10b+excstd+ssless
+         if(off10b.gt.0d0.and.int(d(101)).ne.2020.and.
+     &      payout.gt.0d0.and.wcent(due,d).lt.1d0) then
+            if(trial.eq.0) trial=1
+         endif
+         itemize=trial.eq.2
       end select
       if(int(d(101)).eq.2020) itemize=c(26).gt.0d0
       if(itemize) then
@@ -589,6 +654,7 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
 c The limit on gifts keeps the income of an itemizer.
          shift=shift-excstd-off10b
          call yearitems(iy,base-excstd)
+         items=items-min(gifts,off10b)
          ssmore=ssmore-ssless
       endif
       end subroutine lookback
@@ -631,7 +697,8 @@ c the limit of 2018 to 2024.
          if(int(extnd(49)).ne.51) salt=salt+d(51)
          salt=min(10000d0/sep,salt)
       endif
-      items=xitded-c(23)-c(215)+gifts+salt
+c Replace only gifts still in the current Arizona deduction.
+      items=xitded-gift20-c(215)+gifts+salt
       end subroutine yearitems
       end subroutine aztax77
 
@@ -837,6 +904,7 @@ c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
       xitded = c(30)+max(0d0,health-c(230))
+      if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
 
 c state income tax is an allowable deduction after 1980                         
       deduc = max(stded+.25*c(23),xitded) 

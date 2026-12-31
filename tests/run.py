@@ -1617,11 +1617,13 @@ def check_get_children(exe):
     young = base.format(0).replace("2024", "2021") + "&depx=2&pwages=60000&age1=2&age2=18"
     if run(exe, young + "&dep6=1&dep13=1&dep17=1&dep18=2&idtl=5\n") != run(exe, young + "&idtl=5\n"):
         raise ValueError("Counts change a web request that gives ages")
-    # Ages of only some dependents beside counts are read as neither.
+    # Ages of only some dependents beside counts don't change the tax.
     for state, extra in ((33, "&dep6=1&dep13=2&age1=5"), (0, "&dep18=1&age1=17"),
                          (0, "&dep13=1&age1=16&childcare=3000")):
         pair = base.format(state) + "&depx=2&pwages=60000"
-        if run(exe, pair + extra + "&idtl=5\n") != run(exe, pair + "&idtl=5\n"):
+        mixed, plain = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]
+                        for field in (extra, ""))
+        if mixed != plain:
             raise ValueError(f"A web request with {extra} isn't read as one without")
     # A child of 10 beside dep13=1 and dep17=2, and one of 17 beside dep18=1.
     for year, extra, tax in ((2021, "&age1=10&dep13=1&dep17=2&dep18=2", "-5540.00"),
@@ -1630,6 +1632,9 @@ def check_get_children(exe):
         report = run(exe, pair + extra + "&idtl=5\n")
         if not re.search(rf"Federal IIT Liability:?\s+{tax}\s", report):
             raise ValueError(f"A web request with {extra} must owe {tax}")
+        # The report lists as many ages as dep13 says.
+        if "dep13" in extra and not re.search(r"Birth years\s+2011\s", report):
+            raise ValueError(f"The report of {extra} must show the age sent")
     # A dependent without an age is a child of 10 when no count is given.
     pair = base.format(0) + "&depx=2&pwages=60000&age1=16"
     mixed, ages = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]

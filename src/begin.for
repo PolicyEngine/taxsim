@@ -101,11 +101,11 @@ c         read(10,taxdat)
          childcare=0
 c A count that the request doesn't give, or leaves blank, keeps
 c this value.
-         dep6=-1
-         dep13=-1
-         dep17=-1
-         dep18=-1
-         dep19=-1
+         dep6=-999
+         dep13=-999
+         dep17=-999
+         dep18=-999
+         dep19=-999
          read(nmls,taxdat)
 c The shared block has another name for child care costs.
          childc=childcare
@@ -117,12 +117,18 @@ c dependent has one.
          depvars=max(dep6,dep13,dep17,dep18).gt.0.and.nage.lt.depx
          agevars=nage.gt.0.and..not.depvars
 c Ages of only some dependents beside counts can contradict each
-c other. Such a request is still read as one without ages, counts
-c and child care costs.
+c other. Such a request is still calculated without its ages, counts
+c and child care costs, but the report shows what was sent.
          if(depvars.and.nage.gt.0) then
             depvars=.false.
-            ages=0
             childc=0
+            if(dep6.eq.-999) dep6=0
+            if(dep13.eq.-999) dep13=0
+            if(dep17.eq.-999) dep17=0
+            if(dep18.eq.-999) dep18=0
+            if(dep19.eq.-999) dep19=0
+            uparms="$params " // trim(params) // "/"
+            return
          endif
 c Without a count a dependent without an age is a child of 10, as if
 c the request had no ages.

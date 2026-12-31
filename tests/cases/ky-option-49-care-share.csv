@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,opt1,opt1v,opt2,opt2v,depx,age1,childcare
+# Kentucky's law of 1988 beside federal 2023. The care deduction tests
+# each spouse's own earnings, 12000 and 6000, with and without option 49
+# at 85, 86 or 216: 2400 are deducted.
+1,2023,18,2,45,45,12000,0,6000,0,0,79,-35,1,4,2400
+2,2023,18,2,45,45,12000,0,6000,49,216,79,-35,1,4,2400
+3,2023,18,2,45,45,12000,6000,0,0,0,79,-35,1,4,2400
+4,2023,18,2,45,45,12000,6000,0,49,85,79,-35,1,4,2400
+5,2023,18,2,45,45,12000,6000,0,49,86,79,-35,1,4,2400
+# At 11 both wages are left out, so nobody earns the 2400.
+6,2023,18,2,45,45,12000,6000,0,49,11,79,-35,1,4,2400

@@ -1,1 +1,1 @@
-Kentucky and Ohio: with option 49 at 216, a spouse's self-employment income stays with that spouse in the state return.
+Kentucky and Ohio: with option 49 at 216, a spouse's self-employment income stays with that spouse when the state divides the couple's income. Kentucky's care deduction under its law of 1987–89 beside a later federal year (option 79) keeps the share too, also at 85 and 86. A state care credit that is a part of the federal credit still follows the federal credit, which the option can change.

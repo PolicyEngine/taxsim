@@ -5,7 +5,6 @@
      & chcr,earncr,credit,rt,taxbc,rest(12)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-c Option 49 restores the dividend before the state calculation.
       fdiv=0d0
       if(.not.ispuf) fdiv=.001d0/stflate(d)
       if(law.le.2020) then
@@ -70,8 +69,7 @@ c mtr=20 or 72, which must not change the rules for the return.
 
 c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
 c Losses count as zero on each line, so take no more than the
-c couple's own line. nlaw has put back what option 49 left out,
-c so a sum of zero is two amounts that cancel.
+c couple's own line. A sum of zero is two amounts that cancel.
       double precision function younger(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -126,8 +124,8 @@ c waives only the childless age rule. The caller checks status.
          return
       endif
 c Pub. 596 uses strict income limits even if the continuous
-c federal credit reaches zero early. c(255) excludes alimony
-c and reflects option 49. Compare investment income in cents.
+c federal credit reaches zero early. c(255) excludes alimony.
+c Compare investment income in cents.
       eiclim=amax(law,0,max(1,int(d(7))))
       njeicwaiver=c(255).ge.1d0.and.
      &   max(wcent(cleanfagi(d,c),d),wcent(c(255),d)).lt.eiclim
@@ -228,12 +226,10 @@ c AGI
 c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
 c Federal Schedule E, c(8), nets S corporation income with rents
 c and royalties, but before 1987 it leaves S corporations out.
-c Option 86 replaces c(8). Option 49 at 213 takes S corporation
-c income out of c(8), and it stays out here.
+c Option 86 replaces c(8).
       scorp=0d0
       proper=c(8)
-      if(int(extnd(49)).ne.213.and.
-     &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
+      if(int(d(101)).lt.1987.or.extnd(86).le.0d0) then
          scorp=d(213)
          if(d(101).ge.1987d0) proper=c(8)-scorp
       endif

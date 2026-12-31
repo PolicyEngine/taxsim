@@ -36,7 +36,9 @@
 c nlaw has refreshed c even when no state calculation runs.
       st=0
       nogift=.false.
-      specitem=.false.
+c The note in the detailed report is about the return itself, not
+c about a marginal step.
+      if(fdiff.eq.0d0) specitem=.false.
       if(d(2).eq.0.) return
 
 c A probe can enter a trial skipped by this return's base pass.
@@ -191,7 +193,15 @@ c the choice changes. If it itemizes, the step can count an expense.
          if(preferstd) then
            c=cstd
            st=ststd
-           if(cstd(1).gt.citm(1).and.taxitm.lt.1d98) specitem=.true.
+c The note names savings, so compare the cents that the report shows.
+           if(fdiff.eq.0d0.and.cstd(26).le.0d0.and.
+     &        taxitm.lt.1d98) then
+              fedless=centshown(cstd(1),cstd(54))
+     &               -centshown(citm(1),citm(54))
+              stmore=centshown(citm(74),citm(54))
+     &              -centshown(cstd(74),cstd(54))
+              specitem=fedless.ge.1d0.and.stmore.gt.fedless
+           endif
          else
            c=citm
            st=stitm

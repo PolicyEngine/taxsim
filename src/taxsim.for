@@ -159,6 +159,11 @@ c Head of Household is determined way below.
          write(*,*) 'Bad mstat',x(4),"x=",x
          stop 4
       endif
+c If a joint return gives one age, both spouses count as that old.
+      if(x(4).eq.2) then
+         if(x(5).le.0) x(5)=x(6)
+         if(x(6).le.0) x(6)=x(5)
+      endif
       data(9) = 0.
       if(x(5).ge.65) data(9) = 1.d0
       if(x(6).ge.65) data(9) = data(9) + 1.d0

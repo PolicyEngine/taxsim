@@ -175,6 +175,10 @@ Enter nonnegative amounts for the current year. TAXSIM does not track
 carryovers between returns. Exclude those same gifts from `otheritem`,
 which bypasses the percentage limits.
 
+`page` is the taxpayer's age and `sage` the spouse's; 0 means that no age is
+given. If a joint return gives only one of the two, TAXSIM takes the same age
+for the other spouse. Give both when you know them.
+
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
 under 13. For `dep17`, count children under 17 except in tax year 2021,
@@ -277,8 +281,8 @@ contributions from excluded net operating losses.
 
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
-older, or to the only spouse of 62 or older if both ages are given, and to each
-spouse by half otherwise. An age of 40 counts as not given.
+older, or to the only spouse of 62 or older, and to each spouse by half
+otherwise.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship

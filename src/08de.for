@@ -8,12 +8,13 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c nlaw restores the input for payroll and marginal calculations.
 c Omit it again only in Delaware, including the ownership detail
-c of an omitted total. Keep federal amounts in c as calculated.
+c of an omitted total. Keep shares 85, 86, 180 and 216 when
+c the total stays in income. Keep federal amounts as calculated.
       d=inputs
       i49=int(extnd(49))
       select case(i49)
       case(11,12,14,17,20,22,49,51:56,58,59,61,66,68,70,72,
-     &     82,85,86,91,180,211:216)
+     &     82,91,211:215)
          d(i49)=0d0
          if(i49.eq.11) d(85:86)=0d0
          if(i49.eq.12) d(176:177)=0d0

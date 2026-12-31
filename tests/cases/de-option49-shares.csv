@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pui,sui,opt1,opt1v,idtl
+# PIT-RES. A share alone leaves both columns intact. Joint wins
+# on 1 and 2. Subtract $6,500, then two $110 credits.
+# 50,500 x .0555 - 386.50 - 220 = 2,196.2500.
+1,2018,8,2,45,45,53000,4000,0,0,0,0,49,85,2
+2,2018,8,2,45,45,53000,4000,0,0,0,0,0,0,2
+# 56,500 x .0555 - 386.50 - 220 = 2,529.2500.
+3,2023,8,2,45,45,5000,58000,0,0,0,0,49,86,2
+4,2023,8,2,45,45,5000,58000,0,0,0,0,0,0,2
+# 2020 federal AGI excludes $7,000 UI. With the $1,000
+# difference in shares, the second column has 39,000 + 500.
+# (39,500 - 3,250) x .0555 - 386.50 - 110 = 1,515.3750.
+# The first column owes zero after its credit.
+5,2020,8,2,45,45,6000,39000,0,0,3000,4000,49,180,2
+6,2020,8,2,45,45,6000,39000,0,0,3000,4000,0,0,2
+# First column owes zero. Second deducts half its SE tax.
+# (76,000 - 17,000 x .9235 x .0765 - 5,750) x .066
+# less 1,016.50 and two $110 credits = 3,320.7332.
+7,2018,8,2,67,67,8000,59000,2000,17000,0,0,49,216,2
+8,2018,8,2,67,67,8000,59000,2000,17000,0,0,0,0,2

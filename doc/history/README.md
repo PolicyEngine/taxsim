@@ -2,7 +2,8 @@
 
 These pages say what changed in the results, inputs, options and output of
 200 versions of TAXSIM that Daniel Feenberg saved from July 16, 2009 to
-December 3, 2026.
+December 3, 2026. Each heading gives the version's number, which
+[Versions and releases](../VERSIONS.md) explains, and the date of its file.
 
 | Year | Versions | Entries |
 |---|---:|---:|
@@ -26,8 +27,7 @@ December 3, 2026.
 
 ## Reading an entry
 
-- The years in bold are the tax years the change covers. The date above the
-  entries is the date of the file.
+- The years in bold are the tax years the change covers.
 - **[interface]** marks a change to which inputs or options TAXSIM accepts, what
   they mean, or the output's columns or layout.
 - An entry describes what TAXSIM calculates, which can differ from the law.
@@ -39,10 +39,17 @@ December 3, 2026.
 - Some versions hold rules for tax years they don't accept yet. Their first entry
   says so and names the version that first accepts those years.
 
+The link above the entries shows the code changes and leaves out changes in
+spacing. GitHub can't show the 6 largest comparisons, so those versions give a
+`git diff` command instead.
+
+## Accuracy
+
 We wrote the entries by comparing the code of each version with the one before
-it, and ran some of the versions to check them. The link above the entries shows
-the code changes and leaves out changes in spacing. GitHub can't show the 6 largest comparisons, so those
-versions give a `git diff` command instead.
+it. We then checked a sample of 168 entries against the code, and at least 4
+described their change wrongly, for example by giving a rule the version before
+already had as new. We corrected those, but expect a few wrong entries in every
+hundred. If your work depends on an entry, read the code changes linked above it.
 
 ## Where the versions come from
 

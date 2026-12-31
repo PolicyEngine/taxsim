@@ -594,11 +594,22 @@ c DR 0347 Table A includes each upper end through 2018.
          if(mst.eq.2) ctcx=10000.d0
 c Only a resident with a federal child credit gets this one (C.R.S.
 c 39-22-129(3)). Someone who can be claimed has no dependents.
-         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
+c "$25,000 or less" and so on: each band includes its upper end.
+         cfagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) then
+            cfagi=wdollar(cfagi,d)
+         else
+            cfagi=wcent(cfagi,d)
+         endif
+         if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
+c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            x6=x4-x5
+            if(int(d(101)).eq.2021) x5=0d0
+c The credit for the elderly comes before the child credit too.
+            x5=x5+c(240)
+            x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
             x9=coctc(law)*d(210)
@@ -618,9 +629,9 @@ c The payroll amount counts half of self-employment tax.
             if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(cfagi.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(cfagi.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0
@@ -1001,10 +1012,16 @@ c $12,000 ($16,000 joint) for AGI >= $300,000, reduced by line 2.
 
 c Subraction from Taxable Income
 c Social Security Exclusion
-      age55t=d(205).ge.55.or.d(9).ge.1
-      age55s=d(206).ge.55.or.d(9).ge.1
-      age65t=d(205).ge.65.or.d(9).ge.1
-      age65s=d(206).ge.65.or.d(9).ge.1
+c CRS 39-22-104(4)(f): each person's age sets that person's cap.
+c CSV counts the supplied ages. With only a count, take filer first.
+      age65t=d(205).ge.65
+      age65s=d(206).ge.65
+      if(d(205).eq.0d0.and.d(206).eq.0d0) then
+         age65t=d(9).ge.1
+         age65s=d(9).ge.2
+      endif
+      age55t=d(205).ge.55.or.age65t
+      age55s=d(206).ge.55.or.age65s
       ssben=c(79)
       call penalloc(d,ssben,55,ssbent,ssbens)
 c 39-22-104(4)(f)(III)(A): from 2025 the $20,000 cap for ages 55-64
@@ -1012,7 +1029,17 @@ c rises to the taxable social security if AGI is at most $75,000
 c ($95,000 if filing jointly)
       ss55lim=75000d0
       if(mst.eq.2) ss55lim=95000d0
-      ss55all=law.ge.2025.and.agi.le.ss55lim
+c Test the limit in rounded income, without the dummy dividend.
+      ssagi=agi
+      if(law.ge.2025) then
+         ssagi=cleanfagi(d,c)
+         if(exact) then
+            ssagi=wdollar(ssagi,d)
+         else
+            ssagi=wcent(ssagi,d)
+         endif
+      endif
+      ss55all=law.ge.2025.and.ssagi.le.ss55lim
       if(age65t) then
          ssat=ssbent
       elseif(age55t.and.ss55all) then  
@@ -1158,11 +1185,22 @@ c DR 0347 line 7 uses 50 percent at all eligible incomes.
          if(mst.eq.2) ctcx=10000.d0
 c Only a resident with a federal child credit gets this one (C.R.S.
 c 39-22-129(3)). Someone who can be claimed has no dependents.
-         if(c(2).lt.75000.d0+ctcx.and.d(105).le.0d0) then
+c "$25,000 or less" and so on: each band includes its upper end.
+         cfagi=cleanfagi(d,c)
+         if(int(extnd(88)).eq.1) then
+            cfagi=wdollar(cfagi,d)
+         else
+            cfagi=wcent(cfagi,d)
+         endif
+         if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
+c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            x6=x4-x5
+            if(int(d(101)).eq.2021) x5=0d0
+c The credit for the elderly comes before the child credit too.
+            x5=x5+c(240)
+            x6=max(0d0,x4-x5)
             x7=min(x6,x3)
             x8=x3-x7
             x9=coctc(law)*d(210)
@@ -1182,9 +1220,9 @@ c The payroll amount counts half of self-employment tax.
             if(x9.ge.4500d0) x19=max(x13,max(0d0,c(253)-c(59)))
             x21=min(x10,x19)
             x22=x7+x21
-            if(c(2).lt.25000.d0+ctcx) then
+            if(cfagi.le.25000.d0+ctcx) then
                ctcpc=.6d0
-            elseif(c(2).lt.50000.d0+ctcx) then
+            elseif(cfagi.le.50000.d0+ctcx) then
                ctcpc=.3d0
             else
                ctcpc=.1d0

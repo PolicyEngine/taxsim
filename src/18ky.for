@@ -264,16 +264,16 @@ c the two-earner deduction. Law79 already removed the mill.
 c nlaw restores option 49's input. Keep the federal pension in
 c both Schedule M and splitagi (no separate c slot for pensions).
       if(i49.eq.20.or.i49.eq.72) dd(i49)=0d0
-      if(i49.eq.82.and.(mst.eq.2.or.cleanagi)) then
+      if(i49.eq.82) then
          dd(82)=0d0
          dd(180)=0d0
       endif
 c Income that option 49 leaves out of AGI isn't in a spouse's
 c column either. d(17) includes the spouse's share, d(216).
 c The omission also applies when option 79 changes the year.
-      if(law.le.1989.and.mst.eq.2) then
+      if(mst.eq.2) then
          if(i49.eq.11) dd(85:86)=0d0
-         if(i49.eq.17) dd(216)=0d0
+         if(i49.eq.17.or.i49.eq.216) dd(216)=0d0
          if(any(i49.eq.[17,211,212,214,215])) dd(i49)=0d0
       endif
       if(cleanagi) then
@@ -297,6 +297,10 @@ c ky agi becomes more like fed agi in 1990
 c self-employed health ins deduction is an addition to federal agi              
       addit=d(124)                                                           
       subtra=d(22)                                                           
+c Before 1977 federal AGI leaves deductible alimony on Schedule A.
+c The 1987-89 replay already deducts it in AGI.
+      if(law.ge.1990.and.iyr.lt.1977.and.i49.ne.62)
+     &   subtra=subtra+d(62)
 c KRS 141.010(10), Schedule M line 14 (2017). Deduct post-tax
 c premiums even on standard returns. HB 487 repealed this and
 c the Schedule A medical deduction in 2018.
@@ -397,7 +401,7 @@ c loss uses up all income.
 c Deductions                                                                    
       stded = ded(law)
       if(law.ge.1982.and.law.le.1986) then                                      
-        char=d(58)+d(59)                                                  
+        char=merge(0d0,d(58),i49.eq.58)+d(59)
         stded=stded+(min(char*ch(law,1),ch(law,2)))                              
       endif                                                                     
 c Itemized Deduction                                                            
@@ -444,6 +448,14 @@ c mismatched pairs through 1986.
      &                      .and.d(243:252).lt.15d0))
             nkids=min(3,nkids)
             child=c(254)
+c Use each earner's income before the federal SE deduction,
+c including the special 2011-12 amounts. Restore option 49's
+c omission before testing the cost and both earnings limits.
+            if(nohalf) then
+               past=dd
+               if(i49.ge.1.and.i49.le.252) past(i49)=0d0
+               child=max(0d0,min(past(64),careearn(past)))
+            endif
             if(mst.eq.3.or.mst.eq.6) child=0
             if(law.le.1978.or.(law.le.1986.and..not.samecode)) then
               nkids=min(3,int(d(8)))
@@ -457,7 +469,8 @@ c mismatched pairs through 1986.
           xitded=xitded+child                                                   
         endif                                                                   
       else if(law.ge.2018) then                                                 
-        xitded = d(56)+kygift(d,agi)+d(66)
+        xitded=merge(0d0,d(56),i49.eq.56)+kygift(d,agi)
+     &        +merge(0d0,d(66),i49.eq.66)
 c Form 740 Schedule A restored Form 4952 interest in 2019.
         if(law.ge.2019) xitded=xitded+c(236)
       endif                                                                     
@@ -751,6 +764,7 @@ c personal credits, before the household income and care credits.
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension tab(2,5),tab05(2,6),rate(2018:2025)
+      common /psubr/ dummy(13),extnd(0:100)
       integer limit(1991:2017)
       double precision itemh,itemw
       integer method
@@ -892,6 +906,8 @@ c just below the next bracket, including the $75,000 break.
       else
          br=rate(law)
          tax=br*amount
+c Removing the dividend marker exposes exact half-cent ties.
+         if(int(extnd(49)).eq.12.and.tax.gt.0d0) tax=rndup(tax)
       endif
       end subroutine bracket
       end
@@ -1084,6 +1100,8 @@ c nlaw restores the input that option 49 omitted federally.
 c     AGI                                                                       
       addit=d(124)                                                           
       subtra=d(22)                                                           
+c Deduct qualifying alimony omitted from pre-1977 federal AGI.
+      if(d(101).lt.1977d0) subtra=subtra+fed(62)
       agi=c(2)+addit-subtra+c(235)
       agi=agi-c(79)
       agi=agi-max(d(29),0.0d0)
@@ -1093,6 +1111,12 @@ c Retirement income exclusion
       dd=d
       dd(20)=fed(20)
       dd(72)=fed(72)
+c Give splitagi the same earnings and benefits as federal AGI.
+      i49=int(extnd(49))
+      if(i49.eq.11) dd(85:86)=0d0
+      if(i49.eq.17.or.i49.eq.216) dd(216)=0d0
+      if(i49.eq.82) dd(180)=0d0
+      if(any(i49.eq.[17,82,211,212,214,215])) dd(i49)=0d0
       if(mst.eq.2) then
          iyr=int(d(101))
          if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
@@ -1109,7 +1133,7 @@ c Deductions
       stded = ded(law)
 
 c Itemized Deduction                                                            
-      xitded = d(56)+c(236)+kygift(d,agi)+d(66)
+      xitded=fed(56)+c(236)+kygift(d,agi)+fed(66)
       agih=0d0
       agiw=0d0
       if(mst.eq.2.and.agi.gt.0d0) then

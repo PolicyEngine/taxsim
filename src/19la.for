@@ -315,7 +315,7 @@ c Step the rate on the form and keep default smoothing.
                excess=max(0d0,agip-15000d0)
                frac=.35d0-.05d0*excess/10000d0
             endif
-            chcref=.5d0*frac*expense
+            chcref=.5d0*frac*expense*max(0d0,1d0-extnd(57))
          endif
       endif
       chcr=chcref+chcrnoref
@@ -471,6 +471,8 @@ c  Marital status and sepret
       almspr = almsep(lawyr)                                
       amtsp = amtsep(lawyr)                                 
       exemps=d(7)+d(8)
+c As in law87, a dependent has no exemptions (IRC 152(b)(1)).
+      if(d(105).gt.0d0) exemps=0d0
       capded = 0.                             
 c  Income terms used in imputation modules (see taxsim.ndx)                     
 c  Long Term CAPITAL GAINS                                                      
@@ -1076,6 +1078,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,numlt(13,d))
+c Sections 21(b)(1) and 152(b)(1) require a dependent child.
+      if(d(105).gt.0d0) ncccr=0
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    

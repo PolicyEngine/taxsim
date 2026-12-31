@@ -865,8 +865,11 @@ c Below it a smaller SE tax deduction adds 20% of itself.
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
-c Don't itemize unless this is a benefit                                        
-      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
+c From 2021 a D.C. loss addition can make itemizing worthwhile
+c even at zero federal taxable income. Keep the election (63(e)).
+      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0
+     &    .and..not.(abs(d(6)).eq.9d0.and.
+     &                lawyr+int(extnd(79)).ge.2021)).or.
      &             d(4).eq.-2)then                                           
          cded = 0.                                                              
          deduc= 0.                                                              
@@ -1509,6 +1512,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,nfedcare(d))
+c Sections 21(b)(1) and 152(b)(1) require a dependent child.
+      if(lawyr.ge.2005.and.d(105).gt.0d0) ncccr=0
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       if(lawyr.le.2002) then                                                    
@@ -1930,6 +1935,7 @@ c limit, like c(176). c(246) is after it, like c(53).
       if(lawyr.ge.2009.and.in(lawst,2009,2013)) then
          if(sepret.eq.1.and.int(extnd(49)).ne.207) then
             nold=min(2,int(rawcare))
+            if(d(105).gt.0d0) nold=0
             if(nold.gt.ncccr.and.extnd(73).le.0d0) then
                carecap=merge(8000d0,3000d0,lawyr.eq.2021)
                cost=max(0d0,min(d(64),carecap*nold,carelim))

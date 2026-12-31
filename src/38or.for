@@ -674,6 +674,9 @@ c v38: dependent care credit plus the Working Family credit
           credit = credit + earncr          
       endif
       wfhdc = 0.d0
+c Schedule OR-WFHDC: a child under 13 must be the filer's dependent.
+      if(law.ge.2016.and.d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) ncccr=0
       if(law.ge.2016.and.sep.eq.1.and.ncccr.gt.0.and.
      &   d(64).gt.0.d0) then
          agip=max(agi,cleanfagi(d,c))
@@ -1023,7 +1026,7 @@ c Schedule E in c(8) holds S corporation income only from 1987.
 c 2024 rates https://or-us.icalculator.com/income-tax-rates/2024.html
       implicit double precision (A-H,O-Z)
       dimension upper(25),clean(255)
-      logical columnS,orkeep
+      logical usetable,orkeep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)                                       
@@ -1049,6 +1052,7 @@ c     ipct is indexed from 1,2,..,25 corresponding to A,B,...,Y
 c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
       dimension ipct36(31),ipct612(31)
       dimension ctca(2022:last)
+      double precision activity(211:215),losses,schedc,schede
 
       dimension stdeda(3,2022:last)
       data stdeda/
@@ -1155,20 +1159,21 @@ c Standard Deduction
       endif
       taxy=taxinc/num
       call look(tab22(1,1,law),taxy,4,n,statx,1d0,0d0,rt,d)
-c OR-40 line 20, column S (single, including dependents, or
-c separate). Keep the schedule rate for v41. The printed tax
-c rounds each bracket's tax separately at the band midpoint.
+      statax=statx*num
+c OR-40 line 20. Column J doubles the bracket limits for joint
+c filers, heads and surviving spouses. Column S uses num=1.
+c Round each bracket at the midpoint. Keep the schedule rt for v41.
 c Line 19 is in whole dollars. Leave out the $.001 dividend.
-      columnS=int(extnd(88)).eq.1.and.(mst.eq.1.or.sep.eq.2)
-      if(columnS) then
+      usetable=int(extnd(88)).eq.1
+      if(usetable) then
          call orfed()
          sub=orsub(clean)
          call orded22(clean,tabitems,tabded)
          base=clean(2)-clean(79)-refund
          taxtab=wdollar(max(0d0,base-tabded-sub),d)
-         columnS=taxtab.lt.50000d0
+         usetable=taxtab.lt.50000d0
       endif
-      if(columnS) then
+      if(usetable) then
          if(taxtab.lt.20d0) then
             midpt=10
          else if(taxtab.lt.50d0) then
@@ -1178,15 +1183,14 @@ c Line 19 is in whole dollars. Leave out the $.001 dividend.
          else
             midpt=100*int(taxtab/100d0)+50
          endif
-         statx=0d0
+         statax=0d0
          bottom=0d0
          do 100 i=1,3
-            top=min(dble(midpt),tab22(1,i,law))
-            statx=statx+anint((top-bottom)*tab22(2,i,law)/100d0)
+            top=min(dble(midpt),num*tab22(1,i,law))
+            statax=statax+anint((top-bottom)*tab22(2,i,law)/100d0)
             bottom=top
   100    continue
       endif
-      statax=statx*num
       taxbc = statax                  
 
 c Credits
@@ -1232,6 +1236,9 @@ c non-refundable credits
       credit = credit + earncr          
       wfhdc = 0.d0
       ncccr = min(2,numlt(13,d))
+c Schedule OR-WFHDC: a child under 13 must be the filer's dependent.
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) ncccr=0
       if(sep.eq.1.and.ncccr.gt.0.and.d(64).gt.0.d0) then
          agip=max(agi,fagi)
 c The care bands are in whole dollars and include their upper ends.
@@ -1288,8 +1295,43 @@ c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
 c Oregon Kids Credit
       numkid=numlt(6,d)
       if(sep.eq.2) numkid=0
+c ORS 315.273(1)(a) keeps the dependent rule of IRC 152(b)(1).
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
+     &   int(extnd(49)).ne.105) numkid=0
       ctcmax=min(5,numkid)*ctca(law)
-      factor=twn((wcent(agi,d)-ctcspo(law))/5000d0,0d0,1d0)
+c ORS 315.273(1)(c). The OR-40 worksheet takes each net loss
+c from Schedule 1 separately. Line 3 includes both spouses.
+      factor=0d0
+      if(law.ge.2023.and.numkid.gt.0) then
+         i49=int(extnd(49))
+         activity=d(211:215)
+         if(i49.ge.211.and.i49.le.215) activity(i49)=0d0
+         schedc=sum(activity(211:212))+sum(activity(214:215))
+         if(i49.ne.17) schedc=schedc+d(17)
+c Line 5. Before 1987 federal AGI adds S corporations separately.
+         schede=c(8)
+         if(d(101).lt.1987) schede=schede+activity(213)
+c Include allowed capital losses and exclude the Form 461 denial.
+         losses=max(0d0,-schedc)+max(0d0,-schede)
+     &        +max(0d0,-c(6))-c(226)
+c OR-40 line 15 includes the federal tax subtraction on line 10.
+c Remove the marker dividend from federal tax as well as income
+c before rounding at a worksheet boundary.
+         sub=fedtax
+         if(fedtax.gt.0d0) then
+            call orfed()
+            sub=orsub(clean)
+         endif
+c Keep negative income and convert the nominal $20,000 to
+c state law dollars before adding back the excess.
+         raw=orbase-refund-sub
+     &       +max(0d0,losses-20000d0/stflate(d))
+         qualinc=wcent(raw,d)
+         if(int(extnd(88)).eq.1) qualinc=wdollar(raw,d)
+         factor=twn((qualinc-ctcspo(law))/5000d0,0d0,1d0)
+         if(int(extnd(88)).eq.1)
+     &      factor=anint(rndup(100d0*factor))/100d0
+      endif
       ctc=ctcmax*(1d0-factor)
       statax=statax-wfhdc-ctc
       credit = credit + wfhdc+ctc
@@ -1322,6 +1364,12 @@ c after nonrefundable credits.
       implicit none
       double precision f(255),tax,twn
       tax=max(0d0,f(52)+f(70)-d(44)-f(58))
+c OR-40 line 10 excludes EITC. Option 79 can bring refundable
+c credits from a different federal year into the worksheet.
+      if(int(d(101)).eq.2008) tax=tax-f(202)
+      tax=tax-f(94)-f(186)
+      if(int(d(101)).eq.2021) tax=tax-f(93)-f(53)
+      tax=max(0d0,tax)
       orsub=twn(tax+d(34)+d(42),0d0,fedlim)
       end function orsub
 

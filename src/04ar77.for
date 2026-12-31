@@ -21,7 +21,7 @@
       dimension tabend(5,2007:2020),top98(3),tax98(0:42,3)
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
-      logical spec65,giveup,widow,older,nonp,early,keep,arkeep
+      logical spec65,giveup,widow,older,nonp,early,keep
       double precision lossh,lossw,lossb
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
@@ -29,7 +29,6 @@
       common/xcom/x(55)
 c raw is the CSV input. uisplit: each spouse's unemployment pay.
       common/dindiv/raw(255)
-      common/mtrstep/fdiff,mtr
       common/uisplitc/uisplit
       common/arincc/arinc
       logical uisplit,aidends
@@ -281,9 +280,9 @@ c Option 49's amount is no longer in d and doesn't count here.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
       if(mst.eq.2.and.in(law,1998,2002).and.other.ne.0d0) older=.true.
       nonp=other.ne.0d0
-c Couples whose pension could be one spouse's or both spouses' keep
-c the older calculation of 1987-97 throughout (see arkeep).
-      keep=arkeep(d,c,law)
+c No couple keeps the older calculation of 1987-97. A pension that could
+c be one spouse's or both spouses' is split as below (penalloc).
+      keep=.false.
       if(keep) older=.true.
       if((giveup.or.lone.gt.0).and.older) return
 c These years take the lowest lawful tax (see below).
@@ -426,24 +425,20 @@ c A loss is a deduction too, as in argross.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
-c In 1982-86 law79 keeps nonitemizers' gifts outside c(30). With
-c option 51 at 3 (ided 0) there is no separate state trial (254).
-c Couples whose pension owner isn't known keep what they had.
-      if(.not.keep.and.
-     &   (d(254).eq.1d0.or.(ided.eq.0.and.early)).and.
+c Outside 1987-97 law79 omits 1982-86 nonitemizers' gifts.
+      if(.not.early.and.d(254).eq.1d0.and.
      &   c(26).eq.0d0.and.law.le.2017.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
-c income before the itemized deduction reduction. A pre-1987
-c federal return excludes part of a net long-term gain. Test
-c the original gain even on the marginal pass.
-      if(early.and.d(101).lt.1987d0) then
-         along=d(70)-merge(fdiff,0d0,mtr.eq.70)
-         ashort=d(68)-merge(fdiff,0d0,mtr.eq.68)
-         if(min(along,along+ashort).gt.1d-9) then
-            xitded=max(0d0,xitded-giftded(d,c))
-     &         +argift(d,agi-armill(d),law)
-         endif
+c income before the itemized deduction reduction. Law79 keeps
+c the full gift in c(30) but moves it to c(231) on cancellation
+c and for ordinary nonitemizers from 1982.
+      if(early) then
+         fedgift=c(23)
+         if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
+     &      fedgift=c(231)
+         xitded=max(0d0,xitded-fedgift)
+     &      +argift(d,agi-armill(d),law)
       endif
 c Arkansas has not conformed to certain provisions in TCJA                      
       if(law.ge.2018) then                                                      

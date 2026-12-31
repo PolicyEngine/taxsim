@@ -1,0 +1,1 @@
+Colorado 2022 and 2023: the child credit counts only the federal tax left after the credit for the elderly, as the federal child credit does. The filer or spouse must be 65 or older with a child under six.

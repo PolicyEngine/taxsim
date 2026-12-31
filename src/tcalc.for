@@ -13,10 +13,12 @@
       common/saltsales/sadded
       common/msoption/saved49
       common/idearly/earlyitems
-      logical specitem,preferstd,in,ndgift,ndlong,nofix,arkeep
+      logical specitem,preferstd,in,ndgift,ndlong,nofix
       logical, save :: mestd=.false.
       logical mebase
       common/memintrial/mebase
+      logical, save :: stdwon=.false.,trybase=.false.
+      logical trynow,small
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
@@ -24,6 +26,7 @@
       common/scgapc/scgap
       logical unsure,bytrial,asmain,before
       common/gaown/paidk(2),unsure,bytrial,asmain,before
+      common/gayear/owncap
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
@@ -175,6 +178,16 @@ c If only the credit jumps, use the trial that won without it.
      &            preferstd=ndstd
             endif
          endif
+c State tax alone could itemize the standard trial (trynow). If the
+c return takes the standard deduction there, a small marginal step
+c keeps it, or the two taxes would swap amounts at the income where
+c the choice changes. If it itemizes, the step can count an expense.
+         if(fdiff.eq.0d0) then
+            stdwon=preferstd.and.cstd(26).le.0d0
+            trybase=trynow
+         elseif(small.and.stdwon.and.(trynow.or.trybase)) then
+            preferstd=.true.
+         endif
          if(preferstd) then
            c=cstd
            st=ststd
@@ -279,6 +292,16 @@ c Take them off after every election and pass, so they change
 c neither the choice of deductions nor the state tax deducted.
       if(int(abs(d(6))).eq.38.and.lawyr+int(extnd(79)).lt.2014)
      &   c(74)=c(74)-st(14)
+c The same for Georgia's surplus refund of this return's own tax
+c (option 27=1), up to line 16. That is in whole dollars on the
+c form. A claimed dependent needs earned income.
+      if(owncap.gt.0d0.and.(d(105).le.0d0.or.c(205).gt.0d0)) then
+         tax16=st(13)
+         if(int(extnd(88)).gt.0) tax16=wdollar(tax16,d)
+         tax16=min(owncap,max(0d0,tax16))
+         st(14)=st(14)+tax16
+         c(74)=c(74)-tax16
+      endif
 
       extnd(49)=saved49
 c Preserve the federal election near the standard deduction.
@@ -305,7 +328,10 @@ c dividend marker. Report that amount on both lines.
       contains
 
       subroutine standardtrial
-      logical items,gifts,current,independent,overcent,arkeep
+      logical items,gifts,current,independent,overcent
+c A return below leaves before the test that sets these two.
+      trynow=.false.
+      small=.false.
       items=.false.
       independent=.false.
       gifts=.false.
@@ -322,7 +348,7 @@ c Arizona Form 140 Schedule A permits a separate election.
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawst.ge.2021.or.in(lawst,2008,2009)
-         independent=in(lawst,1987,2020).and..not.arkeep(d,c,lawst)
+         independent=in(lawst,1987,2020)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawst.ge.2003
@@ -483,6 +509,24 @@ c state tax is added back in full.
       if(abs(d(6)).eq.41.and.d(2).eq.6d0.and.
      &   in(lawyr+int(extnd(79)),1991,1994)) ds(4)=-2
       call tcalc2(ds,lawyr,paid)
+c State tax alone can be more than the standard deduction. Then this
+c trial itemizes too. Try the standard deduction itself, and keep it
+c if the two taxes together are lower.
+c Option 52 can set a larger marginal step than a cent.
+      small=fdiff.ne.0d0.and.abs(fdiff).le.1d2
+      trynow=i51.eq.0.and.lawyr.ge.1977.and.ds(4).ne.-2d0.and.
+     &   c(26).gt.0d0
+      if(trynow) then
+         cstd=c
+         ststd=st
+         ds(4)=-2
+         call tcalc2(ds,lawyr,paid)
+         if((small.and..not.stdwon).or.(.not.small.and.
+     &      c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9)) then
+            c=cstd
+            st=ststd
+         endif
+      endif
 
 c Keep the original choice on a tie, including unused deductions
 c and any switch to federal itemization caused by state tax.
@@ -495,7 +539,10 @@ c Keep that election when it exceeds the standard deduction.
          if(citm(24).gt.c(3)) return
       endif
       best=c(1)+c(74)
-      if(i51.eq.0) best=min(best,taxitm)
+c A step that keeps the standard deduction keeps the state's own
+c deductions with it, though itemizing would now cost no more.
+      if(i51.eq.0.and..not.(small.and.stdwon.and.
+     &   (trynow.or.trybase))) best=min(best,taxitm)
       cstd=c
       ststd=st
       ds=d

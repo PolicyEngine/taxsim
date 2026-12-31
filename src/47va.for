@@ -588,10 +588,12 @@ c if the table doesn't give it back on cents (option 49 can do that).
       if(iyear.le.2008) nkids=min(2,nkids)
       m=max(1,int(d(7)))
       flate=stflate(d)
-      earned=rndup(c(255)*flate)
-      agi=rndup(cleanfagi(d,c)*flate)
+      earned=rndhi(c(255)*flate)
+      agi=rndhi(cleanfagi(d,c)*flate)
       call eictable(iyear,nkids,m,earned,agi,credit,phase)
       if(abs(credit-c(59)*flate).gt..005d0) return
+      earned=rndup(c(255)*flate)
+      agi=rndup(cleanfagi(d,c)*flate)
       call eictable(iyear,nkids,m,anint(earned),anint(agi),credit,
      &              phase)
       vaeic=credit/flate

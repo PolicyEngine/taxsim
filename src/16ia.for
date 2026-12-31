@@ -518,6 +518,9 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
 c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
+c Iowa Code 422.12(1)(a) takes the Internal Revenue Code's dependents.
+      if(int(d(101)).ge.2005.and.d(105).gt.0d0.and.
+     &   int(extnd(49)).ne.105) ndep=0
       if(law.lt.1998) then
          xm = 20d0
          if(law.le.1994) xm = xmp(law)+5d0
@@ -729,10 +732,18 @@ c tax reduction.
          repssb = 0.d0
          if(d(91).gt.0.d0) then
             xinc = c(2) - c(79)
+c Step 4 adds half the benefits. Removing federal taxable
+c benefits already cancels their share of the dividend marker.
+            if(law.ge.2018) then
+               bump=agimill(int(d(101)))
+               xinc=xinc-bump+.5d0*d(91)
+            endif
             thd = 25.d3
             repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
          endif
          xmodinc = agi + penexc + repssb
+         if(law.ge.2018.and.d(91).gt.0d0)
+     &      xmodinc=rndhi(xmodinc-bump)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)

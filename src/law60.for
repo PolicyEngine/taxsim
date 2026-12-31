@@ -12,7 +12,7 @@ c
      & ebsep(1971:1979)                                                         
       dimension eas(1971:1979),eam(1971:1979),eah(1971:1979),                   
      & easep(1971:1979)                                                         
-      logical hasbiz,usetab,aritem3
+      logical hasbiz,usetab
       double precision medpct,medlim
       integer sepret, lawyr                                                     
       logical idyears
@@ -354,18 +354,19 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
 c                                                                               
       deducp = deduc                                                            
       if(int(abs(d(6))).eq.12) deducp=hided
-c Kentucky adds its own care deduction. Do not send the
-c pre-1976 federal deduction along with the other items.
-      if(int(abs(d(6))).eq.18.and.careded.gt.0d0.and.
-     &   deduc.gt.0d0.and.lawyr+int(extnd(79)).ge.1987.and.
-     &   lawyr+int(extnd(79)).le.1989) deducp=hided
+c Kentucky elects independently even on the federal standard
+c trial. It handles care separately, deducts alimony in AGI
+c and disallows political gifts.
+      if(int(abs(d(6))).eq.18.and.lawyr.lt.1977.and.
+     &   lawyr+int(extnd(79)).ge.1987) deducp=hided-d(62)-polcon
 c Arkansas elects on its own expenses too (option 79, trial of
 c tcalc.for for the state alone). law79 keeps them from 1977.
-c With option 51 at 3 there is no such trial. aritem3 names the
-c returns that can still use their own items.
+c With option 51 at 3 there is no such trial. The laws of 1987-97 can
+c still use the state's own items.
       if(int(abs(d(6))).eq.4) then
+         lawar=lawyr+int(extnd(79))
          if(d(254).eq.1d0.or.(int(extnd(51)).eq.3.and.
-     &      aritem3(d,lawyr+int(extnd(79))))) deducp=hided
+     &      lawar.ge.1987.and.lawar.le.1997)) deducp=hided
       endif
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    

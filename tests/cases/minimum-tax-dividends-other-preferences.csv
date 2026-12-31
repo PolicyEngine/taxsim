@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,dividends,ltcg,mtr,idtl
+# Form 6251 adds the $200 of excluded dividends back. A cent of other
+# preferences (mtr 81) doesn't take them out: the rate is 20, not -99.
+1,1984,44,2,35,36,0,327,231000,81,2
+# Oregon taxes part of the preferences, without a federal minimum tax.
+2,1983,38,1,40,0,30000,80,10000,81,2
+3,1985,38,1,40,0,30000,80,10000,81,2

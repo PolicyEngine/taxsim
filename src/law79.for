@@ -1331,9 +1331,8 @@ c the regular tax (1984 Form 6251, instructions for line 2).
 c Form 6251 starts with AGI, including the allowable loss.
 c Only a gain deduction can add a capital preference.
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
-c Form 6251 line 4a. A reported preference may include it.
-         if(lawyr.le.1986.and.d(81).eq.0d0)
-     &      pref = pref+(max(0d0,div)-divall)
+c Form 6251 line 4a.
+         if(lawyr.le.1986) pref = pref+(max(0d0,div)-divall)
          alminy = max(0.0d0,agi-prfded+pref)                                    
          almtax = .2*max(0.0d0,alminy-offset)                                   
          if(almtax.gt.0) almrat=.2d0                                            

@@ -1,1 +1,1 @@
-Kentucky, 1982–86: Option 49 at 59 now leaves gifts of property out of the standard deduction. Counting those gifts made the deduction too large and state tax too low for affected filers.
+Kentucky, 1982 to 1986: option 49 at 59 leaves gifts of property out of the standard deduction too, so state tax with this option rises for many filers, by $90 on a gift of $3,000 in 1986.

@@ -1,0 +1,1 @@
+New Mexico limits the income tax added back by itemizers to their gain over the standard deduction from 2022, reducing excess tax. In 2025 the higher federal state and local tax limit can increase the add-back, and separate filers can deduct up to $1,250 of net capital gains, raising tax on larger gains.

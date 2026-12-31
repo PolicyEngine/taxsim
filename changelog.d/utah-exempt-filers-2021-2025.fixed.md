@@ -1,0 +1,1 @@
+Utah 2021–2025: people whom somebody else claims as a dependent now owe Utah tax on interest, dividends and gains once their income is above their own, limited standard deduction, as the state's worksheet says. TAXSIM charged them nothing up to the full standard deduction, up to about $630 of tax. A separate filer whose spouse itemizes (option 51 at 2) isn't exempt either.

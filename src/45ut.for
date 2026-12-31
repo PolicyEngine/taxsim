@@ -444,6 +444,39 @@ c Child Tax Credit
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       
+c Qualified Exempt Taxpayer Worksheet, TC-40 line 21, 2021-2025. A
+c filer whose federal AGI isn't over this amount owes no Utah tax.
+c https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=9
+      double precision function utexempt(d,c,law)
+      implicit double precision (a-h,o-z)
+      integer sep
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision depmin(2021:2025)
+      data depmin/1100,1150,1250,1300,1350/
+      mst=int(d(2))
+      sep=1
+      if(mst.eq.3.or.mst.eq.6) sep=2
+c The federal standard deduction without the part for age or
+c blindness.
+      nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
+      utexempt=zbrack(nf,law)/sep
+c "If your standard deduction was limited, enter the amount
+c allowed": IRC 63(c)(5), a filer whom somebody else claims.
+      if(d(105).gt.0d0) then
+         earned=merge(c(37),c(255),d(21).gt.0d0)
+         extra=450d0
+         if(law.le.2023) extra=400d0
+         if(law.eq.2021) extra=350d0
+         utexempt=min(utexempt,max(depmin(min(law,2025)),earned+extra))
+      endif
+c Separate filer whose spouse itemizes.
+      if(sep.eq.2.and.int(extnd(51)).eq.2) utexempt=0d0
+c Line 3 from 2025: the federal deduction for seniors. Its
+c phaseout starts far above these incomes.
+      if(law.ge.2025.and.sep.eq.1) utexempt=utexempt+6000d0*d(9)
+      end
+
       subroutine uttax21(d,c,statax,law)                                  
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
@@ -455,22 +488,12 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
       dimension xmp(2021:last),rate(2021:last)
-      dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
       data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0/         
-      data msi/1,2,2,3,1,2,3/
       data xmp/
      1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
       data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-
-c Qualified Exempt Taxpayer Worksheet
-      data ylow/
-     1 12500,25100,18800,
-     2 12950,25900,19400, 
-     3 13850,27700,20800,                                             
-     4 14600, 29200,21923, 
-     5 las*15750,las*31500,las*23625/
 
       rt=0.                                                                     
       retded=0.
@@ -493,7 +516,9 @@ c Algorithm mirors structure on actual tax form
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)                                              
 
-      if(agi.lt.ylow(msi(mst),law)/sep) then 
+c Compare whole cents, without the $.001 that the CLI adds to
+c dividends.
+      if(wcent(agi-agimill(int(d(101))),d).le.utexempt(d,c,law)) then
          statax=0.d0
          return
       endif

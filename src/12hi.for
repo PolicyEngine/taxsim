@@ -576,8 +576,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Income without the $.001 of dividends that the CLI adds, which
 c agi already leaves out through 1986, and the same in whole cents.
-      clean=agi
-      if(law.ge.1987) clean=agi-agimill(int(d(101)))
+c The gift of 2021 is on N-11 line 23, after the income of line 20.
+      clean=agi+cashded
+      if(law.ge.1987) clean=clean-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
@@ -596,10 +597,12 @@ c 25% to 15% (Act 322). Option 88 takes whole points.
       else if(in(law,2008,2015)) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
       else if(law.ge.2016) then
-         if(agi.le.25.d3) then
+c HRS 235-55.6(a)(2): each step ends "not over" its limit. Compare
+c whole cents, without the $.001 that the CLI adds to dividends.
+         if(cents.le.25.d3) then
             crate = 0.25d0
-         else if(agi.le.50.d3) then
-            steps = ceiling((agi-25.d3)/5.d3)
+         else if(cents.le.50.d3) then
+            steps = ceiling((cents-25.d3)/5.d3)
             crate = 0.25d0 - steps*0.01d0
          else
             crate = 0.15d0
@@ -1052,10 +1055,13 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Schedule X lines 22-25 use Hawaii's higher expense limit.
       cexp=min(c(254),10000d0*min(2,ndeplt(13,d)))
-      if(agi.le.25.d3+.1) then
+c HRS 235-55.6(a)(2): each step ends "not over" its limit. Compare
+c whole cents, without the $.001 that the CLI adds to dividends.
+      cents=wcent(agi-agimill(int(d(101))),d)
+      if(cents.le.25.d3) then
          crate = 0.25d0
-      else if(agi.le.50.d3) then
-         steps = ceiling((agi-25.d3)/5.d3)
+      else if(cents.le.50.d3) then
+         steps = ceiling((cents-25.d3)/5.d3)
          crate = 0.25d0 - steps*0.01d0
       else
          crate = 0.15d0

@@ -29,7 +29,7 @@ so a later download can contain unfinished work or debug output.
 
 ## Past versions
 
-Past TAXSIM source is on four branches, one commit for each file date, so
+Past TAXSIM source is on five branches, one commit for each file date, so
 `git log` and `git diff` show what changed. The notice above covers them too.
 
 | Branch | Contents |
@@ -38,6 +38,10 @@ Past TAXSIM source is on four branches, one commit for each file date, so
 | [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
 | [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
 | [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+| [`history/ishapiro`](https://github.com/PolicyEngine/taxsim/tree/history/ishapiro) | Federal and state files from Inna Shapiro's directory at NBER, May 1999 to February 2023 |
+
+[What changed in past TAXSIM versions](doc/history/README.md) describes the changes
+in 200 of the complete programs, one page a year.
 
 ## Layout
 
@@ -481,10 +485,10 @@ fragments give.
 
 ## Versions
 
-TAXSIM uses semantic versions on its input and results files, counted from the
-program of June 9, 2009 as 1.0.0. The version of December 3, 2026, the date of
-the program that main's source comes from, is 74.0.1, and the next release will
-be 75.0.0.
+TAXSIM uses semantic versions on its input and results files. Version 1.0.0 is
+the program of June 9, 2009, the first complete one NBER archived on its ftp
+server. The version of December 3, 2026, the date of the program that main's
+source comes from, is 74.0.1, and the next release will be 75.0.0.
 [doc/PAST-VERSIONS.md](doc/PAST-VERSIONS.md) gives every past version's number.
 The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
 date tags, and CI now rejects a new date tag. To see which build you have, send

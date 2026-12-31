@@ -650,15 +650,13 @@ c clean already, and nefedcap adjusts its own copy.
          if(law.eq.1987) then
 c LB773 sec. 10. Only federal itemizers can claim Schedule A
 c less the state and local income taxes actually deducted.
-            xitded=c(24)
-            if(int(extnd(49)).ne.50) xitded=max(0d0,xitded-d(50))
+            xitded=max(0d0,c(24)-d(50))
          else
 c 77-2716.01(3), from 2018 (4), and 1040N line 8. All the state
 c income tax in federal deductions comes off, even the part over a
-c federal limit. An elected sales tax stays. Option 49 can keep the
-c tax out of the federal deductions.
+c federal limit. An elected sales tax stays.
             sttax=d(50)
-            if(c(208).gt.0d0.or.int(extnd(49)).eq.50) sttax=0d0
+            if(c(208).gt.0d0) sttax=0d0
 c Through 2005 only the amount deducted on the federal return
 c comes off (LB1234, 1988, and LB300, 1991).
             if(law.le.2005) sttax=min(sttax,c(215))

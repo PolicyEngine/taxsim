@@ -251,6 +251,10 @@ c Match the subscript guard in taxsim before truncating to an integer.
             write(*,*) 'TAXSIM: Unsupported option ',trim(vars(1,ii)),
      &                 ' = ',x(ii)
             ierr=25
+         elseif(x(ii).eq.49.and.x(ii+1).ne.0) then
+            write(*,*) 'TAXSIM: Option 49 was removed. Set the input ',
+     &                 'to zero instead.'
+            ierr=25
          endif
       enddo
       if(ierr.eq.25) goto 17

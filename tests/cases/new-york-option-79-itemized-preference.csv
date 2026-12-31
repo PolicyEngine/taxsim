@@ -9,13 +9,12 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax,otheritem,charcash,i
 2,1987,33,1,40,0,100000,80000,0,0,0,2,79,-7,0,0
 3,1979,33,1,40,0,100000,80000,0,0,0,2,79,1,0,0
 # 4-8: the same under other federal years, with the last as 70000 of interest
-# and 10000 of gifts. 9: option 49 = 51 leaves out the property tax.
+# and 10000 of gifts.
 4,1965,33,1,40,0,100000,80000,0,0,0,2,79,15,0,0
 5,1983,33,1,40,0,100000,80000,0,0,0,2,79,-3,0,0
 6,1986,33,1,40,0,100000,80000,0,0,0,2,79,-6,0,0
 7,2018,33,1,40,0,100000,80000,0,0,0,2,79,-38,0,0
 8,2005,33,1,40,0,100000,70000,0,0,10000,2,79,-25,0,0
-9,1975,33,1,40,0,100000,80000,10000,0,0,2,79,5,49,51
 # 10: at 60% there is no preference. Taxable 39250: 4055 less 547.50 of
 # maximum tax benefit = 3507.50.
 # 11: preference 10000. Taxable 29250: 2655-1%*(29250-10000-19000) = 2652.50,

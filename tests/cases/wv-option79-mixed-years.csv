@@ -47,18 +47,6 @@ taxsimid,year,state,statefip,mstat,page,pwages,ui,gssi,proptax,dividends,otherpr
 772,1987,49,0,1,40,11799.99,0,0,0,0,1000000000000,0,0,2,0,79,-3,86,1,0,0,0,0,0
 # 773. Replaced scorp under 86, a cent below. WV $278 / 3.50%.
 773,1987,49,0,1,40,11799.99,0,0,0,0,0,1000000000000,0,2,0,79,-3,86,1,0,0,0,0,0
-# 821. Two cents in d(79) after 49 clears 212. Surtax tie, staxbc $278.
-821,1984,0,54,1,40,12999.98,0,0,2200,0,.02,0,0,2,85,89,1,49,212,0,0,0,0,0
-# 822. Option 49 clears the $50 million profit. The property loss leaves no WV tax.
-822,1984,0,54,1,40,12999.98,0,0,2200,0,-49999999.98,0,50000000,2,85,89,1,49,212,0,0,0,0,0
-# 823. Option 49 clears the $1 trillion profit. The property loss leaves no WV tax.
-823,1984,0,54,1,40,12999.98,0,0,2200,0,-999999999999.98,0,1000000000000,2,85,89,1,49,212,0,0,0,0,0
-# 824. Two cents in d(79) after 49 clears 212. Election tie, staxbc $322.56.
-824,1984,0,54,1,40,12049.98,0,0,2050,0,.02,0,0,2,85,89,1,49,212,0,0,0,0,0
-# 825. Option 49 clears the $50 million profit. The property loss leaves no WV tax.
-825,1984,0,54,1,40,12049.98,0,0,2050,0,-49999999.98,0,50000000,2,85,89,1,49,212,0,0,0,0,0
-# 826. Option 49 clears the $1 trillion profit. The property loss leaves no WV tax.
-826,1984,0,54,1,40,12049.98,0,0,2050,0,-999999999999.98,0,1000000000000,2,85,89,1,49,212,0,0,0,0,0
 # 920. 1987 IRC 63(e) permits electing $2,022 in items. WV $222 / 3.50%.
 920,1987,49,0,1,40,11000,0,0,1800,0,0,0,0,2,0,79,-3,51,2,0,0,0,0,0
 # 923. 1987 election below the standard at $1,664. WV $264 / 3.50%.
@@ -95,8 +83,6 @@ taxsimid,year,state,statefip,mstat,page,pwages,ui,gssi,proptax,dividends,otherpr
 944,1981,49,0,1,40,11799.98,0,0,0,50000200.02,0,0,0,2,0,79,3,0,0,-50000000,0,0,0,0
 # 945. Section 68 leaves federal items below the 1991 standard. WV $278 / 999%.
 945,1991,49,0,1,40,11800,0,1000000,4000,0,0,0,0,2,0,79,-7,51,3,0,0,0,0,0
-# 946. Clearing d(4) restores the automatic federal election. WV $250 / 3.50%.
-946,1987,49,0,1,40,11000,0,0,1800,0,0,0,0,2,0,79,-3,49,4,0,0,0,0,0
 # 947. A cent of wages clears the 1987 standard by $0.00035 despite benefits. WV $250 / 3.50%.
 947,1987,49,0,1,40,12290.01,0,1000000000000,2290,0,0,0,0,2,0,79,-3,51,3,0,0,0,0,0
 # 948. No earnings. Remove the mill before subtracting benefits from AGI. WV $278 / 999%.
@@ -287,12 +273,8 @@ taxsimid,year,state,statefip,mstat,page,pwages,ui,gssi,proptax,dividends,otherpr
 537,1991,49,0,1,40,120000,0,0,0,0,0,0,0,2,85,79,-7,91,1,0,0,0,10000,0
 # 538. 1992 IRC 68 reduces $10,000 to $9,557.50. WV $13,437.23 / 15.00%.
 538,1992,49,0,1,40,120000,0,0,0,0,0,0,0,2,85,79,-8,91,1,0,0,0,10000,0
-# 3405. Option 49 clears the state payment. Allow $4,250 after IRC 68. WV $14,938.00 / 15.00%.
-3405,1991,49,0,1,40,125000,0,0,0,0,0,0,0,2,85,79,-7,49,50,0,0,0,5000,0
 # 521. With benefits the allowed $3,220 plus $200.96 clears $3,400. WV $200.96 / 3.34%.
 521,1991,49,0,1,40,11800,0,579200,0,0,0,0,0,2,85,79,-7,51,3,0,0,0,4720,0
-# 522. Benefit income raises the 1991 reduction to $5,025. Allow $14,975. WV $94.30 / 2.93%.
-522,1991,49,0,1,40,20000,0,1000000,12000,0,0,0,0,2,85,79,-7,49,50,0,0,0,8000,0
 # 8701. Row 537 with IRC 68 income a cent below $100,000.00. WV $10,460.80 / 14.56%.
 8701,1991,49,0,1,40,99999.99,0,0,0,0,0,0,0,2,85,79,-7,91,1,0,0,0,10000,0
 # 8702. Row 537 with IRC 68 income at $100,000.00. WV $10,460.80 / 15.00%.
@@ -320,8 +302,6 @@ taxsimid,year,state,statefip,mstat,page,pwages,ui,gssi,proptax,dividends,otherpr
 # WV 1961 SB 106, section 15(c). Remove only income tax allowed after the federal SALT limit.
 # 523. Property tax fills the SALT limit. Keep $14,000 of items. WV $69.60 / 2.30%.
 523,2021,49,0,1,40,18000,0,0,12000,0,0,0,0,2,85,79,-37,0,0,0,0,0,4000,0
-# 524. The same $14,000 with the state payment cleared. WV $69.60 / 2.30%.
-524,2021,49,0,1,40,18000,0,0,12000,0,0,0,0,2,85,79,-37,49,50,0,0,0,4000,0
 # 525. Only $10,000 of income tax enters Schedule A. Keep the $30,000 mortgage. WV $36,668.80 / 14.56%.
 525,2024,49,0,1,40,300000,0,0,0,0,0,0,0,2,85,79,-40,0,0,0,0,0,30000,0
 # 5523. Property tax fills the SALT limit with a $1 wage trial. WV $69.60 / 2.30%.
@@ -334,12 +314,6 @@ taxsimid,year,state,statefip,mstat,page,pwages,ui,gssi,proptax,dividends,otherpr
 8802,2021,49,0,1,40,18000,0,0,10000,0,0,0,0,2,85,79,-37,0,0,0,0,0,4000,0
 # 8803. Row 523, sales tax fills any gap for property tax a cent above $10,000.00. WV $69.60 / 2.30%.
 8803,2021,49,0,1,40,18000,0,0,10000.01,0,0,0,0,2,85,79,-37,0,0,0,0,0,4000,0
-# 8804. Row 524, sales tax fills any gap for property tax a cent below $10,000.00. WV $69.60 / 2.30%.
-8804,2021,49,0,1,40,18000,0,0,9999.99,0,0,0,0,2,85,79,-37,49,50,0,0,0,4000,0
-# 8805. Row 524, sales tax fills any gap for property tax at $10,000.00. WV $69.60 / 2.30%.
-8805,2021,49,0,1,40,18000,0,0,10000,0,0,0,0,2,85,79,-37,49,50,0,0,0,4000,0
-# 8806. Row 524, sales tax fills any gap for property tax a cent above $10,000.00. WV $69.60 / 2.30%.
-8806,2021,49,0,1,40,18000,0,0,10000.01,0,0,0,0,2,85,79,-37,49,50,0,0,0,4000,0
 # 8807. Row 5523, sales tax fills any gap for property tax a cent below $10,000.00. WV $69.60 / 2.30%.
 8807,2021,49,0,1,40,18000,0,0,9999.99,0,0,0,0,2,85,79,-37,52,1,0,0,0,4000,0
 # 8808. Row 5523, sales tax fills any gap for property tax at $10,000.00. WV $69.60 / 2.30%.

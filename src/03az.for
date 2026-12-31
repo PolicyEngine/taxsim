@@ -798,14 +798,15 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       end
 
 c Share of the gifts added to the standard deduction: Form 140,
-c page 3, line 7C of each year.
+c page 3, line 7C of each year. A.R.S. 43-1041(I) has another rule
+c from 2026, not done here: option 79 keeps the 25% there.
       double precision function azgiftrate(law)
       implicit double precision(a-h,o-z)
       azgiftrate=.25d0
       if(law.eq.2022) azgiftrate=.27d0
       if(law.eq.2023) azgiftrate=.31d0
       if(law.eq.2024) azgiftrate=.33d0
-      if(law.ge.2025) azgiftrate=.34d0
+      if(law.eq.2025) azgiftrate=.34d0
       end
 
       subroutine aztax(d,c,statax,law)
@@ -919,7 +920,7 @@ c even when the federal standard deduction is taken.
       if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
 
 c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+azgiftrate(law)*c(23),xitded)
+      deduc = max(stded+azgiftrate(lawst)*c(23),xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else

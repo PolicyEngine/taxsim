@@ -1,1 +1,1 @@
-Arizona 2022–2025: filers who take the standard deduction add 27% of their gifts to it in 2022, 31% in 2023, 33% in 2024 and 34% in 2025. TAXSIM added 25% in every year, so Arizona's tax was a little too high for them.
+Arizona 2022–2025: filers who take the standard deduction add 27% of their gifts to it in 2022, 31% in 2023, 33% in 2024 and 34% in 2025. TAXSIM added 25% in every year, which could make Arizona's tax a little too high.

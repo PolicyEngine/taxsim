@@ -1238,12 +1238,13 @@ c With option 79 use the state year's Form 1040 worksheet.
          endif
 c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
          if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0
-c        follow NM Line 10 Worksheet
+c PIT-1 line 10 uses federal Schedule A lines 5d and 5e,
+c including the federal year's limit and phaseout (option 79).
          xline1 = d(50)
-         xline2 = d(50) + d(51)
+         xline2 = c(217)
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
-         xline4 = min(xline2, 10.d3/sep)
+         xline4 = c(215)
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)
          xline7 = fsded

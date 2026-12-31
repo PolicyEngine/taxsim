@@ -492,6 +492,10 @@ c Algorithm mirors structure on actual tax form
 
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)                                              
+c TC-40 line 2c, from 2023: a dependent born in the year counts
+c twice. An age between 0 and 1 is a child born in the year.
+      if(law.ge.2023) exemp=exemp+xmp(law)*
+     &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
       if(agi.lt.ylow(msi(mst),law)/sep) then 
          statax=0.d0
@@ -532,6 +536,8 @@ c Why does taxact not include this credit?
          x07 = c(79) * rate(law)
          x08 = aif*50000.d0 / sep
          if(mst.eq.1) x08 = aif*30000.d0
+c TC-40 for 2022, Social Security credit worksheet, line 8d.
+         if(mst.eq.1.and.law.eq.2022) x08 = 37000.d0
          x09 = max(0.d0,x06-x08)
          x10 = x09 * 0.025d0
          ssbcrd = max(0.d0,x07-x10)

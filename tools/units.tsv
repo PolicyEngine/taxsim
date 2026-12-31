@@ -32,6 +32,7 @@ azrates	03az.for
 aztax	03az.for
 aztax23	03az.for
 aztax77	03az.for
+azgiftrate	03az.for
 arbracket	04ar.for
 arcalc	04ar.for
 arfree	04ar.for
@@ -128,6 +129,7 @@ idtax22	13id.for
 idtax77	13id.for
 idbasic	13id.for
 idmustfile	13id.for
+idproperty	13id.for
 ileic	14il.for
 iltax	14il.for
 iltax21	14il.for
@@ -576,6 +578,7 @@ xmpalloc	misc.for
 xndxa	misc.for
 ymaxf	misc.for
 zbrack	misc.for
+centshown	misc.for
 nlaw	nlaw.for
 depage5	numlt.for
 ndep18	numlt.for

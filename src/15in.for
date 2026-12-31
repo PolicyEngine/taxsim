@@ -363,6 +363,10 @@ c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
       exemp = exemp + 1500.*nchild
+c IT-40 Schedule IN-DEP, box F, from 2023: 3,000 instead of 1,500 in
+c the first year of a child. An age between 0 and 1 is that year.
+      if(d(255).ne.0d0) exemp=exemp+1500d0*
+     &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         

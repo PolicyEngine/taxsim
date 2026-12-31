@@ -31,6 +31,9 @@ c c(137) includes AMT starting in federal tax year 2000.
       subroutine netax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+c Both years' routines use federal care expenses. Line 46 also
+c tests the CSV payment itself (64, not otheritem in 66).
+      call stateomit(d)
       if(law.le.2023) then
          call netax77(d,c,statax,law)
       elseif(law.ge.2024) then

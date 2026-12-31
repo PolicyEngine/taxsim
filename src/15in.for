@@ -282,17 +282,9 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       double precision inputs(255)
-      common /psubr/ dummy(13),extnd(0:100)
-c Match the gross inputs to the federal amounts before addbacks.
+c Use the same rent for the deduction and the IT-40P credit.
       d=inputs
-      i49=int(extnd(49))
-      if(any(i49.eq.[12,14,82])) d(i49)=0d0
-c IT-40P uses household income computed before the omission.
-      if(law.le.1980.and.any(i49.eq.[11,12,14,17,20,68,70,
-     &   79,82,91,211,212,213,214,215])) then
-         d(i49)=0d0
-         d(159)=hhincome(d)
-      endif
+      call stateomit(d)
       if(law.le.2022) then
          call intax77(d,c,statax,law)
       else

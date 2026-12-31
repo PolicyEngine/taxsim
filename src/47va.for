@@ -25,6 +25,7 @@ c and Va. Code 58.1-322.03(1)(b), Form 760 line 11.
       implicit double precision(a-h,o-z)
       integer sep
       dimension d(255),c(255),single(2005:2025)
+      common /psubr/ dummy(13),extnd(0:100)
       data single /14*3000d0,3*4500d0,2*8000d0,8500d0,8750d0/
 
 c In 1987-88 only separate filers get half the joint amount.
@@ -38,8 +39,15 @@ c In 1987-88 only separate filers get half the joint amount.
          vastded=single(law)
          if(d(2).eq.2d0) vastded=2d0*vastded
       endif
-c A dependent gets the single amount limited to earned income.
-      if(d(105).gt.0d0) vastded=min(vastded,max(0d0,c(211)))
+c Payroll saved gross earnings before option 49. Apply the
+c dependent's limit to wages and net profit still on the return.
+      if(d(105).gt.0d0) then
+         earned=c(211)
+         if(any(int(extnd(49)).eq.[11,17,211,212]))
+     &      earned=max(0d0,d(85))+
+     &             max(0d0,d(17)-d(216)+d(211)+d(212))
+         vastded=min(vastded,max(0d0,earned))
+      endif
       end
 
 c Virginia Tax, July 2019 law changes and Appropriation Acts
@@ -1225,11 +1233,7 @@ c the tax after the spouse adjustment. earncr holds only the EITC.
       credit=crednot+credref
       statax = taxbc-credit
 
-c The joint computation reads the original spouse wages even
-c when option 49 suppresses combined wages in federal income.
       tscale=vscale+abs(exemp)+abs(child)+abs(credit)
-      if(mst.eq.2.and.mask.eq.11.and.agi.gt.0d0)
-     &   tscale=tscale+abs(d(85))+abs(d(86))
 
       if(int(extnd(30)).eq.147) write(*,va47)
       return                                                                    
@@ -1244,6 +1248,7 @@ c when option 49 suppresses combined wages in federal income.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,itemize,spitem,ordinary
+      call stateomit(d)
 c Former IRC 63(e)(1)(A), (g)(3) and current 63(c)(6)(A).
 c Option 51=2 on a separate return models an itemizing spouse.
 c The default also tries d(4)=-1, but may choose the standard.

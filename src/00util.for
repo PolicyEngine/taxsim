@@ -15,6 +15,25 @@ c +1 617-617-682-6204
 
 c feenberg@nber.org
 
+c nlaw restores the omitted amount. Apply the same omission to
+c statax's private copy before splitting income between spouses.
+c A share alone (85, 86, 180 or 216) leaves the total intact.
+      subroutine stateomit(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      i=int(extnd(49))
+      if(any(i.eq.[11,12,14,17,20,21,41,50,51,54,56,58,59,64,
+     &   66,68,70,79,82,91,160,211,212,213,214,215])) then
+         d(i)=0d0
+         if(i.eq.11) d(85:86)=0d0
+         if(i.eq.17) d(216)=0d0
+         if(i.eq.82) d(180)=0d0
+         if(i.eq.12) d(176:177)=0d0
+         d(159)=hhincome(d)
+      endif
+      end
+
 c Household income for d(159). The marginal pass can also use
 c this calculation when the increment is not all income.
       double precision function hhincome(d)

@@ -359,9 +359,12 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
 c Delaware 30 Del. C. 1109 allows a separate election.
 c Keep shared expenses for both separate columns even on
 c the federal standard trial. Delaware excludes its own tax.
+c An expense that option 49 leaves out doesn't count.
+         i49=int(saved49)
          items=lawst.ge.2013.or.(d(2).eq.2d0.and.
-     &      (any(d(51:61).ne.0d0).or.d(63).ne.0d0.or.
-     &      d(66).ne.0d0))
+     &      (any(d(51:61).ne.0d0.and.[(j,j=51,61)].ne.i49).or.
+     &      (d(63).ne.0d0.and.i49.ne.63).or.
+     &      (d(66).ne.0d0.and.i49.ne.66)))
       case(9)
 c D.C. uses actual expenses for Schedule H and for its own
 c deduction election through 1988.

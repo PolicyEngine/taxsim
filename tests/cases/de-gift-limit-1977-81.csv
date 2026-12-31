@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,charcash,charprop,opt1,opt1v
+# Delaware limits gifts to 20% of income. Only the gifts that are in
+# the federal expenses count toward it. 1981: Schedule A has 1550 of
+# interest and 6600 of the 12000 of property. The state keeps
+# 1550 + .2 * 22000 = 5950, so each spouse has 11000 - 2975 - 900
+# = 7125 and pays 220 + .072 * 1125 = 301. Together 602.0000.
+1,1981,8,2,40,40,11000,11000,1550,0,12000,0,0
+2,1981,8,2,40,40,11000,11000,1550,100,12000,49,58
+3,1981,8,2,40,40,11000,11000,1550,12000,0,0,0
+# 1977: 236 + .077 * 1125 = 322.625 each, together 645.2500.
+4,1977,8,2,40,40,11000,11000,1550,0,12000,0,0
+5,1977,8,2,40,40,11000,11000,1550,12000,100,49,59
+# Single, 1978: 1504 + .2 * 51580 = 11820 of expenses.
+6,1978,8,1,40,0,51580,0,1504,19719,19542,0,0

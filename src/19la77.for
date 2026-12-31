@@ -129,9 +129,7 @@ c Louisiana combines standard deduction and exemptions
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
 c From 2005 a claimed filer has no dependents (IRC 152(b)(1)).
-c With option 49 at 105 the federal return is not a claimed filer's.
-      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0.or.
-     &    int(extnd(49)).eq.105
+      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -143,11 +141,6 @@ c Annual retirement income exemption for taxpayers 65 and over.
 c Taxable social security benefits                                              
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
-c Option 49 restores the omitted pension after federal tax.
-      if(law.ge.2003) then
-         if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
-         if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
-      endif
       if(period) then
          agi=cleanfagi(d,c)
          if(ssi.gt.0d0)

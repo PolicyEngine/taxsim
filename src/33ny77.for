@@ -309,7 +309,7 @@ c common decimal precision. Otherwise keep the original values.
 
       double precision function ny215se(d,profit,step)
 c 2021 Schedule SE lines 4a, 4c, 9-13. Work in cents through
-c each spouse's deduction. Payroll precedes the option 49 mask.
+c each spouse's deduction.
       implicit none
       double precision d(255),profit(3,2),step(0:99),x(55)
       double precision ny215round,ssmax,base,pay(2),total,net
@@ -350,14 +350,14 @@ c IT-215-I (2021) pp. 2-3 and IT-201-I pp. 3, 14. Form each
 c income line before rounding it to a whole dollar.
       implicit none
       double precision d(255),c(255),extnd(0:100),credit,fagi
-      double precision x(55),fdiff,step(0:99),v(255),profit(3,2)
+      double precision x(55),fdiff,step(0:99),profit(3,2)
       double precision line(18),scale(18),ny215round,ny215se,ny215sum
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
       double precision tabagi
       logical claim
-      integer mtr,i49,k,iyr,law
+      integer mtr,k,iyr,law
       common/xcom/x
       common/mtrstep/fdiff,mtr
       step=0d0
@@ -374,45 +374,35 @@ c may pair this worksheet with a different federal year's rules.
       if(iyr.eq.2021.and.extnd(87).le.0d0)
      &   seded=ny215se(d,profit,step)
 
-c Restore nlaw's exclusions. A combined wage trial changes line 1
-c by exactly fdiff, regardless of how payroll split the change.
-      v=d
-      i49=int(extnd(49))
-      if(i49.gt.0.and.i49.le.255) v(i49)=0d0
+c A combined wage trial changes line 1 by exactly fdiff,
+c regardless of how payroll split the change.
       line=0d0
-      if(i49.ne.11) line(1)=ny215sum([x(11:12),step(11),
-     &                                step(85),step(86)],5)
-      line(2)=v(14)
+      line(1)=ny215sum([x(11:12),step(11),step(85),step(86)],5)
+      line(2)=d(14)
 c Take dividends before TAXSIM's synthetic .001 increment.
-      if(i49.ne.12) line(3)=x(13)+step(12)
-      line(4)=v(22)
-      line(5)=v(21)+v(23)
-      if(i49.eq.17) then
-         profit(1,:)=0d0
-         step(17)=0d0
-      endif
-      profit(2:3,1)=v(211:212)
-      profit(2:3,2)=v(214:215)
+      line(3)=x(13)+step(12)
+      line(4)=d(22)
+      line(5)=d(21)+d(23)
       if(iyr.lt.1987) profit(2:3,:)=0d0
       line(6)=ny215sum([profit,step(17)],7)
 c Keep the allowed Schedule D loss, Schedule E (including rental
 c limits and option 86), UI and NY's recomputed Form 461 amount.
       line(7)=c(6)
-      line(8)=v(19)
-      line(10)=v(20)+v(72)
+      line(8)=d(19)
+      line(10)=d(20)+d(72)
       line(11)=c(8)
       line(14)=c(78)
-      if(law.eq.2020) line(14)=v(82)
-      other=v(24)+v(224)
+      if(law.eq.2020) line(14)=d(82)
+      other=d(24)+d(224)
       line(16)=other+c(226)
       line(18)=(c(17)-fedded)+seded
       scale=abs(line)
-      scale(5)=abs(v(21))+abs(v(23))
-      if(c(5).eq.c(6)) scale(7)=abs(v(68))+abs(v(70))+abs(v(18))
-      scale(10)=abs(v(20))+abs(v(72))
-      if(extnd(86).le.0d0) scale(11)=abs(c(151))+sum(abs(v(74:79)))
-     &                                +abs(v(213))
-      scale(16)=abs(v(24))+abs(v(224))
+      scale(5)=abs(d(21))+abs(d(23))
+      if(c(5).eq.c(6)) scale(7)=abs(d(68))+abs(d(70))+abs(d(18))
+      scale(10)=abs(d(20))+abs(d(72))
+      if(extnd(86).le.0d0) scale(11)=abs(c(151))+sum(abs(d(74:79)))
+     &                                +abs(d(213))
+      scale(16)=abs(d(24))+abs(d(224))
       scale(18)=abs(c(17)-fedded)+abs(seded)
 
 c IT-201 lines 1-18. For the state table, the subtraction lines
@@ -434,7 +424,7 @@ c the allowed loss, plus any subsequent passive rental loss.
       income=sum(line(1:14))+other-line(18)
       sscale=sum(scale)
       if(c(226).gt.0d0) then
-         limit=eblf(2021,v)
+         limit=eblf(2021,d)
          rent=min(0d0,c(151))
          income=sum(line(2:5))+sum(line(7:10))+limit+rent
      &         +other-line(18)
@@ -446,7 +436,7 @@ c the allowed loss, plus any subsequent passive rental loss.
       gross=c(84)
       if(gross.gt.0d0) then
          excess=max(0d0,income+.5d0*gross-c(203))
-         width=filing(int(v(2)),9000.,12000.,9000.,0.)
+         width=filing(int(d(2)),9000.,12000.,9000.,0.)
          sscale=sscale+gross+abs(c(203))
 c Round directly to dollars. Rounding commutes with min, so a
 c binding benefit cap never inherits tolerance from other income.
@@ -889,8 +879,7 @@ c SOI variable post-84, when
       agi = c(2)
 c Keep the dividend marker out of both taxes in IT-220 income.
       if(in(law,1977,1982)) agi=cleanfagi(d,c)
-      if(law.eq.2020.and.int(extnd(49)).ne.82)
-     &   agi=agi+d(82)-c(78)
+      if(law.eq.2020) agi=agi+d(82)-c(78)
       agi=agi+c(235)
 c recomputed federal AGI for NYS EIC                                            
       agieic = agi                                                              
@@ -900,11 +889,7 @@ c NY Tax Law 612(c)(3-a), IT-201 line 29: age 59.5+, up to $20,000
 c per qualifying spouse from pensions included in federal AGI.
 c State and local government pensions were exempt before 1982 too,
 c but the pension inputs do not separate them.
-      i49=int(extnd(49))
-      pension=0d0
-      if(i49.ne.20) pension=pension+d(20)
-      if(i49.ne.72) pension=pension+d(72)
-      pension=max(0d0,pension)
+      pension=max(0d0,d(20)+d(72))
 c Chapter 103 of the Laws of 1981 first applies in 1982.
       oldt=law.ge.1982.and.d(205).ge.59.5d0
       olds=law.ge.1982.and.mst.eq.2.and.d(206).ge.59.5d0
@@ -961,15 +946,12 @@ c Itemized Deductions
 c IT-201 subtracts only income tax included on Schedule A.
 c Through 2009 the subtraction excludes elected sales tax.
          sttax=d(50)
-         if(i49.eq.50) sttax=0d0
          if(law.ge.2004.and.law.le.2009.and.d(101).lt.2018
      &      .and.c(215).gt.c(217)) sttax=0d0
 c Option 79: a federal return from 2018 can deduct sales tax
 c instead. c(217) is the total before the federal limit.
          if(law.le.1990.and.d(101).ge.2018d0) then
-            sales=c(217)-sttax
-            if(i49.ne.51) sales=sales-d(51)
-            if(i49.ne.54) sales=sales-d(54)
+            sales=c(217)-sttax-d(51)-d(54)
             if(sales.gt..005d0) sttax=0d0
          endif
          if(law.le.1990) then
@@ -980,17 +962,12 @@ c instead. c(217) is the total before the federal limit.
 c Federal itemized deductions worksheet, line 3. Medical costs,
 c investment interest, casualty and gambling losses are protected.
             if(c(34).gt.0d0.and.(law.le.2009.or.law.ge.2013)) then
-               iomit=int(extnd(49))
-               subject=c(30)-c(20)-c(236)
-               if(iomit.ne.53) subject=subject-d(53)
-               if(iomit.ne.168) subject=subject-d(168)
-               if(iomit.ne.61) then
-                  floor=.1*max(0d0,c(2))
-                  casu=max(0d0,d(61)-100d0-floor)
-                  if(d(101).eq.2009)
-     &               casu=max(0d0,d(61)-max(500d0,floor))
-                  subject=subject-casu
-               endif
+               subject=c(30)-c(20)-c(236)-d(53)-d(168)
+               floor=.1*max(0d0,c(2))
+               casu=max(0d0,d(61)-100d0-floor)
+               if(d(101).eq.2009)
+     &            casu=max(0d0,d(61)-max(500d0,floor))
+               subject=subject-casu
 c In 1991-96 the subtraction adjustment limitation worksheet
 c applies the federal reduction to other subject expenses first.
                if(law.le.1996) then
@@ -1035,8 +1012,7 @@ c Exemptions for Dependents ONLY
       else                                                                      
          exemp=d(8)*xmp(law)                                                 
 c IT-201 item H: dependents whom the filer can claim federally.
-         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &      int(extnd(49)).ne.105) exemp=0d0
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005) exemp=0d0
       endif                                                                     
 c Taxable Income                                                                
 c IT-220 years already use cleanfagi. Remove the marker once
@@ -1494,13 +1470,9 @@ c fifth before 1982 (Tax Law 622(b)(4), TSB-M-78(20)I and 81(14)I).
       if(in(law,1977,1986)) then
          gainp=c(7)
          if(law.le.1981) gainp=.8d0*c(7)
-         if(i49.ne.81) otherp=otherp+d(81)
-         if(i49.ne.83) otherp=otherp+d(83)
-         if(i49.ne.88) otherp=otherp+d(88)
-         if(i49.ne.89) otherp=otherp+d(89)
-         if(i49.ne.116) otherp=otherp+d(116)
+         otherp=d(81)+d(83)+d(88)+d(89)+d(116)
 c The dividend exclusion counts from 1983 (IT-220 line 1).
-         if(law.ge.1983.and.i49.ne.12)
+         if(law.ge.1983)
      &      otherp=otherp+max(0d0,d(12)-eicdiv()-c(4))
 c Adjusted itemized deductions counted through 1982. A reported
 c total d(81) already has them. From 1980 restore disallowed
@@ -1511,7 +1483,6 @@ c TSB-M-80(11)I), keeping both bases nonnegative.
             restored=0d0
             if(law.ge.1980) then
                sttax=max(0d0,d(50))
-               if(i49.eq.50) sttax=0d0
                restored=.6d0*min(sttax,max(0d0,c(168)+sttax))
 c Through 1978 the federal amount still includes income tax.
                if(d(101).lt.1979) restored=sttax
@@ -1526,9 +1497,7 @@ c Maximum Tax on personal service income  ONLY for 1978-1986
       save = 0.                                                                 
       if(law.ge.1978.and.law.le.1986) then                                      
 c TSB-M-80(6)I and 81(18)I. Count only income in NY AGI.
-c Apply option 49 before replacing gross pensions.
         dbasis=d
-        if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
         dbasis(20)=pension-pensub
         dbasis(72)=0d0
         psinc=max(dbasis(94),dbasis(11)+dbasis(17)+dbasis(20)
@@ -1733,8 +1702,7 @@ c The table jumps at multiples of $5,000, which end their bands.
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0
 c IT-216 follows eligibility for the federal credit.
-         if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &      int(extnd(49)).ne.105) chcr=0
+         if(d(105).gt.0d0.and.int(d(101)).ge.2005) chcr=0
       endif           
       if(law.eq.1977.or.law.ge.1996) then                                       
          statax = statax - chcr                                                 
@@ -1836,7 +1804,7 @@ c years before 1987 (option 79) don't set c(255).
         if(d(101).lt.1987d0) earny = c(37)
         if(.not.filed215) then
 c In 2021 use only IT-215 line 2 below. The federal test would
-c count active S corporation income and restored option 49 inputs.
+c count active S corporation income.
           nkids=int(d(225))
           if(law.eq.2020) then
 c Line 19a may differ from federal AGI, which eiccount reads.
@@ -1867,23 +1835,19 @@ c $543 maximum. The phase-in at $7,100 would otherwise pay $543.15.
           eitc=max(0d0,min(.0765d0*earny,543d0-.0765d0*excess))
 c IT-215-I starts at $1. Allow for cancellation only in this
 c test, leaving earny and the credit continuous. Count only the
-c terms in federal earnings after option 49.
+c terms in federal earnings.
           if(earny.lt.1d0) then
-            i49=int(extnd(49))
-            eicscale=0d0
 c Each trial wage includes its own share of the marginal step.
-            if(i49.ne.11) eicscale=eicscale+abs(x(11))+abs(x(12))
+            eicscale=abs(x(11))+abs(x(12))
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
-            if(i49.ne.17) eicscale=eicscale+abs(x(53))+abs(x(54))
+            eicscale=eicscale+abs(x(53))+abs(x(54))
      &        +abs(d(17)-(x(53)+x(54)))
 c Option 79 can shift the state year. Unlike law79, law87 and
 c law24 include business and professional income and deduct
 c the federal SE adjustment (computed separately in 2011-12).
             if(d(101).ge.1987) then
-              if(i49.ne.211) eicscale=eicscale+abs(d(211))
-              if(i49.ne.212) eicscale=eicscale+abs(d(212))
-              if(i49.ne.214) eicscale=eicscale+abs(d(214))
-              if(i49.ne.215) eicscale=eicscale+abs(d(215))
+              eicscale=eicscale+abs(d(211))+abs(d(212))
+     &          +abs(d(214))+abs(d(215))
               if(in(int(d(101)),2011,2012)) then
                 eicscale=eicscale+abs(c(214))
               else
@@ -1893,19 +1857,17 @@ c the federal SE adjustment (computed separately in 2011-12).
             if(1d0-earny.gt.64d0*epsilon(1d0)*eicscale) eitc=0d0
           endif
         endif
-c IT-215-I (2021) line 2 and IRC 32(i). Restore nlaw's mask.
-c eicdiv removes the CSV marker unless PUF or 49 omitted it.
+c IT-215-I (2021) line 2 and IRC 32(i).
+c eicdiv removes the CSV marker unless PUF omitted it.
         if(law.eq.2021) then
           dbasis=d
-          i49=int(extnd(49))
-          if(i49.ge.1.and.i49.le.255) dbasis(i49)=0d0
 c Like IN, exclude active scorp gains and losses from Schedule E.
 c Passive amounts enter through otherprop. Option 89 also copied
 c two active business inputs there. Option 86 replaces the total.
           if(extnd(86).gt.0d0) then
             passive=c(8)
           else
-            if(extnd(89).gt.0d0.and.i49.ne.79)
+            if(extnd(89).gt.0d0)
      &         dbasis(79)=dbasis(79)-x(3)-x(23)
             passive=ny215sum([dbasis(74:79),c(151)],7)
           endif
@@ -1935,8 +1897,7 @@ c ages under 4 and over 16 when individual ages are available.
       nfed = nfedctc(d)
       numctc = min(nfed,numlt(17,d))-numlt(4,d)
 c IT-213: the child is claimed as a dependent on the federal return.
-      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &   int(extnd(49)).ne.105) numctc=0
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005) numctc=0
       eschcr = 0.d0
       cphase = 110000.d0/sep                                                    
       if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) cphase = 75000.d0                    
@@ -2104,8 +2065,7 @@ c Family Tax Relief Credit-refundable-with a dependent under 17 y.o.
       famref = 0.                                                               
       if((law.ge.2015..and.law.le.2016).and.statax.ge.0.d0.and.                 
      &(agix.ge.40000d0.and.agix.le.300000d0).and.ndeplt(17,d).gt.0
-     &.and.(d(105).le.0d0.or.int(d(101)).lt.2005.or.
-     &   int(extnd(49)).eq.105)) then
+     &.and.(d(105).le.0d0.or.int(d(101)).lt.2005)) then
          famref = 350.d0                                                        
          statax = statax - famref                                               
       endif
@@ -2458,21 +2418,17 @@ c and sttax is the state income tax New York takes off c(24).
       implicit double precision(a-h,o-z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      common /psubr/ dummy(13),extnd(0:100)
-      dimension d(255),c(255),dd(255)
+      dimension d(255),c(255)
       adjitemny=0d0
       if(c(26).le.0d0) return
-      dd=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       lawfed=int(d(101))
 c Medical and casualty deductions never count.
       fagi=cleanfagi(d,c)
-      casu=dd(61)
+      casu=d(61)
       if(lawfed.ge.1964) casu=casu-100d0
       if(lawfed.ge.1983) casu=casu-.1d0*max(0d0,fagi)
 c In 2009 Schedule A takes the larger reduction only.
-      if(lawfed.eq.2009) casu=dd(61)-
+      if(lawfed.eq.2009) casu=d(61)-
      &   max(500d0,.1d0*max(0d0,fagi))
       out=c(20)+max(0d0,casu)
       if(law.le.1978) then
@@ -2485,10 +2441,10 @@ c Form 6251 line 4a takes taxes off deductions and AGI. In the CSV
 c otheritem goes with them, as in law79. From 1980 New York leaves
 c its income tax in AGI (TSB-M-80(11)I). c(215) has the income or
 c sales tax from 1987, and all taxes up to the limit from 2018.
-      if(.not.ispuf) out=out+dd(66)
-      taxes=dd(51)+dd(54)
+      if(.not.ispuf) out=out+d(66)
+      taxes=d(51)+d(54)
       if(lawfed.lt.1987) then
-         taxes=taxes+sttax+dd(52)+dd(55)
+         taxes=taxes+sttax+d(52)+d(55)
       elseif(lawfed.lt.2018) then
          taxes=taxes+c(215)
       else

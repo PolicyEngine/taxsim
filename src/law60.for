@@ -381,8 +381,7 @@ c Don't itemize unless this is a benefit
          deduc= 0.                                                              
          excess =0.                                                             
       endif                                                                     
-c Uncapped Schedule A income tax, as in law79. Option 49
-c has already removed any excluded federal input.
+c Uncapped Schedule A income tax, as in law79.
       sttax=0d0
       if(cded.gt.0d0) sttax=d(50)
       salt=sttax

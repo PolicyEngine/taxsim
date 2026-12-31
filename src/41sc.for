@@ -207,9 +207,10 @@ c schedules give the individual brackets too (2017-21, p. 6).
      &  12310.d0,5.d0, 15400.d0,6.d0,   1.d20,7.d0,
      1   3110.d0,0.d0,  6220.d0,3.d0, 9330.d0,4.d0,
      &  12440.d0,5.d0, 15560.d0,6.d0,   1.d20,7.d0/
+c SC1040TT for 2023 subtracts 670. The two lines meet at 16,767.65.
       data tab22/
      2 3199d0,0d0,0d0, 16039d0,3d0, 96.0d0, 1d20,6.5d0,658d0,
-     3 3330d0,0d0,0d0, 16680d0,3d0, 99.9d0, 1d20,6.4d0,667d0,
+     3 3330d0,0d0,0d0, 16767.65d0,3d0, 99.9d0, 1d20,6.4d0,670d0,
      4 3460d0,0d0,0d0, 17330d0,3d0,104.0d0, 1d20,6.2d0,678d0,
      5 3560d0,0d0,0d0, 17830d0,3d0,106.8d0, 1d20,6.0d0,641.7d0/ 
       data pnsion/
@@ -642,9 +643,10 @@ c Worksheet for Two Wage Earner Credit
 c SC TC-60 for 2022 uses 104.17%, then 125% from 2023.
       data eicr/1.0417d0,2*1.25d0,las*1.25d0/
 
+c SC1040TT for 2023 subtracts 670. The two lines meet at 16,767.65.
       data tab22/
      2 3199d0,0d0,0d0, 16039d0,3d0, 96.0d0, 1d20,6.5d0,658d0,
-     3 3330d0,0d0,0d0, 16680d0,3d0, 99.9d0, 1d20,6.4d0,667d0,
+     3 3330d0,0d0,0d0, 16767.65d0,3d0, 99.9d0, 1d20,6.4d0,670d0,
      4 3460d0,0d0,0d0, 17330d0,3d0,104.0d0, 1d20,6.2d0, 659d0,
      5 3560d0,0d0,0d0, 17830d0,3d0,106.8d0, 1d20,6.0d0,641.7d0/ 
 

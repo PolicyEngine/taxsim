@@ -9,7 +9,7 @@ c guessed at gr,dstdadd,dstded
       common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      double precision idbasic
+      double precision idbasic,idproperty
       common/idround/resid(0:4,0:1)
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -227,6 +227,8 @@ c and in automatic mode when it takes a nonitemizer allowance.
          retax = d(51)
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+         if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
+     &      c(215)-idproperty(d)))
       endif
       xitded = max(0.d0,usitded-sitax)
       if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
@@ -308,7 +310,8 @@ c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
       elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
-         if(mst.eq.2.or.mstd.ne.mst) then
+c A separate filer adds the married amount, 1,350 in 2021.
+         if(mst.eq.2.or.mstd.ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -316,6 +319,18 @@ c Schedule L even when federal itemized deductions are taken.
       else
          stded=c(3)
       endif
+c Form 40 for 2021, line 16 worksheet, step 6: cash gifts of up to
+c $300, or $600 on a joint return, are added.
+      gifts=0d0
+      if(law.eq.2021.and.int(extnd(49)).ne.58) then
+         gifts=twn(d(58),0d0,merge(600d0,300d0,mst.eq.2))
+         stded=stded+gifts
+      endif
+c Form 40: a separate filer whose spouse itemizes must itemize too
+c (option 51 at 2). The filing chart keeps the amount.
+      chart=stded-gifts
+      if(in(law,2011,2024).and.sep.eq.2.and.
+     &   int(extnd(51)).eq.2) stded=0d0
 c nblage- number of age and blind exemptions                                    
       if(nblage.ge.1.and.law.eq.1987) then                                      
            if(mst.eq.1) then                                                    
@@ -465,7 +480,9 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       gy=hy-d(91)+taxable
       if(idyears.and..not.ispuf) gy=gy-.001d0
       if(d(10).eq.0) then
-         if(idmustfile(d,c,law,stded,gy)) bfund=10d0
+c The filing chart doesn't count the gifts of 2021.
+         if(.not.in(law,2011,2024)) chart=stded
+         if(idmustfile(d,c,law,chart,gy)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -493,12 +510,24 @@ c line 20 (2019 or 2020) with current tax before credits.
       return 
       end
 
+c Property taxes on the federal Schedule A. Option 49 can leave one of
+c the two out there.
+      double precision function idproperty(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      idproperty=0d0
+      if(int(extnd(49)).ne.51) idproperty=d(51)
+      if(int(extnd(49)).ne.54) idproperty=idproperty+d(54)
+      end
+
       subroutine idtax22(d,c,statax,law)                                  
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
-      double precision idbasic
+      double precision idbasic,idproperty
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -587,13 +616,17 @@ c Deductions
       retax = d(51)
       usitax = sitax+retax
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
+c what it leaves on Schedule A after the property taxes.
+      if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
+     &   c(215)-idproperty(d)))
       xitded = max(0.d0,usitded-sitax)
 
 c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.2.or.mstsurv(mst).ne.mst) then
+         if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -601,6 +634,8 @@ c forced federal itemization sets c(3) to zero.
       else
          stded=c(3)
       endif  
+c Form 40: a separate filer whose spouse itemizes must itemize too.
+      if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
  
 c Enhanced deduction for seniors
       if(in(law,2025,2028)) then 

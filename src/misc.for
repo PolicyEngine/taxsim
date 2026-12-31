@@ -663,6 +663,20 @@ c removed. nlaw restored option 49's input before calling statax.
       cleanfagi=fagibase(d,c,stflate(d))
       end
 
+c Whole cents of a tax as the report prints it. The runtime rounds
+c the exact binary amount, so an exact half cent can go either way.
+c out.for rounds it up beside the credit for the elderly.
+      double precision function centshown(x,elderly)
+      implicit none
+      double precision x,elderly,y,rndup
+      character(len=24) text
+      y=x
+      if(elderly.gt.0d0) y=sign(rndup(abs(x)),x)
+      write(text,'(f24.2)') y
+      read(text,'(f24.2)') y
+      centshown=anint(100d0*y)
+      end
+
 c Income in the return's own whole cents, for a test against a limit.
 c d and the limits are in the last law year's dollars, so a projected
 c year is put back first. The caller leaves out TAXSIM's $.001

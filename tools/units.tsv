@@ -576,6 +576,7 @@ xmpalloc	misc.for
 xndxa	misc.for
 ymaxf	misc.for
 zbrack	misc.for
+centshown	misc.for
 nlaw	nlaw.for
 depage5	numlt.for
 ndep18	numlt.for

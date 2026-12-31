@@ -345,7 +345,6 @@ c since 1996 only personal exemption credit exists, no exemptions
            endif                                                                
       else if(law.ge.2000.and.law.le.2009) then                                 
           call look(tab00,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
-c	  write(0,*) 'taxinc statax',taxinc,statax                                    
           if(mst.eq.2.and.agi.gt.0) then                                        
             call look(tab00,taxinh,7,n,stath,1.0d0,0.0d0,rt,d)               
             call look(tab00,taxinw,7,n,statw,1.0d0,0.0d0,rt,d)               

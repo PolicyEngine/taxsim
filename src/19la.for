@@ -1373,7 +1373,7 @@ c  of 10 percent of earned income in excess of $10,000
       earnch = max(0.0d0,earned)                                                
       earlim = ealim(lawyr)                                                   
       tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
-c max for aditional child tax credit -- refch	
+c max for aditional child tax credit -- refch
       refch = refcha(lawyr)                                                       
       xl5 = min(precrd - chcred,refch*ideps)
 

@@ -646,7 +646,7 @@ c  exemps
             endif                                                                
          endif                                                                 
       else                                                                    
-c 1993+	                                                                        
+c 1993+                
           dagi=c(2)                                                        
           if(law.ge.1993.and.law.le.1996) then                                  
              do 11 i=1,4                                                        

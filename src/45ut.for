@@ -99,11 +99,6 @@ c Qualified Exempt Taxpayer Worksheet
      4 14600d0,  29200d0, 21923.d0, 15750d0,31500,23625/
       data percen/10*1.0d0, .0d0, .33d0,19*.5d0/                                
 
-c      dimension ssbencra(2,2021:last)
-c      data ssbencra/
-c     1 30000,50000, 37000,62000, 31,000,45000,	
-c     4 75000,37500, 54000,90000/
-
       rt=0.                                                                     
       retded=0.
       fedtax=0.

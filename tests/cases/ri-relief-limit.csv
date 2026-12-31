@@ -26,19 +26,11 @@ taxsimid,year,state,mstat,page,pwages,nonprop,proptax,scorp,otherprop,pensions,g
 17,2003,40,1,70,8000,0,1500,0,0,0,0,0,0,1,10,88,1,0,0,2
 # 1977 short loss capped at 2000 leaves 8000. 700 - 560 = 140.
 18,1977,40,1,70,10000,0,700,0,0,0,0,0,-4000,0,0,88,1,0,0,2
-# Omit short gain. Separate loss capped at 1500 leaves 30000.
-# 2000 - 1800 = 200. From 2011 income stays over the limit.
-19,2010,40,6,70,31500,0,2000,0,0,0,0,-4000,3500,0,0,49,68,88,1,2
-20,2011,40,6,70,31500,0,2000,0,0,0,0,-4000,3500,0,0,49,68,88,1,2
 # Two people at 14000. 850 - 700 = 150.
 21,1997,40,2,70,14000,0,850,0,0,0,0,0,0,0,0,88,1,0,0,2
-# The signed inputs explain the zero total. Omit the loss and
-# 1500 - 936 = 564 at the 2022 default rate. Omit the profit
-# in 2025 and the 700 ceiling binds.
-22,2022,40,1,70,7600,0,1500,8000,-8000,0,0,0,0,0,0,86,1,49,79,2
-23,2025,40,1,70,7600,0,1500,8000,-8000,0,0,0,0,0,0,86,1,49,213,2
-# The opposite signs still give 564. A one-cent difference fits
-# the total, two cents do not. With no parts use zero, cap 700.
+# Option 86 makes the Schedule E total zero. The signed inputs explain
+# it, so omit the loss: 1500 - 6% of 15600 = 564. A one-cent difference
+# fits the total, two cents do not. With no parts use zero, cap 700.
 24,2025,40,1,70,7600,0,1500,-8000,8000,0,0,0,0,0,0,86,1,88,1,2
 25,2025,40,1,70,7600,0,1500,8000,-7999.99,0,0,0,0,0,0,86,1,88,1,2
 26,2025,40,1,70,7600,0,1500,8000,-7999.98,0,0,0,0,0,0,86,1,88,1,2

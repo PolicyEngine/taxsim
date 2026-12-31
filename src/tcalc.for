@@ -11,7 +11,6 @@
       common/specitemc/specitem
       common/data51/d51
       common/saltsales/sadded
-      common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong,nofix
       logical, save :: mestd=.false.
@@ -59,11 +58,6 @@ c Idaho uses the year passed to statax, even with option 21.
 c Minnesota and Arkansas use the requested year even for projections.
       if(.not.any(abs(d(6)).eq.[4d0,24d0])) lawst=iybase
       call priorrebate(d,lawst,paid)
-
-c Option 49 can exclude a federal input. Slot 4 must still
-c enforce the deduction election through every pass.
-      saved49=extnd(49)
-      if(int(saved49).eq.4.and.i51.ne.3) extnd(49)=0d0
 
 c Law60 clears Schedule A on a standard trial. Compute it once
 c without state income tax for Idaho's 1987 dependent worksheet.
@@ -276,8 +270,6 @@ c Unlike -2, it leaves the expenses for the state's own election.
      &      c(235).gt.0d0) then
             ds=d
             ds(4)=-4
-c Option 49=4 would clear the mark. The first run has left out d(4).
-            if(int(saved49).eq.4) extnd(49)=0d0
             call tcalc2(ds,lawyr,paid)
          endif
          tax=c(1)+c(74)
@@ -313,19 +305,6 @@ c form. A claimed dependent needs earned income.
          c(74)=c(74)-tax16
       endif
 
-      extnd(49)=saved49
-c Preserve the federal election near the standard deduction.
-c Once chosen, apply G.S. 105-134.6 to that return. Option 49
-c omitted item 50 whichever tax won the income/sales election.
-c Keep the federal itemized amount after its limits.
-      if(abs(d(6)).eq.34.and.in(lawyr+int(extnd(79)),2003,2013)
-     &   .and.int(saved49).eq.50.and.c(26).gt.0d0.and.i51.ne.4) then
-         ds=d
-         ds(50)=0d0
-c From 2018 law87 still deducts the sales tax without item 50.
-         if(lawyr.ge.2018) ds(50)=sadded
-         call statax(ds,lawyr+int(extnd(79)),c)
-      endif
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0
 c Minnesota reconstructed the same Schedule A without the
@@ -456,8 +435,7 @@ c for the federal zero bracket alone.
 c Former IRC 63(e)(2) uses the dependent's actual expenses to
 c compute any unused zero bracket even on the standard trial.
 c In mode 0 the first trial already established earned income.
-      if(in(lawyr,1977,1986).and.d(105).gt.0d0.and.
-     &   int(saved49).ne.105) then
+      if(in(lawyr,1977,1986).and.d(105).gt.0d0) then
          if(i51.eq.1.or.c(37).lt.c(3)) items=.true.
       endif
       ds=d
@@ -503,8 +481,7 @@ c Retained expenses must not trigger federal itemization.
       if(i51.eq.1.or.items.or.gifts.or.current.or.
      &   any(ds(58:60).ne.0d0).or.
      &   (lawyr.le.1976.and.ds(62).ne.0d0).or.
-     &   (lawyr.le.1978.and.ds(65).ne.0d0).or.
-     &   int(saved49).eq.4) ds(4)=-2
+     &   (lawyr.le.1978.and.ds(65).ne.0d0)) ds(4)=-2
 c In Missouri, itemizing unlocks the MO-A payroll deduction.
 c Before the SALT cap this can move state tax back below the
 c federal standard deduction. Keep the two elections separate.
@@ -543,11 +520,6 @@ c and any switch to federal itemization caused by state tax.
 c Slot 254 marks the additional state Schedule A only. Federal
 c law still sees the standard election throughout the feedback.
       if(.not.independent) return
-c With state tax omitted, the federal itemized amount is fixed.
-c Keep that election when it exceeds the standard deduction.
-      if(abs(d(6)).eq.27.and.i51.eq.0.and.int(saved49).eq.50) then
-         if(citm(24).gt.c(3)) return
-      endif
       best=c(1)+c(74)
 c A step that keeps the standard deduction keeps the state's own
 c deductions with it, though itemizing would now cost no more.

@@ -43,19 +43,14 @@ c option 79 selects a different year for the Utah instructions.
       double precision function utline14(d,c,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       utline14=0d0
-      i49=int(extnd(49))
-c A sales tax election or an omitted payment leaves line 14 blank.
-      if(c(208).gt.0d0.or.i49.eq.50.or.d(50).le.0d0) return
+c A sales tax election or no payment leaves line 14 blank.
+      if(c(208).gt.0d0.or.d(50).le.0d0) return
 
       if(d(101).ge.2018d0) then
-c Schedule A lines 5b and 5c after the federal option 49 omission.
+c Schedule A lines 5b and 5c.
          realty=d(51)
          personal=d(54)
-         if(i49.eq.51) realty=0d0
-         if(i49.eq.54) personal=0d0
 c The federal year can supply a higher sales tax than the state
 c pass. Check line 5d, allowing for separate scaling in statax.
          total=realty+d(50)+personal

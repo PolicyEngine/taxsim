@@ -92,8 +92,6 @@ def check_review(binary):
     expected = {}
     for offset in (0, 10):  # Trillion-dollar losses and $10 million controls.
         expected[1 + offset] = expected[2 + offset] = dict(staxbc=0, srate=999)
-        expected[3 + offset] = dict(v35="4741.29", siitax="16937.05", srate="5.81")
-        expected[4 + offset] = dict(srate="5.84")
         expected[1003 + offset] = dict(v35="4736.29", siitax="16937.34", srate=-99)
         expected[1004 + offset] = dict(srate="5.92")
         expected[5 + offset] = expected[6 + offset] = dict(v34=0, v35=2000, siitax=200)
@@ -104,12 +102,11 @@ def check_review(binary):
             )
     for tid in range(41, 47):
         expected[tid] = dict(v34=2000, v35=0, siitax="461.38")
-    # The continuous fraction smooths the midpoint in both default runs.
-    expected[51] = expected[52] = dict(v35="15200.90", siitax="13935.06", srate="5.84")
+    # The continuous fraction smooths the midpoint.
+    expected[51] = dict(v35="15200.90", siitax="13935.06", srate="5.84")
     # Under option 88 the first payment carries the dividend (#161). Clearing slot 12
     # before the first pass restores the statutory .002 worksheet fraction.
     expected[1051] = dict(v35="15193.94", siitax="13935.46", srate=-99)
-    expected[1052] = dict(v35="15207.87", siitax="13934.66", srate="5.92")
     for row in run(binary, batch):
         tid = int(Decimal(row["taxsimid"]))
         for field, value in expected.pop(tid).items():
@@ -117,7 +114,7 @@ def check_review(binary):
                 raise SystemExit(f"{tid} expected {field}={value}, got {row[field]}")
     if expected:
         raise SystemExit(f"Missing review rows {list(expected)}")
-    print("All 34 Virginia review cases passed without warnings.")
+    print("All 28 Virginia review cases passed without warnings.")
 
 
 if __name__ == "__main__":

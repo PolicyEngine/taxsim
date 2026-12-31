@@ -452,9 +452,13 @@ c https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=9
       integer sep
       dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
-      double precision depmin(2021:2025)
-      data depmin/1100,1150,1250,1300,1350/
+c The federal amount for age or blindness of an unmarried filer.
+      double precision ageadd(1987:2025)
+      data ageadd/3*750,800,850,2*900,2*950,2*1000,2*1050,2*1100,
+     &   2*1150,1200,2*1250,1300,1350,2*1400,2*1450,1500,4*1550,
+     &   1600,2*1650,1700,1750,1850,1950,2000/
       mst=int(d(2))
+      iyr=int(d(101))
       sep=1
       if(mst.eq.3.or.mst.eq.6) sep=2
 c The federal standard deduction without the part for age or
@@ -462,19 +466,17 @@ c blindness.
       nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
       utexempt=zbrack(nf,law)/sep
 c "If your standard deduction was limited, enter the amount
-c allowed": IRC 63(c)(5), a filer whom somebody else claims.
+c allowed on your federal return": IRC 63(c)(5), a filer whom
+c somebody else claims. It is the federal year's (option 79).
       if(d(105).gt.0d0) then
-         earned=merge(c(37),c(255),d(21).gt.0d0)
-         extra=450d0
-         if(law.le.2023) extra=400d0
-         if(law.eq.2021) extra=350d0
-         utexempt=min(utexempt,max(depmin(min(law,2025)),earned+extra))
+         allowed=c(177)-ageadd(max(1987,min(iyr,2025)))*(d(9)+d(10))
+         if(allowed.lt.zbrack(nf,iyr)/sep) utexempt=allowed
       endif
 c Separate filer whose spouse itemizes.
       if(sep.eq.2.and.int(extnd(51)).eq.2) utexempt=0d0
-c Line 3 from 2025: the federal deduction for seniors. Its
-c phaseout starts far above these incomes.
-      if(law.ge.2025.and.sep.eq.1) utexempt=utexempt+6000d0*d(9)
+c Line 3 from 2025: the deduction for seniors, federal Schedule
+c 1-A, line 37. Federal years before 2025 have none (option 79).
+      if(law.ge.2025) utexempt=utexempt+c(221)
       end
 
       subroutine uttax21(d,c,statax,law)                                  
@@ -518,7 +520,8 @@ c Exemptions
 
 c Compare whole cents, without the $.001 that the CLI adds to
 c dividends.
-      if(wcent(agi-agimill(int(d(101))),d).le.utexempt(d,c,law)) then
+      if(wcent(agi-agimill(int(d(101))),d).le.
+     &   wcent(utexempt(d,c,law),d)) then
          statax=0.d0
          return
       endif

@@ -145,12 +145,8 @@ c        if(law.ge.1978)agi=agi-c(76)
          if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                       
 c interest and dividend income exclusions                                       
          if(law.ge.1980) then                                                    
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
-            iexyr=int(d(101))
-            if(int(extnd(49)).eq.14) iexyr=law
-            agi=agi+divexc(d,c,iexyr)
+c Add back only the federal year's actual exclusion.
+            agi=agi+divexc(d,c,int(d(101)))
             agi=agi-twn(d(14),0.0d0,200.d0*d(7))                            
             agi=agi-twn(d(12),0.0d0,200.d0*d(7))                            
          endif                                  
@@ -394,6 +390,8 @@ c     Credits
           ym=1                                                                  
         endif                                                                   
 c  income for property credit purposes is larger than agi                       
+        paid=d51
+        if(int(extnd(49)).eq.51) paid=0d0
         if(d(9).gt.0.or.d(10).gt.0.or.mst.eq.5) then                      
           hhy = d(159)
           if(law.eq.1977) hhy=anint(100d0*hhy)/100d0
@@ -402,7 +400,7 @@ c  income for property credit purposes is larger than agi
             propcr=max(pmax(law,1)-max(0.0d0,(hhy-pmax(law,dm)))*               
      &       pmax(law,4),0.0d0)                                                 
 c HB 77-1197 and 80-1264 base the credit on property tax paid.
-            propcr=min(propcr,(d51+.2*d(160)))
+            propcr=min(propcr,(paid+.2*d(160)))
 c           rent used as proxy for heat expense.                                
             if(law.ge.1979.and.law.le.1986)then                                 
               fuelcr=max(fmax(law,1)-(hhy-fmax(law,dm))*                        
@@ -415,8 +413,8 @@ c           rent used as proxy for heat expense.
 c HB 77-1726 gives homeowners 10% of tax paid, at least $25.
 c Only tax still uncovered by the elderly or disabled rebate
 c qualifies for additional relief. Dependents cannot claim it.
-      if(law.eq.1977.and.d(105).eq.0.and.d51.gt.propcr) then
-         propcr=min(d51,propcr+max(25d0,.1d0*d51))
+      if(law.eq.1977.and.d(105).eq.0.and.paid.gt.propcr) then
+         propcr=min(paid,propcr+max(25d0,.1d0*paid))
       endif
 c Senior Housing Credit
 c most elderly will not be eligible according to this:. 
@@ -708,9 +706,25 @@ c SB 22-233 sec. 2 includes dependent filers age 18 by 12/31/21.
       statax=statax-rebate
       return                                                                    
       end                                                                       
-      subroutine cotax(d,c,statax,law)
+      subroutine cotax(raw,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension raw(255),d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c Nlaw restored the inputs for payroll. Keep omitted retirement
+c income out of the subtraction and the sales tax refund tiers.
+      d=raw
+      i49=int(extnd(49))
+      select case(i49)
+      case(11,12,14,17,20,68,70,72,79,82,91,211:215)
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.12) d(176:177)=0d0
+         if(i49.eq.17) d(216)=0d0
+         d(159)=hhincome(d)
+      case(50,51,56,58,66)
+         d(i49)=0d0
+      end select
       if(law.le.2021) then
          call cotax77(d,c,statax,law)
       else

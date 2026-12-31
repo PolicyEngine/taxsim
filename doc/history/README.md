@@ -31,8 +31,9 @@ December 3, 2026. Each heading gives the version's number, which
 - **[interface]** marks a change to which inputs or options TAXSIM accepts, what
   they mean, or the output's columns or layout.
 - An entry describes what TAXSIM calculates, which can differ from the law.
-- A "projected" amount is what the version before gave for a year after the last
-  one it covered: its amount for that last year, raised by an inflation index. The
+- A "projected" amount is what a version gives for a year after the last one it
+  covers: its amount for that last year, raised by an inflation index. When an
+  entry replaces a projected amount, that amount comes from the version before. The
   code can already hold figures for a later year that it didn't use yet.
 - In "from A to B", A is the amount the version before had for that year. If it had
   none, A is its amount for the latest year it had.

@@ -1045,6 +1045,9 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
       dimension eicr(2022:last)              
+      double precision depmin(2022:last),ageadd(2,2022:last)
+      data depmin/1150,1250,1300,1350/
+      data ageadd/1750,1400,1850,1500,1950,1550,2000,1600/
       double precision low21(0:6,24),low24(0:6,24,2024:last)
       double precision nmlictr,aif24(2024:last)
       double precision med,medexp,modagi                                    
@@ -1218,8 +1221,23 @@ c PIT-ADJ line 16: greater of 100% up to $1,000, or 40% (2022-2024)
 c NM itemized deductions
       xitded = 0.
       if(c(26).gt.0) then
-c        calculate federal standard deduction amount
-         fsded = 0.d0
+c PIT-1 line 10, step 7. c(3) can be zero on an itemizing
+c trial. c(177) includes the dependent limit, age and blindness.
+         fsded=c(177)
+c With option 79 use the state year's Form 1040 worksheet.
+         if(law.ne.int(d(101))) then
+            nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
+            fsded=zbrack(nf,law)/sep
+            if(d(105).gt.0d0) then
+               earned=merge(c(37),c(255),d(21).gt.0d0)
+               extra=merge(450d0,400d0,law.ge.2024)
+               fsded=min(fsded,max(depmin(law),earned+extra))
+            endif
+            ia=merge(2,1,nf.eq.2)
+            fsded=fsded+ageadd(ia,law)*(d(9)+d(10))
+         endif
+c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
+         if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0
 c        follow NM Line 10 Worksheet
          xline1 = d(50)
          xline2 = d(50) + d(51)
@@ -1242,7 +1260,12 @@ c Standard Deduction
       elseif(law.ge.2025) then 
         stded=c(177) 
       endif                                                                     
-      deduc = max(xitded,stded)                                                 
+c PIT-1 line 12 follows the federal election.
+      deduc=stded
+      if(c(26).gt.0) then
+         if(stded.gt.0d0) stded=fsded
+         deduc=xitded
+      endif
 
 c Exemption for Persons 65 or older or blind (Form ADJ-5)
       elded = 0.                                                                

@@ -778,7 +778,8 @@ c taxable dividends itself. In 1981 Maine has its own exclusion.
             d(159)=d(159)-d(12)
             d(12)=0d0
          endif
-      case(11,14,17,20,68,70,79,82,91,211:216)
+c At 216 the couple's total stays, so the spouse's share does too.
+      case(11,14,17,20,68,70,79,82,91,211:215)
          d(iomit)=0d0
          if(iomit.eq.11) d(85:86)=0d0
          if(iomit.eq.17) d(216)=0d0

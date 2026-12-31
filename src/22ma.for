@@ -1147,7 +1147,7 @@ c Both vintages read Form 1 income and the split amounts.
 c Omit them before computing the state payroll deduction too.
 c At 216 the couple's total stays, so the spouse's share does too.
       select case(i49)
-      case(11,12,14,17,20,58,68,70,72,79,82,91,211:215)
+      case(11,12,14,17,20,58,59,68,70,72,79,82,91,211:215)
          d(i49)=0d0
       end select
       if(i49.eq.11) d(85:86)=0d0

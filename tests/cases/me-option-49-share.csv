@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,scorp,proptax,opt1,opt1v,idtl
+# Option 49 at 216 names one spouse's share. Maine's property tax
+# credit adds back losses. 4% of that income is more than the 2600
+# paid, so no credit. Half of the federal earned income credit of
+# 365.51 is refunded: -182.76 with the option and without it.
+1,2023,20,2,51,38,16500,0,100000,-90000,-1100000,2600,49,216,2
+2,2023,20,2,51,38,16500,0,100000,-90000,-1100000,2600,0,0,2

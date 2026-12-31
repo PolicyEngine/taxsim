@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,charprop,opt1,opt1v,idtl
+# Option 49 at 59 leaves out gifts of property. Each pair has the
+# same state tax with the gift left out and without a gift.
+# MA. .05 x (40000 - 4400 - 2000) = 1680.0000.
+1,2023,22,1,40,40000,3000,49,59,2
+2,2023,22,1,40,40000,0,0,0,2

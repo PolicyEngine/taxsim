@@ -1,1 +1,0 @@
-Mississippi, 1977–2025: Option 49 could raise or lower a couple’s tax by moving one spouse’s business income or loss to the other spouse. Selecting a wage or unemployment share could also add back self-employment tax that the couple never deducted before 1990. Mississippi now keeps each share and applies the usual adjustments.

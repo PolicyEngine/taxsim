@@ -101,6 +101,7 @@ detax77	08de77.for
 dcchildless	09dc.for
 dcelc	09dc.for
 dcitemlim	09dc.for
+dcloss	09dc.for
 dcschedh	09dc.for
 dcstax	09dc.for
 dctax	09dc.for
@@ -174,6 +175,7 @@ metax22	20me.for
 metax77	20me.for
 metrade	20me.for
 meunits	20me.for
+bizme	20me.for
 agimd	21md.for
 agiscale	21md.for
 centmd	21md.for
@@ -306,6 +308,7 @@ ny215round	33ny77.for
 ny215se	33ny77.for
 ny215sum	33ny77.for
 nybrackets	33ny77.for
+nychildpay	33ny77.for
 nytax12	33ny77.for
 nytax21	33ny77.for
 nytax22x	33ny77.for
@@ -338,6 +341,7 @@ ortax22	38or.for
 ortax77	38or.for
 patax	39pa.for
 ribase	40ri.for
+rihouse	40ri.for
 risteps	40ri.for
 ritable	40ri.for
 ritax	40ri.for
@@ -392,6 +396,7 @@ wvlook	49wv.for
 wvtax	49wv.for
 wvtax22	49wv.for
 wvtax77	49wv.for
+wicouple	50wi.for
 wiform	50wi.for
 wihage	50wi.for
 wimfsd	50wi.for
@@ -567,6 +572,7 @@ wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
 rndup	misc.for
+rndhi	misc.for
 bandtop	misc.for
 pickrt	misc.for
 xmpalloc	misc.for

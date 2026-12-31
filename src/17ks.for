@@ -13,7 +13,7 @@ c guessed at eicr,xmp,agimax food aifit
       dimension tab(2,8),                                                       
      & tabs88(2,2), tabj88(2,2)                                                 
       dimension tabs90(2,2), tabj90(2,2), tabs92(2,3), tabj92(2,3),             
-     &tabs97(2,3),tabs98(2,3),aif(1991:2009),eicr(1998:last)                    
+     &tabs97(2,3),tabs98(2,3),eicr(1998:last)
       dimension tab13(2,2),tab14(2,2),tab15(2,2),tab17(2,3),tab18(2,3)          
       dimension tab24(2,2,2,2024:last)
       dimension socmax(1977:1997),selfmx(1977:1997)                             
@@ -62,10 +62,6 @@ c From 2013 agimax and food are the limit and amount of the credit.
 c EIC rate 1998+                                                                
       data eicr/                                                                
      &          4*.1d0, 5*.15d0, 3*.17d0,3*.18d0,12*.17d0,las*.17d0/         
-      data aif  /   1.0d0, 1.05250d0, 1.08450d0, 1.1180d0, 1.1470d0,            
-     &          1.17950d0, 1.2120d0 ,  1.2450d0, 1.2660d0, 1.28950d0,           
-     &          1.32950d0, 1.3730d0 ,  1.3950d0, 1.4270d0, 1.45950d0,           
-     &          1.5050d0, 1.5640d0,    1.59950d0,  1.6680d0 /                   
       data tab /                                                                
      &          2000.0d0, 2.0d0,   3000.0d0, 3.5d0,  5000.0d0, 4.0d0,           
      &          7000.0d0, 5.0d0,  10000.0d0, 6.5d0, 20000.0d0, 7.5d0,           
@@ -230,7 +226,11 @@ c Itemized Deductions
 c if you did not itemize your deductions on your federal return,                
 c you must take the stded on your Kansas return(through 2020)                   
       xitded = 0.                                                               
-      ag = max(0.0d0,agi)                                                       
+      ag = max(0.0d0,agi)
+c State income tax comes out only if the federal deduction holds
+c it: not after option 49 omits it, nor beside the sales tax.
+      sttax=d(50)
+      if(i49.eq.50.or.c(208).gt.0d0) sttax=0d0
       if(c(26).gt.0.and.law.le.2020) then                                  
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
@@ -241,30 +241,20 @@ c 1987_H_Min_TAX_0128.pdf#page=32
           soc=wagefica(d,law)
           soc=twn(soc,0d0,socmax(law)*txp)
           addtx=twn(c(175)+d(44),0d0,selfmx(law)*txp)
-          xitded=max(0.d0,c(24)-d(50)-c(20)+edm+soc+addtx)         
+          xitded=max(0.d0,c(24)-sttax-c(20)+edm+soc+addtx)
           if(law.ge.1979.and.law.le.1986)                                       
      &      xitded=xitded+min(c(25),100.*d(7))                          
         else if(law.ge.1988.and.law.le.1990) then                               
-          xitded=max(0.d0,c(24)-d(50))                                  
+          xitded=max(0.d0,c(24)-sttax)
         else if(law.ge.1991.and.law.le.2009) then                               
-          if(tested.le.100000.*aif(law)/sep) then
-             xitded=max(0.d0,c(24)-d(50))                               
-          else                                                                  
-             fline3 = max(0.0d0,                                                
-     &  c(24)-c(20)-max(d(61)-.1*ag,0.0d0))                        
-             if(fline3.gt.0.) then                                              
-               fline9 = min(.03*max(fagi-100000.*aif(law),0.0d0),
-     &           .8 *fline3)                                                    
-               sline1 = fline9/fline3                                           
-c fline3,fline9 - lines 3 and 9 of the federal it.ded. worksheet                
-c sline1        - the first line of the state it. ded. worksheet                
-               xitded = max(0.d0,c(24) -d(50)*(1-sline1))               
-             else                                                               
-               xitded=max(0.d0,c(24)-d(50))                             
-             endif                                                              
-          endif                                                                 
+c K-40 Worksheet II removes only the surviving state tax.
+c Schedule A line 3 is the pre-cut total subject to the limit.
+c c(34) is the federal cut (line 9, or line 11 in 2008).
+          sline1=0d0
+          if(c(35).gt.0d0) sline1=c(34)/c(35)
+          xitded=max(0d0,c(24)-sttax*(1d0-sline1))
         else if(law.ge.2010.and.law.le.2012) then                               
-             xitded = max(c(24)-d(50),0.0d0)                            
+             xitded = max(c(24)-sttax,0.0d0)
         else if(in(law,2015,2017)) then
 c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
 c and property tax. Nothing else. Option 49 leaves out its own item.
@@ -272,9 +262,14 @@ c and property tax. Nothing else. Option 49 leaves out its own item.
              if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
              xitded=aifit(law)*own+c(23)
         else if(in(law,2013,2014)) then
-             xitded = aifit(law)*                                               
-     &       max(c(30)-d(50)-c(23),0.0d0)                          
-     &    + c(23)                                                          
+c Schedule S Part C starts with Schedule A line 29. Remove
+c only the tax and gifts left after the limit, then restore
+c the gifts without the Kansas percentage reduction.
+          share=1d0
+          if(c(35).gt.0d0) share=1d0-c(34)/c(35)
+          gifts=c(23)*share
+          xitded=aifit(law)*max(c(24)-sttax*share-gifts,0d0)
+     &           +gifts
                                                                                 
         else if(law.ge.2018) then                                               
 c Option 49 leaves out its own item.
@@ -429,14 +424,15 @@ c continuous minimum for tax, including in marginal trials.
        call look(tab24(1,1,im1(d(7)),law),
      &      taxinc,2,n,statax,1d0,0d0,rt,d)                          
       endif                                                                     
-c The low-income exemption starts in 2016. The form subtracts
-c the whole-dollar deduction from whole-dollar income.
+c The low-income exemption starts in 2016. The form rounds federal
+c AGI (line 1), Schedule S (line 2) and the deduction apart.
       if(law.ge.2016) then
          limit=2500*txp
          if(law.le.2017) limit=merge(12500,5000,mst.eq.2)
          taxed=wcent(taxinc,d)
-         if(int(extnd(88)).gt.0) taxed=wdollar(agi,d)
-     &      -wdollar(deduc,d)-exemp
+         fedinc=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) taxed=wdollar(fedinc,d)
+     &      -wdollar(fedinc-agi,d)-wdollar(deduc,d)-exemp
          if(taxed.le.limit) statax=0d0
       endif
       taxbc=statax
@@ -933,9 +929,14 @@ c Taxable Income
 c Calculation of Tax                                                            
       if(law.eq.2023) then                                                 
          call look(tab18,taxinc,3,n,statax,1.0d00,-d(2),rt,d)
-c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint). Compare
-c cents after the federal adjustments.
-         if(dnint(100d0*taxinc).le.250000d0*txp) statax=0d0
+c K.S.A. 79-32,110(e) includes $2,500 ($5,000 joint).
+c K-40 rounds federal AGI (line 1), Schedule S (line 2) and the
+c deduction to whole dollars apart.
+         taxed=dnint(100d0*taxinc)/100d0
+         fedinc=cleanfagi(d,c)
+         if(int(extnd(88)).gt.0) taxed=wdollar(fedinc,d)
+     &      -wdollar(fedinc-agi,d)-wdollar(deduc,d)-exemp
+         if(taxed.le.2500d0*txp) statax=0d0
       elseif(law.ge.2024) then 
          id7=max(1d0,d(7))
          call look(tab24(1,1,id7,law),taxinc,2,n,statax,1d0,0d0,rt,d)                          

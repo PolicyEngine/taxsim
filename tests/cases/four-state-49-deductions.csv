@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,pensions,proptax,mortgage,otheritem,psemp,idtl,opt1,opt1v
+# Illinois. Neither pension subtraction nor property credit.
+# .0495 * (60000 - 2425) = 2849.96.
+1,2023,14,1,45,60000,20000,0,0,0,0,2,49,20
+2,2023,14,1,45,60000,0,8000,0,0,0,2,49,51
+# Indiana. .0315 * (60000 - 1000) = 1858.50 without homeowner deduction.
+3,2023,15,1,45,60000,0,8000,0,0,0,2,49,51
+# Kentucky. Standard deduction wins. .045 * (60000 - 2980) = 2565.90.
+4,2023,18,1,45,60000,0,0,20000,0,0,2,49,56
+5,2023,18,1,45,60000,0,0,0,20000,0,2,49,66
+# Ohio. No retirement credit. .0275 * (60000 - 2275) - 355.68 = 1231.76.
+6,2023,36,1,45,60000,20000,0,0,0,0,2,49,20
+# No IT BUS deduction. Keep half SE tax of 2825.91.
+# Smoothed exemption 2400 - 250 * 17174.09 / 40000 = 2292.66.
+# .0275 * (57174.09 - 2292.66) - 355.68 = 1153.56.
+7,2023,36,1,45,60000,0,0,0,0,40000,2,49,17

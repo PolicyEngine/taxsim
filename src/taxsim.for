@@ -51,7 +51,7 @@ c Preserve the actual trial increment separately from the sum.
       data lastrec,iend/2*.false./
 c A few lost bits can hide a half cent in the CSV. Limit the
 c allowance when large gains and losses cancel in the return.
-      orprint(y)=min(rndup(y),y+2d0*epsilon(y)*abs(y))
+      orprint(y)=min(rndhi(y),y+2d0*epsilon(y)*abs(y))
 c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
 c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
 
@@ -529,9 +529,9 @@ c Subtracting two nearly equal taxes loses digits in the rate.
                  srate=sign(abs(srate)+min(1d-6,
      &              400d0*tol/abs(fdiff)),srate)
               endif
-              sold=rndup(sold)
-              t(13)=rndup(t(13))
-              d(24)=rndup(d(24))
+              sold=rndhi(sold)
+              t(13)=rndhi(t(13))
+              d(24)=rndhi(d(24))
            endif
 c Preserve half-cent ties exposed by removing the dividend
 c marker. Only adjust display values after both tax passes.

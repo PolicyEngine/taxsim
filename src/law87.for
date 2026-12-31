@@ -1636,13 +1636,14 @@ c first so the ordinary call sets the federal rate outputs.
       nfedeic=int(d(225))
 c Before 1991 IRC 32(c) used the dependency exemption. With
 c no relationship field, infer a child through age 24 only
-c with a 15-year gap. Ignore the default spouse age of 40.
+c with a 15-year gap. Ignore a default age of 40.
 c Leave shared counts and option 49 count probes alone.
       if(in(lawyr,1987,1990).and.agevars) then
          iomit=int(extnd(49))
          if(nfedeic.eq.0.and.d(8).gt.0d0.and.iomit.ne.225
      &      .and.iomit.ne.203.and.iomit.ne.209) then
             filerage=d(205)
+            if(mstat.eq.2.and.x(5).le.0d0) filerage=0d0
             if(mstat.eq.2.and.x(6).gt.0d0)
      &         filerage=max(filerage,d(206))
             if(any(d(243:252).ge.19d0.and.d(243:252).lt.25d0

@@ -1598,7 +1598,8 @@ def check_standard_sentence(exe):
     words = "takes the standard deduction"
     if words not in run(exe, base.format(6300)):
         raise ValueError("The report must name the standard deduction")
-    if words in run(exe, base.format(0)):
+    # At a loan of 6059.35 itemizing costs a cent of federal tax.
+    if words in run(exe, base.format(6059.35)) or words in run(exe, base.format(0)):
         raise ValueError("The report names a choice that the filer doesn't have")
 
 

@@ -43,19 +43,14 @@ c option 79 selects a different year for the Utah instructions.
       double precision function utline14(d,c,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       utline14=0d0
-      i49=int(extnd(49))
-c A sales tax election or an omitted payment leaves line 14 blank.
-      if(c(208).gt.0d0.or.i49.eq.50.or.d(50).le.0d0) return
+c A sales tax election or no payment leaves line 14 blank.
+      if(c(208).gt.0d0.or.d(50).le.0d0) return
 
       if(d(101).ge.2018d0) then
-c Schedule A lines 5b and 5c after the federal option 49 omission.
+c Schedule A lines 5b and 5c.
          realty=d(51)
          personal=d(54)
-         if(i49.eq.51) realty=0d0
-         if(i49.eq.54) personal=0d0
 c The federal year can supply a higher sales tax than the state
 c pass. Check line 5d, allowing for separate scaling in statax.
          total=realty+d(50)+personal
@@ -472,11 +467,15 @@ c somebody else claims. It is the federal year's (option 79).
 c zbrack begins in 1987. Beside an earlier federal year (option 79)
 c the full amount stays, though dependents had other limits then.
       if(d(105).gt.0d0.and.iyr.ge.1987) then
-         allowed=c(177)-ageadd(min(iyr,2025))*(d(9)+d(10))
+         old=d(9)+d(10)
+         allowed=c(177)-ageadd(min(iyr,2025))*old
 c Federal 2008 and 2009 add property tax to the standard deduction.
-         if((iyr.eq.2008.or.iyr.eq.2009).and.int(extnd(49)).ne.51)
+         if(iyr.eq.2008.or.iyr.eq.2009)
      &      allowed=allowed-min(max(0d0,d51),max(1d0,d(7))*500d0)
-         if(allowed.lt.zbrack(nf,iyr)/sep) utexempt=allowed
+c Federal 1987 has the full amount of 1988 for the old or blind.
+         ifull=iyr
+         if(iyr.eq.1987.and.old.gt.0d0) ifull=1988
+         if(allowed.lt.zbrack(nf,ifull)/sep) utexempt=allowed
       endif
 c Separate filer whose spouse itemizes.
       if(sep.eq.2.and.int(extnd(51)).eq.2) utexempt=0d0
@@ -523,6 +522,10 @@ c Algorithm mirors structure on actual tax form
 
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)                                              
+c TC-40 line 2c, from 2023: a dependent born in the year counts
+c twice. An age between 0 and 1 is a child born in the year.
+      if(law.ge.2023) exemp=exemp+xmp(law)*
+     &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
 c Compare whole cents, without the $.001 that the CLI adds to
 c dividends.
@@ -566,6 +569,8 @@ c Why does taxact not include this credit?
          x07 = c(79) * rate(law)
          x08 = aif*50000.d0 / sep
          if(mst.eq.1) x08 = aif*30000.d0
+c TC-40 for 2022, Social Security credit worksheet, line 8d.
+         if(mst.eq.1.and.law.eq.2022) x08 = 37000.d0
          x09 = max(0.d0,x06-x08)
          x10 = x09 * 0.025d0
          ssbcrd = max(0.d0,x07-x10)

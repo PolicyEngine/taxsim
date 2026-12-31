@@ -1,12 +1,6 @@
-      subroutine iltax(inputs,c,statax,law)
+      subroutine iltax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      double precision inputs(255)
-      common /psubr/ dummy(13),extnd(0:100)
-c Match the gross inputs to the federal amounts before addbacks.
-      d=inputs
-      i49=int(extnd(49))
-      if(any(i49.eq.[12,14])) d(i49)=0d0
       if(law.le.2020) then
          call iltax77(d,c,statax,law)
       else
@@ -40,9 +34,6 @@ c guessed eirt
       logical eligible
       double precision ileic
       common/data51/d51
-      double precision paid
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -63,10 +54,7 @@ c Use the federal year for the exclusion added back.
       agi=c(2)+divexc(d,c,iexyr)+c(7)
 c Illinois does not tax retirement plans                                        
 c Only subtract retirement income included in federal AGI.
-      i49=int(extnd(49))
-      penson=merge(0d0,d(20),i49.eq.20)
-     &      +merge(0d0,d(72),i49.eq.72)
-      paid=merge(0d0,d51,i49.eq.51)
+      penson=d(20)+d(72)
 c     if(law.ge.1982)agi=agi-penson                                             
       agi=agi-penson                                                            
       if(law.ge.1986)agi=agi-d(22)                                           
@@ -78,7 +66,6 @@ c basic amount above that year's threshold.
 c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K204
       exemp=c(68)*xmp(law)
       if(d(105).gt.0.d0) then                                                
-c Option 49 removes the dividend marker with the dividends.
          if(law.ge.1992) agi=agi-eicdiv()/stflate(d)
          exemp=0d0
          if(law.lt.1992.or.wcent(agi,d).le.wcent(xmp(law),d))
@@ -95,20 +82,18 @@ c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K208
       ptax=0.                                                                   
       if(law.ge.1983.and.law.le.1990) then                                      
 c Former IITA 203(a)(2)(L) subtracts principal residence tax.
-         ptax=paid
+         ptax=d51
 c note: for tax years 1989 and 1990 you can take twice the property tax         
 c subtraction to which you would normally be entitled.                          
          if(law.ge.1989) ptax=ptax*2                                            
       endif                                                                     
       taxinc=max(0.0d0,agi-exemp-ptax)                                          
       statax=taxinc*rate(law)
-c Removing the dividend marker exposes exact half-cent ties.
-      if(i49.eq.12.and.statax.gt.0d0) statax=rndup(statax)
       taxbc=statax
 c Since 1991 Tax credit for Illinois property tax paid                          
       pcred=0.                                                                  
 c IITA 208 credits 5% of tax paid on the principal residence.
-      if(law.ge.1991.and.eligible) pcred=min(statax,.05d0*paid)
+      if(law.ge.1991.and.eligible) pcred=min(statax,.05d0*d51)
       statax=statax-pcred                                                       
       gcred=d(34)                                                            
       statax=max(0.0d0,statax-gcred)                                           
@@ -152,9 +137,6 @@ c guessed eirt
       logical eligible
       double precision ileic
       common/data51/d51
-      double precision paid
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -175,10 +157,7 @@ c Use the federal year for the exclusion added back.
 
 c Illinois does not tax retirement plans                                        
 c Only subtract retirement income included in federal AGI.
-      i49=int(extnd(49))
-      pension=merge(0d0,d(20),i49.eq.20)
-     &      +merge(0d0,d(72),i49.eq.72)
-      paid=merge(0d0,d51,i49.eq.51)
+      pension=d(20)+d(72)
       agi=agi-pension-d(22)-c(79)                                           
 
 c Exemptions                                                                    
@@ -198,14 +177,12 @@ c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
       taxinc=max(0.0d0,agi-exemp)                                          
 
       statax=taxinc*rt
-c Removing the dividend marker exposes exact half-cent ties.
-      if(i49.eq.12.and.statax.gt.0d0) statax=rndup(statax)
       taxbc=statax
                                      
 c Since 1991 Tax credit for Illinois property tax paid                          
       if(eligible) then
 c Schedule ICR, Section A credits 5% of residential tax paid.
-          pcred=min(statax,.05d0*paid)
+          pcred=min(statax,.05d0*d51)
       else
           pcred=0
       endif                                         
@@ -250,7 +227,7 @@ c https://www.ilga.gov/ftp/Public%20Acts/102/102-0700.htm
       endif
       if(eligible) then
 c IITA 208.5 includes credit above liability, up to $300.
-        rebate = rebate + min(300.d0,.05d0*paid)
+        rebate = rebate + min(300.d0,.05d0*d51)
       endif
       rebate=rebatef(rebate,law,2021,2022)
       statax=statax-earncr-ctc-rebate

@@ -151,10 +151,6 @@ of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
 
-Option 49 leaves out the one input whose number `opt1v` gives. TAXSIM works
-out the federal and the state return as if that input were zero. Payroll tax
-and the deduction for half of the self-employment tax stay as they are.
-
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
 primary business income in `pbusinc` and property income in `otherprop`.

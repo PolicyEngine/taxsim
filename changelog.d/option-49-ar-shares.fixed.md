@@ -1,1 +1,1 @@
-Option 49 in Arkansas at 85, 86, 180 or 216, which name one spouse's share of wages, unemployment pay or self-employment income: the couple's total now stays in the state return, as in the federal return and in every other state. Arkansas left the share out, so its tax was too low, and the federal deduction for state tax of itemizers with it. To leave the income out of both returns use 11, 82 or 17.
+Arkansas: a correction that only option 49 needed is gone with the option.

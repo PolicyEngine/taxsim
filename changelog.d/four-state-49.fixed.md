@@ -1,1 +1,1 @@
-Illinois, Indiana, Kentucky and Ohio: an amount that option 49 leaves out no longer counts in the state return. Tax falls for Illinois filers who leave out dividends. It rises for those who leave out a pension in Illinois or Ohio, business profit in Ohio, property tax in Illinois or Indiana, or mortgage interest in Kentucky.
+Illinois, Indiana, Kentucky and Ohio: a correction that only option 49 needed is gone with the option.

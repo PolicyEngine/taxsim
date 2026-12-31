@@ -82,7 +82,7 @@ c2     continue
       if(isexe) then
          call begin(line,list,nuse,nx,vars,dnames)
 c Use the parsed CSV header for the whole run, including rows with
-c explicit zeros. HTTP GET leaves dnames blank and depvars false.
+c explicit zeros. HTTP GET names only the counts of dependents.
          has6  = any(dnames(:nuse).eq.'dep6')
          has13 = any(dnames(:nuse).eq.'dep13')
          has17 = any(dnames(:nuse).eq.'dep17')
@@ -562,6 +562,8 @@ c           return
       endif
       if(lastrec) goto 999
       if(idtl.eq.5) goto 999
+c A web request holds one return.
+      if(isexe.and.list(1).le.0) goto 999
       goto 100
 998   continue
       if(nrec.gt.0) then

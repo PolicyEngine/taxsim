@@ -1617,6 +1617,75 @@ def check_standard_sentence(exe):
             raise ValueError(f"The report is wrong on the standard deduction for {wages}, {loan}")
 
 
+def check_get_children(exe):
+    # A web request gives the report of a CSV with the same values: ages,
+    # counts of dependents and child care costs.
+    base = "taxsimid=1&year=2024&state={}&mstat=1&page=35&sage=0"
+    cases = (
+        (0, "&depx=1&age1=20&pwages=30000"),
+        (0, "&depx=1&age1=17&pwages=60000"),
+        (0, "&depx=1&dep13=0&dep17=0&dep18=1&pwages=60000"),
+        (0, "&depx=1&age1=10&pwages=60000&childcare=3000"),
+        (33, "&depx=2&age1=2&age2=16&pwages=60000"),
+        (33, "&depx=2&pwages=60000"),
+    )
+    for state, extra in cases:
+        fields = base.format(state) + extra
+        names, values = zip(*(field.split("=") for field in fields.split("&")))
+        csv = f"{','.join(names)},idtl\n{','.join(values)},5\n"
+        expected = run(exe, csv)
+        actual = run(exe, fields + "&idtl=5\n")
+        validate_report(expected, 1, 2024, state)
+        validate_report(actual, 1, 2024, state)
+        if actual.split("Basic Output:")[1] != expected.split("Basic Output:")[1]:
+            raise ValueError(f"The web request {extra} and the CSV give different reports")
+    # Ages win over counts, which are then as good as absent.
+    young = base.format(0).replace("2024", "2021") + "&depx=2&pwages=60000&age1=2&age2=18"
+    if run(exe, young + "&dep6=1&dep13=1&dep17=1&dep18=2&idtl=5\n") != run(exe, young + "&idtl=5\n"):
+        raise ValueError("Counts change a web request that gives ages")
+    # Ages of only some dependents beside counts don't change the tax.
+    for state, extra in ((33, "&dep6=1&dep13=2&age1=5"), (0, "&dep18=1&age1=17"),
+                         (0, "&dep13=1&age1=16&childcare=3000")):
+        pair = base.format(state) + "&depx=2&pwages=60000"
+        mixed, plain = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]
+                        for field in (extra, ""))
+        if mixed != plain:
+            raise ValueError(f"A web request with {extra} isn't read as one without")
+    # A child of 10 beside dep13=1 and dep17=2, and one of 17 beside dep18=1.
+    for year, extra, tax in ((2021, "&age1=10&dep13=1&dep17=2&dep18=2", "-5540.00"),
+                             (2024, "&age1=17&dep18=1", "241.00")):
+        pair = base.format(0).replace("2024", str(year)) + "&depx=2&pwages=60000"
+        report = run(exe, pair + extra + "&idtl=5\n")
+        if not re.search(rf"Federal IIT Liability:?\s+{tax}\s", report):
+            raise ValueError(f"A web request with {extra} must owe {tax}")
+        # The report lists as many ages as dep13 says.
+        if "dep13" in extra and not re.search(r"Birth years\s+2011\s", report):
+            raise ValueError(f"The report of {extra} must show the age sent")
+    # A dependent without an age is a child of 10 when no count is given.
+    pair = base.format(0) + "&depx=2&pwages=60000&age1=16"
+    mixed, ages = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]
+                   for field in ("", "&age2=10"))
+    if mixed != ages:
+        raise ValueError("A request with one age for two dependents loses a child")
+    # A child under 17 is under 18: Pennsylvania's tax is forgiven.
+    child = base.format(39) + "&depx=1&pwages=14000&dep17=1"
+    if run(exe, child + "&idtl=5\n") != run(exe, child + "&dep18=1&idtl=5\n"):
+        raise ValueError("dep17 without dep18 loses a child in a web request")
+    # A blank count is absent, and text in quotes isn't a field.
+    count = base.format(6) + "&depx=1&pwages=60000&dep18=1"
+    for extra in ("&dep17=", "&PARAMS=%22dep6%3D0,dep17%3D0%22"):
+        if run(exe, count + extra + "&idtl=5\n") != run(exe, count + "&idtl=5\n"):
+            raise ValueError(f"{extra} changes a web request")
+    # Zeros in every field leave the children as they are without them.
+    zeros = base.format(0) + "&depx=1&pwages=60000&idtl=5"
+    if run(exe, zeros + "&age1=0&dep13=0&dep17=0&dep18=0\n") != run(exe, zeros + "\n"):
+        raise ValueError("Zero ages and counts change a web request")
+    # Without idtl 5 the program prints one return and ends.
+    short = run(exe, base.format(0) + "&depx=0&pwages=60000&idtl=2\n")
+    if len([line for line in short.splitlines() if line.strip().startswith("1.")]) != 1:
+        raise ValueError("A web request with idtl 2 must print one return")
+
+
 def check_state_year(exe):
     # Rejections have no CSV row to snapshot. Check them both as the first
     # request and after a successful Michigan calculation.
@@ -3663,7 +3732,8 @@ def update_snapshots(pending):
 
 
 INPUT_CHECKS = (check_federal_year, check_options, check_option89, check_spouse_income,
-                check_get, check_standard_sentence, check_state_year,
+                check_get, check_get_children, check_standard_sentence,
+                check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages, check_dividend_marker)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,

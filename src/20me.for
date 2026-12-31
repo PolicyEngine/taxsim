@@ -22,7 +22,7 @@ c guessed xmp,child,xitd,pended
       double precision, parameter :: err=64d0*epsilon(1d0)
       dimension pended(2000:last),sft(1:3,2016:last),sfcr(1:4,2016:last)        
       double precision iratax
-      dimension ptfcp(2014:last),ptfcb(2014:last)
+      dimension ptfcp(2014:last),ptbase(3,2017:2021)
       dimension ptfca(0:2,2014:last),ptfcd(2014:last)
       double precision nmsta(2,3)                          
       namelist/me20/agi,stded,xitded,deduc,exemp,
@@ -31,12 +31,17 @@ c guessed xmp,child,xitd,pended
      &  refcrd,eldcr,chcrr,stfc,ptfc,eicref,depref,base,
      &  pent,pens
       data nmsta/500d0,10d0,750d0,15d0,1000d0,20d0/                        
-      data ptfcb/4*2000.d0,2*2050.d0,2*2100.d0,2200.d0,2300d0,
-     4 2450d0,2550d0/
+c 36 MRSA 5219-KK(1)(A), (A-1). Index each limit separately.
+      data ptbase/
+     7 2000,2600,3200,
+     8 2050,2650,3250,
+     9 2050,2650,3300,
+     & 2100,2700,3350,
+     1 2100,2750,3400/
 
       data ptfca/
-     4  600.d0, 900.d0,.5d0,   900.d0,600.d0,.5d0,
-     6  600.d0, 900.d0,.5d0,   600.d0,600.d0,.5d0,
+     4  600.d0, 900.d0,.5d0,   600.d0,900.d0,.5d0,
+     6  600.d0, 900.d0,.5d0,   600.d0,900.d0,.5d0,
      8  750.d0,1200.d0,1.d0,  750.d0,1200.d0,1.d0,
      &  750.d0,1200.d0,1.d0, 1000.d0,1500.d0,1.d0,
      2 1000.d0,1500.d0,1.d0, 1000d0,1500d0,1d0,
@@ -311,7 +316,11 @@ c lookup excess to zero. Test in dollars before status scaling.
 c ---------------------------------------------------                           
 c    Extra Tax                                                                  
       amt=0.                                                                    
-      if(law.le.1985) then
+c PL 1977 c. 424, section 5203. Form 4625 is an add-on,
+c separate from both the regular tax and the general credit.
+      if(in(law,1977,1978).and.in(int(d(101)),1977,1978)) then
+         amt=.15d0*c(63)
+      elseif(law.le.1985) then
          if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
       elseif(law.le.2011.and.extnd(50).le.0d0) then
          amt=max(0d0,meminimum()-statax)
@@ -430,24 +439,36 @@ c 36 MRSA 5219-II includes property tax paid on the home.
            if(d(9).gt.0) ptfc = min(400.d0/sep,.4*(base - bagix))            
          endif                                                                  
       else if(law.ge.2014) then                
-         base=ptfcb(law)
 c 36 MRSA 5219-KK includes homestead tax in the benefit base.
          ptax=d51+.15d0*d(160)
          if(law.ge.2017) then
+           base=ptbase(1,law)
 c In 2017 the base still counts actual exemptions.
            mp=int(d(2))
            if(law.ge.2018.and.mst.ne.mp) mp=2
-           if(mp.eq.4.and.d(8).eq.1.d0) base=base*1.31d0
-           if(mp.eq.4.and.d(8).gt.1.d0) base=base*1.62d0
-           if(mp.eq.2.and.d(8).eq.0.d0) base=base*1.31d0
-           if(mp.eq.2.and.d(8).ge.1.d0) base=base*1.62d0
+           if(mp.eq.4.and.d(8).eq.1.d0) base=ptbase(2,law)
+           if(mp.eq.4.and.d(8).gt.1.d0) base=ptbase(3,law)
+           if(mp.eq.2.and.d(8).eq.0.d0) base=ptbase(2,law)
+           if(mp.eq.2.and.d(8).ge.1.d0) base=ptbase(3,law)
          elseif(in(law,2014,2016)) then
-           if(mst.ne.1.and.d(7)+d(8).le.2.d0) base=base*1.3/sep
-           if(mst.ne.1.and.d(7)+d(8).gt.2.d0) base=base*1.6/sep
+           base=2000d0
+c PL 2013 ch. 551 sec. 3 uses half the hypothetical joint base.
+           mp=int(d(7)+d(8))+sep-1
+           if(mst.ne.1.and.mp.le.2) base=base*1.3/sep
+           if(mst.ne.1.and.mp.gt.2) base=base*1.6/sep
          endif
           if(law.ge.2024.and.d(9).ge.1d0) base=4000d0
          base=min(ptax,base)
-         agix=max(0d0,c(2)+d(91)-c(79))+.5d0*c(175)
+c Even if trades net to a profit, one spouse's loss can leave
+c AGI negative before restoring the other spouse's SE deduction.
+c Keep the earlier worksheets' other adjustments on loss-free rows.
+         if(law.ge.2021.or.c(6).lt.0d0.or.c(8).lt.0d0.or.
+     &      bizme(d).lt.0d0) then
+            agix=max(0d0,tis)
+         else
+c Restore the SE deduction before flooring income under option 49.
+            agix=max(0d0,c(2)+d(91)-c(79)+.5d0*c(175))
+         endif
          base=max(0.d0,base-ptfcp(law)*agix)
           base=base*ptfca(2,law)
          ptfc=min(ptfca(0,law),base)
@@ -662,48 +683,46 @@ c The state year, including option 79, determines eligibility.
 
 c Could itemizing raise the federal minimum tax of 1977-82? Interest,
 c gifts and other items above 60 percent of income were a preference.
-c With no regular tax, income is low and they reach the minimum tax
-c only beside capital gains. Leave out what mtr adds, so a return
-c and its marginal pass agree. A large step in gains (option 52)
-c stays in if it can bring the minimum tax beside itemized
-c deductions. Of these,
-c 60 to 100 percent of income count. The first $10,000 of preferences
-c are free, and from 1979 the first $20,000 of income after the
-c deductions with 60 percent of gains, half on a separate return.
-c Taxes don't count among the 60 to 100 percent then (Form 6251).
-c From 1979 the other preferences have a tax of their own, the same
-c with either deduction. Amounts are in the state year's dollars.
+c Law79's gain deduction, c(7), already nets short losses, uses
+c the year's exclusion and respects option 49. Test the entire
+c preference in cents, including any marginal step in gains.
       logical function mepref(d,c,iyear,iomit,flate)
       implicit double precision(a-h,o-z)
-      logical mintax
+      double precision items
       dimension d(255),c(255)
       common/mtrstep/fdiff,mtr
-c A short-term loss comes off the gains first. Leave no doubt out: take
-c 60 percent of gains from 1978 (sales after October), and take the
-c larger excess deductions, with or without the taxes, one of which
-c option 49 can have left out.
-      gains=d(70)
-      gnet=max(0d0,gains+min(0d0,d(68)))
-      if(iomit.eq.68) gnet=max(0d0,gains)
-      prefs=d(81)
+      mepref=.false.
+      if(iyear.gt.1982) return
+c As for the zero bracket test, use items before the imputed
+c state payment. Otherwise denying the election can itself
+c create a deduction that brings AMTI back under the limit.
+      sched=c(30)
+      if(iomit.ne.50) sched=sched-d(50)
       free=1d4/flate
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
-         extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
-         share=.5d0
-         if(iyear.eq.1978) share=.6d0
-         mintax=share*gnet+prefs+extra.gt.free
+c Form 4625 line 1(a) caps eligible items at AGI. Slot 81
+c supplies a total instead. Leave out a probe of that total.
+         prefs=d(81)
+         if(mtr.eq.81) prefs=prefs-fdiff/flate
+         if(prefs.le.1d-6) then
+            items=sched-c(20)
+            if(iomit.ne.61) items=items-max(0d0,d(61)-100d0/flate)
+            prefs=c(7)+max(0d0,min(items,c(2))-.6d0*max(0d0,c(2)))
+         endif
       else
-         taxes=d(50)+d(51)+d(52)+d(54)+d(55)
-         extra=max(0d0,c(30)-taxes-.6d0*max(0d0,c(2)-taxes))
-         extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
-         mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
+c Form 6251 lines 4a-b. Exclude taxes, medical and casualty
+c expenses from both items and AGI. CSV otheritem counts as
+c excluded, as in law79. Other preferences have a separate tax.
+         items=c(31)+c(21)+c(22)
+         if(iomit.ne.53) items=items+d(53)
+         if(iomit.ne.63) items=items+d(63)
+         reduced=max(0d0,c(2)-(sched-items))
+         extra=max(0d0,items-.6d0*reduced)
+         prefs=c(2)-sched-c(83)+c(7)+extra
+         free=2*free
       endif
-      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
-      if(mtr.eq.81) prefs=prefs-fdiff/flate
-      if(iomit.eq.70) gains=0d0
-      mepref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
-     &   prefs.gt.1d-6.or.d(164).gt.0d0)
+      mepref=wcent(prefs,d).gt.free+1d-6.or.d(164).gt.0d0
       end
 
       subroutine metax(d,c,statax,law,flate)
@@ -718,6 +737,7 @@ c option 49 can have left out.
       integer, parameter :: trades(*)=(/211,212,214,215/)
       integer, parameter :: gains(*)=(/68,70/)
       integer, parameter :: sched(*)=(/74,75,76,77,78/)
+      double precision separt(6),epart(7)
       logical capped,replaceE,isexe,agevars,depvars,ispuf,meschedr,in
       logical mepref,over,back
       logical, save :: elect0(2)=.false.
@@ -860,20 +880,35 @@ c The 2020 nonitemizer deduction comes after the benefit test.
          if(.not.ispuf) d(12)=max(0d0,d(12)-.001d0/flate)
       endif
       basetol=64d0*epsilon(1d0)*scale
-c The sales worksheet reads gross benefits and adds back losses.
-c Count restored inputs only if they enter those adjustments.
-      bloss=min(0d0,d(17)+d(211)+d(212)+d(213)+d(214)+d(215))
-      tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
-      if(law.eq.2020) tis=tis+d(82)-c(78)
-      scale=scale+abs(d(91))
-      if(law.eq.2020) scale=scale+abs(d(82))
-      if(bloss.lt.0d0) then
-         if(capped.or.iomit.eq.17) scale=scale+sescale
-         if(capped) scale=scale+gross
-         if(any(iomit.eq.trades)) scale=scale+abs(d(iomit))
-         if(capped.or.iomit.eq.213.or.replaceE)
-     &      scale=scale+abs(d(213))
+c 36 MRSA 5213-A and 5219-KK. Net trades separately from
+c Schedule E, which already includes allowed passive losses.
+      trade=metrade(d,iomit)
+      estate=c(8)
+      if(capped.and.law.ge.2014) then
+c Form 461 prorates the cut over loss activities. Compute the
+c retained fraction directly for losses much larger than the cap.
+         separt=(/d(17)-d(216),d(216),d(trades)/)
+         if(iomit.eq.17) separt(1:2)=0d0
+         where(trades.eq.iomit) separt(3:6)=0d0
+         epart=(/d(74:79),d(213)/)
+         if(iomit.ge.74.and.iomit.le.79) epart(iomit-73)=0d0
+         if(iomit.eq.213) epart(7)=0d0
+         if(replaceE) then
+            epart=0d0
+            epart(1)=estate
+         endif
+         seprof=sum(max(0d0,separt))
+         eprof=sum(max(0d0,epart))+max(0d0,c(151))
+         seloss=-bizme(d)
+         eloss=sum(max(0d0,-epart))
+         share=(seprof+eprof-allowed)/(seloss+eloss)
+         trade=seprof-share*seloss
+         estate=eprof-share*eloss+min(0d0,c(151))
+         scale=scale+seprof+eprof+abs(allowed)
       endif
+      bloss=min(0d0,trade)+min(0d0,estate)
+      tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
+      scale=scale+abs(d(91))
       stol=64d0*epsilon(1d0)*scale
       if(law.le.2021) then
 c Former IRC 63(g), Maine section 5125. Law79 clears a
@@ -881,7 +916,8 @@ c voluntary election when neither choice leaves taxable income.
 c Slot 30 still holds Schedule A. Restore it only on Maine's
 c copy, never on a standard trial or a nonitemizer gift return.
 c Through 1982 much of the itemized amount was a tax preference.
-c If it could raise the federal minimum tax, nobody would itemize.
+c Tcalc2 prices items that can change minimum tax federally.
+c Restore only elections safe to make on the state copy.
 c Schedule A must be over the zero bracket amount, in cents, without
 c state tax: the input doesn't have the tax paid in the year. Where
 c the return itself itemizes only by this rule, elect0, the marginal
@@ -906,7 +942,8 @@ c amount and a nonitemizer's own gifts.
             if(back) c(30)=c(30)+c(231)
          endif
          if(law.le.1986.and.in(iyear,1977,1986).and.
-     &      .not.mepref(d,c,iyear,iomit,flate).and.
+     &      ((fdiff.ne.0d0.and.elect0(k).and.mtr.ne.70).or.
+     &       .not.mepref(d,c,iyear,iomit,flate)).and.
      &      d(4).ne.-2d0.and.c(26).eq.0d0.and.c(29).eq.0d0
      &      .and.(back.or.c(23).eq.0d0).and.over) then
             if(fdiff.eq.0d0) then
@@ -1107,9 +1144,9 @@ c Schedule PTFC line 8 indexes the senior base after 2024.
             x8=ptbase(numd,m124,law)
          endif
          x9=min(x6,x8)
-         agix=max(0d0,c(2))+d(91)-c(79)+.5d0*c(175)+c(17)
-     & +max(0d0,-(sum(d(211:215))+d(17)))
-         x3=max(0d0,c(2)+d(91)-c(79)+c(17))
+c Both fairness credits use Schedule PTFC/STFC line 3.
+         agix=tis
+         x3=max(0d0,agix)
          x10=.04d0*x3
          x11=max(0d0,x9-x10)
          x12=ptfca(is65,law)
@@ -1518,4 +1555,16 @@ c and choose the next value so the printed tax rounds up.
       cents=100d0*tax
       if(abs(mod(cents,1d0)-.5d0).le.100d0*tol)
      &   tax=nearest(anint(2d0*cents)/200d0,1d0)
+      end
+
+      double precision function bizme(d)
+c Gross trade losses for Form 461, excluding any omitted input.
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255)
+      integer, parameter :: trades(*)=(/211,212,214,215/)
+      i49=int(extnd(49))
+      bizme=sum(min(0d0,d(trades)),mask=trades.ne.i49)
+      if(i49.ne.17) bizme=bizme+min(0d0,d(17)-d(216))
+     &                        +min(0d0,d(216))
       end

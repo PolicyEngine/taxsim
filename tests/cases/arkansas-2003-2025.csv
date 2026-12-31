@@ -16,7 +16,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 12,2019,4,1,62,0,0,0,0,11400,0,0,1000,0,0,0,88,1,2,0,0,0,0,0
 # Heads and couples at the last income of the 2005 and 2025 tables, then $1
 # over it. 2005 head: 225.50 by default and 225 as printed, less 3*21.
-# 2025 couple: 524 - 58 - 120 = 346, then .034*24060 - 287.97 - 178 = 352.07.
+# 2025 couple: the table leaves 524 - 58 = 466, so the regular tax with the $1 exemption is less:
+# .034*24059 - 287.97 - 178 = 352.04 (352 with option 88), then .034*24060 - 287.97 - 178 = 352.07.
 13,2005,4,1,62,0,1,10,0,16199,0,0,1,0,0,0,0,0,2,0,0,0,0,0
 14,2005,4,1,62,0,1,10,0,16199,0,0,1,0,0,0,88,1,2,0,0,0,0,0
 15,2005,4,1,62,0,1,10,0,16200,0,0,1,0,0,0,0,0,2,0,0,0,0,0
@@ -203,16 +204,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # the joint 3.4. Credits of 594 cover it.
 148,2022,4,2,66,66,0,0,0,28000,0,0,0,0,0,0,0,0,2,0,0,0,0,0
 149,2022,4,2,66,66,0,0,0,28000,0,0,0,0,0,0,88,1,2,0,0,0,0,0
-# $16,000 in 2022 is exempt. v41 is the bracket of the tax before that: 2 for
-# the columns by default, and the joint schedule's 3 with option 88.
+# $16,000 in 2022 is exempt, and tax free in the low income table. v41 is the
+# joint schedule's 3 with that table, by default and with option 88.
 150,2022,4,2,40,40,0,0,0,8000,8000,0,0,0,0,0,0,0,2,0,0,0,0,0
 151,2022,4,2,40,40,0,0,0,8000,8000,0,0,0,0,0,88,1,2,0,0,0,0,0
-# 1995, single: Act 785 closes the table to users of the exemption, 145.50 -
-# 20 = 125.50. Without the exemption $8,100 is 26 + 26 - 20 = 32.
+# 1995, single: Act 95 of 1991 closes the table to users of the exemption, 105
+# + .035*1200 - 20 = 127. Without the exemption $8,100 is 26 + 26 - 20 = 32.
 152,1995,4,1,62,0,0,0,0,8000,0,0,100,0,0,0,0,0,2,0,0,0,0,0
 153,1995,4,1,62,0,0,0,0,8000,0,0,100,0,0,0,88,1,2,0,0,0,0,0
-# Control: a 1995 couple with one spouse of 55 or over has one exemption.
-# 2*897.50 - 40 = 1755.
+# A 1995 couple with one spouse of 55 or over has one exemption. 26000 and
+# 20000 less 500 each: 1080 + .07*500 + 480 + .06*4500 - 40 = 1825.
 154,1995,4,2,62,40,0,0,0,20000,20000,0,12000,0,0,0,0,0,2,0,0,0,0,0
 155,1995,4,2,62,40,0,0,0,20000,20000,0,12000,0,0,0,88,1,2,0,0,0,0,0
 # A filer may use the table instead of itemizing ("If you itemize your
@@ -245,8 +246,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # From 2007 the head column is right for them (Act 195 of 2007). $15,100: 59 +
 # 61.60 - 69 = 51.60.
 169,2007,4,5,62,0,1,10,0,15000,0,0,100,0,0,0,0,0,2,0,0,0,0,0
-# Through 2002 they keep the older result, because no table that names them was
-# read. 1995: 42 + .0119*4100 - 60 = 30.79. 2000: 200.50 + 17.50 - 60 = 158.
+# Through 2002 no table that names them was read. In 1995 the exemption closes
+# the table for them too (Act 95 of 1991): on $12,000 without it, 189 + 12 - 60
+# = 141 beats 210 + .045*1500 - 60 = 217.50 with it. In 1998-2002 they keep the
+# older result: 2000: 200.50 + 17.50 - 60 = 158.
 170,1995,4,5,62,0,1,10,0,11500,0,0,500,0,0,0,0,0,2,0,0,0,0,0
 171,1995,4,5,62,0,1,10,0,11500,0,0,500,0,0,0,88,1,2,0,0,0,0,0
 172,2000,4,5,62,0,1,10,0,15900,0,0,100,0,0,0,0,0,2,0,0,0,0,0
@@ -266,8 +269,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 177,2011,4,2,67,67,2,9,12,8834.08,0,10668.14,9350.43,0,0,0,0,0,2,0,0,0,13295.91,1140.06
 178,2012,4,2,67,67,3,9,12,29409.64,0,11153.33,16419.64,0,3636.32,0,0,0,2,0,0,0,6592.13,0
 # 1995, head of household with interest under the federal standard deduction.
-# No text says whether that filer may itemize for Arkansas alone, so the older
-# result stays: 189 + .03*(15803.19 - 11600) - 60 = 255.10.
+# That filer may itemize for Arkansas (Act 382 of 1987), and the exemption
+# closes the table: 15803.19 - 4418.38 = 11384.81, 210 + .045*2384.81 - 60 =
+# 257.32.
 180,1995,4,1,40,0,1,9,0,15624.19,0,0,6179,4418.38,0,0,88,1,2,0,0,0,0,0
 # One spouse is 55 or over and has the pension. The $20,000 left after the
 # exemption is in that column: 3133.50 on $58,000 and 137 on $8,000, less 52.

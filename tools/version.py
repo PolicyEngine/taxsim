@@ -16,13 +16,16 @@ Usage:
       with a pre-release suffix (v1.1.0-rc.1), in at most 32 characters
       after the v.
 
-Versions follow semantic versioning on the CSV interface (issue #257).
+Versions follow semantic versioning on the file of returns people send
+and the results file they get back (issue #257).
 The last release is the highest vX.Y.Z tag reachable from HEAD, other
 than a tag on HEAD itself. Pre-release tags and the date tags from
 before versioning (v2026.12.08) don't count. Each changelog fragment
 added since that release raises the version: breaking raises the major,
-added the minor, fixed the patch. With no release yet, the next version
-is 1.0.0. We release from one line: each release's history holds the
+added the minor, fixed the patch. Versions count from Dan's program of
+June 9, 2009 as 1.0.0, which makes the one of December 3, 2026 74.0.1
+(doc/PAST-VERSIONS.md). Until a later release, the next version follows
+74.0.1. We release from one line: each release's history holds the
 releases before it, and a commit whose history holds a release that the
 last release doesn't fails. Every fragment a release holds must still be
 at HEAD at the same path with the same text, and counts as released.
@@ -32,7 +35,8 @@ moved since the last release. Where tests/expected holds only a case's
 checksum, they say whether the checksum changed. If the last release holds no
 tests/expected, or there is no release yet, they compare with the
 newest date tag from before versioning that does. A date tag on a commit
-that holds changelog.d came later, so CI rejected it and the notes skip it.
+that holds a changelog fragment came later, so CI rejected it and the
+notes skip it.
 """
 import argparse
 from collections import Counter, deque
@@ -60,8 +64,16 @@ NUM = r"(?:0|[1-9][0-9]*)"
 IDENT = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
 SEMVER = re.compile(rf"({NUM})\.({NUM})\.({NUM})(?:-({IDENT}(?:\.{IDENT})*))?")
 DATE_MAJOR = 1000
+# Dan's version of December 3, 2026, the date of the program that main's
+# source comes from.
+IMPORTED = 74, 0, 1
 NOTES_LIMIT = 120_000
 CUT = "[\u2026]"
+# A cut after a word leaves at least this many characters, CUT included.
+SHORTEST = 60
+# Markdown is written with ASCII punctuation. These are all the marks that
+# plain prose doesn't use, and a dollar sign that doesn't begin an amount.
+MARK = re.compile(r"[#*<>@\[\\\]^_`{|}~]|\$(?!\d)")
 # A full stop after one of these doesn't end a sentence.
 ABBREVIATIONS = {"Ann", "Laws", "Minn", "No", "Rev", "St", "Stat", "U", "S",
                  "art", "c", "ch", "no", "p", "pp", "par", "s", "sec", "secs",
@@ -72,7 +84,9 @@ ODD = ("Cc", "Cf", "Cs", "Zl", "Zp")
 DATE_TAG = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})")
 # tools/build.sh writes the release into a fixed-form Fortran line.
 MAX_RELEASE = 32
-STAMP = re.compile(r"cd[0-9]{10}")
+# The name of the results' last column: the build stamp, or a release.
+STAMP = re.compile(
+    r"cd[0-9]{10}|taxsim(?:_(?:0|[1-9][0-9]*)){3}(?:_[0-9a-z]+)*")
 # tests/run.py checks a case against case.csv or, where we don't publish
 # its rows, against the SHA-256 in case.csv.sha256.
 CHECKSUM = ".sha256"
@@ -238,8 +252,6 @@ def one_line(tags):
 
 
 def next_version(base_version, fragments):
-    if base_version is None:
-        return 1, 0, 0
     types = {fragment["type"] for fragment in fragments}
     major, minor, patch = base_version
     if "breaking" in types:
@@ -408,8 +420,8 @@ def read_rows(ref, path):
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     groups = {}
     try:
-        # The last column is named after the build stamp, which changes
-        # whenever Dan's stamp does; compare it under one name.
+        # The last column is named after the build or the release; compare
+        # it under one name.
         first = next(reader, None)
         if first == []:
             raise VersionError(f"{path} at {ref}, line 1: an empty line")
@@ -538,7 +550,9 @@ def compute():
     tags = tags_before_head()
     one_line(tags)
     release = last_release(tags)
-    base_version, base_tag = release if release else (None, None)
+    base_version, base_tag = release if release else (IMPORTED, None)
+    # A tag on a version from before main began isn't where main stands.
+    base_version = max(base_version, IMPORTED)
     head_blobs = head_fragments()
     released = released_fragments(tags, head_blobs)
     fragments = [read_fragment(path, head_blobs[path][0])
@@ -647,7 +661,8 @@ def table_end(names):
 def first_sentence(text):
     """text up to its first full stop that ends a sentence, or all of it."""
     for end in re.finditer(r"([\w%)`']+)\.(?= +[A-Z0-9`$(])", text):
-        if end.group(1) not in ABBREVIATIONS:
+        if (end.group(1) not in ABBREVIATIONS
+                and not text.endswith("D.C.", 0, end.end())):
             return text[:end.end()]
     return text
 
@@ -673,6 +688,44 @@ def fit(items, room):
     return texts
 
 
+def word_cuts(text):
+    """text cut after each word of its plain start, the shortest first,
+    without the cuts that leave fewer than SHORTEST characters. The plain
+    start ends at the first mark, so no cut is inside Markdown."""
+    whole = text.removesuffix(f" {CUT}")
+    mark = MARK.search(whole)
+    plain = whole[:mark.start()] if mark else whole
+    cuts = [f"{plain[:i].rstrip(' ,;:')} {CUT}"
+            for i, char in enumerate(plain) if char == " "]
+    return [cut for cut in cuts
+            if SHORTEST <= utf16_units(cut) < utf16_units(text)]
+
+
+def fit_words(items, texts, room):
+    """texts, the longest cut after a word, all to the widest width at which
+    they take up at most room UTF-16 units, or to the narrowest if none is.
+    An entry with no word cut that narrow gets its shortest one. Breaking
+    changes stay whole."""
+    choices = [[(utf16_units(t), t) for t in
+                ([] if item["type"] == "breaking" else word_cuts(text)) + [text]]
+               for item, text in zip(items, texts)]
+
+    def at(width):
+        return [max((c for c in choice if c[0] <= width), default=choice[0],
+                    key=lambda c: c[0]) for choice in choices]
+
+    # No choice gets shorter as the width grows, so halving finds the widest.
+    low = SHORTEST
+    high = max((choice[-1][0] for choice in choices), default=0) + 1
+    while high - low > 1:
+        width = (low + high) // 2
+        if sum(size for size, _ in at(width)) <= room:
+            low = width
+        else:
+            high = width
+    return [text for _, text in at(low)]
+
+
 def write_notes(info, moves, checksums, out):
     out.mkdir(parents=True, exist_ok=True)
     version, commit = info["next_version"], info["commit"]
@@ -682,8 +735,9 @@ def write_notes(info, moves, checksums, out):
     if info["release"]:
         lines = [f"TAXSIM {info['release']} is commit {commit}.{stamp}"]
     elif version is None:
+        since = info["last_release"] or format_version(IMPORTED)
         lines = [f"tools/version.py found no changelog fragment added since "
-                 f"{info['last_release']}, so it gives no next version."]
+                 f"{since}, so it gives no next version."]
     else:
         lines = [f"Not a release. If we tag commit {commit}, it becomes "
                  f"version {version}.{stamp}"]
@@ -716,11 +770,11 @@ def write_notes(info, moves, checksums, out):
                   for name, change, *_ in checksums[:TABLE_ROWS]]
         lines += table_end(checksums)
 
-    def notes(texts):
+    def notes(texts, cut=""):
         listed = []
-        if any(text != item["text"] for text, item in zip(texts, info["fragments"])):
-            listed += ["", f"An entry that ends in {CUT} gives only its first "
-                       "sentence. changelog.d at this commit holds the whole text."]
+        if cut:
+            listed += ["", f"An entry that ends in {CUT} gives only {cut}. "
+                       "changelog.d at this commit holds the whole text."]
         for kind in TYPES:
             of_kind = [text for text, item in zip(texts, info["fragments"])
                        if item["type"] == kind]
@@ -730,14 +784,22 @@ def write_notes(info, moves, checksums, out):
         return shown("\n".join(lines[:entries] + listed + lines[entries:]) + "\n")
 
     # GitHub keeps 125,000 UTF-16 units of a Release's text; leave room
-    # for the checksums CI adds. If the entries don't fit, shorten some.
-    texts = [item["text"] for item in info["fragments"]]
+    # for the checksums CI adds. If the entries don't fit, cut some to their
+    # first sentences. Cut further only if that isn't enough.
+    whole = texts = [item["text"] for item in info["fragments"]]
     text = notes(texts)
     over = utf16_units(text) - NOTES_LIMIT
     if over > 0:
         # 200 units leave room for the line that explains the cuts.
-        text = notes(fit(info["fragments"],
-                         sum(map(utf16_units, texts)) - over - 200))
+        texts = fit(info["fragments"],
+                    sum(map(utf16_units, texts)) - over - 200)
+        text = notes(texts, "its first sentence" if texts != whole else "")
+    if utf16_units(text) > NOTES_LIMIT:
+        cut = "its first sentence, or the start of it"
+        over = utf16_units(notes(texts, cut)) - NOTES_LIMIT
+        texts = fit_words(info["fragments"], texts,
+                          sum(map(utf16_units, texts)) - over)
+        text = notes(texts, cut)
     size = utf16_units(text)
     if size > NOTES_LIMIT:
         raise VersionError(
@@ -800,6 +862,11 @@ def check_tag(tag, info=None):
         raise VersionError(
             f"{tag}: write the pre-release in lower case, such as "
             f"v{version}-rc.1, so no two release tags differ only in case")
+    if parsed[3] and "-" in parsed[3]:
+        raise VersionError(
+            f"{tag}: write the pre-release without a hyphen, such as "
+            f"v{version}-rc.1; the results' last column names the release "
+            "with _ for each . and -, so two releases could share a name")
     if len(tag) - 1 > MAX_RELEASE:
         raise VersionError(
             f"{tag}: keep the version to {MAX_RELEASE} characters, since "

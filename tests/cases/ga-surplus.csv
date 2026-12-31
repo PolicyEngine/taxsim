@@ -101,5 +101,22 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,psemp,pbusinc,pprofinc,intrec,mo
 84,2022,11,1,40,0,0,50000,0,0,0,0,0,2,27,2,30,1
 85,2024,11,1,40,0,0,50000,0,0,0,0,0,2,27,2,30,1
 86,2025,11,1,40,0,0,50000,0,0,0,0,0,2,27,2,30,1
-# #248. ID 55 with option 88 uses the $5 band. ID 55 interpolates to $6.80.
+# ID 55 with option 88. Both itemize the Georgia tax (v40 195.65).
 103,2025,11,1,40,0,0,17000,0,0,0,0,13000,2,27,0,88,1
+# #248. The standard deduction (option 51=1) shows the low-income credit:
+# $6.80 by interpolation in ID 104, the $5 band with option 88 in ID 105.
+104,2025,11,1,40,0,0,17000,0,0,0,0,13000,2,51,1,0,0
+105,2025,11,1,40,0,0,17000,0,0,0,0,13000,2,51,1,88,1
+# The refund uses printed bands. On the smooth 2023 return alone,
+# itemizing costs $0.0000001
+# less than the standard deduction in IDs 106 and 107 (-116.6896752 and
+# -116.6896751 in all), so line 16 is 0 and there is no refund:
+# 5.19% of 1,917.48 is 99.52, less the credit of 9.30.
+106,2025,11,1,40,0,0,13917.48,0,0,0,0,12035.23,2,0,0,0,0
+107,2023,11,1,40,0,0,13917.48,0,0,0,0,12035.23,2,0,0,0,0
+# A cent less, the smooth 2023 return saves with standard. Its
+# rates stay on that trial (10 + 7.65 federal and 5 + .12 state).
+# For the 2025 refund, 170.87 - 8 exceeds the 161.58 federal cost
+# of itemizing. Earlier line 16 is zero, leaving 99.52 - 9.30.
+108,2025,11,1,40,0,0,13917.47,0,0,0,0,12035.23,2,0,0,0,0
+109,2023,11,1,40,0,0,13917.47,0,0,0,0,12035.23,2,0,0,0,0

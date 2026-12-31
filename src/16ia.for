@@ -41,7 +41,7 @@
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt
+      logical in,dependent,exempt,uiopen
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -334,7 +334,12 @@ c Taxable Income
       taxinc = max(0.0d0,agi-deduc-fedded-ptded)                                           
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
-         v=d
+c In 2009 the add-back belongs to the recipient too.
+         if(law.eq.2009) then
+            v=d
+         else
+            call uiowned(d,c,v)
+         endif
          cc=c
          if(law.ge.2018) then
 c Iowa's income leaves out Social Security, part of a pension and the
@@ -398,8 +403,12 @@ c spouses use the same method.
       if(law.le.1986) then                                                      
         call look(tab,taxinc,13,n,statax,aif(law),0.0d0,rt,d)                
         if(agi.gt.0.and.mst.eq.2) then                                          
-        taxinh=max(0.0d0,agih-dedh+c(175)*agih/agi-fedded*agih/agi)        
-        taxinw=max(0.0d0,agiw-dedw+c(175)*agiw/agi-fedded*agiw/agi)        
+c Federal AGI and the federal income tax deduction both exclude
+c any deduction for SE tax before 1990. There is no add-back.
+          seadd=c(175)
+          if(d(101).lt.1990.and..not.uiopen(d)) seadd=0d0
+          taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
+          taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
           call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
@@ -509,6 +518,9 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
 c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
+c Iowa Code 422.12(1)(a) takes the Internal Revenue Code's dependents.
+      if(int(d(101)).ge.2005.and.d(105).gt.0d0.and.
+     &   int(extnd(49)).ne.105) ndep=0
       if(law.lt.1998) then
          xm = 20d0
          if(law.le.1994) xm = xmp(law)+5d0
@@ -720,10 +732,18 @@ c tax reduction.
          repssb = 0.d0
          if(d(91).gt.0.d0) then
             xinc = c(2) - c(79)
+c Step 4 adds half the benefits. Removing federal taxable
+c benefits already cancels their share of the dividend marker.
+            if(law.ge.2018) then
+               bump=agimill(int(d(101)))
+               xinc=xinc-bump+.5d0*d(91)
+            endif
             thd = 25.d3
             repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
          endif
          xmodinc = agi + penexc + repssb
+         if(law.ge.2018.and.d(91).gt.0d0)
+     &      xmodinc=rndhi(xmodinc-bump)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)

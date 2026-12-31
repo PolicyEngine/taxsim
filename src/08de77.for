@@ -20,7 +20,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension d(255),c(255),xmp(1977:last,3),ded(1977:1986),          
      & xcoef(1991:1997),aif92(1992:2012),chlim(1999:last),pns(1977:last)        
-     &,aif13(2013:2017)                                                         
+     &,aif13(2013:2017),vui(255)
       namelist/de08/ pent,pens,retyt,retys,retded,retdedt,retdeds,
      & agit,agis,agi,tage,sage,taxinh,taxinw,stath,statw,gcredt,gcreds,
      & eicref,eicnon
@@ -114,7 +114,14 @@ c Social Security Benefits and State Tax refund are not taxable
       agi=c(2)-c(79)-refund
 
 c unemployment compensation is not taxable in 2021                              
-      if(law.eq.2021) agi = agi - d(82) 
+      if(law.eq.2021) then
+         if(mst.eq.2) then
+c Option 79 can pair 2021 with a federal exclusion.
+            agi=agi-c(78)
+         else
+            agi=agi-d(82)
+         endif
+      endif
       bexp=d(9)+d(10)                                                     
       pension=d(20)+d(72)
       penexc = 0.                                                               
@@ -134,7 +141,12 @@ c 60 or over pension exclusion (line 34 in 2006)
 c retirement exclusion for those 60 and over  (line 39 in 2006)                            
       eldexc = 0.d0
       pension=d(20)+d(72)
-      call penalloc(d,pension,60,pent,pens)
+c Match splitagi's ownership before applying each age limit.
+      if(law.ge.2021) then
+         call penalloc(d,pension,55,pent,pens)
+      else
+         call penalloc(d,pension,60,pent,pens)
+      endif
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
@@ -171,8 +183,14 @@ c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
 c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
+         call uiowned(d,c,vui)
+c Section 1106(b)(10) leaves neither spouse any taxable UI.
+         if(law.eq.2021) then
+            vui(82)=0d0
+            vui(180)=0d0
+         endif
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
-     &                 d,c,agit,agis)
+     &                 vui,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0
@@ -220,10 +238,7 @@ c already on Form 1040 line 10b, which is c(235).
 c Schedule A lines 5d and 5e use the paired federal year's cap.
 c Take out only the state income tax that the cap let in.
       iy=int(d(101))
-      if(law.eq.2018.and.in(iy,2018,2024)) then
-         sttax=min(10000d0/sep,d(51)+d(50)+d(54))
-         xitded=c(30)-min(d(50),sttax-(d(51)+d(54)))-c(235)
-      else if(law.le.2018) then
+      if(law.le.2018) then
          own=d(50)
          if(int(extnd(49)).eq.50.and.
      &      (iy.ge.2018.or.law.eq.2018)) own=0d0
@@ -373,10 +388,26 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
+c Compare filing methods after the EITC from 2021.
+      eicnon=0d0
+      eicref=0d0
+      if(law.ge.2021) then
+         eicref =.045d0*c(59)
+         eicnon =.2d0*c(59)
+         if(form) then
+            eicref=dnint(rndup(eicref))
+            eicnon=dnint(rndup(eicnon))
+         endif
+      endif
       if(sepbc.lt.1d19) then
          call desep(yh,yw,stath,statw,gcredt,gcreds,
-     &              int(d(8)),pcrd,care,stats,chcrs)
-         if(stats.lt.statax) then
+     &              int(d(8)),pcrd,care,stats,chcrs,eicnon,
+     &              eicref,sepcap)
+         due=statax-max(eicref,min(statax,eicnon))
+         separate=stats-max(eicref,sepcap)
+         if(separate.lt.due.or.
+     &      (separate.eq.due.and.stats.lt.statax)) then
+            eicnon=sepcap
             sepcmb=.true.
             agi=agit+agis
             stded=stdsep
@@ -399,12 +430,6 @@ c since 2006, EITC - non-refundable
          credit = earncr
       else if(law.ge.2021) then                                                 
 c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
-         eicref =.045d0*c(59)
-         eicnon =.2d0*c(59)
-         if(form) then
-            eicref=dnint(rndup(eicref))
-            eicnon=dnint(rndup(eicnon))
-         endif
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

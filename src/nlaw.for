@@ -3,7 +3,6 @@ c   copied from fed22a.for on 01.04.2023
 c   2018 NEW Tax law (Trump)             !!   setax = comnew(175)  !!           
 c   FEDERAL TAX LAW  1960 to 2023           do not rename c150 (Inna 09.07.2016)
 c   Modified 06/10/2022  extnd(91)          National Bureau of Economic Research
-c   use extnd if you need :25 through 36,62, and 67 (10.01.2022)                
 c   12/16/2019 updates for Social Security maximum tax earnings                 
 c   03/27/2020 updates for qbi (d211) and sstb (d212)                           
 c   01/11/2021 recovery credit (EEPE1 & EEPE2)                                  
@@ -69,8 +68,8 @@ c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.
       i = int(extnd(49))
 c Slot 253 is private to the standard trial. Use 56 for interest.
       if(i.eq.253.and.in(lawyr,1983,1986)) i=0
-      lawst = lawyr + int(extnd(79))
-      if(int(extnd(21)).gt.1) lawst = int(extnd(21))
+      call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
+     &                istlaw,lawst)
 c Count the original ages before option 49 can remove one.
       if(in(lawyr,2009,2023).and.in(lawst,2009,2013))
      &   call oldcounts(data,comnew,lawst)

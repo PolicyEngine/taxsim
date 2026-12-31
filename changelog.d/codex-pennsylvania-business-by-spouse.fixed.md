@@ -1,0 +1,1 @@
+Pennsylvania from 2021: one spouse's business loss no longer lowers the other spouse's profit, so some couples pay more. A person's own business loss now lowers their own S corporation income, and the reverse, so others pay less. On joint returns each spouse gets half of the S corporation income.

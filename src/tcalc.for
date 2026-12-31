@@ -10,7 +10,6 @@
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
-      common/saltsales/sadded
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong,nofix
       logical, save :: mestd=.false.
@@ -43,7 +42,6 @@ c about a marginal step.
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) mebase=.false.
       if(fdiff.eq.0d0) resid=0d0
-      sadded=0d0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
@@ -80,7 +78,6 @@ c Some Georgia returns have a refund for each trial (priorrebate).
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
-         saditm=sadded
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
          if(int(abs(d(6))).eq.41.and.(in(lawst,2009,2019).or.
@@ -199,8 +196,6 @@ c The note names savings, so compare the cents that the report shows.
          else
            c=citm
            st=stitm
-c The standard trial had no property taxes under the limit.
-           sadded=saditm
          endif
       endif
 

@@ -104,8 +104,7 @@ def check_review(binary):
         expected[tid] = dict(v34=2000, v35=0, siitax="461.38")
     # The continuous fraction smooths the midpoint.
     expected[51] = dict(v35="15200.90", siitax="13935.06", srate="5.84")
-    # Under option 88 the first payment carries the dividend (#161). Clearing slot 12
-    # before the first pass restores the statutory .002 worksheet fraction.
+    # Under option 88 the first payment carries the dividend (#161).
     expected[1051] = dict(v35="15193.94", siitax="13935.46", srate=-99)
     for row in run(binary, batch):
         tid = int(Decimal(row["taxsimid"]))

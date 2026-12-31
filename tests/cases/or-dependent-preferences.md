@@ -27,8 +27,7 @@ compare the default $268.71 with the table's $268.
 option 88. Compare [or-personal-credit-cliff](or-personal-credit-cliff.csv)
 for default rates. The [exemption worksheet](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=18)
 includes federal AGI of exactly $100,000 single or $200,000 joint.
-Removing the dividend marker with option 49 = 12 leaves the credit
-unchanged. An actual cent over the limit eliminates it in either mode.
+An actual cent over the limit eliminates it in either mode.
 
 ## Retirement income credit
 

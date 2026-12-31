@@ -1,1 +1,1 @@
-Option 49, which left one input out of the federal return, is removed. It was never documented. TAXSIM now stops with a message if a row sets it to anything but 0; set the input itself to zero instead. All other results stay the same.
+Option 49, which left one input out of the federal return, is removed. TAXSIM now stops with a message if a row sets it to anything but 0. Set the input itself to zero instead; payroll tax, which the option left alone, then changes too. All other results stay the same.

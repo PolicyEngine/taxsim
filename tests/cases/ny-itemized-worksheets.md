@@ -3,31 +3,6 @@
 [These synthetic returns](ny-itemized-worksheets.csv) use continuous
 rates and separate payments. See [expected output](../expected/ny-itemized-worksheets.csv).
 
-## Income tax excluded federally
-
-Option 49=50 leaves no income tax to subtract in New York. At $500,000
-the two state reductions together remove 37.5% of the federal deduction.
-
-| ID | Federal after limitation | NY itemized | NY tax |
-|---|---:|---:|---:|
-| 810003 | 169,069.63 | 105,668.52 | 31,053.60 |
-| 810009 | 101,295.94 | 63,309.96 | 29,913.27 |
-| 810010 | 107,458.58 | 67,161.61 | 34,086.02 |
-| 860014 | 108,157.50 | 67,598.44 | 34,051.62 |
-
-- [1989 IT-201-I, pp. 13–14](https://www.tax.ny.gov/pdf/1989/inc/it201i_1989.pdf#page=13)
-  limits the subtraction to taxes “included on line 33”. Worksheet B
-  adds the two reductions. The 1989 tax uses TAXSIM’s historical rate.
-- [2008 IT-150/201-I, pp. 79–80](https://www.tax.ny.gov/pdf/2008/inc/it150_201i_2008.pdf#page=79)
-  takes income taxes from Schedule A lines 5 and 8. The
-  [federal worksheet](https://www.irs.gov/pub/irs-prior/i1040sa--2008.pdf#page=10)
-  removes one third of 3% of the excess over $159,950, or $3,400.50.
-- [1992 IT-201-I, pp. 14–16](https://www.tax.ny.gov/pdf/1992/inc/it201i_1992.pdf#page=14)
-  limits the subtraction to taxes “included on line 32”. The
-  [federal worksheet](https://www.irs.gov/pub/irs-prior/i1040--1992.pdf#page=52)
-  removes 3% of the excess over $105,250, or $11,842.50.
-  Apply 7.875% to taxable income after Worksheet B.
-
 ## Net property tax
 
 Assume an eligible homeowner aged 70, no property rebate, qualifying

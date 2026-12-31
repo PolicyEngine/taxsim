@@ -520,8 +520,8 @@ c Price both elections with refundable credits. Use the sales
 c tax estimate as in yearitems. Restore the caller's worksheets.
       double precision function federal20()
       implicit none
-      double precision q(255),fed(255),saved(255),old(13)
-      double precision fica(2),amt(3),cg(2),ct,earn,add,od,sales
+      double precision q(255),fed(255),saved(255),old(12)
+      double precision fica(2),amt(3),cg(2),ct,earn,add,od
       logical idyears
       common/newshr/fed
       common/cficachg/fica
@@ -531,9 +531,8 @@ c tax estimate as in yearitems. Restore the caller's worksheets.
       common/idworksheet/earn,idyears
       common/amtsepa/add
       common/alodc/od
-      common/saltsales/sales
       saved=fed
-      old=[xndx,fica,amt,cg,ct,earn,add,od,sales]
+      old=[xndx,fica,amt,cg,ct,earn,add,od]
       q=d
       q(101)=2020
       q(4)=merge(-2d0,-1d0,trial.eq.1)
@@ -560,7 +559,6 @@ c births or split a band at the earlier year's age cutoff.
       earn=old(10)
       add=old(11)
       od=old(12)
-      sales=old(13)
       end function federal20
 
 c An earlier year of the rebate test: what that year's federal law

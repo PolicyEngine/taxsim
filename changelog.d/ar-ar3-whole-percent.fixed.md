@@ -1,0 +1,1 @@
+Arkansas 2021–2025 with option 88: couples who itemize in two columns divide their deductions by a whole percentage, as line 33 of Form AR3 says. TAXSIM used the exact share of income, which moved the tax by a few dollars either way. Without option 88 nothing changes.

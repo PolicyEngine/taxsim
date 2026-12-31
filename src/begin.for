@@ -93,12 +93,27 @@ c Here for http GET input:
                nmls(i:i)=" "
             endif
          enddo
-         if(age1+age2+age3.gt.0) agevars=.true.
 c         write(*,*)'nmls',nmls
 c         open(status="scratch",unit=10)
 c         write(10,*) nmls
 c         read(10,taxdat)
+         childcare=0
          read(nmls,taxdat)
+c The shared block has another name for child care costs.
+         childc=childcare
+c A web form can send every field, so only a positive age or count
+c says how old the children are. Ages win over counts.
+         agevars=max(age1,age2,age3,age4,age5,age6,age7,age8,age9,
+     &               age10).gt.0
+         depvars=.not.agevars.and.
+     &           max(dep6,dep13,dep17,dep18,dep19).gt.0
+c Name the counts in the request, as a CSV header does.
+         if(depvars) then
+            if(index(nmls,'dep6=').gt.0)  dnames(1)='dep6'
+            if(index(nmls,'dep13=').gt.0) dnames(2)='dep13'
+            if(index(nmls,'dep17=').gt.0) dnames(3)='dep17'
+            if(index(nmls,'dep18=').gt.0) dnames(4)='dep18'
+         endif
          uparms="$params " // trim(params) // "/"
          return
       elseif(index(line,"mstat").gt.0.and.

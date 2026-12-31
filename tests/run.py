@@ -1591,6 +1591,38 @@ def check_get(exe):
         raise ValueError("The 1024-character GET did not reproduce the short report")
 
 
+def check_get_children(exe):
+    # A web request gives the report of a CSV with the same values: ages,
+    # counts of dependents and child care costs.
+    base = "taxsimid=1&year=2024&state={}&mstat=1&page=35&sage=0"
+    cases = (
+        (0, "&depx=1&age1=20&pwages=30000"),
+        (0, "&depx=1&age1=17&pwages=60000"),
+        (0, "&depx=1&dep13=0&dep17=0&dep18=1&pwages=60000"),
+        (0, "&depx=1&age1=10&pwages=60000&childcare=3000"),
+        (33, "&depx=2&age1=2&age2=16&pwages=60000"),
+        (33, "&depx=2&pwages=60000"),
+    )
+    for state, extra in cases:
+        fields = base.format(state) + extra
+        names, values = zip(*(field.split("=") for field in fields.split("&")))
+        csv = f"{','.join(names)},idtl\n{','.join(values)},5\n"
+        expected = run(exe, csv)
+        actual = run(exe, fields + "&idtl=5\n")
+        validate_report(expected, 1, 2024, state)
+        validate_report(actual, 1, 2024, state)
+        if actual.split("Basic Output:")[1] != expected.split("Basic Output:")[1]:
+            raise ValueError(f"The web request {extra} and the CSV give different reports")
+    # Zeros in every field leave the children as they are without them.
+    zeros = base.format(0) + "&depx=1&pwages=60000&idtl=5"
+    if run(exe, zeros + "&age1=0&dep13=0&dep17=0&dep18=0\n") != run(exe, zeros + "\n"):
+        raise ValueError("Zero ages and counts change a web request")
+    # Without idtl 5 the program prints one return and ends.
+    short = run(exe, base.format(0) + "&depx=0&pwages=60000&idtl=2\n")
+    if len([line for line in short.splitlines() if line.strip().startswith("1.")]) != 1:
+        raise ValueError("A web request with idtl 2 must print one return")
+
+
 def check_state_year(exe):
     # Rejections have no CSV row to snapshot. Check them both as the first
     # request and after a successful Michigan calculation.
@@ -3637,7 +3669,7 @@ def update_snapshots(pending):
 
 
 INPUT_CHECKS = (check_federal_year, check_options, check_option89, check_spouse_income,
-                check_get, check_state_year,
+                check_get, check_get_children, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages, check_dividend_marker)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,

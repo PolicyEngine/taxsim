@@ -118,10 +118,16 @@ c the limit is $1,250 on a separate return.
          dedown = min(paid,2500.d0)
       endif
                                          
-c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
-      dedei = 0.                                                                
-      if((law.eq.1997.or.law.eq.1998).and.d(8).gt.0.and.                     
-     &    agi.lt.12000.and.                                                     
+c 1997-98 earned income tax deduction (IC 6-3-2.5): income under
+c $12,000, a child under 19 and more than 80% of income earned from
+c wages or a business. Worksheet for Schedule 1, line 18 or 17:
+c https://forms.in.gov/Download.aspx?id=2958 (1997)
+c https://forms.in.gov/Download.aspx?id=2959 (1998)
+      dedei = 0.
+      nchild=ndep18(d)
+      if(d(255).eq.0.d0) nchild=int(d(8))
+      if((law.eq.1997.or.law.eq.1998).and.nchild.gt.0.and.
+     &    agi.lt.12000.and.
      &    .8*max(0.0d0,agi).lt.
      &    merge(0d0,d(11),int(extnd(49)).eq.11)
      &   +merge(0d0,d(17),int(extnd(49)).eq.17)
@@ -129,7 +135,7 @@ c New 1997-1998 , an earned income tax deduction if agi<$12,000.
      &   +merge(0d0,d(212),int(extnd(49)).eq.212)
      &   +merge(0d0,d(214),int(extnd(49)).eq.214)
      &   +merge(0d0,d(215),int(extnd(49)).eq.215))
-     &           dedei = 12000. - max(0.0d0,agi)                                
+     &           dedei = 12000. - max(0.0d0,agi)
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  
 c Exemptions                                                                    

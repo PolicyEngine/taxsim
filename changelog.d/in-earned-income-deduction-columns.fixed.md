@@ -1,1 +1,1 @@
-Indiana in 1997 and 1998 now counts both spouses' business and professional income for the earned income deduction. Ignoring profits could raise tax for families with children, and ignoring losses could lower it.
+Indiana, 1997 and 1998: the earned income deduction counts business and professional income of both spouses (`pbusinc`, `pprofinc`, `sbusinc`, `sprofinc`), and it needs a child under 19. A parent with $9,000 of such income pays $76 instead of $199. A filer whose only dependent is 19 or older no longer gets the deduction and pays more.

@@ -518,6 +518,23 @@ c Only a larger deduction is prorated between the columns.
       taxinh=0d0
       taxinw=0d0
       if(d(7).ne.2) return
+c AR3 lines 30-35, 2021-25. Use the two whole-dollar AGIs,
+c without the dividend marker. Round the percentage first,
+c then the primary deduction. The spouse takes the balance.
+      if(itemize.and.extnd(88).eq.1d0.and.law.ge.2021.and.
+     &   int(d(101))+int(extnd(79)).le.2025) then
+         primary=wdollar(agih-mill/2,d)
+         spouse=wdollar(agiw-mill/2,d)
+         total=primary+spouse
+         if(total.ne.0d0) then
+            pct=anint(100d0*primary/total)
+            deduc=wdollar(amount,d)
+            part=anint(deduc*pct/100d0)
+            taxinh=max(0d0,primary-part)
+            taxinw=max(0d0,spouse-(deduc-part))
+            return
+         endif
+      endif
       share=.5d0
       if(itemize.and.agih+agiw.ne.0d0)
      &   share=agih/(agih+agiw)

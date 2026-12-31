@@ -1613,6 +1613,15 @@ def check_get_children(exe):
         validate_report(actual, 1, 2024, state)
         if actual.split("Basic Output:")[1] != expected.split("Basic Output:")[1]:
             raise ValueError(f"The web request {extra} and the CSV give different reports")
+    # Ages win over counts, which are then as good as absent.
+    young = base.format(0).replace("2024", "2021") + "&depx=2&pwages=60000&age1=2&age2=18"
+    if run(exe, young + "&dep6=1&dep13=1&dep17=1&dep18=2&idtl=5\n") != run(exe, young + "&idtl=5\n"):
+        raise ValueError("Counts change a web request that gives ages")
+    # A blank count is absent, and text in quotes isn't a field.
+    count = base.format(6) + "&depx=1&pwages=60000&dep18=1"
+    for extra in ("&dep17=", "&PARAMS=%22dep6%3D0,dep17%3D0%22"):
+        if run(exe, count + extra + "&idtl=5\n") != run(exe, count + "&idtl=5\n"):
+            raise ValueError(f"{extra} changes a web request")
     # Zeros in every field leave the children as they are without them.
     zeros = base.format(0) + "&depx=1&pwages=60000&idtl=5"
     if run(exe, zeros + "&age1=0&dep13=0&dep17=0&dep18=0\n") != run(exe, zeros + "\n"):

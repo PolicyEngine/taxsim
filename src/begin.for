@@ -98,6 +98,13 @@ c         open(status="scratch",unit=10)
 c         write(10,*) nmls
 c         read(10,taxdat)
          childcare=0
+c A count that the request doesn't give, or leaves blank, keeps
+c this value.
+         dep6=-1
+         dep13=-1
+         dep17=-1
+         dep18=-1
+         dep19=-1
          read(nmls,taxdat)
 c The shared block has another name for child care costs.
          childc=childcare
@@ -109,10 +116,21 @@ c says how old the children are. Ages win over counts.
      &           max(dep6,dep13,dep17,dep18,dep19).gt.0
 c Name the counts in the request, as a CSV header does.
          if(depvars) then
-            if(index(nmls,'dep6=').gt.0)  dnames(1)='dep6'
-            if(index(nmls,'dep13=').gt.0) dnames(2)='dep13'
-            if(index(nmls,'dep17=').gt.0) dnames(3)='dep17'
-            if(index(nmls,'dep18=').gt.0) dnames(4)='dep18'
+            if(dep6.ge.0)  dnames(1)='dep6'
+            if(dep13.ge.0) dnames(2)='dep13'
+            if(dep17.ge.0) dnames(3)='dep17'
+            if(dep18.ge.0) dnames(4)='dep18'
+            dep6=max(dep6,0d0)
+            dep13=max(dep13,0d0)
+            dep17=max(dep17,0d0)
+            dep18=max(dep18,0d0)
+            dep19=max(dep19,0d0)
+         else
+            dep6=0
+            dep13=0
+            dep17=0
+            dep18=0
+            dep19=0
          endif
          uparms="$params " // trim(params) // "/"
          return

@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,depx,dep17,pwages
+# Without dep18 the count of children through 18 is depx, as README.md
+# says. It was zero in these four states.
+# Indiana 2023: 1500 more of exemption for the child, 3.15% of it 47.25.
+1,2023,15,1,40,1,1,60000
+# Pennsylvania 2023: tax forgiveness for one parent with a child.
+2,2023,39,1,40,1,1,16000
+# Rhode Island's child rebate of 2022, 250 a child.
+3,2022,40,1,40,2,2,50000
+# Louisiana's education credit of 2012, 25 a child.
+4,2012,19,1,40,2,1,40000

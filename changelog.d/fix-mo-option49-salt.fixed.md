@@ -1,1 +1,1 @@
-Missouri: leaving out property tax with option 49 no longer lets itemizers deduct state income tax (2018-25).
+Missouri 2018-2025: a correction that only option 49 needed is gone with the option.

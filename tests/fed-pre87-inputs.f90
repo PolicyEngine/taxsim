@@ -26,23 +26,19 @@ program test_pre87_inputs
     d(103) = year
     d(12) = 0
     d(176:177) = 0
-    extnd(49) = 0
     call nlaw(d, year)
     control = c
 
     d(12) = 5000
     d(176:177) = [2000, 3000]
     original = d
-    extnd(49) = 12
     call nlaw(d, year)
     if (any(d /= original)) error stop "nlaw changed caller inputs"
-    if (any(c(1:2) /= control(1:2))) error stop "split dividends included"
+    if (c(2) <= control(2)) error stop "dividends missing"
+    control = c
     call nlaw_salt(d, year, 0d0)
     if (any(d /= original)) error stop "nlaw_salt changed caller inputs"
-    if (any(c(1:2) /= control(1:2))) error stop "split dividends on repeat"
-    extnd(49) = 0
-    call nlaw(d, year)
-    if (c(2) <= control(2)) error stop "dividends missing with option off"
+    if (any(c(1:2) /= control(1:2))) error stop "dividends changed on repeat"
   end do
 
   ! In 1979 the ordinary part alone can disqualify an EIC filer.
@@ -54,12 +50,6 @@ program test_pre87_inputs
   d(103) = 1979
   d(13) = 100
   d(176:177) = [0, 5000]
-  original = d
-  extnd(49) = 12
-  call nlaw(d, 1979)
-  if (c(2) /= 5500 .or. c(59) /= 500) error stop "1979 EIC exclusion"
-  if (any(d /= original)) error stop "1979 dividend restore"
-  extnd(49) = 0
   call nlaw(d, 1979)
   if (c(2) /= 10400 .or. c(59) /= 0) error stop "1979 EIC control"
 
@@ -75,15 +65,9 @@ program test_pre87_inputs
   do year = 1983, 1986
     d(101) = year
     d(103) = year
-    original = d
-    extnd(49) = 0
     call nlaw(d, year)
     if (c(69) /= 55000) error stop "PUF AMT interest"
     if (c(31) /= 10000) error stop "PUF regular interest"
-    extnd(49) = 56
-    call nlaw(d, year)
-    if (c(69) /= 60000 .or. c(31) /= 0) error stop "interest exclusion"
-    if (any(d /= original)) error stop "interest restore"
   end do
 
   ! Both internal separate statuses use the spouse's election.
@@ -96,7 +80,6 @@ program test_pre87_inputs
   d(85) = d(11)
   d(96) = -1
   d(50:52) = [300, 150, 50]
-  extnd(49) = 0
   do year = 1977, 1986
     d(101) = year
     d(103) = year
@@ -150,7 +133,6 @@ program test_pre87_inputs
   d(101) = 2026
   d(103) = 2026
   d(205) = 67
-  extnd(49) = 0
   extnd(86) = 1
   do status = 1, 6
     if (status == 5) cycle

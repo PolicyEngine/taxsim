@@ -1,16 +1,5 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,childcare,mortgage,proptax,pui,idtl,opt1,opt1v
-# D.C. credit for children under 4 with option 49. At 17 it leaves the business loss out, so D.C. adds none of it back.
-# 2025: 104,000 - 15,000 = 89,000 is within the separate limit of 90,000: 5,965 - 2,400 = 3,565. 2024: 5,744 - 2,320 = 3,424.
-1,2025,9,6,35,2,2,3,104000,-14000,3000,0,0,0,2,49,17
-2,2024,9,6,35,2,2,3,101000,-14000,3000,0,0,0,2,49,17
-3,2025,9,6,35,2,2,3,103000.49,-14000,3000,0,0,0,2,49,17
-# The full limit in whole dollars, 157,200 in 2022. 197,200 - 40,000 = 157,200 keeps the credit up to 49 cents.
-4,2022,9,1,35,2,2,3,197200,0,3000,40000,3000,0,2,49,51
-5,2022,9,1,35,2,2,3,197200.01,0,3000,40000,3000,0,2,49,51
-6,2022,9,1,35,2,2,3,197200.49,0,3000,40000,3000,0,2,49,51
-7,2022,9,1,35,2,2,3,197200.50,0,3000,40000,3000,0,2,49,51
-# The other way: 198,201 - 1,000 - 40,000 = 157,201 is over the limit, though the exact difference is 157,199.90.
-8,2022,9,1,35,2,2,3,197200.30,0,3000,40000.40,0,1000.30,2,49,50
-# No option, standard deduction of 19,400 for a head of household.
+# D.C. credit for children under 4, standard deduction of 19,400 for a head of household.
+# 176,600.49 - 19,400 is 157,200 in whole dollars, the full limit of 2022. A cent more is over it.
 9,2022,9,1,35,2,2,3,176600.49,0,3000,0,0,0,2,0,0
 10,2022,9,1,35,2,2,3,176600.50,0,3000,0,0,0,2,0,0

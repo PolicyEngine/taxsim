@@ -15,12 +15,6 @@ taxsimid,year,state,mstat,page,pwages,intrec,proptax,mortgage,charcash,psemp,pen
 6,2025,32,6,40,180000,0,0,1000,0,0,0,0,0,0,0,0,0,0,0,51,2,2
 # Federal 2024, state 2022. Step 7 is 12950.0000, not 14600.
 7,2024,32,1,40,150000,0,0,11000,0,0,0,0,0,0,0,0,0,0,0,79,-2,2
-# Option 49 at 50 takes the income tax off Schedule A. The sales tax
-# that stands there instead is added back (NMSA 7-2-2(N)(2)).
-# 500000 - 33000 - 22000 = 445000.0000 is taxed: 23613.0000.
-8,2025,32,1,35,500000,0,33000,22000,0,0,0,0,0,0,0,0,0,0,0,49,50,2
-# 100000 - 20000 = 80000.0000.
-9,2023,32,1,35,100000,0,0,20000,0,0,0,0,0,0,0,0,0,0,0,49,50,2
 # Federal 2025, state 2022, joint, one aged 64. The standard deduction
 # is 25900.0000 for both choices: 240000 - 25900 = 214100 is taxed.
 10,2025,32,2,64,240000,0,0,22500,0,0,0,0,0,0,0,0,0,0,0,79,-3,2

@@ -27,7 +27,5 @@ taxsimid,year,state,mstat,page,sage,pensions,pwages,psemp,intrec,otherprop,idtl,
 # $7,350. Tax on $1,650 = $5 + $6.50, less $40 = -$28.50.
 13,2016,37,1,24,0,0,9000,0,0,0,2,0,0
 14,2017,37,1,24,0,0,9000,0,0,0,2,0,0
-# Option 49 removes the $500 profit, leaving $15,000 gross.
-15,2003,37,2,60,61,15000,0,500,0,0,2,49,17
 # Round $15,599.499 directly to $15,599, not $15,600.
 16,2003,37,2,60,61,15599.499,0,0,0,0,2,88,1

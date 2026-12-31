@@ -136,11 +136,11 @@ c tax in each federal trial and restore its results at the end.
       if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
-c Hawaii and Arizona keep both shares. Their credits can also
-c depend on a federal worksheet (such as Form 2441) that lost
+c Hawaii, Arizona and Vermont keep both shares. Their tax can also
+c depend on a federal amount (such as Form 2441) that lost
 c one share. Use the intact return for the state trials only.
       id=int(abs(d(6)))
-      intact=any(id.eq.[3,12]).and.any(i49.eq.[85,86,180,216])
+      intact=any(id.eq.[3,12,46]).and.any(i49.eq.[85,86,180,216])
       divzero=any(id.eq.[3,12]).and.i49.eq.12.and..not.ispuf
       aromit=id.eq.4.and.any(i49.eq.[17,211,212,214,215])
 c Option 51=4 calculates no state tax.

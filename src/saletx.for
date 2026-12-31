@@ -232,7 +232,7 @@ c sales tax. Their coefficients are zero, and exp(0) would be $1.
       hy = comnew(2)+data(91)-comnew(79)+data(41)                               
 c After nlaw restores omitted benefits or transfers, keep them
 c out of the sales tax carried into the next deduction trial.
-      if(is.eq.3.or.is.eq.12) then
+      if(any(is.eq.[3,12,46])) then
          if(int(extnd(49)).eq.91) hy=comnew(2)-comnew(79)+data(41)
          if(int(extnd(49)).eq.41) hy=comnew(2)+data(91)-comnew(79)
       endif

@@ -1,6 +1,38 @@
       subroutine vttax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common /cficachg/ foasdi,femtx
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      dimension pay(255)
+c statax gave Vermont private copies. Undo nlaw's restoration
+c before either year's routine uses household income or rent.
+c A share alone (85, 86, 180 or 216) leaves the total intact.
+      i=int(extnd(49))
+      if((i.ge.11.and.i.le.99.and.i.ne.85.and.i.ne.86)
+     &   .or.i.eq.160.or.(i.ge.211.and.i.le.215)) then
+         d(i)=0d0
+         if(i.eq.11) d(85:86)=0d0
+         if(i.eq.12.and..not.ispuf) d(12)=.001d0/stflate(d)
+         if(i.eq.17) d(216)=0d0
+         if(i.eq.82) d(180)=0d0
+         d(159)=hhincome(d)
+c Use only the remaining earnings for the rebate's payroll
+c subtraction and the child care contribution. Keep the actual
+c payroll tax, its marginal change and the federal deduction.
+         if(any(i.eq.[11,17,211,212,214,215])) then
+            oldss=foasdi
+            oldmed=femtx
+            call sstax(d,pay,int(d(101)))
+            foasdi=oldss
+            femtx=oldmed
+            c(175)=pay(175)
+            c(180)=pay(180)
+            c(190)=pay(190)
+            c(219:220)=pay(219:220)
+         endif
+      endif
       if(law.le.2021) then 
          call vttax77(d,c,statax,law)
       else
@@ -69,7 +101,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
       integer sep                                                               
-      common/data51/d51
+      common/data51/paid51
       common/mrhc/mrh
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -427,6 +459,9 @@ c Refundable Credits
 c Homeowner or Renter Refund claim                                              
       frac = 0.                                                                 
 c 32 V.S.A. sec. 6066 bases the refund on homestead taxes paid.
+c The standard deduction trial keeps property tax outside d.
+      d51=paid51
+      if(int(extnd(49)).eq.51) d51=0d0
       ptax = .2*d(160)+d51
       pcred = 0.                                                                
 c VT Fiscal Facts pp. 74-75 and 1998 JFO study, Appendix B.

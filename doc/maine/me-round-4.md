@@ -87,7 +87,7 @@ a worksheet for either requested annual check.
 These line numbers refer to the revised `src/20me.for`. The first
 table's runnable rows are in [AGI thresholds](../../tests/cases/me-agi-thresholds.csv),
 [credit steps](../../tests/cases/me-dependent-credit-steps.csv),
-[federal exclusions](../../tests/cases/me-federal-exclusions.csv)
+`me-federal-exclusions` (removed with option 49)
 and [Schedule 2](../../tests/cases/me-schedule-2-limit.csv).
 
 1. **AGI and precision.** Lines 542–565 take the part of the $0.001
@@ -588,7 +588,7 @@ reviewed commit were the five additions and four updates below.
 |---|---|---|
 | [me-agi-thresholds](../../tests/cases/me-agi-thresholds.csv) | 1–2, 3–4 | Both 2025 pension increments and both 2018 wage levels. ID 3 stays below the threshold on the next cent. ID 4 starts $0.000877 below it, so its own next cent crosses it and gives 0.16%. |
 | [me-dependent-credit-steps](../../tests/cases/me-dependent-credit-steps.csv) | 1–2, 3–8, 9–10, 11 | Review rows, 2019–24 alternating whole and just-over steps, 2025 $500 and one cent more, then 2018 subtraction at the exact threshold. IDs 1–2 also returned 292.50 and 305 under option 30. |
-| [me-federal-exclusions](../../tests/cases/me-federal-exclusions.csv) | 1, 2–3, 4 | 2012 omitted tax, both 2025 pension rows, [2021](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_1S_dwnldff.pdf#page=2) older routine with $60,000 Maine AGI. |
+| `me-federal-exclusions` (removed with option 49) | 1, 2–3, 4 | 2012 omitted tax, both 2025 pension rows, [2021](https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/21_1040me_1S_dwnldff.pdf#page=2) older routine with $60,000 Maine AGI. |
 | [me-fractional-income](../../tests/cases/me-fractional-income.csv) | 1, 2, 3, 4–5 | 1992 SE cap at 10.50%, 2002 half-cent tax $161.15, 2006 default $937 and 8.50%, 2015 on both sides of the wage cap. |
 | [me-schedule-2-limit](../../tests/cases/me-schedule-2-limit.csv) | 1, 2–5, 6–8 | Review row and every other 2013–17 worksheet retain $12,550. The 2015 mixed cases allocate 0.7096, 0.7187 and 0.9185 of $1,500 to tax. IDs 7–8 omit interest and mortgage respectively. |
 

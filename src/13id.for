@@ -9,7 +9,7 @@ c guessed at gr,dstdadd,dstded
       common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      double precision idbasic
+      double precision idbasic,idproperty
       common/idround/resid(0:4,0:1)
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -228,7 +228,7 @@ c and in automatic mode when it takes a nonitemizer allowance.
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
          if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
-     &      c(215)-d(51)-d(54)))
+     &      c(215)-idproperty(d)))
       endif
       xitded = max(0.d0,usitded-sitax)
       if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
@@ -510,12 +510,24 @@ c line 20 (2019 or 2020) with current tax before credits.
       return 
       end
 
+c Property taxes on the federal Schedule A. Option 49 can leave one of
+c the two out there.
+      double precision function idproperty(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      idproperty=0d0
+      if(int(extnd(49)).ne.51) idproperty=d(51)
+      if(int(extnd(49)).ne.54) idproperty=idproperty+d(54)
+      end
+
       subroutine idtax22(d,c,statax,law)                                  
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
-      double precision idbasic
+      double precision idbasic,idproperty
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -607,7 +619,7 @@ c Deductions
 c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
 c what it leaves on Schedule A after the property taxes.
       if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
-     &   c(215)-d(51)-d(54)))
+     &   c(215)-idproperty(d)))
       xitded = max(0.d0,usitded-sitax)
 
 c Filing follows the state year's basic deduction even when

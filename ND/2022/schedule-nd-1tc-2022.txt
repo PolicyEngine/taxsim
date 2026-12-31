@@ -1,0 +1,435 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ND/2022/schedule-nd-1tc-2022.pdf
+SHA-256 of the PDF: 5b5f62dce7d085c4fe619d873f92513605c947b93b4cb66b23039222d50fccf4
+
+                         TAX CREDITS
+                         OFFICE OF STATE TAX COMMISSIONER
+                         SFN 28742 (12-2022)                              Schedule ND-1TC
+                              2022
+                              Attach to Form ND-1
+
+
+Your Name As Shown On Form ND-1                              Your Social Security Number
+
+
+
+
+ Important! All taxpayers must read this section. If you are claiming a credit on line 2, 3, 4, 6, 7, 8a, 9a, 9b, 10, 11a,
+ 17, or 21 of this schedule, you must complete this section. See "Property tax clearance" in instructions for details.
+ ► Do you (or does your spouse, if filing jointly) hold a 50 percent or more ownership interest in
+    real property located in North Dakota?                              Yes   No
+
+    If yes, enter name of each North Dakota county in which you or your spouse holds a 50% or more interest in real property:
+    __________________________________________________________________________________
+
+ Attach to Form ND-1 the completed Property Tax Clearance Record obtained from each county identified above.
+
+
+ 1. Family member care tax credit (Attach Schedule ND-1FC)                              (S2) 1
+
+ 2. Renaissance zone tax credit (Attach Schedule RZ)                              (S3) 2
+
+ 3. Agricultural commodity processing facility investment tax credit (Attach documentation)             (NE) 3
+
+ 4. Seed capital investment tax credit (Attach documentation)                              (NG) 4
+
+ 5. Planned gift tax credit (Attach Schedule ND-1PG)                              (NM) 5
+
+ 6. Biodiesel or green diesel fuel blending tax credit (Attach documentation)                           (NN) 6
+
+ 7. Biodiesel or green diesel fuel sales equipment tax credit (Attach documentation)                    (NO) 7
+
+ 8. a. Employer internship program tax credit (Attach documentation)                              (NP) 8a
+
+    b. Number of eligible interns employed in 2022              (NQ) 8b
+
+    c. Total compensation paid to eligible interns in 2022       (NR) 8c
+
+ 9. a. Research expense tax credit (Attach documentation)                              (NV) 9a
+
+    b. Research expense tax credit purchased from another taxpayer in 2022                            (NW) 9b
+
+10. Angel fund investment tax credit carryover - only for unused credits attributable to investments
+    made in angel funds organized and certified before July 1, 2017: (Attach documentation)          (NX) 10
+
+11. a. Workforce recruitment tax credit (Attach documentation)                              (OA) 11a
+
+    b. Number of eligible employees whose 12th
+       month of employment ended in 2021 tax year              (OB) 11b
+
+    c. Total compensation paid for first 12 months of employ-
+       ment to eligible employees included on line 11b      (OC) 11c
+
+12. Geothermal energy device tax credit (only for devices installed on or after January 1, 2009,
+    and before January 1, 2015): (Attach documentation)
+    a. Date on which installation of device was completed-
+       enter as follows: mm/dd/yyyy                            (OD) 12a
+
+    b. Amount of unused credit carryover                              (OE) 12b
+
+13. Tax credit for wages paid to a mobilized employee (Attach Schedule ME or ND Schedule K-1)          (OF) 13
+
+14. Partnership plan long-term care insurance tax credit (Attach documentation)                        (OG) 14
+
+15. a. Endowment fund tax credit from Schedule ND-1QEC, line 8 (Attach Schedule ND-1QEC)              (OK) 15a
+
+    b. Endowment fund tax credit from ND Schedule K-1 (Attach ND Schedule K-1)                        (NY) 15b
+
+    c. Contribution amount from ND Schedule K-1                (OR) 15c
+     2022 Schedule ND-1TC
+     SFN 28742 (12-2022), Page 2
+
+
+
+16. Housing incentive fund tax credit carryover (Attach documentation)                        (OL) 16
+
+17. Automation tax credit carryover - only for an unused credit carried over from the
+    2017 tax year (Attach documentation)                              (OM) 17
+
+18. Nonprofit private primary school tax credit from Schedule ND-1PSC                         (ON) 18
+
+19. Nonprofit private high school tax credit from Schedule ND-1PSC                            (OO) 19
+
+20. Nonprofit private college tax credit from Schedule ND-1PSC                              (OP) 20
+
+21. Angel investor investment tax credit - only for credits attributable to investments
+    made in qualified businesses by angel funds organized and certified after June 30, 2017
+    (Attach documentation)                              (OQ) 21
+
+22. Automation tax credit - only for credits attributable to purchases made after
+    December 31, 2018 (Attach documentation)                              (OS) 22
+
+23. Developmentally disabled/mentally ill employee tax credit (Attach documentation)          (OT) 23
+
+24. Total other credits. Add lines 1 through 8a, 9a through 11a, 12b through 15b and
+    16 through 23. Enter the result on Form ND-1, line 23                              (NZ) 24
+2022 Schedule ND-1TC
+SFN 28742 (12-2022), Page 3
+
+
+                              Lifetime credit limit. You are allowed
+General instructions                       Specific line instructions                  no more than $250,000 in total tax
+                              credits for investments made in tax
+If you are claiming any of the income      Line 1 - Family member care credit          years 2005 and after.
+tax credits shown on Schedule ND-1TC,      A tax credit is allowed for paying
+you must complete and attach it to         qualifying expenses for the care of a
+Form ND-1.                              disabled or elderly family member. See      Line 4 - Seed capital investment
+                              Schedule ND-1FC for details. Attach         credit
+Attach supporting documentation.
+                              Schedule ND-1FC.                            If you made a qualified investment in
+If the instructions do not specify an
+officially-prescribed schedule to be                              a business certified for the seed capital
+attached, you must attach your own                              investment credit program, enter your
+documentation to support your              Line 2 - Renaissance zone credit            allowable credit on this line. Attach
+eligibility for the credit and how you     Income tax credits are allowed under        a copy of the Qualified Seed Capital
+calculated the credit, including an        the North Dakota Renaissance Zone           Business Investment Reporting Form
+unused credit carried over from another    Program for qualifying purchases,           that the certified business is required
+tax year.                              improvements, or investments made           to provide to you at the time you made
+                              in a state-approved zone. For details,      your investment.
+                              see the Renaissance Zone Act Tax
+                              Incentives Guideline and Schedule RZ.       For qualified investments that you
+Property Tax Clearance
+                              Attach Schedule RZ.                         made directly to a certified business
+North Dakota Century Code
+                              during the 2022 tax year, the credit
+§ 57-01-15.1 provides that, before
+                              is equal to 45% of the total amount
+certain state tax incentives may be
+                              Line 3 - Ag commodity processing            invested. Include on this line a seed
+claimed, a taxpayer must obtain a
+                              facility investment credit                  capital investment tax credit from
+property tax clearance record from
+                              If you made a qualified investment in       a North Dakota Schedule K-1. The
+each North Dakota county in which
+                              a business certified for the agricultural   unused portion of a credit based on a
+the taxpayer holds a 50 percent
+                              commodity processing facility               2022 investment may be carried over
+or more ownership interest in real
+                              investment credit program, enter your       to subsequent years’ returns for up to
+property. The property tax clearance
+                              allowable credit on this line. Attach a     4 tax years.
+record(s) must be attached to the
+North Dakota tax return on which the       copy of the Ag Commodity Processing         Unused credit carryover. Include on
+incentive is claimed. Certain credits      Facility Investment Reporting Form          this line an unused credit carried over
+on this schedule are subject to this       that the certified business is required     from a prior tax year. For an unused
+requirement. The credits subject to this   to provide to you at the time you made      credit based on investments made
+requirement are identified in the box at   your investment.                            in tax years 2018 through 2021, the
+the top of the schedule.                   For qualified investments that you          amount you may use is subject to the
+                              made directly to a certified business       annual limit—see below. Do not include
+If you are claiming any of the specified
+                              during the 2022 tax year, the credit        on this line any unused credits based
+credits, you must complete the property
+                              is equal to 30% of the total amount         on investments made in tax years prior
+tax clearance section at the top of
+                              invested. Include on this line an           to 2018.
+the schedule. If you are required to
+attach a property tax clearance record     agricultural commodity investment           Annual limit. Of the total credits
+from a county, obtain one by using the     tax credit from a North Dakota              available (including unused credit
+form Property Tax Clearance Record         Schedule K-1. The unused portion of a       carryovers from tax years 2018 and
+available on the Office of State Tax       credit based on a 2022 investment may       after), you may use no more than
+Commissioner’s website at                  be carried over to subsequent years’        $112,500 on your 2022 return.
+www.tax.nd.gov.                            returns for up to 10 tax years.
+                              Unused credit carryover. Include on
+                              this line an unused credit carried over     Line 5 - Planned gift credit
+Disclosure notification                    from a prior tax year.                      A tax credit is allowed for making
+Upon written request from the chairman                              a charitable contribution under a
+of a North Dakota legislative standing     Do not include on this line an unused       qualifying planned gift arrangement
+committee or Legislative Management,       credit based on an investment made in       to a qualified nonprofit organization
+the law requires the Office of State Tax   tax years prior to 2012. For an unused      or qualified endowment fund in North
+Commissioner to disclose the amount        credit based on investments made            Dakota. See Schedule ND-1PG for
+of any deduction or credit claimed on      in tax years 2012 through 2021, the         details. Attach Schedule ND‑1PG.
+a tax return. Any other confidential       amount you may use is subject to the
+information, such as a taxpayer’s name     annual and lifetime limits—see below.
+or social security number, may not be                              Line 6 - Biodiesel or green diesel
+                              Annual limit. Of the total credits
+disclosed.                              fuel blending credit
+                              available, including unused credit
+                              A tax credit is allowed to a North
+                              carryovers from tax years 2012 and
+                              Dakota licensed fuel supplier
+                              after, you may use no more than
+                              (wholesaler) for blending biodiesel
+                              $50,000 on your 2022 return.
+                              or green diesel fuel in North Dakota
+2022 Schedule ND-1TC
+SFN 28742 (12-2022), Page 4
+
+
+
+with a minimum 5% blend (“B5”) that          and evaluated by the employer. The             17.5% of the first $100,000 of North
+meets ASTM specifications. The credit        internship must qualify for academic            Dakota alternative excess research
+is equal to 5 cents per gallon blended.      credit.                              and development expenses for the
+Include on this line a biodiesel or                              year.
+                              Lifetime credit limit. A taxpayer is
+green diesel fuel credit from a North                               5.6% of the North Dakota
+                              allowed no more than $3,000 in total
+Dakota Schedule K-1. The unused                              alternative excess research and
+                              tax credits for eligible wages paid in all
+portion of a credit based on qualified                              development expenses in excess of
+                              tax years.
+blending during the 2022 tax year may                              $100,000 for the year.
+be carried over to subsequent years’         Line 8a. Enter the allowable credit
+returns for up to 5 tax years.               on this line. Include on this line an        “North Dakota alternative excess
+                              employer internship program credit           research and development expenses”
+Unused credit carryover. Include on                              means the amount by which qualified
+                              from a North Dakota Schedule K-1.
+this line an unused credit carried over                              research expenses incurred in North
+from tax years 2017 and after.               Line 8b. Enter the number of eligible        Dakota exceed 50% of the average
+                              interns employed during the 2022             qualified research expenses incurred in
+                              tax year. Disregard this line if the         North Dakota for the three tax years
+Line 7 - Biodiesel or green diesel           credit is from a North Dakota                preceding the tax year for which the
+fuel sales equipment credit                  Schedule K-1.                              credit is being determined.
+A tax credit is allowed to a North           Line 8c. Enter on this line the total        If a taxpayer has zero qualified
+Dakota licensed fuel seller (retailer)       amount of wages, salaries, or other          research expenses in any of the three
+of biodiesel or green diesel fuel. The       compensation paid to eligible interns        preceding tax years, the credit is
+credit is equal to 10% of the costs to       employed during the 2022 tax year            equal to 7.5% of the first $100,000 of
+adapt or add equipment to the seller’s       (as shown on their 2022 Form W-2s).          qualified research expenses plus 2.4%
+facility in North Dakota to enable it to     Disregard this line if the credit is         of qualified research expenses in excess
+sell biodiesel or green diesel with a        from a North Dakota Schedule K-1.            of $100,000.
+minimum 2% blend (“B2”) that meets
+ASTM specifications. The credit is                              Unused credit. The unused portion
+allowed in each of 5 tax years, starting     Line 9 - Research expense credit             of a credit based on qualified research
+with the tax year in which sales of          A tax credit is allowed for qualified        during the 2022 tax year must be
+the eligible fuel begin. Eligible costs      research in North Dakota. The credit         carried back to the 3 previous tax
+incurred before the tax year in which        is allowed on the excess of qualified        years’ returns and then forward to
+sales of the eligible biodiesel fuel begin   research expenses over a base                subsequent years’ returns for up to
+may be included. Include on this line        amount. The terms “qualified research        15 tax years. It must be carried back to
+a biodiesel or green diesel fuel credit      expenses” and “base amount” have the         the earliest tax year first, and then to
+from a North Dakota Schedule K-1. The        same meanings as those defined under         each succeeding tax year.
+unused portion of a 2022 credit may          Internal Revenue Code § 41, except
+be carried over to subsequent years’                              Election to sell, assign, or transfer
+                              that they do not include research            unused credit. If you have an
+returns for up to 5 tax years.               activity or sales outside North Dakota.      unused research credit and you obtain
+Unused credit carryover. Include on          The tax credit is equal to a percentage      certification as a qualified research
+this line an unused credit carried over      of the excess of North Dakota qualified      and development company, you may
+from tax years 2017 and after.               research expenses over the North             elect to sell, assign, or transfer the
+                              Dakota base amount for the tax year.         unused credit to another taxpayer.
+Lifetime credit limit. A taxpayer is         On the first $100,000 of excess North        For the conditions and procedures,
+allowed no more than $50,000 in total        Dakota qualified research expenses, the      including the reporting requirements,
+tax credits for eligible costs incurred in   percentage is 25%. On excess North           see N.D.C.C. § 57-38‑30.5. Application
+all tax years.                              Dakota qualified research expenses           for certification must be made to the
+                              over $100,000, the percentage is 8%.         North Dakota Commerce Department’s
+                              Alternative simplified method                Division of Economic Development and
+Line 8 - Employer internship
+                              election. For tax years beginning on or      Finance (EDF).
+program credit
+A tax credit is allowed to a taxpayer        after January 1, 2019, a taxpayer may        Line 9a. Enter the allowable credit on
+based on compensation paid to an             elect to use an alternative simplified       this line. Include on this line an unused
+eligible college student hired as an         method to calculate the credit on North      credit carried over from a prior tax
+intern under a qualifying internship         Dakota qualified research expenses.          year and a research credit from a North
+program set up in North Dakota.              This election may be made regardless         Dakota Schedule K-1. Do not include
+The credit is equal to 10% of the            of the method used to calculate the          on this line any research credit
+compensation paid during the tax             federal research credit. A taxpayer may      obtained from another taxpayer
+year. The credit is allowed for up to 5      choose between the regular method            through a sale, assignment, or
+eligible interns in a tax year. The intern   and the alternative simplified method        transfer in 2022—report this
+must be enrolled in an institution of        each tax year, and the method used for       amount on Line 9b.
+higher education or vocational technical     a tax year is binding for that tax year.
+education program in a major field of        If the alternative simplified method
+study closely related to the work to         is elected, the North Dakota research
+be performed and must be supervised          credit is equal to the sum of the
+                              following amounts:
+2022 Schedule ND-1TC
+SFN 28742 (12-2022), Page 5
+
+
+Line 9b. Enter on this line a research      profession; (3) provided employment          mobilized for federal active military
+credit obtained from a qualified            information on a web site for a fee;         duty during the tax year, you may be
+research and development company            and (4) offered to pay a signing bonus,      eligible for a tax credit if you continued
+through a sale, assignment, or transfer     moving expenses, or non-typical fringe       to pay part or all of the employee’s
+in 2022.                              benefits.                              wages during the period of mobilization.
+                              Include on this line a credit for wages
+                              The employer must provide a statement
+                              paid to a mobilized employee from a
+                              to the employee hired to fill the hard-
+Line 10 - Angel fund investment                              North Dakota Schedule K-1. For more
+                              to-fill position containing the following:
+credit carryover                              information, see Schedule ME. Attach
+                              (1) name of employer; (2) federal
+Important! This line is only for                              Schedule ME.
+                              employer identification number of
+unused credits attributable to              employer; (3) statement that employer
+investments made in angel funds             qualifies for the workforce recruitment
+organized and certified before                              Line 14 - Partnership plan long-
+                              credit based on the employee’s
+July 1, 2017.                              term care insurance credit
+                              employment; (4) amount of signing
+                              You are allowed a tax credit for
+Enter on this line a carryover of an        bonus, moving expense payment, or
+                              premiums you pay for a partnership
+unused angel fund credit that is            non-typical fringe benefit payment;
+                              plan long-term care insurance policy
+attributable to an investment made          and (5) statement that the payment
+                              that covers you or your spouse. To
+in tax years beginning on or after          of the bonus, moving expenses, or
+                              qualify, you must be a North Dakota
+January 1, 2015, but no later than          fringe benefit may be deductible on the
+                              resident at the time you pay the
+June 30, 2017.                              employee’s North Dakota income tax
+                              premiums.
+                              return.
+Lifetime credit limit. For investments                              A partnership plan policy is a special
+made in angel funds on or after             The unused portion of a credit first
+                              type of long-term care insurance
+January 1, 2013, and before July 1,         allowed in the 2022 tax year may
+                              policy that meets specific consumer
+2017, you are allowed no more than          be carried over to subsequent years’
+                              protection and federal income tax law
+$500,000 in total credits from your         returns for up to 5 tax years.
+                              requirements, is recognized by North
+own investments plus any credits            Line 11a. Enter the allowable credit         Dakota for Medicaid benefit purposes,
+you receive from a partnership,             on this line. Include on this line an        and provides the proper inflation
+S corporation, or other passthrough         unused credit carried over from tax          protection based on the insured
+entity that invested in an angel fund. If   years 2017 and after and a workforce         individual’s age at time of purchase.
+you are married, you and your spouse        recruitment credit from a North Dakota
+are considered one taxpayer for this                              An insurance company is required to
+                              Schedule K-1.
+purpose.                              provide you with a statement certifying
+                              Line 11b. Enter the number of eligible       the policy as a partnership plan policy
+                              employees whose first 12 months of           at time of issuance. If you are filing
+Line 11 - Workforce recruitment             employment ended within the 2021             a paper return, attach copies of the
+credit                              tax year. Disregard this line if the         certification statement and the first
+A tax credit is allowed to an employer      credit is from a North Dakota                page of the policy which identifies the
+for using extraordinary recruitment         Schedule K-1.                              insurance company and the name(s)
+methods to recruit and hire employees                              of the insured. If you are electronically
+                              Line 11c. For the eligible employees         filing your return, you must be able to
+for hard-to-fill positions in North         included on line 11b, enter the total
+Dakota. The credit is equal to 5% of                              provide these copies upon request by
+                              compensation paid during the first           the Office of State Tax Commissioner.
+the compensation paid during the            12 consecutive months of employment.
+first 12 consecutive months to the          Disregard this line if the credit is         Important: There are long-term
+employee hired to fill a hard-to-fill       from a North Dakota Schedule K-1.            care insurance policies that ARE
+position. The credit is allowed in the                              NOT partnership plan policies
+first tax year following the tax year in                              for which the premiums are not
+which the employee completes the 12th       Line 12 - Geothermal energy device           eligible for this credit. You must
+consecutive month of employment.            credit                              look for the certification statement
+To be eligible for the credit, the          Complete this line only if you installed     in your policy, or contact your
+employer must pay an annual salary          a qualifying geothermal energy device        insurance company or the North
+that is at least 125% of North Dakota’s     on or after January 1, 2009, and before      Dakota Insurance Department for
+average annual wage as published by         January 1, 2015, and an unused tax           assistance in verifying your policy’s
+Job Service North Dakota and must           credit attributable to the installation is   eligibility.
+have employed all of the following          being carried over to the 2022 tax year.
+                              The credit is equal to the premiums
+recruitment methods for at least                              you paid during the tax year, up to a
+6 months to fill a position for which                              maximum credit of $250 (or $500, if
+the credit is claimed: (1) contracted       Line 13 - Credit for wages paid to a
+                              both you and your spouse are insured).
+with a professional recruiter for a fee;    mobilized employee
+(2) advertised in a professional trade      If you have an employee who is a
+journal, magazine, or other publication     member of the National Guard or
+directed at a particular trade or           Reserve, and the employee was
+2022 Schedule ND-1TC
+SFN 28742 (12-2022), Page 6
+
+
+                              Lifetime credit limit. For qualified
+Line 15 - Endowment fund credit            Lines 18 through 20 - Nonprofit             investments made in qualified
+A tax credit is allowed for making         private school tax credits                  businesses on or after July 1, 2017, you
+a qualifying charitable contribution       Tax credits are allowed for making          are allowed no more than $500,000 in
+to a qualified endowment fund. See         charitable contributions to qualifying      total credits from your own investments
+Schedule ND-1QEC for details.              nonprofit private primary schools, high     plus any angel investor credits you
+Note: If you have an unused                schools, and colleges located in North      receive from a passthrough entity in
+endowment fund credit carried over         Dakota. A separate credit is allowed        which you have an ownership interest.
+from a prior year’s Schedule ND-1QEC,      for each of the three categories of
+it should be entered on the 2022           school—primary schools, high schools,
+Schedule ND‑1QEC, line 6. Attach           and colleges. Enter the credit(s) from      Line 22 - Automation tax credit
+Schedule ND-1QEC.                          Schedule ND-1PSC on the applicable
+                              Important! This line only applies to
+                              line(s) of Schedule ND-1TC. For
+Line 15a. Enter on this line the credit                              the automation income tax credit
+                              details and a list of eligible schools,
+amount from Schedule ND-1QEC,                              program in effect for the 2019
+                              see Schedule ND-1PSC. Attach
+line 8.                              through 2022 tax years.
+                              Schedule ND-1PSC.
+Line 15b. If you own an interest in a                              If you qualified for the automation tax
+partnership or S corporation, or you are                              credit under N.D.C.C. § 57‑38‑01.36,
+the beneficiary of an estate or trust,     Line 21 - Angel investor investment         enter on this line the amount of
+enter on this line an endowment fund       credit                              the credit shown on the credit
+credit, if any, from a North Dakota        Important! This line is only for            approval letter issued to you by the
+Schedule K-1 received from that entity.    credits attributable to investments         North Dakota Office of State Tax
+                              made in qualified businesses by             Commissioner. Include on this line an
+Line 15c. If you entered an amount                              automation credit from a North Dakota
+on line 15b, enter on this line the        angel funds organized and certified
+                              on or after July 1, 2017.                   Schedule K-1. The unused portion of
+associated contribution amount from                              a 2022 credit may be carried over to
+the North Dakota Schedule K-1 received     Enter on this line the amount of your       subsequent years’ returns for up to
+from the entity.                           allowable angel investor investment         5 tax years.
+                              credit. Your allowable credit is equal to
+                              the smaller of (1) $45,000 or (2) the
+Line 16 - Housing incentive fund           sum of the following:                       Line 23 - Credit for hiring an
+credit carryover                              individual with a developmental
+                               Angel investor credit from a
+Enter on this line an unused housing          Participating Angel Investor             disability or mental illness
+incentive fund credit carried over from       Investment Statement, on which           A tax credit is available for employing
+tax years 2012 through 2016.                  the investment date falls within         an individual with a developmental
+                              your 2022 tax year. Multiply             disability or mental illness. To qualify,
+                              the investment amount by the             you must apply for and obtain
+Line 17 - Automation credit                   applicable credit rate shown on          certification from the North Dakota
+carryover                              the statement. If you receive more       Department of Human Services,
+Important! This line only applies to          than one statement, calculate the        Vocational Rehabilitation Division, that
+the automation income tax credit              credit for each statement and add        the individual has a severe disability,
+program that was in effect for tax            the separately calculated credit         is eligible for the agency’s services,
+years 2013 through 2017.                      amounts.                              and requires customized or supported
+                               Angel investor investment credit         employment to become employed. The
+Enter on this line an unused automation                              credit is equal to 25% of the wages
+credit attributable to qualifying             from a North Dakota Schedule K-1.
+                              paid to the individual during the tax
+purchases made in the 2017 tax year.       If the sum of all angel investor credits    year, up to a maximum credit of $1,500
+Do not include on this line any unused     for the 2022 tax year exceed $45,000,       per eligible employee. Include on
+automation credit attributable to          the excess credits are not allowed in       this line a developmentally disabled/
+qualifying purchases made in the 2013      any tax year. Do not include any credits    mentally ill employee credit from a
+through 2016 tax years.                    reportable on line 10 of this schedule in   North Dakota Schedule K-1. The total
+See the instructions to line 22 for        this calculation.                           credit amount, including any credit
+information on the automation                              from a North Dakota Schedule K-1,
+                              If you are unable to use all of your
+income tax credit program in effect                              that a taxpayer may claim in a tax year
+                              allowable credit for the 2022 tax year,
+for tax years 2019 through 2022.                              may not exceed 50% of the taxpayer’s
+                              the unused portion may be carried over
+                              tax liability before credits. Attach a
+                              and used on subsequent tax years’
+                              copy of the certification letter from
+                              returns for up to 5 tax years.
+                              Human Services. A copy of the
+                              letter is not required if the credit is
+                              from a North Dakota Schedule K-1.
+

@@ -1,0 +1,593 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ND/2025/28702-form-nd-1-2025.pdf
+SHA-256 of the PDF: 251a40fc1611e71f04762e1065064ff855bc207b80de5277567927376110bb85
+
+                              INDIVIDUAL INCOME TAX RETURN
+                              OFFICE OF STATE
+                              STATE TAX
+                              TAX COMMISSIONER
+                              COMMISSIONER                              Form
+                              FormND-1
+                              ND-1
+                              2025
+                              2025
+                              28702 (12-2025)
+                              SFN 28702 (12-2025)
+
+
+
+
+                              
+                               If
+                              If aa fiscal
+                              fiscal year
+                              year filer,
+                              filer,enter
+                              enter
+                              fiscal year
+                              year end:
+                              end: (See
+                              (See instructions)
+                              instructions)                  /         /
+
+                            Initial
+ Your First Name and Middle Initial                    Last name
+                              Last Name                              Deceased      Date Of
+                              Date of Death
+                              Death   Your Social
+                              Social Security Number
+
+
+ If Joint Return, Spouse's
+                  Spouse’s First Name and
+                              and MI
+                              MI           Last name
+                              Last Name                              Deceased      Date Of
+                              Date of Death   Spouse’s
+                              Spouse's Social Security Number
+
+
+ Current Mailing Address                              Apt Number
+                              Number             D. Fill in if applicable:        Amended: General
+                              (See
+                              (See instructions)
+                              instructions)      Amended: Federal NOL
+ City                              State
+                              State       ZIP
+                              ZIP Code
+                              Code
+                              E. Fill in if applicable: (See instr.)       Extension
+
+                              F. MN/MT Reciprocity                     State
+                              State
+ A. Filing status used              1. Single                              4. Head of household
+                              (See instructions)
+                              (See  instructions)
+    on federal return:
+                              2. Married filing jointly               5. Qualifying surviving
+      (Fill in only one)                              spouse                              Attachaacopy
+                              Attach    copyofofyour
+                              yourentire
+                              entire2025
+                              2025federal
+                              federal
+                              3. Married filing separately                              incometax
+                              taxreturn
+                              return
+                              income
+ B. School
+ B. School district
+           district code:
+                    code:                              code:
+                              C. Income source code:                              AttachW-2s,
+                              Attach  W-2s,1099s,
+                              1099s,and/or
+                              and/orNDNDSch.
+                              Sch.K-1s
+                              K-1s
+    (See instructions)                              (See instructions)                              showingND
+                              showing   NDincome
+                              incometaxtaxwithholding
+                              withholding
+
+
+  1. a.
+     a. Federal
+        Federaladjusted
+                   adjustedgross
+                              grossincome
+                              incomefrom   fromFormForm10401040oror1040-SR,
+                              1040-SR,line   line11a.
+                              11.
+         If zero, enter 0   _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                        zero                              (SX) 1a
+                              (SX)  1a ___________________
+
+      b.Federal
+     b.  Federaltaxable
+                    taxableincome
+                              incomefrom fromFormForm10401040oror1040-SR,
+                              1040-SR,line   line15.
+                              15.
+         If
+         If zero,
+            zero, see   instructions _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                   see instructions                              (SS) 1b
+                              (SS)  1b ___________________
+
+        Additions
+        Additions
+  2.
+  2. Planned
+     Planned gift
+             gift or
+                  or endowment
+                     endowment tax credit adjustment to income                              (NK)
+                              (NK) 2 __________________
+
+  3. Total
+     Total other
+           other additions.
+                 additions. (Attach
+                            (Attach Schedule ND-1SA)_  _  _  _  _  _  _  _
+                              Schedule ND-1SA)                              (AV)
+                              (AV) 3
+                              3 ___________________
+
+  4.. a.
+      a. Total
+         Total additions.
+               additions. Add
+                          Add lines      and 33  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                              lines 22 and                              4a
+                              4a ___________________
+
+        b. Add lines 1b
+                     1b and 4a  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                        and 4a                              4b
+                              4b ___________________
+
+        Subtractions
+  5. Interest
+     Interest from
+              from U.S. obligations _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                   U.S. obligations                              (SN)
+                              (SN) 55 __________________
+
+  6. Net long-term capital gain
+                             gain exclusion
+                              exclusion
+     (From
+     (From worksheet
+            worksheet in   instructions)  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                       in instructions)                              (NC)
+                              (NC) 66 __________________
+
+  7.. Exempt
+      Exempt income
+              income of
+                     of an
+                        an eligible
+                           eligible Native American_  _  _  _  _  _  _  _  _
+                              Native American                              (S4)
+                              (S4) 77 __________________
+
+  8.
+  8. Benefits
+     Benefits received
+               received from
+                         from U.S.
+                              U.S.Railroad
+                              RailroadRetirement  Board _  _  _  _
+                              RetirementBoard                              (S5) 88 __________________
+                              (SS)
+  9. Licensed
+     Licensed peace
+               peace officer
+                     officer retirement
+                             retirement benefit
+                              benefit exclusion
+                              exclusion
+     (See instructions)
+     (See instructions)  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _         (AW) 99 __________________
+                              (AW)
+10. Nonresident only: Servicemembers Civil Relief Act adjustment
+10.
+    (Attach Form W-2) _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _        (NJ)
+                              (NJ)10
+                              10 __________________
+11. Military pay exclusion (Attach Form W-2) _  _  _  _  _  _  _  _  _  _  _
+11.                              (AX)11
+                              (AX)  11 __________________
+
+12. North Dakota College SAVE account deduction _  _  _  _  _  _  _  _  _
+12.                              (AA)
+                              (AA)12
+                              12 __________________
+
+13.
+13. Qualified dividend exclusion
+                       exclusion                _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _ (AO)
+                              (AO)1313__________________
+
+14. Military retirement benefit exclusion (Attach Form 1099-R) _ _  _ (AQ)
+14.                              (AQ)1414 _________________
+
+15.
+15. Social security benefit exclusion (See instructions)  _  _  _  _  _  _
+                            exclusion (See                              (AR)
+                              (AR)15
+                              15 __________________
+
+16.
+16. Total
+    Total other
+          other subtractions
+                subtractions (Attach
+                             (Attach Schedule ND-1SA)  _  _  _  _  _
+                              Schedule ND-1SA)                              (AB)16
+                              (AB)  16 __________________
+
+17. Total subtractions.
+17.       subtractions. Add
+                         Addlines
+                              lines55through
+                              through16
+                              16_  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _           17 ___________________
+                              17
+
+18.
+18. North Dakota
+             Dakota taxable
+                     taxable income.
+                              income. Subtract
+                              Subtract lineline 17
+                              17 from
+                              fromlineline4b.
+                              4.
+    If less than
+            than zero, enter 00 _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+                 zero, enter                              (ND)18
+                              (ND) 18 ___________________
+      2025 Form ND-1
+      SFN 28702 (12-2025), Page 2
+
+
+
+19. Enter your North Dakota taxable income from line 18 of page 1 _  _  _  _  _  _  _  _  _  _  _  _  _  _                            19
+                              19 ____________________
+
+20. Tax
+     Tax--IfIffull-year
+               full-yearresident,
+                         resident,enter
+                              entertax
+                              taxon
+                              onamount
+                              amounton
+                              online
+                              line 19
+                              19 from
+                              from Tax
+                              TaxTable
+                              Tableinininstructions.
+                              instructions.
+    If full-year nonresident or part-year resident, enter tax from Schedule ND-1NR, line 23.
+    All filers: If you have farm income or sold a research credit, see instructions _  _  _  _  _  _  _  _  _                    (SB)
+                              (SB) 20 ____________________
+
+
+      Other
+      Other credits
+            credits
+21. Credit
+     Credit for
+              for income
+                   income tax
+                           tax paid
+                              paid to another state or local jurisdiction
+     in that
+    in   that state
+               state (Attach
+                      (Attach Schedule  ND-1CR) _  _  _  _  _  _  _  _  _  _  _
+                              Schedule ND-1CR)                              (SD) 21 __________________
+                              (SD) 21
+
+22. Marriage
+    Marriage penalty
+             penalty credit
+                      credit for
+                              for joint
+                              joint filers
+                              filers (See
+                              (See worksheet
+                              worksheetin
+                              ininstr.)  (AC) 22
+                              instr.) (AC) 22 __________________
+
+23. Total
+    Total other credits (Attach Schedule ND-1TC) _  _  _  _  _  _  _  _
+          other credits                              (AE) 23 __________________
+                              (AE) 23
+
+24. Total credits. Add lines 21 through 23  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _
+    Total credits.                              24
+                              24 ____________________
+
+25. Net
+25. Net tax
+        tax liability. Subtract line
+            liability. Subtract  line 24
+                              24from
+                              fromline  20.IfIfless
+                              line20.       lessthan
+                              thanzero,
+                              zero,enter
+                              enter0 0  _  _  _  _  _  _  _  _ (SE)
+                              (SE) 25
+                              25 ____________________
+
+      Tax paid
+      Tax paid
+26. North
+    North Dakota
+          Dakota income
+                 income tax
+                        tax withheld
+                            withheld from wages and other
+             (Attach Forms
+    payments (Attach
+    payments          Forms W-2,
+                             W-2, 1099,
+                              1099, and/or
+                              and/or ND
+                              ND Sch.
+                              Sch. K-1)
+                              K-1) (SF)  26 ____________________
+                              (SF) 26
+
+    Estimated tax
+27. Estimated   tax paid
+                    paid on
+                          on 2025
+                             2025 Forms
+                              Forms ND-1ES
+                              ND-1ES and
+                              and ND-1EXT
+                              ND-1EXT
+    plus an
+    plus  an overpayment,
+              overpayment, ifif any,
+                              any, applied
+                              applied from
+                              from your
+                              your 2024
+                              2024 return
+                              return                    (S&) 27
+                              (S&)  27 ____________________
+
+28. Total
+    Total payments. Add lines 26 and 27 _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _       (AJ)
+                              (AJ) 28 ____________________
+
+      Refund
+      Refund
+    Overpayment - If line
+29. Overpayment           line 28
+                              28 is
+                              is MORE
+                              MORE than
+                              than line
+                              line 25,
+                              25, subtract
+                              subtract line
+                              line 25
+                              25 from
+                              from line
+                              line 28;
+                              28;
+    otherwise, go
+    otherwise, go to
+                   to line
+                       line 33.  If less
+                             33. If  less than
+                              than $5.00,
+                              $5.00, enter
+                              enter 00_  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _      (SG) 29
+                              (SG) 29 ____________________
+30. Amount
+    Amount of
+           of line
+               line 29
+                    29 that
+                       that you
+                            you want
+                              want applied
+                              applied to your 2026 estimated tax _  _  _  _  _  _  _  _  _  _  _  _  _                    (SQ) 30
+                              (SQ) 30 ____________________
+
+31. Voluntary
+    Voluntary contribution(s):
+              contribution(s): Veterans' Postwar Trust Fund (AS)
+                              Veterans’ Postwar             (AS) ____________
+                              Enter
+                              Enter
+      Watchable Wildlife
+      Watchable          Fund (SP)
+                Wildlife Fund  (SP) __________ Trees
+                              Trees for
+                              ForND
+                              NDTrust  Fund(SW)
+                              TrustFund  (SW) ___________                              total      31
+                              31 ____________________
+
+32. Refund. Subtract lines
+    Refund. Subtract  lines 30
+                            30 and
+                              and 31
+                              31 from
+                              from line   29.IfIfless
+                              line 29.       lessthan
+                              than$5.00,
+                              $5.00,enter
+                              enter0 _0 _  _  _  _  _  _  _  _                    (SR) 32
+                              (SR) 32 ____________________
+      To direct deposit your refund,
+      To                              a. Type
+                              a. Type of
+                              Of Account
+                              Account         b.
+                              b. Routing
+                              Routing Number
+                              Number                              c.
+                              c. Account
+                              Account Number
+                              Number
+      complete
+      complete items
+                items a,
+                      a, b,
+                         b, and
+                            and c.
+                              c.                      Checking      Savings
+      (See
+      (See instructions)
+           instructions)
+
+      Tax Due
+      Tax Due
+33. Tax
+    Tax due
+         due -- If
+                 If line
+                     line 28
+                          28 is
+                              is LESS
+                              LESS than
+                              than line
+                              line 25,
+                              25, subtract line 28 from line 25.
+    If less than $5.00, enter 0 _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _    (SZ) 33
+                              (SZ)  33 ____________________
+
+34. Penalty (AK) ________________
+    Penalty(AK)                              Interest (AL)
+                              (AL) ________________                   Enter total _  _  _          34
+                              34 ____________________
+
+35. Voluntary
+    Voluntary contribution(s):
+              contribution(s): Veterans'
+                              Veterans’ Postwar
+                              Postwar Trust Fund (AT)
+                              (AT) __________
+                              Enter
+                              Enter
+     Watchable
+      WatchableWildlife Fund(SU)
+               WildlifeFund  (SU) _________                    Trees for
+                              For ND
+                              ND Trust
+                              TrustFund  (SY) __________
+                              Fund (SY)                              total  35 ____________________
+                              total 35
+    Balance due.
+36. Balance  due. Add
+                  Add lines
+                       lines 33,
+                             33, 34,
+                              34, 35
+                              35, and,
+                              and, ifif applicable,
+                              applicable, line
+                              line 37.
+                              37.
+    Pay to: ND Office of State
+                          State Tax
+                              Tax Commissioner
+                              Commissioner  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _  _                    36
+                              36 ____________________
+
+37. Interest
+    Interest on
+             on underpaid
+                underpaid estimated
+                          estimated tax                         (SO) 37
+                              tax from Schedule ND-1UT  _ (SO) 37 _________________
+
+                       that apply:
+   Fill in the circles that apply:                1099-G
+                              1099-G consent-I agree to obtain Form
+                              Form 1099-G
+                              1099-G electronically
+                              electronically at www.tax.nd.gov.
+                              at www.tax.nd.gov.
+   (See page 16 of instructions)                  Disclosure authorization-I
+                              authorization-I authorize
+                              authorize the
+                              the ND
+                              ND Office
+                              Office of
+                              of State
+                              State Tax
+                              TaxCommissioner
+                              Commissionerto
+                              to
+                              discuss this return with the paid preparer identified below.
+                              below.
+II declare
+   declare that
+            that this
+                  this return
+                        return is
+                              is correct
+                              correct and
+                              and complete
+                              complete to
+                              to the
+                              the best
+                              bestof
+                              ofmy
+                              myknowledge
+                              knowledgeand
+                              andbelief.
+                              belief. ** Privacy Act - See inside front cover of booklet.
+Your
+Your Signature
+     Signature                              Date           Telephone
+                              Telephone Number
+                              Number                    ThisSpace
+                              This Spaceis
+                              Isfor
+                              ForTax
+                              TaxDepartment
+                              DepartmentUse
+                              UseOnly
+                              Only
+
+
+Spouse's Signature
+Spouse’s Signature                              Date
+                              Date           Telephone
+                              Telephone Number
+                              Number
+
+Paid Preparer Signature
+Paid                              PTIN                        Date
+                              Date
+
+
+Print
+Print Name of
+           Of Paid
+              Paid Preparer
+                   Preparer Signature
+                            Signature                              Telephone
+                              Telephone Number
+                              Number
+                              IIT
+       Mail
+        Mail to: Office of State Tax Commissioner,
+                              Commissioner,
+         PO
+         PO Box 5621, Bismarck, ND 58506-5621
+

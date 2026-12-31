@@ -1,0 +1,415 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MO/2025/MO-1040%20Print%20Only_2025.pdf
+SHA-256 of the PDF: c92027c7f6245b67ecee1b626163b3e51a8fea03562d08d5342aaad4491fa6d6
+
+                              Department Use Only
+                              Reset Form               Print Form
+
+
+                    Form
+                   MO-1040          2025 Individual Income
+                              Tax Return - Long Form
+
+                              For Calendar Year January 1 - December 31, 2025
+ Print in BLACK ink only and DO NOT STAPLE.
+
+                    Amended Return                         Composite Return (For use by S corporations or Partnerships)
+
+                    Federal Extension - Select this box if you have an approved federal extension. Attach a copy Federal Extension (Form 4868).
+
+                    Department of Social Services Application of Eligibility form attached.                              Federal return attached.
+
+ If filing a fiscal year return enter the beginning and ending dates here.
+ Fiscal Year Beginning (MM/DD/YY)                          Fiscal Year Ending (MM/DD/YY)                              Vendor Code                      Department Use Only
+
+
+                              0 0 1
+
+
+   Filing Status
+                           Single                Claimed as a                    Married Filing                    Married Filing                   Head of                  Qualifying
+                              Dependent                       Combined                          Separately                       Household                Widow(er)
+
+                   Age 62 through 64                      Age 65 or Older                              Blind                            100% Disabled                Non-Obligated Spouse
+
+       Yourself               Spouse               Yourself         Spouse              Yourself              Spouse              Yourself          Spouse            Yourself        Spouse
+
+
+                              Deceased                              Deceased
+                    Social Security Number                              in 2025          Spouse’s Social Security Number                              in 2025
+
+                              -                 -                              -                 -
+                    First Name                              M.I.       Last Name                              Suffix
+
+
+   Name
+                    Spouse’s First Name                              M.I.       Spouse’s Last Name                              Suffix
+
+
+
+                    In Care Of Name (Attorney, Executor, Personal Representative, etc.)
+
+
+
+
+                    Present Address (Include Apartment Number or Rural Route)
+
+
+
+
+   Address
+                    City, Town, or Post Office                              State             ZIP Code
+                              _
+
+                    County of Residence
+
+
+
+
+ You may contribute to any one or all of the trust funds on Line 51. See pages 11-12 of the instructions for more trust fund information.
+                              Kansas
+                              Workers              LEAD                              General                         City
+                              Revenue                       Regional
+                              Law         Soldiers
+                              Elderly Home      Missouri       Workers’            Childhood      Missouri Military   General                   Enforcement
+                           Children’s         Veterans     Delivered Meals National Guard    Memorial           Lead Testing     Family Relief                 Organ Donor                      Memorial
+Missouri Medal                              Revenue    Program Fund    Memorial     Military Museum
+of Honor Fund              Trust Fund        Trust Fund      Trust Fund     Trust Fund        Fund                 Fund              Fund            Fund                   Foundation Fund in St. Louis Fund
+
+
+
+                              *25322010001*
+                              25322010001
+
+                              1
+                              Yourself (Y)                              Spouse (S)
+                              1. Federal adjusted gross income from federal return
+                              		 (see instructions and worksheet on pages 6 and 7 . . . . . . . . .                              1Y                              . 00         1S                  . 00
+                              2. Total additions (from Form MO‑A, Part 1, Line 7) . . . . . . . . . .                             2Y                              . 00         2S                  . 00
+                              3. Total income - Add Lines 1 and 2 . . . . . . . . . . . . . . . . . . . . . .                     3Y                              . 00         3S                  . 00
+Income                         4. Total subtractions (from Form MO‑A, Part 1, Line 19)  . . . . . .                              4Y                              . 00         4S                  . 00
+                              5. Missouri adjusted gross income - Subtract Line 4 from Line 3 .                              5Y                              . 00         5S                  . 00
+
+                              6. Total Missouri adjusted gross income - Add columns 5Y and 5S . . . . . . . . . . .                              6                              . 00
+
+                              7. Income percentages - Divide columns 5Y and 5S by total on
+                              		 Line 6. (Must equal 100%) . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7Y                              % 7S                          %
+                             8. Pension, Social Security and Social Security Disability exemption (from Form MO‑A, Part 3,
+                            		 Section D) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     8                  . 00
+
+                              9. Tax from federal return  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                9                              . 00
+                             10. Other tax from federal return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                10                              . 00
+
+                             11. Total tax from federal return. Do not enter federal income tax withheld. 11                              . 00
+
+                            12.		 Federal tax percentage – Enter the percentage based on your
+                              Missouri Adjusted Gross Income, Line 6. Use the chart below to
+                              find your percentage .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .             12                              %
+
+                              Missouri Adjusted Gross Income Range, Line 6:                             Federal Tax Percentage:
+                              $25,000 or less......................................................................... 35%
+                              $25,001 to $50,000.................................................................. 25%
+                              $50,001 to $100,000................................................................15%                           *25322020001*
+                              25322020001
+
+
+
+
+Exemptions and Deductions
+                              $100,001 to $125,000............................................................... 5%
+                              $125,001 or more...................................................................... 0%
+
+                            13. Federal income tax deduction – Multiply Line 11 by the percentage on Line 12. Enter this
+                              amount not to exceed $5,000 for an individual or $10,000 for combined filers. . . . . . . . . . . . . . .                              13                  . 00
+                            14. Missouri standard deduction or itemized deductions. (If itemizing, See Form MO-A, Part 2)
+                              • Single or Married Filing Separate-$15,750        • Head of Household-$23,625		
+                              • Married Filing Combined or Qualifying Widow(er)-$31,500  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       14                  . 00
+                            15. Additional Exemption for Head of Household and Qualifying Widow(er)  . . . . . . . . . . . . . . . . . .                              15                  . 00
+                            16. Long-term care insurance deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       16                  . 00
+                            17. Health care sharing ministry deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       17                  . 00
+                            18. Active Duty Military income deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      18                  . 00
+                            19. Inactive Duty Military income deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      19                  . 00
+                            20. Reserved . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       20                  . 00
+                            21. Farmland sold, rented, leased, or crop-shared to a beginning farmer deduction. Enter the sum
+                              of Lines 21A, 21B, and 21C on Line 21 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        21                  . 00
+
+                              21A. Sold                              21B. Rented/                              21C. Crop-
+                              $                       . 00            Leased $                              . 00         Shared $                              . 00
+                              2
+                          22. Reserved                              A.                              B.                              22     . 00
+
+                         23. Reserved . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     23     . 00
+
+
+
+
+  Deductions Continued
+                         24. Foster parent tax deduction  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               24     . 00
+
+                         25. Total deductions - Add Lines 8 and 13 through 24  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                            25     . 00
+                         26. Subtotal - Subtract Line 25 from Line 6  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                     26     . 00
+
+                         27. Multiply Line 26 by appropriate percentages (%) on
+                         		Lines 7Y and 7S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              27Y                              . 00       27S     . 00
+
+                         28. Enterprise zone or rural empowerment zone income
+                             modification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       28Y                              . 00       28S     . 00
+
+
+                         29. Taxable income - Subtract Line 28 from Line 27  . . . . . . . . . . .                            29Y                              . 00       29S     . 00
+
+                         30. Tax (see tax chart on page 21 of the instructions) . . . . . . . . . .                           30Y                              . 00       30S     . 00
+
+                         31. Resident credit - Attach Form MO‑CR and other states’
+                         		 income tax return(s) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            31Y                              . 00       31S     . 00
+
+                         32. Missouri income percentage - Enter 100% if not completing
+                         		  Form MO-NRI. Attach Form MO-NRI and federal return if applicable. 32Y                              %     32S   %
+Tax                      33. Balance - Subtract Line 31 from Line 30; OR
+                         		 multiply Line 30 by percentage on Line 32 . . . . . . . . . . . . . . .                           33Y                              . 00       33S     . 00
+
+                         34. Other taxes - Select box and attach federal form indicated.
+                              *25322030001*
+                              25322030001
+                              Lump sum distribution (Form 4972)
+
+                              Recapture of low income housing credit (Form 8611)                              34Y                              . 00       34S     . 00
+
+                         35. Subtotal - Add Lines 33 and 34  . . . . . . . . . . . . . . . . . . . . . . .                    35Y                              . 00       35S     . 00
+
+                         36. Total Tax - Add Lines 35Y and 35S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  36     . 00
+
+
+                         37. MISSOURI tax withheld - Attach Forms W‑2 and 1099 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              37     . 00
+
+                         38. 2025 Missouri estimated tax payments - Include overpayment from 2024 applied to 2025 . . . . . . . .                              38     . 00
+
+                         39. Missouri tax payments for nonresident partners or S corporation shareholders - Attach Forms
+
+
+
+
+Payments and Credits
+                         		  MO-2NR and MO-NRP . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              39     . 00
+                         40. Missouri tax payments for nonresident entertainers - Attach Form MO-2ENT  . . . . . . . . . . . . . . .                              40     . 00
+
+                         41. Amount paid with Missouri extension of time to file (Form MO-60) . . . . . . . . . . . . . . . . . . . . . . . .                              41     . 00
+
+                         42. Miscellaneous tax credits (from Form MO-TC, Line 13) - Attach Form MO-TC . . . . . . . . . . . . . . .                              42     . 00
+
+                         43. Property tax credit - Attach Form MO-PTS  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      43     . 00
+
+                         44. Missouri Working Family Tax Credit (Attach Form MO-WFTC and federal return)  . . . . . . . . . . . .                              44     . 00
+                         45. Total payments and credits - Add Lines 37 through 44  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                            45     . 00
+                              3
+                   Skip Lines 46 through 48 if you are not filing an amended return.
+
+                 46. Amount paid on original return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            46              . 00
+
+                 47. Overpayment as shown (or adjusted) on original return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           47              . 00
+
+                        Indicate Reason for Amending
+                              Enter date of IRS report (MM/DD/YY)
+
+
+
+
+Amended Return
+                              A. Federal audit . . . . . . . . . . . . . . . . . . . . . 
+                              Enter year of loss (YY)
+
+                              B. Net Operating Loss carryback . . . . . . . . 
+                              Enter year of credit (YY)
+
+                              C. Investment tax credit carryback . . . . . . . 
+                              Enter date of federal amended return, if filed. (MM/DD/YY)
+
+                              D. Correction other than A, B, or C  . . . . . . 
+
+                 48. Amended return total payments and credits - Add Lines 45 and 46; subtract Line 47.
+                 		 Enter on Line 48.  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     48              . 00
+
+
+                 49. If Line 45, or if amended return, Line 48, is larger than Line 36, enter the difference.
+                 		 Amount of OVERPAYMENT . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            49              . 00
+
+                 50. Amount of Line 49 to be applied to your 2026 estimated tax . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              50              . 00
+
+                 51. Enter the amount of your donation in the trust fund boxes below. See instructions for additional trust fund codes.
+
+                              Elderly Home                              Missouri
+                           Children’s                              Veterans                              Delivered Meals                             National Guard
+                   51a.    Trust Fund                   . 00      51b. Trust Fund                       . 00      51c.   Trust Fund                   . 00      51d. Trust Fund       . 00
+
+                              Childhood                              Missouri
+                        Workers’                              Lead                              Military Family                              General
+                   51e. Memorial Fund                   . 00      51f.    Testing Fund                  . 00      51g. Relief Fund                    . 00      51h. Revenue Fund     . 00
+                              Soldiers
+                              Kansas City                              Memorial
+                              Regional Law
+                              Enforcement                              Military                              MIssouri
+                           Organ Donor                              Museum in                              Medal of
+                              . 00 51j.         Memorial
+                              . 00                              . 00                            . 00
+Refund
+                   51i.    Program Fund                              Foundation Fund                         51k. St. Louis Fund                           51l.    Honor Fund
+
+
+
+                           Additional             Additional                              Additional              Additional
+                           Fund                   Fund                              Fund                    Fund
+                   51m. Code                      Amount                   . 00             51n. Code                    Amount                  . 00
+
+                        Total Donation - Add amounts from Boxes 51a through 51n and enter here . . . . . . . . . . . . . . . . .                              51              . 00
+
+                 52. Amount of Line 49 to be deposited into a Missouri 529 Education Plan (MOST)
+                 		 account. Enter the total deposit amount from Form 5632  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              52              . 00
+                 53. REFUND - Subtract Lines 50, 51, and 52 from Line 49 and enter here . . . . . . . . . . . . . . . . . . . . .                              53              . 00
+
+
+
+
+                              Reserved
+                              *25322040001*
+                              25322040001
+                              4
+              54. If Line 36 is larger than Line 45 or Line 48, enter the difference.
+              		 Amount of UNDERPAYMENT  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            54                              . 00
+
+
+
+ Amount Due
+              55. Underpayment of estimated tax penalty - Attach Form MO-2210. Enter penalty amount here . . .  55                              . 00
+
+                              Select this box if you are a farmer exempt from the underpayment of estimated tax penalty.
+
+              56. AMOUNT DUE - Add Lines 54 and 55.
+              		 If you pay by check, you authorize the Department of Revenue to process the check
+              		 electronically. Any returned check may be presented again electronically . . . . . . . . . . . . . . . . . .                              56                              . 00
+                Under penalties of perjury, I declare that I have examined this return, including accompanying schedules and statements, and to the best
+                of my knowledge and belief it is true, correct, and complete. By signing or entering my name in the “Signature” field(s) below, I am providing
+                the Department of Revenue with my signature as required under Section 143.561, RSMo. Declaration of preparer (other than taxpayer) is
+                based on all information of which he or she has knowledge. As provided in Chapter 143, RSMo., a penalty of up to $500 shall be
+                imposed on any individual who files a frivolous return. I also declare under penalties of perjury that I employ no illegal or
+                unauthorized aliens as defined under federal law and that I am not eligible for any tax exemption, credit, or abatement if I employ such
+                aliens. I am aware of any applicable reporting requirements of Section 135.805, RSMo, and the penalty provisions of Section 135.810,
+                RSMo.
+                Signature                              Date (MM/DD/YY)
+
+
+
+                Spouse’s Signature (If filing combined, BOTH must sign)                              Date (MM/DD/YY)
+
+
+
+                E-mail Address                              Daytime Telephone
+
+
+ Signature
+                Preparer’s Signature                              Date (MM/DD/YY)
+
+
+
+                Preparer’s FEIN, SSN, or PTIN                              Preparer’s Telephone
+
+
+
+                Preparer’s Address                              State            ZIP Code
+
+
+
+
+                I authorize the Director of Revenue or delegate to discuss my return and attachments with the preparer
+                or any member of the preparer’s firm  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            Yes              No
+
+                Did you pay a tax return preparer to complete your return, but the preparer failed to sign the return or provide
+                an Internal Revenue Service preparer tax identification number? If you marked yes, please insert the
+                preparer’s name, address, and phone number in the applicable sections of the signature block above. . . . . . .                              Yes              No
+
+                              *25322050001*
+                              25322050001
+                              Department Use Only
+
+
+                A                     FA                       E10                        DE                       F                              .
+
+                              Form MO-1040 (Revised 12-2025)
+Mail to: Balance Due:                              Refund or No Amount Due:                             Fax: (573) 522-1762
+		       Missouri Department of Revenue                              Missouri Department of Revenue                       Email: incometaxprocessing@dor.mo.gov
+			      P.O. Box 329                              P.O. Box 500                              Submission of Individual Income Tax Returns
+			Jefferson City, MO 65105-0329                              Jefferson City, MO 65105-0500                        Email: income@dor.mo.gov
+			      Phone: (573) 751-7200                              Phone: (573) 751-3505                              Inquiry and correspondence
+					
+Ever served on active duty in the United States Armed Forces?
+		
+If yes, visit dor.mo.gov/military/ to see the services and benefits DOR offers to all eligible military
+individuals, or complete the survey at mvc.dps.mo.gov/MoVeteransInformation/Survey/DOR to
+receive information from the Missouri Veterans Commission. A list of all state agency resources
+and benefits can be found at veteranbenefits.mo.gov/state-benefits/.
+                              5
+Visit dor.mo.gov/taxation/individual/tax-types/income/ for additional information.
+                              2025 Tax Chart
+To identify your tax, use your Missouri taxable income from Form MO-1040, Line 29Y and 29S and the tax chart in
+Section A below. A separate tax must be computed for you and your spouse.
+Calculate your Missouri tax using the online tax calculator at dor.mo.gov/personal/individual/ or by using the
+worksheet in Section B below. Round to the nearest whole dollar and enter on Form MO-1040, Line 30Y and 30S.
+
+                              Tax Rate Chart
+                              If the Missouri taxable income is:                              The tax is:
+
+                        $0 to $1,313  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $0
+
+
+
+   Section A
+                        Over $1,313 but not over $2,626  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.0% of the excess over $1,313
+                        Over $2,626 but not over $3,939  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $26 plus 2.5% of the excess over $2,626
+                        Over $3,939 but not over $5,252  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $59 plus 3.0% of the excess over $3,939
+                        Over $5,252 but not over $6,565  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $98 plus 3.5% of the excess over $5,252
+                        Over $6,565 but not over $7,878  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $144 plus 4.0% of the excess over $6,565
+                        Over $7,878 but not over $9,191  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $197 plus 4.5% of the excess over $7,878
+                        Over $9,191  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $256 plus 4.7% of the excess over $9,191
+
+
+
+                              Tax Calculation Worksheet
+                              Yourself                  Spouse                  Example A          Example B
+
+                      1. Missouri taxable income (Form MO-1040, Lines
+                      		 29Y and 29S)			 $ ________________                              ________________		$                   3,090 $          12,000
+
+
+                      2. Enter the minimum taxable income for your tax
+                      		 bracket (see Section A above). If below $1,314
+
+
+
+   Section B
+                      		 enter $0  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  - $ ______________     ______________            - $         2,626 $           9,191
+
+                      3. Difference - Subtract Line 2 from Line 1 . . . . . . . . . = $ ______________                       ______________            = $            464 $          2,809
+                      4. Enter the percent for your tax bracket (see
+                      		 Section A above)  . . . . . . . . . . . . . . . . . . . . . . . . . .  X		 ______________ % ______________ %		X                            2.5%		            4.7%
+
+                      5. Multiply Line 3 by the percent on Line 4 . . . . . . . . .  = $ ______________                      ______________            = $         11.60 $          132.03
+
+                      6. Enter the tax from your tax bracket - before
+                      		 applying the percent (see Section A above) . . . . . . + $ ______________                           ______________            + $             26 $                256
+
+                      7. Total Missouri Tax - Add Line 5 and 6. Enter here
+                      		 and on Form MO-1040, Lines 30Y and 30S . . . . . . = $ ______________                              ______________            = $             38 $                388
+                              ($37.60           ($388.03
+                              rounded to the    rounded to the
+                              nearest dollar)   nearest dollar)
+
+
+
+
+Diagram 1: Form W-2               Missouri Taxes Withheld                      Earnings Tax
+
+
+
+
+                              2025
+
+                              6
+

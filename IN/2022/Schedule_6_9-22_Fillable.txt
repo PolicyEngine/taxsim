@@ -1,0 +1,55 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2022/Schedule%206%20%289-22%29%20Fillable.pdf
+SHA-256 of the PDF: a2e5ff920424e3287127424dbb713feb65268250bb86ac461bee4ff182ed385b
+
+    Schedule 6                              Schedule 6: Offset Credits                              Enclosure
+    Form IT-40, State Form 53999
+    (R13 / 9-22)                              2022        Sequence No. 05
+
+
+Name(s) shown on Form IT-40								                              Your Social Security Number
+
+
+
+
+                              Round all entries
+
+1. Credit for local taxes paid outside Indiana_____________________________________________             1                       .00
+
+2. Community revitalization enhancement district credit____________________________________             2                       .00
+
+3. Other Local Credits: See instructions (enclose additional sheets if necessary)
+
+  a. Enter credit name                              code no.                 3a                       .00
+
+  b. Enter credit name                              code no.                 3b                       .00
+
+  Important: Lines 1 through 3 cannot be greater than the county tax due on Form IT-40,
+             line 9 (see Combined Limitation instructions)
+
+4. College credit: attach Schedule CC-40_______________________________________________                 4                       .00
+
+5. Credit for taxes paid to other states: enclose other state’s return___________________________       5                       .00
+
+6. Other Credits: See instructions (enclose additional sheets if necessary)
+
+  a. Enter credit name                              code no.                 6a                       .00
+
+  b. Enter credit name                              code no.                 6b                       .00
+
+  c. Enter credit name                              code no.                 6c                       .00
+
+  d. Enter credit name                              code no.                 6d                       .00
+
+7. Enter the total credits from Schedule IN-OCC, line 16, and enclose that schedule______________       7                       .00
+
+  Important: Lines 4 through 7 added together cannot be greater than the state adjusted gross
+             income tax due on Form IT-40, line 8 (see Combined Limitation instructions)
+
+8. Add lines 1 through 7. Enter total here and on line 13 of Form IT-40_ _____ Total Offset Credits     8                       .00
+
+
+
+
+                              *23222111694*
+                              23222111694
+

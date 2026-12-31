@@ -1,0 +1,62 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2021/53997%20-%202021.pdf
+SHA-256 of the PDF: d2b611452a23ef462c0fbd3b2956e3c7e267095f48458641059582119bff6f5c
+
+     Schedule 3                              Schedule 3: Exemptions                              Enclosure
+     Form IT-40, State Form 53997
+     (R12 / 9-21)
+                              2021              Sequence No. 03
+
+
+Name(s) shown on Form IT-40                              Your Social Security Number
+
+
+
+
+Complete and enclose Schedule IN-DEP: Dependent Information and Additional
+Dependent Child Information if you are claiming dependents on lines 2 and/or 3 below.                             Round all entries
+
+
+  1. Enter $2000 if you are married filing jointly; otherwise, enter $1000_________________________           1                       .00
+
+  2. Enter the number of dependents listed on Schedule IN-DEP, Box 6                  x $1000__________       2                       .00
+     You MUST enclose Schedule IN-DEP.
+
+  3. You may claim an additional exemption for each qualifying dependent child:
+       • who is a son, stepson, daughter, stepdaughter, foster child and/or child for whom you are a
+         legal guardian,
+       • who was under the age of 19 by Dec. 31, 2021,
+       • or a full-time student who was under the age of 24 by Dec. 31, 2021, and
+       • who you are eligible to claim as a dependent on line 2 above.
+
+    Enter the number of additional dependents
+    listed on Schedule IN-DEP, Box 7.                        x $1500_____________________________             3                       .00
+
+  4. Place “X” in box(es) below if, by December 31, 2021
+
+            You were age 65 or older         and/or blind
+
+              Spouse was 65 or older         and/or blind
+
+      Total number of boxes with Xs		x $1000_ ____________________________________                            4                       .00
+
+
+  5. If age 65 or older, enter amount from Form IT-40, line 1.
+        • If filing as married filing separately and this amount is less than $20,000, place “X” in
+          the “You were age 65 or older” box below.
+        • For all other filers age 65 or older, if this amount is less than $40,000, place “X” in
+          appropriate box(es) below.
+
+            You were age 65 or older
+
+              Spouse was 65 or older
+
+      Total number of boxes with Xs              x $500_ _____________________________________                5                       .00
+
+  6. Add lines 1, 2, 3, 4 and 5. Enter here and on Form IT-40, line 6_____________Total Exemptions            6                       .00
+
+
+
+
+                              *23021111694*
+                              23021111694
+

@@ -1,0 +1,170 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ND/2022/form-nd-1-2022.pdf
+SHA-256 of the PDF: d14706529737979063a6cb902d247ce98496190dabc4646c1cdc28f4331a8ac8
+
+                              INDIVIDUAL INCOME TAX RETURN
+                              OFFICE OF STATE TAX COMMISSIONER                              Form ND-1
+                              2022
+                              SFN 28702 (12-2022)
+
+
+
+
+                               If a fiscal year filer, enter
+                              fiscal year end: (See instructions)             /         /
+
+Name (First, MI, Last Name)                              Deceased   Date Of Death     Your Social Security Number
+
+
+If Joint Return, Spouse's Name (First, MI, Last Name)                              Deceased    Date Of Death    Spouse's Social Security Number
+
+
+Current Mailing Address                              Apt Number        D. Fill in if applicable:       Amended: General
+                              (See instructions)        Amended: Federal NOL
+City                              State    ZIP Code
+                              E. Fill in if applicable: (See instr.)     Extension
+
+                              F. MN/MT Reciprocity                     State
+ A. Filing status used        1. Single                         4. Head of household
+                              (See instructions)
+    on federal return:        2. Married filing jointly         5. Qualifying surviving
+      (Fill in only one)                              spouse                      Attach a copy of your entire 2022 federal
+                              3. Married filing separately
+                              income tax return
+ B. School district code:                              C. Income source code:                 Attach W-2s, 1099s, and ND Sch. K-1s
+    (See instructions)                              (See instructions)                  showing ND income tax withholding
+
+
+ 1. a. Federal adjusted gross income from Form 1040 or 1040-SR, line 11.
+       If zero, enter zero                              (SX) 1a
+
+       b. Federal taxable income from Form 1040 or 1040-SR, line 15.
+          If zero, see instructions                              (SS) 1b
+
+
+       Additions
+
+ 2. Lump-sum distribution from Federal Form 4972                              (NA) 2
+
+ 3. Loss from S corporation taxed as C corporation                            (NB) 3
+
+ 4. Planned gift or endowment tax credit adjustment to income                 (NK) 4
+
+ 5. a. Total additions. Add lines 2 through 4                              5a
+
+       b. Add lines 1b and 5a                              5b
+
+
+       Subtractions
+ 6. Interest from U.S. obligations                              (SN) 6
+
+ 7. Net long-term capital gain exclusion
+    (From worksheet in instructions)                              (NC) 7
+
+ 8. Exempt income of an eligible Native American                              (S4) 8
+
+ 9. Benefits received from U.S. Railroad Retirement Board                     (S5) 9
+
+10. Income from S corporation taxed as C corporation                         (S6) 10
+
+11. Nonresident only: Servicemembers Civil Relief Act adjustment
+    (Attach copy of Form W-2 showing this compensation)                      (NJ) 11
+
+12. North Dakota College SAVE account deduction                              (AA) 12
+
+13. Qualified dividend exclusion                              (AO) 13
+
+14. Military retirement pay exclusion (Attach 1099-R)                        (AQ) 14
+
+15. Social security benefit exclusion (See instructions)                     (AR) 15
+
+16. Total other subtractions (Attach Schedule ND-1SA)                        (AB) 16
+
+17. Total subtractions. Add lines 6 through 16                              17
+
+18. North Dakota taxable income. Subtract line 17 from line 5b.
+    If less than zero, enter 0                              (ND)18
+      2022 Form ND-1
+      SFN 28702 (12-2022), Page 2
+19. Tax - If full-year resident, enter tax on amount on line 18 from Tax Table in instructions.
+    If full-year nonresident or part-year resident, enter tax from Schedule ND-1NR, line 23.
+    All filers: If you have farm income or sold a research credit, see instructions                          (SB) 19
+
+20. TAX RELIEF CREDIT - Full-year residents only. If single,
+    head of household, qualifying widow(er), or married filing
+    separately, enter $350. If married filing jointly, enter $700.
+    (See instructions)                              (AU) 20
+
+      Other credits
+21. Credit for income tax paid to another state or local jurisdiction
+    in that state (Attach Schedule ND-1CR)                              (SD) 21
+
+22. Marriage penalty credit for joint filers (See worksheet in instr.)       (AC) 22
+
+23. Total other credits (Attach Schedule ND-1TC)                              (AE) 23
+
+24. Total credits. Add lines 20 through 23                              24
+
+25. Net tax liability. Subtract line 24 from line 19. If less than zero, enter 0                             (SE) 25
+
+      Tax paid
+26. North Dakota income tax withheld from wages and other
+    payments (Attach Forms W-2 and 1099, and ND Sch. K-1)                     (SF) 26
+
+27. Estimated tax paid on 2022 Forms ND-1ES and ND-1EXT
+    plus an overpayment, if any, applied from your 2021 return               (S&) 27
+
+28. Total payments. Add lines 26 and 27                              (AJ) 28
+
+      Refund
+29. Overpayment - If line 28 is MORE than line 25, subtract line 25 from line 28;
+    otherwise, go to line 33. If less than $5.00, enter 0                              (SG) 29
+
+30. Amount of line 29 that you want applied to your 2023 estimated tax                              (SQ) 30
+
+31. Voluntary contribution(s): Veterans' Postwar Trust Fund (AS)
+                              Enter
+     Watchable Wildlife Fund (SP)                    Trees For ND Trust Fund (SW)                        total     31
+
+32. Refund. Subtract lines 30 and 31 from line 29. If less than $5.00, enter 0                              (SR) 32
+
+      To direct deposit your refund,       a. Type Of Account             b. Routing Number                  c. Account Number
+      complete items a, b, and c.              Checking         Savings
+      (See instructions)
+
+      Tax Due
+33. Tax due - If line 28 is LESS than line 25, subtract line 28 from line 25.
+    If less than $5.00, enter 0                              (SZ) 33
+
+34. Penalty (AK)                             Interest (AL)                              Enter total              34
+
+35. Voluntary contribution(s): Veterans' Postwar Trust Fund (AT)
+                              Enter
+     Watchable Wildlife Fund (SU)                   Trees For ND Trust Fund (SY)                          total    35
+
+36. Balance due. Add lines 33, 34, 35, and, if applicable, line 37.
+    Pay to: ND State Tax Commissioner                              36
+
+37. Interest on underpaid estimated tax from Schedule ND-1UT                 (SO) 37
+
+   Fill in the circles that apply:       1099-G consent-I agree to obtain Form 1099-G electronically at www.tax.nd.gov.
+   (See page 16 of instructions)         Disclosure authorization-I authorize the ND Office of State Tax Commissioner to
+                              discuss this return with the paid preparer identified below.
+
+ I declare that this return is correct and complete to the best of my knowledge and belief. * Privacy Act - See inside front cover of booklet.
+Your Signature                              Date            Telephone Number              This Space Is For Tax Department Use Only
+
+
+Spouse's Signature                              Date            Telephone Number
+
+
+Paid Preparer Signature                              PTIN                       Date
+
+
+
+                              IIT
+Print Name Of Paid Preparer Signature                              Telephone Number
+
+
+      Mail to: Office of State Tax Commissioner,
+       PO Box 5621, Bismarck, ND 58506-5621
+

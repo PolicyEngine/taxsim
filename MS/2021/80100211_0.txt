@@ -1,0 +1,1687 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MS/2021/80100211_0.pdf
+SHA-256 of the PDF: 1ba04c60ecfb732d3c71806a0315bb9dca3b0fab89e3e2fba98da56085c03a93
+
+Form 80-100-21-1-1-000 (Rev.8/21)
+
+
+
+
+                              RESIDENT, NON-RESIDENT
+                              AND
+                              PART-YEAR RESIDENT
+
+
+
+
+                              2021
+
+
+
+
+                              INCOME TAX INSTRUCTIONS
+
+
+
+
+                              INDIVIDUAL INCOME TAX BUREAU
+                              PO BOX 1033
+                              JACKSON, MS 39215-1033
+
+                              WWW.DOR.MS.GOV
+                            TABLE OF CONTENTS
+WHAT’S NEW!                              3
+
+LEGISLATIVE CHANGES                              3
+REMINDERS                              3
+
+FILING REQUIREMENTS                              4
+
+DO I HAVE TO FILE?                              4
+AM I A RESIDENT OR A NON-RESIDENT?                       4
+WHEN AND WHERE SHOULD I FILE?                            4
+
+LINE ITEM INSTRUCTIONS                              5
+
+FORMS 80-105 AND 80-205                              5
+ TAXPAYER INFORMATION                              5
+ FILING STATUS AND EXEMPTIONS                            5
+ MISSISSIPPI ADJUSTED GROSS INCOME                       6
+ DEDUCTIONS                              7
+ TAX AND CREDITS                              7
+ PAYMENTS                              8
+ REFUND OR BALANCE DUE                              8
+ INCOME                              10
+ ADJUSTMENTS                              12
+ NON-RESIDENTS AND PART-YEAR RESIDENTS                   14
+FORM 80-107                              14
+FORM 80-108                              15
+ SCHEDULE A – ITEMIZED DEDUCTIONS                        15
+ SCHEDULE B – INTEREST AND DIVIDEND INCOME               15
+ SCHEDULE N – OTHER INCOME/ LOSS & SUPPLEMENTAL INCOME   16
+
+INCOME TAX CREDITS                              16
+
+GENERAL INFORMATION                              19
+
+ELECTRONIC FILING                              19
+TAXPAYER ACCESS POINT (TAP)                              19
+WHO MUST SIGN?                              19
+TAX PAYMENTS                              19
+INSTALLMENT AGREEMENT                              19
+DECLARATION OF ESTIMATED TAX                             20
+INTEREST AND PENALTY PROVISIONS                          20
+ROUND TO THE NEAREST DOLLAR                              20
+WHAT TAX RECORDS DO I NEED TO KEEP?                      20
+TAX RATES                              20
+AMENDED RETURN                              20
+DEATH OF A TAXPAYER                              21
+
+REFUND INFORMATION                              21
+
+CONTACT US                              21
+
+TELEPHONE ASSISTANCE                              21
+DISTRICT SERVICE OFFICES                              21
+
+FAQs                              22
+
+APPENDIX                              24
+
+COUNTY CODES                              24
+TAX CREDIT CODES                              24
+SCHEDULE OF TAX COMPUTATION                              25
+
+                              2
+WHAT’S NEW!
+                              Department of Revenue to revise the individual income tax forms
+  LEGISLATIVE CHANGES                              used for returns to allow an individual taxpayer to designate up to
+                              two bank accounts for direct deposit of the taxpayer’s refund and
+The following is a brief description of selected legislative               the allocation of the taxpayer’s refund amount between the
+changes. A copy of all legislative bills is available at
+                              designated bank accounts. Beginning with tax year 2021.
+http://billstatus.ls.state.ms.us/.
+
+House Bill 1139 (2021 Legislative Session) – Miss. Code                    Senate Bill 2858 (2016 Legislative Session) ‐ Miss. Code
+Ann. §27-7-309                              Ann. §27‐7‐5 and §27‐7‐18
+Amended Miss. Code Ann. §27-7-309 to remove the provision                  Beginning with tax year 2018, the 3% income tax rate will be
+that requires employers with an average monthly withholding                phased out over a five-year period. The tax rate reduction is as
+tax liability of at least $50,000 for the preceding calendar year          follows:
+to pay, on or before June 25, at least 75% of their estimated
+                              Tax Year 2018        First $1,000 @ 0% and the next $4,000 @ 3%
+June withholding tax liability for the current taxable year or at
+least 75% of their June withholding tax liability for the                     Tax Year 2019        First $2,000 @ 0% and the next $3,000 @ 3%
+preceding taxable year.                              Tax Year 2020        First $3,000 @ 0% and the next $2,000 @ 3%
+                              Tax Year 2021        First $4,000 @ 0% and the next $1,000 @ 3%
+House Bill 1296 (2021 Legislative Session) – Miss. Code
+Ann. §27-7-22.31                              Tax Year 2022        First $5,000 @ 0%
+Amended Miss. Code Ann. §22-7-22.31 to remove the
+provision that excludes single-family dwellings from the
+definition of the term “eligible property”; to revise the provisions         REMINDERS
+under which a taxpayer eligible for a tax credit may claim the
+tax credit in phases; to remove the option, in lieu of the ten-            Important tips to help expedite processing of your return:
+year carryforward, of a refund paid over a two-year period in
+the amount of 75% of the excess credit; to allow the option, in             ✓ Use black ink when preparing the return.
+lieu of claiming the credit, of a rebate of 75% of the amount
+that would be eligible to claim as a credit; to provide that the            ✓ Make sure your social security number is entered correctly
+rebate shall be subject to approval by the Department of                      on all returns, schedules, and attachments.
+Archives and History and shall be redeemed with the
+Department of Revenue for an immediate cash payment; to                     ✓ Sign and date your tax return (on a joint return, the husband
+provide that the Department of Archives and History shall not                 and wife signature is required).
+issue certificates evidencing the eligible rebate or credit which
+will result in credits being awarded in excess of $12,000,000
+                              ✓ Attach a copy of the federal return behind the state return.
+in any one state calendar year; to provide that a taxpayer                    W-2s, 1099s, any additional schedules and attachments
+claiming a credit instead of a rebate shall claim the credit on               should be stapled to the back of the return. Do not place a
+the income tax return for the tax year for which the credit is                staple in the barcode area of the form.
+certified; to provide the order in which a rebate or credit shall
+be certified.                              ✓ Do not include W-2Gs with your tax return. Gaming
+                              withholding cannot be claimed as a deduction on your tax
+House Bill 1356 (2021 Legislative Session) – Miss. Code                       return.
+Ann. §27-7-17
+Amended Miss. Code Ann. §27-7-17 to provide that for the                    ✓ Copies or reproductions of the official tax forms are not
+state income tax deduction authorized for depreciation, in the                acceptable.
+case of new or used aircraft, equipment, engines, or other
+parts and tools used for aviation, the allowance for bonus                  Visit our website at www.dor.ms.gov to download forms by tax
+depreciation conforms with the federal bonus depreciation                   year and tax type.
+rates and reasonable allowance for depreciation is no less
+than one hundred percent.
+
+House Bill 1446 (2021 Legislative Session) – Miss. Code                     TAXPAYER ACCESS POINT (TAP)
+Ann. §57-121-7
+Amended Miss. Code Ann. §57-121-7 to allow an income tax                    TAP is easy to use, convenient and free.
+deduction for otherwise deductible expenses if the payment for
+such expenses is made with the grant or loan program of the                 With TAP, you have the option to Go Paperless. This means
+Paycheck Protection Program as authorized under the                         that you pay your taxes on-line and receive certain
+Coronavirus Aid, Relief and Economic Security (CARES) Act                   correspondence electronically.
+and the Consolidated Appropriations Act of 2021, the COVID-                 TAP e-mail lets you know that you have new correspondence
+19 Economic Injury Disaster Loan Program, the 2020 COVID-                   to view on-line. You then logon to TAP to read the letter or
+19 Mississippi Business Assistance Act and/or the Rental                    message and take appropriate action on your account. Only
+Assistance Grant Program, and such expenses are allowed as                  you, or persons you authorize, can see your correspondence.
+deductions for federal income tax purposes.
+                              When making payments or updating profile information, you
+House Bill 597 (2020 Legislative Session) – Miss. Code                      should always log directly into TAP using your User ID and
+Ann. §27-7-39                              password. TAP does not provide links containing your
+Amended Miss. Code Ann. §27-7-39, to require the                            transaction or personal information to any external web site.
+                              3
+FILING REQUIREMENTS
+
+  DO I HAVE TO FILE?                              WHEN AND WHERE SHOULD I FILE?
+You should file a Mississippi Income Tax Return if any of the          Calendar year returns must be filed no later than April 15th
+following statements apply to you:                              annually. Fiscal year returns must be filed no later than the
+                              15th day of the 4th month following the end of the fiscal year.
+• You have Mississippi income tax withheld from your wages
+  (other than Mississippi gambling income).                            Please write the fiscal year period and the words “Fiscal
+                              Year Return” in bold letters on the front of the return.
+• You are a non-resident or part-year resident with income
+  taxed by Mississippi (other than gambling income).                   Need more time to file your return?
+                              If you will receive a refund or will not owe any additional tax,
+• Single resident taxpayers – you have gross income in                 Mississippi will allow you the same time to file your return as
+  excess of $8,300 plus $1,500 for each dependent.                     allowed by federal. However, if you owe additional taxes, you
+                              must remit the tax due with Form 80-106, on or before the
+• Married resident taxpayers – you and your spouse have                due date of the return.
+  gross income in excess of $16,600 plus $1,500 for each
+  dependent.                              The authorized extension of time to file does not extend the
+                              time for payment of tax of due. Interest and penalty will apply
+• Minor resident taxpayers – you have gross income in excess           on any underpayment of tax. See the “Interest and Penalty
+  of the personal exemption plus the standard deduction                Provisions” section of this booklet for more information.
+  according to the filing status.
+                              The return should be mailed to:
+• Residents working outside of Mississippi – you must file a
+  Mississippi return and report the total gross income                  Returns Requesting a           All Other Returns (With
+  regardless of the source.                              Refund:                        Payments or No Tax Due):
+
+• Residents working outside of the United States – you must             Department of Revenue          Department of Revenue
+  file a return and report the total gross income if you are a          P.O. Box 23058                 P.O. Box 23050
+  Mississippi resident employed in a foreign country on a               Jackson, MS 39225-3058         Jackson, MS 39225-3050
+  temporary or transitory basis. If you qualify to exclude
+  foreign wages for federal purposes, enter the amount as a
+  deduction on schedule N and attach the Federal Form 2555.
+
+• Deceased taxpayer – if you are a survivor or representative
+  of a deceased taxpayer, you must file a return for the
+  taxpayer who died during the tax year on or before the 2021
+  return is due. For more information on the filing requirements
+  of a deceased taxpayer, see the “Death of a Taxpayer”
+  section of this booklet.
+
+
+ AM I A RESIDENT OR A NON-RESIDENT?
+An individual who maintains a home, apartment, or other place
+of abode in Mississippi, or who exercises the rights of
+citizenship in Mississippi by meeting the requirements as a
+voter or who enjoys the benefits of homestead exemption, is
+a legal resident of the State of Mississippi and remains a
+resident although temporarily absent from the state for varying
+intervals of time. An individual remains a legal resident of
+Mississippi until citizenship rights are relinquished and a new
+legal residence is established. Changes in driver’s license,
+vehicle tags, voter registration, and property taxes show intent
+to change legal residence.
+
+What is my status if I moved into or out of
+Mississippi in 2021?
+You are considered a part-year resident and must file the Non-
+Resident/Part-Year Resident Return, Form 80-205. You will
+be taxed only on income earned while a resident of Mississippi
+and you will prorate your deductions and exemptions.
+
+
+
+                              4
+LINE ITEM INSTRUCTIONS                              (Spouse). The exemptions and deductions may be divided
+                              in any manner you choose. If only one spouse has income,
+                              this income may not be split between husband and wife.
+ FORMS 80-105 AND 80-205                              3) Separate returns (two returns) are filed when each spouse
+                              completes his/her own return. Each spouse reports his/her
+The below instructions serve as a general guide for filing your             own income and deductions on a separate return. BOTH
+2021 Mississippi Resident Individual Income Tax Return                      spouses must file returns even though one spouse may have
+(Form 80-105) or your 2021 Mississippi Non-Resident or Part-                little or no income. If one spouse elects to itemize
+Year Resident Individual Income Tax Return (Form 80-205).                   deductions, both must itemize. Each spouse is entitled to
+                              only one-half of the total exemption authorized. Each spouse
+Line item instructions are generally the same for both Resident             must list the other spouse on his/her return.
+and Non-Resident returns; however, the line numbers differ in
+some cases and are noted where applicable. Specific                      Standard Deductions & Exemptions for Married Persons
+instructions for the Non-Resident or Part-Year Resident
+returns are in the “Non-Resident and Part-Year Resident”                 •   Married - Filing Joint or Combined Return – The standard
+section of this booklet.                              deduction ($4,600) and the authorized exemption ($12,000)
+                              may be divided between the spouses in any manner they
+                              choose when filing a combined return.
+TAXPAYER INFORMATION                              •   Married - Filing Separate (Two Returns) – each individual
+Please make sure that you write in your name, address, and                   must claim the authorized exemption ($6,000) and may
+SSN. If you are married and filing a joint, combined, or                     either claim the standard deduction ($2,300) or their
+separate return, write in the social security number for both                itemized deductions from Schedule A. Any unused portion
+you and your spouse. If a spouse died in the tax year, enter                 of the standard deduction ($2,300) or the exemption
+the surviving spouse as the first taxpayer. Enter the code                   ($6,000) by one spouse on his/her separate return may not
+corresponding to your resident county on page 1 of the return                be used by the other spouse on his/her separate return.
+(see “Appendix” for a list of the codes).
+                              Line 1: Married – Combined or Joint Return
+                              Enter $12,000 on line 11
+FILING STATUS AND EXEMPTIONS
+                              A married individual is a person who was legally
+Mark an ‘X’ in the box applicable to your filing status on the                   married on the last day of the tax year. The filing status
+last day of the tax year. After checking your filing status, enter               exemption for married individuals is a joint exemption
+the corresponding exemption dollar amount on page 1, line 11                     and in the case of a husband and wife filing a joint or
+(the dollar amount is shown next to the filing status you                        combined return (one return), the exemption may be
+selected). The exemption and standard deduction for each                         claimed by either or divided between them in any
+filing status for 2021 are listed in the table below.                            manner they choose to the extent that the total amount
+                              of exemption claimed by husband and wife does not
+                              Standard                      exceed the total exemption authorized ($12,000).
+Filing Status                      Exemption                              Mississippi law does not recognize common law
+                              Deduction
+Married – Filing Joint or                              marriages.
+                              $12,000         $4,600
+Combined Return
+                              Line 2: Married – Spouse Died in 2021
+Married – Spouse Died 2021           $12,000         $4,600
+                              Enter $12,000 on line 11
+Married – Filing Separate
+                              $6,000         $2,300                      Use this filing status if your spouse died in 2021 and
+Returns
+                              you did not remarry in 2021. Report your spouse’s
+Head of Family                        $8,000*        $3,400                      income before death and your income for all of 2021.
+Single                              $6,000         $2,300                      Note: The surviving spouse should be listed as the
+                              primary taxpayer on the return.
+*Note: The additional $1,500 will be allowed in the calculation
+of the dependent exemption amount entered on line 10.                    Line 3: Married – Filing Separate Returns
+                              Enter $12,000 on line 11
+Filing Status for Married Persons
+                              Mississippi law provides that married individuals filing
+Married persons may file tax returns in any of these three                       separate returns (two returns) shall divide equally
+methods: 1) joint, 2) combined or 3) separate. Choose the                        between the two spouses the total exemptions
+method which results in the least amount of tax.                              authorized. If the box on line 3 is checked, the only
+                              deduction you may claim for exemptions is one-half of
+1) A joint return is usually completed when only one spouse                      the amount indicated on line 12. Checking the box
+   has income. Place all income, deductions, exemptions,                         “Married – Filing Separate Returns” implies that both
+   etc. in Column A (Taxpayer).                              husband and wife will file separate returns regardless
+2) A combined return is completed when both spouses                              of the amount or source of income of each. Any
+   have income. Place one spouse's income in Column A                            unused portion of the exemptions on one return may
+   (Taxpayer) and the other spouse's income in Column B                          not be claimed on the other. If you elect to file separate
+                              5
+         returns, enter the spouse's name and spouse's                   Line 6: Dependents
+         SSN in the heading of the return.                              Enter the dependent’s name, the dependent’s
+         If this computation produces an inequity, it is                         relationship to you, and the dependent’s Social Security
+         suggested that married individuals check the box                        Number. A dependent is a relative or other person who
+         on line 1 and file one combined return so that the filing               qualifies for federal income tax purposes as a
+         status and additional exemptions may be divided                         dependent of the taxpayer. A dependency exemption
+         between the spouses in any manner they choose.                          is not authorized for yourself or your spouse.
+         If you elect to file jointly, enter the spouse’s                        An additional exemption may be taken by the taxpayer
+         name and spouse’s SSN in the heading of the                             for each authorized dependent claimed. You must enter
+         return.                              the SSN and relationship for each dependent claimed
+                              on your tax return.
+Line 4: Head of Family
+         Enter $8,000 on line 11                              Line 7: Number of Dependents Claimed
+
+         A Head of Family individual is a taxpayer who is                        Enter the number of dependents claimed on line 6.
+         single and who maintains a household which                              Additional dependents are listed on Form 80-491.
+         constitutes the principal place of abode for himself
+         or herself AND one or more dependents. A married                Line 8: Age and Blindness
+         individual must live apart from his/her spouse for the
+         entire year to qualify for Head of Family filing status.                If the taxpayer or spouse is age 65 or over, or blind, an
+                              additional exemption may be claimed. Mark an “X” in
+         If the dependent does not live in the same home
+                              the applicable box (es) on line 8 and enter on line 9 the
+         with the taxpayer, such taxpayer does not qualify as
+                              number of boxes checked. For tax purposes, a person
+         head of family even though the taxpayer may
+         contribute to the support and maintenance of a                          is 65 years of age on the day before his 65th birthday.
+                              No additional exemption for age or blindness may be
+         separate household for the dependent.
+                              claimed for dependents.
+         You must have a dependent of yours living in the
+         home with you for the entire year to file as head of            Line 9: Total Number of Dependents Claimed and Total
+         family. By checking line 4 of the tax return to file as                 Number of Age and/or Blindness Exemption(s)
+         head of family, you are allowed $8,000 on line 11
+         and $1,500 for the required dependent listed on line                   Enter the total number of dependents claimed on line 7
+         6 which totals $9,500 for your head of family status                   and/or age and blindness exemptions claimed on line 8.
+         exemption. If you have additional dependents, list
+         them on the additional lines available on line 6.               Line 10: Total Additional Exemption(s) Amount
+                              Multiply line 9 by $1,500 and enter the result on line 10.
+Line 5: Single
+        Enter $6,000 on line 11                              Line 11: Filing Status Exemption
+         A single taxpayer status is allowed for a person who                    Enter the dollar amount corresponding to the Filing
+         is not married or who is married but legally                            Status you selected from lines 1 through 5.
+         separated from his/her spouse on the last day of the
+         tax year.                              Line 12: Total Filing Status/Additional Exemption Amounts
+                              Add the amounts from line 10 and line 11 and enter the
+Additional Exemptions
+                              result on line 12.
+An additional exemption may be claimed for a taxpayer
+and/or spouse ONLY if blind or age 65 or over. The status
+on the last day of the tax year will determine the additional
+exemptions authorized except in the case of death of a
+                              MISSISSIPPI ADJUSTED GROSS INCOME
+spouse or dependent. See the following chart for a list of               Married individuals with separate incomes electing to file a
+additional exemptions.                              combined return (both spouses having earned incomes) should
+                              separate their incomes beginning with line 13 (line 16, Non-
+                  Additional Exemptions
+                              Resident Return) throughout the return in order to take
+• Each dependent, other than yourself or spouse … $1,500                 advantage of the lowest tax rates.
+
+• Age 65 or over, taxpayer or spouse only ……....... $1,500               Line 13: Mississippi Adjusted Gross Income (Line 16, Non-
+                              Resident Return)
+• Blind, taxpayer or spouse only ……………………. $1,500
+                              Enter the amount of Mississippi Adjusted Gross Income
+                              from page 2, line 65.
+                              Non-Resident Return: Enter amount from line 66 or 67,
+                              as appropriate.
+
+
+
+
+                              6
+DEDUCTIONS                              TAX AND CREDITS
+You may choose to either itemize individual non-business
+deductions or claim the standard deduction for your filing             Line 16: Mississippi Taxable Income (Line 19, Non-
+status, whichever provides the greater tax benefit. In the case                 Resident Return)
+of married individuals filing separate returns, if one spouse                  Subtract lines 14 and 15 from line 13 and enter the
+itemizes then the other spouse must also itemize. You cannot                   result on line 16. (Subtract lines 17 and 18 from line
+take the standard deduction if your spouse takes                              16 on the Non-Resident Return). The amount of
+itemized deductions.                              income tax due is calculated based on this amount.
+• State income taxes, or any other taxes allowed for federal                   Use the Schedule of Tax Computation, on page 25 to
+  purposes in lieu of state income tax, including taxes withheld               compute the amount of income tax due.
+  on Mississippi gaming winnings, are not deductible on your
+  itemized deductions schedule. See the instructions for               Line 17: Total Income Tax Due (Line 20, Non-Resident
+  Schedule A, Itemized Deductions, on page 15.                              Return)
+
+• Losses incurred at Mississippi gaming establishments are                     Using the taxable income amount(s) from line 16 (line
+  not deductible on your Mississippi itemized deduction                        19, Non-Resident Return); the Schedule of Tax
+  schedule.                              Computation, on page 25 should be completed to
+                              determine the total Mississippi income tax liability.
+• Married individuals having separate income and filing a
+  combined return may divide their itemized deductions in                      If Married Filing Joint or Combined, or Married –
+  any amount between them.                              Spouse Died in Tax Year filing status is selected, and
+                              the amounts in both Column A and Column B are
+Line 14: Standard or Itemized Deductions (Line 17, Non-                        positive amounts, use Column A (Taxpayer) and
+         Resident Return)                              Column B (Spouse) of the Tax Computation Schedule
+                              to compute the tax liability on line 5 of the Schedule.
+         Itemized Deductions
+                              If Married Filing Joint or Combined, or Married - Spouse
+         State income taxes or any other taxes allowed for                     Died in Tax Year filing status is elected and the taxable
+         federal purposes in lieu of state income tax are not                  income on line 16 (line 19, Non-Resident Return) of
+         deductible on your itemized deductions schedule.                      either Column A or B is a positive amount, and the
+         This also includes the non-refundable income tax                      taxable income on line 16 (line 19, Non-Resident
+         withheld on gaming winnings. See instructions for                     Return) of the other column is a negative amount, the
+         Schedule A (Itemized Deductions). Married                             positive and negative amounts should be combined.
+         individuals having separate income and filing a
+         combined return may divide their itemized                             If a net positive amount results, the tax liability should
+         deductions in any manner they choose for Column                       be computed on the net amount using Column A of the
+         A and Column B. Mississippi gaming losses are                         Tax Computation Schedule. If combining the positive
+         not deductible as Mississippi itemized deductions.                    and negative amounts reflected in Column A and
+                              Column B results in a negative amount, there will be no
+         Standard Deduction                              income tax liability.
+         In lieu of an allowance for itemized personal                         If the amounts shown on line 16 (line 19, Non-Resident
+         deductions, you may claim an allowance for the                        Return), Columns A and B are both negative, there will
+         standard deduction. Refer to the table on page 4                      be no income tax liability.
+         for the amounts of standard deduction allowances.                     The tax liability for taxpayers using any other filing
+         Married individuals having separate incomes and                       status should be computed using Column A (Taxpayer)
+         filing a combined return (one return) may divide the                  of the Tax Computation Schedule. Enter the amount
+         authorized standard deduction ($4,600) between                        from line 5 of the Tax Computation Schedule on line 17
+         the spouses in any manner they choose for Column                      (line 20, Non-Resident Return), page 1.
+         A and Column B. Married individuals filing separate
+         returns (two returns) and electing to claim the
+         standard deduction must EACH claim the amount                 Line 18: Credit for Income Tax Paid to Another State (not
+         specified. Any unused portion of the standard                          applicable on the Non-Resident Return)
+         deduction by one spouse on his/her separate                           If you are a resident of Mississippi who earns income
+         return may not be used by the other spouse on                         in another state and are required to pay an income tax
+         his/her separate return.                              to that other state, you are allowed to take a credit
+         Enter the amount of your itemized or standard                         against your Mississippi income tax due in the same
+         deduction on page 1, line 14. If itemized, Form                       year for the total income tax due to the other state
+         80-108 must be attached.                              (subject to certain limitations).
+                              In order to be allowed this credit, you MUST file an
+Line 15: Amount of Exemption (Line 18, Non-
+                              income tax return with the other state and attach a
+         Resident Return)
+                              copy of this return to your Mississippi return. The
+         Enter the amount from line 12. If Married-Filing                      withholding amounts shown on your W-2 forms are
+         Separate, divide this amount by 2.                              NOT the same as actual tax paid to the other state.
+                              Form 80-160 and a copy of the other state return
+
+                              7
+        must be attached. Copies of withholding                              withheld on your Form W-2 and Federal Forms 1099
+        statements are not sufficient to establish the                        and/or 1099-R. Enter the total amount withheld on
+        credit.                              line 24 (Line 26, Non-Resident Return). In order to
+                              receive credit for withholding taxes paid, you must
+        Miss. Code Ann. §27-7-77 provides for three (3)                       complete Form 80-107, Income/Withholding Tax
+        limitations, which are:                              Schedule.
+        1) The credit may not exceed the amount of                            Include legible copies of your Form W-2 with your
+           income tax due to the State of Mississippi                         return. Copies of your Form W-2 are available only
+           indicated on line 17;                              from your employer. Also attach any other forms
+        2) The credit may not exceed the amount of                            (1099s, etc.) that have Mississippi withholding to the
+           income tax actually paid to the other state (any                   back of the return. The withholding credit may be
+           income tax credits allowed by another state will                   disallowed if W-2s are not attached to the return.
+           not be treated as taxes actually paid); and                        These items should be listed on Form 80-107,
+                              Income/Withholding Tax Schedule, which also must
+        3) The credit may not exceed an amount computed                       be filed with to your return. Do not include W-2Gs
+           by applying the highest applicable Mississippi                     with your tax return. Gaming withholding cannot
+           rates to the net taxable income reported to the                    be claimed as a deduction on your tax return.
+           other state. Highest rates are meant to mean the
+           highest rates at which the net taxable income
+                              Line 25: Estimated 2021 Tax Payments, Extension and/or
+           reported to the other state is taxable by the State
+                              Amount Paid on Original Return (Line 27, Non-
+           of Mississippi.
+                              Resident Return)
+Line 19: Other Credit(s) (Line 21, Non-Resident Return)                       Enter the total estimated tax payments you made
+                              before filing your 2021 Mississippi tax return plus
+        All other allowable credits should be combined and                    any amount credited from your 2020 tax return. Any
+        the total entered on this line. For each type of credit               amount paid with a request for extension of time to
+        taken, enter the applicable two-digit code on Form                    file should also be included in this amount.
+        80-401.
+                              Line 26: Refund Received and/or Amount Carried
+Line 21: Consumer Use Tax (Line 23, Non-Resident                              Forward From Original Return (Line 28, Non-
+         Return)                              Resident Return)
+        If during 2021 you made out-of-state purchases of                     Enter the amount of refund received and/or carried
+        goods or services that you used, stored, or                           forward from the original return.
+        consumed in Mississippi and did not pay sales taxes
+        to any state, you are required to pay Mississippi                     This line only applies to amended returns.
+        Consumer Use Tax at a rate of 7% of the purchase
+        price.
+                              REFUND OR BALANCE DUE
+        An example of such purchases includes books,
+        clothing,   computers,    electronics,   furniture,
+                              Line 28: Overpayment (Line 30, Non-Resident Return)
+        household items and downloads of digital products
+                              (If no overpayment is due on line 28 (Line 30,
+        such as music, movies, e-books, and software.
+                              Non-Resident Return), skip to line 34) (Line 35,
+                              Non-Resident Return)
+Line 22: Catastrophe Savings Tax (Line 24, Non-
+         Resident Return)                              If line 27 (line 29, Non-Resident Return) is larger
+                              than line 23 (line 25, Non-Resident Return),
+        If during 2021 you received a non-qualified                           subtract line 23 (line 25, Non-Resident Return) from
+        distribution from a catastrophe savings account,                      line 27 (line 29, Non-Resident Return) and enter the
+        the amount of the non-qualified distribution should                   overpayment of tax on line 28 (line 30, Non-
+        be reported as income on the Schedule N on Form                       Resident Return).
+        80-108.
+        Withdrawals from a Catastrophe Savings Account                Line 29: Interest on Underestimated Tax and First-Time
+        are taxed an additional 2.5% under Miss. Code Ann.                     Home Buyer Penalty (Line 31, Non-Resident
+        § 27-7-5 unless: (1) the taxpayer no longer owns a                     Return) (from Form 80-320, Line 13)
+        legal residence in Mississippi that qualifies for
+        homestead exemption, or (2) the distribution is made                  An individual taxpayer is subject to making estimated
+        on or after the date on which the taxpayer attains the                tax payments if such taxpayer does not have at least
+        age of seventy (70) years old. Enter the additional                   80% of his/her tax liability withheld through wages
+        tax on line 22 (line 24, Non-Resident Return).                        subject to withholding and such liability exceeds
+                              $200.
+                              Any amount withdrawn from a first-time home buyer
+PAYMENTS                              account that went to pay unqualified expenses should
+                              be assessed a 10% penalty of the amount of such
+Line 24: Mississippi Income Tax Withheld (Line 26, Non-                      costs.
+         Resident Return)
+        Add the amounts shown as "MS Income Tax"
+
+                              8
+        Farmers or Fishermen Exception                              (1) fund more than one hundred research projects
+                              which produced valuable information on rare plant
+        You will not be charged interest for underpayment of
+                              and animal species; (2) reintroduce bald eagles to our
+        tax if your gross income from farming or fishing is at
+                              state's barrier islands; (3) record and publish the
+        least two-thirds of total gross income and (a) 80% of
+                              songs and sounds of Mississippi's birds and frogs;
+        estimated tax is paid by the 15th day of the first month
+                              and (4) help rehabilitate injured birds of prey.
+        after the close of the income year or (b) the income
+        tax return is filed by the first day of the third month                If you are not due a refund but wish to contribute,
+        following the close of the income year and tax shown                   make a check or money order payable to the Wildlife
+        due is paid.                              Heritage Fund and mail it to the Mississippi
+                              Department of Wildlife, Fisheries and Parks, P.O. Box
+Line 30: Adjusted Overpayment (Line 32, Non-Resident                           451, Jackson, MS 39205-0451.
+         Return)
+                              Contributions to the Mississippi Educational
+        Subtract line 29 (line 31, Non-Resident Return) from
+                              Trust Fund
+        line 28 (line 30, Non-Resident Return) and enter the
+        adjusted overpayment of tax on line 30 (line 32, Non-                  The principal of the trust fund shall remain inviolate
+        Resident Return).                              and shall be invested as provided by general law.
+                              Interest and income derived from investment of the
+Line 31: Credit to Estimated Tax (Line 33, Non-Resident                        principal of the trust fund may be appropriated by a
+         Return)                              majority vote of the elected membership of each
+                              house of the legislature and expended exclusively for
+        Enter on line 31 (line 33, Non-Resident Return) the                    the education of the elementary and secondary
+        amount of your overpayment you are crediting to your                   school students and/or vocational and technical
+        2021 estimated tax account. This amount will not be                    training in this state.
+        mailed to you.
+                              Contributions to Mississippi Wildlife Fisheries
+Line 32: Voluntary Contribution Check-Offs (not                              and Parks Foundation
+         applicable on the Non-Resident Return)
+                              These refund donations are used to build, upgrade,
+        You may contribute all or part of your 2021 income tax                 and/or improve our fisheries and parks managed by
+        refund to one or more of the six (6) funds approved by
+                              the Mississippi Wildlife Fisheries and Parks
+        the Legislature. Contributions to a fund must be at least
+                              Commission.
+        $1.00. In order to contribute to one of the funds, you
+        must complete and attach Form 80-108, Part III. The                    If you are not due a refund but wish to contribute,
+        total from Form 80- 108, Part III should be entered                    make a check or money order payable to Mississippi
+        here.                              Wildlife Fisheries and Parks Foundation and mail it
+                              to the Mississippi Department of Wildlife, Fisheries
+        Your contribution may be claimed as a tax deductible
+                              and Parks, P.O. Box 14194, Jackson, MS 39236.
+        charitable contribution on your state and federal
+        income tax returns. Once your return is filed, your
+                              Contributions to Mississippi Burn Care Fund
+        contribution is final and cannot be refunded.
+                              Donations to the Fund will be forwarded to the Burn
+       Contributions to the Military Family Relief Fund                        Center for use in its operations.
+        This fund provides grants to families that experience a
+        financial hardship as a result of a family member who is        Line 33: Overpayment Refund (Line 34, Non-Resident
+        a Mississippi resident and who is a member of the                        Return)
+        Mississippi National Guard or the Reserves of the                      Subtract lines 31 and 32 from line 30 (Non- Resident
+        Armed Forces of the United States that was called to                   Return, subtract line 33 from line 32). Subject to
+        active duty as a result of the September 11, 2001                      correction of error, this is the amount of your refund.
+        terrorist attacks.                              The refund will be mailed to the address on your
+                              return. No refund will be made for amounts less than
+       Contributions to Mississippi Commission for                             $1.00.
+       Volunteer Service Fund
+                              Paper Returns Only: If you would like to have your
+       These refund donations may be expended by the                           refund directly deposited, please check the “Direct
+       Mississippi Commission for Volunteer Services to                        Deposit Request” box below this line and complete
+       advance community service and volunteer work                            page 3 of Form 80-105 or Form 80-205.
+       among Mississippians.
+                              If the Department of Revenue is notified of a debt in
+                              an amount of $50.00 or more by a county or
+       Contributions to the Mississippi Wildlife Heritage
+                              municipality or if the Department is notified of an
+       Fund
+                              amount is excess of $25.00 by the State Department
+        These refund donations are used to study, protect, and                 of Human Services, an Educational Board,
+        manage non-game wildlife, endangered species, and                      Educational Institution, Educational Loan Agency,
+        special natural areas.                              State Department of Medicaid or Mississippi
+                              Department of Employment Security, a portion or all
+       Tax refund contributions are used to:                              of your refund may be offset in payment of that debt.
+
+                              9
+Line 34: Balance Due (Line 35, Non-Resident Return)                              • All other wages, salaries, tips, etc. in which you do
+                              not have a Wage and Tax Statement. (Enter on
+        If line 23 is more than line 27, subtract line 27 from line                  Form 80-108, Part V, Schedule N).
+        23 and enter the balance due on this line. (Non-
+        Resident Return, if the total payments on line 29 are                          • Tips you did not report to your employer.
+        less than the total tax due on line 25, subtract line 29                       • Fair market value of meals and living quarters
+        from line 25 and enter the balance due on line 35).                              if given by your employer as a matter of your
+                              choice and not for your employer’s
+Line 35: Interest and Penalty (Line 36, Non-Resident                              convenience.
+         Return)
+                              • Strike and lockout benefits paid by a union from
+         • Late Payment Interest and Penalty: Enter the                              union dues, including both cash and the fair
+           amount from Form 80-320, line 20. An extension                              market value of goods received, unless the
+           of time only extends the time for filing a return, not                        facts clearly show that such benefits were
+           payment of the tax. If the income tax is not paid                             intended as a gift.
+           by the original due date of the return, then interest
+           is due at the rate of 1/2% per month.                           Include all W-2s with your return. Also, you must complete
+                              the Income/Withholding Tax Schedule (Form 80-107 and
+           The penalty imposed for failure to pay the tax
+                              submit it with your return.
+           when due is 1/2% per month not to exceed 25% in
+           the aggregate. The penalty is based on the                      Differences may exist between the amount of state taxable
+           balance due amount. Interest and penalty for late               income entered on this form (line 37 through line 47) and the
+           payment is not charged on interest and penalty on               amount of federal taxable income entered on Form 1040,
+           underestimated income tax payments.                             1040A, etc. In such cases, a reconciliation must be provided.
+                              This can be accomplished in one of two ways.
+        • Late Filing Penalty: The penalty imposed for
+          failure to file a return is 5% per month not to                  The first method is to enter the amount per the federal return
+          exceed 25% in the aggregate. The failure to file                 for the corresponding line item (e.g., line 38 - Schedule C
+          penalty is based on the amount of net tax due from               income) on the Mississippi return. A separate adjustment must
+          Form 80-105, line 34 (Resident) or Form 80-205,                  then be recorded on the Schedule N identifying the
+          line 35 (Non-Resident/Part-Year Resident). Such                  difference(s) between federal and state reportable income
+          failure to file penalty shall not be less than $100 and          (e.g., bonus depreciation adjustment - Schedule C-1).
+          will be applied to all returns filed after the due date          The alternative method is to enter the amount of Mississippi
+          as well as any extensions.                              reportable income on the appropriate line and attach a
+                              separate
+Line 36: Total Due (Line 37, Non-Resident Return)                          schedule reconciling the federal amount, the item(s) of
+                              difference, and the state amount reported on page 2 of Form
+         Add line 34 (line 35, Non-Resident Return) and line               80-105.
+         35 (line 36, Non-Resident Return) and enter the                   Non-Resident Return: On Form 80-205, married individuals
+         amount on this line. This is the amount you owe.                  with separate incomes electing to file a combined return (both
+         You must pay the FULL AMOUNT of your income tax
+                              spouses having earned incomes) should combine their
+         due when you file your return (or before the due date
+                              incomes beginning with line 38 and forward throughout the
+         of April 15th).
+                              schedule to determine Total Income from All Sources and
+         Payments can be made by check or money order                      Income(s) Earned in Mississippi Only.
+         payable to the Department of Revenue. Do not send
+         cash by mail. Be sure to enclose the Payment                      Line 38: Business Income or Loss (Line 39, Non-
+         Voucher, Form 80-106, with your payment.                              Resident Return)
+         Payments can be made in person at any of the                              Enter your profit or loss if you owned a business or
+         Department of Revenue District Service Offices or                           practiced a profession. If you had more than one
+         through Taxpayer Access Point (TAP) on our                              business or if you and your spouse had separate
+         website. Balances due of less than $1.00 do not                             businesses, complete a Schedule C for each
+         need to be paid.                              business. If the Mississippi net profit or loss amount
+                              varies from the Federal Schedule C net profit or loss,
+                              then provide a reconciliation. If you enter the federal
+ INCOME                              amount on this line, but there is a difference between
+                              Mississippi and federal amounts, enter the
+ Line 37: Wages, Salaries, Tips, Etc. (Line 38, Non-                              adjustment on Form 80-108, Schedule N. The
+          Resident Return)
+                              Federal Schedule C must be attached to your
+         Show the total of all wages, salaries, fees,                              return.
+         compensation, commissions, tips, bonuses, and
+                              If some of your expenses are part business and part
+         other amounts your employers paid you before they
+                              personal, you can only deduct the business part as
+         deducted taxes, insurance, etc. Include in this total:
+                              a business expense.
+        • The amount shown on your Wage and Tax
+          Statement (Form W-2) in the box "State wages,
+          tips, etc." (Enter on Form 80-107).
+
+                              10
+Line 39: Capital Gain or Loss (Line 40, Non-Resident                   Line 43: Dividend Income (Line 44, Non-Resident Return)
+         Return)
+                              Complete Form 80-108, page 1, Schedule B, lines 4
+         Enter the amount of capital gain or loss. Mississippi                 through 6. Report the amount of all dividends
+         generally follows IRS rules concerning computation                    received during the tax year. Dividends include
+         of capital gains and losses. Capital loss deductions                  distributions of money as well as property.
+         are subject to the same limitations as federal.
+         However, Mississippi does not have different tax              Line 44: Alimony Received (Line 45, Non-Resident Return)
+         rates for capital gains. All income is taxed at the
+         same rate. Gains from the sales of ownership                          Enter the amount received as alimony and separate
+         interests must first be reduced by the amount of any                  maintenance payments. The recipient of alimony
+         losses determined from sales or transactions                          must include the amount received in gross income.
+         described in Miss. Code Ann. Section 27-7-9(f)(10).                   For Alimony Paid, see the instructions for line 52 (line
+         If the amount reported on this line is different than                 53, Non-Resident Return).
+         the amount reported for federal purposes, a                           Note: Per the Tax Cut and Jobs Act, alimony and
+         reconciliation should be attached. If you enter the                   separate maintenance payments received are no
+         federal amount on this line, but there is a difference                longer included in taxable income for any divorce or
+         between Mississippi and federal amounts, enter the                    separation agreements executed or modified after
+         adjustment on Form 80-108, Schedule N. If
+                              December 31, 2018.
+         applicable, the Federal Schedule D must be
+         attached to your return.
+                              Line 45: Total Pensions and Annuities (Line 46, Non-
+                              Resident Return)
+Line 40: Rental Real Estates, Royalties, Partnerships, S
+        Corporations, Trusts, Etc. (Line 41, Non- Resident                     Enter the total amount of taxable pensions and
+        Return)                              annuities received on this line.        Pensions and
+                              annuities that are taxable as early or excess
+        Enter the income or loss from activities reported on
+                              distributions under the Federal Internal Revenue
+        Federal Schedule E on this line. If the amount
+                              Code (see Federal Form 5329) do not qualify for
+        reported is different than the amount reported for
+                              exemption from Mississippi income tax. Such income
+        federal purposes then attach a reconciliation. If you
+                              should be reported on this line as taxable income.
+        enter the federal amount on this line, but there is a
+                              Separation pay is not retirement income and does not
+        difference between Mississippi and federal amounts,
+                              qualify for exemption. Deferred compensation plan
+        enter the adjustment on Form 80-108, Schedule N.
+                              distributions received prior to attainment of retirement
+        The Federal Schedule E must be attached to your
+                              age and/or service requirements are taxable for
+        return.
+                              Mississippi purposes and should be reported on this
+                              line. Do not report Social Security benefits, annuity
+Line 41: Farm Income or Loss (Line 42, Non-Resident
+                              benefits received under the Federal Railroad
+         Return)                              Retirement Act, or retirement income on this line.
+        Enter the net farm income or loss on this line. If you                 Social Security benefits, Railroad Retirement
+        are a farmer or rent your farm on shares, attach                       benefits, and retirement income from federal, state,
+        Federal Schedule F to your tax return.                              and private retirement systems are exempt in total.
+        If the amount reported is different than the amount
+                              Line 46: Unemployment Compensation (Line 47, Non-
+        reported for federal purposes then attach a
+                              Resident Return)
+        reconciliation. If you enter the federal amount on this
+        line but there is a difference between Mississippi and                 Enter from Form(s) 1099-G the amount of
+        federal amounts, enter the adjustment on Form 80-                      unemployment compensation received in 2021.
+        108, Schedule N.                              Unemployment compensation is taxable for
+                              Mississippi income tax purposes. Complete Form 80-
+        Farm losses claimed by persons who do not devote
+                              107.
+        full time to farming will not be allowed unless such
+        person can clearly establish the fact that he is in the
+        business of farming for gain or profit.                        Line 47: Other Income or Loss (Line 48, Non-Resident
+                              Return)
+Line 42: Interest Income (Line 43, Non-Resident                              Enter the amount from Form 80-108, Part V, Line 10
+        Return)                              (Schedule N).
+        Complete Form 80-108, page 1, Schedule B, lines 1
+        through 3. Enter interest received or credited to your         Line 48: Total Income or Loss (Total Income or Loss on
+        account during the tax year on bank deposits, notes,                    Non-Resident Return, line 49)
+        mortgages, and corporation bonds. Interest on bonds                    Add lines 37 through 47. Enter the total on this line.
+        is considered income when received or credited.
+        Interest income from obligations of the U.S.                           Non-Resident Return: Add lines 38 through 48 of
+        Government, the State of Mississippi and subdivisions                  both columns "Total Income From All Sources" and
+        thereof is exempt. Interest on obligations of other                    “Mississippi Income ONLY". Enter the totals on this
+        countries, states, cities, or political subdivisions                   line.
+        outside of Mississippi is taxable.
+
+                              11
+                              of any interest penalty you were charged because you
+ADJUSTMENTS                              withdrew funds from your timesavings deposit before
+                              its maturity. The amount of such penalty is deductible.
+Non-Resident Return: On Form 80-205, married individuals
+with separate incomes electing to file a combined return (both           Line 52: Alimony and Separate Maintenance Paid (Line 53,
+spouses having earned income) must combine their                              Non-Resident Return)
+adjustments beginning with line 50 and continue throughout
+the schedule to determine “Total Income from All Sources”                        Alimony payments you made are deductible to the
+and “Incomes Earned in Mississippi Only”.                              extent allowable for federal income tax purposes.
+                              Include the name, social security number, state of
+If the adjustment to income is not listed in lines 50 through 64,
+                              residency of the individual to whom the alimony was
+then the adjustment must be reported on Form 80-108,
+                              paid and date of divorce. If you paid more than one
+Schedule N. An adjustment in this section requires attachment
+                              individuals alimony payments, attach a supplemental
+of a schedule or other detailed explanation. You must give a
+                              schedule and enter the total on this line.
+description of the adjustment and enter the figure as a negative
+amount on Schedule N. Our system will not read amounts                          Note: Per the Tax Cut and Jobs Act, alimony and
+from attached statements.                              separate maintenance payments are no longer
+Prorate: On Form 80-205, non-resident or part-year residents                    deductible for any agreement executed or modified
+not reporting total income to Mississippi are entitled to claim                 after December 31, 2018.
+that portion of certain adjustments in the ratio that income from               Non-Resident Return: See note above concerning
+sources within Mississippi (Line 49, Mississippi Only Income)                   proration.
+bears to the total income from all sources (line 49, Total
+Income From All Sources). The ratio determined cannot
+exceed 100%. Adjustments that must be prorated are noted                 Line 53: Moving Expense (Line 54, Non- Resident Return)
+in the applicable summaries on lines 50 through 63.                             You may deduct moving expenses as an adjustment to
+  Example: John and Mary Johnson moved from Arkansas                            gross income to the extent allowable for federal
+  to Mississippi on military orders in October of 2021.                         income tax purposes. Attach a copy of the Federal
+  Together they had $2,000 of qualified unreimbursed                            Form 3903.
+  moving expenses. In completing the return, John and Mary                      Non-Resident Return: See note above concerning
+  had total income of $50,000 (line 49, left column) and total                  proration.
+  Mississippi income of $20,000 (line 49, right column). On
+  line 54, moving expense, the $2,000 of qualified                       Line 54: National Guard and Reserve Pay (Line 55, Non-
+  unreimbursed moving expenses is entered in the left                             Resident Return)
+  column. On line 54, moving expense, $800 ($2,000 X
+  (20,000/50,000)) is entered in the right column (Mississippi                   Enter the lesser of the National Guard or Reserve pay
+  column).                              or the $15,000 statutory exclusion per taxpayer.
+                              Report National Guard or Reserve pay on line 54 (line
+Line 49: Payments to an IRA (Line 50, Non-Resident                              55, Non-Resident Return).
+         Return)
+                              Line 55 and Line 56: MPACT - Mississippi Prepaid
+         You may deduct payments to an IRA to the extent that                    Affordable College Tuition Program AND/OR
+         such payments are deductible for federal income tax                     MACS - Mississippi Affordable College Savings
+         purposes. Use the worksheet in your federal income                      (Line 56 and Line 57, Non-Resident Return)
+         tax instructions to figure your deduction for payments
+         to an IRA.                              Enter the prepaid tuition contract (MPACT) costs you
+                              paid during 2021 to the Mississippi Treasury
+         Non-Resident Return: See note above concerning                          Department on behalf of a student beneficiary and/or
+         proration.                              the amount contributed to a MACS Program account on
+                              behalf of a qualified beneficiary. Under the MACS
+Line 50: Payments to Self-Employed SEP, SIMPLE, and                              Program, the maximum annual contribution deductions
+         Qualified Plans (Line 51, Non-Resident Return)                          are $20,000 for joint filers and $10,000 for single and
+         You may deduct contributions to Self-Employed                           other filers. Contributions must be made on or before
+         Retirement Plans to the extent that such                              the deadline for making contributions to an IRA under
+         contributions are deductible for federal income tax                     federal law for such years (by the due date of the
+         purposes. If the contributions or any parts thereof                     return, not including extensions). Only amounts
+         are not deductible for federal income tax purposes,                     contributed to these programs are excluded from
+         they are not deductible for Mississippi income tax                      Mississippi income.
+         purposes.
+                              Line 57: Self-Employed Health Insurance Deduction
+         Non-Resident Return: See note above concerning                           (Line 58, Non-Resident Return)
+         proration.
+                              Enter the amount of the Self-Employed Health
+                              Insurance Deduction you claimed on your federal
+Line 51: Interest Penalty on Early Withdrawal of Savings                         income tax return.
+         (Line 52, Non-Resident Return)
+                              Non-Resident Return: See note above concerning
+         Federal Form 1099-INT given to you by your bank or
+                              proration.
+         savings and loan association will show the amount
+                              12
+Line 58: Health Savings Account Deductions (Line 59,                            Any amount withdrawn that went to pay unqualified
+         Non-Resident Return)                              expenses should be reported on Form 80-108, Part V,
+                              Line 2 (Schedule N).
+        Enter the amount deposited into a health savings
+        account plus any accrued interest as defined in the                     Non-Resident Return: See note above concerning
+        Health Savings Account Act. Any amounts withdrawn                       proration.
+        other than for the purpose of paying qualified medical
+        expenses or to procure health coverage shall be
+                              Line 62: Agricultural Disaster Program Compensation
+        included in gross income.
+                              (Line 63, Non-Resident Return)
+        Non-Resident Return: See note above concerning                          Enter the amount of compensation received from an
+        proration.                              agricultural disaster program.
+
+Line 59: Catastrophe Savings Account Deductions                              Non-Resident Return: See note above concerning
+         (Line 60, Non-Resident Return)                              proration.
+
+        Enter the amount deposited into a catastrophe                   Line 63: Mississippi Achieving a Better Life Experience
+        savings account plus any accrued interest as defined                     (ABLE) Act Deduction (Line 64, Non-Resident
+        in the Catastrophe Savings Account Act. A taxpayer                       Return)
+        can have a Catastrophe Savings Account established
+        to (1) help pay the insurance deductible under an                       Enter the amount deposited into an ABLE savings
+        insurance policy for the taxpayer's legal residence                     account. Any amounts withdrawn other than for the
+        that covers hurricane, flood, windstorm, or other                       purpose of paying qualified disability-related
+        catastrophic event damage, (2) to help pay expenses                     expenses shall be included in gross income in the
+        not covered by the insurance policy after the                           year of withdrawal. Additional information regarding
+        deductible is paid, and (3) to help pay self-insured                    ABLE accounts may be obtained by visiting the
+        losses for the taxpayer's legal residence.                              Mississippi Department of Rehabilitation website at
+                              www.mdrs.ms.gov/Pages/able-act.aspx.
+        The amount of contributions allowed as a
+        deduction is subject to the following limitations:                      Non-Resident Return: See note above concerning
+                              proration.
+        •   If insurance deductible is less than or equal to
+            $1,000, the contribution is limited to $2,000
+                              Line 64: Total Adjustments to Gross Income (Line 65,
+        •   If the insurance deductible is greater than                          Non-Resident Return)
+            $1,000, the contribution is limited to the lesser of
+            $15,000 or twice the amount of the deductible                       Add lines 49 through 63 (lines 50 through 64, Non-
+                              Resident Return). If the adjustment to income is not
+        •   For self-insured individuals who choose not to                      listed on lines 49 through 63 (lines 50 through 64,
+            obtain insurance, the contribution is limited to                    Non-Resident Return), then the adjustment must be
+            $350,000 but may not exceed the value of the                        reported on Form 80-108, Schedule N. You must give
+            legal residence.                              a description of the adjustment and enter the figure
+                              as a negative amount. Our system will not read
+       Any amount withdrawn that paid for unqualified                           amounts from attached statements.
+       expenses should be reported on Form 80-108, Part
+       V, Line 3 (Schedule N).
+                              Line 65: Mississippi Adjusted Gross Income
+        Non-Resident Return: See note above concerning
+                              Subtract line 64 from line 49. Enter the total here and
+        proration.                              on line 13, page 1 of Form 80-105.
+
+Line 60: Self-Employment Tax Deduction (Line 61, Non-                   Non-Resident Return Only (Lines 66 and 67):
+         Resident Return)
+        You may deduct from gross income an amount                      Line 66: Total Adjusted Gross Income from ALL Sources
+        equal to fifty percent (50%) of the federal self-                        and Mississippi Adjusted Gross Income
+        employment taxes imposed. Enter the amount of the                       Subtract line 65 from line 49 and carry the Mississippi
+        self-employment tax deduction calculated based on                       Only Income to line 13a. Carry the Total Income from
+        what you claimed on your federal income tax return.                     All Sources to line 13b. These are the amounts you
+        If applicable, the Federal Schedule SE must be                          will use to calculate the ratio on line 13c. Carry the
+        attached to your return.                              Mississippi Only Income to line 16.
+        Non-Resident Return: See note above concerning
+        proration.                              Line 67: Total for Married – Filing Combined Return
+                              If you are Married-Filing Combined Return, split the
+Line 61: First-Time Home Buyer Savings Account (Line                            Mississippi Adjusted Gross income from line 65
+         62, Non-Resident Return)                              according to ownership between Taxpayer and
+                              Spouse. Enter the amounts for Taxpayer and Spouse
+        Enter the amount deposited into a first-time home                       on page 1, line 16 of Form 80-205.
+        buyer savings account plus any accrued interest.
+
+
+                              13
+                              Line 13a: Mississippi Adjusted Gross Income
+NON-RESIDENTS AND PART-YEAR RESIDENTS
+                              Complete the Schedule of Income on page 2 of your
+Unless otherwise stated, the line item instructions provided                     return to compute your total Mississippi income.
+below are generally the same for both the Resident and the                       Enter the amount from the “Mississippi Income Only”
+Non-Resident returns; however, lines 13 through 15 differ on                     column on page 2, line 66.
+the Non-Resident Return from the Resident Return. The
+following instructions are specific for Form 80-205 only.              Line 13b: Total Adjusted Gross Income
+Lines 13 through 15                              Enter the amount for the adjusted “Total Income
+In order to complete lines 13 through 15 of Form 80-205, the                     From All Sources” on page 2, line 66. An adjustment
+Exemption and Deduction (Standard or Itemized) must be                           claimed on this line requires an attachment of a
+prorated according to the ratio of Mississippi income to total                   schedule or other detailed explanation of the
+income of taxpayer and spouse from all sources. Complete                         adjustment.
+page 2 in order to complete lines 13 through 15.
+                              Line 13c: Ratio
+Non-Resident individuals are allowed the same personal and
+additional exemptions authorized for resident individuals.                       Divide the amount on line 13a by the amount on line
+However, the full amount of the exemptions is intended for                       13b and enter the result here. The ratio or
+individuals (residents) reporting total income to Mississippi,                   percentage cannot exceed 100%. This is the
+regardless of the source.                              percentage or ratio you will use to prorate the
+                              allowable deductions (line 14) and exemptions (line
+Mississippi law provides that non-resident individuals not                       15).
+reporting total income are entitled to a deduction of that
+portion of the personal and additional exemptions in the ratio         Line 14a: Itemized Deductions or Standard Deductions
+that income from sources within Mississippi bears to the total
+net income from all sources. The ratio determined cannot                         You may choose to either itemize individual non-
+exceed 100%.                              business deductions or claim the standard deduction
+                              for your filing status, whichever produces the greater
+If the total income of the taxpayers, including husband and                      tax benefit. Refer to the table on page 5 for the
+wife, is not reportable to Mississippi, the personal                             standard deduction amounts allowed.
+exemptions must be reduced on an income ratio. Only the
+Mississippi income is taxable for Mississippi income tax                         Enter the amount of your standard deduction or
+purposes, but total income must be declared for the proration                    itemized deductions on this line. Non-resident and
+of exemptions and deductions.                              part-year resident individuals must prorate their
+                              itemized or standard deductions in the ratio of
+If married, with one spouse a resident and the other a non-                      Mississippi income to total income from all sources.
+resident, the personal exemption of the resident individual
+shall be prorated on the same basis as if both husband and
+                              Line 14b: Mississippi Itemized or Standard Deduction
+wife were non-residents having net income from within and
+without the State of Mississippi.                              Multiply the amount on line 14a by the ratio on line
+                              13c and enter the total here. This is your allowable
+Part-Year Residents: An individual who is a resident of
+                              deduction amount. Carry this total to line 17.
+Mississippi for only a part of the tax year by reason of either
+moving into the state or moving from the state shall be allowed
+the same personal and additional exemptions as authorized              Line 15a: Total Exemption
+for resident individuals. However, the part-year resident shall                  Enter the amount of exemption claimed on line 12.
+likewise prorate his, her, or their personal and additional                      If filing Married - Filing Separate, use half the amount
+exemptions on the same basis as provided above for a non-                        reported on line 12.
+resident having net income from within and without the state.
+Standard Deduction: Proration of the standard deduction is             Line 15b: Mississippi Exemption
+required of non-residents and part-year residents for the same                   Multiply the amount on line 15a by the ratio on line
+reasons and subject to the same limitations as described                         13c and enter the total here. This is your allowable
+above. If you elect to claim the standard deduction, in lieu of                  exemption amount. Carry this amount to line 18.
+itemizing personal deductions (Schedule A), and your total
+income is not taxable for Mississippi income tax purposes, it
+is necessary to prorate the deduction.                              FORM 80-107
+Itemized Deductions: Proration of the itemized deductions is
+required of non-residents and part-year residents for the same         Do not include W-2G income or withholding on this form.
+reasons and subject to the same limitations as described               Form 80-107, Income/Withholding Tax Schedule, is a
+above. If you elect to claim itemized personal deductions              summary of all Mississippi taxable income and withholding
+(Schedule A) in lieu of claiming the standard deduction, and           information, which includes any W-2(s), 1099(s) and/or K-1(s)
+your total income is not taxable for Mississippi income tax            you received. You must complete this form even if you have
+purposes, it is necessary to prorate the deduction. Mississippi        no Mississippi withholding. If more than four W-2(s), 1099(s)
+part-year residents are authorized to claim only the itemized          and/or K-1(s) were issued to you, attach as many additional
+deduction expenses incurred while a Mississippi resident.              Form 80-107s as needed. All original W-2(s), 1099(s) and/or
+Mississippi taxes and gaming losses must be subtracted                 K-1(s) must be attached to the return. Please include Form
+from Mississippi itemized deductions.                              80-107 with all amended individual income tax returns filed.
+                              14
+Note: Gambling winnings reported on a W-2G, 1099, or other                          Note: Per the Tax Cuts and Jobs Act, there is a
+informational return from Mississippi casinos are subject to a                      $10,000 limitation ($5,000 if married filing separately)
+three percent (3%) non-refundable income tax. The casinos                           on this deduction.
+withhold the tax at the time of payout.
+                              Line 4: Interest Paid
+The amount withheld is non-refundable to the taxpayer.
+                              Federal income tax limitations with regard to interest
+Section 27-7-901 of the Mississippi Code provides that the
+                              expense apply fully to Mississippi income tax. Enter
+amount of winnings reported on the W-2G, 1099 or other
+                              only interest expense deductible for federal income
+informational return from Mississippi casinos are not included
+                              tax purposes. Enter the amount from Federal Form
+in Mississippi income and no income tax credit is allowed for
+                              1040, Schedule A.
+the amount of withholding.
+A non-resident taxpayer with only Mississippi gambling                     Line 5: Charitable Contributions
+winnings and/or losses should not file a Mississippi tax
+return. The document provided by the casino is considered                           You can deduct contributions to organizations that
+the income tax return for this type of Mississippi income and                       are religious, charitable, educational, scientific, or
+therefore is proof that the tax was paid to Mississippi.                            literary in purpose. The amounts you deduct are
+                              subject to the federal limitations. Enter the amount
+                              from Federal Form 1040, Schedule A.
+  FORM 80-108
+                              Line 6: Casualty and Theft Losses
+Information for completing Schedule A is transferred from
+                              Casualty and theft losses are only allowable for
+Federal Form 1040 Schedule A. If you filed your federal
+                              losses attributable to federally declared disaster
+return using the standard deduction and wish to itemize
+                              areas. A casualty or theft loss is computed on the
+deductions for Mississippi purposes, please use the Federal
+                              same basis and subject to the same limitations as
+Form 1040 Schedule A as a worksheet and transfer the
+                              provided under federal law. Use federal instructions
+information from the specific lines indicated to the Mississippi
+                              included with your federal tax return to determine the
+Schedule A.
+                              amount loss. Federal Form 4684 must be attached.
+                              Enter the amount from Federal Form 1040, Schedule
+SCHEDULE A – ITEMIZED DEDUCTIONS                              A.
+
+Individual taxpayers may elect to either itemize their individual          Lines 7a through 7c: Other Miscellaneous Deductions
+nonbusiness deductions or claim a standard deduction. If your
+itemized personal deductions are greater than the standard                          Other miscellaneous expenses not subject to the 2%
+deduction for your filing status (see instructions for line 14), it                 federal adjusted gross income limit are deductible on
+                              line 7. Refer to federal instructions to determine type
+will be to your advantage to complete and file Schedule A. If
+                              and amount. Enter the amount from Federal Form
+the standard deduction for your filing status is greater than
+                              1040, Schedule A. Mississippi gaming losses are
+the amount of itemized deductions you can substantiate, it is                       not deductible and should be subtracted on line
+to your advantage to claim a standard deduction.                              7b.
+
+Line 1: Federal Adjusted Gross Income                              Line 8: Mississippi Itemized Deductions
+         Enter the amount reported on Federal Form 1040,                            Add the total amounts for lines 2 through 7 (2c, 3c, 4,
+         line 11.                              5, 6 and 7c).
+
+Lines 2a through 2c: Medical and Dental Expenses
+         The instructions included with your federal return                SCHEDULE B – INTEREST AND DIVIDEND INCOME
+         should be used in determining your medical
+         deduction. You should base your 7.5% limitation,                  Report any interest you received or that was credited to your
+         line 2b, on your federal adjusted gross income from               account so you could withdraw it. Examples are interest on
+         your federal income tax return. Enter the amounts                 savings or other bank accounts, interest on a promissory note,
+         from Federal Form 1040, Schedule A. Subtract 7.5%                 a mortgage, or a corporate bond or debenture, interest on
+         of Federal AGI on line 2b.                              state obligations other than the State of Mississippi or
+                              subdivisions thereof, etc. Interest income from obligations of
+         If line 2b is more than line 2a, enter zero on line 2c.           the United States Government and the State of Mississippi and
+                              subdivisions thereof is exempt.
+Lines 3a through 3c: Taxes Paid
+                              Line 1: Interest Income
+         State income taxes paid or any other taxes
+         allowed in lieu of federal purposes including                              Enter the total amount of interest income reported on
+         withholding taxes on Mississippi gaming                              Federal Form 1040, Schedule B, line 2.
+         winnings, are not deductible as an itemized
+         deduction. These amounts should be subtracted on                  Line 2: Amount of Mississippi Non-taxable Interest
+         line 3b. Also, you cannot deduct federal income tax
+         or Social Security tax. Enter the amounts from                             Enter the amount of Mississippi non-taxable interest
+         Federal Form 1040, Schedule A (Section 27-7-                              received on obligations of the United States or
+         17(3)(a)(i)).                              Mississippi or political subdivision from line 1.
+                              15
+Line 3: Total Mississippi Interest                              line 3).
+          Subtract line 2 from line 1. Enter the total here and              •    Any differences between federal and state taxable
+          on Form 80-105, line 42 or Form 80-205, line 43.                        income such as when the net profit or loss from a
+                              business (Schedule C) is different due to bonus
+Dividend Income                              depreciation adjustments. Attach a copy of Form 80-
+                              108 to your return.
+ Report all dividend income received regardless of the
+ amount. Include cash and the value of stock, property or                ALL INDIVIDUALS FILING FEDERAL SCHEDULES C, C-
+ merchandise you received as a dividend. The payer should                EZ, E, AND/OR F MUST INCLUDE A COPY OF EACH
+ send you a Form 1099-DIV.                              SCHEDULE AND MUST COMPLETE THIS SCHEDULE.
+ Dividends Include:
+ • Ordinary dividends - See Form 1099-DIV, Box 1a.                         INCOME TAX CREDITS
+ • Qualified dividends – See Form 1099-DIV, Box 1b.
+                              General restrictions exist on the use of income tax credits on
+ • Nontaxable distributions – Some distributions are non-                a Mississippi individual income tax return. Most often these
+   taxable because they are a return of your cost. They will             credits will be passed through from an entity filing a
+   not be taxed until you recover your cost. You must reduce             Mississippi Partnership or S Corporation tax return.
+   your cost by these distributions. After you recover your
+   cost, you must report these dividends as capital gains.               The following will show the maximum credit allowed. Some
+                              of the credits do allow the unused portion to be carried
+ Note: For capital gain distributions reported on Form 1099-             forward for a period of time. If a taxpayer has more than one
+ DIV, if you have other capital gains or losses, enter your              credit and/or more than one type of credit, the credits may
+ capital gain distributions on Federal Schedule D. If you do             be used in any sequence so as to obtain the greatest tax
+ not need Federal Schedule D to report any other gains or                savings. Form 80-401 must be attached to your income tax
+ losses, report capital gain distributions on line 39 of Form 80-        return. If more than four income tax credits are claimed,
+ 105 or line 40 of Form 80-205.                              attach a supplemental schedule and enter the total on line 1
+                              of Form 80-401.
+ Line 4: Total Dividend Income                              Ad Valorem Inventory Tax Credit
+ Enter the total amount of dividend income received.                     For the 2016 taxable year and each taxable year thereafter,
+                              the tax credit of the taxpayer shall be the lesser of the amount
+ Line 5: Amount of Nontaxable Distributions                              of the ad valorem taxes paid or the amount of income taxes
+                              due that are attributable to each location. This credit can be
+           Enter the amount of distributions included in line 4          acquired in two ways, the first would be from a pass-through
+           above which would not be taxable for Mississippi              entity and the second from a business whose income is
+           purposes (for example, interest on federal                    being reported using a Schedule C in the individual tax
+           obligations included with dividends reported).                return (if the credit is from a Schedule C then attach a copy
+                              of the ad valorem tax bills). This credit is calculated as
+ Line 6: Dividends for Mississippi                              follows: multiply the net income passing through from the
+                              entity or the income off the Schedule C by the effective tax
+           Subtract line 5 from line 4. Enter the result on Form         rate/rates (starting at your highest effective tax rate then
+           80-105, lines 42 and 43 or Form 80-205, lines 43              work down if some of the business income is taxed at 4%
+           and 44.                              and/or 3%). Any unused credit may be carried over for five
+                              years. Any expenses on which the credit is calculated must
+                              be added back to taxable income.
+ SCHEDULE N – OTHER INCOME (LOSS) AND
+ SUPPLEMENTAL INCOME                              Jobs Tax Credit; National or Regional Headquarters
+                              Credit; Research and Development Skills Credit
+ Schedule N is used to report income or loss not reflected
+                              These credits combined are limited to 50% of the income tax
+ elsewhere on this return such as Non-Mississippi gambling
+                              that is attributable to income derived from operations in the
+ winnings, prizes and awards, net operating loss carry
+                              state for a year. The allowable credit is calculated as follows:
+ forwards, etc. Explain the nature and source of each income
+                              multiply the net income passing through from the entity by
+ or loss item. If the adjustment to income is not listed in lines
+                              the effective tax rate/rates (starting at your highest effective
+ 49 through 63 (lines 50 through 64, Non-Resident Return),
+                              tax rate then work down if some of the business income is
+ then the adjustment must be reported on Schedule N. You
+                              taxed at 4% and/or 3%); then multiply by the 50% limitation.
+ must give a description of the adjustment and enter the figure
+                              Any unused credit may be carried over for 5 years.
+ as a negative amount. The system will not read amounts from
+ attached statements.                              Mississippi Revenue Bond Service
+ Attach an explanation of your entries for this line. Additional         Employees whose wages have been assessed to help pay
+ items that may also be reported here on Schedule N are:                 for Business Finance Corporation issued bonds which
+                              created their jobs, may claim a credit against their income
+      •    Any amount withdrawn from a first-time home buyer             taxes. Job Development Assessment Fee amounts are
+           savings account that was for unqualified expenses             shown in the city or local income tax withholding block on the
+           (enter on line 2).                              W-2 form, with the word “RED” for the city or local name.
+                              Credit amounts which exceed the tax due are not refundable
+      •    Any amount withdrawn from a Catastrophe Savings               and may not be carried forward to another tax year.
+           Account that was for unqualified expenses (enter on
+                              16
+Reforestation Tax Credit                              Biomass Energy Investment Credit
+The reforestation tax credit is based on the costs incurred for             A credit is allowed for eligible facilities equal to five (5%) of
+certain approved reforestation practices and is equal to the                investments made in the initial establishment of the facility.
+lesser of fifty percent (50%) of the actual cost of approved                An eligible facility is a new facility that creates at least twenty
+practices, or fifty percent (50%) of the average cost of                    (20) full time jobs with a minimum investment from private
+approved practices as established by the Mississippi Forestry               sources of $50,000,000.00 and produces electric energy
+Commission. The maximum amount of credit that may be                        from biomass. The credit shall commence within two (2)
+utilized in any one (1) taxable year shall not exceed the lesser            years from the date the facility becomes operational and may
+of $10,000.00 or the amount of income tax imposed upon the                  be carried forward for five (5) consecutive years. The credit
+eligible owner for the taxable year reduced by the sum of all               is limited to fifty percent (50%) of the total state income tax
+other credits allowable to the eligible owner (except for                   liability.
+withholding credits, estimated tax payments, and/or credit for
+tax paid to another state). The maximum dollar amount of                    Wildlife Land Use Credit
+credit that may be utilized by an eligible owner during his                 A state income tax credit is allowed that provides a $5.50 per
+lifetime is $75,000.00 in the aggregate. Any unused portion                 acre tax credit for certain taxpayers that allow land to be used
+of the credit may be carried forward to succeeding tax years                as a natural area preserve, wildlife refuge, wildlife
+until the maximum lifetime limit of $75,000.00 has been                     management area or public outdoor recreation area. Land
+reached.                              must first be approved to be suitable for the uses listed above
+                              by the Mississippi Commission on Wildlife, Fisheries and
+Generally, reforested acreage on which the eligible owner                   Parks. Any unused credit amount may be carried forward for
+receives any state or federal cost share assistance funds to                five (5) years from the close of the taxable year in which the
+defray the cost of an approved reforestation practice is not                land was approved for such a use.
+eligible for the credit, unless the eligible owner's adjusted
+gross income is less than the federal earned income credit                  Prekindergarten Credit
+level. Any expenses on which the credit is calculated must be               A credit is available for qualified prekindergarten program
+added back to taxable income.                              support contributions paid to approved providers, lead
+                              partners or collaboratives not to exceed One Million Dollars
+Child Adoption Credit                              ($1,000,000.00) by any individual, corporation or other entity
+An income tax credit is available up to $5,000.00 for qualified             having taxable income during any calendar year. In order to
+adoption expenses paid or incurred during the tax year for                  qualify for this credit, the amount of the qualified
+each child legally adopted by a taxpayer. The credit may be                 prekindergarten program support contributions paid shall be
+claimed for the tax year in which the adoption becomes final                approved by the State Department of Education. Any
+and any unused credit may be carried forward for three (3)                  unused portion of the credit may be carried forward for three
+years.                              (3) years.
+Historic Structure Rehabilitation Credit                              Veterans Employee Credit
+An income tax credit is available in an amount equal to twenty-             An income tax credit is available to a taxpayer who employs
+five (25%) of the total costs and expenses in rehabilitating                a person who is a new hire employed after January 1, 2015
+eligible property certified as a historic structure or structure in         and is an honorably discharged veteran, as defined in Title
+a certified historic district. The taxpayer may elect to claim a            38 of the United States Code. The new hire employed must
+rebate of seventy-five (75%) of the amount that would be                    have served on active duty in the Armed Forces of the United
+eligible to claim in lieu of claiming the credit. The rebate shall          States on or after September 11, 2001 and has been
+be subject to approval by the Department of Archives and                    unemployed for six (6) consecutive months immediately prior
+History and shall be redeemed with the Department of                        to being employed by the taxpayer. The credit should be for
+Revenue for an immediate cash payment. A taxpayer                           an annual amount equal to ten percent (10%) of the annual
+claiming a credit instead of a rebate shall claim the credit on             wages (as defined in §27-7-303) paid to each person
+the income tax return for the tax year for which the credit is              employed or Two Thousand Dollars ($2,000.00), whichever
+certified. Not-for profit entities are not eligible for this credit.        is the lesser, for each person employed for five (5) years.
+The Mississippi Department of Archives and History is                       Any tax credit claimed under this section but not used in any
+responsible for certifying the amount of the eligible costs and             taxable year may be carried forward for five (5) consecutive
+expenses and whether the rehabilitation is consistent with set              years from the close of the tax year in which the credits were
+standards. Once you have received certification of eligibility              earned. The tax credit shall not exceed One Million Dollars
+from MDAH, the certification should be attached to the income               ($1,000,000.00). The repeal date for this credit was
+tax return on which the credit is claimed. Effective July 1,                December 31, 2018.
+2020, House Bill 1729 extended the date of credit to
+December 31, 2030.                              Qualifying Charitable Contribution Credit Approved by
+                              DOR
+Long Term Care Credit                              A credit is available for donations made to a qualifying
+A credit is available against individual income taxes for                   charitable organization which is defined as an organization
+premiums paid during the taxable year for certain qualified                 exempt under Section 501(c)(3) of the Internal Revenue
+long-term care insurance policies as defined in Section                     Code or a designated community action agency that receives
+7702B of the Internal Revenue Code. The credit available is                 community services block grant program monies pursuant to
+twenty-five percent (25%) of premiums paid during the                       42 USC 9901. The credit is the lesser of four hundred dollars
+taxable year not to exceed $500.00 or the taxpayer’s income                 ($400.00) or the amount of contribution in any taxable year
+tax liability, whichever is less for each individual qualified              for a single individual, or the lesser of eight hundred dollars
+long-term care insurance policy. No carry forward is allowed                ($800.00) or the amount of the contribution in any taxable
+for any unused portion. If more than one person is carried on               year for a married couple filing a joint return. If a married
+the same policy, credit is only available for that one policy.              couple chooses to file separate returns for a taxable year,
+                              17
+each may claim only one-half (1/2) of the tax credit that              qualified contribution shall be two hundred thousand dollars
+would have been allowed for a joint return. Any unused                 ($200,000.00). The total qualified contributions from any
+credit amount may be carried forward for five (5) consecutive          qualified taxpayer eligible for the tax credit shall be two
+taxable years. This credit is in lieu of the charitable                hundred thousand dollars ($200,000.00) per year. The
+contribution deduction claimed on Form 80-108 (Federal                 aggregate amount of tax credits shall not exceed five hundred
+Schedule A). The total amount of tax credits that may be               thousand dollars ($500,000.00) in any one (1) calendar year.
+allowed in any calendar for this credit and the Foster Care            You may visit our web site at www.dor.ms.gov for more
+Charitable Credit shall not exceed three million dollars               information on other credits and their limitations.
+($3,000,000.00). To find out how to claim the credit, visit
+https://www.dor.ms.gov/individual/qualifying-charitable-
+organizations
+
+
+Qualifying Foster Care Charitable Credit Approved by
+DOR
+Effective January 1, 2019, a credit is available for
+donations made to a qualifying foster care charitable
+organization which is defined as an organization that each
+operating year provides services to at least one hundred
+(100) qualified individuals in this state and spends at
+least fifty percent (50%) of its budget on services to
+qualified individuals in this state. The organization must
+be exempt under Section 501(c)(3) of the Internal
+Revenue Code.
+The credit is the lesser of (1) five hundred dollars ($500.00)
+or the amount of the contribution in any taxable year for a
+single individual or (2) the lesser of one thousand dollars
+($1,000.00) or the amount of the contribution in any taxable
+year for a married couple filing a joint return. If a married
+couple chooses to file separate returns for a taxable year,
+each may claim only one-half (1/2) of the tax credit that
+would have been allowed for a joint return. Any unused
+credit amount may be carried forward for five (5)
+consecutive taxable years.
+This credit is in lieu of the charitable contribution deduction
+claimed on Form 80-108 (Federal Schedule A). A copy of
+the letter issued by the charitable organization must be
+attached to the return. The total amount of tax credits that
+may be allowed in any calendar year for this credit and
+the Charitable Contribution Credit shall not exceed three
+million dollars ($3,000,000.00).
+Effective January 1, 2020, House Bill 1729 reduced the
+aggregate amount of credits allowed for calendar year
+2021 and each calendar year thereafter to one million
+dollars ($1,000,000.00). To find out how to claim the credit
+please visit   https://www.dor.ms.gov/individual/qualifying-
+charitable-organizations
+Endowment Fund Charitable Credit
+Effective January 1, 2019, a credit is available for charitable
+gifts made by taxpayers to endowed funds held
+by community foundations in Mississippi; which is defined
+as an entity that is exempt from federal income taxation
+under Section 501(c)(3) of the Internal Revenue Code
+that is recognized by the Mississippi Association of
+Grantmakers as meeting certain requirements. “Endowed
+fund” is defined as a fund held in a qualified community
+foundation that provides benefit to charitable causes in
+Mississippi that is intended to exist in perpetuity. An
+endowed fund my include, but is not limited to, donor-
+advised funds, community foundation affiliate funds,
+field-of-interest funds, agency funds and designated
+organizational funds. A credit is allowed in an amount
+equal to twenty-five percent (25%) of a qualified
+contribution to an endowed fund at a qualified community
+foundation, subject to the following (as defined in
+§27-7-207):                              18
+The minimum amount of a qualified contribution shall be
+one thousand dollars ($1,000.00). The maximum amount
+of a
+GENERAL INFORMATION
+
+                              third party access are found under the "Other Taxpayers'
+     ELECTRONIC FILING                              Accounts" tab in TAP. For more information on TAP, visit our
+                              website at www.dor.ms.gov.
+The Department of Revenue offers several electronic filing
+methods to make filing returns easier. The advantages of filing
+electronically are:                              WHO MUST SIGN?
+1.       Faster
+2.       Convenient                              You must sign your tax return. The return is not considered
+3.       Easier                              legal until you sign and date it. If you and your spouse are filing
+4.       More accurate                              a joint or combined return, both of you must sign even if only
+5.       Some are even FREE!!!                              one had income. If your return was prepared by someone else,
+                              that person must sign the return as the preparer. No refunds
+                              will be made unless the return is properly signed.
+Federal/State Electronic Filing Program: Your professional
+tax practitioner can file both your federal and state returns by
+using the E-File program. Returns are more accurate and
+refunds are much faster when you file electronically. An                TAX PAYMENTS
+approved transmitter must sign Form 80-115 (MS8453),
+Mississippi State Declaration for Electronic Filing. Ask your      The total tax due on the return must be paid in full no later than
+tax preparer about electronic filing!                              the 15th day of the 4th month after the end of the tax year.
+                              Payment Options:
+Federal/State On-Line Filing Program: You can file your tax
+return from the convenience of your home computer by                • On-line Payments: To pay on-line, go to www.dor.ms.gov,
+purchasing a computer program from a store or the internet.           click on Taxpayer Access Point (TAP) and follow the
+Visit our website at www.dor.ms.gov for additional information        instructions. Users are able to make estimated payments
+on how to file Mississippi returns on-line and how to access          on-line without a DOR account or a TAP login.
+approved on-line software providers.                              • Check or Money Order Payments (Payments Not
+Updates to the Electronic Filing Program and other updated            Submitted with the Return): To pay by check or money
+filing information can be accessed through our website at             order, complete the payment voucher (Form 80-106), make
+www.dor.ms.gov. The Department of Revenue notifies your               the check or money order payable to the Department of
+transmitter that your return has been received and accepted.          Revenue and mail both to P.O. Box 23192 Jackson, MS
+                              39225-3192. Write your identification number on the check
+Direct Deposit: Have your tax refund deposited directly into          or money order. DO NOT send cash through the mail.
+your checking or savings account. This is available for
+Individual Income Tax Returns that are filed using the E-File
+Program. Returns must be filed electronically through an                INSTALLMENT AGREEMENT
+approved tax preparer or through an on-line service provider.
+Ask your tax preparer about direct deposit or visit our website    An installment agreement is available to taxpayers that have a
+at www.dor.ms.gov for more information.                            tax liability of at least $75.00. In order to qualify for the
+                              installment agreement, the return must be filed on or before the
+If you electronically file a complete and accurate return,         due date, or any extensions allowed, and Form 71-661 must be
+your refund may be issued in 7 to 10 business days.                submitted with the return. You (and your spouse if a joint return)
+                              must have filed all required income tax returns and paid all taxes
+Taxpayer Access Point (TAP): TAP provides online access            due for the past five (5) years. You also cannot have
+to your tax account information 24 hours a day, 7 days a week.     previously entered into an installment agreement during
+TAP is free and convenient!                              the past five (5) years.
+
+Users of TAP are able to:                              There are two (2) types of installment agreements for
+                              taxpayers that have a tax liability:
+     •    make electronic payments
+     •    view recent account activity and history                 1) Tax liability of $75.00 but no more than $3,000.00 - The
+     •    view tax correspondence                              installment agreement allows you to pay the amount due in
+     •    make address changes                              twelve (12) equal monthly installments.
+Your SSN/ITIN, Mississippi Adjusted Gross Income (AGI)             2) Tax liability exceeding $3,000.00 and an installment
+from your latest filed return, and your email address will be         agreement with the Internal Revenue Service (IRS) for the
+needed to sign up for access to your account on-line.                 same tax year. The installment agreement allows you to pay
+                              the amount due in sixty (60) equal monthly installments.
+Third Party Access for Tax Practitioners: Tax practitioners,          You must attach a copy of the approved installment
+you can have TAP access to account information for each of            agreement notification from the IRS. The agreement may
+your clients from one login. First, create your own TAP account       be terminated if any installment payment is not made timely.
+(only one per FEIN). Once you are registered on TAP, select           It may also be terminated if you do not pay any other tax
+"Add Access to Existing Account”. Your client (taxpayer) must         liability when the liability is due.
+provide you the Letter ID and Account ID in order for you to        Interest at the rate of 1/2% per month continues to accrue
+have access to their accounts. All accounts you set up for          during the installment agreement period. You will need to
+
+                              19
+contact our office for the remaining balance on the account                 April 15th.
+prior to the last payment to ensure the interest is paid correctly.
+If you have a pending bankruptcy case, you may be barred by           •     Failure to File: The penalty for failure to file a return is
+federal law from participation in an installment agreement.                 imposed after October 15th. The penalty is 5% per month
+Please contact our office for more details. Additionally, if you            not to exceed 25% in the aggregate. The penalty is based
+file bankruptcy during the installment period, you must notify              on the balance due on the return. Such failure to file a return
+our Bankruptcy Section immediately at (601) 923-7393. Due                   penalty shall not be less than $100.00.
+to the automatic stay provisions of the U.S. Bankruptcy Code,
+the installment agreement may be void at the time you file your
+bankruptcy case.                              ROUND TO THE NEAREST DOLLAR
+                              All dollar amounts should be rounded to the nearest whole
+  DECLARATION OF ESTIMATED TAX                              dollar (no pennies). Round down to the next lower dollar
+                              amounts under $.50 and round up to the next higher dollar
+Generally, you must file a Declaration of Estimated Tax, Form         amounts of $.50 and over. For example, $2.15 becomes $2.00,
+80-106, for the income tax year if you do not have at least 80        $4.75 becomes $5.00, and $3.50 becomes $4.00.
+percent (80%) of your annual Mississippi income tax liability
+prepaid through withholding and if your annual tax liability
+exceeds $200.00.                              WHAT TAX RECORDS DO I NEED TO KEEP?
+  Quarter                        Due Date
+                              Keep a copy of your return with all attachments. Also, keep the
+  First Quarter                  April 15th                           original or a copy of any schedules or statements you used to
+  Second Quarter                 June 15th                            prepare your return. Keep your records that support items of
+  Third Quarter                  September 15th                       income or deductions appearing in a tax return until the statute
+                              of limitations for the return expires. The statute of limitations is
+  Fourth Quarter                 January 15th                         generally three (3) years from the date the return was due or
+                              filed, whichever is later.
+Estimate payments may be filed on-line through TAP. From
+the TAP home page, click on “Make an Estimated Payment”.              Save any records concerning property, home, stocks, and
+Your name, SSN/ITIN and contact information will be needed            business property you bought and may sell later. The records
+in order to make an estimated payment.                              kept should show the purchase price, date, and related cost.
+                              For real property, keep records showing the cost and date of
+Underestimating the required amount of tax or failure to file         improvements.
+estimated tax returns and pay the tax within the time prescribed
+will result in an assessment of interest at the rate of 1/2% per      Your return may be audited by the IRS or the Department of
+month on underpayment of tax from the date payment is due             Revenue. If audited, the law requires you to show proof of your
+until paid (see exception below). Form 80-320, Interest and           income, expenses, and cost of assets. In the case of an audit
+Penalty Worksheet should be used to determine the amount of           by the IRS, the statute of limitations for adjusting income tax
+underestimated interest due.                              returns is extended for three (3) additional years beginning with
+                              the date the audit is disposed of by the IRS.
+Exceptions: You will not have to pay the underestimated
+interest if either of the following applies:
+                              TAX RATES
+• Gross income from farming or fishing is at least two-thirds of
+  total gross income and (a) the estimate tax paid by the 15th        Income Tax: 0% on the first $4,000.00 of taxable income, 3%
+  day of the first month after the close of the income year or        on the next $1,000.00, 4% on the next $5,000.00 of taxable
+  (b) the income tax return is filed by the first day of the third
+                              income and 5% on taxable income in excess of $10,000.00.
+  month following the close of the income year and tax shown
+  as due is paid.
+• Filing requirements met after the payment due date.                     AMENDED RETURN
+  Compute the interest in the applicable columns and provide
+  the explanation on page 2 of Form 80-320.                           File an amended return to:
+                              •      make adjustments to tax
+                              •      claim a refund due to an adjustment to tax
+  INTEREST AND PENALTY PROVISIONS
+                              •      report federal adjustments (1040X)
+• First-time Home Buyer Penalty: The first-time home buyer            •      report IRS audit adjustments
+  penalty will be imposed if money is withdrawn from a savings
+  account for any purpose other than payments of eligible cost.           When to File: A taxpayer may apply to the Commission for
+  The penalty is 10% of the amount withdrawn for unqualified              revision of any return filed at any time within 3 years of the due
+  expenses (using the amount from Form 80-108, Part V,                    date; or, if an extension was granted, 3 years from the date the
+  Schedule N, Line 2).                              return was filed. The 3-year period is not applicable to an IRS
+                              audit; however, no additional assessment or refund will be
+• Late Payment: Interest and penalty are charged on taxes                 made more than three (3) years after the date the IRS disposes
+  paid late even if an extension of time to file is granted. The          of the tax liability in question.
+  interest is at the rate of 1/2% per month from the due date until
+  paid. The penalty imposed for failure to pay the tax when due       Internal Revenue Service Audit (RAR): To document
+  is 1/2% per month not to exceed 25% in the aggregate. Late          adjustments made as a result of an IRS audit, the Revenue
+  payment interest and penalty apply to any unpaid tax after          Agent Report should be attached to the Mississippi amended
+                              20
+return. If the amended return is filed within 30 days of the
+finalized IRS audit, penalties will not be assessed.                       DEATH OF A TAXPAYER
+
+Amended Federal: To document adjustments made as a                       If you are a survivor or representative of a deceased taxpayer,
+result of an amended federal return, a copy of the amended               you must file a return for the taxpayer who died during the tax
+federal (Form 1040X) should be attached to the amended                   year or before the 2021 return is filed. A return for the
+Mississippi return.                              deceased taxpayer should be filed on the form which would
+                              have been appropriate had he or she lived. Enter the word
+Any other documentation and forms supporting the                         "deceased" and the date of death after the decedent's name
+adjustments made, such as wages and withholding                          on the return. Include the decedent’s social security number in
+(Form 80-107) and Schedule A itemized deductions                         the space provided. If this is a Married Filing Joint return, the
+(Form 80-108) must also be filed with the amended                        surviving spouse must file as the primary taxpayer.
+Mississippi return. A copy of the original return filed                  If a refund of less than $500.00 is requested on the decedent's
+must also be attached to the amended return.                             return, a refund may be paid without the necessity of
+                              administration to the decedent's surviving spouse, or in the
+                              absence of a surviving spouse, to a survivor in the order listed
+                              in Miss. Code Ann. Section 27-73-9. In either case, the
+                              survivor must complete and attach to the refund check an
+                              affidavit attesting to the fact that he or she is the rightful heir to
+                              the decedent's refund of Mississippi income tax. A Statement
+                              of Heirship, Form 80-699, may be obtained from the
+                              Department of Revenue by contacting Customer Service at
+                              (601) 923-7700.
+
+
+
+REFUND INFORMATION
+Due to the increase in fraudulent activity, the Department has           Refund information is also available by phone 24 hours a day.
+implemented additional procedures and safeguards into our                You will need your Social Security Number to get information
+return processes in an effort to mitigate potential fraud. These         about your refund.
+processes will validate income tax returns and credits reported
+prior to issuing requested refunds. As a result, these additional        Refunds ……………………………………..                            (601) 923-7801
+procedures may cause a delay in refund processing in order to
+ensure that the right refunds are being paid to the right
+taxpayers.
+Information about your refund can be accessed by visiting
+www.dor.ms.gov and clicking on “Where’s My Refund?” 24
+hours a day. The following information is required to get
+information concerning your refund:
+•    The primary filer’s social security number or ITIN
+•    The tax year for which the refund is requested
+•    Mississippi AGI from the most recent individual income
+     tax return
+
+
+
+CONTACT US
+
+    TELEPHONE ASSISTANCE                              DISTRICT SERVICES OFFICES
+
+Taxpayer assistance is available between 8:00 a.m. and 5:00              Gulf Coast District Service Office
+p.m. Monday through Friday by calling the Department of                  1141 Bayview Ave., Ste. 400
+Revenue or any of the District Offices. Please use the correct           Biloxi, MS 39530-1601
+number listed for information. Collect calls are not accepted.           Phone: (228) 436-0554
+                              Fax: (228) 436-0964
+Taxpayer Assistance ………………………                   (601) 923-7700
+                              Hattiesburg District Service Office
+During periods of peak demand for telephone assistance, you              P.O. Box 1709, Hattiesburg, MS 39403-1709
+may encounter busy signals when trying to call.                          17 JM Tatum Industrial Dr., Ste. 2 Hattiesburg, MS 39401
+                              Phone: (601) 545-1261
+We apologize for any inconvenience and ask for your                      Fax: (601) 584-4051
+patience.
+
+
+
+
+                              21
+Hernando District Service Office
+2631 McIngvale Road, Suite 116
+Hernando, MS 38632
+Phone: (662) 449-5150
+Fax: (662) 449-5163
+
+Jackson District Service Office
+P.O. Box 1033, Jackson, MS 39215-1033
+500 Clinton Center Dr., Clinton, MS 39056
+Phone: (601) 923-7300 Fax: (601) 923-7318
+
+Meridian District Service Office
+P.O. Box 5794, Meridian, MS 39302
+900 A Highway 19 South Meridian, MS 39301
+Phone: (601) 483-2273
+Fax: (601) 693-2473
+
+
+
+FAQs
+The following is intended to provide general information                  3. I am getting an income tax refund this year. When will
+concerning frequently asked questions about taxes                            I get my check?
+administered by the Mississippi Department of Revenue. It
+                              Due to the increase in fraudulent activity, the Department
+is an informal interpretation of the tax law and is not intended
+                              has implemented additional procedures and safeguards
+to serve as a rule, regulation, declaratory opinion, or letter
+                              into our return processes in an effort to mitigate potential
+ruling. Legislation, regulations, court decisions, notices and
+                              fraud. These processes will validate income tax returns
+announcements could affect the accuracy of this information.
+                              and credits reported prior to issuing requested refunds. As
+Please refer to the Mississippi Code Annotated and the
+                              a result, these additional procedures may cause a delay in
+Mississippi Administrative Code for the most current version of
+                              refund processing in order to ensure that the right refunds
+the law and administrative procedures.
+                              are being paid to the right taxpayers.
+1. I am a full-year resident but my spouse is not. How
+                              4. What if I am audited by the IRS?
+   should we file?
+                              If you will receive a refund or owe additional federal tax, you
+  You must file a Mississippi Return Form 80-205 (Non-
+                              should file an amended Mississippi return after the Internal
+  Resident Form). The resident spouse will report to
+                              Revenue Service disposes of the tax liability in question
+  Mississippi income earned from ALL sources for the entire
+                              (See Miss Code Ann. Section 27-7-49 (3)). See the
+  year. The spouse that is not a resident will report to
+                              “Amended Return” section of this booklet for additional
+  Mississippi income earned in Mississippi, but will declare his
+                              information on filing an amended return.
+  or her total income for purposes of prorating the exemptions
+  and deductions.
+                              5. Why did I receive a1099-G?
+2. I am in the armed forces. What is my residency status?                    The 1099-G is an information-only form. It is sent because
+   What is my spouse’s residency status?                              the Internal Revenue Service requires us to inform you of
+                              the amount of the state income tax refund issued to you last
+   Mississippi Resident – If you enter the armed forces when                 year.
+   you are a Mississippi resident, you do not lose your
+   Mississippi residency status, even if you are absent from                 If you deducted state income taxes on last year's federal
+   this state on military orders. You are subject to the same                income tax return (Federal Schedule A), then you are
+   residency requirements as any other Mississippi resident                  required to report this amount as income on your federal
+   and are required to file a Mississippi income tax return.                 tax return this year. If you did not itemize your deductions
+                              on the federal return, then this form is only for your records.
+  Non-Resident – If you are not a Mississippi resident but are
+  stationed in this state by military orders, your military income
+  is not subject to Mississippi income tax. However, if you               6. Where can I get income tax forms?
+  have income subject to Mississippi tax, file Form 80- 205                  Forms and instructions are available, at www.dor.ms.gov,
+  (Non- Resident Form). Mississippi does tax other income                    or they may be picked up at any of the agency’s district
+  earned in this state by you.                              offices. Additionally, forms are also available at public
+  The Military Spouses Residency Relief Act (MSRRA)                          libraries across the state.
+  provides that spouses of military personnel who move to                    Paper forms may be printed and completed by hand or
+  Mississippi due to a servicemember spouse being posted for                 completed on-line and printed. The on-line fill-in form does
+  military duty can elect to use the same residence as the                   not provide mathematical assistance or other prompts, but
+  servicemember spouse for tax purposes. This allows non-                    it does allow the taxpayer to complete return information
+  resident spouses to exclude Mississippi income if the spouse               and print the form ready for mailing. Filing your return
+  meets certain criteria, such as filing and paying income tax               electronically can speed up your refund!
+  to the state of residency. For more information regarding the
+  MSRRA please visit www.dor.ms.gov.
+
+                              22
+7. How do I report gambling winnings?
+   Gambling winnings reported on a W-2G, 1099, or other
+   informational return from Mississippi casinos are subject to
+   a three percent (3%) non-refundable income tax. The
+   casinos withhold the tax at the time of payout. For Non-
+   Mississippi gambling see Form 80-108, Schedule N.
+   The amount withheld is non-refundable to the taxpayer.
+   Miss. Code Ann. Section 27-7-901 provides that the
+   amount of winnings reported on W-2G, 1099 or other
+   informational return from Mississippi casinos are not
+   included in Mississippi income and no income tax credit is
+   allowed for the amount of withholding.
+   A non-resident taxpayer with only Mississippi gambling
+   winnings and/or losses should not file a Mississippi tax
+   return. The document provided by the casino is considered
+   the income tax return for this type of Mississippi income and
+   therefore is proof that the tax was paid to Mississippi.
+
+8. Where do I mail my return?
+   If you are receiving a refund:   All other income returns:
+   P.O. Box 23058                   P.O. Box 23050
+   Jackson, MS 39225-3058           Jackson, MS 39225-3050
+
+9. What are my payment options?
+   •   On-line Payments: To pay on-line, go to
+       www.dor.ms.gov, click on Taxpayer Access Point
+       (TAP) and follow the instructions. Users are able to
+       make estimated payments on-line without a DOR
+       account or a TAP login.
+
+   •   Check or Money Order Payments (Payments Not
+       Submitted with the Return): To pay by check or
+       money order, complete the payment voucher (Form
+       80- 106), make the check or money order payable to
+       the Department of Revenue and mail both to P.O. Box
+       23192, Jackson, MS 39225-3192. Write your
+       identification number on the check or money order. DO
+       NOT send cash through the mail.
+
+To view a complete list of our most frequently asked questions,
+visit our website at www.dor.ms.gov.
+
+
+
+
+                              23
+APPENDIX
+
+COUNTY CODES
+COUNTY                   CODE                     COUNTY                CODE                    COUNTY                   CODE
+Adams                    01                       Itawamba              29                      Pike                     57
+Alcorn                   02                       Jackson               30                      Pontotoc                 58
+Amite                    03                       Jasper                31                      Prentiss                 59
+Attala                   04                       Jefferson             32                      Quitman                  60
+Benton                   05                       Jefferson-Davis       33                      Rankin                   61
+Bolivar                  06                       Jones                 34                      Scott                    62
+Calhoun                  07                       Kemper                35                      Sharkey                  63
+Carroll                  08                       Lafayette             36                      Simpson                  64
+Chickasaw                09                       Lamar                 37                      Smith                    65
+Choctaw                  10                       Lauderdale            38                      Stone                    66
+Claiborne                11                       Lawrence              39                      Sunflower                67
+Clarke                   12                       Leake                 40                      Tallahatchie             68
+Clay                     13                       Lee                   41                      Tate                     69
+Coahoma                  14                       Leflore               42                      Tippah                   70
+Copiah                   15                       Lincoln               43                      Tishomingo               71
+Covington                16                       Lowndes               44                      Tunica                   72
+Desoto                   17                       Madison               45                      Union                    73
+Forrest                  18                       Marion                46                      Walthall                 74
+Franklin                 19                       Marshall              47                      Warren                   75
+George                   20                       Monroe                48                      Washington               76
+Greene                   21                       Montgomery            49                      Wayne                    77
+Grenada                  22                       Neshoba               50                      Webster                  78
+Hancock                  23                       Newton                51                      Wilkinson                79
+Harrison                 24                       Noxubee               52                      Winston                  80
+Hinds                    25                       Oktibbeha             53                      Yalobusha                81
+Holmes                   26                       Panola                54                      Yazoo                    82
+Humphreys                27                       Pearl River           55                      Non-Resident             83
+Issaquena                28                       Perry                 56                      Resident Living Out      90
+                              of State
+
+
+TAX CREDIT CODES                              * Carryover not available
+
+CODE        CREDIT                              CODE   CREDIT
+02*         Premium Retaliatory                              22     Airport Cargo Charges
+03*         Finance Company Privilege                         23     Manufacturing Investment Tax Credit
+05          Jobs Tax                              24     Alternative Energy Jobs
+06          National or Regional Headquarters                 25     Child Adoption
+07          Research and Development Skills                   26     Historic Structure Rehabilitation
+08          Employer Child / Dependent Care                   27*    Long Term Care
+09          Basic Skills Training or Retraining               28     New Markets
+10          Reforestation                              29     Biomass Energy Investment
+11*         Gambling License Fee                              30     Wildlife Land Use
+12*         Financial Institution Jobs                        31     Prekindergarten Credit
+13          Mississippi Revenue Bond Service                  32     Headquarters Relocation Credit
+14          Ad Valorem Inventory                              33     Veterans Employee Credit
+15          Export Port Charges                              34     Qualifying Charitable Contribution Credit Approved by DOR
+16          Insurance Guaranty                              35     Foster Care Charitable Credit
+17          Import Credit                              36     Business Contributions to Eligible Charitable Organizations
+18          Land Donation                              37     Endowment Fund Charitable Credit
+19          Broadband Technology                              38     Inland Water Transportation
+21          Brownfield Credit                              50*    Bank Share
+                              24
+    SCHEDULE OF TAX COMPUTATION
+
+                              TAXPAYER                      SPOUSE
+                              TOTAL
+        TAX RATE(S)                (COLUMN A)                   (COLUMN B)                              RATES         INCOME TAX
+                              (COLUMN A + B)
+                              TAXABLE INCOME               TAXABLE INCOME
+
+    1. First $4,000                              +                        =                            x 0%
+    2. Next $1,000 or part                              +                        =                            x 3%
+    3. Next $5,000 or part                              +                        =                            x 4%
+    4. Remaining balance                              +                        =                            x 5%
+    5. Subtotal                              +                        =
+    6. Total income tax – enter on page 1, line 17 (sum of lines 1 through 4)
+
+
+Line 1: Enter the first $4,000 of taxable income or part ($0 - $4,000) in Column A and Column B if applicable. Multiply the total of these
+        two columns by 0% and enter the resulting tax in the far right column labeled “Income Tax”.
+
+Line 2: Enter the next $1,000 of taxable income or part ($4,001 - $5,000) in Column A and Column B if applicable. Multiply the total of
+        these two columns by 3% and enter the resulting tax in the far right column labeled “Income Tax”.
+
+Line 3: Enter the next $5,000 of taxable income or part ($5,001 - $10,000) in Column A and Column B if applicable. Multiply the total
+        of these two columns by 4% and enter the resulting tax in the far right column labeled “Income Tax”.
+
+Line 4: Enter the remaining balance of taxable income in Column A and Column B if applicable. Multiply the total of these two columns
+        by 5% and enter the resulting tax in the far right column labeled "Income Tax."
+
+Line 5: Enter the total of lines 1- 4 for Column A and Column B if applicable.
+
+Line 6: Enter the total of the amounts entered under "Income Tax" from lines 1, 2, 3, and 4. Transfer this amount to page 1, line 17 (line
+        20, non-resident) of your return.
+
+
+
+
+                              25
+

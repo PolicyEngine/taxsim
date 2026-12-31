@@ -1,0 +1,175 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/ID/2021/EFO00093_09-15-2021.pdf
+SHA-256 of the PDF: 2d08ec82749080d5239c21bd0076d99fff06903d48b76f91bbe1932465f977fe
+
+                              Form CG
+                              Capital Gains Deduction                              2021
+Names as shown on return                              Social Security number
+
+
+
+ 1. List qualifying capital gains and losses not included on lines 2 through 5 below.
+                    a.                              b.                     c.                      d.                        e.                      f.
+      Description of property                 Date acquired            Date sold               Sales price              Cost or other            Gain or (loss)
+       and Idaho location                     (mm/dd/yyyy)           (mm/dd/yyyy)                              basis
+
+
+
+
+ 2. Qualifying capital gain from sale of personal residence from federal Schedule D.
+      Idaho address of personal residence sold                              2
+ 3. Qualifying capital gain or (loss) from installment sales. Include federal Form 6252.
+      Idaho location of property sold on installment                              3
+ 4. Qualifying capital gain or (loss) from sales of business property. Include federal Form 4797.
+      Idaho location of business property                              4
+ 5. Qualifying capital gain or (loss) from partnerships, S corporations, estates, or trusts.
+                              a.                              b.                   c.                      d.                     e.
+                   Description of property                              Date acquired            Date sold            Pass-through             Distributive share
+                    and Idaho location                              (mm/dd/yyyy)           (mm/dd/yyyy)          entity (PTE) EIN           of gain or (loss)
+
+
+
+
+ 6. Add amounts in column f of line 1 and lines 2 through 4, and amounts in column e of line 5 ..                              6
+
+ 7. Qualifying capital loss carryover. See instructions ...................................................................             7
+
+ 8. Net gain or (loss). Subtract line 7 from line 6 .............................................................................       8
+
+ 9. If line 8 is a gain, multiply line 8 by 60% ...................................................................................     9
+
+10. Capital gain net income included in federal adjusted gross income. See instructions .............. 10
+11. Enter the smaller of line 9 or 10 here and on Form 39R, Part B, line 10, or
+     Form 39NR, Part B, line 6 ......................................................................................................... 11
+                              (See instructions for qualifying Idaho property.)
+                         Include additional schedules as needed to report all qualifying capital gains and losses.
+EFO00093         09-15-2021
+                              Form CG — Instructions
+                              Capital Gains Deduction                              2021
+General Information                              was required to be in writing according to
+  Use Form CG to compute an individual’s Idaho                          Idaho Code section 9-503.
+  capital gains deduction. The deduction is 60%                CAUTION: Gains from the sale of stocks and
+  of the capital gain net income included in federal           other intangibles don’t qualify.
+  taxable income from the sale of Idaho property.
+                              Refer to Idaho Code section 63-3022H(3)(f) for
+  “Capital gain net income” is the amount left over
+                              information on the sale of a real estate partnership
+  when you reduce your gains by your losses from
+                              interest.
+  selling or exchanging capital assets.
+                              Refer to the Internal Revenue Code for definitions of
+  Only capital gains from the following Idaho
+                              capital assets, short-term and long-term capital gains
+  property qualify:
+                              and losses, computations of basis, and gain from
+   (a) Real property* held for at least 12 months              disposition of depreciable property.
+   (b) Tangible personal property used in a                    If you have any capital gain in the current year and
+       revenue-producing enterprise and held for at            any capital loss carryover from a prior year, you must
+       least 12 months                              reduce your capital gain by the carryover loss. Only
+       A revenue-producing enterprise means:                   losses from qualifying property can be used to reduce
+           1) Producing, assembling, fabricating,              your capital gain. The Idaho capital gains deduction
+              manufacturing or processing any                  can’t exceed the capital gain net income reported on
+              agricultural, mineral, or manufactured           the federal return. Gains treated as ordinary income
+              product                              don’t qualify for the deduction.
+           2) Storing, warehousing, distributing, or
+                              Distributive Share of Gain or Loss from
+              selling at wholesale any products of
+                              S Corporations, Partnerships, Trusts, and Estates
+              agriculture, mining, or manufacturing
+                              (Pass-through Entity)
+           3) Feeding livestock at a feedlot
+                              Who is eligible for a capital gains deduction?
+           4) Operating laboratories or other facilities for   Pass-through entities with a capital gain from
+              scientific, agricultural, animal husbandry or    qualifying property are eligible for the Idaho capital
+              industrial research, development or testing      gains deduction. Pass-through entities that pay the tax
+   (c) Cattle and horses held for at least 24 months,          for an individual can’t claim a capital gains deduction.
+       and other livestock used for breeding held for
+       at least 12 months                              How do pass-through entities report the gain or
+                              loss to a pass-through owner?
+   (d) Timber held for at least 24 months
+                              1. Calculate the amount of the gain or loss for the
+   *The term “real property” means land and includes
+                              owner.
+    the following:
+                              2. Enter this amount on Form ID K-1, Part VI,
+           1) Qualified conservation easements
+                              line 41.
+              transferred to a qualified organization as
+              described in sections 2031(c)(8)(B) and            3. Fill in all other information, such as the type
+              170(h) of the Internal Revenue Code                   of property sold, the date of the sale, and the
+                              holding period of the property.
+           2) Grazing permits or grazing leases
+              issued by the U.S. Forest Service, the             4. Send the Form ID K-1 to the owner.
+              Bureau of Land Management, or the                What does a pass-through owner do with the
+              Idaho Department of Lands, but only if           Form ID K-1?
+              the grazing permit or grazing lease was          The owner claims the deduction on their Idaho
+              transferred at the same time as the “base        individual income tax return. Please refer to the
+              property”                              individual tax return instructions for more information.
+           3) Depreciable real property as described in
+                              Note: The pass-through owner can include the holding
+              section 1250(c) of the Internal Revenue
+                              period of the entity when determining the holding
+              Code, but only if that property was
+                              period requirement for capital gains purposes.
+              transferred in perpetuity and the transfer
+EIN00070        09-15-2021                              Page 1 of 2
+                              Form CG — Instructions                 2021
+Specific Instructions                              Line 5. Enter your distributive share of qualifying
+   Line 1. List qualifying capital gains and losses.            capital gain or loss from pass-through entities. If filing
+   Don’t include gains and losses reported on lines 2           Form 40, enter the amount shown from Form ID K-1,
+   through 5.                              Part VI, line 41. If filing Form 43, enter the amount
+                              of qualified gains or losses included on Form 43,
+    Column a  Describe the type of property. Identify          line 27; this is usually the amount from Form ID K-1,
+               the Idaho location at the date of sale.          Part VI, line 41 multiplied by the percentage shown
+                              on Form ID K-1, Part III, line 6.
+    Column b  Identify the month, day, and year the
+               property was acquired.                            Column a  Describe the type of property. Identify
+                              the Idaho location at the date of sale.
+    Column c  Identify the month, day, and year the
+               property was sold.                              Column b  Identify the month, day, and year the
+                              property was acquired.
+    Column d  Enter the sales price.
+                              Column c  Identify the month, day, and year the
+    Column e  Enter the cost or other basis. Basis
+                              property was sold.
+               is computed under the appropriate
+               provisions of the Internal Revenue                Column d  Enter the Employer Identification
+               Code.                              Number (EIN) of the pass-through
+                              entity.
+    Column f  To compute your gain or loss,
+               subtract column e from column d.                  Column e  Enter your distributive share of gain
+                              or loss.
+   Line 2. Enter the taxable gain from the sale of
+   your Idaho home from federal Schedule D. If                  Line 6. Enter the total of gains and losses in column f
+   you’re reporting a gain that qualifies from previous         for lines 1 through 4, and column e, line 5.
+   installment sales, see line 3.
+                              Line 7. Enter the total qualifying capital loss carryover
+   Line 3. If you used federal Form 6252 to report              from the prior year’s return.
+   the installment method for the gain on the sale of
+   eligible property on your federal return, compute            Line 9. If line 8 is a gain, enter 60% of line 8. If line 8 is
+   your capital gains deduction using the current               a loss, you can’t claim this deduction.
+   year’s taxable portion of the installment payment.
+                              Line 10. Enter your capital gain net income included
+   Include federal Form 6252. Capital gain from an
+                              in federal adjusted gross income. This is the capital
+   installment sale isn’t eligible for the Idaho capital
+                              gain from federal Form 1040, line 7. If you have a
+   gains deduction if the property wasn’t held for the
+                              capital loss, enter 0.
+   minimum holding period by the date sold.
+                              Line 11. Compare lines 9 and 10. Enter the smaller
+   Line 4. Enter the eligible capital gain net income
+                              amount here and on Form 39R, Part B, line 10 or
+   from federal Form 4797. Don’t include ordinary
+                              Form 39NR, Part B, line 6. This is your Idaho capital
+   gains reported on federal Form 4797, Part II.
+                              gains deduction.
+
+
+
+
+                              Contact us:
+                              In the Boise area: (208) 334-7660 | Toll free: (800) 972-7660
+                              Hearing impaired (TDD) (800) 377-3529
+                              tax.idaho.gov/contact
+EIN00070     09-15-2021                              Page 2 of 2
+

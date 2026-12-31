@@ -1,0 +1,2221 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/UT/2024/tc-40inst.pdf
+SHA-256 of the PDF: bc4a62fdf7bbaa1a6f6ffc4d2b111474771197d9f4b6c0859aed86434d76687c
+
+UTAH
+TC-40
+     2024Forms and
+         Instructions
+
+
+
+
+   Get a faster refund!
+
+
+
+
+        tap.utah.gov
+
+
+
+
+  Utah State Tax Commission • 210 North 1950 West • Salt Lake City, Utah 84134 • tax.utah.gov
+ DID YOU BUY ANYTHING ONLINE LAST YEAR?
+ YOU MIGHT OWE USE TAX!
+                              &+(&.287
+Shopping online is easy, but it’s not free.
+
+                              You Should Know:
+Utah loses tax revenue every year to online sales. This makes
+it harder for the state to pay for everything from education to
+healthcare.
+                              • Purchases are not exempt
+                              from tax just because you
+                              When online sellers do not collect             make them online.
+                              sales tax, it becomes your
+                              • Use tax applies to any pur-
+                              responsibility to pay use tax. You             chase that sales tax would.
+                              must pay this use tax when you file
+                              • Your use tax rate depends on
+                              your Utah income tax return.                   where you live. See page 10.
+                              See page 10 for more information             • Grocery food is taxed at a flat
+                              and a worksheet to help you calculate          3 percent across Utah.
+                              how much use tax you owe.                    • Some online sellers have tools
+                              to help you calculate the use
+                              tax you owe.
+
+
+
+
+ 9 The Fastest Refund Possible!
+ 9 Error-free filing!
+       To learn more, go to:
+             tap.utah.gov
+             Your one-stop shop for
+             everything you need to
+             file electronically.
+
+
+
+ Three good reasons to e-file:                          Still want to file a paper return?
+    Electronic returns get processed faster than
+                              Are you sure?
+    paper returns.                              Each paper return must be removed from the
+                              envelope, sorted, examined and processed by hand.
+    Electronic filing catches mistakes, ensuring
+    your return is filed right the first time.            If you make even a simple mistake, fixing it will add
+                              several more weeks of processing time.
+    If you owe taxes, you can wait to pay until
+    April 15, 2025, no matter how early you file          If we can’t figure out how to fix your return, we will
+    your return.                              have to contact you and wait for your response
+                              before we can process your return.
+
+                              If you are waiting for a refund, we cannot issue it
+                              until your paper return has been manually processed
+                              and posted to your account.
+2024 Utah TC-40 Instructions                              1
+
+Contents
+   TC-40 - General Instructions .............................................. 2                    Income from Other States................................................... 4
+   What's New ......................................................................... 2           Income from Other Countries ............................................. 4
+   Free Tax Help ..................................................................... 2            Foreign Nationals & Expatriates ......................................... 5
+   Federal Earned Income Tax Credit (EITC) ......................... 2                              Injured Spouse.................................................................... 5
+   Who Must File ..................................................................... 2            Innocent Spouse ................................................................. 5
+   When to File and Pay ......................................................... 2                 Fiscal Year Filers ................................................................ 5
+   How to File .......................................................................... 3         Amended Return (Superseded Return) .............................. 5
+   What to Attach and What to Keep....................................... 3                         Federal Tax Credits............................................................. 5
+   Rounding Oﬀ to Whole Dollars ........................................... 3                       Utah Losses and Loss Carries............................................ 6
+   Negative Numbers .............................................................. 3                Deadlines to Claim a Refund or Credit ............................... 6
+   Utah Domicile ..................................................................... 3            Payment Options ................................................................ 6
+   "Resident" Defined.............................................................. 4               TC-40 - Line-by-Line Instructions ....................................... 7
+   "Nonresident" Defined ........................................................ 4                 TC-40A - Supplemental Schedule Instructions ................. 16
+   "Part-Year Resident" Defined.............................................. 4                     TC-40B - Non or Part-year Resident Schedule ................ 28
+   Military ................................................................................ 4      TC-40W - Utah Withholding Tax Schedule ....................... 29
+   Native Americans ................................................................ 4              Special Instructions for Married Couples .......................... 31
+   Students.............................................................................. 4         TC-547, Payment Coupon .............................................. 32
+
+
+
+
+                              Cover art by Randolph Prawitt
+
+
+
+Paper Returns                              Customer Service
+To avoid errors and get the fastest refund possible, file your return                              Hours: Monday - Friday, 8:00 a.m. - 5:00 p.m.
+electronically. If you must file a paper return, follow these guidelines:                            Help from tax pros: taxmaster@utah.gov
+ • Use black or dark blue ink only. Do not use felt tip pen.                              Taxpayer help line:   801-297-2200
+                              1-800-662-4335 (outside SLC area)
+ • Enter only whole dollar amounts – no cents.
+                              Visit us in person:
+ • If a line or box does not apply to you, leave it blank.
+                              Ogden:      2540 Washington Blvd., 6th Floor
+ • Do not use dollar signs, commas or parentheses.                              Provo:      150 E Center St., #1300
+ • If entering a loss, use a minus sign in front of the number.                              SLC:        210 N 1950 W
+ • Sign and mail the original return – keep a copy for your records.                              Hurricane: 100 S 5300 W
+
+
+Get Utah Forms                              Tax Commission Mailing address
+  tax.utah.gov/forms                              Mail your return to one of the following addresses:
+                              ALL RETURNS WITH PAYMENTS
+References                              Utah State Tax Commission
+                              210 N 1950 W
+UC Utah Code (le.utah.gov)
+                              Salt Lake City, UT 84134-0266
+IRC Internal Revenue Code (law.cornell.edu/uscode/26)
+USC U.S. Code (law.cornell.edu/uscode)                              ALL OTHER RETURNS (including refunds)
+Online instructions and information: incometax.utah.gov                              Utah State Tax Commission
+                              210 N 1950 W
+                              Salt Lake City, UT 84134-0260
+
+E-Verify for Employers
+Employers can help prevent identity theft by verifying the Social Se-                            Utah Taxpayer Advocate Service
+curity numbers of job applicants. E-Verify is a free service of the U.S.                         The Taxpayer Advocate Service helps taxpayers who have made
+Department of Homeland Security that verifies employment eligibility                             multiple, unsuccessful attempts to resolve concerns with the Tax
+through the Internet. Employers can use E-Verify at everify.uscis.gov.                           Commission. This service helps resolve problems when normal
+                              agency processes break down, identifies why problems occurred, and
+                              suggests solutions. See tax.utah.gov/contact, or contact us to find
+Utah Taxpayer Bill of Rights                              out if you qualify for this service at 801-297-7562 or 1-800-662-4335,
+Learn about your rights and responsibilities as a Utah taxpayer                              ext. 7562, or by email at taxpayeradvocate@utah.gov.
+in Pub 2, Utah Taxpayer Bill of Rights. Get publications online at                              Do not use the Taxpayer Advocate Service to bypass normal methods
+tax.utah.gov/forms.                              for resolving issues or disputes.
+
+Prior Year Tax Records                              If you need an accommodation under the Americans with Dis-
+To get a copy of tax records from prior years, see                              abilities Act, email taxada@utah.gov, or call 801-297-3811 or TDD
+tax.utah.gov/info/tax-record-copies.                              801-297-2020. Please allow three working days for a response.
+2024 Utah TC-40 Instructions                              2
+
+TC-40 - General Instructions
+What's New                              To file a Utah return, first complete your federal return, even
+                              if you do not have to file with the IRS. You need the federal
+ • Payroll Protection Program (PPP) grant or loan addback:         return information to complete your Utah return.
+   In certain situations you must add to your income the amount
+   of PPP grants or loans forgiven in 2024. See page 17.
+                              Exemptions
+ • Nonprofit Capacity Fund: The 2023 Utah Legislature
+   passed SB 223, creating the Nonprofit Capacity Fund             Qualified Exempt Taxpayer
+   Program and allowing income tax filers to contribute to it
+                              You may be exempt from Utah individual income tax if your
+   on their tax returns. See page 14.
+                              federal adjusted gross income is less than your federal stan-
+ • Child Tax Credit: The 2023 Utah Legislature passed HB           dard deduction. See instructions for line 21.
+   170, creating a nonrefundable child tax credit for children
+   ages 1-3. See page 22.                              Nonresident Members of Partnerships, S Corporations
+ • Utah Tax Rate: The 2024 Utah Legislature passed SB 69,          and Trusts
+   lowering the income tax rate from 4.65 percent to 4.55          You do not need to file a return if:
+   percent.                              1. you are a nonresident whose only Utah source of income
+                              is from a partnership, S corporation or trust (or other pass-
+Free Tax Help                              through entity); and
+                              2. the partnership, S corporation, trust or other pass-through
+Volunteer Income Tax Assistance (VITA)                              entities withheld Utah income tax on your Utah income.
+VITA volunteers provide free tax preparation service to            Nonresidents Working Temporarily in Utah
+low-income and elderly taxpayers. Some VITA sites can file
+                              You do not need to file a return if you (and your spouse, if
+electronically. Call 2-1-1 or 1-800-906-9887 to find the clos-
+                              filing jointly):
+est VITA site.
+                              • are not a Utah resident,
+Tax Counseling for the Elderly (TCE)                              • worked in Utah for 20 days or less,
+TCE oﬀers free tax help to anyone, but gives priority to per-        • have no other source of Utah income, and
+sons 60 years and older. Volunteers specialize in pension            • are a resident of a state that either does not have an income
+and retirement issues unique to seniors. See aarp.org, or call           tax or does not tax the wages of nonresidents.
+2-1-1 or 1-888-227-7669.                              You do NOT qualify for this exemption if you (or your spouse,
+                              if filing jointly):
+Earn it. Keep it. Save it.                              • are a professional athlete;
+This coalition of statewide partners oﬀers free tax preparation      • are a professional entertainer;
+and free online DIY tax prep to certain low-income taxpayers.
+                              • are a person of prominence who performs services on a
+See UtahTaxHelp.org.
+                              per-event basis;
+                              • are a real property contractor or laborer; or
+Federal Earned Income Tax Credit                              • in the year immediately before the current tax year, worked
+(EITC)                              for a non-corporate employer (regardless of ownership or
+The federal earned income tax credit is a refundable federal             a benefits plan) as:
+(not Utah) tax credit for certain people who work and have               • a key employee,
+earned income. The credit can mean a larger refund or a                  • an oﬃcer, or
+reduction in your federal tax.                              • one of the 50 highest-paid employees.
+Check the IRS website at irs.gov/eitc, or call the IRS at 1-800-
+829-1040 to see if you qualify.
+                              When to File and Pay
+See information about the Utah earned income tax credit on
+                              You must file your return and pay any tax due:
+page 22.
+                              1. by April 15, 2025, if you file on a calendar year basis (tax
+                              year ends Dec. 31, 2024); or
+Who Must File                              2. by the 15th day of the fourth month after the fiscal year
+You must file a TC-40 return if you:                              ends, if you file on a fiscal year basis. If the due date falls
+1. are a Utah resident or part-year resident who must file a          on a Saturday, Sunday or legal holiday, the due date is
+   federal return,                              the next business day.
+2. are a nonresident or part-year resident with income from        Note: The due date may change if the IRS changes the due
+   Utah sources who must file a federal return, or                 date of the federal return. Check incometax.utah.gov if you
+3. want a refund of any income tax overpaid.                       have questions.
+2024 Utah TC-40 Instructions                              3
+You must pay all Utah income taxes for the tax year by the              • Tax Due
+due date. You may be subject to penalties and interest if you             Pay any return amount due at tap.utah.gov. If paying by
+do not file your return on time or do not pay all income tax              check or money order, include form TC-547, Individual
+due by the due date. (See instructions for line 40.)                      Income Tax Return Payment Coupon (see page 32).
+Utah does not require quarterly estimated tax payments. You
+can prepay at any time at tap.utah.gov, or by mailing your
+payment with form TC-546, Individual Income Tax Prepayment                FYI: Withholding Forms
+Coupon.                              You must enter withholding tax information on form
+                              TC-40W. Attach TC-40W to your return.
+Extension of Time to File
+            This is NOT an extension of time to pay your
+            taxes – it is an extension to file your return.            Keep
+                              Do not send forms W-2, 1099-R, 1099-MISC, Utah Schedule
+You get an automatic extension of up to six months to file
+                              K-1 or TC-675R with your return. If you do not complete and
+your return. You do not need to file an extension form, but
+                              submit form TC-40W with your return, processing will be de-
+we will assess penalties if you have not met the prepayment
+                              layed and we may reject your withholding credit.
+requirements (see below).
+                              Do not send a copy of your federal return, credit schedules
+See instructions for line 40. All extension returns must be filed
+                              (other than Utah schedules TC-40A, TC-40B, TC-40S and/or
+by Oct. 15, 2025.
+                              TC-40W), worksheets, or other documentation with your
+                              return.
+Prepayment Requirements for Filing Extension
+You must prepay by the original due date:
+                              Recordkeeping
+ • 90 percent of your 2024 tax due (TC-40, line 27 plus line 30);
+                              Keep copies of any receipts, tax forms, worksheets and other
+ • 100 percent of your 2023 tax liability (2023 TC-40, line 27         documentation to support any income, deduction, exemption
+   plus line 30); or                              and credit you have reported. We may ask you to provide
+ • 90 percent of your 2024 tax due (TC-40, line 27 plus line           this information later to support entries on your return.
+   30) if you did not have a Utah tax liability in 2023 or if this
+   is your first year filing.
+                              Rounding Oﬀ to Whole Dollars
+You may prepay through withholding (W-2, TC-675R, 1099-R,
+etc.), payments applied from previous year refunds, credits            Round oﬀ cents to the nearest whole dollar. Round down if
+and credit carryovers, or payments made by the tax due                 under 50 cents; round up if 50 cents and above. Do not enter
+date using form TC-546, Individual Income Tax Prepayment               cents on the return.
+Coupon, or at tap.utah.gov. Interest is assessed on unpaid
+tax from the original filing due date until the tax is paid in full.
+Penalties may also apply.
+                              Negative Numbers
+                              When reporting losses or other negative numbers, do not
+                              use parentheses. Always indicate a negative number with a
+How to File                              minus sign (-).
+File your Utah taxes at tap.utah.gov.
+If filing on paper, mail your return to the address on page 1.         Utah Domicile
+                              (UC §59-10-136)
+What to Attach and What to Keep                              Test 1
+                              You are domiciled in Utah if you or your spouse:
+Attach                              1. claimed a child tax credit (IRC §24) for a dependent on
+Send the following with your return (also keep a copy with                your federal tax return, and the dependent is enrolled in a
+your tax records):                              Utah public K-12 school (this does not apply if you are the
+ • Utah Schedules                              noncustodial parent and are not married to the custodial
+                              parent);
+         TC-40 page 3, TC-40A, TC-40B, TC-40S, and TC-40W
+   (all that apply).                              2. are enrolled as a resident student in a Utah state institution
+                              of higher education; or
+ • Other Adjustments
+                              3. voted in Utah during the tax year and were neither regis-
+         An explanation for any equitable adjustment entered              tered to vote nor voted in another state.
+   on TC-40A, Part 2, code 79.
+ • Other Forms                              Test 2
+   Attach form TC-131 if claiming a refund for a deceased              Even if you do not meet the conditions in Test 1, you are still
+   taxpayer. Also attach federal form 8379 if you are claiming         domiciled in Utah if you or your spouse:
+   relief as an injured spouse (see page 5).                           1. have a permanent home in Utah to which either of you
+                              intend to return after being absent; and
+2024 Utah TC-40 Instructions                              4
+2. have voluntarily settled in Utah, not for a special or temporary   5. have a Utah driver’s license.
+   purpose, but with the intent of making a permanent home.           You are not considered to have a spouse with Utah domicile if:
+Whether you have a permanent home in Utah is based on a               1. you and your spouse are legally separated or divorced, or
+preponderance of the evidence (i.e., the evidence you have
+a permanent home is more convincing than any evidence                 2. you and your spouse both claimed married filing separately
+you do not), taking into consideration all of the following facts        on your federal individual income tax returns for the tax
+and circumstances:                              year.
+ • You or your spouse has a Utah driver’s license.                    You must file a Utah income tax return (or amended return)
+                              and pay any penalty and interest that apply if you did not file
+ • You or your spouse receive a residential exemption for a           a return based upon your belief that you did not meet the
+   primary residence under UC §59-2, Property Tax Act.                domicile criteria.
+ • You or your spouse claims a federal tax credit (IRC §24)
+   for a dependent who is enrolled as a resident student in
+   a Utah state institution of higher education.                      "Resident" Defined
+ • The nature and quality of the living accommodations you            A resident is a person who is domiciled in Utah for any period
+   or your spouse has in Utah compared to another state.              during the tax year, but only for the duration of that period.
+ • You have a spouse or dependent in Utah for whom you or
+   your spouse claims a federal tax credit under IRC §24.             "Nonresident" Defined
+ • The physical location where you or your spouse earns               A nonresident is a person who is not a resident.
+   income.
+ • The state of registration of a vehicle owned or leased by
+   you or your spouse.                              "Part-Year Resident" Defined
+ • You or your spouse has a membership in a church, club              A part-year resident is a person who is a resident for part of
+   or similar organization in Utah.                              the year and a nonresident for part of the year. All income
+                              received during the period of residency is taxable in Utah,
+ • You or your spouse lists a Utah address on mail, a telephone       regardless of where that income is earned, unless specifically
+   listing, a listing in an oﬃcial government publication, other      exempted. Income from Utah sources is taxable in Utah during
+   correspondence, or similar item.                              the period of nonresidency.
+ • You or your spouse lists a Utah address on a federal or
+   state tax return.
+ • You or your spouse file a Utah income tax return as a full-
+                              Military
+   year or part-year resident.                              Special domicile rules apply to service members and their
+                              spouses. See Pub 57, Military Personnel Instructions.
+ • You or your spouse claims Utah residency on a document
+   (other than a Utah income tax return) filed with or provided
+   to a court or other government entity.                             Native Americans
+ • You or your spouse fails to obtain a permit or license             Native Americans who earn income in Utah must file a Utah
+   normally required of a resident in the state where you             tax return.
+   claim to have domicile.
+                              Certain income earned by Utah Native Americans may be
+ • You are the noncustodial parent of a dependent enrolled            exempt from Utah income tax. See page 17 to see if you
+   in a Utah public K-12 school for which you claimed a child         qualify.
+   tax credit (IRC §24) on your federal tax return, and you
+   are divorced from the custodial parent.
+ • You maintain a place of abode (i.e., the place where you           Students
+   usually live) in Utah and spent 183 or more days of the            All Utah residency rules and filing requirements apply to
+   tax year in Utah.                              students, including Utah residents going to school in another
+ • You or your spouse did not vote in Utah during the tax year        state and non-residents attending a Utah school.
+   but voted in Utah in any of the three prior years and were not
+   registered to vote in another state during those three years.
+                              Income from Other States
+                              Utah residents who earn income in other states must pay
+Spouses                              Utah tax on that income. You may claim a credit for income
+If your spouse has Utah domicile under Test 1 (above), you also       tax paid to another state if the other state also taxes the same
+have Utah domicile. If your spouse has Utah domicile under            income. See Credit for Income Tax Paid to Another State in
+Test 2, you also have Utah domicile unless you can establish          Schedule A instructions.
+by a preponderance of the evidence (i.e., the evidence for
+your claim is more convincing than any evidence against it)
+that during the tax year and the three prior years you did not:       Income from Other Countries
+1. own property in Utah,                              Utah residents who live and work abroad must pay Utah tax
+                              on income earned in other countries if the income is included
+2. spend more than 30 total days during a year in Utah,
+                              in federal adjusted gross income on the federal return. There
+3. receive earned income for services performed in Utah,              is no Utah credit for taxes paid to another country. See Federal
+4. vote in Utah, or                              Tax Credits, below.
+2024 Utah TC-40 Instructions                              5
+Foreign Nationals & Expatriates                              Amended Return
+A foreign national or expatriate who meets Utah domicile and           (Superseded Return)
+residency requirements is considered a Utah resident for tax           To amend a previously-filed return, use the tax forms and
+purposes. See Utah Domicile, above.                              instructions for the year you are amending. Get prior year
+You must pay tax on income earned from Utah sources if that            forms and instructions at tax.utah.gov/forms.
+income is included in your adjusted gross income on your               Enter your current address on an amended return.
+federal return.
+                              Amend your return if you find an error on your Utah or federal
+                              return, or if your federal return is adjusted by the IRS in a way
+Injured Spouse                              that aﬀects your Utah return. You must amend your Utah return
+If your spouse had outstanding Utah tax liabilities before your        within 90 days of the IRS’s final determination.
+marriage, any refund on a joint Utah return may be used to pay         See Deadlines to Claim a Refund or Credit, below.
+that liability. You may be able to claim part or all of a refund
+under the injured spouse provisions.                              How to Amend a 2024 Return
+If another state, a federal agency or another entity claimed           A. On the top of TC-40, page 1, on the “Amended Return"
+your refund to pay a debt owed to them, contact them directly.            line, enter the code number from the following list that best
+                              describes your Reason for Amending:
+Attach a copy of federal form 8379, Injured Spouse Alloca-
+tion, to the front of your joint return if claiming injured spouse
+provisions and a joint refund is expected to be applied (oﬀset)                 Reason-for-Amending Codes (enter on return)
+to a past-due Utah tax obligation of the other spouse.                      1 You filed an amended federal return with the IRS.
+See more information at tax.utah.gov/extension/innocent.                      Attach a copy of your amended federal return,
+                              form 1040X. (If amending for a net operating loss,
+                              do not use code 1, use code 4 - see below.)
+Innocent Spouse                              2 You made an error on your Utah return. Attach
+If your spouse did not report income or claimed false deduc-                  an explanation of the error.
+tions or credits and you did not receive any benefit, you may               3 Your federal return was changed by an IRS ex-
+be entitled to relief from your tax liability. See more information           amination or adjustment and it aﬀects your Utah
+at tax.utah.gov/extension/innocent.                              return. Attach a copy of the IRS adjustment.
+                              4 You had a net operating loss. Utah treats net
+Fiscal Year Filers                              operating losses the same as the federal return.
+You can be a Utah fiscal year filer only if you are a federal fiscal          If any part of your amended return is from a net
+year filer. Utah follows the same rules and guidelines for fiscal             operating loss carryback, use code 4 and com-
+year filers as the IRS. See IRS Publications 17, 505 and 538.                 plete a return for each year you are amending.
+                              Attach a copy of your amended federal return,
+Use the tax forms for the year in which your fiscal year begins.              form 1040X or 1045. Your documentation must
+Prepare your federal tax return before your Utah return.                      clearly show the year you experienced the loss.
+                              5 Other. Attach an explanation to your return.
+Special Utah Rules
+ • Enter your fiscal year end date on TC-40, page 3, Part 2.           B. Enter the corrected figures on the return and/or schedules.
+ • Calculate your Utah taxpayer tax credit using the Utah              C. Enter all other amounts as shown on your original return.
+   qualified dependents (TC-40, page 1, box 2, line d) and                If you received a refund on your original return, enter the
+   the standard or itemized deductions from your fiscal year              amount of the previous refund on line 29 of your 2024
+   federal return. Use the credit phase-out amount shown on               amended return. If you paid with the original return or
+   the return for the year in which your fiscal year began.               made subsequent tax payments before filing the amended
+ • Calculate non-refundable Utah credits using amounts and                return, enter the total previous payments on line 35 of your
+   facts that apply to your fiscal year. For example, to claim a          2024 amended return. Contributions on line 28 and my529
+   credit for a contribution to a my529 plan, use the amount              deposits from TC-40 page 3, Part 6 cannot be changed
+   contributed during your fiscal year, but the maximum you               after the original return is filed.
+   may take is the maximum allowed for the calendar year               D. Submit the amended return with all schedules, including
+   in which your fiscal year began.                              copies of those schedules that did not change from the
+ • Report Utah use tax for purchases during your fiscal year,             original filing.
+   using the rate chart for the calendar year in which your            E. Do not submit a copy of your original return with your
+   fiscal year began.                              amended return.
+ • Calculate credits for withholding tax, pass-through entity
+   withholding tax and mineral production withholding tax
+   based on forms W-2 and 1099 for the year in which your              Federal Tax Credits
+   fiscal year began.                              Federal income tax credits do not have an eﬀect on Utah
+                              income tax. See UC §59-10-110.
+2024 Utah TC-40 Instructions                              6
+There are some situations on the federal return that let you        For amended returns, you must file a claim for refund or
+take a tax credit instead of excluding income from adjusted         credit within:
+gross income or taking an itemized deduction. For example:           • two years after you had to file an amended Utah return
+• Foreign tax credit -OR- Foreign earned income exclusion              based on changes to your federal return made by the IRS,
+• Lifetime learning credit -OR- Tuition deductions                     or
+Be aware: In these cases, if you choose to take a credit on          • three years from the original due date (plus extensions)
+your federal return instead of using an exclusion or deduction,        of the return of a loss year to report a net operating loss
+you lose the tax benefit on your Utah return. Do not adjust            carryback.
+your federal adjusted gross income or itemized deductions
+on your Utah return in an eﬀort to gain the tax advantage —         Payment Options
+report your adjusted gross income and itemized deductions
+exactly as they appear on your federal return.
+                              Online
+                              Easily and securely pay your tax online with your credit card, an
+Utah Losses and Loss Carries                              electronic check (ACH debit), or other electronic options. On-
+You must treat federal net operating losses on your Utah            line payments may include a service fee. Pay at tap.utah.gov.
+return in the same manner as you do on your federal return.
+Nonresidents and part-year residents with a Utah loss but no        Check or Money Order
+federal net operating loss can apportion their Utah tax for the     To pay by check or money order, mail your check or money
+loss year to zero on Schedule TC-40B, but may not carry the         order with your return. Make payable to the "Utah State Tax
+remaining loss forward or back to other years.                      Commission" and write your daytime phone number and
+                              "2024 TC-40" on the check. Do not staple to your return.
+Deadlines to Claim a Refund or Credit                              Remove any check stub before sending. Do not mail cash
+                              with your return. The Tax Commission is not liable for cash
+(UC §§59-1-1410 and 59-10-529)
+                              lost in the mail.
+To qualify for a refund or credit, you must file a return within:
+                              If paying by mail, include a TC-547 coupon with your pay-
+ • three years from the original return due date (plus exten-       ment. See form TC-547 on the last page of these instructions.
+   sions), or
+ • two years from the payment date.
+2024 Utah TC-40 Instructions                              7
+
+TC-40 - Line-by-Line Instructions
+     TC-40, Page 1                              Filing Status Codes:
+NOTE: Enter your Social Security number, phone number,                     1 Single
+and ZIP+4 as straight numbers, without brackets or hyphens/
+                              2 Married filing jointly
+dashes.
+                              3 Married filing separately
+Amended Return                              4 Head of household
+                              5 Qualifying surviving spouse
+To amend a previously-filed return, see the instructions on
+page 5. Enter the "reason-for-amending" code in the field                  9 Special Instructions for Couples
+at the top of the return.                              (see Special Instructions for Married Couples
+                              on page 31)
+Name, Address, Social Security Number,
+Residency
+Your name and Social Security number must match your Social          Line 2.      Qualifying Dependents
+Security card. If filing married jointly or separately, also enter
+your spouse’s name and Social Security number.                       Qualifying dependents are those you were allowed to claim
+                              for a tax credit on federal form 1040 or 1040-SR in column
+Social Security Number                              (4) of the "Dependents" section (IRC §24).
+You must provide your Social Security number on your return.                    In the year of a qualifying dependent’s birth,
+All information on the return is protected from unauthorized                    you may claim an additional dependent. To do
+disclosure by federal and state law.                              this, count the dependent on both line 2a and
+If you do not have a Social Security number, enter the Individual               line 2c.
+Taxpayer Identification Number (ITIN) issued by the IRS. If
+you do not have a Social Security number or an ITIN, apply           2a Enter on line 2a the number of qualifying dependents age
+for one through the IRS, pay any tax due by the return due              16 or younger on Dec. 31, 2024.
+date, and file a return once you have received your number.          2b Enter on line 2b the number of other persons not included
+                              in 2a for whom you were able to claim a dependent tax
+Residency                              credit. You may not claim yourself or your spouse as other
+Report whether you are a full-year Utah resident by marking             dependents.
+Y (yes) for resident or N (no) for non-resident or part-year         2c Enter on line 2c the number of dependents included on
+resident on the line to the right of your last name. If you or          line 2a who were born in 2024.
+your spouse answer “N,” complete and attach Schedule B,
+                              2d Add lines 2a, 2b and 2c.
+Non or Part-year Resident Schedule. See "Resident" Defined
+on page 4.                              Line 3.      Election Campaign Fund
+                              (UC §59-10-1311)
+Foreign Address
+                              If your Utah income tax liability on line 27 plus line 30 is $2 or
+If your address is in a foreign country, enter the mailing ad-
+                              more ($4 if married filing jointly), you may contribute $2 to the
+dress where indicated. Enter the foreign city, state/province
+                              campaign fund for any of the qualified parties listed below. If
+and postal code in the City field. Abbreviate if necessary. Leave
+                              this is a joint return, your spouse may also contribute $2 to
+the State and Zip Code fields blank. Enter only the foreign
+                              the party of his or her choice. This contribution will not reduce
+country name in the "Foreign Country" field.
+                              your refund or increase the tax you owe.
+Deceased Taxpayer
+If you are filing for a taxpayer who has died, enter the deceased                          Political Party Codes:
+person's name and Social Security number and your mailing                  B = No Labels           L = Libertarian
+address and telephone number. Complete TC-40, page 3,                      C = Constitution        M = Independent American
+Part 1 if the taxpayer or spouse died in 2024 or 2025.
+                              D = Democratic          R = Republican
+Line 1.      Filing Status                              F = Utah Forward        U = United Utah
+If you filed federal return:                              G = Green
+  • 1040 or 1040-SR, enter the code that matches the filing
+    status from your federal return.
+                              Enter N if you do not want to make a contribution.
+  • 1040NR, enter “1” (Single), regardless of your marital status.
+  • 1040NR -AND- your filing status is qualifying surviving
+    spouse (SS) on your federal return, enter “5” (Qualifying
+    surviving spouse).
+2024 Utah TC-40 Instructions                              8
+Line 4.      Federal Adjusted Gross Income                          Line 11. Utah Personal Exemption
+Enter your federal adjusted gross income (FAGI) from line 11                     (UC §59-10-1018(1)(g))
+of your federal return (1040, 1040-SR, 1040NR).                     The Utah personal exemption is $2,046 per dependent. Multiply
+Nonresidents and part-year residents: Enter the full amount         the amount on line d in box 2 by $2,046.
+of your federal adjusted gross income from your federal return      Line 12. Federal Standard or Itemized
+(as noted above), not just your Utah income.
+                              Deductions
+Line 5.      Additions to Income                              Enter your federal standard or itemized deduction from line
+Enter the total from TC-40A, Part 1.                              12 of your federal return (1040, 1040-SR, 1040NR).
+Complete TC-40A, Part 1 if you have any of the following            Line 13. Total Exemptions and Standard/
+additions to income:                              Itemized Deductions
+ • Lump sum distribution                              Add line 11 and line 12.
+ • Medical care savings account (MSA) addback
+ • my529 addback
+                              Line 14. State Income Tax Included in Itemized
+                              Deductions on Federal Schedule A
+ • Child's income excluded from parent's return
+ • Municipal bond interest                              If you claimed the standard deduction on your
+                              federal return, leave this line blank.
+ • Untaxed income of a resident trust
+ • Untaxed income of a nonresident trust                            If you took state and local income tax as an itemized deduc-
+ • Payroll Protection Program grant or loan addback                 tion on your federal return (1040 Schedule A, line 5a), enter
+                              that amount on line 14, up to $10,000. Do not include any
+ • Equitable adjustments                              sales tax that you itemized.
+ • Tax paid on behalf of a pass-through entity taxpayer
+                              Line 15. Total Exemptions and Federal
+Line 6.      Total Income                              Deductions
+Add line 4 and line 5.                              Subtract line 14 from line 13.
+Line 7.      State Tax Refund Included                              Line 16. Initial Credit before Phase-out
+             on Federal Return                              Multiply line 15 by 6 percent (.06).
+            (UC §59-10-114(2)(c))
+If you itemized your deductions on your 2023 federal form           Line 17. Base Phase-out Amount
+1040 or 1040-SR, enter the amount reported on your 2024             Enter the following base phase-out amount determined by
+federal form 1040, Schedule 1, line 1. Otherwise, leave this        your filing status shown on line 1.
+line blank.
+
+Line 8.      Subtractions from Income                              Filing Status                   Base Amount
+Enter the total from TC-40A, Part 2.                              Single                          $17,652
+Complete TC-40A, Part 2 if you have any of the following                    Married filing jointly          $35,304
+subtractions from income:                              Married filing separately       $17,652
+ • Interest from Utah municipal bonds and U. S. Government                  Head of household               $26,478
+   obligations                              Qualifying surviving spouse     $35,304
+ • Native American income
+ • Railroad retirement income                              Line 18. Income Subject to Phase-out
+ • Equitable adjustments                              Subtract line 17 from line 9. If the result is zero or less, enter "0".
+ • Nonresident active duty military pay
+ • State tax refund distributed to beneficiary of trust
+                              Line 19. Phase-out Amount
+                              Multiply line 18 by 1.3 percent (.013). This is the credit phase-
+ • Nonresident military spouse income
+                              out amount.
+ • FDIC Premiums
+ • Qualified Retirement Plan Distributions                          Line 20. Taxpayer Tax Credit
+                              Subtract the phase-out amount on line 19 from the initial credit
+Line 9.      Utah Taxable Income/Loss                              on line 16. If the result is zero or less, enter "0".
+Subtract the total of lines 7 and 8 from line 6.
+                              Line 21. Qualified Exempt Taxpayers
+Line 10. Utah Tax Calculation                              If your federal adjusted gross income is less than or equal to
+Multiply line 9 by 4.55 percent (.0455). If the result is zero or   your federal standard deduction, you are exempt from Utah
+less, enter "0."                              income tax. For this purpose, the federal standard deduction
+                              does not include the extra deductions for age or blindness.
+2024 Utah TC-40 Instructions                              9
+Complete the worksheet to see if you qualify.                           Line 25. Enter Tax
+                              Full-year residents: Subtract line 24 from line 23 and enter
+                              the result. Do not enter an amount less than zero. Complete
+     Qualified Exempt Taxpayer Worksheet (Line 21)                      the rest of the return.
+   1. Enter the federal adjusted gross income
+      from line 11 of your federal return             1 _________       Nonresidents and part-year residents: Subtract line 24 from
+      (1040, 1040-SR, 1040NR)                              line 23 and enter the result on TC-40B, Non or Part-year
+                              Resident Schedule, line 40. Do not enter an amount less than
+   2. Enter your standard deduction.                  2 _________
+                              zero. Complete TC-40B and enter the tax from TC-40B, line
+     Note: If your standard deduction was limited,                      41 on TC-40, line 25. Complete the rest of the return.
+     enter the amount allowed on your federal return.
+     Federal 1040NR filers enter "0". Otherwise, see                    See instructions for TC-40B on page 28.
+     the following for your filing status:
+     a. Single: Enter $14,600                              Line 26. Nonapportionable Nonrefundable
+     b. Head of Household: Enter $21,900                              Credits
+     c. Married filing joint: Enter $29,200
+                              Enter the total from TC-40A, Part 4.
+     d. Married filing separate: If your spouse did not itemize,
+        enter $14,600. If your spouse itemized, enter "0"               Complete TC-40A, Part 4 to claim any of these credits:
+     e. Qualifying surviving spouse: Enter $29,200                       • At-home parent credit
+   3. Subtract line 2 from line 1. If the amount is                      • Qualified sheltered workshop cash contribution credit
+      less than zero, enter "0".                      3 _________
+                              • Historic preservation credit
+   If the amount on line 3 of this worksheet is more than zero, leave
+   the box on TC-40, line 21 blank and go to line 22.                    • Credit for increasing research activities in Utah
+   If the amount on line 3 of this worksheet is zero, you are exempt     • Carryforward of credit for machinery and equipment used
+   from Utah income tax. Enter "X" in the box on TC-40, line 21 and        to conduct research
+   enter "0" on line 22. Then complete the rest of the return.           • Credit for income tax paid to another state
+                              • Live organ donation expenses credit
+                              • Renewable residential energy systems credit
+Line 22. Utah Income Tax
+                              • Combat related death credit
+Subtract the taxpayer tax credit on line 20 from the tax
+calculated on line 10. If the result is zero or less, enter "0".         • Veteran employment credit
+If you qualified as exempt from Utah tax (see worksheet for              • Employing persons who are homeless credit
+line 21) and checked the box on line 21, enter "0".                      • Achieving a Better Life Experience (ABLE) program credit
+                              • Military survivor benefits credit
+                              • Carson Smith Opportunity Scholarship Program credit
+                              • Pass-through entity taxpayer income tax credit
+     TC-40, Page 2
+                              Nonapportionable nonrefundable credits can
+Line 23. Tax from Page 1                              reduce your income tax to zero, but cannot
+Enter the Utah income tax from line 22 (page 1).                              result in a refund.
+
+Line 24. Apportionable Nonrefundable Credits                            See instructions for TC-40A, Part 4, on page 22.
+Enter the total from TC-40A, Part 3.                              Line 27. Subtract Line 26 from Line 25
+Complete TC-40A, Part 3 if you can claim any of these credits:          If the total credits on line 26 is more than or equal to the tax
+ • Capital gain transactions credit                              on line 25, enter "0".
+ • Retirement credit
+                              Line 28. Voluntary Contributions
+ • my529 credit
+                              Enter the total of your voluntary contributions from TC-40, page
+ • Health benefit plan credit                              3, Part 4. The contributions will add to your tax due or reduce
+ • Gold and silver coin sale credit                              your refund. Once made, you cannot change a contribution
+ • Social Security benefits credit                              on an amended return.
+ • Military retirement credit                              Line 29. Amended Return Only -
+ • Earned income tax credit                              Previous Refund
+ • Nonrefundable adoption expenses credit                              This line is only for an amended return. Enter the total of all
+ • Child tax credit                              refunds, credits, and oﬀsets of state income tax received for
+                              the tax year being amended. Do not include refund interest.
+             Apportionable nonrefundable credits can
+             reduce your income tax to zero, but cannot
+             result in a refund.
+
+See instructions for TC-40A, Part 3 on page 18.
+2024 Utah TC-40 Instructions                              10
+Line 30. Recapture of Low-Income                              Sales and use tax rates vary throughout Utah. Use the Use
+         Housing Credit                              Tax Rate Chart below to get the rate for the location where
+                              the merchandise was delivered, stored, used, or consumed.
+If you claimed the Utah low-income housing credit in a previous     Use the county tax rate if the city is not listed.
+year and then disposed of the building or an ownership interest,
+or if the qualified basis of the building has decreased, you may    The tax on grocery food is 3 percent. Grocery food is food sold
+                              for ingestion or chewing by humans and consumed for taste or
+have to recapture the credit.
+                              nutrition. Grocery food does not include alcoholic beverages or
+If you are required to recapture a portion of your federal low      tobacco. See Pub 25, Sales and Use Tax, for more information.
+income housing credit, you must also recapture a portion of
+your Utah low income housing credit.
+Complete the following worksheet.                              Use Tax Rate Chart (Effective Dec. 31, 2024)
+                              .0635   Beaver County                         .0835   Brighton
+                              .0735   Beaver City, UIPA Min Mt -            .0745   Murray, So. SL, So. SL HTRZ
+                              Beaver City                           .0775   Salt Lake City, Inland Port SLC,
+              Tax from Recapture of Low-Income                        .0635   Box Elder County                              SLC Convention Hotel, SLC HTRZ
+                  Housing Credit Worksheet                            .0665   Brigham City, Mantua, Perry,          .0935   MIDA Sundance - SLC
+                              Willard, UIPA GS - Brigham            .0635   San Juan County
+   1. Federal net recapture tax                              .0735   Snowville                             .0675   Blanding, Monticello
+      (federal form 8611, line 10)                 1 _________        .0670   Cache County                          .0745   Bluff
+                              .0695   Cache Valley Transit, Hyde            .0635   Sanpete County
+   2. Credits subject to recapture                              Park, Lewiston, Millville             .0645   Centerfield, Mayfield
+      (federal form 8611, line 3)                  2 _________        .0700   Hyrum, Logan, Nibley, N. Logan,       .0675   Ephraim, Fairview, Gunnison,
+                              Providence, Richmond, River                   Mt. Pleasant
+   3. Divide line 1 by line 2                      3 _________                Heights, Smithfield                   .0665   Manti
+                              .0635   Sevier County
+   4. Total low-income housing credits actually                       .0635   Carbon County
+                              .0645   Aurora, Redmond
+                              .0645   Helper
+      taken over the life of the project on all                       .0675   Price                              .0665   Koosharem, Monroe
+      Utah returns                              4 _________        .0665   Wellington                            .0675   Richfield, Salina
+                              .0765   Daggett County                        .0715   Summit County
+   5. Total – multiply line 3 by line 4            5 _________        .0875   Dutch John                            .0905   Park City
+                              .0745   Snyderville Basin Transit
+     Enter this amount on TC-40, line 30.                             .0715   Davis County
+                              .0660   Tooele County
+                              .0725   Bountiful, Centerville, Clearfield,
+                              .0690   Erda, Lakepoint City, Lakepoint
+                              Clinton, Farmington, Kaysville,
+                              Transit, Lincoln, Stansbury Park
+                              Layton, N. Salt Lake, S. Weber,
+                              .0700   Grantsville, Tooele City, UIPA
+                              Syracuse, W. Bountiful,
+                              Twenty Wells
+Line 31. Utah Use Tax                              .0635
+                              Woods Cross
+                              Duchesne County
+                              .0645   Uintah County
+                              .0695   Naples, Vernal
+Use tax is a tax on goods and taxable services purchased              .0645   Duchesne City
+                              .0735   Utah County
+                              .0675   Roosevelt
+for use, storage or other consumption in Utah during the tax          .0635   Emery County
+                              .0745   Alpine, American Fork, Cedar
+year and applies only if sales tax was not paid at the time of        .0825   Green River, UIPA CC - Gr. River
+                              Hills, Highland, Lehi, Lindon,
+                              Orem, Payson, Pleasant Grove,
+purchase. If you purchased an item from an out-of-state seller        .0735   Garfield County
+                              Provo, Santaquin, Spanish Fork,
+                              .0835   Boulder, Panguitch, Tropic
+(including Internet, catalog, radio and TV purchases) and the         .0855   Bryce Canyon                              Springville, UIPA Verk - Sp.
+seller did not collect sales tax on that purchase, you must           .0845   Escalante                              Fork, ULA Lehi, ULA Lindon,
+pay the use tax directly to the Tax Commission. If you have a         .0685   Grand County                              ULA Provo, ULA Vineyard,
+                              .0885   Moab                              Vineyard, Vineyard HTRZ
+Utah sales tax license/account, include the use tax on your           .0665   Iron County                           .0895   MIDA Sundance - Ut. Co.
+sales tax return. If you do not have a Utah sales tax license/        .0865   Brian Head                            .0695   Wasatch County
+account, report the use tax on line 31 of TC-40.                      .0675   Cedar City, Parowan                   .0805
+                              .0755
+                              Heber
+                              Independence, Mil. Rec. Wasatch,
+                              .0635   Juab County
+You may take a credit for sales or use tax paid to another state      .0665   Eureka                              Mil. Rec. Hideout, Mil. Rec.
+                              .0675   Mona, Nephi                              MWR Hotel, Mil. Rec. GAEC PID
+(but not a foreign country). The credit may not be greater than       .0670   Santaquin South                       .0835   Midway
+the Utah use tax you owe. If you paid sales tax to more than one      .0735   Kane County                           .0885   Park City East
+state, complete the Use Tax Worksheet below for each state.           .0845
+                              .0835
+                              Kanab, Big Water
+                              Orderville
+                              .0645   Washington County
+                              .0675   Hurricane, Ivins, La Verkin,
+Add lines 8 on all worksheets, and enter the total on line 31.        .0635   Millard County                              St. George, Santa Clara,
+                              .0675   Fillmore                              Washington City
+                              .0670   Morgan County                         .0805   Springdale
+                              .0695   Morgan City                           .0745   Virgin
+                         Use Tax Worksheet                            .0635   Piute County                          .0635   Wayne County
+   1. Amount of purchases (except grocery food)                       .0635   Rich County                           .0665   Bicknell, Loa, Torrey
+                              .0795   Garden City                           .0725   Weber County
+      subject to use tax                           1 _________        .0725   Salt Lake County                      .0745   Falcon Hill Riverdale,
+                              .0885   Alta
+   2. Use tax rate                              Riverdale
+      (decimal from Use Tax Rate Chart)            2 .__ __ __ __
+   3. Multiply line 1 by line 2                    3 _________
+   4. Amount of grocery food purchases                              Line 32. Total Tax, Use Tax and Additions to
+      subject to use tax                           4 _________               Tax
+   5. Multiply line 4 by 3% (.03)                  5 _________      Add lines 27 through 31.
+   6. Add line 3 and line 5                        6 _________
+                              Line 33. Total Withholding
+   7. Credit for sales tax paid to another state
+      on use tax purchases                         7 _________      If you have mineral production withholding or pass-
+                              through entity withholding: Complete TC-40 page 3, Part
+   8. Use tax due (subtract line 7 from line 6)    8 _________      5. Enter the total from Part 5 on line 33.
+      (If less than zero, enter "0.")
+2024 Utah TC-40 Instructions                              11
+If you have only Utah income tax withholding: Enter on              The penalty for underpaying an extension prepayment is 2
+line 33 the total from form TC-40W, Part 1.                         percent of the unpaid tax per month of the extension period.
+Complete TC-40W, Part 1, listing each W-2 and 1099 with             If the return is not filed by the extension due date, failure to
+Utah withholding tax. If you have more than four withholding        file and pay penalties will apply as if the extension had not
+forms, use additional TC-40Ws.                              been granted.
+See instructions for TC-40W on page 29.                             There is no late filing penalty (including on an amended return)
+                              if you have no tax due on the return.
+Keep withholding forms with your records. Do not attach
+them to your return. Processing will be delayed and we              Interest
+may reject your withholding credit if you do not complete           Interest is in addition to penalties due. Calculate interest from
+form TC-40W, Part 1 with all required information.                  the due date (April 15, 2025) to the date paid. The 2025 inter-
+                              est rate is 6 percent.
+Line 34. Credit for Utah Income Tax Prepaid
+Prepayments include payments made with form TC-546, In-             Line 41. Total Due - Pay This Amount
+dividual Income Tax Prepayment Coupon, and any amount of            Add any penalty and interest you owe on line 40 to the tax on
+the previous year’s refund applied to your current tax liability.   line 39. This is your total due.
+Line 35. Amended Return Only - Previous                             For payment options and instructions, see Payment Options
+         Payment                              on page 6.
+Use this line only for an amended return. Enter the total tax       Line 42. Refund
+paid with the original return plus any later tax payments for
+the tax year being amended. Do not include on this line any         If line 38 is more than line 32, subtract line 32 from line 38.
+penalty, interest or fees paid on the previous return.              This is your refund.
+                              Note: Your refund may be applied to any outstanding federal
+Line 36. Nonapportionable Refundable                              or state debt owed.
+         Credits                              Check your Utah refund status at tap.utah.gov.
+Enter the total from TC-40A, Part 5.
+                              Line 43. Voluntary Subtractions from Refund
+Complete TC-40A, Part 5 to claim any of the following credits:
+                              If you want to deposit all or part of your refund into a my529
+ • Renewable commercial energy systems credit                       account(s) (see page 14), or if you want to apply all or part
+ • Agricultural oﬀ-highway gas/undyed diesel credit                 of your refund as a prepayment of your 2025 Utah income tax
+ • Farm operation hand tools credit                              liability, complete TC-40 page 3, Part 6. Enter the total from
+                              Part 6 on line 43.
+See instructions for TC-40A, Part 5, on page 26.
+                              The amount on line 43 cannot be greater than the amount
+Line 37. Apportionable Refundable Credits                           on line 42.
+
+Enter the amount from TC-40A, Part 6, line c.                       Line 44. Remaining Refund Direct Deposit
+Complete TC-40A, Part 6 to claim any of the following credits:      If you want your refund (or remaining refund) deposited directly
+• Refundable adoption expenses                              into your checking or savings account, enter your bank or
+                              credit union’s routing number and your account number. Do
+See instructions for TC-40A, Part 6, on page 27.                    not include hyphens, spaces or special symbols.
+Line 38. Total Withholding and Refundable                           See the Direct Deposit Example (below) to find the routing
+                              and account numbers on your check. Your financial institution
+         Credits                              can also provide this information.
+Add lines 33 through 37.                              Indicate whether you want your refund deposited into your
+                              checking or savings account, or if the account is foreign
+Line 39. Tax Due                              (outside of the United States or its territories). We cannot
+If line 32 is more than line 38, subtract line 38 from line 32.     transfer funds outside of the United States, so if you mark
+This is the tax you owe.                              “foreign” you will receive your refund as a check.
+Line 40. Penalty and Interest                              If we cannot direct deposit your refund we will mail you a
+                              refund check to the address on your return.
+If you are filing your return or paying any tax late, you may
+owe penalties and interest. To calculate your penalty and
+interest, follow the instructions in Pub 58, Utah Interest and      Completing the Return
+Penalties (tax.utah.gov/forms). We will send you a bill if you
+do not pay the penalties and interest with your return or if the    Signature
+penalty and/or interest is calculated incorrectly.
+                              You must sign your return. If filing a joint return, both you
+Penalties                              and your spouse must sign. Not signing the return will delay
+                              your refund.
+You may have to pay a penalty for not filing your return by the
+due date, not paying tax due on time, not pre-paying enough
+on an extension return, and not filing information returns or
+supporting schedules (UC §59-1-401). The penalties are a per-
+centage of the unpaid tax, based on the number of days late.
+2024 Utah TC-40 Instructions                              12
+                              Direct Deposit Example for Line 45
+                         JOHN J. TAXPAYER
+                         MARY S. TAXPAYER                              1234
+                         900 N 500 W
+                         My Town, UT 84000
+
+                         PAY TO THE
+                         ORDER OF                              $
+
+                              DOLLARS
+
+
+                         MY TOWN BANK
+                         My Town, UT 84000   Routing           Account
+                              number            number                  Do not include
+                              the check number
+
+                         FOR
+
+
+
+                         250250025            000009876543                1234
+
+
+                  Routing number                       Account number                              Enter "X" for bank account type
+                  2 5 0 2 5 0 0 2 5                    0 0 0 0 0 9 8 7 6 5 4 3                              Checking   X       Savings
+
+
+
+
+Signature for Deceased                              Paid Preparer Requirements
+If your spouse died in 2024 or 2025 before filing your return           A paid preparer must enter his or her name, address, and
+and you are filing a joint return, write “DECEASED” in the              PTIN in the section below the taxpayer's signature.
+signature block for your spouse. See more on page 13. If you
+are not a surviving spouse and are claiming a refund for the
+deceased taxpayer, sign the return and attach form TC-131.              Preparer Electronic Filing Requirements
+                              (UC §59-10-514.1)
+                              If a preparer (or two or more preparers aﬃliated together in
+Third Party Designee                              the same establishment) prepared over 100 returns in a prior
+If you want a friend, family member or other person to discuss          calendar year, the preparer(s) must submit all of their Utah
+your return with the Tax Commission, enter their name and               individual income tax returns electronically. Exceptions apply
+phone number in the Third Party Designee area (page 2 of                for taxpayers who choose not to file electronically and for un-
+your return). Also, enter a number (up to five digits) as a             due hardship on the preparer in conforming to this provision
+personal identification number (PIN). If you want the paid              (see form TC-831).
+preparer who signed your return as the third party designee,
+enter "Preparer" in the designee's name area.
+If you fill in the Third Party Designee area, you (and your
+                              Preparer Penalties
+                              (UC §§59-1-401(11)-(12))
+spouse if filing a joint return) authorize the Tax Commission
+to call the designee with questions that may arise while                The person who prepares, presents, procures, advises, aids,
+processing your return. You also authorize the designee to:             assists, or counsels another on a return, aﬃdavit, claim, or
+1. give the Tax Commission any missing information from                 similar document administered by the Tax Commission, and
+                              who knows or has reason to believe it may understate a tax,
+    your return;
+                              fee or charge, is subject to both a civil penalty ($500 per
+2. call the Tax Commission for information about the                    document) and criminal penalties (second degree felony with
+    processing of your return or the status of your refund or           a fine from $1,500 to $25,000).
+    payment(s);
+3. receive copies of notices or transcripts related to your             Paper Returns
+    return, upon request; and
+                              If you file a paper return, allow at least 90 days for it to be processed.
+4. respond to certain Tax Commission notices about math
+    errors, oﬀsets and return preparation.                              Mail your paper return, plus any schedules, payment and
+                              payment coupon, to:
+You are not authorizing the designee to receive any refund,
+bind you to anything (including any additional tax liability),          Refund Return                   Utah State Tax Commission
+or otherwise represent you before the Tax Commission. The                              210 N 1950 W
+authorization automatically ends on the due date for filing your                              Salt Lake City, UT 84134-0260
+next year's tax return (without regard to extensions).                  Tax-due Return                  Utah State Tax Commission
+If you want to change the designee's authorization, complete                              210 N 1950 W
+and submit TC-737, Power of Attorney and Declaration of                              Salt Lake City, UT 84134-0266
+Representative (tax.utah.gov/forms). If you want to revoke the
+authorization before it ends, submit your request in writing to
+the Utah State Tax Commission, attention Taxpayer Services,                FYI: IRS
+210 N 1950 W, SLC, UT 84134.                              All information on your return is compared to infor-
+                              mation filed with the IRS.
+2024 Utah TC-40 Instructions                              13
+
+     TC-40, Page 3                              Codes for Contributions
+                              02 Pamela Atkinson Homeless Account
+Submit TC-40, page 3 ONLY if you have entered information                  03 Kurt Oscarson Children's Organ Transplant
+on the form. Do NOT submit TC-40, page 3 if it is blank.                      Account
+                              05 School District and Nonprofit School Dist.
+                              Foundation
+ Part 1 – Deceased Taxpayer Information
+                              15 Clean Air Fund
+                              16 Governor's Suicide Prevention Fund
+A return must be filed for a deceased person who would have
+                              17 Nonprofit Capacity Fund
+been required to file an income tax return. The personal rep-
+resentative, executor, administrator, legal representative, or
+surviving spouse must sign and file the final return and any        See below for an explanation of each contribution.
+other returns still due.
+If you are filing the deceased taxpayer’s return as single,
+                              (02) Pamela Atkinson Homeless Account
+                              (UC §59-10-1306)
+married separate, head of household, or qualifying surviving
+spouse, and they died in 2024 or 2025 before filing the tax         Contributions help fund services and programs to help Utahns
+return, enter the taxpayer’s date of death (mm/dd/yy) on the        become self-suﬃcient.
+first line of TC-40, page 3, Part 1.                              For more information, contact:
+If you are the surviving spouse filing a joint return with the         Department of Workforce Services
+taxpayer who died in 2024 or 2025 before filing the tax return,        PO Box 45249
+enter the deceased taxpayer’s date of death (mm/dd/yy) on              Salt Lake City, UT 84145-0249
+TC-40, page 3, Part 1:                              jobs.utah.gov/htf/index.html
+1. Line 1 if the deceased person was the primary taxpayer
+    shown on TC-40, page 1; or                              (03) Kurt Oscarson Children’s Organ Transplant
+                              Account
+2. Line 2 if the deceased person was the spouse shown on                  (UC §59-10-1308)
+    TC-40, page 1.
+                              Contributions provide financial help to families of children
+Write “DECEASED” in the signature block on TC-40, page 2            needing an organ transplant.
+for the deceased taxpayer and sign the return.
+                              For more information, contact:
+If you are not a surviving spouse and are claiming a refund for
+                              Utah Department of Health and Human Services
+the deceased taxpayer, enter an "X" on TC-40 page 3, Part 1.
+Sign the return and attach form TC-131, Statement of Person            Oﬃce of Children with Special Health Care Needs
+Claiming Refund Due a Deceased Taxpayer.                              Kurt Oscarson Children’s Organ Transplant Fund
+                              195 N 1950 W
+                              PO Box 144610
+ Part 2 – Fiscal Year End Date                              Salt Lake City, UT 84114-4610
+Leave this field blank if you are a calendar year filer (your tax      385-310-5238
+year ends on December 31).                              kocotf@utah.gov
+                              familyhealth.utah.gov/cshcn/kocotf/
+If you file your return on a fiscal year basis (a 12-month period
+ending on the last day of any month except December), enter         (05) School District and Nonprofit School District
+your fiscal year-end date (two-digit month and two-digit year).          Foundation
+See Fiscal Year Filers on page 5.                              (UC §59-10-1307)
+                              Contributions help fund private, nonprofit school district
+                              foundations that promote the following: partnership activities
+ Part 3 – Federal Form 8886                              between schools and communities; charitable giving activities
+If you filed federal form 8886, Reportable Transaction              to specific educational programs; and opportunities for
+Disclosure Statement, with the IRS, enter an "X" in Part 3.         scientific, educational, literary, and improvement objectives.
+                              Your contribution goes to the school district if there is no
+                              nonprofit foundation. Enter a code for the school district/
+ Part 4 – Voluntary Contributions                              foundation (from the list below) in the SCHOOL DIST. CODE
+You may contribute to any of the following approved causes.         box to the right of the amount.
+Contributions will add to your tax due or reduce your refund.
+Once made, you cannot change a contribution on an amended
+return.
+Leave the entire Part 4 blank if you are not contributing to
+any of the accounts.
+Write the code and amount of each contribution on the
+lines in Part 4. Add your contributions and enter the total on
+TC-40, line 28.
+2024 Utah TC-40 Instructions                              14
+                              Complete TC-40W, Part 1, listing each W-2 and 1099 with
+   School District Codes for "SCHOOL DIST. CODE" box                 Utah withholding tax. If you have more than four withholding
+   01 Alpine      11 Grand      22 N. Sanpete   33 S. Summit         forms, use additional TC-40Ws.
+   02 Beaver      12 Granite    23 N. Summit    34 Tintic
+   03 Box Elder   13 Iron       24 Ogden        35 Tooele            See instructions for TC-40W on page 29.
+   04 Cache       14 Jordan     25 Park City    36 Uintah
+   42 Canyons     15 Juab       26 Piute        41 UtahAssistive     2. Mineral Production Withholding Tax Credit
+   05 Carbon      16 Kane       27 Provo           Technology           (UC §59-6-102(3))
+   06 Daggett     17 Logan      28 Rich         37 Wasatch
+                              Enter the total from TC-40W, Part 2.
+   07 Davis       18 Millard    29 Salt Lake    38 Washington
+   08 Duchesne    19 Morgan     30 San Juan     39 Wayne             Complete TC-40W, Part 2 if you are claiming credit for Utah
+   09 Emery       20 Murray     31 Sevier       40 Weber             mineral production withholding tax.
+   10 Garfield    21 Nebo       32 S. Sanpete
+                              The mineral production company on form TC-675R must
+                              provide the following information to you:
+(15) Clean Air Fund                              1. the company's federal employer identification number (EIN),
+      (UC §59-10-1319)                              2. the company's Utah mineral production withholding account
+Contributions are disbursed to the Utah Division of Air Qual-            number, and
+ity to fund:                              3. your share of the mineral production withholding tax.
+1. grants to individuals or organizations in Utah for activities     Keep all TC-675Rs and Utah Schedule K-1(s) with your
+     to improve Utah air quality; or                              records. Do not attach them to your return. Processing will
+2. public educational programs about the importance of air quality   be delayed, and we may reject your mineral production
+                              withholding credit if you do not complete TC-40W, Part 2 with
+     for the health, well-being and livelihood of Utah residents.
+                              all required information.
+For more information, contact:
+                              See instructions for TC-40W, Part 2 on page 30.
+   Utah Division of Air Quality
+   Department of Environmental Quality                              3. Pass-through Entity Withholding Tax Credit
+   PO Box 144820                              (UC §59-10-1103)
+   Salt Lake City, UT 84114-4820                              Enter the total from TC-40W, Part 3.
+   801-536-4019
+                              Complete TC-40W, Part 3 if you are claiming credit for any
+(16) Governor’s Suicide Prevention Fund                              Utah income tax withheld or paid on your behalf by a pass-
+      (UC §59-10-1320)                              through entity (partnership, LLC, LLP, S corporation or trust)
+Contributions fund mental health crisis response improve-            to which you belong.
+ments, suicide risk factor reductions and protection factors         Keep Utah Schedule K-1 and all other related documents with
+associated with suicide reduction.                              your records. Do not attach them to your return. Processing will
+                              be delayed, and we may reject your withholding credit if you
+For more information, contact:                              do not complete TC-40W, Part 3 with all required information.
+   Utah Department of Health & Human Services
+   Oﬃce of Substance Use and Mental Health                           See instructions for TC-40W, Part 3 on page 30.
+   288 N 1460 W
+                              Total
+   Salt Lake City, UT 84116
+   801-538-3939                              Add the amounts and enter the total here and on TC-40,
+                              page 2, line 33.
+(17) Nonprofit Capacity Fund                              Keep withholding forms with your records. Do not attach
+      (UC §59-10-1321)                              them to your return. Processing will be delayed and we
+Contributions fund the Nonprofit Capacity Grant Program,             may reject your withholding credit if you do not complete
+which provides grants to nonprofit support organizations.            form TC-40W with all required information.
+For more information, contact:
+   Department of Cultural and Community Engagement                    Part 6 – Voluntary Subtractions from Refund
+   3760 S Highland Dr
+   Millcreek, UT 84106                              1. my529
+   801-245-7202                              (UC §59-10-1313)
+   community.utah.gov                              If you own a my529 account, you may contribute all or part of
+                              your refund to your my529 account(s) by entering the amount
+                              you want deposited. The deposit will be sent to my529 with your
+                              name, address and Social Security number as identification.
+ Part 5 – Withholding                              my529 will deposit your refund into your my529 account(s).
+Complete Part 5 if you have mineral production withholding           If you have multiple my529 individual accounts under your
+or pass-through entity withholding.                              Social Security number, your refund will be divided equally
+                              among all your individual accounts. Both Social Security
+1. Utah Income Tax Withheld                              numbers from a joint return will be matched to existing my529
+Enter the total from TC-40W, Part 1.                              individual accounts for dividing the refund.
+2024 Utah TC-40 Instructions                              15
+If you enter an amount on this line but do not own a my529         Part 7 – Property Owner’s Residential
+individual account, my529 will send you information to open an
+account. You may also visit my529.org or call 1-800-418-2551
+                              Exemption Termination Declaration
+to open an account. If you do not open an account within the      You must notify the county when you have a primary residential
+designated time frame, my529 will return your refund to you       property on which you have claimed the homeowner’s exemp-
+without interest or earnings.                              tion and to which you are no longer entitled. You must also
+Note: Your refund will not be contributed to your my529           report on your Utah income tax return that you no longer qualify
+individual account until your return has finished process-        for the homeowner’s exemption on your primary residence.
+ing, which may take up to 90 days. Any outstanding federal        Note: Do not complete Part 7 if you change your primary
+or state debt you owe may be subtracted from your refund          residence and were entitled to claim the homeowner’s ex-
+before it is contributed to your my529 individual account(s).     emption on your former residence and are entitled to claim
+The refund will be treated as a current-year contribution in      the homeowner’s exemption on your new residence. If you
+the year contributed.                              are unsure about your homeowner’s exemption qualification,
+For more information about my529 accounts, see my529.org          contact the county assessor’s oﬃce.
+or call 1-800-418-2551.
+                              Enter "X" in Part 7 if you no longer are entitled to the home-
+2. Refund Applied To 2025 Taxes                              owner’s exemption, and enter the code from the chart below
+                              for the county in which the property is located.
+You may apply all or part of your refund as a prepayment for
+your 2025 Utah income tax liability. Enter the amount of refund
+you want applied to your 2025 tax on this line.                          County Codes
+                              01 Beaver        11 Iron          21 Sevier
+If you change your mind, you must mail a written request to:
+                              02 Box Elder     12 Juab          22 Summit
+    Taxpayer Resources                              03 Cache         13 Kane          23 Tooele
+    Utah State Tax Commission                              04 Carbon        14 Millard       24 Uintah
+    210 N 1950 W                              05 Daggett       15 Morgan        25 Utah
+    Salt Lake City, UT 84134-7000                              06 Davis         16 Piute         26 Wasatch
+                              07 Duchesne      17 Rich          27 Washington
+Total                              08 Emery         18 Salt Lake     28 Wayne
+                              09 Garfield      19 San Juan      29 Weber
+Add the two amounts and enter the total here and on TC-40,               10 Grand         20 Sanpete
+page 2, line 43.
+Note: This amount may not be greater than the amount on
+line 42.
+                              Mailing Your Return
+We will refund any amount left over, unless you have other
+outstanding government obligations.                              Mail your return and any payment to the address shown at
+                              the bottom of TC-40, page 3.
+2024 Utah TC-40 Instructions                              16
+
+TC-40A - Supplemental Schedule Instructions
+
+
+Use TC-40A to enter six categories of items aﬀecting your          (54) my529 Addback
+Utah individual income tax return:                              (UC §59-10-114(1)(d))
+ Part 1 - Additions to Income (added to federal income)           If you withdrew an amount from a Utah my529 account but did
+ Part 2 - Subtractions from Income (subtracted from federal       not use it for qualified education expenses, and the withdrawal
+   income)                              did not meet an exception under IRC §529(c) or §530(d),
+                              enter that amount to the extent the amount was deducted
+ Part 3 - Apportionable Nonrefundable Credits*                    or used in calculating the my529 credit on your current or a
+ Part 4 - Nonapportionable Nonrefundable Credits                  previously filed Utah tax return. If you are a my529 account
+ Part 5 - Nonapportionable Refundable Credits                     owner, you will receive form TC-675H, my529 Tax Statement
+                              for Contributions, Withdrawals, and Transfers from my529.
+ Part 6 - Apportionable Refundable Credits*                       Keep this form with your records. If you have any questions
+                  *Apportioned for non or part-year residents      about my529 accounts, call my529 at 1-800-418-2551, or
+                              visit my529.org.
+ Part 1 – Additions to Income                              (56) Child's Income Excluded from Parent's Return
+Enter the following additions to income that apply. Attach               (UC §59-10-114(1)(b))
+TC-40A to your return.                              If you are a parent who reported a child's interest and divi-
+Write the code and amount of each addition to income in            dends on your federal return, you must add any child's income
+Part 1. Total the amounts and carry the total to TC-40, line 5.    excluded from your income to your return. Use the following
+                              worksheet to calculate the addback:
+
+       Codes for Additions to Income, TC-40A, Part 1
+       51 Lump sum distribution                              Worksheet
+       53 Medical care savings account (MSA) addback
+       54 my529 addback                              1. Enter the lesser of federal form 8814,
+       56 Child's income excluded from parent's return                   line 4 or line 5                             1 _________
+       57 Municipal bond interest                              2. Federal amount not taxed                     2      $1,300
+       60 Untaxed income of a resident trust
+                              3. Subtract line 2 from line 1. If less than zero,
+       61 Untaxed income of a nonresident trust
+                              enter "0." This is the addition to Utah income. 3 _________
+       67 Tax paid on behalf of a pass-through entity
+          taxpayer
+       68 Payroll Protection Program grant or loan
+          addback                              If you reported income for more than one child, complete
+       69 Equitable adjustments                              the calculation above separately for each child using their
+                              respective federal form 8814. Total the amounts from line 3
+                              above for each child and enter the amount on TC-40A, Part
+Each addition to income is explained below.                        1, using code 56.
+(51) Lump Sum Distribution                              (57) Municipal Bond Interest
+      (UC §59-10-114(1)(a))                              (UC §59-10-114(1)(e))
+           This addition to income only applies if you filed       Enter interest from certain bonds, notes and other evidences
+           form 4972 with your federal return.                     of indebtedness issued by non-federal government entities
+                              outside Utah (municipal bonds) acquired after Jan. 1, 2003,
+If you received a lump sum distribution and filed federal form     if the interest is not included in your federal adjusted gross
+4972, enter the total of the amounts shown on Part II, line 6      income. Do not enter interest earned on non-Utah municipal
+and on Part III, line 10. Keep a copy of form 4972 and any         bonds if the issuer does not impose an income tax on bonds
+1099-R forms showing the distribution with your records.           issued by Utah, or the issuing state does not impose an
+Shared Distributions: If you shared a lump sum distribution        income tax.
+with others, multiply the amount on line 10 of federal form 4972
+                              (60) Untaxed Income of a Resident Trust
+by the distribution percentage shown in box 9a on your form
+                              (UC §59-10-114(1)(f))
+1099-R, then add the amount from form 4972, Part II, line 6.
+                              Enter any distribution received by a Utah resident beneficiary
+(53) Medical Care Savings Account (MSA) Addback                    of a resident trust if the income was taxed at the trust level
+      (UC §59-10-114(1)(c))                              for federal tax purposes, but not taxed at the trust level for
+If you are an account holder who contributes to an MSA, the        Utah tax purposes.
+account administrator will send you form TC-675M, Statement
+of Withholding for Utah Medical Savings Account. Enter the
+sum from TC-675M, lines 8 and 9, only up to the amount
+deducted or used in calculating the MSA credit on your cur-
+rent or previously filed Utah tax return. Keep form TC-675M
+with your records.
+2024 Utah TC-40 Instructions                              17
+(61) Untaxed Income of a Nonresident Trust                           (71) Interest from Utah Municipal Bonds and
+      (UC §59-10-114(1)(g))                              U. S. Government Obligations
+Enter any distribution received by a Utah resident beneficiary             (UC §59-10-114(2)(a) and (f))
+of a nonresident trust of undistributed distributable net income     Utah Municipal Bonds
+realized by the trust, if the income was taxed at the trust level
+for federal tax purposes but not taxed at the trust level by any     Interest earned on Utah municipal bonds is exempt from Utah
+state. Undistributed distributable net income is considered to       income tax.
+be distributed from the most recently accumulated undistrib-           • Municipal bond interest is usually excluded from federal
+uted distributable net income.                              adjusted gross income. In these cases, do not subtract
+                              municipal bond interest.
+(67) Tax Paid on Behalf of a Pass-through Entity
+     Taxpayer                              • Some municipal bond interest is included in federal
+      (UC §59-10-114(1)(i) and (j))                              adjusted gross income, (e.g., Build America Bonds, etc.).
+                              In these cases, deduct Utah municipal bond interest from
+Enter the total tax paid on your behalf by a pass-through entity         Utah taxable income. Enter the non-taxable subtraction
+during the tax year to:                              on TC-40A, Part 2, using code 71.
+1. Utah under §59-10-1403.2(2), and                              Keep all records and documentation to support this subtraction.
+2. any other state that imposes a tax similar to the tax described
+   in §59-10-1403.2(2).                              U.S. Government Obligations
+                              Interest earned on U.S. Government obligations is exempt
+(68) Payroll Protection Program Grant or Loan                        from Utah income tax. These obligations include:
+     Addback
+      (UC §59-10-103(1)(a)(ii))                              • Treasury bills
+If you received a COVID-19 Payroll Protection Program (PPP)            • Treasury notes
+grant or loan, enter any amount that:                              • E, EE, H, HH, and I bonds
+1. was forgiven during the 2024 tax year,                            The following income is NOT exempt from Utah income tax:
+2. is exempt from federal income tax, and                              • Interest or dividends from Federal National Mortgage
+3. you used for expenses that you deducted on your federal               Association (FNMA) and Government National Mortgage
+    tax return.                              Association (GNMA).
+If you own an interest in an LLC, partnership, S corporation           • Interest on IRS or other federal agency refunds.
+or trust that received a PPP grant or loan meeting these re-         The following conditions determine if the instrument qualifies
+quirements, include your distributed share on this line. (See        as a U.S. Government obligation (see U.S. Supreme Court
+the "Other Income" line of Utah Schedule K-1 received from           decision, Smith vs. Davis, 323 U.S. 111 (1944)). The instru-
+the LLC, partnership, S corporation or trust.)                       ment must:
+(69) Equitable Adjustments                              1. be a written document,
+      (UC §59-10-115(2))                              2. bear interest,
+Enter any qualified equitable adjustment needed to prevent           3. contain a binding promise by the U.S. Government to pay
+receiving a double tax benefit.                              a specific sum on a specific date, and
+                              4. have congressional authorization to pledge the full faith
+                              and credit of the United States in support of the promise
+ Part 2 – Subtractions from Income                              to pay.
+Enter the following subtractions from income that apply. Attach      You may only deduct interest or dividend income from U.S.
+TC-40A to your return.                              Government obligations included in your federal adjusted
+Write the code and amount of each subtraction from income            gross income. Before entering an amount, subtract any re-
+in Part 2. Total the amounts and carry the total to TC-40, line 8.   lated interest expense on money borrowed to purchase the
+                              obligation or security.
+       Codes for Subtractions from Income, TC-40A,                   See Pub 33, Interest from U.S. Government Obligations, at
+       Part 2                              tax.utah.gov/forms.
+       71 Interest from Utah municipal bonds and U. S.               Keep all records, forms and worksheets to support this
+           government obligations                              subtraction.
+       77 Native American income
+       78 Railroad retirement income                              (77) Native American Income
+       79 Equitable adjustments                              (UC §59-10-114(2)(b) and (e))
+       82 Nonresident active duty military pay
+       85 State tax refund distributed to beneficiary of             Some income of Utah Native Americans is exempt from Utah
+           trust                              income tax. To qualify, you must:
+       88 Nonresident military spouse income
+       89 FDIC premiums
+                              1. be an enrolled member of a Native American tribe in Utah,
+       90 Qualified retirement plan distributions                    2. live on your tribe’s reservation, and
+                              3. earn the income on your tribe’s reservation (for active duty
+Each subtraction from income is explained below.                        military income, see Pub 57).
+2024 Utah TC-40 Instructions                              18
+Also, enrolled members of the Ute tribe who work on the            (88) Nonresident Military Spouse Income
+Uintah and Ouray Reservation and live on land removed from               (50 USC §4001)
+that reservation under Hagen vs. Utah (510 U.S. 399 (1994))
+                              The income of a service member's spouse is exempt from
+are exempt from Utah income tax on income earned on the
+                              Utah tax if the spouse is:
+reservation.
+                              1. not a resident of Utah,
+Enter the exempt income included in your federal total income
+on TC-40A, Part 2, using code 77. Enter your enrollment/cen-       2. not also a service member, and
+sus number and your Nation/Tribe Code from the following list:     3. in Utah solely to be with the service member serving under
+                              military orders.
+       Nation/Tribe Code                              Enter the total income of the nonresident spouse on TC-40A,
+       1 Confederated Tribes of the Goshute                        Part 2, using code 88.
+           Reservation                              When completing TC-40B, deduct only the Utah income of
+       2 Navajo Nation Reservation
+       3 Paiute Indian Tribe of Utah                              the nonresident spouse in Column A, line 33.
+       4 Skull Valley Band of Goshute Indians                      See Pub 57, Military Personnel Instructions.
+       5 Ute Indian Tribe
+       6 Other tribe                              (89) FDIC Premiums
+                              (UC §59-10-114(2)(i))
+Keep all records and documents to support this subtraction.        You may subtract from income FDIC premiums that were not
+                              allowed as a deduction on your federal return under IRC 162(r).
+(78) Railroad Retirement Income
+      (UC §59-10-114(2)(d))                              (90) Qualified Retirement Plan Distributions
+                              (UC §59-10-114.1)
+Federal law does not permit states to tax railroad retirement,
+disability income, unemployment income, and sickness               Enter the amount of any distribution from a qualified IRC
+benefits received from the Railroad Retirement Board and           Section 401(a) retirement plan that is included in your federal
+reported on form RRB-1099.                              adjusted gross income if, in the year it was paid into the plan,
+                              the amount was:
+Railroad retirement pensions are deductible only if taxed on
+the federal return. If you received pension payments, disability   1. not included in your federal adjusted gross income; and
+income or unemployment payments under the Railroad Re-             2. taxed by another state, the District of Columbia, the United
+tirement Act and report all or part of the amount received as         States or a U.S. possession.
+income on federal form 1040 or 1040-SR, lines 5b and/or 6b,
+you may deduct that amount from Utah income. If amounts
+from sources other than railroad retirement are included on         Part 3 – Apportionable Nonrefundable Credits
+these lines on your federal return, only deduct the amount of      Apportionable nonrefundable credits can reduce your income tax
+railroad retirement reported on these lines.                       to zero, but any credit greater than the tax will not be refunded.
+(79) Equitable Adjustments                              Enter the following apportionable nonrefundable credits (cred-
+      (UC §59-10-115(2))                              its that must be apportioned for nonresidents and part-year
+                              residents) that apply. Attach TC-40A to your Return.
+Enter any qualified equitable adjustment needed to prevent
+paying double tax. Attach an explanation.                          Write the code and amount of each apportionable nonrefund-
+                              able credit in Part 3. Add the amounts and carry the total to
+          Do not use this subtraction to deduct the income         TC-40, line 24.
+          of a nonresident spouse. File TC-40B, Non
+          or Part-year Resident Schedule. See TC-40B
+          instructions on page 28.                              Codes for Apportionable Nonrefundable
+                              Credits, TC-40A Part 3
+                              04 Capital gain transactions credit
+(82) Nonresident Active Duty Military Pay                              18 Retirement credit
+      (50 USC §4001)                              20 my529 credit
+Nonresident service members do not pay Utah income tax                    23 Health benefit plan credit
+on active duty military pay. Deduct the amount of active duty             26 Gold and silver coin sale credit
+                              AH Social Security benefits credit
+military pay included in your federal adjusted gross income
+                              AJ Military retirement credit
+on TC-40A, Part 2, using code 82.                              AM Earned income tax credit
+See instructions for TC-40B and Pub 57, Military Personnel                AS Nonrefundable adoption expenses credit
+Instructions.                              AT Child tax credit
+
+(85) State Tax Refund Distributed to Beneficiary of
+     Trust                              Keep all related documents with your records. You may have
+      (UC §59-10-114(2)(c))                              to provide this information later to prove a credit claimed on
+                              your return.
+Enter any state tax refund distributed to you by a resident
+trust if the refund was used to compute federal income of the      Each apportionable nonrefundable credit is explained below.
+resident trust for the year.
+2024 Utah TC-40 Instructions                              19
+(04) Capital Gain Transactions Credit
+       (UC §59-10-1022)                              Retirement Credit Worksheet
+                              1. If only you or only your spouse is taking
+You may claim a credit for the short-term and long-term capital                  this credit, enter 450.
+gain on a transaction if:                              If both you and your spouse are taking
+1. the transaction occurs on or after Jan. 1, 2008;                              this credit, enter 900.                       1 _________
+2. at least 70 percent of the gross proceeds of the transaction               2. Enter the amount from TC-40, line 6
+   are used to buy stock in a qualified Utah small business                      (Total income)                              2 _________
+   corporation within 12 months from when the capital gain                    3. Enter municipal bond interest from
+   transaction occurred; and                              TC-40, Schedule A, Part 1, code 57            3 _________
+3. you did not have an ownership interest in the qualified Utah               4. Line 2 minus line 3                           4 _________
+   small business corporation at the time of investment.                      5. Enter tax exempt interest from federal
+                              form 1040 or 1040-SR, line 2a                 5 _________
+                              6. Modified Adjusted Gross Income                6 _________
+     Calculation of Capital Gain Transactions Credit                             Add lines 4 and 5
+   1. Eligible capital gain                             1 _________
+                              7. Enter:                              7 _________
+   2. Multiply line 1 by 4.55% (.0455). This is your credit. 2 _________         a. Married filing separately: $16,000
+      Enter this amount on TC-40A, Part 3, using code 04.                        b. Married filing federal return 1040NR: $16,000
+                              c. Married filing joint: $32,000
+                              d. Single: $25,000
+There is no form for this credit. Keep all documents with your                   e. Qualifying surviving spouse or head
+records.                              of household: $32,000
+Note: You may not carry forward or back any credit that is                    8. Line 6 minus line 7 (not less than zero)      8 _________
+more than your tax liability.                              9. Multiply line 8 by 0.025                      9 _________
+                              10. Retirement Credit                              10 _________
+(18) Retirement Credit                              Subtract line 9 from line 1 (not less than zero).
+       (UC §59-10-1019)
+                              If you (and/or your spouse) claim this credit, enter
+If you (and/or your spouse, if filing jointly) were born on or                    the total amount on TC-40A, Part 3, using code 18.
+before Dec. 31, 1952, you may take a retirement credit of up                      Also enter your (and/or your spouse’s) birthdate(s).
+to $450. Complete the Retirement Credit Worksheet, below,
+to calculate the credit.
+You may not claim this credit if you (or your spouse, if filing
+jointly) claim either the Social Security Benefits Credit (code                        Because the maximum amount of this credit is
+AH) or the Military Retirement Credit (code AJ).                              $450 per individual, you (and/or your spouse)
+                              may qualify for a larger credit by taking the
+                              Social Security Benefits Credit (code AH) or
+                              the Military Retirement Credit (code (AJ). See
+                              below.
+
+                              Note: You may not carry forward or back any retirement credit
+                              that is more than your tax liability.
+                              (20) my529 Credit
+                              (UC §59-10-1017)
+                              If a qualified contribution was made to your Utah my529 ac-
+                              count, you may claim a nonrefundable credit. To qualify, the
+                              contribution must be made during the tax year and must not
+                              have been deducted on your federal return.
+                              If you are a my529 account owner, you will receive form
+                              TC-675H, my529 Tax Statement for Contributions, Withdraw-
+                              als, and Transfers, from my529. If your filing status is single,
+                              head of household, married filing separate or qualifying
+                              surviving spouse, enter on TC-40A, Part 3, the amount from
+                              TC-675H, box 1A. If your filing status is married filing joint,
+                              enter the amount from TC-675H, box 1B. Use code 20.
+                              If you are a grantor trust and you receive more than one
+                              TC-675H for the same beneficiary, contact my529 for instruc-
+                              tions to correctly calculate the credit.
+                              Keep form TC-675H with your records to provide the Tax Com-
+                              mission upon request. If you have any questions about my529
+                              accounts, call my529 at 1-800-418-2551, or visit my529.org.
+2024 Utah TC-40 Instructions                              20
+Note: You may not carry forward or back any credit that is             • Payments for Medicare supplemental plans (Medigap).
+more than your tax liability.                              • Fees or co-pays for Children’s Health Insurance Program
+                              (CHIP) and Primary Care Network (PCN) programs run by
+(23) Health Benefit Plan Credit
+                              the Utah Department of Health, or similar programs run
+      (UC §59-10-1023)
+                              by other states.
+             Amounts not included in your federal taxable
+                              Included Amounts
+             income and amounts used to claim a federal
+             credit cannot be used for this credit.                   You may include the following amounts when calculating the credit:
+                              • Payments for a health benefit plan through an Aﬀordable
+You may claim this credit if you purchased your own health               Care Act (ACA) marketplace. You may also include any
+insurance and were not eligible to participate in a health               extra amounts you had to pay for the plan on your federal
+benefit plan maintained and funded through an employer or                income tax return, but you must subtract any amounts
+former employer. You do not qualify for this credit if you (or           refunded to you on your federal tax return.
+your spouse, if filing a joint return) had the option to get health
+insurance through an employer or former employer, even if              • Medicare Plan A premiums, if you are required to pay them
+you chose not to use the employer’s plan.                              (most people are not).
+                              • Medicare Plan B premiums, even if the payments are
+Definition                              deducted from your social security benefits.
+A health benefit plan is a policy, contract or agreement oﬀered        • Payments for healthcare plans oﬀered by private insur-
+by a carrier to pay for or reimburse health care costs.                  ance carriers approved by Medicare (Medicare Plan C,
+Health benefit plans do not include:                              Medicare Advantage).
+ • accident and disability income insurance;                           • Payments for Medicare Plan D (drug) plans oﬀered by
+                              private insurance carriers and approved by Medicare.
+ • liability and supplemental liability insurance;
+                              • Payments for a health benefit plan connected to Medicaid.
+ • workers compensation insurance;                              Do not include amounts paid by Medicaid.
+ • automobile medical insurance;                              • Payments through COBRA for a former employer’s insur-
+ • credit-only insurance;                              ance plan.
+ • on-site medical coverage;
+                              Credit Calculation
+ • insurance where health care is not the main benefit;
+                              Use the worksheet below to calculate the credit.
+ • separate dental, vision, hearing, long-term care or home
+   health plans;                              There is no form for this credit. Keep all related documents
+                              with your records.
+ • insurance for a specific illness or disease;
+ • fixed indemnity insurance;
+ • Medicare supplemental insurance;                              Calculation of Health Benefit Plan Credit
+ • self-insurance; or                              1. Amount paid for health benefit plan in 2024     1 _________
+ • other similar coverage.                              2. Enter your excess advance premium tax
+                              credit repayment from your 2023 federal         2 _________ *
+Excluded Amounts                              form 1040, Schedule 2, line 2
+                              3. Add line 1 and line 2                           3 _________
+You must exclude the following amounts when calculating
+the credit:                              4. Enter your net premium tax credit from your
+                              2023 federal form 1040, Schedule 3, line 9      4 _________ *
+ • Amounts used to calculate a federal Health Coverage Tax
+                              5. Subtract line 4 from line 3                     5 _________
+   Credit (HCTC) for Trade Adjustment Assistance (TAA)
+   recipients, alternate TAA recipients or Pension Benefit               6. Excluded amount (see instructions, above)       6 _________
+   Guaranty Corporation (PBGC) pension recipients (IRC                   7. Subtract line 6 from line 5
+   Section 35).                              (if less than zero, enter “0”)                  7 _________
+ • Payments into or for an Archer Medical Savings Account                8. Multiply line 7 by 4.55% (.0455)                8 _________
+   (MSA), Health Savings Account (HSA), Health Flexible                  9. Enter maximum credit allowed per return:        9 _________
+   Spending Accounts (FSA) or Health Reimbursement                           $300 for single taxpayer with no dependents
+   Arrangement (HRA) (IRC Section 106).                              $600 for married filing jointly with no dependents
+ • Pre-tax employer contributions to cafeteria or employer                   $900 for all taxpayers with dependents
+   plans covering employees who may choose among two                     10. Enter the lesser of line 8 or line 9.
+   or more cash and qualified benefits (IRC Section 125).                    This is your credit.                           10 _________
+ • Trade or business expenses for self-employed persons up                  Enter this amount on TC-40A, Part 3, using code 23.
+   to 100 percent of premiums paid but not more than your                *Enter an amount on line 2 or line 4 only if you claimed the
+   net business income (under IRC Section 162).                          Health Benefit Credit on your 2023 return.
+ • Amounts deducted on federal Schedule A (IRC section 213).
+ • Amounts paid on your behalf by a third party, such as
+   government subsidies through Medicaid.                             Note: You may not carry forward or back any credit that is
+                              more than your tax liability.
+2024 Utah TC-40 Instructions                              21
+(26) Gold and Silver Coin Sale Credit
+       (UC §59-10-1028)                              Social Security Credit Worksheet
+                              1. For yourself (and/or your spouse), enter
+Capital gains recognized on the sale or exchange of gold                  the amount from federal return 1040 or
+and silver coins issued by the United States government and               1040-SR, line 6b; or 1040NR, Schedule
+reported on a federal individual income tax return are eligible           NEC, line 8.                              1 _________
+for an apportionable nonrefundable credit against Utah tax.            2. Enter the amount from TC-40, line 6
+You may also include any gold or silver coin or bullion, other            (Total income)                              2 _________
+than that issued by the United States, if a court of competent         3. Enter municipal bond interest from
+jurisdiction issues a final, unappealable judgment or order               TC-40, Schedule A, Part 1, code 57           3 _________
+determining that Utah may recognize the gold or silver coin
+                              4. Line 2 minus line 3                          4 _________
+or bullion as legal tender in the state, or Congress enacts
+legislation expressly providing that such coin or bullion is           5. Enter tax exempt interest from federal
+legal tender.                              form 1040 or 1040-SR, line 2a                5 _________
+
+To qualify for the credit, all of the following conditions must        6. Modified Adjusted Gross Income               6 _________
+be met:                              Add lines 4 and 5
+
+1. The capital gain transaction must be for the sale or exchange       7. Multiply line 1 by 0.0455                    7 _________
+   of gold or silver coin issued by the federal government for         8. Enter:                              8 _________
+   another form of legal tender,                              a. Married filing separately: $37,500
+2. the capital gain transaction must result in a short-term or            b. Married filing federal return 1040NR: $37,500
+   long-term capital gain (defined in IRC §1222) that is reported         c. Married filing joint: $75,000
+   on Schedule D of your federal individual or fiduciary return,          d. Single: $45,000
+                              e. Qualifying surviving spouse or
+3. any eligible capital gain must first be oﬀset by any capital              head of household: $75,000
+   loss recognized for the year for federal purposes from the
+   sale of gold and/or silver coin, and                              9. Line 6 minus line 8 (not less than zero)     9 _________
+4. the transaction must be made during the tax year.                   10. Multiply line 9 by 0.025                    10 _________
+
+For more information, see UC Title 59, Chapter 1, Part 15,             11. Social Security Benefits Credit             11 _________
+                              Line 7 minus line 10 (not less than zero)
+Specie Legal Tender Act.
+                              If claiming this credit, enter the total amount on TC-40A,
+                              Part 3, using code AH.
+     Calculation of Gold and Silver Coin Sale Credit
+   1. Capital gains on all sales and
+      exchanges of gold and silver coins         1 _________        Note: You may not carry forward or back any credit that is
+   2. Capital losses on all sales and                              more than your tax liability.
+      exchanges of gold and silver coins         2 _________
+                              (AJ) Military Retirement Credit
+   3. Subtract line 2 from line 1 (if a loss,                             (UC §59-10-1043)
+      STOP, there is no credit)                  3 _________
+                              You may qualify for this credit if you (or your spouse, if fil-
+   4. Amount from federal form 1040, Schedule D,                    ing jointly) received taxable military retirement pay. Military
+      line 16 (if a loss, STOP, there is no credit) 4 _________
+                              retirement pay means retirement pay related to service in the
+   5. Enter the lesser of line 3 or line 4       5 _________        armed forces, including retirement pay received by a survivor
+   6. Credit percentage - 4.55%                  6   .0455          of a deceased service member. It does not include Social
+                              Security income, 401(k) or IRA distributions, or other sources
+   7. Credit - multiply line 5 by line 6         7 _________
+                              of income, such as non-military federal retirement. You may
+      Enter this amount on TC-40A, Part 3, using code 26.           only claim this credit for military retirement income included
+                              in adjusted gross income reported on this return.
+
+Note: You may not carry forward or back any credit that is
+                              Complete the Military Retirement Credit Worksheet, below,
+more than your tax liability.                              to calculate this credit.
+
+There is no form for this credit. Keep all related documents        You may not claim this credit if you (or your spouse, if filing
+with your records.                              jointly) claim the Retirement Credit (code 18).
+
+(AH) Social Security Benefits Credit                              Do not take this credit if you receive survivor
+       (UC §59-10-1042)                              benefits for a service member who died while on
+                              active duty or while in training; instead, take the
+You may qualify for this credit if you (or your spouse, if filing               Military Survivor Benefits Credit (code AA). See
+jointly) received taxable Social Security retirement, disability                page 26.
+or survivor benefits. Complete the Social Security Credit Work-
+sheet, below, to calculate this credit. You may only claim this
+credit for Social Security benefits included in adjusted gross
+income on this return.
+You may not claim this credit if you (or your spouse, if filing
+jointly) claim the Retirement Credit (code 18).
+2024 Utah TC-40 Instructions                              22
+                              Note: You may carry forward for the next three years any
+            Military Retirement Credit Worksheet                            credit that is more than your tax liability.
+   Complete one worksheet for each person taking this credit.
+                              For more information and to apply for this credit, contact:
+   1. Enter the amount of taxable military                              Department of Workforce Services
+      retirement pay                              1 _________            infodisclosure@utah.gov
+   2. Military Retirement Credit                        2 _________            Phone: 801-526-9603
+      Multiply line 1 by 0.0455                              Fax: 801-526-9244
+       If claiming this credit, add the amount on line 2 of all                jobs.utah.gov/adoptioncredit
+       worksheets and enter the total amount on TC-40A,
+       Part 3, using code AJ.                              (AT) Child Tax Credit
+                              (UC §59-10-1047)
+                              You may claim a credit for any child who:
+Note: You may not carry forward or back any credit that is                  1. qualifies for the federal child tax credit under IRC 24, and
+more than your tax liability.
+                              2. was, on the last day of 2024, at least one year and no
+(AM) Earned Income Tax Credit                              more than three years old.
+      (UC §59-10-1044)
+You may claim a Utah earned income tax credit equal to 20 per-
+cent of your federal earned income tax credit. To qualify you must:                           Child Tax Credit Worksheet
+                              1. Enter the number of children who qualify
+1. qualify for and claim the federal credit in the same tax year,                 for the federal tax credit (IRC 24) and who
+   and                              were between the ages of 1 and 3 on the
+2. earn Utah income that is reported on a W-2.                              last day of 2024                              1 _________
+                              2. Multiply line 1 by $1,000                     2 _________
+                              3. Enter the amount from TC-40, line 6
+            Earned Income Tax Credit Worksheet                              (Total Income)                              3 _________
+   1. Enter your federal earned income tax credit                              4. Enter municipal bond interest from
+      from federal form 1040 or 1040SR, line 27 1 _________                       TC-40, Schedule A, Part 1, code 57            4 _________
+   2. Multiply line 1 by 0.2                            2 _________            5. Line 3 minus line 4                           5 _________
+   3. Total Utah wages shown on form W-2,                              6. Enter tax exempt interest from federal
+      box 16                              3 _________               form 1040 or 1040-SR, line 2a                 6 _________
+   Enter the lesser of line 2 or line 3 on TC-40A, Part 3, using code AM.      7. Modified Adjusted Gross Income                7 _________
+                              Add lines 5 and 6
+                              8. Enter:                              8 _________
+Note: You may not carry forward or back any credit that is                        a. Married filing separately: $27,000
+more than your tax liability.                              b. Married filing federal return 1040NR: $27,000
+                              c. Married filing joint: $54,000
+(AS) Nonrefundable Adoption Expenses Credit
+                              d. Single: $43,000
+      (UC §59-10-1046)
+                              e. Qualifying surviving spouse or
+You may claim a nonrefundable credit of up to $3,500 for                             head of household: $43,000
+expenses related to an adoption finalized during the tax year.                 9. Line 7 minus line 8 (not less than zero)      9 _________
+To qualify for this nonrefundable credit, your adjusted gross                  10. Multiply line 9 by 0.10                      10 _________
+income must be:
+                              11. Child Tax Credit                             11 _________
+  • at least $55,000 but less than $110,000 if your filing status                  Line 2 minus line 10 (not less than zero)
+    is married filing jointly; or
+                              Enter this amount on TC-40A, Part 3, using code AT.
+  • at least $27,500 but less than $55,000 if your filing status
+    is single, head of household or qualifying surviving spouse.
+If your income is less than the minimum amount for this credit,             Note: You may not carry forward or back any credit that is
+see the refundable adoption expenses credit (code ME) on                    more than your tax liability.
+page 27.
+You do NOT qualify for an adoption expenses tax credit if:
+                               Part 4 – Nonapportionable Nonrefundable
+                              
+1. you received any state or federal assistance during the
+   tax year;
+                              Credits
+2. you claimed the same expenses as a federal tax credit                    Nonapportionable nonrefundable credits can reduce your
+   under 26 USC Sec. 23;                              income tax to zero, but any credit greater than your tax liability
+                              will not be refunded.
+3. you are married but you and your spouse did not file a joint
+   federal tax return; or                              Enter the following nonapportionable nonrefundable credits
+                              that apply. Attach TC-40A to your return.
+4. you are adopting your spouse’s child or your spouse is
+   adopting yours.
+2024 Utah TC-40 Instructions                              23
+Write the code and amount of each nonapportionable                Note: You may not carry forward or back any credit that is
+nonrefundable credit in Part 4. Total the amounts and carry       more than your tax liability.
+the total to TC-40, line 26.                              There is no form for this credit. Keep all related documents
+                              with your records.
+       Codes for Nonapportionable Nonrefundable
+       Credits, TC-40A Part 4                              (02) Qualified Sheltered Workshop Cash Contribution
+       01 At-home parent credit                              Credit
+       02 Qualified sheltered workshop cash contribu-                   (UC §59-10-1004)
+          tion credit
+       06 Historic preservation credit                              Charitable contributions claimed on the federal
+       12 Credit for increasing research activities in                       Schedule A cannot be claimed as a credit here.
+          Utah
+       13 Carryforward of credit for machinery and                Cash contributions made during the tax year to a qualified
+          equipment used to conduct research                      Utah nonprofit rehabilitation sheltered workshop facility for
+       17 Credit for income tax paid to another state             persons with disabilities are eligible for the credit. Check with
+       19 Live organ donation expenses credit                     the workshop to make sure they have a current Day Training
+       21 Renewable residential energy systems credit             Provider License or Day Support Provider Certificate issued
+       25 Combat related death credit                             by the Department of Human Services. The credit is the lesser
+       27 Veteran employment credit                              of $200 or 50 percent of the total cash contributions.
+       28 Employing persons who are homeless credit
+       63 Achieving a Better Life Experience (ABLE)               There is no form for this credit. Keep all related documents
+          program credit                              with your records.
+       AA Military survivor benefits credit
+       AG Carson Smith Opportunity Scholarship                              You must enter the name of the qualified
+          Program credit                              workshop on TC-40A, Part 4 to claim the credit.
+       AP Pass-through entity taxpayer income tax
+          credit                              Note: You may not carry forward or back any credit that is
+                              more than your tax liability.
+Keep all related documents, including credit forms, with your     For more information contact:
+records. You may have to provide this information later to           Division of Services for People with Disabilities
+verify a credit claimed on your return.                              288 N 1460 W
+Each nonapportionable nonrefundable credit is explained below.       Salt Lake City, UT 84116
+                              1-800-275-3773
+(01) At-Home Parent Credit                              dspd.utah.gov
+      (UC §59-10-1005)
+                              (06) Historic Preservation Credit
+An at-home parent may claim a nonrefundable credit of $100              (UC §59-10-1006)
+for each child 12 months old or younger on the last day of
+2024. An at-home parent includes the:                             The credit is for costs to restore any residential certified
+                              historic building.
+ • biological mother or father,
+                              Complete form TC-40H, Historic Preservation Tax Credit, with
+ • stepmother or stepfather,
+                              the State Historic Preservation Oﬃce certification, verifying the
+ • adoptive parents,                              credit is approved. Do not send form TC-40H with your return.
+ • foster parents,                              Keep the form and all related documents with your records to
+                              provide the Tax Commission upon request.
+ • legal guardian, and
+ • persons housing a child placed by a child-placing agency       Note: You may carry forward for the next five years any credit
+    for legal adoption.                              that is more than your tax liability.
+To qualify for the credit, all of the following conditions must   For more information contact:
+be met:                              Utah State Historic Preservation Oﬃce
+                              3760 S Highland Drive
+1. The child must be 12 months or younger on the last day            Salt Lake City, UT 84106
+   of 2024;
+                              801-245-7277
+2. the at-home parent must provide full-time care in their           ushpo.utah.gov/shpo/financial-incentives/
+   residence;
+3. the child must be claimed as a dependent on the at-home        (12) Credit for Increasing Research Activities in Utah
+   parent's return;                              (UC §59-10-1012)
+4. the total of the at-home parent’s wages, tips and compen-      The credit is:
+   sation listed on federal W-2 forms and the gross income        1. 5 percent of your qualified expenses for increasing research
+   on federal Schedule C, Profit or Loss from Business, line         activities in Utah above a base amount,
+   7, must be $3,000 or less for the tax year; and                2. 5 percent of certain payments made to a qualified orga-
+5. the federal adjusted gross income (TC-40, line 4) must be         nization increasing basic research in Utah above a base
+   $50,000 or less.                              amount, and
+2024 Utah TC-40 Instructions                              24
+3. 7.5 percent of your qualified research expenses in Utah
+   for the current tax year.                              FYI: Common Credit 17 Errors
+Note: You may carry forward for the next 14 years any credit
+                              •   Claiming the withholding amount on a W-2 as taxes
+for 1 or 2 (above) that is more than your tax liability. You may             paid to another state.
+not carry forward any credit for 3 (above).                              •   Claiming credit for taxes other than income tax.
+There is no form for this credit. Keep all related documents             •   Claiming the entire amount of tax paid to another
+with your records.                              state.
+
+(13) Carryforward of Credit for Machinery and                            •   Part-year residents not prorating correctly on
+     Equipment Used to Conduct Research                              TC-40S.
+      (UC §59-10-1013)
+The credit expired for tax years beginning after 2010.
+                              (19) Live Organ Donation Expenses Credit
+If you claimed a credit on your return for machinery and/or                  (UC §59-10-1015)
+equipment used to conduct research for a year after 1998 and
+prior to 2011, and the credit was more than your tax liability        You may claim a credit up to $10,000 of qualified costs incurred
+for the year, you may carry over the excess credit to the next        for donating human bone marrow, or any part of an intestine,
+14 years and use it to oﬀset tax until used up. If you are using      kidney, liver, lung, or pancreas for transplanting in another
+any remaining credit in this year, enter that carryover amount        person. Qualified expenses include travel, lodging or a "lost
+on TC-40A, Part 4, using code 13.                              wage" if the expense was not reimbursed, and the organ was
+                              donated by you, your spouse, or a dependent.
+(17) Credit for Income Tax Paid to Another State                      Note: You may carry forward for the next five years any credit
+      (UC §59-10-1003)                              that is more than your tax liability.
+If you are a Utah resident or part-year resident with income that     Complete form TC-40T, Live Organ Donation Expenses Credit.
+is taxed by Utah and another state(s), the District of Columbia,      Do not send form TC-40T with your return. Keep the form
+or a possession of the United States, you may be entitled to a        and related documents with your records to provide the Tax
+credit for income tax paid to the other state(s). Nonresidents        Commission upon request.
+do not qualify for this credit. Complete Schedule B to see if
+your income was taxed by both states.                              (21) Renewable Residential Energy Systems Credit
+You can only take this credit for individual income tax (i.e.,               (UC §59-10-1014)
+you cannot take it for sales tax or local taxes). You may take        This credit is for reasonable costs, including installation, of
+this credit for taxes paid to another state by a pass-through         a residential energy system that supplies energy to a Utah
+entity only if the income is included on TC-40, line 9 (Utah          residential unit. Additional residential energy systems or parts
+taxable income).                              may be claimed in following years as long as the total amount
+Complete and attach form TC-40S, Credit for Income Tax Paid           claimed does not exceed certain limits. Contact the Gover-
+to Another State. If there are two or more states, calculate          nor’s Oﬃce of Energy Development for more information. If
+each state separately. Carry the sum of the credits from TC-          the residence is sold to a non-business entity before claiming
+40S, line 7 to TC-40A, Part 4, using code 17.                         the credit, you may irrevocably transfer the right to the credit
+                              to the new owner. The principal portion of the system's lease
+Do not use the state income tax withheld from form W-2 as             payments may qualify for the credit if the lessor irrevocably
+the tax paid to the other state. You must complete and file the       transfers the credit rights to the new owner.
+other state's return to determine the tax amount paid. You may
+have to provide additional information later to verify this credit.   Get form TC-40E, Renewable Residential and Commercial
+                              Energy Systems Tax Credits, from the Governor's Oﬃce of
+Part-year residents rarely qualify for this credit. If you are        Energy Development with their certification stamp, verifying
+domiciled in Utah for part of the year and domiciled in another       the credit is approved and showing the amount of the approved
+state for part of the year, you may only claim credit on the          credit. Do not send form TC-40E with your return. Keep the
+portion of income:                              form and all related documents with your records to provide
+1. taxable in Utah,                              the Tax Commission upon request.
+2. taxed also by the other state(s), and                              You may not claim this credit if you claim either the Renewable
+3. included in "Column A - Utah" income on form TC-40B.               Commercial Energy Systems Credit (code 39) or the credit
+                              described in Utah Code §59-10-1029.
+Part-year residents must prorate and enter the tax paid to
+the other state(s) on TC-40S, line 6. The credit only applies         Note: You may carry forward for the next four years any credit
+to tax paid on the part of your income (TC-40, line 1) taxed          that is more than your tax liability.
+by both states.                              Note: The credit for residential solar power systems has ex-
+Note: You may not carry forward or back any credit that is            pired eﬀective 2023. Carryforwards are allowed through 2027.
+more than your tax liability.                              For more information contact:
+Keep a signed copy of the other state's return and all related           Governor's Oﬃce of Energy Development (OED)
+documents with your records.                              PO Box 144845
+                              Salt Lake City, UT 84114
+                              801-538-8682
+                              energy.utah.gov/tax-credits/
+                              renewable-energy-systems-tax-credit
+2024 Utah TC-40 Instructions                              25
+(25) Combat Related Death Credit                              2. was collecting or was eligible to collect unemployment
+       (UC §59-10-1027)                              benefits, or has exhausted their unemployment benefits
+                              within the last two years, under UC Title 35A, Chapter 4,
+If you are filing a return on behalf of a military service member
+                              Part 4, Benefits and Eligibility; and
+who died as a result of military service in a combat zone, you
+may claim a nonrefundable credit equal to the amount of your tax       3. work for the taxpayer for at least 35 hours per week for
+liability on the return attributable to the deceased service member.      not less than 45 of the 52 weeks following the veteran’s
+                              employment start date.
+To qualify for the credit, all of the following conditions must
+be met:                              The credit is claimed beginning in the year the 45 consecutive
+                              weeks in paragraph 3 above are met.
+1. The military service member must have been in an active
+   or reserve component of the United States Army, Navy,               Calculate the credit as follows:
+   Air Force, Marine Corps, Coast Guard or Space Force;
+2. The combat related death must have occurred on or after
+   Jan. 1, 2010;                              First Year Credit
+3. The death must have occurred while the military service                (count all months in the year the 45-week requirement is met):
+   member was serving in a combat zone, or be the result                  1. Number of months or partial months the
+   of a wound, disease, or injury incurred while serving in a                veteran was employed in the first year        1 _________
+   combat zone; and                              2. Monthly credit allowable in first year        2     200
+4. The service must have been on or after the date declared               3. First year credit –
+   by the President of the United States by Executive Order                  multiply line 1 by line 2 (maximum $2,400)    3 _________
+   as a combat zone, and on or before such designation is
+   terminated by the President.
+                              Second Year Credit:
+If the return is being filed by a single person (or married filing
+                              4. Number of months or partial months the
+separately), the credit is equal to your tax liability shown on              veteran was employed in the 2nd year          4 _________
+line 22. Enter this amount on TC-40A, Part 4, using code 25.
+                              5. Monthly credit allowable in second year       5     400
+If the return is being filed as married filing jointly (deceased
+service member and spouse), use the following calculation                 6. Second year credit –
+                              multiply line 4 by line 5 (maximum ($4,800)   6 _________
+to determine the allowable credit.
+
+
+       Calculation of Combat Related Death Credit                      We will not refund any credit greater than your tax due, but
+                     for Joint Return                              you may carry it forward to oﬀset tax for up to five years.
+   1. Adjusted gross income on joint federal return 1 _________        If taking this credit, you must keep the following documentation
+   2. Federal adjusted gross income of deceased                        and make it available to the Tax Commission upon request:
+      military member                              2 _________        1. the veteran’s name, last known address, and taxpayer
+   3. Allocated percentage - divide line 2 by line 1 3 _________            identification or Social Security number;
+   4. Amount of tax liability from TC-40, line 22   4 _________        2. the start date of employment;
+   5. Combat Related Death Credit –                              3. documentation establishing that the veteran was employed
+      multiply line 3 by line 4.                    5 _________             45 out of the 52 weeks after the date of employment;
+     Enter this amount on TC-40A, Part 4, using code 25.               4. documentation from the veteran’s military service unit
+                              showing that the veteran was recently deployed; and
+                              5. a signed statement from the Department of Workforce
+Note: You may use a diﬀerent method of allocating your tax                  Services that the veteran was collecting, was eligible to
+liability if that method more accurately reflects the deceased              collect, or exhausted their unemployment benefits within
+service member's tax liability.                              the last two years.
+(27) Veteran Employment Credit                              (28) Employing Persons Who Are Homeless Credit
+       (UC §59-10-1031)                              (UC §59-10-1032)
+A nonrefundable credit is available to taxpayers who hire a            You may claim a credit for hiring a homeless person if you
+qualified, recently deployed veteran.                              receive a credit certificate from the Department of Workforce
+A qualified, recently deployed veteran is a person who was             Services.
+mobilized to active federal military service in an active or           Do not send the certificate with your return. Keep the certificate
+reserve component of the United States Armed Forces, and               and all related documents with your records.
+received an honorable or general discharge within the two-
+year period before the employment begins.                              Note: You may carry forward for the next five years any credit
+                              that is more than your tax liability.
+To qualify for the credit, the qualified veteran must meet all
+of the following conditions:
+1. received an honorable or general discharge within the
+    two-year period before the employment begins;
+2024 Utah TC-40 Instructions                              26
+For more information contact:                              (AG) Carson Smith Opportunity
+  Department of Workforce Services                              Scholarship Program Credit
+  140 E 300 S                              (UC §59-10-1041)
+  PO Box 142503                              You may claim a credit for a donation made to the Carson
+  Salt Lake City, UT 84111-2503                              Smith Opportunity Scholarship Program. You will receive a
+  385-272-7798                              tax credit certificate from the program, listing the amount of
+  jobs.utah.gov/employer/business/htc.html                       the credit. You may not claim this credit if you claimed the
+                              donation as an itemized deduction on your federal return.
+(63) Achieving a Better Life Experience (ABLE)
+     Program Credit                              Do not send the certificate with your return. Keep the certificate
+      (UC §59-10-1035)                              and all related documents with your records.
+You may claim a credit for 4.55 percent of the total qualified   Note: You may carry back one year or forward for the next
+contributions you made to a Utah resident's Achieving a Better   three years any credit that is more than your tax liability.
+Life Experience Program account. You must make the contri-       For more information, contact:
+butions during the tax year and have an itemized statement          info@childrenfirsteducationfund.org
+from the qualified ABLE program.                              385-204-5331
+You may not claim a credit for an amount of a contribution
+that is returned to you or an amount already deducted on your    (AP) Pass-through Entity Taxpayer Income Tax Credit
+federal income tax return.                              (UC §59-10-1045)
+                              You may claim a credit equal to the amount of tax paid on your
+                              behalf by a pass-through entity to Utah under §59-10-1043.2(2),
+                       Credit calculation                        as shown on your K-1 from the pass-through entity.
+   Contributions _______ x .0455 = Credit _________              There is no form for this credit. Keep all related documents
+                              with your records.
+                              Note: You may carry forward for the next five years any credit
+Note: You may not carry forward or back any credit that is
+                              that is more than your tax liability.
+more than your tax liability.
+For more information, contact:
+   Department of Workforce Services - ABLEUtah
+   1595 West 500 South                              
+                               Part 5 – Nonapportionable Refundable Credits
+   Salt Lake City, Utah 84104-5238
+   1-800-439-1653                              Enter the following nonapportionable refundable credits that
+                              apply. Attach TC-40A to your return.
+   ableut.com
+                              Write the code and amount of each nonapportionable refund-
+(AA) Military Survivor Benefits Credit                           able credit in Part 5. Total the amounts and carry the total to
+      (UC §59-10-1036)                              TC-40, line 36.
+If you are a surviving spouse or dependent child (10 U.S.C.
+Sec 1447) of a deceased military member, you may claim a                Codes for Nonapportionable Refundable Cred-
+credit for 4.55 percent of the survivor benefits you received           its, TC-40A Part 5
+during the year.                              39 Renewable commercial energy systems credit
+Survivor benefits are benefits paid due to:                             47 Agricultural oﬀ-highway gas/undyed diesel
+                              credit
+1. the death of a member of the armed forces or reserve                 48 Farm operation hand tools credit
+   while on active duty, or
+2. the death of a member of the reserve that results from a
+   service-connected cause while performing inactive duty        Keep all related documents, including credit forms, with your
+   training.                              records. You may have to provide this information later to
+                              verify a credit claimed on your return.
+           Do not take this credit if the deceased service       Each nonapportionable refundable credit is explained below.
+           member was retired from the armed forces;
+           instead, take the Military Retirement Credit (code    (39) Renewable Commercial Energy Systems Credit
+           AJ). See page 21.                              (UC §59-10-1106)
+                              Get form TC-40E, Renewable Residential and Commercial
+                              Energy Systems Tax Credits, from the Governor's Oﬃce of
+                       Credit calculation                        Energy Development with their certification stamp. Do not
+   Survivor benefits _______ x .0455 = Credit _________          send this form with your return. Keep the form and all related
+                              documents with your records to provide the Tax Commission
+                              upon request.
+Note: You may not carry forward or back any credit that is       You may not claim this credit if you claim either the Renewable
+more than your tax liability.                              Residential Energy Systems Credit (code 21) or the credit
+                              described in Utah Code §59-10-1029.
+2024 Utah TC-40 Instructions                              27
+For more information contact:                              Write the code and amount of each apportionable refundable
+   Governor's Oﬃce of Energy Development (OED)                    credit in Part 6. Carry the total from line c to TC-40, line 37.
+   PO Box 144845
+   Salt Lake City, UT 84114                              Codes for Apportionable Refundable Credits,
+   801-538-8682                              TC-40A Part 6
+   energy.utah.gov/tax-credits/                              ME Refundable adoption expenses credit
+   renewable-energy-systems-tax-credit
+
+(47) Agricultural Oﬀ-highway Gas/Undyed Diesel                    Keep all related documents, including credit forms, with your
+     Credit                              records. You may have to provide this information later to
+      (UC §59-13-202)                              verify a credit claimed on your return.
+You may claim a credit of 36.5 cents per gallon for motor fuel    Each apportionable refundable credit is explained below.
+and undyed diesel fuel bought in Utah during 2024 and used
+to operate stationary farm engines and self-propelled farm        (ME) Refundable Adoption Expenses Credit
+machinery used solely for commercial non-highway agricul-               (UC §59-10-1114)
+tural use if the fuel was taxed at the time it was bought. This   You may claim a refundable credit of up to $3,500 for expenses
+does not include golf courses, horse racing, boat operations,     related to an adoption finalized during the tax year.
+highway seeding, vehicles registered for highway use, hob-
+bies, personal farming and other non-agricultural use.            To qualify for this refundable credit, your adjusted gross income
+                              must be less than:
+                              • $55,000 if your filing status is married filing jointly; or
+                      Credit calculation                           • $27,500 if your filing status is single, head of household
+   Gallons _______ x .365 = Credit _________                         or qualifying surviving spouse.
+                              If your income is greater than these limits, see the nonrefund-
+                              able adoption expenses credit (code AS) on page 22.
+There is no form for this credit. Keep all related documents
+with your records to provide the Tax Commission upon request.     You do NOT qualify for an adoption expenses tax credit if:
+                              1. you received any state or federal assistance during the
+(48) Farm Operation Hand Tools Credit                              tax year;
+      (UC §59-10-1105)
+                              2. you claimed the same expenses as a federal tax credit
+This credit is for sales and use tax paid on hand tools pur-         under 26 USC Sec. 23;
+chased and used or consumed primarily and directly in a farm-
+ing operation in Utah. The credit only applies if the purchase    3. if married, you and your spouse did not file a joint federal
+price of a tool is more than $250.                              tax return; or
+                              4. you are adopting your spouse’s child or your spouse is
+There is no form for this credit. Keep all related documents
+                              adopting yours.
+with your records to provide the Tax Commission upon request.
+                              For more information and to apply for this credit, contact:
+                              Department of Workforce Services
+
+ Part 6 – Apportionable Refundable Credits                          infodisclosure@utah.gov
+Enter the following apportionable refundable credits (credits        Phone: 801-526-9603
+that must be apportioned for nonresidents and part-year              Fax: 801-526-9244
+residents) that apply. Attach TC-40A to your return.                 jobs.utah.gov/adoptioncredit
+2024 Utah TC-40 Instructions                              28
+
+TC-40B - Non or Part-year Resident Schedule
+Use TC-40B to calculate the Utah tax for a nonresident or a             Column B: Enter adjustments claimed on your federal return.
+part-year resident.
+                              Lines 30 and 31 - RESERVED
+Residency Status
+1. If you are a part-year resident, enter the date you estab-
+                              Line 32
+   lished residency in Utah and the date the residency ended.           Column A: Enter a subtraction for a state tax refund included
+   Enter dates in the format mm/dd/yy.                              on line 1 of federal form 1040, Schedule 1, only to the extent
+2. If you (and your spouse) are a nonresident, enter the                the refund subtracted is related to Utah tax.
+   two-character home state postal abbreviation. If you are a           Column B: Enter the state tax refund included on line 1 of
+   resident of a foreign country (a foreign national or citizen),       federal form 1040, Schedule 1.
+   enter "NA" in the home state abbreviation field.
+3. If you are a Utah resident whose spouse is a nonresident, enter
+                              Line 33
+   your spouse’s two-character home state postal abbreviation. If       Column A: Enter only the subtractions from income attribut-
+   your spouse is a resident of a foreign country (a foreign national   able to Utah and shown on TC-40A, Part 2. Include in Column
+   or citizen), enter "NA" in the home state abbreviation field.        A an equitable adjustment shown on TC-40A, Part 2, only to
+                              the extent the equitable adjustment relates to subtractions
+Follow these steps to calculate your Utah tax:                          from income from Utah sources.
+1. Complete form TC-40 through line 24.                              Column B: Enter the total subtractions from income shown
+2. Complete form TC-40B, Non or Part-Year Resident                      on TC-40A, Part 2.
+   Schedule (see line-by-line instructions, below).
+                              Lines 34 and 35 - RESERVED
+3. Complete the rest of form TC-40, beginning with line 25.
+Attach form TC-40B to your return. Do not attach a copy of              Line 36
+your federal return. Keep a copy with your records.                     If you adjusted your income on federal form 1040, Schedule
+                              1, line 25, enter the description on line 36 blank line and the
+Line-by-Line Instructions                              adjustment amount in Column B. In Column A, enter the
+                              amount of the adjustment that is from Utah income.
+Note: Column A is for Utah income and adjustments. Column
+B is for total income and adjustments.                              Line 37
+                              Enter the total of lines 19 through 36.
+Lines 1 - 14
+                              Note: Do not report nonresident active duty military pay
+Column A: Enter all income/loss earned or received from Utah
+                              included in federal income in the Utah portion of income on
+sources while not a Utah resident, plus all income/loss earned
+                              line 1. Include a nonresident military spouse's Utah portion
+or received from all sources while a Utah resident (even if not
+                              of income on lines 1 through 17, whichever applies, and also
+from a Utah source) included in income on the federal return.
+                              include the deduction claimed on TC-40A, Part 2 for this
+Column B: Enter the total income/loss from all sources as               income (code 88) on line 33.
+reported on your federal return.
+                              Line 38
+Line 15                              Subtract line 37 from line 18 for both columns A and B and
+Column A: Enter only the additions to income attributable to            enter the result.
+Utah and shown on TC-40A, Part 1. In the case of an addition
+                              Note: The amount on line 38 in column B must equal the Utah
+to income attributable to a Medical Savings Account addback
+                              taxable income shown on TC-40, line 9.
+or a my529 addback, only include the addition in the Utah
+column to the extent it was previously subtracted from Utah             Line 39
+taxable income. Include in Column A an equitable adjustment
+shown on TC-40A, Part 1, only to the extent the equitable               Divide the total on line 38 Column A by the total on line 38
+adjustment relates to additions to income from Utah sources.            Column B, and enter the result on line 39. Round to four
+                              decimal places. Do not enter a decimal greater than 1.0000,
+Column B: Enter the total additions to income shown on                  and do not enter a negative number. (If the amount in column
+TC-40A, Part 1.                              A or column B is zero, enter 0.0000 on line 39.)
+Lines 16 and 17 - RESERVED                              Line 40
+Line 18                              Subtract TC-40, line 24 from TC-40, line 23. This is your net tax.
+Enter the total of lines 1 through 17.                              Line 41
+Lines 19 - 29                              Multiply line 40 by the decimal on line 39. This is your Utah
+                              tax. Carry this amount to TC-40, line 25.
+Column A: Enter adjustments applicable to Utah income,
+including moving expenses for members of the armed forces
+when moving into Utah (line 22).
+2024 Utah TC-40 Instructions                              29
+
+TC-40W - Utah Withholding Tax Schedule
+You must claim Utah withholding tax credits by complet-
+ing form TC-40W and attaching it to your return.                    W-2 Example
+Do not send W-2s, 1099s, TC-675Rs, and Utah Schedule
+                              a Employee’s social security number
+K-1 with your return. Keep all these forms with your tax                           22222                           567-89-0123                           OMB No. 1545-0008
+
+records — we may ask you to provide the documents at                 b Employer identification number (EIN)                              1 Wages, tips, other compensation
+
+a later time.                              87-1234567                              32,519.85
+                              c Employer’s name, address, and ZIP code                              3 Social security wages
+
+Processing may be delayed or your withholding tax credits may                  ABC ENTERPRISE INC                              32,519.85
+                              9876 MAIN ST
+be disallowed if you do not complete TC-40W as explained                       SALT LAKE CITY UT 84101
+                              5 Medicare wages and tips
+                              32,519.85
+below and submit it with your return.                              7 Social security tips
+
+
+                              d Control number                              9
+
+ TC-40W, Part 1                              e Employee’s first name and initial        Last name                              Suff. 11 Nonqualified plans
+Report Utah withholding tax from the following forms:                          WILLIAM J SMITH
+                              456 TIMBER DR                              13     Statutory     Retirement   Third-party
+
+ • Federal form W-2, Wage and Tax Statement
+                              employee      plan         sick pay
+                              MURRAY UT 84150
+                              14 Other
+ • Federal form 1099 (with Utah withholding), including
+   1099-R, 1099-MISC, 1099-G, etc.
+To claim credit for Utah withholding tax, complete TC-40W,           f Employee’s address and ZIP code
+page 1. Enter the following information:                            15 State       Employer’s state ID number              16 State wages, tips, etc.   17 State income tax          18 Local wages, tips, etc.        19
+                              UT        12345678002WTH                              32,519.85                   767.99
+Line 1 - Enter the employer/payer federal EIN (W-2 box "b,"
+         or 1099).
+Line 2 - Enter the employer/payer Utah withholding account
+         number (W-2 box 15, or 1099).                              Form   W-2 Wage  and Tax
+                              Statement                              2024
+                              Utah TC-40W Example
+   FYI: Withholding Account Number
+                              Part 1 - Utah Withholding Tax Schedule
+   The Utah withholding account number is a 14-char-                       40409               SSN       567-89-0123                              Last name        SMITH
+   acter number. The first eleven characters are numeric
+   and the last three are "WTH." Do not enter hyphens.
+   Example: 12345678901WTH.                              Line Explanations                              IMPO
+
+   If form W-2 or 1099 does not include this number,                              1 Employer/payer ID number from W-2 box “b” or 1099                              Do no
+       contact the employer or payer to get the correct                            2 Utah withholding ID number from W-2 box “15” or 1099                              W-2 o
+       number to enter on TC-40W, Part 1. Failure to                              (14 characters, ending in WTH, no hyphens)                              on the
+                              3 Employer/payer name and address from W-2 box “c” or 1099
+       include this number on TC-40W may cause your                              4 Enter “X” if reporting Utah withholding from form 1099                              Use a
+       withholding to be disallowed and delay any refund.                          5 Employee’s Social Security number from W-2 box “a” or 1099                              1099s
+                              6 Utah wages or income from W-2 box “16” or 1099
+                              7 Utah withholding tax from W-2 box “17” or 1099                              Enter
+Line 3 - Enter the employer/payer name and address (W-2                              enter
+
+         box "c," or 1099).
+                              First W-2 or 1099                              Secon
+Line 4 - Enter an "X" if the income and withholding tax are                    1       87-1234567                              1
+         from a form 1099.
+                              2      12345678002WTH                              (14 characters, no hyphens)               2
+Line 5 - Enter the Social Security number (shown on the W-2
+         box "a," or 1099).                              3      ABC ENTERPRISE INC                              3
+
+Line 6 - Enter your Utah wages or income being reported (or                           9876 MAIN ST
+                              SALT LAKE CITY UT 84101
+         your spouse’s, if filing jointly) (W-2 box 16, or 1099).
+Line 7 - Enter your Utah withholding tax (or your spouse’s, if
+         filing jointly) (W-2 box 17, or 1099).                              4                              4
+
+
+Note: If there is no Utah employer identification number on                    5     567-89-0123                              5
+a form W-2 box 15, 1099-R box 13, 1099-MISC box 17, or
+any other 1099 form, your refund may be reduced or your tax                    6                     32,520          .00                              6
+
+due increased. Contact the employer or payer of the income                     7                           768       .00                              7
+to get the Utah ID number.
+                              Third W-2 or 1099                              Fourt
+Add the amounts of Utah withholding tax from all lines 7 and
+                              1                              1
+enter the total at the bottom of TC-40W, page 1. Enter this total
+on either TC-40, page 3, Part 5, line 1 (if you have mineral
+production withholding or pass-through entity withholding),
+or on form TC-40, page 2, line 33 (if you have income tax
+withholding only).
+2024 Utah TC-40 Instructions                              30
+ TC-40W, Part 2                              withholding tax reported on Utah Schedule K-1 by a
+                              pass-through entity.
+To claim credit for Utah mineral production withholding tax,
+enter the following information. If from form TC-675R, enter                              Add the amounts of mineral production withholding tax from
+lines 1, 2, 3 and 5; if from Utah Schedule K-1, enter lines 4                              all lines 5 and enter the total on form TC-40, page 3, Part 5,
+and 5.                              line 2.
+Line 1 - Enter the mineral producer's federal EIN (TC-675R                              Do not send TC-675R(s) with your return. Keep them in your
+         box 2).                              files.
+Line 2 - Enter the mineral producer's name (TC-675R box 1).                              Processing may be delayed or the withholding tax credit
+Line 3 - Enter the mineral producer's Utah withholding account                              disallowed if you do not complete TC-40W with all required
+         number (TC-675R box 3).                              information.
+
+
+     FYI: Mineral Withholding Account Number
+                               TC-40W, Part 3
+                              
+      The Utah mineral withholding account number is a                              To claim credit for Utah withholding tax paid on your behalf by
+      14-character number. The first eleven characters are                              a pass-through entity (partnership, LLC, LLP, S corporation or
+      numeric and the last three are "WMP." Do not enter                              trust), enter the following information from Utah Schedule K-1:
+      hyphens. Example: 12345678901WMP.                              Line 1 - Enter the pass-through entity's federal EIN (Schedule
+                              K-1 box A).
+      If form TC-675R does not include this number, contact
+           the payer to get the correct number to enter on                              Line 2 - Enter the pass-through entity's name (Schedule K-1
+           TC-40W, Part 2. Failure to include this number on                              box B).
+           TC-40W may cause your withholding to be disal-                              Line 3 - Enter the Utah withholding tax withheld or paid on
+           lowed and delay any refund.                              your behalf by the pass-through entity.
+                              Add the amounts of pass-through entity Utah withholding tax
+Line 4 - If the mineral withholding tax distribution was received                              from all lines 3 and enter the total on form TC-40, page 3,
+         from a pass-through entity (partnership, LLC, LLP,                              Part 5, line 3.
+         S corporation or trust), enter the pass-through entity's                              Do not send Utah Schedule(s) K-1 with your return. Keep
+         federal EIN. If you receive a TC-675R directly from                              them in your files.
+         the mineral producer, leave this line blank.                              Processing may be delayed or the withholding tax credit
+Line 5 - Enter your mineral production withholding tax                              disallowed if you do not complete TC-40W with all required
+         (TC-675R box 6) or your share of mineral production                              information.
+
+                    Statement of Utah Tax Withheld on Mineral Production                              TC-675R
+                    1. Producer’s name, address, city, state and ZIP code                              Rev. 6/13
+
+                              ABC MINING COMPANY
+                              PO BOX 4941
+                              PRICE UT 84501                              For tax year:          20__
+                              2 4__
+
+                    2. Producer’s federal EIN                              3. Producer’s Utah account number                      4. Recipient’s federal EIN (or SSN if an individual)
+
+                              84-1909732                              12345678002WMP                              545-18-6791
+                    5. Utah mineral production gross payment to recipient      6. Utah tax withheld on mineral production             7. Utah mineral production gross payment not subject to
+                              withholding
+                              24,615.18                              1,230.76                              .00
+
+                    8. Recipient's name, address, city, state, ZIP code                              9. Recipient entity type (check one)
+
+                              C - Corporation        L - Limited Liability Company
+
+
+
+
+  TC-675R Example
+                              S - S Corporation      O - Limited Liability Partnership
+                              I - Individual         T - Trust, Estate or Fiduciary
+                              P - Partnership
+
+
+
+
+                              Mineral Production and Pass-through Withholding                              TC-40W                  Pg. 2
+                    40410          SSN           545-18-6791                              Last name       WINTER                              2024
+
+                    Part 2 -Utah Mineral Production Withholding Tax - TC-675R
+                     Do not send TC-675R or Utah Schedules K-1 with return. Enter TC-675R or Schedule K-1 information below. Use additional TC-40Ws if needed.
+                       Line Explanations
+                         1   Producer’s EIN from box “2” of TC-675R                              4    Pass-through entity EIN if credit from partnership or S corporation
+                         2   Producer’s name from box “1” of TC-675R                              (enter EIN from Utah Schedule K-1)
+                         3   Producer’s Utah withholding number from box “3” of TC-675R                       5    Utah mineral production withholding tax from box”6” of TC-675R or
+                           (14 characters, ending in WMP, no hyphens)                              from Utah Schedule K-1.
+                     First TC-675R or Utah Schedule K-1                              Second TC-675R or Utah Schedule K-1
+                     1     84-1909732                              1
+
+                             ABC MINING COMPANY
+                     2                              2
+
+                             12345678002WMP
+                     3                              (14 characters, no hyphens)         3                              (14 characters, no hyphens)
+
+                             545-18-6791
+                     4                              4
+
+                              1,231
+                     5                              .00                              5                              .00
+
+                     Third TC-675R or Utah Schedule K-1                              Fourth TC-675R or Utah Schedule K-1
+2024 Utah TC-40 Instructions                              31
+
+Special Instructions for Married Couples
+A married couple who files a joint federal return may file
+separate Utah returns ONLY IF:                              Special Instructions for Couples
+                              1. Complete a federal return “as if” you were filing separately.
+ • one spouse is a full-year Utah resident, AND
+                              DO NOT file the “as if” return with the IRS. Use this
+ • the other spouse is a full-year nonresident.                    return ONLY to complete these special instructions.
+           If either spouse is a part-year resident, you         2. Determine your allocation percentage:
+           cannot use Special Instructions for Married             A. Adjusted gross income on your married
+           Couples and your filing status must match your             filing joint federal return                     ___________
+           federal return.                              B. Utah resident spouse’s federal adjusted gross
+                              income only                              ___________
+To file this way, use Special Instructions for Couples, below.
+                              - For a full-year Utah resident, federal “as if” adjusted gross
+You may also use Special Instructions if the spouse of a Utah           income.
+resident is a nonresident military service member. See Pub
+                              - For a nonresident who has Utah income and must file a
+57, Military Personnel Instructions.
+                              Utah return, federal adjusted gross income.
+Note: You cannot use TAP to file using Special Instructions.       C. Allocation percentage                           ___________
+You must file by paper or electronically using approved tax
+software.                              - Divide line B by line A and carry to four decimal places.
+                              3. Follow the line-by-line instructions in this book to complete
+                              Utah form TC-40, with the following exceptions:
+                              Box 1 Filing Status – Enter a “9.” This code is not shown
+                              on the return but is valid for this special calculation.
+                              Line 4 Federal Adjusted Gross Income – Enter the
+                              federal “as if” adjusted gross income from line 2B,
+                              above.
+                              Line 5 Additions to Income – Multiply each addition to
+                              income by the allocation percentage, above. Enter the
+                              additions on TC-40A, Part 1, and carry the total to TC-
+                              40, line 5.
+                              Line 7 State tax refund included on federal return –
+                              Multiply any state income tax refund on federal form
+                              1040, Schedule 1, line 1 by the allocation percentage,
+                              above.
+                              Line 8 Subtractions from Income – Except for codes 82
+                              and 88, multiply each subtraction from income by the
+                              allocation percentage, above. Enter the subtractions
+                              on TC-40A, Part 2, and carry the total to line 8.
+                              If filing for the service member:
+                              a. Subtract the total military pay earned while not a
+                              Utah resident that was included in federal adjusted
+                              gross income on TC-40A, Part 2, using code 82.
+                              b. Code 88 is not allowed.
+                              Line 11 Utah personal exemption – Multiply the number of
+                              qualifying dependents from line 2d by the allocation
+                              percentage, above. Then multiply the result by $2,046.
+                              Line 12 Federal standard or itemized deductions –
+                              Multiply the deduction claimed on your married filing
+                              joint federal income tax return by the allocation
+                              percentage, above.
+                              4. Complete Utah form TC-40B using the amounts from your “as
+                              if” married filing separate federal return.
+                              5. Complete the rest of the Utah return.
+                              6. Attach a copy of both your married filing joint federal return
+                              and your “as if” married filing separate federal return. You do
+                              not need to include federal 1040 schedules and supporting
+                              documents.
+2024 Utah TC-40 Instructions                              32
+                                                       
+                                                                      
+
+                              
+
+Use of Payment Coupon                              Print your name and address, daytime telephone number and the year
+                              the payment is for on your check or money order.
+If you have a tax due balance on your Utah individual income tax
+return and you have previously filed your return (either electronically or
+by paper) without a payment, include the payment coupon below with            Sending Payment Coupon
+your check or money order to insure proper credit to your account. Do         If sending this payment coupon separate from your individual income
+not mail another copy of your income tax return with this payment.            tax return, do NOT mail another copy of your return with this payment.
+Sending a duplicate of your return may delay posting of the payment.
+                              Complete and detach the payment coupon below.
+If you are sending a payment with your paper Utah individual income
+tax return, include the payment coupon below with your check or               Do not attach (staple, paper clip, etc.) the check or money order to the
+money order, to insure proper credit to your account.                         payment coupon.
+
+Do not use this return payment coupon to prepay future individual             Send the payment coupon and payment to:
+income taxes. Use form TC-546.                              Utah State Tax Commission
+                              210 N 1950 W
+Electronic Payment                              Salt Lake City, UT 84134-0266
+
+You may pay your tax online at tap.utah.gov.
+
+How to Prepare the Payment
+Make your check or money order payable to the Utah State Tax
+Commission. Do not send cash. The Tax Commission does not
+assume liability for loss of cash placed in the mail.
+
+
+
+
+          SEPARATE AND RETURN ONLY THE BOTTOM COUPON WITH PAYMENT. KEEP TOP PORTION FOR YOUR RECORDS.
+
+
+Individual Income Tax Mail to: Utah State Tax Commission, 210 N 1950 W, SLC UT 84134-0266 TC-547 Rev. 12/11
+Return Payment Coupon Primary taxpayer name                              Social Security no.
+                              *
+       Tax year ending                              *
+                       Secondary taxpayer name                              Social Security no.          5
+       USTC Use Only                              
+                       Address                              
+                       City                              State      ZIP code
+                              
+
+                              Payment amount enclosed $                              00
+                              Make check or money order payable to the Utah State Tax Commission.
+                              Do not send cash. Do not staple check to coupon. Detach check stub.
+

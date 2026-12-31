@@ -1,0 +1,1046 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MO/2022/MO-1040A%20Instructions_2022.pdf
+SHA-256 of the PDF: 11a92175c43c628115efc1ce3a81c886736daa04cdec98262ad82e1a251e4e35
+
+                              2022
+Form
+MO-1040A
+ Single/Married (Income from One Spouse)
+ Short Form
+
+         Complete a MO W-4
+         We encourage you to review and complete a new W-4 each year, especially
+         if your filing status has changed. Request a W-4 from your employer or print
+         it at dor.mo.gov/forms/.
+
+
+         Sign up to Receive Return Status Updates
+         Get text or email notifications each time the status of
+         your return changes. See page 5 for more information.
+   @
+                              !
+         File Electronically
+         Electronic filing is fast and easy. See page 2 for details.
+
+
+
+Tax Deadline is April 18. See page 4 for extensions.
+Electronic Filing Options for Federal and State E-File
+                      Missouri, in cooperation with the Internal Revenue
+                      Service (IRS), offers a joint federal and state filing of
+                      individual income tax returns. There are two ways
+                      that you may e-file your federal and state income
+                      tax returns:
+
+1) You can electronically file your federal and state returns online from
+   websites provided by approved software providers. Many providers
+   offer free filing if you meet certain conditions. A list of approved
+   providers can be found at dor.mo.gov/taxation/individual/tax-types/
+   income/vendors.html#freeonline.
+
+2) You can have a tax preparer (if approved by the IRS) electronically
+   file your federal and state returns for you, usually for a fee. A list of
+   approved tax preparers can be found at dor.mo.gov/taxation/indi-
+   vidual/tax-types/income/.
+
+
+  BENEFITS OF ELECTRONIC FILING
+Convenience: You can electronically file 24 hours a day, 7 days a
+week. If you electronically file DO NOT mail a copy of your return.
+Security: Your tax return information is encrypted and
+transmitted over secure lines to ensure confidentiality.
+Accuracy: Electronically filed returns have fewer errors than
+paper returns.
+Direct Deposit: You can have your refund directly deposited
+into your bank account.
+
+Proof of Filing: An acknowledgment is issued when your return
+is received and accepted.
+
+  ASSISTANCE WITH PREPARING YOUR TAX RETURN
+There are a large number of volunteer groups around Missouri providing
+tax assistance to elderly or lower income taxpayers. To locate a volunteer
+group near you that offers return preparation assistance: call 800-906-
+9887, 888-227-7669 or visit dor.mo.gov/taxation/individual/tax-types/
+income/.
+
+You will find a larger volume of volunteer centers open during the filing
+season, which is typically January through April.
+
+
+ 2-D BARCODE RETURNS
+If you plan to file a paper return, you should consider 2-D barcode filing. The software encodes all your tax
+information into a 2-D barcode, which allows your return to be processed with fewer errors compared to
+traditional paper returns. If you use software to prepare your return, check our website for approved 2-D
+barcode software companies. Also, check out the Department’s fill-in forms that automatically calculate
+and provide your return with a 2-D barcode. You can have your refund directly deposited into your bank
+account when you use the Department’s fill-in forms.
+If your form has a 2-D barcode, mail your return to the Department of Revenue address as indicated below:
+        Refund returns: P.O. Box 3222, Jefferson City, MO 65105-3222
+        Balance due returns: P.O. Box 3370, Jefferson City, MO 65105-3370
+        Email: Incometaxprocessing@dor.mo.gov (For submission of Individual Income Tax and Property
+        Tax Credit returns)
+                              2
+WHAT’S INSIDE
+Electronic Filing Options/Benefits
+of Electronic Filing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2, 16            FORMS
+Do You Have the Right Form?. . . . . . . . . . . . . . . . . . . . . .  3                          Diagram of Form W-2. . . . . . . . . . . . . . . . . . . . . . . . . . . . .  10
+Important Filing Information. . . . . . . . . . . . . . . . . . . . . . .  3-5                     Form MO-1040V . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  15
+Frequently Asked Questions. . . . . . . . . . . . . . . . . . . . . . .  5                         Form MO-1040A . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  11-14
+Information to Complete Form MO-1040A . . . . . . . . . .  5-9
+Missouri Itemized Deductions. . . . . . . . . . . . . . . . . . . . . .  8, 9
+Tax Chart. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  10
+
+                              DO YOU HAVE THE RIGHT FORM?
+You may use this tax form to file your 2022                     		   c. Exempt contributions made to                              		    e. A deduction for other federal tax
+Missouri Individual Income tax return if you:                   			     or earnings from the Missouri                             			       from Federal Form 1040 or
+  1. Are a one income filer (have income                        		      for Tuition Program (MOST), or                            			       Federal Form 1040-SR and
+		 from one spouse, if married), or are                         			     other qualified 529 plan.                              			applicable schedules:
+		 single;                              		   d. Interest from federal exempt                              			• Schedule 2, Part 1, Line 3;
+  2. Were a Missouri resident, nonresident,                     			obligations;                              			• Schedule 2, Part 2, Lines 8, 10,
+		 or part year resident with Missouri                          		   e. Interest from state and local                             				 14, and 15;
+		 income only;                              			obligations;                              			• Schedule 3, Part 1, Line 1; and
+  3. Claim the standard or itemized                             		   f. Capital gain exclusion;                              			• Any recapture taxes included
+		 deductions; and                              		   g. Negative bonus depreciation                              				 on Schedule 2, Part 2, Line 21.
+  4. Do not have any tax credits or                             			adjustments;                              		    f. A Health Care Sharing Ministry
+		 modifications to your income.                              		   h. Railroad retirement modifications;                        			deduction;
+                              		   i. Achieving a Better Life                              		    g. A Bringing Jobs Home deduction;
+You cannot use this tax form if at least one of                 			     Experience Program (ABLE)                              		    h. Transportation Facilities
+the following special filing situations apply:                  			modifications;                              			deduction;
+  1. You are filing an amended return;                          		   j. Agriculture disaster relief income; or                    		    i. First-Time Home Buyers
+  2. Both you and your spouse have                              		   k. Employee Stock Ownership Plan                             			deduction; or
+		 income;                              			(ESOP).                              		    j. Foster Parent deduction.
+  3. You have income from another state;                          7. You are claiming:                              8. You owe a penalty for underpayment
+  4. You have military pay;                              		   a. Pension, social security/social                           		    of estimated tax;
+  5. You have a Net Operating Loss (NOL);                       			     security disability, or military                            9. You owe tax on a lump sum 		
+  6. You have any of the following Missouri                     			exemption;                              		    distribution included on your Federal
+		 modifications:                              		   b. Miscellaneous Income Tax Credits                          		    Form 1040 or Federal Form 1040-SR,
+		    a. Positive or negative adjustments                       			(Form MO-TC);                              		    Line 16;
+			       from partnerships, fiduciaries, S                     		   c. Property Tax Credit (Form 		                              10. You owe recapture tax on low income
+			       corporations, or other sources;                       			 MO-PTC or Form MO-PTS);                              		    housing credit; or
+		    b. Nonqualified distribution received                     		   d. Credit made with the filing of an                           11. You are a fiscal year filer.
+			       from the Missouri for Tuition                         			     Application for Extension of Time
+			       Program (MOST), or other qualified                              Visit the Department’s website at
+                              			     to File (Form MO-60);
+			529 Plan;                              dor.mo.gov/personal/taxselector
+		                              to use the Department’s form selector to
+                              obtain specific tax forms.
+
+
+
+
+ IMPORTANT FILING                              b. Are a nonresident with less than $600 of Missouri
+                              income; or
+
+ INFORMATION                              c. Have Missouri adjusted gross income less than 		
+                              		 the amount of your standard deduction for your
+                              		   filing status.
+ This information is for guidance only and does not
+ state the complete law.                              Note: If you are not required to file a Mis­souri return, but
+                              you received a Wage and Tax Statement (Form W-2)
+   FILING REQUIREMENTS                              stating you had Missouri tax withheld, file your Missouri
+                              return to claim a refund of your Missouri withholding. If
+ You do not have to file a Missouri return if you are not                              you are not required to file a Missouri return and you do
+ required to file a federal return. If you are required to                              not anticipate an increase in income, you may change your
+ file a federal return, you may not have to file a Missouri                              Employee Withholding Allowance Certificate (Form MO
+ return if you:                              W-4) to “exempt” so your employer will not withhold
+      a. Are a resident and have less than $1,200 of                              Missouri tax.
+ 		 Missouri adjusted gross income;
+                              3
+ NONRESIDENT ALIEN SPECIAL                              LATE FILING AND PAYMENT
+ FILING INSTRUCTIONS                              Simple interest is charged on all delinquent taxes. The rate
+If you do not have a social security number, enter your           will be updated annually and can be found on our website
+identifying number in the social security number space            at dor.mo.gov/taxation/statutory-interest-rates.html.
+provided. Enter on Single/Married with One Income Tax
+Return (Form MO-1040A), Line 1 the amount from U.S.               For timely filed returns, an addition to tax of 5 per­cent
+Nonresident Alien Income Tax Return (Federal Form                 (of the unpaid tax) is added if the tax is not paid by the
+1040NR), Line 11 or U.S. Income Tax Return for Certain            return’s due date.
+Nonresident Aliens With No Dependents.
+                              For returns not filed by the due date, an addition to tax of
+Filing Status - If you selected filing status Single on the       5 percent per month (of the unpaid tax) is added for each
+Federal Form 1040NR, select Single as your filing status          month the return is not filed. The addition to tax cannot
+on Form MO-1040A.                              exceed 25 percent.
+
+If you selected filing status Married filing separately on        Note: If you file an extension, a 5 percent addition to tax
+Federal Form 1040NR, select Married Filing Separate as            charge will still apply if the tax is not paid by the original
+your filing status on Form MO-1040A.                              return’s due date, provided your return is filed by the
+                              extension date. If you are unable to pay the tax owed in full on
+If you selected filing status Qualifying widow(er) on
+                              the due date, please visit the Department’s website for your
+Federal Form 1040NR, select Qualifying Widow as your
+                              payment options at dor.mo.gov.
+filing status on Form MO-1040A.
+
+Itemized Deductions - Nonresident aliens who are required          WHERE TO SUBMIT YOUR CLAIM
+to itemize their deductions for federal purposes must also        If you are due a refund or have no amount due, mail your
+itemize deductions on their Missouri return.                      return and all required attachments to:
+Federal Tax Deduction - Enter on Form MO-1040A, Line                 Department of Revenue
+4a, the amount from the Form 1040NR, Line 22 minus                   P.O. Box 500
+the amount from Line 17, and the net premium tax credit              Jefferson City, MO 65105-0500
+(Schedule 3, Part 2, Line 9).                              If you have a balance due, mail your return, payment,
+Note: At the time the Department finalized their tax              voucher, and all required attachments to:
+forms, the Internal Revenue Service had not finalized                Department of Revenue
+the federal income tax forms.                              P.O. Box 329
+For all other lines of Form MO-1040A, see instructions               Jefferson City, MO 65105-0329
+starting on page 5.                              2-D barcode returns, see page 2.
+                              Email: Incometaxprocessing@dor.mo.gov
+ WHEN TO FILE
+                              DOLLARS AND CENTS
+The 2022 returns are due April 18, 2023.
+                              Rounding is required on your tax return. Zeros have been
+ EXTENSION OF TIME TO FILE                              placed in the cents columns on your return. For 1 cent
+                              through 49 cents, round down to the previous whole
+You are not required to file an extension if you do not           dollar amount. For 50 cents through 99 cents, round up to
+expect to owe additional income tax or if you anticipate          the next whole dollar amount.
+re­ceiv­ing a refund.
+                              Example:         Round $32.49 down to $32.00
+If you wish to file a Missouri extension, and do not expect       		               Round $32.50 up to $33.00
+to owe Missouri income tax, you may file an extension by
+filing an Appli­ca­tion for Extension of Time to File (Form
+                              AMENDED RETURN
+MO-60). An auto­matic extension of time to file will be
+granted until October 16, 2023.                              You must use Individual Income Tax Return Long Form
+                              (Form MO-1040) for the year being amended. See
+If you receive an extension of time to file your federal          information on page 3 on how to obtain Form MO-1040
+income tax return, you will automatically be granted              and instructions.
+an extension of time to file your Missouri income tax
+return, provided you do not expect to owe any additional
+Missouri income tax. Select the box at the top of Form             FILL-IN FORMS THAT AUTOMATICALLY CALCULATE
+MO-1040A, indicating you have an approved federal
+                              Go to dor.mo.gov/taxation/individual/tax-types/income/
+extension and attach a copy of your application for               to enter your tax information and let us do the math for
+federal extension (Federal Form 4868) with your                   you. No calculation errors means faster processing. Just
+Missouri Income tax return when you file.                         complete, print, sign, and mail the return. These forms
+If you expect to owe Missouri income tax, file Form MO-60         contain a 2-D barcode at the top right portion of the form.
+with your payment by the original due date of the return.         This allows quicker processing of your return.
+
+Remember: An extension of time to file does not extend
+the time to pay. A 5 percent addition to tax will apply if
+the tax is not paid by the original return’s due date.
+                              4
+                              How do I calculate my Missouri tax?
+ MISSOURI RETURN STATUS INQUIRY
+                              Use the tax chart on page 10 to determine your tax.
+To check the status of your 2018 through 2022 tax
+return(s) 24 hours a day visit dor.mo.gov/taxation/
+
+                              INFORMATION TO
+return-status/ or call our automated individual income
+tax inquiry line (573) 526-8299. To obtain the status of
+your return, you must know the fol­lowing information: 1)
+the first social security number on the return; 2) the filing
+status shown on your return; and 3) the exact amount
+                              COMPLETE FORM
+of the refund or balance due in whole dollars. Once this
+information is validated using the Missouri Return Inquiry              MO-1040A
+System on our website, you will be given the option to
+sign up for text or email notifications. This will allow you             FEDERAL EXTENSION
+to be notified each time the status of your tax return
+                              Select the box at the top of the form indicating you
+changes as it is being processed by the Department of
+                              have an approved federal extension and attach a copy
+Revenue.
+                              of your federal extension (Federal Form 4868) with
+                              your Missouri income tax return when you file. Failure to
+ ADDRESS CHANGE                              check this box may result in disallowing the extension.
+If you move after filing your return, notify both the Post Office
+serving your old address and the Department of Revenue                   FILING STATUS
+of your address change. Official address change forms can               Select the same filing status on your Missouri return as
+be obtained at dor.mo.gov/how-do-i/change-address-                      claimed on the federal return. If on your federal return
+revenue-records.html.                              you selected the checkbox “Someone can claim you as
+Address change requests should be mailed to:                            a dependent,” you will select “claimed as a dependent”
+                              on the Form MO-1040A. If on your federal return you
+         Depart­ment of Revenue                              selected the checkbox “Someone can claim you as a
+         P.O. Box 2200                              dependent,” and your federal return status is Married
+         Jefferson City, MO 65105-2200                              Filing Jointly, you will select the filing status of “Married
+This will help forward any refund check or correspondence               Filing Combined” on the Form MO-1040A.
+to your new address.
+                              AGE 65 OR OLDER OR BLIND
+ CONSUMER’S USE TAX                              If you or your spouse were age 65 or older or blind and
+Use tax is imposed on the storage, use or consumption of                qualified for these deductions on your 2022 federal return,
+tangible personal property in this state. The state use tax             select the appropriate boxes.
+rate is 4.225 percent. Cities and counties may impose an
+additional local use tax.                              100 PERCENT DISABLED PERSON
+Use tax does not apply if the purchase is subject to                    You may select the 100 percent disabled box if you are
+Missouri sales tax or otherwise exempt. A purchaser                     unable to engage in any substantial gainful activity by
+is required to file a use tax return if the cumulative                  reason of any medically determinable physical or mental
+purchases on which tax was not paid to the seller exceed                impairment that can be expected to result in death or has
+$2,000 in a calendar year.                              lasted or can be expected to last for a continuous period
+You can use the Consumer’s Use Tax Return (Form 4340).                  of not less than 12 months.
+The due date for Form 4340 is April 18, 2023.
+                              NON-OBLIGATED SPOUSE
+                              You may select the non-obligated spouse box if your spouse
+
+FREQUENTLY                              owes the state of Missouri any child support pay­ments,
+                              back taxes, student loans, etc., and you do not want your
+
+ASKED QUESTIONS
+                              portion of the refund used to pay the amounts owed by your
+                              spouse. Debts owed to the Internal Revenue Service (IRS)
+                              are excluded from the non-obligated spouse apportionment.
+Can I file my return now, but pay later?
+Yes, we encourage you to file your return as early in the                NAME AND ADDRESS
+tax filing season as possible. You may pay at any time
+providing the payment is postmarked no later than April                 Print or type your name(s), address, and social security
+18, 2023. See page 8, Line 19 for pay­ment options.                     number(s) in the spaces provided on the return.
+
+How do I determine my federal tax deduction?
+                              DECEASED TAXPAYER
+The tax on your federal return is your federal tax amount
+minus certain credits. This amount may not exceed $5,000
+                              If the taxpayer or spouse passed away in 2022, select the
+for a single filer and $10,000 for a combined filer. See the
+                              appropriate box. If a refund is due to a deceased taxpayer,
+information and chart on page 6, Line 4a and 4b to assist
+                              attach a copy of Statement of Person Claiming Refund
+you in determining the tax from your federal return.
+                              Due a Deceased Taxpayer (Form MO-1310D) and death
+                              certificate.
+                              5
+ LINE 1 - FEDERAL ADJUSTED GROSS INCOME                              LINE 5 - STANDARD OR ITEMIZED DEDUCTIONS
+Use the chart below to locate your income on your                            Standard Deductions: If you claimed the standard
+federal return.                              deduction on your federal return, enter the standard
+                              deduction amount for your filing status. The amounts are
+         Federal Form                           Line                         listed on Form MO-1040A, Line 5.
+ Federal Form 1040
+                              11                         Use the chart below to determine your standard deduction
+ or 1040-SR
+                              if you or your spouse selected any of the boxes for: 65 or
+ Federal Form 1040X                              1
+                              older, blind or claimed as a dependent.
+                              Federal Form             Line
+ LINE 2 - STATE INCOME TAX REFUND
+                              Federal Form 1040
+Subtract any state income tax refund included in your                              or 1040-SR                      12
+federal adjusted gross income on Federal Form 1040 or                              Federal Form 1040X               2
+Federal Form 1040-SR Schedule 1, Part 1, Line 1.
+                              Itemized Deductions: If you itemized on your federal
+ LINE 4A - TAX FROM FEDERAL RETURN                              return, you may want to itemize on your Missouri return or
+Use the chart below to locate your tax on your federal                       take the standard deduction, whichever re­sults in a higher
+return. Do not enter your federal income tax withheld as                     deduction. If you were required to itemize on your federal
+shown on your Form(s) W-2 or federal return.                              return, you must itemize on your Missouri return.
+If you have an earned income credit, you must subtract
+the credit from the tax on your federal return. If a negative                To figure your itemized deductions, complete the Itemized
+amount is calculated, enter “0”. If you used a method                        Deductions Section on page 14. If you are subject to
+other than the federal tax table to determine your federal                   “additional Medicare tax” on your federal return, see
+tax, attach the appropriate schedule.                              the instructions on page 8 and 9, when computing your
+                              Missouri itemized deductions.
+     Federal Form                              Line
+                   • Federal Form 1040 or 1040-SR Line 22 minus;             Attach a copy of your federal return (pages 1 and 2) and
+                   • Federal Form 1040 or 1040-SR,                           Federal Schedule A.
+ Federal Form 1040   Line 27 and 29;
+    or 1040-SR
+                   • Schedule 2, Part 1, Line 3;
+                              LINE 6 - HEAD OF HOUSEHOLD & QUALIFYING WIDOW(ER)
+                   • Schedule 3, Part 2, Line 9.
+                              If your filing status is Head of Household or Qualifying
+                              Line 8 minus Lines 14 and 15, except
+ Federal Form 1040X                              Widow(er) enter the amount of $1,400 as your additional
+                              amounts from Forms 2439 and 4136.
+                              exemption on Line 6. You must use the same filing status
+                              as your federal return.
+ LINE 4B - FEDERAL TAX PERCENTAGE
+                              NOTE: If you claimed any filing status other than Head of
+This percentage is based on the Missouri Adjusted
+Gross Income reported on Line 3. See below examples:                         Household or Qualifying Widow(er) on your federal return,
+   Example 1: If Line 3 is $22,450, enter 35% on Line 4b.                    you do not qualify for the additional exemption.
+   Example 2: If Line 3 is $58,750, enter 15% on line 4b.
+Missouri Adjusted Gross                              Federal Tax            LINE 7 - LONG-TERM CARE INSURANCE DEDUCTION
+Income Range (Line 3):                              Percentage:
+ $25,000 or less............................................... 35%          If you paid premiums for qualified long-term care insurance
+ $25,001 to $50,000...................................... 25%                in 2022, you may be eligible for a deduction on your Missouri
+ $50,001 to $100,000. .................................. 15%                 income tax return. Qualified long-term care insurance
+ $100,001 to $125,000. ................................. 5%                  is defined as insurance coverage for at least 12 months
+ $125,001 or more............................................ 0%             for long-term care expenses should such care become
+                              necessary because of a chronic health condition or physical
+ LINE 4C - FEDERAL INCOME TAX DEDUCTION                              dis­ability including cognitive impairment or the loss of
+                              functional capacity, thus ren­dering an individual unable
+Multiply Line 4a by percentage on Line 4b. If you selected
+                              to care for themselves without the help of another person.
+any filing status other than married filing combined on the
+MO-1040A, your federal tax deduction may not exceed                          Complete the following work­sheet only if you paid premiums
+$5,000. If you selected married filing combined, your                        for a qualified long-term care in­sur­ance policy; and the policy
+federal tax cannot exceed $10,000.                              is for at least 12 months coverage.
+Note: At the time the Department printed their tax forms,
+                              Note: You cannot claim a deduction for amounts paid
+the Internal Revenue Service had not finalized the 2022
+                              towards death benefits or extended riders.
+federal income tax forms.
+
+
+
+
+                              6
+                              Funds                              Codes
+   Worksheet for Long-Term Care Insurance Deduction
+ A.	Enter the amount paid for qualified                              American Cancer Society Heartland
+     long-term care insurance policy.. . . . . . . . . . . A) $_________                   Division, Inc. Fund. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  01
+      If you itemized on your federal return                              American Diabetes Association
+      and your federal itemized deductions
+      included medical expenses, go to                              Gateway Area Fund. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .02
+      Line B. If not, skip to H.                              American Heart Association Fund. . . . . . . . . . . . . . . . . . . 03
+ B.	Enter the amount from Federal
+     Schedule A, Line 4 .  .  .  .  .  .  .  .  .  .  .  .  .  .  . B) $_________          Amyotrophic Lateral Sclerosis
+ C.	Enter the amount from Federal                              (ALS-Lou Gehrig’s Disease) Fund . . . . . . . . . . . . . . . . . . . 05
+     Schedule A, Line 1 .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . C) $_________
+ D.	Enter the amount of qualified                              Arthritis Foundation Fund. . . . . . . . . . . . . . . . . . . . . . . . . . 09
+     long-term care included on Line C  .  .  .  .  .  . D) $_________                     Foster Care and Adoptive Parents
+ E.	Subtract Line D from Line C .  .  .  .  .  .  .  .  .  . E) $_________
+ F.	Subtract Line E from Line B.
+                              Recruitment and Retention Fund. . . . . . . . . . . . . . . . . . . . . 14
+     If amount is less than zero, enter “0” .  .  .  .  . F) $_________                    March of Dimes Fund. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 08
+ G.	Subtract Line F from Line A .  .  .  .  .  .  .  .  .  . G) $_________
+                              Muscular Dystrophy Association Fund. . . . . . . . . . . . . . .  07
+ H.	Enter Line G on Form MO-1040A,
+     Line 7. Or enter Line A if you did not                              National Multiple Sclerosis Society Fund. . . . . . . . . . . . . . 10
+     have to complete Lines B through G.
+ Attach a copy of your federal return (pages 1 and 2) and Federal                          Pediatric Cancer Research Trust Fund . . . . . . . . . . . . . . . . 18
+ Schedule A (if you itemized your deductions).
+                              The minimum contribution is $2, or $4 if married filing
+                              combined, for the fol­low­ing funds: Children’s Trust Fund,
+ LINE 10 - TAX                              Veterans Trust Fund, Elderly Home Delivered Meals Trust
+Calculate your tax by using your taxable income from Form                              Fund, Missouri National Guard Trust Fund, and Organ
+MO-1040A, Line 9, the Tax Rate Chart (page 10, Section A),                              Donor Program Fund.
+and the Tax Calculation Worksheet (page 10, Section B).
+                              The minimum contribution is $1, or $2 if married filing
+ LINE 11 - MISSOURI WITHHOLDING                              combined, for the following funds: Workers’ Memorial
+                              Fund, Childhood Lead Testing Fund, Medal of Honor Fund,
+Include only Missouri withholding as shown on your Form(s)                              Missouri Military Family Relief Fund, General Revenue
+W-2, Miscellaneous Income (Federal Form 1099), and                              Fund, Foster Care and Adoptive Parents Recruitment and
+Distributions From Pensions, Annuities, Retirement or                              Retention Fund, Kansas City Regional Law Enforcement
+Profit-Sharing Plans (Federal Form 1099-R). Do not include                              Memorial Foundation Fund, Soldiers Memorial Military
+withholding for federal taxes, local taxes, city earnings taxes,                           Museum in St. Louis Fund, and Pediatric Cancer Research
+or another state’s withholding. Attach a copy of all Form(s)                              Trust Fund.
+W-2 and 1099.
+                              The minimum contribution is $1, not to exceed $200,
+ LINE 12 - ESTIMATED TAX PAYMENTS                              for the following irrevocable trust funds: American
+Include any estimated tax payments made on your 2022 return                              Cancer Society Heartland Division, Inc. Fund, American
+and any overpayment applied from your 2021 Missouri return.                              Diabetes Asso­ci­a­tion Gateway Area Fund, American
+                              Heart Association Fund, ALS Lou Gehrig’s Disease Fund,
+ LINE 15 - APPLY OVERPAYMENT TO                              Arthritis Foundation Fund, March of Dimes Fund; Muscular
+ NEXT YEAR’S TAXES
+                              Dys­trophy Association Fund, and National Multiple
+You may apply any portion of your refund to next                              Sclerosis Society Fund.
+year’s taxes.
+                              LINE 17 - MISSOURI 529 EDUCATION
+ LINE 16 - TRUST FUNDS                              PLAN DEPOSIT
+You may donate part or all of your overpaid amount or                              You can deposit all or a portion of your refund into a
+contribute additional payments to any of the trust funds                              Missouri 529 Education Plan (MOST) account. To make
+listed on Form MO-1040A and any two additional funds.                              this choice, there must be an open account and the total
+                              deposit must be a minimum of $25. Please complete and
+                              Additional Funds
+                              attach a Missouri 529 Education Plan Direct Deposit (Form
+If you choose to give to any of the additional funds, enter                              5632).
+the two-digit code in the spaces provided on Line 16.
+If you want to give to more than two additional funds,                              LINE 18 - REFUND
+please submit a contribution directly to the fund.
+                              Subtract Lines 15, 16, and 17 from Line 14 and enter on Line 18.
+See the Department’s website for additional information at                              If your refund is $100,000 or more, please consider filing
+dor.mo.gov/taxation/individual/trust-funds.html.                              electronically and receiving your refund by direct deposit
+                              to your bank account. For security purposes, all refunds
+                              over this amount must be electronically deposited.
+                              7
+If you do not file electronically with direct deposit, the           Each income tax return or claim for a refund prepared
+Department will contact you for your banking information,            by a paid tax return preparer shall be signed by the paid
+which may delay your refund.                              tax preparer and shall state the tax preparer’s Internal
+                              Revenue Service preparer tax identification number. Each
+Note: If you have any other liability due to the state of
+                              failure by the paid tax return preparer to sign any income
+Missouri, such as child support payments, or a debt with
+the Internal Revenue Service, your income tax refund may             tax return or claim for refund, or failure of the tax return
+be applied to that liability in accordance with Section              preparer to provide a preparer tax identification number,
+143.781, RSMo. You will be notified if your refund is offset         shall result in a penalty of $50 owed by the paid tax pre-
+against any debt(s).                              parer for each separate failure. The total amount of penal-
+                              ties that may be assessed on any preparer with respect to
+ LINE 19 - AMOUNT DUE                              returns or claims for refunds filed during a calendar year
+                              shall not exceed $25,000.
+If the amount due is greater than $500, you may owe an
+underpayment of estimated tax penalty. Complete an
+
+                              MISSOURI ITEMIZED
+Underpayment of Estimated Tax for Individuals (Form
+MO-2210). If you owe a penalty, you cannot file a Form
+MO-1040A. You must file a Form MO-1040 and attach
+Form MO-2210.
+                              DEDUCTIONS
+                              You cannot itemize your Missouri deductions if you took the
+Payments must be postmarked by April 18, 2023, to avoid
+interest and late payment charges. The Department of                 standard deduction on your federal return. See page 6, Line
+Rev­e­nue offers several options:                              5. You must itemize your Missouri deductions if you were
+                              re­quired to itemize on your federal return.
+Check or money order: Attach a check or money order
+(U.S. funds only), payable to Missouri Department of
+Revenue. By submitting payment by check, you authorize                LINE 1 - FEDERAL ITEMIZED DEDUCTIONS
+the Department of Revenue to process the check                       Include your total federal itemized deductions from Federal
+electronically upon receipt.                              Form 1040 or Federal Form 1040-SR, Line 12, and any
+Do not postdate. The Department of Revenue may                       approved cultural contributions (literary, musical, scholastic,
+electronically resubmit checks returned for insufficient             or artistic) to a tax exempt agency or institution that is
+or uncollected funds. If you mail your payment after your            operated on a not-for-profit basis. Cash contributions do not
+return is filed, attach your payment to the Individual               qualify.
+Income Tax Payment Voucher (Form MO-1040V) found on
+page 15.                              LINE 2 - SOCIAL SECURITY TAX
+Electronic Bank Draft (E-Check): By entering your bank               Social security tax is the amount in the social security tax
+routing number and check­ing account number, you can pay             withheld box on Form(s) W-2. The amount cannot exceed
+on­line at dor.mo.gov/taxation/individual/pay-online.html            $9,114. Enter the total on Line 2 of the Missouri Itemized
+or by calling (888) 929-0513. There will be a convenience            deductions, Page 14.
+fee to use this service.
+                              LINE 3 - RAILROAD RETIREMENT TAX
+Credit Card: The Department accepts MasterCard, Discover,
+                              Include the amount of railroad retirement tax withheld
+Visa, and American Express. To pay online, visit our website
+                              from your wages, Tier I and Tier II, during 2022. The
+or call (888) 929-0513. The convenience fee is 2% of the total
+amount due, plus $0.25 per card transaction, on all amounts          amount cannot exceed $14,465. (Tier I maximum of $9,114
+and will be charged to your ac­­count for processing credit          and Tier II maximum of $5,351.)
+card payments.                              If you have both social security and Tier I railroad
+                              retirement tax, the maximum deduction allowed is the
+Note: The convenience fees for credit card transactions              amount withheld as shown on the Form(s) W-2 minus,
+are paid to the third party vendor, not to the Missouri              either the amount entered on Federal Form 1040 or
+Department of Revenue. By accessing this payment system,             1040-SR, Schedule 3, Part 2, Line 11 or, if only one
+the user will be leaving Missouri’s website and connecting to        employer, the amount refunded by the employer.
+the website of the third party vendor, which is a secure and
+confidential website.                              LINE 4 - MEDICARE TAX
+                              Include the total amount of Medicare tax for yourself and
+ SIGN RETURN                              spouse (combined). If you are not subject to “additional
+You must sign Form MO-1040A. Both spouses must sign a                Medicare tax” on your federal return, enter the amount from
+combined return. If you use a paid preparer, the preparer must       your Form(s) W-2. If you are subject to “additional Medicare
+also sign the return. If you wish to authorize the Director of       tax” on your federal return, enter the amounts as calculated
+                              below. You must attach a copy of Additional Medicare Tax
+Revenue to release information regarding your tax account to
+                              (Federal Form 8959).
+your preparer or any member of your preparer’s firm, indicate
+by selecting the “yes” box below the signature line.                 • Wage income: Form(s) W-2, Box 6, plus Line 7 of
+
+                              8
+ Federal Form 8959, minus Line 22 of Federal Form 		
+  8959;
+• Railroad retirement compensation: Railroad retirement
+  Medicare tax withheld on Form(s) W-2, Box 14, plus Line 17
+  of Federal Form 8959, minus Line 23 of Federal Form 8959.
+
+
+ LINE 5 - SELF-EMPLOYMENT TAX
+Include the amount from Federal Form 1040, Federal
+Form 1040-SR, or Federal Form 1040-NR:
+
+• Federal Schedule 2, Part 2, Line 4
+• Minus Federal Schedule 1, Part 2, Line 15
+• Plus Federal Form 8959, Line 13
+
+ LINE 7 - STATE AND LOCAL INCOME TAXES
+Include the amount of income taxes from Federal Form
+1040 or 1040-SR Schedule A, Line 5. The overall limit
+on state and local income taxes plus property taxes is
+$5,000 for married filing separately and $10,000 for all
+other taxpayers (single, married filing combined, head of
+household). If the sum of these deductions exceeds this
+limit, use the worksheet for Net State Taxes to determine
+the state income tax portion of the state tax deduction.
+
+ LINE 8 - EARNINGS TAXES
+If you entered an amount on Line 7 and you live or work in
+the Kansas City or St. Louis area, you may have included
+earnings taxes. Include on Line 8 the amount of earnings
+taxes withheld shown on Form(s) W-2. See page 10,
+Diagram 1.
+
+ LINE 10 - TOTAL MISSOURI ITEMIZED DEDUCTIONS
+If your total Missouri itemized deductions are less than
+your standard deduction (see page 6, Line 5), you
+should take the standard deduction on the front of Form
+MO-1040A, Line 5, unless you were required to itemize
+your federal deductions.
+
+
+
+
+                              Federal Privacy Notice
+                              The Federal Privacy Act requires the Missouri Department of Revenue (Department) to inform
+                              taxpayers of the Department’s legal authority for requesting identifying information, including
+                              social security numbers, and to explain why the information is needed and how the information
+                              will be used.
+                              Chapter 143 of the Missouri Revised Statutes authorizes the Department to request information
+                              necessary to carry out the tax laws of the state of Missouri. Federal law 42 U.S.C. Section 405
+                              (c)(2)(C) authorizes the states to require taxpayers to provide social security numbers.
+                              The Department uses your social security number to identify you and process your tax
+                              returns and other documents, to determine and collect the correct amount of tax, to ensure
+                              you are complying with the tax laws, and to exchange tax information with the
+                              Internal Revenue Service, other states, and the Multistate Tax Commission (Chapters 32
+                         Personal Privacy Act Disclaimer                              and 143, RSMo). In addition, statutorily provided non-tax uses are: (1) to provide
+ You are required to provide your social security number on your tax return. Failure to provide              information to the Department of Higher Education with respect to applicants for
+ your social security number or providing a false social security number may result in criminal              financial assistance under Chapter 173, RSMo and (2) to offset refunds against amounts
+ action against you.                              due to a state agency by a person or entity (Chapter 143, RSMo). Information furnished
+ Pursuant to Section 105.1500, RSMo, the Department of Revenue is prohibited from requiring                  to other agencies or persons shall be used solely for the purpose of administering tax
+ any entity exempt from federal income tax under Section 501(c) of the Internal Revenue Code,                laws or the specific laws administered by the person having the statutory right to obtain it [as
+ or any individual, to provide the Department with any list, record, register, registry, roll, roster,       indicated above]. In addition, information may be disclosed to the public regarding the name
+ or other compilation of data of any kind that directly or indirectly identifies a person as a               of a tax credit recipient and the amount issued to such recipient (Chapter 135, RSMo). (For the
+ member, supporter, volunteer of, or donor of financial or nonfinancial support to, any entity               Department’s authority to prescribe forms and to require furnishing of social security numbers,
+ exempt from federal income tax under Section 501(c) of the Internal Revenue Code. Nothing in                see Chapters 135, 143, and 144, RSMo.)
+ this form should be read or understood as a requirement that you provide any such information.              You are required to provide your social security number on your tax return. Failure to
+ Notwithstanding any publication, webpage, form, instruction, regulation, or statement shared                provide your social security number or providing a false social security number may result
+ by the Department, you are not required to include such information on this form.                           in criminal action against you.
+
+
+                              9
+                              2022 Tax Chart
+To identify your tax, use your Missouri taxable income from Form MO-1040A, Line 9 and the tax chart in Section A below.
+Calculate your Missouri tax using the online tax calculator at dor.mo.gov/taxation/individual/tax-types/income/ or by
+using the worksheet in Section B below. Round to the nearest whole dollar and enter on Form MO-1040A, Line 10.
+
+
+
+                              Tax Rate Chart
+                              If the Missouri taxable income is:                              The tax is:
+                      $0 to $111 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   $0
+                      At least $112 but not over $1,121 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                1.5% of the Missouri taxable income
+
+
+
+   Section A
+                      Over $1,121 but not over $2,242 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                $17 plus 2.0% of excess over $1,121
+                      Over $2,242 but not over $3,363 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                $39 plus 2.5% of excess over $2,242
+                      Over $3,363 but not over $4,484 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                $67 plus 3.0% of excess over $3,363
+                      Over $4,484 but not over $5,605  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 $101 plus 3.5% of excess over $4,484
+                      Over $5,605 but not over $6,726 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                $140 plus 4.0% of excess over $5,605
+                      Over $6,726 but not over $7,847 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                $185 plus 4.5% of excess over $6,726
+                      Over $7,847 but not over $8,968 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                $235 plus 5.0% of excess over $7,847
+                      Over $8,968 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    $291 plus 5.3% of excess over $8,968
+
+
+
+                              Tax Calculation Worksheet
+                              Yourself                Spouse           Example A         Example B
+
+                      1. Missouri taxable income (Form MO-1040A,
+                      		 Line 9)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 		 $ ______________                 ______________ 		$           3,090 $         12,000
+
+                      2. Enter the minimum taxable income for your tax
+                      		 bracket (see Section A above). If below 1,121
+                      		 enter $0  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  - $ ______________                  ______________     - $       2,242 $           8,968
+
+
+
+   Section B
+                      3. Difference - Subtract Line 2 from Line 1 . . . . . . . . . = $ ______________                              ______________     = $          848 $          3,032
+                      4. Enter the percent for your tax bracket (see
+                      		 Section A above)  . . . . . . . . . . . . . . . . . . . . . . . . . .  X		 ______________ % ______________ %		X                              2.5%		            5.3%
+
+                      5. Multiply Line 3 by the percent on Line 4 . . . . . . . . .  = $ ______________                              ______________     = $       21.20 $          160.70
+
+                      6. Enter the tax from your tax bracket - before
+                      		 applying the percent (see Section A above) . . . . . . + $ ______________                              ______________     + $           39 $             291
+
+                      7. Total Missouri Tax - Add Line 5 and 6. Enter here
+                      		 and on Form MO-1040A, Line 10 . . . . . . . . . . . . . .  = $ ______________                              ______________     = $           60 $             452
+                              ($60.20           ($451.70
+                              rounded to the    rounded to the
+                              nearest dollar)   nearest dollar)
+
+
+
+
+Diagram 1: Form W-2                 Missouri Taxes Withheld                             Earnings Tax
+
+
+
+
+                              2022
+
+                              10
+                     Form
+                              2022 Individual Income Tax Return
+                   MO-1040A          Single/Married (One Income)
+
+
+ Print in BLACK ink only and DO NOT STAPLE.
+ For Privacy Notice, see Instructions.
+
+                    Federal Extension - Select this box if you have an approved federal
+                    extension. Attach a copy Federal Extension (Form 4868).                              Vendor Code                      Department Use Only
+
+
+                              0 0 1
+
+   Filing Status
+                            Single               Claimed as a                    Married Filing                    Married Filing                   Head of                  Qualifying
+                              Dependent                       Combined                          Separately                       Household                Widow(er)
+
+
+
+
+                              Age 65 or Older                              Blind                            100% Disabled                Non-Obligated Spouse
+ Select the appropriate
+ boxes that apply.                              Yourself         Spouse              Yourself              Spouse              Yourself          Spouse            Yourself        Spouse
+
+
+
+
+                              Deceased                              Deceased
+                    Social Security Number                              in 2022          Spouse’s Social Security Number                              in 2022
+
+                              -                 -                              -                 -
+                    First Name                              M.I.       Last Name                              Suffix
+
+
+   Name
+                    Spouse’s First Name                              M.I.       Spouse’s Last Name                              Suffix
+
+
+
+                    In Care Of Name (Attorney, Executor, Personal Representative, etc.) Attach form if applicable.
+
+
+
+
+                    Present Address (Include Apartment Number or Rural Route)
+
+
+
+
+   Address
+                    City, Town, or Post Office                              State             ZIP Code
+                              _
+
+                    County of Residence
+
+
+
+
+ You may contribute to any one or all of the trust funds on Line 16. See instructions for more trust fund information.
+
+                              Kansas
+                              Workers              LEAD                              General                         City
+                              Revenue                       Regional
+                              Law         Soldiers
+                              Elderly Home      Missouri       Workers’            Childhood      Missouri Military   General                   Enforcement
+                            Children’s        Veterans     Delivered Meals National Guard    Memorial           Lead Testing     Family Relief                 Organ Donor                      Memorial
+Medal of Honor                              Revenue    Program Fund    Memorial     Military Museum
+    Fund                    Trust Fund       Trust Fund      Trust Fund     Trust Fund        Fund                 Fund              Fund            Fund                   Foundation Fund in St. Louis Fund
+
+
+
+
+                              *22334010001*
+                              22334010001
+
+
+                              11
+               1. Federal adjusted gross income from federal return (see page 6 of the instructions)  . . . . . . . . . . . . . . . . .                        1                  . 00
+Income
+               2. Any state income tax refund included in federal adjusted gross income . . . . . . . . . . . . . . . . . . . . .                              2                  . 00
+
+               3. Total Missouri adjusted gross income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           3                  . 00
+
+
+               4a. Tax from federal return. Do not enter federal income tax withheld.                              4a                           . 00
+               4b. Federal tax percentage – Enter the percentage based on your Missouri
+                   Adjusted Gross Income, Line 3. Use the chart below to find your
+                   percentage. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    4b                           %
+
+                    Missouri Adjusted Gross Income Range, Line 3:                            Federal Tax Percentage:
+                    $25,000 or less......................................................................... 35%
+                    $25,001 to $50,000.................................................................. 25%
+                    $50,001 to $100,000................................................................15%
+                    $100,001 to $125,000............................................................... 5%
+                    $125,001 or more...................................................................... 0%
+
+
+Deductions
+               4c. Federal income tax deduction – Multiply Line 4a by the percentage on Line 4b. Enter this
+                   amount not to exceed $5,000 for an individual or $10,000 for combined filers  .  .  .  .  .  .  .  .  .  .  .                              4c                 . 00
+               5. Missouri standard deduction or itemized deductions.
+                  		 • Single or Married Filing Separate - $12,950
+                  		 • Head of Household - $19,400
+                  		 • Married Filing Combined or Qualifying Widow(er) - $25,900
+                  If age 65 or older, blind, or claimed as a dependent, see federal return or page 6.
+                  If itemizing, see page 14 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    5                  . 00
+               6. Additional Exemption for Head of Household and Qualified Widow(er)  . . . . . . . . . . . . . . . . . . . . .                              6                  . 00
+
+               7. Long-term care insurance deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           7                  . 00
+
+               8. Total Deductions - Add Lines 4c through 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              8                  . 00
+
+               9. Missouri Taxable Income - Subtract Line 8 from Line 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      9                  . 00
+Tax
+
+             10. Tax - Use the tax chart on page 10 to figure the tax . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                    10                 . 00
+             11. Missouri tax withheld from Form(s) W-2 and 1099.
+             		 Attach copies of Form(s) W-2 and 1099 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      11                 . 00
+             12. Missouri estimated tax payments made for 2022.
+             		 Include overpayment from 2021 applied to 2022  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                     12                 . 00
+             13. Total Payments - Add Lines 11 and 12 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              13                 . 00
+             14. If Line 13 is more than Line 10, enter the difference. This is your overpayment.
+Refund       		 If Line 13 is less than Line 10, skip to Line 19  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              14                 . 00
+             15. Amount from Line 14 that you want applied to your 2023 estimated tax  . . . . . . . . . . . . . . . . . . . .                              15                 . 00
+             16. Enter the amount of your donation in the trust fund boxes below (see instructions for trust fund codes.)
+                              Elderly Home                              Missouri
+                       Children’s                              Veterans                              Delivered Meals                           National Guard
+               16a. Trust Fund                      . 00      16b. Trust Fund                       . 00      16c. Trust Fund                   . 00      16d. Trust Fund        . 00
+
+                              Childhood                              Missouri
+                       Workers’                              Lead                              Military Family                           General
+               16e. Memorial Fund                   . 00      16f.    Testing Fund                  . 00      16g. Relief Fund                  . 00      16h. Revenue Fund      . 00
+                              12                        *22334020001*
+                              22334020001
+                              Kansas City                              Soldiers
+                              Regional Law                              Memorial
+                              Enforcement                              Military
+                              Organ Donor                              Memorial                              Museum in
+                       16i.    Program Fund                . 00     16j.   Foundation Fund                 00 16k.      St. Louis Fund                 00     16l.    Medal of Honor             00
+
+                              Additional            Additional                              Additional            Additional
+                              Fund                  Fund                              Fund                  Fund
+                       16m. Code                     Amount                 . 00             16n. Code                  Amount                 . 00
+
+
+
+
+Refund (continued)
+                            Total Donation - Add amounts from Boxes 16a through 16n and enter here . . . . . . . . . . . . . . . . .                              16                          . 00
+                     17. Amount from Line 14 to be deposited into a Missouri 529 Education Plan (MOST)
+                     		 account. Enter amount from Line E of Form 5632 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                     17                          . 00
+
+                     18. REFUND - Subtract Lines 15, 16, and 17 from Line 14 and enter here . . . . . . . . . . . . . . . . . . . . .                              18                          . 00
+
+
+
+                              Reserved
+Amount
+                           19. AMOUNT DUE - If Line 13 is less than Line 10, enter the difference here . . . . . . . . . . . . . . . .  19                              . 00
+ Due
+                           If you pay by check, you authorize the Department to process the check electronically. Any returned check may be presented again electronically.
+
+                       Under penalties of perjury, I declare that I have examined this return, including accompanying schedules and statements, and to the best
+                       of my knowledge and belief it is true, correct, and complete. By signing or entering my name in the “Signature” field(s) below, I am providing
+                       the Department of Revenue with my signature as required under Section 143.561, RSMo. Declaration of preparer (other than taxpayer) is
+                       based on all information of which he or she has knowledge. As provided in Chapter 143, RSMo., a penalty of up to $500 shall be
+                       imposed on any individual who files a frivolous return. I also declare under penalties of perjury that I employ no illegal or
+                       unauthorized aliens as defined under federal law and that I am not eligible for any tax exemption, credit, or abatement if I employ such
+                       aliens.
+
+                       Signature                              Date (MM/DD/YY)
+
+
+
+                       Spouse’s Signature (If filing combined, BOTH must sign)                              Date (MM/DD/YY)
+
+
+
+                       E-mail Address                              Daytime Telephone
+
+
+Signature
+                       Preparer’s Signature                              Date (MM/DD/YY)
+
+
+
+                       Preparer’s FEIN, SSN, or PTIN                              Preparer’s Telephone
+
+
+
+                       Preparer’s Address                              State            ZIP Code
+
+
+
+
+                       I authorize the Director of Revenue or delegate to discuss my return and attachments with the preparer
+                       or any member of the preparer’s firm  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             Yes        No
+
+                       Did you pay a tax return preparer to complete your return, but the preparer failed to sign the return or provide
+                       an Internal Revenue Service preparer tax identification number? If you marked yes, please insert the
+                       preparer’s name, address, and phone number in the applicable sections of the signature block above . . . . . .                              Yes        No
+
+                              Department Use Only
+
+
+                       A                      FA                      E10                          DE                      F                              .
+                              13
+                              *22334030001*
+                              22334030001
+                              • Complete this section only if you itemized deductions on your federal return (see the information on pages 6, 8 and 9).
+                              • Attach a copy of your Federal Form 1040 or 1040-SR (pages 1 and 2) and Federal Schedule A.
+                              • If you are subject to “additional Medicare tax”, attach a copy of Federal Form 8959.
+
+                              1. Total federal itemized deductions (from Federal Form 1040 or 1040-SR, Line 12)  . . . . . . . . . . . .                              1                           . 00
+
+                              2. 2022 Social security tax  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            2                           . 00
+
+                              . 00
+
+
+
+
+                     Missouri Itemized Deductions
+                              3. 2022 Railroad retirement tax (Tier I and Tier II)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       3
+
+
+                              4. 2022 Medicare tax (see instructions on page 8 and 9)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              4                           . 00
+
+                              5. 2022 Self-employment tax (see instructions on page 9) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              5                           . 00
+
+                              6. Total - Add Lines 1 through 5 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6                              . 00
+                              7. State and local income taxes from Federal Schedule A,
+                              		 Line 5a or Enter $0 if completing the worksheet below  . . . . . . . . . .                      7                              . 00
+
+                              8. Earnings taxes included in Line 7 (see instructions on page 9)  . . . .                              8                              . 00
+
+                              9. Net state income taxes - Subtract Line 8 from Line 7 or enter Line 7 from worksheet below . . . . .                              9                           . 00
+                              10. Missouri Itemized Deductions - Subtract Line 9 from Line 6. Enter here and on Form MO-1040A,
+                              10
+                              		 Line 5. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 		                     . 00
+
+                              Note: If Line 10 is less than your federal standard deduction, see information on page 6.
+
+
+
+
+Worksheet for Net State Income tax, Line 9 of Missouri Itemized Deductions
+                              Complete this worksheet only if your total state and local taxes included in your federal itemized deductions
+                              (Federal Schedule A, Line 5d) exceeds $10,000 (or $5,000 for married filing separate taxpayers).
+
+
+
+
+                              1. Enter the sum of your state and local taxes on Federal Form 1040 or 1040-SR,
+                              Schedule A, Line 5d.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      1                           . 00
+                              2. State and local income taxes from Federal Form 1040 or 1040-SR, Schedule A, Line 5a. . . . . . . . .                              2                           . 00
+                              3. Earnings taxes included on Federal Form 1040 or 1040-SR, Schedule A, Line 5a . . . . . . . . . .                              3                           . 00
+                              4. Subtract Line 3 from Line 2.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  4                           . 00
+                              5. Divide Line 4 by Line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               5                              %
+
+                              6. Enter $10,000 ($5,000 if married filing separately). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                             6                           . 00
+                              7. Multiply Line 6 by percentage on Line 5. Enter here and on Missouri Itemized Deductions,
+                              Line 9, above.  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          7                           . 00
+
+                              *22334040001*
+                              22334040001
+                              Form MO-1040A (Revised 12-2022)
+
+Mail to: Balance Due:                              Refund or No Amount Due:              Fax: (573) 522-1762
+		             Missouri Department of Revenue Missouri Department of Revenue Email: incometaxprocessing@dor.mo.gov 		
+		             P.O. Box 329                              P.O. Box 500                          Submission of Individual Income Tax returns
+		             Jefferson City, MO 65105-0329             Jefferson City, MO 65105-0500         Email: income@dor.mo.gov
+		             Phone: (573) 751-5860                     Phone: (573) 751-3505                 Inquiry and correspondence
+					
+Ever served on active
+					                              duty in the United States Armed Forces?                      						
+If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all eligible Visit dor.mo.gov/taxation/individual/tax-types/income/
+military individuals. A list of all state agency resources and benefits can be found at
+                              14                          for additional information.
+veteranbenefits.mo.gov/state-benefits/.
+                              Ever served on active duty in the United States Armed Forces?
+       Form
+                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+   MO-1040V           2022 Individual Income Tax Payment Voucher                              eligible military individuals. A list of all state agency resources and benefits can
+                              be found at veteranbenefits.mo.gov/state-benefits/.
+
+
+What Is Form MO-1040V and Why Should I Use It?                              How Do I Make My Payment?
+Form MO-1040V, Individual Income Tax Payment Voucher, is the                              • Make your check or money order payable to the “Missouri
+voucher you send with your payment when you do not make the                              Department of Reve­nue.” Do not send cash. Do not postdate your
+payment with your income tax return. It is similar to vouchers returned                      check; it will be cashed upon receipt. The Department of Revenue
+with loan, utility, and credit card payments. Form MO-1040V ensures                          may collect on checks returned for insufficient or uncollected funds
+that your payment will be processed more efficiently and accurately.                         electronically. (U.S. funds only)
+Form MO-1040V allows you to file your completed income tax return                          • Write your name, address, SSN, daytime telephone number, and
+and send your payment at a later date. Your income tax return and                            “2022 MO Income Tax” on your check or money order.
+payment are due no later than April 18, 2023.                              • Detach the payment voucher at the perforation, and mail with your
+When Should I Use Form MO-1040V?                              payment. Do not mail a copy of your previously filed return.
+If you have an amount due on an electronically filed return, or do not                        • Please mail your Form MO-1040V and payment to:
+submit payment in full when you file your income tax return, send                              Missouri Department of Revenue
+Form MO-1040V with your payment. DO NOT use Form MO-1040V                              P.O. Box 371
+for making extension payments. Please use Form MO-60 or visit our                              Jefferson City, MO 65105-0371
+website to pay online.                              Please print as shown below in black or dark blue ink. Do not use
+How Do I Fill In the Payment Voucher?                              red ink or pencil.
+Complete the name(s) and address block.
+                              1      2       3       4            A B C            D
+ • Social Security Number - Enter your social security number (SSN).
+   If you are filing a combined return, enter your and your spouse’s
+                              Federal Privacy Notice
+                              The Federal Privacy Act requires the Missouri Department of Revenue (Department) to inform
+   SSN(s) in the order they appear on the return; placing your                              taxpayers of the Department’s legal authority for requesting identifying information, including
+   spouse’s SSN in the appropriate field below.                              social security numbers, and to explain why the information is needed and how the information
+                              will be used.
+ • Name Control - Enter the first four letters of your last name.
+                              Chapter 143 of the Missouri Revised Statutes authorizes the Department to request information
+   See examples. If you are filing a combined return, enter your
+                              necessary to carry out the tax laws of the state of Missouri. Federal law 42 U.S.C. Section 405
+   and your spouse’s name control in the order they appear on the                             (c)(2)(C) authorizes the states to require taxpayers to provide social security numbers.
+   return, placing your spouse’s name control in the appropriate                              The Department uses your social security number to identify you and process your tax
+                              returns and other documents, to determine and collect the correct amount of tax, to ensure
+   field below.                              you are complying with the tax laws, and to exchange tax information with the
+         Name                         Enter                              Internal Revenue Service, other states, and the Multistate Tax Commission (Chapters 32
+                              and 143, RSMo). In addition, statutorily provided non-tax uses are: (1) to provide
+         John Brown                   BROW
+
+
+
+                              }
+                              information to the Department of Higher Education with respect to applicants for
+         Juan De Jesus                DEJE                              financial assistance under Chapter 173, RSMo and (2) to offset refunds against amounts
+         Joan A. Lee                  LEE            Please use capital                       due to a state agency by a person or entity (Chapter 143, RSMo). Information furnished
+         Jean McCarthy                MCCA           letters as shown.
+                              to other agencies or persons shall be used solely for the purpose of administering tax
+                              laws or the specific laws administered by the person having the statutory right to obtain it
+         John O’Neill                 ONEI                              [as indicated above]. In addition, information may be disclosed to the public regarding the
+         Pedro Torres-Lopez           TORR                              name of a tax credit recipient and the amount issued to such recipient (Chapter 135, RSMo).
+                              (For the Department’s authority to prescribe forms and to require furnishing of social security
+ • Amount of Payment - Enter the amount of your payment in whole                              numbers, see Chapters 135, 143, and 144, RSMo.)
+   dollars.                              You are required to provide your social security number on your tax return. Failure to
+                              provide your social security number or providing a false social security number may result
+                              in criminal action against you.
+
+
+
+
+                              Social Security
+                   2022 Individual Income Tax                              Number                              -                    -
+                   Payment Voucher (Form MO-1040V)
+                              Name Control  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
+Please print. Make check payable to Missouri Department of Revenue. Mail Form
+                              Spouse’s Social
+MO-1040V and payment to the Missouri Department of Revenue, P.O. Box 371,
+Jefferson City, MO 65105-0371.                              Security Number                              -                    -
+Name
+
+                              Spouse’s Name Control . . . . . . . . . . . . . . . . . . . . . . . . . .
+Spouse’s Name                              Amount of Payment
+                              (U.S. funds only) . . . . . . . . . . . . .     $                              .
+Street Address
+
+                              *22347010001*
+                              22347010001
+City                              State   ZIP Code
+
+
+
+Full payment of taxes must be submitted by April 18, 2023 to avoid interest and
+                              Department Use Only                              .
+additions to tax for failure to pay. If you pay by check, you authorize the Department
+of Revenue to process the check electronically. Any returned check may be presented                    Department Use Only
+again electronically.
+
+
+
+
+                              15
+Visit our website at dor.mo.gov/taxation/individual/tax-types/income/
+           In addition to electronic filing information found on our website, you can:
+• Use our fill-in forms that automatically calculate                              • Pay your taxes online
+• Download Missouri and federal tax forms                              • Find the status of your refund or balance due
+• Find answers to frequently asked questions                              • Find a copy of the Missouri Taxpayer Bill of Rights
+
+
+
+                              Important Phone Numbers
+   General Inquiry Line. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . (573) 751-3505
+   Automated Refund, Balance Due, and 1099G Inquiry . . . . . . . . . . (573) 526-8299
+   Electronic Filing Information. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . (573) 751-3505
+
+                      Individuals with speech or hearing impairments may use TTY
+                              (800) 735-2966 or fax (573) 522-1762.
+
+                              Missouri Return Status System
+                              dor.mo.gov/taxation/return-status/
+                        Return Status available for 2018 through 2022 Tax Returns
+
+                              16
+

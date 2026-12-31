@@ -1,0 +1,29 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2025/Schedule%204%20%289-25%29%20Fillable.pdf
+SHA-256 of the PDF: cf9c034e4ee1df2acf41611a96eb50593483641d55c0f9b67cf1df682c115180
+
+      Schedule 4                              Indiana Department of Revenue                              Enclosure
+      Form IT-40
+      State Form 56540
+                              Schedule 4: Other Taxes                    2025               Sequence No. 03B
+      (R7 / 9-25)
+
+
+Name(s) shown on Form IT-40                              Your Social Security Number
+
+
+
+
+ 1. Sales / use tax due on out of state purchases__________________________________________         1                   .00
+
+ 2. Household employment taxes. Enclose Schedule IN-H_ _________________________________            2                   .00
+
+ 3. Recapture of certain Indiana offset credits. Enclose Schedule IN-CR________________________     3                   .00
+
+ 4. Add lines 1 through 3. Enter here and on Form IT-40, line 10_______________ Total Other Taxes   4                   .00
+
+
+
+
+                              *25925111694*
+                              25925111694
+

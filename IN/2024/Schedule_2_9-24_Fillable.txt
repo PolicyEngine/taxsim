@@ -1,0 +1,68 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2024/Schedule%202%20%289-24%29%20Fillable.pdf
+SHA-256 of the PDF: e1ddef401314fa0e886128b98ce882036e9c9af1aab51488d75686aebd4e3478
+
+      Schedule 2                              Indiana Department of Revenue                              Enclosure
+      Form IT-40
+      State Form 53996
+                              Schedule 2: Deductions                          2024                 Sequence No. 02
+      (R15 / 9-24)
+
+Name(s) shown on Form IT-40                              Your Social Security Number
+
+
+ 1. Renter’s deduction
+    Address where rented if different from the one on the front page (enter below)
+
+
+
+    Landlord’s name and address (enter below)
+
+
+
+
+    Number of months rented                           Amount of rent paid    $                     .00
+
+    Enter the lesser of $3,000 ($1,500 if married filing separately) or amount of rent paid___________      1                        .00
+
+ 2. Homeowner’s residential property tax deduction
+    Address where property tax was paid if different from front page (enter below)
+
+
+
+
+    Number of months lived there              Amount of property tax paid    $                     .00           Round all entries
+
+    Enter the lesser of $2,500 ($1,250 if married filing separately) or amount of property tax paid_ ___    2                        .00
+
+ 3. State tax refund reported on federal return____________________________________________                 3                        .00
+
+ 4. Interest on U.S. government obligations______________________________________________                   4                        .00
+
+ 5. Taxable Social Security benefits_ ___________________________________________________                   5                        .00
+
+ 6. Taxable railroad retirement benefits__________________________________________________                  6                        .00
+
+ 7. Active military service deduction____________________________________________________                   7                        .00
+
+ 8. Private school/homeschool deduction: $1,000 per qualifying child (see instructions)____________         8                        .00
+
+ 9. Indiana net operating loss deduction_________________________________________________                   9                        .00
+
+10. Nontaxable portion of unemployment compensation (from line 7 of Unemployment Comp. Worksheet)_         10                        .00
+
+11. Other Deductions: See instructions (attach additional sheets if necessary)
+
+    a. Enter deduction name                              code no.                 11a                       .00
+
+    b. Enter deduction name                              code no.                 11b                       .00
+
+    c. Enter deduction name                              code no.                 11c                       .00
+
+12. Add lines 1 through 11. Enter total here and on line 4 of Form IT-40._________ Total Deductions        12                        .00
+
+
+
+
+                              *22924111694*
+                              22924111694
+

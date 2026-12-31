@@ -1,0 +1,28 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2022/Schedule%204%20%2809-22%29%20Fillable.pdf
+SHA-256 of the PDF: 50d792faab6715a0a8c7131fb2473997cfd1cc0b560e9d4ff681f32065d2d29d
+
+    Schedule 4                              Schedule 4: Other Taxes                              Enclosure
+    Form IT-40, State Form 56540
+    (R4 / 9-22)
+                              2022                Sequence No. 03B
+
+
+Name(s) shown on Form IT-40								                              Your Social Security Number
+
+
+
+
+1. Use tax on out-of-state purchases from line 4 of Sales/Use Tax Worksheet___________________     1                   .00
+
+2. Household employment taxes. Enclose Schedule IN-H_ _________________________________            2                   .00
+
+3. Recapture of certain Indiana offset credits. Enclose Schedule IN-CR________________________     3                   .00
+
+4. Add lines 1 through 3. Enter here and on Form IT-40, line 10_______________ Total Other Taxes   4                   .00
+
+
+
+
+                              *25922111694*
+                              25922111694
+

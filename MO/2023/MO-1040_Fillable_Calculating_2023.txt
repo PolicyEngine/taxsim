@@ -1,0 +1,2342 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/MO/2023/MO-1040%20Fillable%20Calculating_2023.pdf
+SHA-256 of the PDF: f46ad7c605c26361d9f9a4412abc3cc1cee41c055ee277ffd417d13fb7f410dd
+
+                     View instructions                              Print Form                             Reset Form                              Calculate
+
+
+                    Form
+                   MO-1040          2023 Individual Income
+                              Tax Return - Long Form
+
+                              For Calendar Year January 1 - December 31, 2023
+ Print in BLACK ink only and DO NOT STAPLE.
+
+                    Amended Return                         Composite Return (For use by S corporations or Partnerships)
+
+                    Federal Extension - Select this box if you have an approved federal extension. Attach a copy Federal Extension (Form 4868).
+
+                    Department of Social Services Application of Eligibility form attached.                              Federal return attached.
+
+ If filing a fiscal year return enter the beginning and ending dates here.
+ Fiscal Year Beginning (MM/DD/YY)                          Fiscal Year Ending (MM/DD/YY)                              Vendor Code                       Department Use Only
+
+
+                              00066
+
+
+   Filing Status
+                           Single                Claimed as a                    Married Filing                    Married Filing                   Head of                   Qualifying
+                              Dependent                       Combined                          Separately                       Household                 Widow(er)
+
+                   Age 62 through 64                      Age 65 or Older                              Blind                            100% Disabled                 Non-Obligated Spouse
+
+       Yourself               Spouse               Yourself         Spouse              Yourself           Spouse                 Yourself          Spouse             Yourself        Spouse
+
+
+                              Deceased                              Deceased
+                    Social Security Number                              in 2023          Spouse’s Social Security Number                              in 2023
+
+                              -                 -                              -                 -
+                    First Name                              M.I.       Last Name                              Suffix
+
+
+   Name
+                    Spouse’s First Name                              M.I.       Spouse’s Last Name                              Suffix
+
+
+
+                    In Care Of Name (Attorney, Executor, Personal Representative, etc.)
+
+
+
+
+                    Present Address (Include Apartment Number or Rural Route)
+
+
+
+
+   Address
+                    City, Town, or Post Office                              State             ZIP Code
+                              _
+
+                    County of Residence
+
+                     SELECT COUNTY
+
+
+ You may contribute to any one or all of the trust funds on Line 51. See pages 11-12 of the instructions for more trust fund information.
+                              Kansas
+                              Workers              LEAD                              General                          City
+                              Revenue                        Regional
+                              Law         Soldiers
+                              Elderly Home      Missouri       Workers’            Childhood      Missouri Military   General                    Enforcement
+                           Children’s         Veterans     Delivered Meals National Guard    Memorial           Lead Testing     Family Relief                  Organ Donor                      Memorial
+Missouri Medal                              Revenue     Program Fund    Memorial     Military Museum
+of Honor Fund              Trust Fund        Trust Fund      Trust Fund     Trust Fund        Fund                 Fund              Fund            Fund                    Foundation Fund in St. Louis Fund
+
+
+
+                              *23322010006*
+                              23322010006                              MO-1040 Page 1
+
+                              1 CLICK HERE
+                              For Privacy Notice
+                              Worksheet                              Yourself (Y)                              Spouse (S)
+                              1. Federal adjusted gross income from federal return
+                              Line 1
+                              		 (see worksheet on page 7 of the instructions) . . . . . . . . . . . . .  1Y                              . 00           1S                         . 00
+                              MO-A                              0                              0          Line 2
+                              2. Total additions (from Form MO‑A, Part 1, Line 7) . . . . . . . . . .                             2Y                              . 00           2S                         . 00
+                              0                              0
+                              3. Total income - Add Lines 1 and 2 . . . . . . . . . . . . . . . . . . . . . .                     3Y                              . 00           3S                         . 00
+Income                              MO-A
+                              4. Total subtractions (from Form MO‑A, Part 1, Line 18)  . . . . . .                              4Y                              0
+                              . 00           4S                     0
+                              . 00   Line 4
+
+
+                              0                              0
+                              5. Missouri adjusted gross income - Subtract Line 4 from Line 3 .                              5Y                              . 00           5S                         . 00
+                              0
+                              6. Total Missouri adjusted gross income - Add columns 5Y and 5S . . . . . . . . . . .                              6                              . 00
+
+                              7. Income percentages - Divide columns 5Y and 5S by total on
+                              0                              0 %        Line 7
+                              		 Line 6. (Must equal 100%) . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7Y                              % 7S
+                             8. Pension, Social Security and Social Security Disability exemption (from Form MO‑A, Part 3,
+                              MO-A                              0          Line 8
+                            		 Section D) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      8                         . 00
+                              Line 9
+                              9. Tax from federal return  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               9                              . 00
+                              Line 10
+                             10. Other tax from federal return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               10                              . 00
+                              0
+                             11. Total tax from federal return. Do not enter federal income tax withheld. 11                              . 00
+
+                            12.		 Federal tax percentage – Enter the percentage based on your
+                              Missouri Adjusted Gross Income, Line 6. Use the chart below to
+                              find your percentage .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .            12                              %
+
+                              Missouri Adjusted Gross Income Range, Line 6:                             Federal Tax Percentage:
+                              $25,000 or less......................................................................... 35%
+                              $25,001 to $50,000.................................................................. 25%
+                              $50,001 to $100,000................................................................15%                          *23322020006*
+                              23322020006
+
+
+
+
+Exemptions and Deductions
+                              $100,001 to $125,000............................................................... 5%
+                              $125,001 or more...................................................................... 0%
+
+                            13. Federal income tax deduction – Multiply Line 11 by the percentage on Line 12. Enter this
+                              13                0 00 Line 13
+                              amount not to exceed $5,000 for an individual or $10,000 for combined filers. . . . . . . . . . . . . . .                              .
+                            14. Missouri standard deduction or itemized deductions. (If itemizing, See Form MO-A, Part 2)                              Itemized Deductions Worksheet
+                              • Single or Married Filing Separate-$13,850        • Head of Household-$20,800		
+                              0 00 Line 14
+                              • Married Filing Combined or Qualifying Widow(er)-$27,700  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   14                  .
+                              0
+                            15. Additional Exemption for Head of Household and Qualifying Widow(er)  . . . . . . . . . . . . . . . . . .                              15                         . 00
+                              Long-term Care Worksheet                              0          Line 16
+                            16. Long-term care insurance deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        16                         . 00
+                              Line 17
+                            17. Health care sharing ministry deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        17                         . 00
+                              Line 18
+                            18. Active Duty Military income deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       18                         . 00
+                            19. Inactive Duty Military income deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       19                         . 00
+                              Line 20
+                            20. Bring jobs home deduction  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  20                         . 00
+                            21. Farmland sold, rented, leased, or crop-shared to a beginning farmer deduction. Enter the sum
+                              Line 21
+                              of Lines 21A, 21B, and 21C on Line 21 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                         21                         . 00
+
+                              21A. Sold                              21B. Rented/                              21C. Crop-
+                              $                       . 00           Leased $                              . 00           Share $                              . 00
+                              2                              MO-1040 Page 2
+                              First Time Home Buyers Worksheet
+
+                              0                             0                              0
+                          22. First time home buyers deduction.                              A.                            B.                              22               . 00
+
+                         23. Long term dignity savings account deduction  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               23               . 00
+
+
+
+
+  Deductions Continued
+                         24. Foster parent tax deduction  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     24               . 00
+                              25           0
+                         25. Total deductions - Add Lines 8 and 13 through 24  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              0          Line 26
+                         26. Subtotal - Subtract Line 25 from Line 6  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           26               . 00
+
+                         27. Multiply Line 26 by appropriate percentages (%) on
+                              0                          0
+                         		Lines 7Y and 7S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          27Y                              . 00     27S               . 00
+
+                         28. Enterprise zone or rural empowerment zone income
+                              Line 28
+                             modification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   28Y                              . 00     28S               . 00
+
+                              0                          0
+                         29. Taxable income - Subtract Line 28 from Line 27  . . . . . . . . . . .                        29Y                              . 00     29S               . 00
+                              0                          0          Line 30
+                         30. Tax (see tax chart on page 26 of the instructions) . . . . . . . . . .                       30Y                              . 00     30S               . 00
+
+                         31. Resident credit - Attach Form MO‑CR and other states’
+                              MO-CR                              0                          0          Line 31
+                         		 income tax return(s) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31Y                              . 00     31S               . 00
+
+                         32. Missouri income percentage - Enter 100% if not completing MO-NRI
+                              100 %                100 %        Line 32
+                         		  Form MO-NRI. Attach Form MO-NRI and federal return if applicable. 32Y                              32S
+
+Tax                      33. Balance - Subtract Line 31 from Line 30; OR
+                              0                          0
+                         		 multiply Line 30 by percentage on Line 32 . . . . . . . . . . . . . . .                       33Y                              . 00     33S               . 00
+
+                         34. Other taxes - Select box and attach federal form indicated.
+                              *23322030006*
+                              23322030006
+                              Lump sum distribution (Form 4972)
+                              Line 34
+                              Recapture of low income housing credit (Form 8611)                              34Y                              . 00     34S               . 00
+                              0                          0
+                         35. Subtotal - Add Lines 33 and 34  . . . . . . . . . . . . . . . . . . . . . . .                35Y                              . 00     35S               . 00
+                              0
+                         36. Total Tax - Add Lines 35Y and 35S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        36               . 00
+
+                              Line 37
+                         37. MISSOURI tax withheld - Attach Forms W‑2 and 1099 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      37               . 00
+                              Line 38
+                         38. 2023 Missouri estimated tax payments - Include overpayment from 2022 applied to 2023 . . . . . . . .                              38               . 00
+
+                         39. Missouri tax payments for nonresident partners or S corporation shareholders - Attach Forms
+                              Line 39
+
+
+
+
+Payments and Credits
+                         		  MO-2NR and MO-NRP . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    39               . 00
+                              Line 40
+                         40. Missouri tax payments for nonresident entertainers - Attach Form MO-2ENT  . . . . . . . . . . . . . . .                              40               . 00
+                              Line 41
+                         41. Amount paid with Missouri extension of time to file (Form MO-60) . . . . . . . . . . . . . . . . . . . . . . . .                         41               . 00
+                              MO-TC                              0          Line 42
+                         42. Miscellaneous tax credits (from Form MO-TC, Line 13) - Attach Form MO-TC . . . . . . . . . . . . . . .                              42               . 00
+                              MO-PTS                              0          Line 43
+                         43. Property tax credit - Attach Form MO-PTS  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            43               . 00
+
+                         44. Missouri Working Family Tax Credit (Attach Form MO-WFTC and federal return)  . . . . . . . . . . . .                              44               . 00
+                              0
+                         45. Total payments and credits - Add Lines 37 through 44  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  45               . 00
+                              3                              MO-1040 Page 3
+                   Skip Lines 46 through 48 if you are not filing an amended return.
+
+                              Line 46
+                 46. Amount paid on original return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            46                       . 00
+                              Line 47
+                 47. Overpayment as shown (or adjusted) on original return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           47                       . 00
+
+                        Indicate Reason for Amending
+                              Enter date of IRS report (MM/DD/YY)
+
+
+
+
+Amended Return
+                              A. Federal audit . . . . . . . . . . . . . . . . . . . . . 
+                              Enter year of loss (YY)                              These fields are locked.
+                              To unlock them, Click on
+                              B. Net Operating Loss carryback . . . . . . . .                              the "amended" check box
+                              on page 1 of this form (top
+                              Enter year of credit (YY)                              left).
+
+                              C. Investment tax credit carryback . . . . . . . 
+                              Enter date of federal amended return, if filed. (MM/DD/YY)
+
+                              D. Correction other than A, B, or C  . . . . . . 
+
+                 48. Amended return total payments and credits - Add Lines 45 and 46; subtract Line 47.
+                 		 Enter on Line 48.  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     48                       . 00
+
+
+                 49. If Line 45, or if amended return, Line 48, is larger than Line 36, enter the difference.
+                              0          Line 49
+                 		 Amount of OVERPAYMENT . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            49                       . 00
+                              0          Line 50
+                 50. Amount of Line 49 to be applied to your 2024 estimated tax . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              50                       . 00
+
+                 51. Enter the amount of your donation in the trust fund boxes below. See instructions for additional trust fund codes.
+
+                              Elderly Home                              Missouri
+                           Children’s                              Veterans                              Delivered Meals                             National Guard
+                   51a.    Trust Fund                   . 00      51b. Trust Fund                       . 00      51c.   Trust Fund                   . 00      51d. Trust Fund             . 00
+
+                              Childhood                              Missouri
+                        Workers’                              Lead                              Military Family                              General
+                   51e. Memorial Fund                   . 00      51f.    Testing Fund                  . 00      51g. Relief Fund                    . 00      51h. Revenue Fund           . 00
+                              Soldiers
+                              Kansas City                              Memorial
+                              Regional Law
+                              Enforcement                              Military                              MIssouri
+                           Organ Donor                              Museum in                              Medal of
+                              . 00 51j.         Memorial
+                              . 00                              . 00                              . 00
+Refund
+                   51i.    Program Fund                              Foundation Fund                         51k. St. Louis Fund                           51l.    Honor Fund
+
+
+
+                           Additional             Additional                              Additional              Additional
+                           Fund                   Fund                              Fund                    Fund
+                   51m. Code                      Amount                   . 00             51n. Code                    Amount                  . 00                              Line 51
+
+
+                        Total Donation - Add amounts from Boxes 51a through 51n and enter here . . . . . . . . . . . . . . . . .                              51                   0
+                              . 00 51 Part 2
+
+                 52. Amount of Line 49 to be deposited into a Missouri 529 Education Plan (MOST)
+                              MOST
+                 		 account. Enter the total deposit amount from Form 5632  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              52                       . 00
+                              0          Line 53
+                 53. REFUND - Subtract Lines 50, 51, and 52 from Line 49 and enter here . . . . . . . . . . . . . . . . . . . . .                              53                       . 00
+
+
+                         a. Routing
+                        		Number                              c.           Checking         Savings
+                         b. Account
+                        		Number
+
+
+
+
+                              *23322040006*
+                              23322040006                              MO-1040 Page 4
+
+                              4
+              54. If Line 36 is larger than Line 45 or Line 48, enter the difference.
+                              0
+              		 Amount of UNDERPAYMENT  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            54                              . 00
+                              Line 55
+
+
+
+ Amount Due
+              55. Underpayment of estimated tax penalty - Attach Form MO-2210. Enter penalty amount here . . .  55                              . 00
+
+                              Select this box if you are a farmer exempt from the underpayment of estimated tax penalty.
+
+              56. AMOUNT DUE - Add Lines 54 and 55.
+              		 If you pay by check, you authorize the Department of Revenue to process the check
+                              0            Line 56
+              		 electronically. Any returned check may be presented again electronically . . . . . . . . . . . . . . . . . .                              56                              . 00
+                Under penalties of perjury, I declare that I have examined this return, including accompanying schedules and statements, and to the best
+                of my knowledge and belief it is true, correct, and complete. By signing or entering my name in the “Signature” field(s) below, I am providing
+                the Department of Revenue with my signature as required under Section 143.561, RSMo. Declaration of preparer (other than taxpayer) is
+                based on all information of which he or she has knowledge. As provided in Chapter 143, RSMo., a penalty of up to $500 shall be
+                imposed on any individual who files a frivolous return. I also declare under penalties of perjury that I employ no illegal or
+                unauthorized aliens as defined under federal law and that I am not eligible for any tax exemption, credit, or abatement if I employ such
+                aliens. I am aware of any applicable reporting requirements of Section 135.805, RSMo, and the penalty provisions of Section 135.810,
+                RSMo.
+                Signature                              Date (MM/DD/YY)
+
+
+
+                Spouse’s Signature (If filing combined, BOTH must sign)                              Date (MM/DD/YY)
+
+
+
+                E-mail Address                              Daytime Telephone
+
+
+ Signature
+                Preparer’s Signature                              Date (MM/DD/YY)
+
+
+
+                Preparer’s FEIN, SSN, or PTIN                              Preparer’s Telephone
+
+
+
+                Preparer’s Address                              State            ZIP Code
+
+
+
+
+                I authorize the Director of Revenue or delegate to discuss my return and attachments with the preparer
+                or any member of the preparer’s firm  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            Yes              No
+
+                Did you pay a tax return preparer to complete your return, but the preparer failed to sign the return or provide
+                an Internal Revenue Service preparer tax identification number? If you marked yes, please insert the
+                preparer’s name, address, and phone number in the applicable sections of the signature block above. . . . . . .                              Yes              No
+
+                              *23322050006*
+                              23322050006
+                              Department Use Only
+
+
+                A                     FA                       E10                        DE                       F                              .
+
+                              Form MO-1040 (Revised 12-2023)
+Mail to: Balance Due:                              Refund or No Amount Due:                              Fax: (573) 522-1762
+		             Missouri Department of Revenue             Missouri Department of Revenue                              Email: incometaxprocessing@dor.mo.gov
+			            P.O. Box 3370                              P.O. Box 3222                              Submission of Individual Income Tax Returns
+			Jefferson City, MO 65105-3370                          Jefferson City, MO 65105-3222                              Email: income@dor.mo.gov
+			            Phone: (573) 751-7200                      Phone: (573) 751-3505                              Inquiry and correspondence
+					
+Ever served on active duty in the United States Armed Forces?
+		
+If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all eligible military
+individuals. A list of all state agency resources and benefits can be found at
+veteranbenefits.mo.gov/state-benefits/.
+                              MO-1040 Page 5
+                              5
+Visit dor.mo.gov/taxation/individual/tax-types/income/ for additional information.                              Click here to finish
+                              2023 Tax Chart
+To identify your tax, use your Missouri taxable income from Form MO-1040, Line 29Y and 29S and the tax chart in
+Section A below. A separate tax must be computed for you and your spouse.
+Calculate your Missouri tax using the online tax calculator at dor.mo.gov/personal/individual/ or by using the
+worksheet in Section B below. Round to the nearest whole dollar and enter on Form MO-1040, Line 30Y and 30S.
+
+                              Tax Rate Chart
+                              If the Missouri taxable income is:                              The tax is:
+
+                      $0 to $1,207  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $0
+
+
+
+Section A
+                      Over $1,207 but not over $2,414 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  2.00% of excess over $1,207
+                      Over $2,414 but not over $3,621 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $24 plus 2.50% of excess over $2,414
+                      Over $3,621 but not over $4,828 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $54 plus 3.00% of excess over $3,621
+                      Over $4,828 but not over $6,035 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $90 plus 3.50% of excess over $4,828
+                      Over $6,035 but not over $7,242 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $132 plus 4.00% of excess over $6,035
+                      Over $7,242 but not over $8,449 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $180 plus 4.50% of excess over $7,242
+                      Over $8,449  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  $234 plus 4.95% of excess over $8,449
+
+
+
+
+                              Tax Calculation Worksheet
+                              Yourself                   Spouse                  Example A         Example B
+
+                      1. Missouri taxable income (Form MO-1040, Lines 29Y
+                      		 and 29S) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 		 $ ______________
+                              0                   0
+                              ______________ 		$                    3,090 $            12,000
+
+                      2. Enter the minimum taxable income for your tax
+                      		 bracket (see Section A above). If below $1,207
+                      		 enter $0  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  - $ ______________
+                              0                  0
+                              ______________             - $         2,414 $           8,449
+
+
+
+Section B
+                      3. Difference - Subtract Line 2 from Line 1 . . . . . . . . . = $ ______________
+                              0                              0
+                              ______________            = $            676 $           3,551
+                      4. Enter the percent for your tax bracket (see
+                      		 Section A above)  . . . . . . . . . . . . . . . . . . . . . . . . . .  X		 ______________
+                              0.00     % ______________ %		X
+                              0.00                              2.5%		            4.95%
+
+                      5. Multiply Line 3 by the percent on Line 4 . . . . . . . . .  = $ ______________
+                              0.00                              0.00
+                              ______________            = $         16.90 $            175.77
+
+                      6. Enter the tax from your tax bracket - before
+                      		 applying the percent (see Section A above) . . . . . . + $ ______________
+                              0                              0
+                              ______________            + $              24 $             235
+
+                      7. Total Missouri Tax - Add Line 5 and 6. Enter here
+                      		 and on Form MO-1040, Lines 30Y and 30S . . . . . . = $ ______________
+                              0                              0
+                              ______________            = $              41 $             410
+                              ($40.90            ($409.78
+                              rounded to the     rounded to the
+                              nearest dollar)    nearest dollar)
+
+
+
+
+Diagram 1: Form W-2               Missouri Taxes Withheld                      Earnings Tax
+
+
+
+
+                              2023
+
+                              6
+                              For Privacy Notice CLICK HERE
+                              Department Use Only
+                              Form                              (MM/DD/YY)
+
+                              MO-A                      2023 Individual Income Tax Adjustments
+
+                              Attach to Form MO‑1040. Attach your federal return. See information beginning on page 13 to assist you in completing this form.
+
+
+
+                              Social Security Number                              Spouse’s Social Security Number
+
+                              -                   -                              -             -
+                              First Name                              M.I.    Last Name                              Suffix
+ Name
+
+
+                              Spouse’s First Name                              M.I.    Spouse’s Last Name                              Suffix
+
+
+
+
+                              Additions                              Yourself (Y)                          Spouse (S)
+                              Line 1
+                              1.    Interest on state and local obligations other than Missouri source . . .                             1Y                            . 00    1S                          . 00
+
+                              2.            Partnership                    Fiduciary                    S Corporation                   Business Interest
+                              *23340010001*
+                              23340010001
+                              Net Operating Loss (Carryback/Carryforward)
+
+                              Line 2
+                              Other (description)                              2Y                            . 00    2S                          . 00
+                              3. Nonqualified distribution received from a qualified 529 plan not used for
+
+
+
+
+Part 1 - Missouri Modifications to Federal Adjusted Gross Income
+                              Line 3
+                              		 qualified expenses  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     3Y                            . 00    3S                          . 00
+                              Line 4
+                              4.    Food Pantry contributions included on Federal Schedule A . . . . . . . .                             4Y                            . 00    4S                          . 00
+                              Line 5
+                              5. Nonresident Property Tax . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             5Y                            . 00    5S                          . 00
+                              6. Nonqualified distribution received from a qualified Achieving a Better
+                              Line 6
+                              		Life Experience Program (ABLE) not used for qualified expenses . . . .                              6Y                            . 00    6S                          . 00
+                              7. Total Additions - Add Lines 1 through 6. Enter here and on Form
+                              0                              0          Line 7
+                              		 MO-1040, Line 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         7Y                            . 00    7S                          . 00
+                              Back to 1040 Page 2
+                              Subtractions
+                              8. Interest from exempt federal obligations included in federal adjusted
+                              Line 8
+                              		gross income - Attach a detailed list or all Federal Form(s) 1099 . . . . .                              8Y                            . 00    8S                          . 00
+                              Line 9
+                              9. Any state income tax refund included in federal adjusted gross income.                              9Y                            . 00    9S                          . 00
+
+                              10. Military Retirement Benefits (see Instructions on page 14)  . . . . . . . . . . .                       10Y                           . 00    10S                         . 00
+                              11.            Partnership                         Fiduciary                    S Corporation                      Railroad Retirement Benefits             Military (nonresident)
+
+
+                              Combat Pay                          Build America and Recovery Zone Bond Interest                              MO Public-Private Transportation Act
+
+
+                              Net Operating Loss                         Business Interest
+
+                              Line 11
+                              Other (description)                              11Y                           . 00    11S                         . 00
+                              Line 12
+                              12.    Exempt contributions made to a qualified 529 plan . . . . . . . . . . . . . . .                      12Y                           . 00    12S                         . 00
+                              13. Qualified Health Insurance Premiums - Attach the Qualified Health                              Qualified Health Insurance Premiums Worksheet
+                              		 Insurance Premiums Worksheet (Form 5695) and supporting
+                              0                              0          Line 13
+                              		documentation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        13Y                           . 00    13S                         . 00
+
+                              For Privacy Notice, see instructions.                              MO-A Page 1
+                              For Privacy Notice CLICK HERE
+                              1
+                              14.     Missouri depreciation adjustment (Section 143.121, RSMo.)
+
+                              Line 14
+                              Sold or disposed property previously taken as addition modification 14Y                              . 00        14S                         . 00
+                              15. Exempt contributions made to a qualified Achieving a Better Life
+
+
+
+           Part 1 Continued
+                              Line 15
+                              		 Experience Program (ABLE) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           15Y                              . 00        15S                         . 00
+                              Line 16
+                              16.     Agriculture Disaster Relief . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               16Y                              . 00        16S                         . 00
+                              Line 17
+                              17.     Business Income Deduction – see worksheet on page 16 . . . . . . . . .                              17Y                              . 00        17S                         . 00
+                              18.     Total Subtractions - Add Lines 8 through 17. Enter here and on
+                              0                              0          Line 18
+                              		 Form MO-1040, Line 4  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       18Y                              . 00        18S                         . 00
+                              Back to 1040 Page 2
+                              Complete this section only if you itemize deductions on your federal return. Attach your Federal Form 1040 (pages 1 and 2) and Federal Schedule A.
+
+                              Line 1
+                              1.     Total federal itemized deductions from Federal Form 1040 or Federal Form 1040-SR, Line 12 . . . . . . . . . . .                              1                          . 00
+                              Line 2
+                              2.     2023 Social security tax - (Yourself). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                2                          . 00
+                              Line 3
+                              3.     2023 Social security tax - (Spouse). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                3                          . 00
+
+
+
+
+        Part 2 - Missouri Itemized Deductions
+                              Line 4
+                              4.     2023 Railroad retirement tax - Tier I and Tier II (Yourself)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                         4                          . 00
+                              Line 5
+                              5.     2023 Railroad retirement tax - Tier I and Tier II (Spouse)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           5                          . 00
+                              Line 6
+                              6.     2023 Medicare tax - Yourself and Spouse (see instructions on page 16) . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              6                          . 00
+                              Line 7
+                              7.     2023 Self-employment tax (see instructions on page 16) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              7                          . 00
+                              0
+                              8. Total - Add Lines 1 through 7  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 8                          . 00
+                              9. State and local income taxes from Federal Schedule A, Line 5 or enter .
+                              		 $0 if completing worksheet below . . . . . . . . . . . . . . . . . . . . . . . . . . . .               9                              . 00                              Line 9
+
+
+                              Line 10
+                              10.     Earnings taxes included in Line 9. . . . . . . . . . . . . . . . . . . . . . . . . . . .                         10                              . 00
+                              0
+                              11.     Net state income taxes - Subtract Line 10 from Line 9 or enter Line 7 from worksheet below . . . . . . . . . . . . .                              11                         . 00
+                              0          Line 12
+                              12.     Missouri Itemized Deductions - Subtract Line 11 from Line 8. Enter here and on Form MO-1040, Line 14 . . .                              12                         . 00
+                              Carry amount to 1040 Line 14
+                              Complete this worksheet only if your total state and local taxes included in your federal itemized deductions
+
+
+
+
+Part 2 Worksheet - Net State Income Taxes, Line 11
+                              (Federal Schedule A, Line 5d) exceeds $10,000 (or $5,000 for married filing separate filers).
+
+                              1. Enter the sum of your state and local taxes on Federal Form 1040 or Federal Form 1040-SR,
+                              Schedule A, Line 5d. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     1                          . 00
+
+                              2. State and local income taxes from Federal Form 1040 or Federal Form 1040-SR, Schedule A, Line 5a. . . . . . . .                              2                          . 00
+                              3. Earnings taxes included on Federal Form 1040 or Federal Form 1040-SR, Schedule A, Line 5a. . . . . . . . .                              3                          . 00
+                              0
+                              4. Subtract Line 3 from Line 2. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 4                          . 00
+                              5. Divide Line 4 by Line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               5                          %
+
+                              10,000
+                              6. Enter $10,000 ($5,000 if married filing separately). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                             6                          . 00
+
+                              7. Multiply Line 6 by percentage on Line 5. Enter here and on Missouri Itemized Deductions,  . . . . . . . . . 
+                              0
+                              Line 11, above. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          7                          . 00
+                              Use data from worksheet
+                              *23340020001*
+                              23340020001
+                              Reset Worksheet
+
+                              2                              MO-A Page 2
+                              For Privacy Notice CLICK HERE
+                              Part 3 - Pension and Social Security/Social Security Disability
+
+
+                       Public Pension Calculation - Pensions received from any federal, state, or local government.
+
+                              0          Line 1
+                       1. Missouri adjusted gross income from Form MO-1040, Line 6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              1            . 00
+
+                     		 2. Taxable social security benefits from Federal Form 1040 or Federal Form 1040-SR, Line 6b . . . . . . . . . . . . .                              2            . 00
+                              0
+                       3. Subtract Line 2 from Line 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       3            . 00
+
+                       4. Select the appropriate filing status and enter amount on Line 4.
+                       		   • Married Filing Combined (joint federal) - $100,000
+                              85,000
+                       		   • Single, Head of Household, Married Filing Separate, and Qualifying Widow(er) - $85,000 . . . . . . . . . . . .                              4            . 00
+
+
+
+Part 3 - Section A
+                              0
+                       5. Subtract Line 4 from Line 3 and enter on Line 5. If Line 4 is greater than Line 3, enter $0 . . . . . . . . . . . . . . . .                              5            . 00
+
+                      6. Taxable pension for each spouse from public sources from Federal
+                     		 Form 1040 or Federal Form 1040-SR, Line 5b  . . . . . . . . . . . . . . . . .                              6Y                              . 00           6S            . 00
+
+                       7.   Amount from Line 6 or $44,683 (maximum social security benefit),
+                              0                            0
+                     		     whichever is less . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      7Y                              . 00           7S            . 00
+
+                      8. If you received taxable social security, complete Form MO-A, Lines
+                     		 1 through 8 of Section C, and enter the amount(s) from Line(s) 6Y
+                              0                            0          Line 8
+                     		 and 6S. See instructions if Line 3 of Section C is more than $0 . . . . .                              8Y                              . 00           8S            . 00
+                              0                            0
+                       9. Subtract Line 8 from Line 7. If Line 8 is greater than Line 7, enter $0. .                              9Y                              . 00           9S            . 00
+                              0
+                     10. Add amounts on Lines 9Y and 9S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              10            . 00
+                              0
+                     11. Total public pension, subtract Line 5 from Line 10. If Line 5 is greater than Line 10, enter $0 . . . . . . . . . . . . .                              11            . 00
+                       Private Pension Calculation - Annuities, pensions, IRAs, and 401(k) plans funded by a private source.
+
+                              0
+                       1. Missouri adjusted gross income from Form MO-1040, Line 6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              1            . 00
+                              Line 2
+                       2. Taxable social security benefits from Federal Form 1040 or Federal Form 1040-SR, Line 6b . . . . . . . . . . . . .                              2            . 00
+                              0
+                       3. Subtract Line 2 from Line 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       3            . 00
+
+                       4. Select the appropriate filing status and enter the amount on Line 4.
+
+
+
+
+Part 3 - Section B
+                       		• Married Filing Combined (joint federal) - $32,000
+                       		• Single, Head of Household, and Qualifying Widow(er) - $25,000
+                              25,000
+                       		• Married Filing Separate - $16,000 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  4            . 00
+                              0
+                       5. Subtract Line 4 from Line 3. If Line 4 is greater than Line 3, enter $0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           5            . 00
+
+                      6. Taxable pension for each spouse from private sources from
+                              Line 6
+                     		  Federal Form 1040 or Federal Form 1040-SR, Line 4b and 5b . . . . .                              6Y                              . 00           6S            . 00
+                              0                            0
+                       7. Amounts from Line 6Y and 6S or $6,000, whichever is less . . . . . . . .                              7Y                              . 00           7S            . 00
+                              0
+                       8. Add Lines 7Y and 7S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     8            . 00
+                              0
+                       9. Total private pension, subtract Line 5 from Line 8. If Line 5 is greater than Line 8, enter $0 . . . . . . . . . . . . . .                              9            . 00
+
+
+                              *23340030001*
+                              23340030001
+                              MO-A Page 3
+
+                              3 CLICK HERE
+                              For Privacy Notice
+                       Social Security or Social Security Disability Calculation - To be eligible for social security deduction you must be 62 years of age by
+                       December 31 and have selected the 62 and older box on page 1 of Form MO-1040. Age limit does not apply to social security disability deduction.
+
+
+
+                              0
+                       1.     Missouri adjusted gross income from Form MO-1040, Line 6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              1                           . 00
+
+                       2. Select the appropriate filing status and enter the amount on Line 2.
+                       		  • Married Filing Combined (joint federal) - $100,000
+                              85,000
+                       		• Single, Head of Household, Married Filing Separate, and Qualifying Widow(er) - $85,000 . . . . . . . . . . . .                              2                           . 00
+
+
+
+Part 3 - Section C
+                              0
+                       3.     Subtract Line 2 from Line 1 and enter on Line 3. If Line 2 is greater than Line 1, enter $0 . . . . . . . . . . . . . . . .                              3                           . 00
+
+                      4. Taxable social security benefits for each spouse from
+                              Line 4
+                     		 Federal Form1040 or Federal Form 1040-SR, Line 6b  . . . . . . . . . . .                              4Y                              . 00          4S                           . 00
+                      5. Taxable social security disability benefits for each spouse from
+                              Line 5
+                     		 Federal Form 1040 or 1040-SR, Line 6b . . . . . . . . . . . . . . . . . . . . . . .                              5Y                              . 00          5S                           . 00
+                              0                              0
+                        6.    Amount from Line(s) 4Y or 5Y, and 4S or 5S  . . . . . . . . . . . . . . . . . . .                           6Y                              . 00          6S                           . 00
+                              0
+                        7.    Add Lines 6Y and 6S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       7                           . 00
+
+                      8. Total social security/social security disability, subtract Line 3 from Line 7. If Line 3 is greater than Line 7,
+                              0
+                     		 enter $0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    8                           . 00
+
+                       Total Pension and Social Security/Social Security Disability
+
+
+
+Part 3 - Section D
+                       Add Line 11 (Section A), Line 9 (Section B), and Line 8 (Section C) from Form MO-A.
+                              0
+                       Enter total amount here and on Form MO-1040, Line 8. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              Back to MO-1040, page 2
+
+
+
+
+Note: There is no longer a calculation for computing a military pension exemption since 100% of military retirement benefits can be
+subtracted from federal adjusted gross income. (The military retirement benefits must be included on your federal return, Line 5b).
+Please use MO-A, Part 1, Line 10 to claim your military subtraction.
+
+
+
+
+                              *23340040001*
+                              23340040001
+
+
+
+
+                              Ever served on active duty in the United States Armed Forces?
+               Attach to Form MO‑1040. Attach your federal return.                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+                  Instructions for Part 2 and 3 begin on page 16.                              eligible military individuals. A list of all state agency resources and benefits can be
+                              found at veteranbenefits.mo.gov/state-benefits/.
+
+                              MO-A Page 4 (Revised 12-2023)
+
+                              4 CLICK HERE
+                              For Privacy Notice
+             Form
+                              2023 Credit for Income Taxes Paid to
+             MO-CR              Other States or Political Subdivisions
+
+
+
+Complete this form if you or your spouse have income from another state or political subdivision. If you had multiple credits, complete a
+separate form for each state or political subdivision. Attach Form MO-CR and all income tax returns for each state or political
+subdivision to Form MO-1040.
+Name                              Social Security Number
+
+                              -               -
+Spouse’s Name                              Spouse’s Social Security Number
+
+                              -               -
+If you are claiming a resident credit as a shareholder of an S corporation with income earned in a non-taxed jurisdiction, complete
+MO-CR, Schedule 1 and see Instructions.
+
+                              Yourself (Y)                        Spouse (S)
+              1. Claimant’s total adjusted gross income (Form MO-1040,
+                              0                              0            Line 1
+             		 Line 5Y and Line 5S)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            1Y                        . 00   1S                              00
+
+               2. Claimant’s Missouri income tax (Form MO-1040, Line 30Y and
+                  30S). Use the two letter abbreviation for the state or name of
+                  political subdivision. See the table on back for the two letter
+                  abbreviation, or enter the name of the political subdivision below.                              State of:                           State of:
+
+                              0                              0            Line 2
+                     ________________________________________________                              2Y                        . 00   2S                             . 00
+                              Line 3
+               3. Wages and commissions . . . . . . . . . . . . . . . . . . . . . . . . . . . .                3Y                        . 00   3S                             . 00
+                              Line 4
+               4. Other income (Describe nature _______________________ )                              4Y                        . 00   4S                             . 00
+                              0                              0            Line 5
+               5. Total - Add Lines 3 and 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . .            5Y                        . 00   5S                             . 00
+
+
+Form MO-CR
+              6. Minus, related adjustments (Federal Form 1040 or 1040-SR,
+             		 Line 10). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6Y                        . 00   6S                             . 00     Line 6
+
+
+               7. Net amounts - Subtract Line 6 from Line 5 . . . . . . . . . . . . . . .                      7Y                    0 . 00     7S                        0 . 00       Line 7
+
+
+               8. Percentage of your income taxed - Divide Line 7 by Line 1 . . .                              8Y                    0   %      8S                        0    %       Line 8
+
+
+                              0                              0           Line 9
+               9. Maximum credit - Multiply Line 2 by percentage on Line 8 . . .                              9Y                        . 00   9S                             . 00
+
+             10.		 Income tax imposed by another state or political
+             		subdivision. This is not income tax withheld. The income tax
+             		 must generally be reduced by all credits, except withholding
+                              Line 10
+             		 and estimated tax. (See instructions.) . . . . . . . . . . . . . . . . . . .  10Y                              . 00   10S                            . 00
+
+             11.		 Credit - Enter the smaller amount of Line 9 or Line 10 here
+                              0 . 00                              0 . 00
+             		 and on Form MO-1040, Line 31Y or Line 31S . . . . . . . . . . . .  11Y                              11S                              Line 11
+
+
+
+             		 Note: If you have completed Form MO-CR for credits in multiple states, add the amounts on Line 11 from each Form MO-CR
+             		 and the amounts on Line 5, from each Form MO-CR, Schedule 1, before entering on Form MO-1040. The cumulative amount
+             		 of credit reported on MO-1040, Line 31Y and 31S cannot exceed the Missouri tax liability.
+
+
+
+
+                              For Privacy Notice, see Instructions.                             Back to Form
+                              MO-1040,     page 3
+                              MO-CR (Revised 12-2023)
+                              For Privacy Notice CLICK HERE
+                              1
+             Form
+                              2023 Credit for Income Taxes Paid to
+             MO-CR              Other States or Political Subdivisions
+
+
+
+Complete this form if you or your spouse have income from another state or political subdivision. If you had multiple credits, complete a
+separate form for each state or political subdivision. Attach Form MO-CR and all income tax returns for each state or political
+subdivision to Form MO-1040.
+Name                              Social Security Number
+
+                              -                 -
+Spouse’s Name                              Spouse’s Social Security Number
+
+                              -                 -
+If you are claiming a resident credit as a shareholder of an S corporation with income earned in a non-taxed jurisdiction, complete
+MO-CR, Schedule 1 and see Instructions.
+
+                              Yourself (Y)                         Spouse (S)
+              1. Claimant’s total adjusted gross income (Form MO-1040,
+                              0                              0           Line 1
+             		 Line 5Y and Line 5S)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            1Y                        . 00     1S                           00
+
+               2. Claimant’s Missouri income tax (Form MO-1040, Line 30Y and
+                  30S). Use the two letter abbreviation for the state or name of
+                  political subdivision. See the table on back for the two letter
+                  abbreviation, or enter the name of the political subdivision below.                              State of:                            State of:
+
+                              0                              0           Line 2
+                     ________________________________________________                              2Y                        . 00     2S                          . 00
+                              Line 3
+               3. Wages and commissions . . . . . . . . . . . . . . . . . . . . . . . . . . . .                3Y                        . 00     3S                          . 00
+               4. Other income (Describe nature _______________________ )                              4Y                        . 00     4S                          . 00    Line 4
+
+
+                              0                              0           Line 5
+               5. Total - Add Lines 3 and 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . .            5Y                        . 00     5S                          . 00
+
+
+Form MO-CR
+              6. Minus, related adjustments (Federal Form 1040 or 1040-SR,
+             		 Line 10). . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6Y                        . 00    6S                           . 00    Line 6
+
+
+               7. Net amounts - Subtract Line 6 from Line 5 . . . . . . . . . . . . . . .                      7Y                    0 . 00       7S                      0 . 00      Line 7
+
+
+               8. Percentage of your income taxed - Divide Line 7 by Line 1 . . .                              8Y                    0   %        8S                      0   %       Line 8
+
+
+                              0                              0           Line 9
+               9. Maximum credit - Multiply Line 2 by percentage on Line 8 . . .                              9Y                        . 00     9S                          . 00
+
+             10.		 Income tax imposed by another state or political
+             		subdivision. This is not income tax withheld. The income tax
+             		 must generally be reduced by all credits, except withholding
+                              Line 10
+             		 and estimated tax. (See instructions.) . . . . . . . . . . . . . . . . . . .  10Y                              . 00    10S                          . 00
+
+             11.		 Credit - Enter the smaller amount of Line 9 or Line 10 here
+                              0 . 00                              0 . 00      Line 11
+             		 and on Form MO-1040, Line 31Y or Line 31S . . . . . . . . . . . .  11Y                              11S
+
+
+             		 Note: If you have completed Form MO-CR for credits in multiple states, add the amounts on Line 11 from each Form MO-CR
+             		 and the amounts on Line 5, from each Form MO-CR, Schedule 1, before entering on Form MO-1040. The cumulative amount
+             		 of credit reported on MO-1040, Line 31Y and 31S cannot exceed the Missouri tax liability.
+
+
+
+
+                              For Privacy Notice, see Instructions.                             Back to Form
+                              MO-1040,
+                              MO-CR page
+                              (Revised3
+                              12-2023)
+                              For Privacy Notice CLICK HERE
+                              1
+       Form
+                         Resident Credit For Tax on Pro Rata Share of
+    MO-CR                S Corporation Income Earned From a Non-Taxed Jurisdiction
+     Schedule 1
+
+
+
+Name                              Social Security Number
+
+                              -               -
+Spouse’s Name                              Spouse’s Social Security Number
+
+                              -               -
+Complete Form MO-CR, Schedule 1, if you are a Missouri resident S corporation shareholder who has S corporation income from
+sources in another state(s) or the District of Columbia that is not subject to an income tax imposed in that jurisdiction.
+
+State abbreviation - List all states from which the non-taxed S corporation income is sourced:
+
+
+
+
+                              Yourself (Y)                          Spouse (S)
+ 1. Claimant’s federal adjusted gross income (Form 1040, Line 1Y
+                              0                              0
+		 and Line 1S)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      1Y                        . 00     1S                           . 00
+
+  2. Income earned from an S corporation in a non-taxed jurisdiction . .                              2Y                        . 00     2S                           . 00
+ 3. Divide Line 2 by Line 1. Enter as a percent. If greater than 100%,
+                              3Y                    0 %          3S                       0 %
+		 enter 100%  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 
+
+                              0                              0
+  4. Claimant’s Missouri income tax (Form MO-1040, Line 30Y and 30S)                              4Y                        . 00     4S                           . 00
+
+ 5. Multiply Line 4 by the percentage on Line 3. Enter here and
+                              0                              0
+		 include on Form MO-1040, Line 31Y or 31S  . . . . . . . . . . . . . . . .                          5Y                        . 00     5S                           . 00
+  Note: If you have completed Form MO-CR, Schedule 1 for credits in multiple states, add the amounts on Line 11 from each Form
+  MO-CR and the amounts on Line 5, from each Form MO-CR, Schedule 1, before entering on Form MO-1040. The cumulative
+  amount of credit reported on MO-1040, Line 31Y and 31S cannot exceed the Missouri tax liability.
+
+
+
+
+                              For Privacy Notice, see Instructions.                            Back to Form
+                              MO-1040,     page 3
+                              MO-CR (Revised 12-2023)
+                              For Privacy Notice CLICK HERE
+                              2
+                              Information to Complete Form MO-CR
+ Complete this form if you are a:
+   • Missouri resident, resident estate, or resident trust with income from another state(s) within the United States, political
+ 		 subdivision therein, or District of Columbia, or
+   • Missouri resident who is a direct or indirect member in a partnership or S corporation (pass-through entity), which
+ 		 voluntarily elected to be subject to and pay an income tax at the pass-through entity level in another state through a
+ 		 program substantially similar to the Missouri SALT Parity Act (Section 143.436 of the Missouri Revised Statutes). A
+ 		 pass-through entity level tax program of another state or the District of Columbia is substantially similar to the Missouri
+ 		 SALT Parity Act if:
+		 -       The partnership or S corporation only pays the tax if it voluntarily elects to be subject to that pass-through entity level tax;
+		 -       The tax is imposed directly on the income of the partnership or S corporation;
+		 -       The partner or shareholder receives an individual income tax credit for all or part of the partner or shareholder’s pro 		
+			        rata share of the tax paid by the partnership or S corporation; and
+		 -       The tax is not the mere payment, withholding, or composite payment of an income tax imposed on the partners or 		
+			        shareholders of the partnership or S corporation.
+A part-year resident may elect to use this form to determine his or her tax as if he or she were a resident for the entire taxable
+year.
+If you or your S Corporation or partnership referenced above pay tax to more than one state, you must complete a separate Form
+MO-CR for each state. Before you begin:
+    •   Complete your Missouri return, Form MO-1040 (Lines 1 through 30).
+    •   Complete the other state’s return(s) to determine the amount of income tax you paid to the other state(s).
+Line-By-Line Instructions
+Note: If you are claiming a resident credit as a shareholder of an S corporation with income earned in a non-taxed jurisdiction,
+complete Form MO-CR, Schedule 1 and see Instructions.
+Compute the Missouri Resident Credit as follows:
+Line 1 - Enter the amount from Form MO-1040, Line 5Y and 5S.
+Line 2 - Enter the amount from Form MO-1040, Line 30Y and 30S.
+Lines 3 & 4 - Enter the total amount of wages, commissions, and other income you or your spouse received from the other 		
+				             state(s) or District of Columbia, as reported on the other state(s) return.
+Line 5 - Add Lines 3 and 4; enter the total on Line 5.
+Line 6 - Enter any federal adjustments from:
+			 • Federal Form 1040 or 1040-SR, Line 10
+Line 7 - Subtract Line 6 from Line 5. Enter the difference on Line 7.
+Line 8 - Divide Line 7 by Line 1. If greater than 100 percent, enter 100 percent. Round in whole percent, such as 91 percent
+		       instead of 90.5 percent. If percentage is less than 0.5 percent, use exact percentage. Enter percentage on Line 8.
+Line 9 - Multiply Line 2 by percentage on Line 8. Enter amount on Line 9.
+Line 10 - Enter your income tax liability as reported on the other state(s) income tax return. This is not income tax withheld. Your
+		        income tax liability must be reduced by all credits, except withholding and estimated tax. If the other state allows
+		        Missouri residents to take a credit against that state’s income tax for the amount of Missouri income tax prior to the
+		        application of all tax credits, then you do not need to reduce your tax liability by all credits for that state. If both you and
+		        your spouse paid income tax to the other state(s) or District of Columbia, each must claim his or her own portion of the
+		        tax liability. Also add on this line the following item:
+			 • You and your spouse’s pro rata share of pass-through entity level income tax actually paid to another state of the
+				 United States or the District of Columbia through a program substantially similar to the Missouri SALT Parity Act.
+			 • If you or your spouse are a resident S corporation shareholder, you or your spouse’s pro rata share of net income
+				 tax actually paid by your S corporation to the other state, but only if that other state does not measure the income
+				 of S corporation shareholders by reference to the income of the S corporation. Note: If an amount or share of the
+				 S corporation’s income is included in the shareholder’s taxable income in that state, then that state measures the
+				 income of S corporation shareholders by reference to the S corporation’s income.
+			 • If you or your spouse are a resident S corporation shareholder and your S corporation is an out-of-state bank, see
+				 Section 143.081.4 of the Missouri Revised Statutes to determine the pro rata share of the net tax actually paid by
+				 the bank to include on Line 10.
+Line 11 - Enter the smaller amount from Form MO-CR, Line 9 or Line 10. This is your Missouri resident credit. Enter the amount
+			 on Form MO-1040, Line 31Y and 31S. (If you have multiple credits, add the amounts on Line 11 from each MO-CR).
+			 Your total credit cannot exceed the percent of tax due to Missouri on that part of your income, and also cannot exceed
+			 the income tax imposed by the other jurisdiction(s).
+
+
+
+                              Form MO-CR (Revised 12-2023)
+                              3
+                              Information to Complete Form MO-CR, Schedule 1
+   Complete Form MO-CR, Schedule 1, if you are a Missouri resident S corporation shareholder who has S corporation income from
+   sources in another state(s) or the District of Columbia not subject to an income tax imposed on you or the S corporation in that
+   jurisdiction or the political subdivision of that jurisdiction from which the income was derived. If you received S corporation income,
+   which meets this description, from multiple non-taxing states, you may include all non-taxed S corporation income on one
+   Schedule 1.
+   Attach Form MO-CR, Schedule 1 and supporting documentation, including Federal K-1 and a statement detailing the calculation
+   of your share of the income earned in the state(s) with no taxing jurisdiction for each state or political subdivision, to Form MO-
+   1040 to instead say “in the state(s) that are non-taxing jurisdictions for each state (or D.C.), to Form MO-1040.”
+   State abbreviation - Use the two letter abbreviation for each state or the District of Columbia. If you have S corporation income
+   from multiple non-taxing states, enter an abbreviation for each state. See the table below for the two letter abbreviations.
+   Line 1 – Enter the amount from Form MO-1040, Line 1Y and 1S.
+   Line 2 – Enter pro rata share of S corporation income that was derived from the non-taxed jurisdiction.
+   Line 3 – Enter the amount from Line 2 divided by the amount from Line 1. Enter as a percentage. Round in whole percent, such
+   			 as 91 percent instead of 90.5 percent. If percentage is less than 0.5 percent, use exact percentage.
+   Line 4 – Enter your and your spouse’s Missouri income tax from Form MO-1040, Line 30Y and 30S.
+   Line 5 – Multiply Line 4 by the percentage on Line 3; enter the amount on Line 5.
+
+
+
+
+                              State Abbreviations
+
+    AL - Alabama               GA		- Georgia                           MD		- Maryland                    NM		- New Mexico                  SD		- South Dakota
+    AK - Alaska                HI		- Hawaii                            MA		- Massachusetts               NY		- New York                    TN		- Tennessee
+    AZ		- Arizona              ID		- Idaho                             MI		- Michigan                    NC		- North Carolina              TX		- Texas
+    AR		- Arkansas             IL		- Illinois                          MN		- Minnesota                   ND		- North Dakota                UT		- Utah
+    CA		- California           IN		- Indiana                           MS		- Mississippi                 OH		- Ohio                        VT		- Vermont
+    CO		- Colorado             IA		- Iowa                              MT		- Montana                     OK		- Oklahoma                    VA		- Virginia
+    CT		- Connecticut          KS		- Kansas                            NE		- Nebraska                    OR		- Oregon                      WA		- Washington
+    DC		- District of Columbia KY		- Kentucky                          NV		- Nevada                      PA		- Pennsylvania                WV		- West Virginia
+    DE		- Delaware             LA		- Louisiana                         NH		- New Hampshire               RI		- Rhode Island                WI		- Wisconsin
+    FL		- Florida              ME		- Maine                             NJ		- New Jersey                  SC		- South Carolina              WY		- Wyoming
+
+
+
+
+Ever served on active duty in the United States Armed Forces?
+If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all eligible military individuals. A list of all state agency resources and benefits can
+be found at veteranbenefits.mo.gov/state-benefits/.
+                              Form MO-CR (Revised 12-2023)
+                              4
+                              Attach Federal Return. See instructions
+          Form                              and diagram on page 3 of Form MO-NRI.
+     MO-NRI               2023 Missouri Income Percentage
+
+
+
+         Resident/Nonresident Status - Select your status in the appropriate box below.
+          Social Security Number                              Spouse’s Social Security Number
+
+                              -              -                              -              -
+          Name                              Spouse’s Name
+
+
+
+          Address                              Address
+
+
+
+          City, State, ZIP Code                              City, State, ZIP Code
+
+
+
+
+                 1. Nonresident of Missouri                              1. Nonresident of Missouri                              Line 1
+                    State of residence during 2023 _____________________                       State of residence during 2023 _____________________
+
+
+                        Remote Work (See instructions on Form MO-NRI, page 3)                      Remote Work (See instructions on Form MO-NRI, page 3)
+
+
+                 2. Part-Year Missouri Resident                              2. Part-Year Missouri Resident
+
+                        Remote Work (See instructions on Form MO-NRI, page 3)                      Remote Work (See instructions on Form MO-NRI, page 3)
+                              Line 2
+                 Indicate the dates you were a Missouri Resident in 2023.                  Indicate the dates you were a Missouri Resident in 2023.
+
+
+Part A
+                    A. Date From: ________________        Date To: ______________              A. Date From: ________________        Date To: ______________
+                    B. Indicate the other state of residence                              B. Indicate the other state of residence
+                        and dates you resided there __________________________                     and dates you resided there __________________________
+
+                        Date From: ________________       Date To: ______________                  Date From: ________________       Date To: ______________
+
+
+
+          Based on the Military Spouse’s Residency Relief Act, if you are the spouse of a military servicemember residing outside of Missouri solely
+          because your spouse is there on military orders, and Missouri is your state of residence, any income you earn is taxable to Missouri. Do not
+          complete Form MO-NRI. You must report 100% on Line 32 of Form MO-1040.
+
+
+                 3. Military/Nonresident Tax Status - Indicate your tax status             3. Military/Nonresident Tax Status - Indicate your tax status        Line 3
+                    below and complete Part C - Missouri Income Percentage.                    below and complete Part C - Missouri Income Percentage.
+
+
+                        Missouri Home of Record                              Missouri Home of Record
+                        I did not at any time during the tax year 2023 maintain a                  I did not at any time during the tax year 2023 maintain a
+                        permanent place of abode in Missouri, nor did I spend more                 permanent place of abode in Missouri, nor did I spend more
+                        than 30 days in Missouri during the year. I did maintain a                 than 30 days in Missouri during the year. I did maintain a
+                        permanent place of abode in the state of ______________ .                  permanent place of abode in the state of ______________ .
+
+
+                        Non-Missouri Home of Record                              Non-Missouri Home of Record
+                        I resided in Missouri during 2023 solely because my spouse                 I resided in Missouri during 2023 solely because my spouse
+                        or I was stationed at ______________________________                       or I was stationed at ______________________________
+                        on military orders. My home of record is in the state of                   on military orders. My home of record is in the state of
+                        ______________ .                              ______________ .
+
+
+
+
+                              For Privacy Notice, see Instructions.                              MO-NRI Page 1
+                              For Privacy Notice CLICK HERE
+                              1
+            Worksheet for Missouri Source Income
+                              Federal Form             Yourself or                        Spouse (On A
+                              1040 or Federal
+                         Adjusted Gross                              Form 1040-SR            One Income Filer                    Combined Return)
+                              Line No.
+                      Income Computations                              Missouri Sources                     Missouri Sources
+
+
+             A. Wages, salaries, tips, etc. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .            1z           A                          . 00     A                        . 00
+             B. Taxable interest income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              2b           B                          . 00     B                        . 00
+             C. Dividend income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          3b           C                          . 00     C                        . 00
+             D. State and local income tax refunds (from schedule 1, part 1) . . . . . . .                              1            D                          . 00     D                        . 00
+             E. Alimony received (from schedule 1, part 1)  . . . . . . . . . . . . . . . . . . . .                          2a           E                          . 00     E                        . 00
+             F. Business income or (loss) (from schedule 1, part 1) . . . . . . . . . . . . . .                              3            F                          . 00     F                        . 00
+             G. Capital gain or (loss)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          7            G                          . 00     G                        . 00
+             H. Other gains or (losses) (from schedule 1, part 1)  . . . . . . . . . . . . . . . .                           4            H                          . 00     H                        . 00
+             I.   Taxable IRA distributions  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           4b           I                          . 00     I                        . 00
+Part B
+             J.   Taxable pensions and annuities . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 5b           J                          . 00     J                        . 00
+             K. Rents, royalties, partnerships, S corporations, etc. (from schedule 1, part 1)                              5            K                          . 00     K                        . 00
+             L. Farm income or (loss) (from schedule 1, part 1) . . . . . . . . . . . . . . . . .                            6            L                          . 00     L                        . 00
+             M. Unemployment compensation (from schedule 1, part 1) . . . . . . . . . . .                              7            M                          . 00     M                        . 00
+             N. Taxable social security benefits  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                6b           N                          . 00     N                        . 00
+             O. Other income (from schedule 1, part 1) . . . . . . . . . . . . . . . . . . . . . . . .                       9            O                          . 00     O                        . 00
+             P. Total - Add Lines A through O  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              P                        0 . 00     P                      0 . 00
+             Q. Minus: federal adjustments to income  . . . . . . . . . . . . . . . . . . . . . . . . .                      10           Q                          . 00     Q                        . 00
+             R. SUBTOTAL (Line P - Line Q) If no modifications to income,
+                  enter this amount on Part C, Line 1  . . . . . . . . . . . . . . . . . . . . . . . . . . .                 11           R                        0 . 00     R                      0 . 00
+             S. Missouri modifications - additions to federal adjusted gross income
+                  (Missouri source from Form MO-1040, Line 2) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 S                          . 00     S                            . 00
+             T. Missouri modifications - subtractions from federal adjusted gross income
+                  (Missouri source from Form MO-1040, Line 4) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 T                          . 00     T                            . 00
+             U. MISSOURI INCOME (Missouri sources) Line R plus Line S, minus
+                  Line T. Enter this amount on Part C, Line 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             U                        0 . 00     U                     0 . 00
+                              Use worksheet values in NRI,                  Reset
+            Missouri Income Percentage                              Part C, Line 1
+                              Yourself or                              Spouse
+                              One Income Filer                    (On A Combined Return)
+             1. Missouri Income - Enter wages, salaries, etc. from Missouri. (You must
+                  file a Missouri return if the amount on this line is more than $600) . . . . . . . . .                      1Y                              . 00    1S                              . 00
+
+             2. Taxpayer’s total adjusted gross income (from Form MO-1040, Lines 5Y
+Part C            and 5S or from your federal form if you are a military nonresident and you
+                              0                              0
+                  are not required to file a Missouri return)  . . . . . . . . . . . . . . . . . . . . . . . . . . . .        2Y                              . 00    2S                              . 00
+                              Check boxes to carry amount to MO-1040 with values below
+             3. Missouri Income Percentage - Divide Line 1 by Line 2. If greater than                              CHECK to fill Line 32Y                  CHECK to fill Line 32S
+
+                  100%, enter 100%. (Round to a whole percent such as 91% instead of
+                  90.5% and 90% instead of 90.4%. However, if percentage is less than
+                  0.5%, use the exact percentage.) Enter percentage here and on Form
+                  MO-1040, Lines 32Y and 32S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        3Y                            0      % 3S                              0    %
+                              Back to MO-1040, page 3
+             Under penalties of perjury, I declare that I have examined this form and to the best of my knowledge and believe it is true, correct, and complete.
+             Declaration of preparer (other than taxpayer) is based on all information of which he/she has any knowledge. As provided in Chapter 143, RSMo,
+             a penalty of up to $500 shall be imposed on any individual who files a frivolous return.
+
+
+Signature
+             Signature                              Date (MM/DD/YY)
+
+
+
+             Spouse’s Signature (if filing combined, BOTH must sign)                              Date (MM/DD/YY)
+
+
+
+
+Ever served on active duty in the United States Armed Forces?
+If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all eligible military individuals.
+A list of all state agency resources and benefits can be found at veteranbenefits.mo.gov/state-benefits/.                              MO-NRI Page 2
+
+                              2 CLICK HERE
+                              For Privacy Notice
+                              Part A, Line 1: Nonresidents of Missouri
+                              If you are a Missouri nonresident and had Missouri source income, complete Part A, Line 1, Part B, and Part C. Attach a copy of
+                              your federal return, Form(s) W-2 and 1099 and this form to your Missouri return.
+                              If you performed ‘remote work’ for a Missouri employer outside of Missouri during 2023, this income is not taxable to Missouri. Check
+                              the Remote Work box under Part A, Line 1, and complete Part B and C.
+                              Part A, Line 2: Part-Year Resident
+                              If you were a Missouri part-year resident with Missouri source income and income from another state, you may use Form MO-NRI
+                              or Form MO-CR, whichever is to your benefit. When using Form MO-NRI, complete Part A, Line 2, Part B, and Part C. Missouri
+                              source income includes any income (pensions, annuities, etc.) that you received while living in Missouri. Attach a copy of your
+                              federal return, Form(s) W-2 and 1099 and this form to your Missouri return.
+                              If you performed ‘remote work’ for a Missouri employer outside of Missouri during 2023, the portion of income earned while working
+                              outside Missouri is not taxable to Missouri. Check the Remote Work box under Part A, Line 2, and complete Part B and C.
+                              Part A, Line 3: Military Nonresident Tax Status
+
+
+
+
+Instructions - MO-NRI, Part A
+                              Missouri Home of Record - If you have a Missouri home of record and you:
+                              a) Did not have any Missouri income other than military income, were not in Missouri for more than 30 days, did not maintain a
+                              		 home in Missouri during the year, but did maintain living quarters elsewhere, you qualify as a nonresident for tax purposes.
+                              		 Complete Part A, Line 3 and enter “0” on Part C, Line 1.
+                              b)	Did have Missouri income other than military income, were in Missouri for more than 30 days or maintained a home in
+                              Missouri during the year, you cannot use this form. You must file Form MO-1040 because 100 percent of your income is
+                              taxable, including your military income. Do not complete this form.
+                              c)	Did not have Missouri income other than military income but spent more than 30 days in Missouri or maintained a home in
+                              Missouri during the year, you must file Form MO-1040 because 100 percent of your income is taxable, including your military
+                              income. Do not complete this form.
+                              d)	Are married to a Missouri resident, who is not in the military, but lives with you outside of Missouri on military orders, you may
+                              use Form MO-NRI to calculate your Missouri income percentage. However, any income earned by your spouse is taxable to
+                              Missouri. Your spouse is not eligible to complete Form MO-NRI.
+                              Military Nonresident Stationed in Missouri - If you are a military nonresident, stationed in Missouri and you:
+                              a)	Earned non-military income while in Missouri - You must file Form MO-1040. Complete Part A, Line 3, Part B and Part C.
+                              The nonresident military pay should be subtracted from your federal adjusted gross income using Form MO-A, Part 1, Line
+                              11, as a “Military (nonresident)” subtraction.
+                              b) Only had military income while in Missouri - You may complete a Military - No Return Required Form online at
+                              		 mytax.mo.gov/rptp/portal/business/military-noreturn.
+
+                              Note:      If you file a joint federal return, you must file a combined Missouri return (regardless of whom earned the income).
+                              Complete each column of Part B and Part C of this form. Do not combine incomes for you and your spouse.
+
+                              Use this diagram to determine if you or your spouse are a RESIDENT OR NONRESIDENT
+
+                              Are you domiciled* in Missouri?
+                    1. Did you maintain a permanent                              1. Did you maintain a permanent
+                        place of residency in Missouri?                              YES        NO                              place of residency in Missouri?
+                    2. Did you spend more than 30                              2. Did you spend more than 183
+                        days in Missouri?                              days in Missouri?
+                              YES        NO
+                              to        to                              YES       NO to either
+                              You are a      either     both       Did you maintain a permanent place of                              to
+                              Resident.                            residency elsewhere?                              both
+                              You are a                         You are a
+                              Resident.                        Nonresident.
+                              You are a             YES         NO
+                              Nonresident
+                              (for tax
+                              purposes).
+                              You are a Resident.
+       *Domicile (Home of Record) - The place an individual intends to be his or her permanent home; a place that he or she intends to return whenever absent.
+       A domicile, once established, continues until the individual moves to a new location with the true intention of making his or her permanent home there.
+       An individual can only have one domicile at a time.
+                              MO-NRI Page 3
+                              3 CLICK HERE
+                              For Privacy Notice
+                              Department Use Only
+               Form                              (MM/DD/YY)
+            MO-TC                2023 Miscellaneous Income Tax Credits
+
+
+Name                              Social Security
+                      ,
+(Last, First)                              Number
+Spouse’s Name                              Spouse’s Social
+                           ,
+(Last, First)                              Security Number
+Corporation                              Charter
+Name                              Number
+Missouri Tax                              Federal Employer
+I.D. Number                              I.D. Number
+     • Benefit Number - The number is the last six (6) digits of the number                              of this form. Each credit is assigned an alpha code to ensure proper
+        located on your Certificate of Eligibility.                              processing of the credit claimed.			
+        Example: For benefit, ABC-2018-12345-123456, enter 123456, on 		                              • If you are claiming more than 10 credits, attach additional MO-TC(s)
+        Form MO-TC.                              • The sum of the tax credits claimed in Column 1 or Column 2 cannot 		
+     • Alpha code - The three (3) character code located on the next page                              exceed the applicable tax liability, unless the credit is refundable.
+
+                              Alpha Code                              • Yourself                    • Spouse
+                              Credit Name                              • Corporation Income            (on a combined return)
+               Benefit Number   (3 characters)
+                              Each credit will apply against your tax                              • Fiduciary
+            (See example above) from the next
+                              liability in the order they appear below.
+                              page                              Column 1                  Column 2
+
+  1.		                              1.                            00                       00
+
+
+  2.		                              2.                            00                       00
+
+
+  3.		                              3.                            00                       00
+
+
+  4.		                              4.                            00                       00
+
+
+  5.		                              5.                            00                       00
+
+
+  6.		                              6.                            00                       00
+
+
+  7.		                              7.                            00                       00
+
+
+  8.		                              8.                            00                       00
+
+
+  9.		                              9.                            00                       00
+
+
+10.		                              10.                            00                       00
+
+
+11. Subtotals - add Lines 1 through 10.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11.
+                              0 00                      0 00
+
+12. Enter the amount of the tax liability from Form MO-1040, Line 35Y for yourself and Line 35S for your spouse, or                              0                         0 00
+            Form MO-1120, Line 16, Form MO-1041, Line 15 or Form MO-PTE, Line 10. . . . . . . . . . . . . . . . . . . . . . . . . . .  12.                              00
+13. Total Credits - add amounts from Line 11, Columns 1 and 2. (Enter here and on Form MO-1120, Line 17; Form MO-1040,
+		Line 42; or Form MO-1041, Line 16; or Form MO-PTE, Line 11.) Line 13 cannot exceed the amount on Line 12, unless the                              0
+		credit is refundable. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .13. to MO-1040, page
+                              00 3
+                              Back
+             I declare under penalties of perjury that I employ no illegal or unauthorized aliens as defined under federal law and that I am not eligible for any tax
+             exemption, credit or abatement if I employ such aliens. I also declare that if I am a business entity, I participate in a federal work authorization program
+             with respect to the employees working in connection with any contracted services and I do not knowingly employ any person who is an unauthorized
+
+
+Signature
+             alien in connection with any contracted services. I am aware of any applicable reporting requirements of Section 135.805 RSMo and the penalty
+             provisions of Section 135.810 RSMo.
+            Taxpayer’s Signature                              Printed Name                              Date (MM/DD/YYYY)
+                              __ __ / __ __ / __ __ __ __
+            Spouse’s Signature                              Printed Name                              Date (MM/DD/YYYY)
+                              __ __ / __ __ / __ __ __ __
+Use this form to claim income tax credits on Form MO‑1040, MO‑1120, or MO‑1041. Attach to Form MO‑1040, MO‑1120, or MO‑1041.
+
+Ever served on active duty in the United States Armed Forces?
+If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+                              *23306010001*
+                              23306010001
+eligible military individuals. A list of all state agency resources and benefits can
+be found at veteranbenefits.mo.gov/state-benefits/.                              For Privacy Notice,
+                              For Privacy     see instructions.
+                              Notice  CLICK HERE
+                              Form MO-TC (Revised 12-2023)
+                              1
+               Use Column 1 if you are filing:                              If you are filing a combined return and both you and your spouse have income:
+
+
+Instructions
+               • An individual income tax return with a single type filing status; or        • Use Column 1 for yourself and Column 2 for spouse.
+               • A corporation income tax or fiduciary return.                              • Both names must be on the credit certificate.
+               If you are a shareholder or partner claiming a credit, attach a copy of the shareholder listing or Federal Schedule K-1, specifying your percentage and the corporation’s
+               percentage of ownership.
+
+Miscellaneous tax credits are administered by various agencies. For more information, forms, and approval to claim these credits, contact the following
+Departments. Visit dor.mo.gov/tax-credits/ for a description of each credit and more contact information for agencies administering each credit.
+                     Missouri Department of Economic Development                              Missouri Department of Revenue
+
+                       P.O. Box 118, Jefferson City, MO 65102‑0118                              P.O. Box 2200, Jefferson City, MO 65105-2200
+                              ded.mo.gov                              taxcredit@dor.mo.gov • (573) 751-3220
+Alpha		                              Attach to                 Alpha		                              Attach to
+Code Name of Credit and Phone Number                              Form MO-TC                Code Name of Credit                              Form MO-TC
+ BFC            New or Expanded Business Facility - (573) 526-0308 Certificate*                       ATC Adoption Tax Credit Form ATC, and
+ BJI            Brownfield “Jobs and Investment” - (573) 522-8004	Certificate*                       			                     Federal Form 8839
+CCA             Capitol Complex - Artifact Donation - (573) 522-4216 Certificate*
+                              BFT Bank Franchise Tax	Form INT-2, INT-2-1
+CCM             Capitol Complex - Monetary Donation -(573) 522-4216 Certificate*
+ FDA            Family Development Account - (573) 522-4216          Certificate*                     BPT Biodiesel Producer  Form 5875
+ FPC            Show-Mo Act/Motion Media - (573)526-2102             Certificate*                     BRD Biodiesel Retailer and Distributor     Form 5879
+ HPC            Historic Preservation - (573) 522-8004               Certificate*                     BTC Bank Tax Credit for S Corporation	Form BTC, INT-3,
+ MQJ            Missouri Quality Jobs - (573) 526-3285               Certificate*                              2823, INT-2, Fed. K-1
+ MWC            Missouri Works Credit - (573) 526-0308               Certificate*                     CFC Champion for Children                  Form CFC
+ NAC            Neighborhood Assistance - (573) 522-4216             Certificate*                     DAC Disabled Access	Federal Form 8826
+ NEZ            New Enhanced Enterprise Zone - (573) 526-3285        Certificate*                              and Form MO-8826
+ RCN            Rebuilding Communities and Neighborhood                              DAT Residential Dwelling Accessibility     Form MO-DAT
+			             Preservation Act - (573) 522-8004                    Certificate*                     ERD Ethanol Retailer and Distributor       Form 5885
+ REC            Qualified Research Expense - (573) 526-3285          Certificate*                     FPT Food Pantry Tax                        Form MO-FPT
+ RTC            Remediation - (573) 522-8004                         Certificate*                     SHC Self-Employed Health Insurance         Form MO-SHC
+ SBI            Small Business Incubator - (573) 526-6708            Certificate*                     SSC Public Safety Officer Surviving Spouse Form MO-SSC
+ SEC            Sporting Event Credit - (573) 522-8004               Certificate*                     SPA SALT Parity                            Pass Through Entity
+ SPC            Sporting Contribution Credit - (573) 522-8004        Certificate*                     				Report
+ YOC            Youth Opportunities - (573) 522-4216                 Certificate*
+
+                              Missouri Agricultural and Small Business Development Authority
+                            Missouri Development Finance Board
+                              P.O. Box 630, Jefferson City, MO 65102-0630
+                       P.O. Box 567, Jefferson City, MO 65102-0567
+                              agriculture.mo.gov • (573) 751-2129
+                              mdfb.org • (573) 751-8479
+                              Alpha		                              Attach to
+Alpha		                              Attach to
+                              Code Name of Credit                              Form MO-TC
+Code Name of Credit                              Form MO-TC
+                              APU   Agricultural Product Utilization Contributor           Certificate*
+BEC             Bond Enhancement                              Certificate*              FFC   Family Farms Act                              Certificate*
+BUC             Missouri Business Use Incentives for Large                  Certificate*              MPF   Meat Processing Facility Investment Tax Credit         Certificate*
+		              Scale Development (BUILD)                              NGC   New Generation Cooperative Incentive                   Certificate*
+DRC             Development Reserve Contribution Credit                     Certificate*              QBC   Qualified Beef                              Certificate*
+ EFC            Export Finance                              Certificate*              SAC   Specialty Agriculture Crops Loan                       Certificate*
+ IDC            Infrastructure Development                              Certificate*              UFT   Urban Farms                              Certificate*
+
+                        Missouri Housing Development Commission                              Missouri Department of Natural Resources
+                  920 Main Street, Suite 1400, Kansas City, MO 64105                              P.O. Box 176, Jefferson City, MO 65102-0176
+                              mhdc.com                              dnr.mo.gov
+Alpha		                              Attach to
+                              Alpha		                              Attach to
+Code Name of Credit and Phone Number                              Form MO-TC
+                              Code Name of Credit and Phone Number                         Form MO-TC
+ AHC            Affordable Housing Assistance - (816) 759-6878              Certificate*
+                              WEC   Processed Wood Energy - (573) 751-6981                 Certificate*
+ LHC            Missouri Low Income Housing - (816) 759-6878                Allocation Schedule
+
+
+                              Missouri Department of Social Services
+               Missouri Department of Health - Division of Senior Services
+                              P.O. Box 1082, Jefferson City, MO 65102-1082
+                       P.O. Box 570, Jefferson City, MO 65102-0570                              dss.mo.gov/dfas/taxcredit/index.htm • (573) 751-7533
+                              health.mo.gov
+                              Alpha		                              Attach to
+Alpha		                              Attach to
+                              Code Name of Credit                              Form MO-TC
+Code Name of Credit and Phone Number                              Form MO-TC                 DBC   Diaper Bank                              Certificate*
+ SCT            Shared Care - (573) 751-4842 	Must Register Each                              DDC   Developmental Disability Care Provider                 Certificate*
+                              Year With Division of                              DVC   Shelter for Victims of Domestic Violence               Certificate*
+                              Senior and Disability                              MHC   Maternity Home                              Certificate*
+*23000000001*
+     23000000001 Form MO-SCC
+                              Services - Attach                              MPT
+                              PRC
+                              Medical Preceptorship
+                              Pregnancy Resource
+                              Certificate*
+                              Certificate*
+                              RTA   Residential Treatment Agency                           Certificate*
+Pursuant to Section 105.1500, RSMo, the Department of Revenue is prohibited from requir-              SCH   School Children Health and Hunger                      Certificate*
+ing any entity exempt from federal income tax under Section 501(c) of the Internal Revenue
+Code, or any individual, to provide the Department with any list, record, register, registry, roll,                       Missouri State Treasurer’s Office
+roster, or other compilation of data of any kind that directly or indirectly identifies a person
+as a member, supporter, volunteer of, or donor of financial or nonfinancial support to, any                         P.O. Box 210, Jefferson City, MO 65101
+entity exempt from federal income tax under Section 501(c) of the Internal Revenue Code.                       mo.scholars@treasurer.mo.gov • (573) 751-8533
+Nothing in this form should be read or understood as a requirement that you provide any               Alpha		                              Attach to
+such information. Notwithstanding any publication, webpage, form, instruction, regulation,            Code Name of Credit                              Form MO-TC
+or statement shared by the Department, you are not required to include such information on            MES   MO Scholars                              Receipt
+this form. If you encounter any technical difficulty in submitting this form without including
+                              * Must be approved by the issuing agency
+information that you believe is protected by Section 105.1500, RSMo, feel free to contact the
+Department by email at corporate@dor.mo.gov or by phone at 573-751-4541.                              Individuals with speech or hearing impairments may
+                              call TTY (800) 735-2966 or fax (573) 522-1762.
+                              2 CLICK HERE
+                              For Privacy Notice                              Form MO-TC (Revised 12-2023)
+  Worksheet for Line 1 - Instructions for Completing the Adjusted Gross Income Worksheet
+Missouri law requires a combined return for married couples filing together. A combined return means taxpayers are required to split their
+total federal adjusted gross income (including other state income) between spouses when beginning the Missouri return.
+Splitting the income can be as easy as adding up your separate Form(s) W-2 and Form 1099. Or it may require allocating to each
+spouse the percentage of ownership in jointly held property, such as businesses, farm operations, dividends, interest, rent, and capital
+gains or losses. State refunds should be split based on each spouse’s 2022 Missouri tax withheld, minus each spouse’s 2022 tax liability.
+The result should be each spouse’s portion of the 2022 refund. Taxable social security benefits must be allocated by each spouse’s share
+of the benefits received for the year.
+The worksheet below lists income that is included on your federal return, along with federal line references. Find the lines that apply to
+your federal return, split the income between you and your spouse, and enter the amounts on the worksheet. When you have completed
+the worksheet, transfer the amounts from Line 18 to Form MO-1040, Lines 1Y and 1S.
+Note: Remember, the incomes listed separately on Line 18 of this worksheet must equal your total federal adjusted gross income when
+added together.
+                              Federal Form 1040 or
+Adjusted Gross Income Worksheet for Combined Return                    Federal Form 1040-SR   Y - Yourself               S - Spouse
+1. Wages, salaries, tips, etc.                              1z                              00 1                      00
+2. Taxable interest income                              2b                              00 2                      00
+3. Dividend income                              3b                              00 3                      00
+4. State and local income tax refunds (from Schedule 1, Part 1)                1                              00 4                      00
+5. Alimony received (from Schedule 1, Part 1)                              2a                              00 5                      00
+6. Business income or loss (from Schedule 1, Part 1)                           3                              00 6                      00
+7. Capital gain or loss                              7                              00 7                      00
+8. Other gains or losses (from Schedule 1, Part 1)                            4                              00 8                      00
+9. Taxable IRA distributions                              4b                              00 9                      00
+10. Taxable pensions and annuities                              5b                              00 10                     00
+11. Rents, royalties, partnerships, S corporations, trusts, etc.
+    (from Schedule 1, Part 1)
+                              5                              00 11                     00
+12. Farm income or loss (from Schedule 1, Part 1)                              6                              00 12                    00
+13. Unemployment compensation (from Schedule 1, Part 1)                        7                              00 13                    00
+14. Taxable social security benefits                              6b                              00 14                    00
+15. Other income (from Schedule 1, Part 1)                              9                              00 15                    00
+16. Total (add Lines 1 through 15)                              0 00 16                  0 00
+17. Subtract: federal adjustments to income                              10                              00 17                    00
+18. Federal adjusted gross income (Line 16 minus Line 17)
+                              11                            0 00 18                  0 00
+    Enter amounts here and on Lines 1Y and 1S, Form MO-1040
+
+                              7 to MO-1040, Line 1Y and 1S.
+                              Carry amounts                              Back to MO-1040, page 2
+                              Department Use Only
+                  Form                              (MM/DD/YY)
+                 MO-PTS          2023 Property Tax Credit Schedule
+
+                              This form must be attached to Form MO-1040.
+
+Social Security Number                              Date of Birth (MM/DD/YYYY)
+
+                              -               -
+First Name                              M.I.     Last Name
+
+
+
+Spouse’s Social Security Number                              Spouse’s Date of Birth (MM/DD/YYYY)
+
+                              -               -
+Spouse’s First Name                              M.I.     Last Name
+
+
+
+
+                  Select only one qualification. Copies of letters, forms, etc., must be included with claim.
+
+
+
+
+Qualifications
+                         A. 65 years of age or older - You must be a full year resident. (Attach Form SSA-1099.)
+
+                         B. 100% Disabled Veteran as a result of military service (Attach letter from Department of Veterans Affairs - see instructions.)
+
+                         C. 100% Disabled (Attach letter from Social Security Administration or Form SSA-1099.)
+
+                         D. 60 years of age or older and received surviving spouse benefits (Attach Form SSA-1099.)
+
+
+                    Select only one filing status. If your filing status on Form MO-1040 is head of household, you will select single filing status below.
+Filing              If married filing combined, you must report both incomes.
+Status
+                           Single            Married - Filing Combined                 Married - Living Separate for Entire Year
+
+
+
+
+                              Failure to provide the required attachment(s) will result in the delay or denial of your return.
+
+
+
+
+                              0
+                  1. Enter the amount of income from Form MO-1040, Line 6. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          1            . 00
+
+                  2. Enter the amount of nontaxable social security benefits received by you, your spouse, and your
+                  		 minor children before any deductions and the amount of social security equivalent railroad
+                              Line 2
+                  		 retirement benefits. Attach Form(s) SSA-1099 or RRB-1099 (TIER I) . . . . . . . . . . . . . . . . . . . . .                2            . 00
+
+Income
+                  3. Enter the total amount of pensions, annuities, dividends, rental income, unemployment compensation,
+                  		 or interest income not included in Line 1. Include tax exempt interest from MO-A, Part 1, Line 8. 		
+                              Line 3
+                  		 Attach Form(s) W-2, 1099, 1099-G, 1099-R, 1099-MISC, 1099-INT, 1099-DIV, etc                              3            . 00
+
+                  4. Enter the amount of railroad retirement benefits (not included in Line 2) before any deductions.
+                              Line 4
+                  		 Attach Form RRB-1099-R (Tier II). Refer to MO-A, Part 1, Line 11 . . . . . . . . . . . . . . . . . . . . . . .             4            . 00
+
+                  5. Enter the amount of veterans payments or benefits before any deductions.
+                              Line 5
+                  		 Attach letter from Veterans Affairs. See instructions, MO-1040.  . . . . . . . . . . . . . . . . . . . . . . . . . . . .   5            . 00
+
+                              *23323010001*
+                              23323010001
+                              For Privacy Notice, see Instructions.                              MO-PTS Page 1
+                              For Privacy Notice CLICK HERE
+                              1
+                        6. Enter the total amount received by you, your spouse, and your minor children from: public
+                        		 assistance, Supplemental Security Income (SSI), child support, or Temporary Assistance
+                        		 payments (TA and TANF). Attach a letter from the Social Security Administration that includes
+                              Line 6
+                        		 the total amount of assistance received if applicable  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                          6                         . 00
+
+                        7. Enter the amount of nonbusiness loss(es). You must include nonbusiness loss(es) in your
+                        		 household income (as a positive amount) here. (Include capital loss from Federal Form 1040 or
+                              Line 7
+                        		 1040-SR) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    7                         . 00
+
+
+
+Income (continued)
+                              0
+                        8. Total household income - Add Lines 1 through 7 and enter the total here . . . . . . . . . . . . . . . . .                              8                         . 00
+
+                              0           Line 9
+                        9. Enter the appropriate amount from the options below  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9                              . 00
+                           •		Single or Married Living Separate - Enter $0
+                           • Married and Filing Combined - rented or did not own your home for the entire year - Enter $2,000
+                           • Married and Filing Combined - owned and occupied your home for the entire year - Enter $4,000                              Check if you owned and occupied
+                              your home for the entire year
+
+
+                              0          Line 10
+                      10. Net household income - Subtract Line 9 from Line 8 and enter the amount here  . . . . . . . . . . . . .                              10                        . 00
+                          • If you rented or did not own and occupy your home for the entire year and Line 10 is
+                              greater than $27,200, you are not eligible to file this claim.
+
+                             •     If you owned and occupied your home for the entire year and Line 10 is greater
+                              than $30,000, you are not eligible to file this claim.
+
+
+
+                      11. If you owned your home, enter the total amount of property tax paid for your home, minus
+                      		 special assessments, or $1,100, whichever is less. Attach a copy of paid real estate tax
+
+
+
+
+Real Estate or Rent
+                      		 receipt(s). If your home is on more than five acres or you own a mobile home, attach the
+                              Line 11
+                      		 Assessor’s Certification (Form 948) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                   11                        . 00
+
+                      12. If you rented, enter the total amount from Certification of Rent Paid (Form(s) MO-CRP), Line 9
+                      		 or $750, whichever is less. Attach a completed Verification of Rent Paid (Form 5674).                              Go to MO-CRP
+                      		  Note: If you rent from a facility that does not pay property tax, you are not eligible for a
+                              0          Line 12
+                      		 Property Tax Credit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         12                        . 00
+
+
+                              0          Line 13
+                      13. Enter the total of Lines 11 and 12, or $1,100, whichever is less  . . . . . . . . . . . . . . . . . . . . . . . . . .                              13                        . 00
+Credit
+                      14. Apply Lines 10 and 13 to the chart in the instructions for MO-1040, pages 49-51 to figure your
+                      		 Property Tax Credit. You must use the chart to see how much credit you are allowed.
+                              0          Line 14
+                      		 Enter this amount on Form MO-1040, Line 43.  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        14                        . 00
+                              Back to MO-1040, page 3
+
+
+
+
+                              Department Use Only
+
+
+                        A                       K                          R                            U
+
+                              This form must be attached to Form MO-1040.
+
+
+
+                              Ever served on active duty in the United States Armed Forces?
+                         *23323020001*
+                              23323020001
+                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+                              eligible military individuals. A list of all state agency resources and benefits can be
+                              found at veteranbenefits.mo.gov/state-benefits/.
+
+
+                              2 CLICK HERE
+                              For Privacy Notice
+                              One Form MO-CRP must be provided for each rental location in which you resided.
+        Form                              Failure to provide landlord information will result in denial or delay of your claim.
+     MO-CRP                2023 Certification of Rent Paid
+
+
+
+1. Social Security Number                              Spouse’s Social Security Number
+
+                             -                  -                              -              -
+                              Line 1
+       Select this box if related to your landlord. If so, explain.
+2. Name (First, Last)
+
+
+
+     Physical Address of Rental Unit (P.O. Box Not Allowed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+3. Landlord’s Name (First, Last)
+
+
+
+     Landlord’s Street Address (Must be completed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+
+4. Landlord’s Phone Number (Must be completed)
+                             From:                              To:
+5. Rental Period During Year (MM/DD/YY)
+                              2023                   (MM/DD/YY)
+                              2023
+
+6. Enter your gross rent paid. Attach a completed Verification of Rent Paid (Form 5674). If you received housing
+   assistance, enter the amount of rent you paid. Note: If you rent from a facility that does not pay property tax,
+                              Line 6
+   you are not eligible for a Property Tax Credit  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6                          . 00
+
+7. Select the appropriate box below and enter the corresponding percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . .                          7                          %        Line 7
+
+
+
+             A. Apartment, House, Mobile Home, or Duplex - 100%                              F. Low Income Housing - 100% (Rent cannot exceed 40% of total
+                              household income.)
+             B. Mobile Home Lot - 100%
+                              G. Shared Residence – If you shared your rent with relatives or friends
+             C. Boarding Home or Residential Care - 50%                              (other than your spouse or children under 18), select the appropriate
+                              box based on the additional person(s) sharing rent:
+             D. Skilled or Intermediate Care Nursing Home - 45%
+                              1 (50%)                  2 (33%)             3 (25%)
+             E. Hotel - 100%; if meals are included - 50%
+
+                              8                      0            Line 8
+8. Net rent paid - Multiply Line 6 by the percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              9                      0            Line 9
+9. Multiply Line 8 by 20%. Enter amount here and on Line 10 of Form MO-PTC or Line 12 of Form MO-PTS  . . . . . . .                              . 00
+                              Back to MO-PTS
+                              *23315010001*
+                              23315010001
+                              For Privacy
+                              For PrivacyNotice,
+                              Noticesee instructions.
+                              CLICK    HERE                              Form MO-CRP (Revised 12-2023)
+
+                              Ever served on active duty in the United States Armed Forces?
+Taxation Division                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+Attach to Form MO-PTC or MO-PTS and                              eligible military individuals. A list of all state agency resources and benefits can be
+mail to the Missouri Department of Revenue.                              found at veteranbenefits.mo.gov/state-benefits/.
+                              One Form MO-CRP must be provided for each rental location in which you resided.
+        Form                              Failure to provide landlord information will result in denial or delay of your claim.
+     MO-CRP                2023 Certification of Rent Paid
+
+
+
+1. Social Security Number                              Spouse’s Social Security Number
+
+                             -                  -                              -              -
+                              Line 1
+       Select this box if related to your landlord. If so, explain.
+2. Name (First, Last)
+
+
+
+     Physical Address of Rental Unit (P.O. Box Not Allowed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+3. Landlord’s Name (First, Last)
+
+
+
+     Landlord’s Street Address (Must be completed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+
+4. Landlord’s Phone Number (Must be completed)
+                             From:                              To:
+5. Rental Period During Year (MM/DD/YY)
+                              2023                  (MM/DD/YY)
+                              2023
+
+6. Enter your gross rent paid. Attach a completed Verification of Rent Paid (Form 5674). If you received housing
+   assistance, enter the amount of rent you paid. Note: If you rent from a facility that does not pay property tax,
+                              Line 6
+   you are not eligible for a Property Tax Credit  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6                          . 00
+
+7. Select the appropriate box below and enter the corresponding percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . .                          7                          %        Line 7
+
+
+
+             A. Apartment, House, Mobile Home, or Duplex - 100%                              F. Low Income Housing - 100% (Rent cannot exceed 40% of total
+                              household income.)
+             B. Mobile Home Lot - 100%
+                              G. Shared Residence – If you shared your rent with relatives or friends
+             C. Boarding Home or Residential Care - 50%                              (other than your spouse or children under 18), select the appropriate
+                              box based on the additional person(s) sharing rent:
+             D. Skilled or Intermediate Care Nursing Home - 45%
+                              1 (50%)                  2 (33%)             3 (25%)
+             E. Hotel - 100%; if meals are included - 50%
+
+                              8                      0            Line 8
+8. Net rent paid - Multiply Line 6 by the percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              9                      0            Line 9
+9. Multiply Line 8 by 20%. Enter amount here and on Line 10 of Form MO-PTC or Line 12 of Form MO-PTS  . . . . . . .                              . 00
+                              Back to MO-PTS
+                              *23315010001*
+                              23315010001
+                              ForFor
+                              Privacy
+                              PrivacyNotice  CLICK
+                              Notice, see      HERE
+                              instructions.                              Form MO-CRP (Revised 12-2023)
+
+                              Ever served on active duty in the United States Armed Forces?
+Taxation Division                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+Attach to Form MO-PTC or MO-PTS and                              eligible military individuals. A list of all state agency resources and benefits can be
+mail to the Missouri Department of Revenue.                              found at veteranbenefits.mo.gov/state-benefits/.
+                              One Form MO-CRP must be provided for each rental location in which you resided.
+        Form                              Failure to provide landlord information will result in denial or delay of your claim.
+     MO-CRP                2023 Certification of Rent Paid
+
+
+
+1. Social Security Number                              Spouse’s Social Security Number
+
+                             -                  -                              -              -
+                              Line 1
+       Select this box if related to your landlord. If so, explain.
+2. Name (First, Last)
+
+
+
+     Physical Address of Rental Unit (P.O. Box Not Allowed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+3. Landlord’s Name (First, Last)
+
+
+
+     Landlord’s Street Address (Must be completed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+
+4. Landlord’s Phone Number (Must be completed)
+                             From:                              To:
+5. Rental Period During Year (MM/DD/YY)
+                              2023                  (MM/DD/YY)
+                              2023
+
+6. Enter your gross rent paid. Attach a completed Verification of Rent Paid (Form 5674). If you received housing
+   assistance, enter the amount of rent you paid. Note: If you rent from a facility that does not pay property tax,
+                              Line 6
+   you are not eligible for a Property Tax Credit  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6                          . 00
+
+7. Select the appropriate box below and enter the corresponding percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . .                          7                          %        Line 7
+
+
+
+             A. Apartment, House, Mobile Home, or Duplex - 100%                              F. Low Income Housing - 100% (Rent cannot exceed 40% of total
+                              household income.)
+             B. Mobile Home Lot - 100%
+                              G. Shared Residence – If you shared your rent with relatives or friends
+             C. Boarding Home or Residential Care - 50%                              (other than your spouse or children under 18), select the appropriate
+                              box based on the additional person(s) sharing rent:
+             D. Skilled or Intermediate Care Nursing Home - 45%
+                              1 (50%)                  2 (33%)             3 (25%)
+             E. Hotel - 100%; if meals are included - 50%
+
+                              8                      0            Line 8
+8. Net rent paid - Multiply Line 6 by the percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              9                      0            Line 9
+9. Multiply Line 8 by 20%. Enter amount here and on Line 10 of Form MO-PTC or Line 12 of Form MO-PTS  . . . . . . .                              . 00
+                              Back to MO-PTS
+                              *23315010001*
+                              23315010001
+                              ForFor
+                              Privacy
+                              PrivacyNotice
+                              Notice, CLICK    HERE
+                              see instructions.                              Form MO-CRP (Revised 12-2023)
+
+                              Ever served on active duty in the United States Armed Forces?
+Taxation Division                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+Attach to Form MO-PTC or MO-PTS and                              eligible military individuals. A list of all state agency resources and benefits can be
+mail to the Missouri Department of Revenue.                              found at veteranbenefits.mo.gov/state-benefits/.
+                              One Form MO-CRP must be provided for each rental location in which you resided.
+        Form                              Failure to provide landlord information will result in denial or delay of your claim.
+     MO-CRP                2023 Certification of Rent Paid
+
+
+
+1. Social Security Number                              Spouse’s Social Security Number
+
+                             -                  -                              -              -
+                              Line 1
+       Select this box if related to your landlord. If so, explain.
+2. Name (First, Last)
+
+
+
+     Physical Address of Rental Unit (P.O. Box Not Allowed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+3. Landlord’s Name (First, Last)
+
+
+
+     Landlord’s Street Address (Must be completed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+
+4. Landlord’s Phone Number (Must be completed)
+                             From:                              To:
+5. Rental Period During Year (MM/DD/YY)
+                              2023                  (MM/DD/YY)                              2023
+6. Enter your gross rent paid. Attach a completed Verification of Rent Paid (Form 5674). If you received housing
+   assistance, enter the amount of rent you paid. Note: If you rent from a facility that does not pay property tax,
+                              Line 6
+   you are not eligible for a Property Tax Credit  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6                          . 00
+
+7. Select the appropriate box below and enter the corresponding percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . .                          7                          %        Line 7
+
+
+
+             A. Apartment, House, Mobile Home, or Duplex - 100%                              F. Low Income Housing - 100% (Rent cannot exceed 40% of total
+                              household income.)
+             B. Mobile Home Lot - 100%
+                              G. Shared Residence – If you shared your rent with relatives or friends
+             C. Boarding Home or Residential Care - 50%                              (other than your spouse or children under 18), select the appropriate
+                              box based on the additional person(s) sharing rent:
+             D. Skilled or Intermediate Care Nursing Home - 45%
+                              1 (50%)                  2 (33%)             3 (25%)
+             E. Hotel - 100%; if meals are included - 50%
+
+                              8                      0            Line 8
+8. Net rent paid - Multiply Line 6 by the percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              9                      0            Line 9
+9. Multiply Line 8 by 20%. Enter amount here and on Line 10 of Form MO-PTC or Line 12 of Form MO-PTS  . . . . . . .                              . 00
+
+                              *23315010001*
+                              23315010001
+                              Back to MO-PTS
+
+                              ForFor
+                              Privacy
+                              Privacy Notice  CLICK
+                              Notice, see      HERE
+                              instructions.                              Form MO-CRP (Revised 12-2023)
+
+                              Ever served on active duty in the United States Armed Forces?
+Taxation Division                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+Attach to Form MO-PTC or MO-PTS and                              eligible military individuals. A list of all state agency resources and benefits can be
+mail to the Missouri Department of Revenue.                              found at veteranbenefits.mo.gov/state-benefits/.
+                              One Form MO-CRP must be provided for each rental location in which you resided.
+        Form                              Failure to provide landlord information will result in denial or delay of your claim.
+     MO-CRP                2023 Certification of Rent Paid
+
+
+
+1. Social Security Number                              Spouse’s Social Security Number
+
+                             -                  -                              -              -
+                              Line 1
+       Select this box if related to your landlord. If so, explain.
+2. Name (First, Last)
+
+
+
+     Physical Address of Rental Unit (P.O. Box Not Allowed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+3. Landlord’s Name (First, Last)
+
+
+
+     Landlord’s Street Address (Must be completed)                              Apartment Number
+
+
+
+     City                              State              ZIP Code
+
+
+
+
+4. Landlord’s Phone Number (Must be completed)
+                             From:                              To:
+5. Rental Period During Year (MM/DD/YY)
+                              2023                   (MM/DD/YY)
+                              2023
+
+6. Enter your gross rent paid. Attach a completed Verification of Rent Paid (Form 5674). If you received housing
+   assistance, enter the amount of rent you paid. Note: If you rent from a facility that does not pay property tax,
+                              Line 6
+   you are not eligible for a Property Tax Credit  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6                          . 00
+
+7. Select the appropriate box below and enter the corresponding percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . .                          7                          %        Line 7
+
+
+
+             A. Apartment, House, Mobile Home, or Duplex - 100%                              F. Low Income Housing - 100% (Rent cannot exceed 40% of total
+                              household income.)
+             B. Mobile Home Lot - 100%
+                              G. Shared Residence – If you shared your rent with relatives or friends
+             C. Boarding Home or Residential Care - 50%                              (other than your spouse or children under 18), select the appropriate
+                              box based on the additional person(s) sharing rent:
+             D. Skilled or Intermediate Care Nursing Home - 45%
+                              1 (50%)                  2 (33%)             3 (25%)
+             E. Hotel - 100%; if meals are included - 50%
+
+                              8                      0            Line 8
+8. Net rent paid - Multiply Line 6 by the percentage on Line 7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              9                      0            Line 9
+9. Multiply Line 8 by 20%. Enter amount here and on Line 10 of Form MO-PTC or Line 12 of Form MO-PTS  . . . . . . .                              . 00
+                              Back to MO-PTS
+                              *23315010001*
+                              23315010001
+                              ForFor
+                              Privacy
+                              Privacy Notice  CLICK
+                              Notice, see      HERE
+                              instructions.                              Form MO-CRP (Revised 12-2023)
+
+                              Ever served on active duty in the United States Armed Forces?
+Taxation Division                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all
+Attach to Form MO-PTC or MO-PTS and                              eligible military individuals. A list of all state agency resources and benefits can be
+mail to the Missouri Department of Revenue.                              found at veteranbenefits.mo.gov/state-benefits/.
+       Worksheet for Long-Term Care Insurance Deduction
+
+A. Enter the amount paid for qualified long-term
+   care insurance policy. . . . . . . . . . . . . . . . . . . . A) $__________
+   If you itemized on your federal return and your federal
+   itemized deductions included medical expenses, go to
+   Line B. If not, skip to H.
+B. Enter the amount from Federal
+   Schedule A, Line 4 . . . . . . . . . . . . . . . . . . . . . . B) $__________
+C. Enter the amount from Federal
+   Schedule A, Line 1. . . . . . . . . . . . . . . . . . . . . . . C) $__________
+D. Enter the amount of qualified
+   long-term care included on Line C . . . . . . . . D) $__________
+E. Subtract Line D from Line C . . . . . . . . . . . . . E) $__________             0
+F. Subtract Line E from Line B (if the amount
+                              0
+   is less than zero, enter “0”) . . . . . . . . . . . . . . F) $__________
+G. Subtract Line F from Line A. . . . . . . . . . . . . . G) $__________ 0
+H. Enter Line G (or Line A if you did not
+   have to complete Lines B through G)
+   on Form MO-1040, Line 16 . . . . . . . . . . . . . . . H) $__________
+   Attach a copy of your Federal Form 1040 or 1040-SR (pages 1
+  and 2) and Federal Schedule A (if you itemized your deductions).
+
+
+                              Back to MO-1040, page 2
+
+
+
+
+                              1
+        Form                Qualified Health Insurance Premiums                              Social Security Number
+
+     5695                   Worksheet for MO-A
+                              -             -
+                              Spouse’s Social Security Number
+
+                              -             -
+Complete this worksheet and attach it, along with proof of premiums paid, to Form MO-1040 if you included health insurance premiums paid as an
+itemized deduction or had health insurance premiums withheld from your social security benefits.
+
+
+If you had premiums withheld from your social security benefits, complete Lines 1 through 4 to determine your taxable percentage of social security
+income and the corresponding taxable portion of your health insurance premiums included in your taxable income.
+
+
+  1. Enter the amount from Federal Form 1040 or Federal Form 1040-SR, Line 6a. If $0, skip to Line 6 and enter
+		 your total health insurance premiums paid  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                    1                             . 00
+
+  2. Enter amount from Federal Form 1040 or Federal Form 1040-SR, Line 6b. . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              2                             . 00
+
+  3. Divide Line 2 by Line 1. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    3                         0   %
+                              Yourself (Y)                              Spouse (S)
+ 4. Enter the health insurance premiums withheld from your social
+		 security income . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          4Y                              . 00      4S                             . 00
+                              0                              0
+  5. Multiply the amounts on Line 4Y and 4S by the percentage on Line 3. . . .                              5Y                              . 00      5S                             . 00
+
+ 6. Enter the total of all other health insurance premiums paid, which
+		 were not included on 4Y or 4S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                    6Y                              . 00      6S                             . 00
+                              0                              0
+  7. Add the amounts from Lines 5 and 6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       7Y                              . 00      7S                             . 00
+                              0
+  8. Add the amounts from Lines 7Y and 7S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  8                             . 00
+
+ 9. Divide Line 7Y and 7S by the total found on Line 8. If you itemized
+		 on your federal return and your federal itemized deductions included
+		 health insurance premiums as medical expenses, go to Line 10.
+		 If not, go to Line 15  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           9Y                              0    %        9S                         0   %
+ 10. Enter the amount from Federal Schedule A, Line 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                       10                             . 00
+
+ 11. Enter the amount from Federal Schedule A, Line 4. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                        11                             . 00
+
+ 12. Divide Line 11 by Line 10 (round to full percent) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  12                         0   %
+                              0
+ 13. Multiply Line 8 by percent on Line 12  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             13                             . 00
+                              0
+ 14. Subtract Line 13 from Line 8 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         14                             . 00
+
+ 15. Enter your federal taxable income from Federal Form 1040 or Federal Form 1040-SR, Line 15 . . . . . . . . . . . .                              15                             . 00
+
+16. If you itemized on your federal return and completed Lines 10 through 14 above, enter the amount from
+		 Line 14 or Line 15, whichever is less. If not, enter the amount from Line 8 or Line 15, whichever is less . . . . . .                              16                             . 00
+
+17. Multiply Line 16 by the percentage on Line 9Y and Line 9S.
+		 Enter the amounts on Line 17Y and 17S of this worksheet on Line 13
+                              0                              0
+		 of Form MO-A  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           17Y                              . 00      17S                            . 00
+Ever served on active duty in the United States Armed Forces?                              Back to MO-A, Line 12
+If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all eligible
+                              Form 5695 (Revised 12-2023)
+military individuals. A list of all state agency resources and benefits can be found at
+veteranbenefits.mo.gov/state-benefits/.
+                              For Privacy Notice CLICK HERE
+                              Department Use Only
+               Form         2023 MOST - Missouri’s 529 Education Plan                              (MM/DD/YY)
+
+           5632             Direct Deposit Form - Individual Income Tax
+
+
+
+
+               Social Security Number                              Spouse’s Social Security Number
+
+                              -            -                              -              -
+
+Taxpayer
+               First Name                              M.I.       Last Name                              Suffix
+
+
+
+               Spouse’s First Name                              M.I.       Spouse’s Last Name                              Suffix
+
+
+
+
+               If you want to deposit your refund as a contribution to one or more Missouri MOST 529 Education Plan accounts:
+
+
+
+Requirements
+                  • You must have an open Missouri MOST 529 Education Plan account that is administered by the Missouri Education Program.
+               		 See the contact information below.
+                  • Your total deposit must be at least $25.
+                  • If your overpayment is adjusted and the amount you requested to deposit exceeds your available refund, the Department will
+               		 cancel your deposit and issue a refund to you.
+                  • If your refund is offset to pay another debt, the Department will cancel your deposit.
+
+
+
+
+               Enter the 11-digit MOST 529 account number and the amount you want contributed to each account. (You may contribute to a
+               maximum of four accounts.)
+
+                A) Account Number                              A) Amount
+
+                              -                              . 00
+                B) Account Number                              B) Amount
+
+
+
+529 Account
+                              -                              . 00
+                C) Account Number                              C) Amount
+
+                              -                              . 00
+                D) Account Number                              D) Amount
+
+                              -                              . 00
+                              Total Deposit
+                Add the amounts from Line A through Line D and enter the total deposit amount here
+                and on Form MO-1040, Line 52 or Form MO-1040A, Line 17. . . . . . . . . . . . . . . . . . . . . . .                              . 00
+                              Back to MO-1040, page 4
+                              Contact Information
+     MOST-Missouri’s 529 Education Plan                              Ever served on active duty in the United States Armed Forces?
+     missourimost.org                              If yes, visit dor.mo.gov/military/ to see the services and benefits we offer to all eligible
+                              military individuals. A list of all state agency resources and benefits can be found at
+     Telephone: (888) 414-6678
+                              veteranbenefits.mo.gov/state-benefits/.
+     E-mail: most529@missourimost.org
+
+If you wish to deposit all or a portion of your refund into a Missouri MOST 529 Education Plan, you must include this form with your
+Missouri Individual Income Tax Return.
+                              Form 5632 (Revised 12-2023)
+Taxation Division
+                              *23348010001*
+                              23348010001
+                              Department Use Only
+                              Form                              (MM/DD/YY)
+                             5766               First-Time Home Buyers Bank Worksheet
+
+
+
+
+                             Account Holder                              Social Security
+
+
+
+
+Account Holder Information
+                             Name                              Number
+
+                              Spouse
+                             Spouse                              Social Security
+                             Name                              Number
+
+                              Account Holder’s Address                              City                              State    ZIP Code
+
+
+
+                              Address of Residence Purchased                              City                              State    ZIP Code
+
+
+
+
+Beneficiary Information
+                              Beneficiary
+                             Beneficiary                              Social Security
+                             Name                              Number
+
+                              Beneficiary Address                              City                              State    ZIP Code
+
+
+
+
+                             Financial
+                             Institution                              Account
+
+
+
+
+Financial Institution
+                             Name                              Number
+
+                             Total                              Total
+                             Account                              Account                              Interest
+                             Deposits                              . 00       Withdrawals                              . 00      Earned                              . 00
+                             Account                              Account
+                             Balance                              Balance
+                             January 1                              . 00       December 31                              . 00
+
+
+Military                             Military servicemember with home of record outside of Missouri
+
+
+
+                              Date (MM/DD/YYYY)                              Description                              Amount
+
+
+Expenses
+                              __ __ / __ __ / __ __ __ __                              00
+                              __ __ / __ __ / __ __ __ __                              00
+                              __ __ / __ __ / __ __ __ __                              00
+
+                              First-Time Home Buyer
+
+                             Enter this amount on Form MO-1040, Line 22
+
+
+Deduction
+                             A. Contribution Deduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         A                            . 00
+
+                             Enter this amount on Form MO-1040, Line 22
+
+                             B. Accrued Interest  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    B                            . 00
+                              Back to 1040, page 3
+
+                              Form 5766 (Revised 12-2023)
+

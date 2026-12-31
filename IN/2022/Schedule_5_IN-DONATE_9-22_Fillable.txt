@@ -1,0 +1,64 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2022/Schedule%205%20%26%20IN-DONATE%20%289-22%29%20Fillable.pdf
+SHA-256 of the PDF: cbcf28676f6fa59de7e4f1c0e21c848c5956e9211cace7e75ee6ab35a2d12387
+
+      Schedule 5 / Schedule IN-DONATE               Schedule 5: Credits                              Enclosure
+      Form IT-40, State Form 53998
+      (R13 / 9-22)                              2022             Sequence No. 04
+
+
+Name(s) shown on Form IT-40								                              Your Social Security Number
+
+
+
+
+                              Round all entries
+
+ 1. Indiana state tax withheld: See instructions____________________________________________               1                       .00
+
+ 2. Indiana county tax withheld: See instructions__________________________________________                2                       .00
+
+ 3. Estimated tax paid for 2022: include any extension payment made with Form IT-9_____________            3                       .00
+
+ 4. Unified tax credit for the elderly_____________________________________________________                4                       .00
+
+ 5. Earned income credit: enclose Schedule IN-EIC and enter amount from line A-3______________             5                       .00
+
+ 6. Lake County residential income tax credit_____________________________________________                 6                       .00
+
+ 7. Economic development for a growing economy credit. Enter amount from Schedule IN-EDGE,
+    line 19 (enclose schedule)_________________________________________________________                    7                       .00
+ 8. Economic development for a growing economy retention credit. Enter amount from
+    Schedule IN-EDGE-R, line 19 (enclose schedule)_ _____________________________________                  8                       .00
+
+ 9. Headquarters relocation credit (refundable portion - see instructions)________________________         9                       .00
+
+10. Adoption Credit_________________________________________________________________                    10                         .00
+
+11. 2022 Additional Automatic Taxpayer Refund: See instructions_____________________________            11                         .00
+
+12. Add lines 1 through 11. Enter total here and on Form IT-40, line 12______________ Total Credits     12                         .00
+
+
+
+
+                              Schedule IN-DONATE
+                     Important: The amount on line 2 cannot exceed the amount on Form IT-40/IT-40PNR, line 16.
+
+
+
+ 1. Donations: List fund name, 3-digit code and amount to be donated (see instructions)
+
+    a. Enter fund name                              code no.                 1a                          .00
+
+    b. Enter fund name                              code no.                 1b                          .00
+
+    c. Enter fund name                              code no.                 1c                          .00
+
+ 2. Add lines 1a through 1c. Enter total here and on Form IT-40/IT-40PNR, line 17   Total Donations    2                           .00
+
+
+
+
+                              *23122111694*
+                              23122111694
+

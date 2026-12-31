@@ -1,0 +1,736 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2021/Pub%20EIC%20%2812-21%29.pdf
+SHA-256 of the PDF: 68d304480be794fb41007c7be039390ae74ec846cc59265b4ad8aa85a425e3ea
+
+PUBLICATION EIC
+SP 359
+                              Indiana Earned Income Credit 2021
+(R5 / 12-21)                              For use in preparing 2021 Returns
+
+
+
+
+          DISCLAIMER: This publication is intended to provide nontechnical assistance to the general
+          public. Every attempt has been made to provide information that is consistent with the
+          appropriate statutes, rules, and court decisions. Any information that is inconsistent with current
+          law, regulations, or court decisions is not binding on either the Department or the taxpayer.
+          Therefore, information provided in this publication should serve only as a foundation for further
+          investigation and study of the current law and procedures related to its subject matter.
+Publication EIC: Indiana Earned Income Credit
+
+TABLE OF CONTENTS
+
+
+Introduction                              2
+
+    •    What is the earned income credit (EIC)?
+    •    Table 1. Indiana’s Earned Income Credit in a Nutshell
+    •    What does this publication contain?
+    •    How do I figure Indiana’s EIC?
+    •    Do I need this publication?
+
+
+
+Chapter 1.        Rules If You Have a Qualifying Child                              4
+
+    •    Your child must meet the relationship, age, residency, and joint return tests
+    •    Your child must meet the additional Indiana relationship tests
+         o Difference 1. Indiana foster child definition
+         o Difference 2. Qualifying child of more than one person
+
+
+
+Chapter 2.        Worksheet 1. Investment income;
+                  Worksheet 2. Worksheet for Line 4 of Worksheet 1                              8
+
+    •    You must complete this worksheet(s) if you were sent here from the EIC instructions
+         located in the IT-40/IT-40PNR instruction booklets
+
+
+
+Chapter 3.        Modified adjusted gross income (AGI)
+                  Worksheet 3. Modified AGI                              10
+
+    •    Modified AGI defined
+    •    How to figure your modified AGI
+    •    Worksheet 3. Modified AGI
+         o You must complete Worksheet 3 if you were sent here from the EIC instructions
+           located in the IT-40/IT-40PNR instruction booklets
+
+
+
+Chapter 4.        Definitions and special rules                              13
+
+
+
+
+                              Page 1
+Publication EIC: Indiana Earned Income Credit
+
+Introduction
+
+What is the Earned Income Credit?
+The earned income credit (EIC) is a tax credit for certain people who work and have earned income under
+$47,900. A tax credit usually means more money in your pocket. It reduces the amount of tax you owe. The EIC
+may also give you a refund.
+
+Can I Claim Indiana’s EIC?
+To claim Indiana’s EIC, you must meet certain rules. These rules are summarized in Table 1.
+
+Table 1. Indiana Earned Income Credit in a Nutshell
+                              Second, you must meet all
+ First, you must meet all the rules in the rules in this column if          Third, you must meet the rules
+ this column.                          claiming a child.                    in this column.
+                              Rules if you have a
+           Rules for everyone                              Figuring and claiming the EIC
+                              qualifying child
+ 1. You must have a valid federal      3. Your child must meet the          5. Your Indiana EIC must be
+    earned income credit.                 federal EIC qualifying               reduced by 9 percent (.09) of
+ 2. Your federal AGI, earned income       child age, residency, joint          any alternative minimum tax
+    for 2021 (do not use prior-year       return and relationship              (AMT).
+    earned income), AND modified          tests.                            6. Your Indiana EIC cannot be
+    AGI each must be less than:        4. Your child must meet two             greater than 9% of your federal
+ • $47,900 if you have two or more        additional relationship              EIC.
+    qualifying children.                  tests (which may
+ • $42,100 if you have one qualifying     supersede certain federal
+    child.                              relationship tests).
+ • $15,900 if you do not have a
+    qualifying child.
+
+This publication contains:
+• Rules to determine if you have a qualifying child for Indiana EIC purposes
+• Worksheet 1: Investment Income
+• Worksheet 2: Worksheet For Line 4 of Worksheet 1
+• Worksheet 3: Modified AGI
+• Definitions
+
+How do I figure Indiana’s EIC?
+The instructions to figure Indiana’s EIC are located in the IT-40 and IT-40PNR instruction booklets.
+
+Do I Need This Publication?
+If you were sent here from the EIC instructions found in the IT-40/IT-40PNR instruction booklets, you will
+need to complete Worksheet 1 if:
+• Your investment income is more than $3,650,
+• You filed federal Form 4797 (Sale of Business property), and
+• You were sent here from Step 2 of the IT-40 (IT-40PNR) Indiana EIC instructions.
+
+
+                              Page 2
+Publication EIC: Indiana Earned Income Credit
+
+If you were sent here from the EIC instructions found in the IT-40/IT-40PNR instruction booklets, you will
+need to complete Worksheet 3 if any of the following apply for the tax year:
+• You filed federal Schedule E.
+• You are claiming a loss on federal Form 1040/1040-SR, line 7, and/or Schedule 1, line 3 and/or line 6.
+• You are reporting income or a loss from the rental of personal property not used in a trade or business.
+• You and and/or spouse if married filing jointly received a distribution from a pension, annuity, IRA or
+    Coverdell ESA that is not fully taxable.
+• You reported income on federal Form 1040/1040-SR, Schedule 1, line 8, from federal Form 8814 (relating to
+    election to report child’s interest and dividends).
+
+
+
+
+                              Page 3
+Publication EIC: Indiana Earned Income Credit
+
+Chapter 1. Rules If You Have a Qualifying Child
+
+Your child is a qualifying child if your child meets four tests. The four tests are:
+1. Age,
+2. Residency,
+3. Joint return, and
+4. Relationship.
+
+The first two requirements (age and residency) are identical to the requirements used for federal EIC qualifying
+child determination purposes. For Indiana purposes, a married couple (as defined in IRC § 7703) must file a
+joint federal return to claim the Indiana EIC. A married couple filing separately is not permitted to claim an
+Indiana EIC even if the couple is permitted a federal EIC.
+
+NOTE. If you:
+• have at least one child that meets the definition of a qualifying child;
+• have no qualifying child with a Social Security Number; and
+• you do not have a child who was born and died during the year,
+you will not be considered an individual with no qualifying children for Indiana EIC purposes and you are not
+eligible to claim a credit based on having a qualifying child. You cannot claim the Indiana EIC.
+
+As a rule, for Indiana EIC purposes, you will be able to claim as a qualifying dependent a child who meets the
+age, residency, joint federal return, and relationship EIC tests for federal EIC purposes as long as the child also
+meets the Indiana relationship tests.
+
+How to determine if you have a qualifying child for Indiana EIC purposes
+First, review the age, residency, joint federal return and relationship requirements for federal EIC purposes in either:
+• the federal tax instruction booklet for federal Form 1040/1040-SR, or
+• as found in the federal Publication 596.
+
+If your child does not meet all of these requirements, STOP. You cannot claim this child as a qualifying child for
+Indiana EIC purposes.
+
+If your child meets these requirements, continue.
+
+Additional Indiana Relationship Tests
+In general, most qualifying child relationship requirements for Indiana EIC purposes match the federal EIC
+relationship requirements. However, there are two differences. Read the following carefully to see if your child
+qualifies for Indiana.
+
+Difference 1. Indiana foster child definition.
+The following Indiana definition is different than the federal foster child definition, so please read it carefully.
+
+•   Any child you cared for as your own child and who is (a) your brother, sister, stepbrother, or stepsister; (b)
+    a descendant (such as a child, including an adopted child) of your brother, sister, step-brother, or stepsister;
+    or (c) a child placed with you by an authorized placement agency. For example, if you acted as the parent of
+    your niece or nephew, this child is considered your foster child.
+
+
+                              Page 4
+Publication EIC: Indiana Earned Income Credit
+
+AND
+
+•   The qualifying foster child must live with you for the entire year (except for temporary absences).
+
+Example 1. Your 12 year-old brother lived with you the entire year. If you are eligible to claim him as a
+qualifying child for federal EIC purposes, then you are eligible to claim him for Indiana EIC purposes.
+
+Example 2. The facts are the same as in Example 1, but your brother lived with you for seven months during the
+year. Even though you may be eligible to claim him as a qualifying child for federal EIC purposes, you are not
+eligible to claim him for Indiana EIC purposes as he did not live with you the entire year.
+
+Difference 2. Qualifying child of more than one person.
+Sometimes a child meets the tests to be a qualifying child of more than one person. However, only one person
+can claim the EIC using that child. The paragraphs that follow will help you decide who can claim Indiana’s EIC
+when more than one person has the same qualifying child.
+
+Tiebreaker Rules. The following tiebreaker rules do not apply if the other person is your spouse and you file a
+joint return.
+
+Important. For Indiana EIC purposes, your qualifying child cannot be the qualifying child of another person
+who has a higher modified AGI.
+
+Which person can claim the EIC. If you and someone else have the same qualifying child, the person with the
+higher modified adjusted gross income (AGI) is the only one who may be able to claim Indiana’s EIC using
+that child. The person with the lower modified AGI cannot use that child to claim the EIC. This is true even if
+the person with the higher modified AGI does not claim the EIC or meet all of the rules to claim the EIC. If the
+other person is your spouse and you file a joint return, this rule does not apply. If three or more persons have
+the same qualifying child, the person with the highest modified AGI is the only one who may be able to claim
+the EIC using that child.
+
+Note. For most people modified AGI is the same as federal AGI (federal Form 1040/1040-SR, line 11). Modified
+AGI is explained in detail in Chapter 3. If your qualifying child meets the tests to be a qualifying child of both
+you and any other person and you have the higher modified AGI, you meet this rule. If you do not have the
+higher modified AGI, you cannot claim the qualifying child for Indiana EIC purposes.
+
+Examples. The following examples may help you in determining whether you can claim Indiana’s EIC when you
+and someone else have the same qualifying child.
+
+Example 1. You and your child lived with your parent.
+You and your son lived with your mother all year. You are 25 years old. Your only income was $9,300 from a
+part-time job. Your mother’s only income was $15,000 from her job. Initially, your son is a qualifying child of
+both you and your mother because he meets the age, joint federal return and residency tests for both you and
+your mother. However, because you both have the same qualifying child, only one of you can claim the child
+for Indiana EIC purposes. Because your mother’s modified AGI ($15,000) is more than your modified AGI
+($9,300), only your mother may be able to claim your son as a qualifying child for the Indiana EIC.
+
+
+
+                              Page 5
+Publication EIC: Indiana Earned Income Credit
+
+Example 2. The facts are the same as in Example 1, but your mother also had investment income of $3,900. Your
+mother cannot claim the EIC because her investment income is more than $3,650. Even though your mother
+cannot claim the EIC, you cannot claim your son as a qualifying child for Indiana EIC purposes because your
+mother’s modified AGI is more than yours.
+
+Examples 3 – 5. You and your child lived with another relative.
+
+Example 3.
+You and your sister shared a household for the entire year. You have three young children who lived in the
+household. Your sister does not have any children; however, she cares for your children as if they were her own.
+Your earned income is $15,000; your sister’s earned income is $20,000. Neither of you had any other income.
+The children meet the age and residency tests for both you and your sister. They meet the relationship test for
+you because they are your children. They also meet the relationship test for your sister because they lived with
+her the whole year, she cared for them as if they were her own, and they are her sister’s children. Therefore,
+they qualify as her eligible foster children. Your children are qualifying children of both you and your sister.
+However, because your sister’s modified AGI is higher than yours, she is the only one who may claim them for
+Indiana EIC purposes.
+
+Important. You and your sister cannot split the three qualifying children between you. You cannot claim the
+EIC even though your sister enters the names of only two of the children on her Schedule EIC. (Schedule IN-
+EIC has spaces for the names of only two qualifying children because the EIC is the same amount for two or
+more qualifying children.)
+
+Example 4. You, your spouse, and your 10-year-old son lived together until July 15 of the tax year, when your
+spouse moved out of the household. You and your spouse were divorced in November of the tax year. Your
+modified AGI is $16,000. Your former spouse’s modified AGI is $18,000. Your son is a qualifying child of both
+you and your former spouse because your son lived with each of you for more than half the year and because
+he met the relationship and age tests for both of you. However, because your former spouse’s modified AGI
+($18,000) is more than your modified AGI ($16,000), your former spouse is the only one who may be able to
+claim the EIC for the tax year. You cannot claim the EIC for persons without a qualifying child because your
+modified AGI is $15,900 or more.
+
+Example 5. You and your sister lived together all year. You have a 22-year-old son who lives with you, but is
+currently away from home attending college full time. Your sister has a 4-year-old daughter who lives with
+you and your sister. You care for your niece as you would your own child. Your modified AGI is $16,000. Your
+sister’s modified AGI is $14,000. Both children meet the age and residency tests for both you and your sister.
+Your son meets the age test because he is under 24 and a full-time student. He meets the residency test because
+he is only temporarily away from home while attending college. Your niece meets the relationship test for both
+you and your sister. She meets the test for you as your eligible foster child because she is your sister’s child, she
+lived with you all year, and you cared for her as your own child. Your son meets the relationship test for you but
+not for your sister because she does not care for him as her own child. Your son is a qualifying child for you but
+not for your sister. Your niece could be a qualifying child for both you and your sister. Because your modified
+AGI is higher than your sister’s, only you can claim the EIC using your niece. You can claim the EIC for two
+children. If your sister’s modified AGI were higher than yours, she could claim the EIC using your niece, and
+you could claim the credit using your son. This is so even though you and your sister have the same address and
+share the same household.
+
+
+                              Page 6
+Publication EIC: Indiana Earned Income Credit
+
+Example 6. You and your child lives with someone not related to you.
+You, your 2-year-old son, and your son’s father lived together all year. You and your son’s father are not
+married. Your modified AGI is $18,000. Your son’s father’s modified AGI is $20,000. Your son is a qualifying
+child of both you and his father because he meets the relationship, age, and residency tests for both you and
+his father. Because the father’s modified AGI was more than yours, only he may be able to claim your son for
+Indiana EIC purposes.
+
+What if the person with the highest modified AGI cannot claim the EIC? If you and someone else have the
+same qualifying child, and the other person has the higher modified AGI, then the child is the other person’s
+qualifying child for Indiana’s EIC purposes. You cannot treat the child as a qualifying child to claim Indiana’s
+EIC even if the other person cannot claim Indiana’s EIC.
+
+Example. You and your 8-year-old daughter moved in with your mother two years ago. You are not a qualifying
+child of your mother. Your daughter meets the conditions to be a qualifying child for both you and your
+mother. Your modified AGI for the tax year was $8,000, and your mother’s was $54,000. Because your mother’s
+modified AGI was higher, your daughter is your mother’s qualifying child for Indiana EIC purposes. Since your
+mother’s modified AGI is $47,900 or greater, she is not eligible to claim Indiana’s EIC. You cannot claim an
+Indiana EIC using your child as a qualifying child even though your mother cannot claim the credit.
+
+
+
+
+                              Page 7
+Publication EIC: Indiana Earned Income Credit
+
+
+Chapter 2. Worksheet 1: Investment Income If You Are Filing Federal Form
+1040/1040-SR
+Use this worksheet to figure investment income if you were sent here from Step 2 of the EIC instructions found in the IT-40/IT-40PNR
+instruction booklets.
+
+
+ Interest and Dividends
+
+  1. Enter any amount from Form 1040/1040-SR, line 2b.......................................................................................... 1. _ __________
+
+  2. Enter any amount from Form 1040/1040-SR, line 2a, plus any amount on Form 8814, line 1b. ........................ 2. _ __________
+
+  3. Enter any amount from Form 1040/1040-SR, line 3b.......................................................................................... 3. _ __________
+
+  4. Enter the amount from Form 1040/1040-SR, line 8, that is from Form 8814 if you are filing that form to report your
+     child’s interest and dividend income on your return. (If your child received an Alaska Permanent Fund
+     dividend, use Worksheet 2, on the next page, to figure the amount to enter on this line.).................................. 4. _ __________
+
+Capital Gain Net Income
+
+  5. Enter the amount from Form 1040/1040-SR, line 7. If the amount on that line is a loss,
+     enter -0-.............................................................................................................................. 5. ____________
+
+  6. Enter any gain from Form 4797, Sales of Business Property, line 7. If the amount
+     on that line is a loss, enter -0-. (But, if you completed lines 8 and 9 of Form 4797,
+     enter the amount from line 9 instead.)................................................................................ 6. ____________
+
+  7. Subtract line 6 of this worksheet from line 5 of this worksheet. (If the result is less than zero, enter -0-.).......... 7. _ __________
+
+Royalties and Rental Income from Personal Property
+
+  8. Enter any royalty income included on federal Schedule E, line 23b, plus any income
+     from the rental of personal property shown on Form 1040/1040-SR, Schedule 1, line 8...... 8.____________
+
+  9. Enter any expenses from Schedule E, line 20, related to royalty income, plus any
+     expenses from the rental of personal property deducted on Form 1040/1040-SR, Schedule 1, line 22 ........ 9. _____________
+
+ 10. Subtract the amount on line 9 of this worksheet from the amount on line 8
+     (If the result is less than zero, enter -0-.)............................................................................ 10. ._ __________
+
+ Passive Activities
+
+ 11. Enter the total of any net income from passive activities (such as income
+     included on Schedule E, line 26, 29a (col. (h)), 34a (col. (d)), or 40; or an
+     ordinary gain identified as “FPA” on Form 4797, line 10). (See instructions
+     below for lines 11 and 12.).................................................................................................. 11.____________
+
+ 12. Enter the total of any losses from passive activities (such as losses included
+     on Schedule E, line 26, 29b (col. (g)), 34b (col. (c)), or 40; or an ordinary loss
+     identified as “PAL” on Form 4797, line 10). (See instructions below for lines
+     11 and 12.).......................................................................................................................... 12. ____________
+
+ 13. Combine the amounts on lines 11 and 12 of this worksheet. (If the result is less
+     than zero, enter -0-.)............................................................................................................................................ 13. _ __________
+
+ 14. Add the amounts on lines 1, 2, 3, 4, 7, 10, and 13. Enter the total. This is your Investment Income.............. 14. _ __________
+
+ 15. Is the amount on line 14 more than $3,650?
+     Yes. STOP. You cannot take the credit.
+     No. Go to the Form IT-40 or IT-40PNR instruction booklet (https://www.in.gov/dor/tax-forms/2021-individual-income-taxforms/).
+     Find the instructions for line 5 of Schedule 5: Credits (IT-40PNR Schedule F); go to Step 3 to find out if you can take the credit.
+
+ Instructions for lines 11 and 12. In figuring the amount to enter on lines 11 and 12, do not take into account any royalty income
+ or loss included on line 26 of Schedule E or any income or loss included in your earned income or on line 1, 2, 3, 4, 7, or 10 of this
+ worksheet. To find out if the income on line 26 or line 40 of Schedule E is from a passive activity, see the Schedule E instructions.
+
+
+
+
+                              Page 8
+Publication EIC: Indiana Earned Income Credit
+
+
+                            Worksheet 2: Worksheet for Line 4 of Worksheet 1
+Complete this worksheet only if federal Form 8814 includes an Alaska Permanent Fund dividend.
+
+
+ Note. Fill out a separate Worksheet 2 for each Form 8814.
+
+
+  1. Enter the amount from Form 8814, line 2a.                              1. __________
+
+  2. Enter the amount from Form 8814, line 2b.                              2. __________
+
+  3. Subtract line 2 from line 1.                              3. __________
+
+  4. Enter the amount from Form 8814, line 1a.                              4. __________
+
+  5. Add lines 3 and 4.                              5. __________
+
+  6. Enter the amount of the child’s Alaska Permanent Fund dividend.                              6. __________
+
+  7. Divide line 6 by line 5. Enter the result as a decimal (rounded to at least three places).                        7. __________
+
+  8. Enter the amount from Form 8814, line 12.                              8. __________
+  9. Multiply line 7 by line 8.                              9. __________
+
+ 10. Subtract line 9 from line 8. Enter the result on line 4 of Worksheet 1.                              10.__________
+
+    (If filing more than one Form 8814, enter on line 4 of Worksheet 1 the total of the amounts on line 10 of all Worksheets 2.)
+
+
+
+
+Example. Your 10-year-old child has taxable interest income of $400, an Alaska Permanent Fund dividend
+of $1,000, and ordinary dividends of $1,100, of which $500 are qualified dividends. You choose to report this
+income on your federal return. You enter $400 on line 1a of federal Form 8814, $2,100 ($1,000 plus $1,100) on
+line 2a, and $500 on line 2b. After completing lines 4 through 11, you enter $320 on line 12 of Form 8814 and
+line 8 of Form 1040/1040-SR, Schedule 1. On Worksheet 2, enter $2,100 on line 1, $500 on line 2, $1,600 on line
+3, $400 on line 4, $2,000 on line 5, $1,000 on line 6, 0.500 on line 7, $320 on line 8, $160 on line 9, and $160 on
+line 10. You then enter $160 on line 4 of Worksheet 1.
+
+
+
+
+                              Page 9
+Publication EIC: Indiana Earned Income Credit
+
+Chapter 3. Modified Adjusted Gross Income (AGI)
+
+Your modified AGI must be less than:
+• $47,900 if you have more than one qualifying child,
+• $42,100 if you have one qualifying child, or
+• $15,900 if you do not have a qualifying child.
+
+Before you begin…
+You must have with you your completed federal tax return, Form 1040/1040-SR, including any federal schedules
+you completed.
+
+Modified adjusted gross income (AGI). Modified AGI for most people is the same as the federal AGI. AGI is
+the amount on line 11 of federal Form 1040/1040-SR.
+
+To find your modified AGI, you must add certain amounts to your AGI if you:
+• Claim a loss on federal Schedule C, D, E, or F,
+• Claim a loss from the rental of personal property not used in a trade or business,
+• Received any tax-exempt interest, or
+• Received certain pension, annuity, or individual retirement arrangement (IRA) distributions that were
+    partly nontaxable.
+
+How to figure your modified AGI
+
+Your AGI is the amount on line 11 of your federal Form 1040/1040-SR. To find your modified AGI, you must
+add certain amounts to your AGI, including all or part of certain losses (such as 75% of certain business losses)
+you are claiming on your return. Use Worksheet 3 on the next page to figure your modified AGI.
+
+
+
+
+                              Page 10
+Publication EIC: Indiana Earned Income Credit
+
+
+              Worksheet 3: Modified AGI if you are filing federal Form 1040/1040-SR
+Enter losses as positive amounts (except for lines 7, 8, and 9). For example, if your federal AGI (federal Form 1040/1040-SR, line 11) is $10,000 and
+you have a $1,000 capital loss from the sale of stock (federal Form 1040/1040-SR, line 6), you will enter $10,000 on line 1 of this worksheet and $1,000
+on line 3. If you do not have to enter any other amounts, your modified AGI is $11,000 ($10,000 + $1,000).
+
+   1. Enter the amount from federal Form 1040/1040-SR, line 11.......................................................................................................                             1.____________
+   2. Enter any amount from federal Form 1040/1040-SR, line 2a, plus any amount on
+      Form 8814, line 1b.......................................................................................................................................................................   2.____________
+   3. Enter the amount of any loss claimed on Form 1040/1040-SR, line 7.
+      (If the amount on Form 1040/1040-SR, line 7, is a gain, enter zero.). ........................................................................................                              3.____________
+   4. Enter the nontaxable part of a pension, annuity, or individual retirement arrangement (IRA)
+      distribution (any part of the distribution that you did not report on lines
+      4b and 5b of federal Form 1040/1040-SR), except any amount that is nontaxable because it
+      was a trustee-to-trustee transfer or a roll-over distribution. (Do not enter any amount
+      that was from a Coverdell ESA. See Special instructions for clergy, prison inmates,
+      deferred compensation plans, and Coverdell ESAs, later.).........................................................................................................                           4.____________
+   5. Enter the amount of any loss claimed on federal Form 1040/1040-SR, Schedule 1, line 3. (If the amount on
+      Form 1040/1040-SR, Schedule 1, line 3, is a gain, enter zero.) (See instructions below for line 5.). .... 5._ ____________		
+   6. Enter the amount of any loss claimed on federal Form 1040/1040-SR, Schedule 1, line 6.
+      (If the amount on Form 1040/1040-SR, Schedule 1, line 6, is a gain, enter zero.). ...............................                              6._ ____________		
+   7. Enter the amount of any rental real estate income or loss included on federal
+      Schedule E, line 26. (See instructions below for lines 7, 8, and 9.)........................................................                              7._ ____________		
+   8. Enter the amount from federal Schedule E, line 32.
+      (See instructions below for lines 7, 8, and 9.).........................................................................................                  8._ ____________
+   9. Enter the amount from federal Schedule E, line 40.
+      (See instructions below for lines 7, 8, and 9.).........................................................................................                  9._ ____________		
+ 10. Combine the amounts on lines 7, 8, and 9. If the result is a loss, enter it here.
+     If the result is a gain, enter zero. (See instructions below for line 10.)................................................... 10._ ____________		
+ 11. Add the amounts on lines 5, 6, and 10 of this worksheet. Enter the result............................................. 11._ ____________		
+ 12. Multiply the amount on line 11 of this worksheet by 75% (0.75). Enter the result.. .....................................................................                              12.___________
+ 13. Enter the amount of any loss claimed on federal Schedule E, line 37. .......................................................................................                              13.___________
+
+ 14. Enter any income from the rental of personal property shown on federal Form 1040/1040-SR,
+     Schedule 1, line 8, plus any royalty income included on federal Schedule E, line 4............................... 14. _ ____________
+ 15. Enter any expenses from the rental of personal property deducted on federal Form 1040/1040-SR,
+     Schedule 1, line 26, plus any expenses from federal Schedule E, line 18 related to royalty income...... 15. _ ____________
+ 16. Subtract the amount on line 15 of this worksheet from the amount on line 14.
+     If the result is a loss, enter it here. If the result is a gain, enter zero. ......................................................................................                          16.____________
+ 17. Add the amounts on lines 1, 2, 3, 4, 12, 13, and 16 of this worksheet. Enter the total.....................................                              Modified AGI 17.____________
+       If you have:
+       • 2 or more qualifying children, is line 17 less than $47,900?
+       • 1 qualifying child, is line 17 less than $42,100?
+       • No qualifying children, is line 17 less than $15,900?
+
+       Yes. Go to the Form IT-40 or IT-40PNR instruction booklet (https://www.in.gov/dor/tax-forms/2021-individual-income-tax-forms/). Find the
+       instructions for line 5 of Schedule 5: Credits (IT-40PNR Schedule F). Enter the amount from line 17 on Step 5, line 1, Box A, and continue to
+       Step 6 to find out if you can take the credit.
+       No. Stop. You cannot take the credit.
+ Line 5 instructions. If you have a business loss on line 3 of federal Form 1040/1040-SR, Schedule 1, enter the amount of the loss on line 5 of this
+ worksheet. Do this even if that loss amount is the result of combining gains and losses from more than one federal Schedule C.
+
+ Example. You have two federal Schedules C. One shows a $2,000 gain. The other shows a $10,000 loss. You enter the net loss of $8,000 on line 3
+ of federal Form 1040/1040-SR, Schedule 1, and on line 5 of this worksheet.
+
+ Lines 7, 8, and 9 instructions. These lines are an exception to the rule that all amounts on the worksheet must be positive amounts. On these lines,
+ enter any loss by enclosing it in parentheses.
+
+ Line 10 instructions. Combine the amounts on lines 7, 8, and 9 to arrive at the amount on line 10. For example, if you enter $2,000 on line 7, $1,000
+ on line 8, and a -$3,600 loss on line 9, enter the loss of $600 as a positive figure on line 10. But if the result of combining lines 7, 8, and 9 is a gain,
+ enter zero. For example, if you enter $2,000 on line 7, $1,000 on line 8, and a -$2,500 loss on line 9, enter zero on line 10.
+
+                              Page 11
+Publication EIC: Indiana Earned Income Credit
+
+Your modified AGI must be less than:
+• $47,900 if you have more than one qualifying child,
+• $42,100 if you have one qualifying child, or
+• $15,900 if you do not have a qualifying child.
+
+Important. If your modified AGI is too great, STOP. You cannot claim the EIC. You do not need to read the
+rest of this publication. You can go back and finish the rest of your tax return.
+
+
+
+
+                              Page 12
+Publication EIC: Indiana Earned Income Credit
+
+Chapter 4. Definitions and Special Rules (listed in alphabetical order)
+
+Adopted child. An adopted child is always treated as your own child. The term “adopted child” includes a child
+who was lawfully placed with you for legal adoption, even if the adoption is not final.
+
+Birth or death of child. A child who was born or died during the year is treated as having lived with you for all
+of the tax year if your home was the child’s home the entire time he or she was alive during the year.
+
+         Important. If your child was born and died during the tax year, and you do not have an SSN for the
+         child, you cannot file your Indiana tax return electronically. You must enclose a copy of the child’s birth
+         certificate, death certificate and/or hospital records when you file. The document must show the child
+         was born alive.
+
+Children of divorced or parents who lived apart. See Chapter 1. Rules If You Have a Qualifying Child for
+details concerning how to determine you may claim the child for Indiana EIC purposes.
+
+Church employees. A church employee means an employee (other than a minister or member of a religious
+order) of a church or qualified church-controlled organization that is exempt from employer Social Security and
+Medicare taxes. Determine how much of the amount on federal Form 1040/1040-SR, line 1, was also reported on
+federal Schedule SE, Section B, line 5a. Subtract that amount from the amount on federal Form 1040/1040-SR,
+line 1, and enter the result in the first space of Step 6, line 2. Be sure to answer “Yes” to question 1 in Step 6.
+
+Claim for refund. A claim for refund is a federal return filed only to get a refund of withheld income tax or
+estimated tax paid. A federal return is not a claim for refund if the EIC or any other similar refundable credit is
+claimed on it.
+
+Clergy. The following instructions apply to ministers, members of religious orders who have not taken a vow of
+poverty, and Christian Science practitioners. If you are filing federal Schedule SE and the amount on line 2 of
+that schedule includes an amount that was also reported on federal Form 1040/1040-SR, line 1;
+1. Determine how much of the amount on federal Form 1040/1040-SR, line 1, was also reported on federal
+    Schedule SE, Section A, line 2, or Section B, line 2.
+2. Subtract that amount from the amount on federal Form 1040/1040-SR, line 1. Enter the result in the first
+    space of Step 6, line 2.
+3. Be sure to answer “yes” to question 1 in Step 6.
+
+Combat pay, nontaxable. If you were a member of the U.S. Armed Forces who served in a combat zone, certain
+pay is excluded from your income.
+• If you included your combat pay when figuring your federal EIC, then enter the same amount in Step 6, line 2.
+• If you did not include it when figuring your federal EIC, then do not enter any amount in Step 6, line 2.
+
+Exception to “time lived with you” condition. A child is considered to have lived with you for all of the tax
+year if the child was born or died during the year and your home was this child’s home for the entire time he or
+she was alive during the year. Temporary absences, such as for school, vacation, medical care, or detention in a
+juvenile facility, count as time lived at home. If your child is presumed to have been kidnapped by someone who
+is not a family member, see Indiana’s Pub. EIC to find out if that child is a qualifying child for the EIC. If you
+were in the military stationed outside the United States, see Members of the military.
+
+
+                              Page 13
+Publication EIC: Indiana Earned Income Credit
+
+Federal Form 4797 filers. If the amount on Form 1040/1040-SR, line 7, includes an amount from federal Form
+4797, you must use Worksheet 1 in Indiana’s Pub. EIC to see if you can take the EIC. Otherwise, STOP; you
+cannot take the EIC.
+
+Foster child.
+• Any child you cared for as your own child and who is (a) your brother, sister, stepbrother, or stepsister; (b)
+   a descendant (such as a child, including an adopted child) of your brother, sister, step­brother, or stepsister;
+   or (c) a child placed with you by an autho­rized placement agency. For example, if you acted as the parent of
+   your niece or nephew, this child is considered your foster child.
+• The qualifying foster child must live with you for the entire year (except for temporary absences).
+
+Grandchild. For the EIC, this means any descendant of your son, daughter, or adopted child. For example, a
+grandchild includes your great-grandchild, great-great-grand child, etc.
+
+Kidnapped child. A kidnapped child is treated as living with you for more than half of the year if the child lived
+with you for more than half the part of the year before the date of the kidnapping. The child must be presumed
+by law enforcement authorities to have been kidnapped by someone who is not a member of your family or
+the child’s family. This treatment applies for all years until the child is returned. However, the last year this
+treatment can apply is the earlier of:
+1. The year there is a determination that the child is dead, or
+2. The year the child would have reached age 18.
+
+Married child. A child who was married at the end of the tax year is a qualifying child only if (a) you can claim
+him or her as your dependent on Schedule 3, line 2 (of Form IT-40) or Schedule D, line 3 (of Form IT-40PNR),
+or (b) you could have claimed him or her as your dependent except for the special rule for Children of divorced
+or parents who lived apart.
+
+Members of the military. U.S. military personnel stationed outside the United States on extended active duty
+are considered to live in the United States during that duty period for purposes of the EIC. Extended active
+duty is military duty ordered for an indefinite period or a period of more than 90 days. Once you begin serving
+extended active duty, you are considered to be on extended active duty even if you do not serve more than
+90 days.
+
+Permanently and totally disabled. A person is permanently and totally disabled if, at any time during the tax
+year, the person could not engage in any substantial gainful activity because of a physical or mental condition
+and a doctor has determined that this condition (a) has lasted or can be expected to last continuously for at least
+a year, or (b) can be expected to lead to death.
+
+Qualifying child of more than one person. If the child meets the conditions to be a qualifying child of more
+than one person, only the person who had the highest modified adjusted gross income (MAGI) for the tax year
+may treat that child as a qualifying child. The other person(s) cannot take the EIC for people who do not have a
+qualifying child. If the other person is your spouse and you are filing a joint return, this rule does not apply.
+
+
+
+
+                              Page 14
+Publication EIC: Indiana Earned Income Credit
+
+If you have the highest MAGI, this child is your qualifying child. The child must have a Social Security number
+unless the child was born and died during the year. If you do not have the highest MAGI, STOP; you cannot
+take the EIC.
+
+    Example. You and your 8-year-old daughter moved in with your mother in 2019. You are not a qualifying
+    child of your mother. Your daughter meets the conditions to be a qualifying child for both you and your
+    mother. Your MAGI for the tax year was $8,000 and your mother’s was $14,000. Because your mother’s
+    MAGI was higher, your daughter is your mother’s qualifying child for EIC purposes. You cannot figure an
+    EIC using your child as a qualifying child, even if your mother does not claim the credit.
+
+Scholarship or fellowship grants not reported on a Form W-2. A scholarship or fellowship grant that was not
+reported to you on a Form W-2 is not considered earned income for the earned income credit.
+
+School defined. A school can be an elementary school, junior or senior high school, college, university, or
+technical, trade, or mechanical school. However, on-the-job training courses, correspondence schools, and
+schools offering courses only through the Internet do not count as schools for the EIC.
+
+Social Security Number. Your child must have a valid Social Security number (SSN) unless the child was born
+and died during the year. If your dependent child was born and died during the year and you do not have an SSN
+for the child, you will be able to claim the child for purposes of claiming Indiana’s earned income credit as long as
+all the other requirements have been met. For more information, see the instructions on Schedule IN-EIC.
+
+Student defined. A student is a child who, during any five months of the tax year was enrolled as a full-time
+student at a school that has a regular teaching staff, course of study, and regular student body at the school,
+or took a full-time, on-farm training course given by a school or a state, county, or local government agency.
+A school does not include a technical, trade or mechanical school. It does not include an on-the-job training
+course, correspondence school, or school offering courses only through the Internet. A full-time student is a
+student who is enrolled for the number of hours or courses the school considers to be full-time attendance.
+
+Temporary absences. Count time that you or your child is away from home on a temporary absence due to a
+special circumstance as time the child lived with you. Examples of a special circumstance include illness, school
+attendance, business, vacation, military service, and detention in a juvenile facility.
+
+Vocational high school students. Students who work in co-op jobs in private industry as a part of a school’s
+regular course of classroom and practical training are considered full-time students.
+
+
+
+
+                              Page 15
+Publication EIC: Indiana Earned Income Credit
+
+Index
+
+A
+Adopted child...........................................................................................................................................................13
+Alaska Permanent Fund dividends. ........................................................................................................................9
+Armed forces. .................................................................................................................................................... 13, 14
+
+C
+Child:
+   Birth or death of. ...............................................................................................................................................13
+   Foster child.................................................................................................................................................... 4, 14
+   Married child. ....................................................................................................................................................14
+Clergy. .......................................................................................................................................................................13
+Combat zone pay. ....................................................................................................................................................13
+
+F
+Foster child. ......................................................................................................................................................... 4, 14
+
+I
+Investment income....................................................................................................................................................8
+
+K
+Kidnapped child.......................................................................................................................................................14
+
+M
+Military: Combat pay. .............................................................................................................................................13
+Modified adjusted gross income..................................................................................................................5, 10-12
+
+Q
+Qualifying child................................................................................................................................................... 4 – 7
+
+R
+Relationship tests. ............................................................................................................................................... 4 – 7
+
+S
+Social Security number. ..........................................................................................................................................15
+Student. .....................................................................................................................................................................15
+
+T
+Tiebreaker rules. ........................................................................................................................................................5
+
+W
+Worksheet 1................................................................................................................................................................8
+Worksheet 2................................................................................................................................................................9
+Worksheet 3..............................................................................................................................................................11
+
+
+
+                              Page 16
+

@@ -1,0 +1,29 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IA/2022/2022IA1040_InterimPage.pdf
+SHA-256 of the PDF: b699daef33bbc7faded62c5f5e1c01a69506f7ab73bcea225a03162157dd9f2e
+
+Electronic Filing Options
+Over 90% of Iowans filed their income tax returns electronically last year. Consider filing electronically
+and receive your refund sooner.
+                              Continue to Electronic Filing Options
+
+
+IA 1040 Return - Fillable Version
+The fillable IA 1040 does the math for you and automatically creates a computer generated barcode on
+the return. The barcode allows the return to process faster than a handwritten paper return.
+Because the computer generates the barcode, all entries on the fillable IA 1040 must be made on the
+computer before the return is printed.
+* NOTE: To display the form correctly, first DOWNLOAD the file then open in Adobe
+If you need to make changes to the return, update the fillable form and reprint. All information keyed
+into the form is reflected in the barcode. Any information written on the return after it is printed will not
+be reflected in the barcode and will slow the process.
+Print two copies of the return: one for your records and one to mail in.
+                              Continue to IA 1040 Return - Fillable Version
+
+
+IA 1040 Return – Blank form
+Use this form if you would like to enter data on the return yourself.
+Consider using the fillable version instead. It automatically computes the return for you and creates a
+computer generated barcode on the return. The barcode allows the return to process faster and more
+accurately than a handwritten paper return.
+                              Continue to IA 1040 Return - Print Version
+

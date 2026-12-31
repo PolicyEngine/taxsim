@@ -1,0 +1,128 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2021/154%20-%202021.pdf
+SHA-256 of the PDF: 3c4e998937625bd69e284f409a03eee7b30095de0671d36b641ac03ad90f36a1
+
+              Form                              Indiana Full-Year Resident
+            IT-40
+          State Form 154
+                              2021                Individual Income Tax Return
+                              Due April 18, 2022
+
+           (R20 / 9-21)          If filing for a fiscal year, enter the dates (see instructions) (MM/DD/YYYY):
+                              Place “X” in box
+                              from                              to:		                              if amending
+
+   Your Social                              Spouse’s Social
+   Security Number                              Security Number
+
+                              Place “X” in box if applying for ITIN                            Place “X” in box if applying for ITIN
+   Your first name                              Initial   Last name                              Suffix
+
+
+   If filing a joint return, spouse’s first name    Initial   Last name                              Suffix
+
+
+   Present address (number and street or rural route)
+                              Place “X” in box if you are
+                              married filing separately.
+   City                              State               Zip/Postal code
+
+
+   Foreign country 2-character code (see instructions)
+
+
+
+
+   Enter below the 2-digit county code numbers (found on the back of Schedule CT-40) for the county where you lived and
+   worked on January 1, 2021.
+   County where               County where                         County where              County where
+   you lived                  you worked                           spouse lived              spouse worked
+
+                              Round all entries
+ 1. Enter your federal adjusted gross income from your federal
+    income tax return, Form 1040 or Form 1040-SR, line 11______________________ Federal AGI                      1                          .00
+
+ 2. Enter amount from Schedule 1, line 7, and enclose Schedule 1_________ Indiana Add-Backs                      2                          .00
+
+ 3. Add line 1 and line 2_____________________________________________________________                           3                          .00
+
+ 4. Enter amount from Schedule 2, line 12, and enclose Schedule 2________ Indiana Deductions                     4                          .00
+
+ 5. Subtract line 4 from line 3_________________________________________________________                         5                          .00
+
+ 6. You must complete Schedule 3. Enter amount from Schedule 3, line 6,
+    and enclose Schedule 3 _______________________________________ Indiana Exemptions                            6                          .00
+
+ 7. Subtract line 6 from line 5_____________________________ Indiana Adjusted Gross Income   7                              .00
+ 8. State adjusted gross income tax: multiply line 7 by 3.23% (.0323)
+    (if answer is less than zero, leave blank)_____________________ 8                    .00
+ 9. County tax. Enter county tax due from Schedule CT-40
+    (if answer is less than zero, leave blank)_____________________ 9                    .00
+
+10. Other taxes. Enter amount from Schedule 4, line 4 (enclose sch.)		 10                              .00
+
+11. Add lines 8, 9 and 10. Enter total here and on line 15 on the back____________ Indiana Taxes              11                            .00
+
+
+
+                              *15121111694*
+                              15121111694
+12. Enter credits from Schedule 5, line 10 (enclose schedule)____         12                          .00
+
+13. Enter offset credits from Schedule 6, line 8 (enclose schedule)       13                          .00
+
+14. Add lines 12 and 13 _______________________________________________ Indiana Credits                        14            .00
+
+15. Enter amount from line 11_ __________________________________________ Indiana Taxes                         15           .00
+
+16. If line 14 is equal to or more than line 15, subtract line 15 from line 14 (if smaller, skip to line 23)    16           .00
+
+17. Enter donations from Schedule IN-DONATE (enclose schedule); cannot be greater than line16                   17           .00
+
+18. Subtract line 17 from line 16___________________________________________Overpayment                        18            .00
+
+19. Amount from line 18 to be applied to your 2022 estimated tax account (see instructions).
+
+     Enter your county code               county tax to be applied__ $     a                          .00
+
+     Spouse’s county code                 county tax to be applied__ $     b                          .00
+     Indiana adjusted gross income tax to be applied__________ $            c                         .00
+
+     Total to be applied to your estimated tax account (a + b + c; cannot be more than line 18)_ ____          19d           .00
+
+20. Penalty for underpayment of estimated tax from Schedule IT-2210 or IT-2210A _____________                   20           .00
+
+21. Refund: Line 18 minus lines 19d and 20. Note: If less than zero, see line 23 ____ Your Refund              21            .00
+
+22. Direct Deposit (see instructions)
+
+     a. _ Routing Number
+
+     b. _ Account Number
+
+     c. Type:         Checking         Savings         Hoosier Works MC
+
+     d. Place an “X” in the box if refund will go to an account outside the United States
+
+23. If line 15 is more than line 14, subtract line 14 from line 15. Add to this any amount on line 20
+    (see instructions)______________________________________________________________                            23           .00
+
+24. Penalty if filed after due date (see instructions)_______________________________________                   24           .00
+
+25. Interest if filed after due date (see instructions)_______________________________________                  25           .00
+
+26. Amount Due: Add lines 23, 24 and 25_ _____________________________ Amount You Owe                           26           .00
+    Do not send cash. Please make your check or money order payable to:
+    Indiana Department of Revenue. Credit card payers must see instructions.
+
+Sign and date this return after reading the Authorization statement on Schedule 7. You must enclose Schedule 7.
+
+_____________________________________________________                          __________________________________________________
+Your Signature                             Date                              Spouse’s Signature                        Date
+
+• If enclosing payment mail to: Indiana Department of Revenue, P.O. Box 7224, Indianapolis, IN 46207-7224.
+• Mail all other returns to: Indiana Department of Revenue, P.O. Box 40, Indianapolis, IN 46206-0040.
+
+
+                              *15121121694*
+                              15121121694
+

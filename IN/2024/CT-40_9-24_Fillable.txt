@@ -1,0 +1,102 @@
+Source: https://taxsim.nber.org/historical_state_tax_forms/IN/2024/CT-40%20%289-24%29%20Fillable.pdf
+SHA-256 of the PDF: 5398bd554dd786d64395e9365f8dda599002392f2edb03e9ff443dddcd6f82a0
+
+       Schedule CT-40                              Indiana Department of Revenue                              Enclosure
+       Form IT-40
+       State Form 47907
+                              County Tax Schedule for                         2024                Sequence No. 07
+       (R23 / 9-24)                              Full-Year Indiana Residents
+
+Name(s) shown on Form IT-40                              Your Social Security Number
+
+
+
+
+ 1. Enter the amount from IT-40, line 7. Note: If both you and
+    your spouse lived in the same county on January 1, enter the                  Column A – Yours                Column B – Spouse’s
+    entire amount from Form IT-40, line 7 on line 1A
+    (do not complete Column B). See instructions_____________                1A                      .00     1B                     .00
+
+ 2. Enter the county tax rate from the chart on the back of this
+    schedule for the county where you lived on Jan. 1, 2024____              2A .                            2B .
+
+ 3. Multiply line 1 by the rate on line 2 (leave blank if less than zero)_   3A                      .00     3B                     .00
+
+ 4. Add lines 3A and 3B. Enter the total here. Perry County residents: If you live in Perry
+    County and worked in the Kentucky counties of Breckinridge, Hancock or Meade, you must
+    complete lines 5 and 6. Otherwise, enter the total here and on line 7 below (see instructions)_____       4                     .00
+
+ 5. Enter the amount of income that was taxed by certain Kentucky localities (see instructions)______         5                     .00
+
+ 6. Multiply line 5 by the rate for Perry County. See County Rate Chart and enter total here_________         6                     .00
+
+ 7. Enter total of line 4 minus line 6. Enter this amount on line 9 of Form IT-40___________________          7                     .00
+
+
+
+
+                              *16624111694*
+                              16624111694
+(R23 / 9-24)
+                         2024 Indiana County Income Tax Rates and County Codes
+*These rates have changed from last year’s chart.
+
+   County Code #         County Name        County Tax Rate    County Code #        County Name        County Tax Rate
+        01            Adams                .016*                    51           Martin               .025
+        02            Allen                .0159*                   52           Miami                .0254
+        03            Bartholomew          .0175                    53           Monroe               .02035
+        04            Benton               .0179                    54           Montgomery           .0265
+        05            Blackford            .025*                    55           Morgan               .0272
+        06            Boone                .017                     56           Newton               .01
+        07            Brown                .025234                  57           Noble                .0175
+        08            Carroll              .022733                  58           Ohio                 .02*
+        09            Cass                 .0295                    59           Orange               .0175
+        10            Clark                .02                      60           Owen                 .025
+        11            Clay                 .0235                    61           Parke                .0265
+        12            Clinton              .0265*                   62           Perry                .014
+        13            Crawford             .0165*                   63           Pike                 .012*
+        14            Daviess              .015                     64           Porter               .005
+        15            Dearborn             .014*                    65           Posey                .0145*
+        16            Decatur              .024875*                 66           Pulaski              .0285
+        17            DeKalb               .0213                    67           Putnam               .023*
+        18            Delaware             .015                     68           Randolph             .03
+        19            Dubois               .012                     69           Ripley               .0238*
+        20            Elkhart              .02                      70           Rush                 .021
+        21            Fayette              .026325*                 71           St. joseph           .0175
+        22            Floyd                .0139*                   72           Scott                .0216
+        23            Fountain             .021                     73           Shelby               .016
+        24            Franklin             .017*                    74           Spencer              .008
+        25            Fulton               .0273*                   75           Starke               .0171
+        26            Gibson               .009                     76           Steuben              .0199*
+        27            Grant                .0255                    77           Sullivan             .017
+        28            Greene               .0215                    78           Switzerland          .0125
+        29            Hamilton             .011                     79           Tippecanoe           .0128
+        30            Hancock              .0194                    80           Tipton               .026
+        31            Harrison             .01                      81           Union                .02
+        32            Hendricks            .017                     82           Vanderburgh          .0125*
+        33            Henry                .01855*                  83           Vermillion           .015
+        34            Howard               .0195*                   84           Vigo                 .02
+        35            Huntington           .0195                    85           Wabash               .029
+        36            Jackson              .021                     86           Warren               .0212
+        37            Jasper               .02864                   87           Warrick              .01
+        38            Jay                  .0245                    88           Washington           .02
+        39            Jefferson            .0103*                   89           Wayne                .0125
+        40            Jennings             .025                     90           Wells                .021
+        41            Johnson              .014                     91           White                .0232
+        42            Knox                 .017                     92           Whitley              .016829
+        43            Kosciusko            .01
+        44            LaGrange             .0165              State   Certain           State     Certain
+        45            Lake                 .015               Code    States            Code      States
+        46            LaPorte              .0145               94     Illinois           98       Pennsylvania
+        47            Lawrence             .0175
+                              95     Kentucky           99       Wisconsin
+        48            Madison              .0225
+        49            Marion               .0202               96     Michigan           00       All Other States
+        50            Marshall             .0125               97     Ohio
+
+
+
+
+                              *24100000000*
+                              24100000000
+

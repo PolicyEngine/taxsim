@@ -468,7 +468,8 @@ c blindness.
 c "If your standard deduction was limited, enter the amount
 c allowed on your federal return": IRC 63(c)(5), a filer whom
 c somebody else claims. It is the federal year's (option 79).
-c The limit began in 1987.
+c zbrack begins in 1987. Beside an earlier federal year (option 79)
+c the full amount stays, though dependents had other limits then.
       if(d(105).gt.0d0.and.iyr.ge.1987) then
          allowed=c(177)-ageadd(min(iyr,2025))*(d(9)+d(10))
          if(allowed.lt.zbrack(nf,iyr)/sep) utexempt=allowed

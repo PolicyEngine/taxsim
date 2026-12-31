@@ -20,5 +20,6 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,psemp,depx,age1,opt1,opt1v,opt
 10,2024,45,5,40,0,0,27000,0,1,10,51,2,0,0
 # A dependent of 2025 with option 51 at 2: 15749.99 x .045 = 708.7496.
 11,2025,45,8,19,0,0,15749.99,0,0,0,51,2,0,0
-# Federal 1975 has no limit for dependents: Utah's 2022 amount, 12950.
+# Beside a federal year before 1987 the full amount of 2022 stays,
+# 12950, as before. Dependents had other limits then.
 12,1975,45,8,19,0,0,10000,0,0,0,79,47,0,0

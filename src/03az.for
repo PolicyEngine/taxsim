@@ -361,7 +361,8 @@ c after 1989 no longer indexes
              endif                                                              
 20        continue
 c A.R.S. 43-1072 limits the credit to property tax paid.
-          prtax=max(d51,.15*d(160))
+          prtax=max(merge(0d0,d51,int(extnd(49)).eq.51),
+     &              .15d0*d(160))
 c Alimony is in AGI, where household income starts (A.R.S.
 c 43-1072(H)(6)(a)).
           other=max(0d0,d(21))
@@ -584,7 +585,6 @@ c Undo what federal 2020 left out: line 10b and unemployment.
       ui=c(78)
       if(int(d(101)).eq.2020.and.i49.ne.82) ui=d(82)
       sui=min(d(180),ui)
-      if(i49.eq.180) sui=0d0
       shift=fedchr+ui-c(78)
 c The Social Security base limits the self-employment tax.
       if(c(175).gt.0d0.and.extnd(87).le.0d0) then
@@ -802,6 +802,18 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c nlaw restored the input. Omit it again in statax's private
+c copy and rebuild household income before testing credits.
+c A share alone leaves the couple's total and split intact.
+      i49=int(extnd(49))
+      if((i49.ge.11.and.i49.le.99.and.i49.ne.85.and.i49.ne.86)
+     &   .or.any(i49.eq.[124,160,211,212,213,214,215])) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.82) d(180)=0d0
+         d(159)=hhincome(d)
+      endif
 c A.R.S. 43-1022(22). Assume assets acquired after 2011.
 c Form 140 excludes short-term gains and losses from the worksheet.
       cgfrac=0d0
@@ -936,7 +948,8 @@ c refundable property tax credit
       pens=d(72)+d(20)+d(91)                                           
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
-          prtax=max(d51,.15*d(160))
+          prtax=max(merge(0d0,d51,int(extnd(49)).eq.51),
+     &              .15d0*d(160))
           hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
      &       d(211)+d(212)+d(20)+d(72)+d(82)
           if(d(7).eq.2.or.d(8).gt.0) then 

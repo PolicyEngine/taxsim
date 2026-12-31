@@ -230,7 +230,13 @@ c Alaska, Delaware, Montana, New Hampshire and Oregon have no state
 c sales tax. Their coefficients are zero, and exp(0) would be $1.
       if(x(1,is,iy).eq.0d0.and.x(2,is,iy).eq.0d0) return
       hy = comnew(2)+data(91)-comnew(79)+data(41)                               
-      dhy = (xndxa(iy)/xndxa(lawyr))*hy                                         
+c After nlaw restores omitted benefits or transfers, keep them
+c out of the sales tax carried into the next deduction trial.
+      if(is.eq.3.or.is.eq.12) then
+         if(int(extnd(49)).eq.91) hy=comnew(2)-comnew(79)+data(41)
+         if(int(extnd(49)).eq.41) hy=comnew(2)+data(91)-comnew(79)
+      endif
+      dhy = (xndxa(iy)/xndxa(lawyr))*hy
       if(hy.gt.0.and.data(7)+data(8).gt.0.) then                                
         saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+                            
      &                x(3,is,iy)*log(data(8)+data(7)))                          

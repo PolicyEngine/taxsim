@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,opt1,opt1v,opt2,opt2v
+# 2004 HRS 235-55.6. Each spouse earns the $2400 expense cap.
+# $4800 - 3 x $1040 - $1900 < 0. General and low-income credits
+# give 3 x ($1 + $35). Care adds 25% x $2400 = $600.
+# Shares leave -708.0000. Without wages or care, -108.0000.
+1,2004,12,2,40,40,1,6,2400,2400,2400,49,85,30,1
+2,2004,12,2,40,40,1,6,2400,2400,2400,49,86,30,1
+3,2004,12,2,40,40,1,6,2400,2400,2400,0,0,30,1
+4,2004,12,2,40,40,1,6,2400,2400,2400,49,11,30,1
+5,2004,12,2,40,40,1,6,2400,2400,2400,49,64,30,1

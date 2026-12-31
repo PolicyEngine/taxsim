@@ -1,0 +1,1 @@
+Hawaii and Arizona, 1977–2025: option 49 now leaves omitted amounts out of state deductions and credits and keeps both spouses’ earnings when only a share is named. Counting omitted income could raise tax, while counting omitted expenses could lower it.

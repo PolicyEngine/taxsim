@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,proptax,rentpaid,opt1,opt1v,opt2,opt2v
+# 2024 Hawaii N-311 and Schedule X. No taxable income or EIC.
+# 1-2 omitted rent leaves only the $220 food credit = -220.0000.
+# 3-4 rent over $1000 adds 2 x $50 for age 68 = -320.0000.
+1,2024,12,1,68,0,0,0,0,0,0,1000.01,49,160,88,1
+2,2024,12,1,68,0,0,0,0,0,0,0,0,0,88,1
+3,2024,12,1,68,0,0,0,0,0,0,1000.01,0,0,88,1
+4,2024,12,1,68,0,0,0,0,0,0,1000.01,49,11,88,1
+# Arizona 140PTC. With wages or UI omitted, income is zero.
+# 5-6 $502 property credit plus 2 x $25 excise = -552.0000.
+# 7-8 one share leaves $6000, above $5500 = -50.0000.
+# 9-10 omitted property tax leaves only $25 excise = -25.0000.
+5,2024,3,2,68,68,3000,3000,0,0,800,0,49,11,88,1
+6,2024,3,2,68,68,0,0,3000,3000,800,0,49,82,88,1
+7,2024,3,2,68,68,3000,3000,0,0,800,0,49,86,88,1
+8,2024,3,2,68,68,0,0,3000,3000,800,0,49,180,88,1
+9,2023,3,1,68,0,0,0,0,0,800,0,49,51,88,1
+10,2024,3,1,68,0,0,0,0,0,800,0,49,51,88,1

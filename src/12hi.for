@@ -736,6 +736,17 @@ c Every credit left here is paid out.
       subroutine hitax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+c nlaw restored the input. Omit it again in statax's private
+c copy, including the shares of a total, never a share alone.
+      i49=int(extnd(49))
+      if((i49.ge.11.and.i49.le.99.and.i49.ne.85.and.i49.ne.86)
+     &   .or.any(i49.eq.[124,160,211,212,213,214,215])) then
+         d(i49)=0d0
+         if(i49.eq.11) d(85:86)=0d0
+         if(i49.eq.17) d(216)=0d0
+         if(i49.eq.82) d(180)=0d0
+      endif
       if(law.le.2022) then
          call hitax77(d,c,statax,law)
       else

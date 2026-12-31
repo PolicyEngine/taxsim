@@ -131,12 +131,20 @@ c tax in each federal trial and restore its results at the end.
       common/mtrstep/fdiff,mtr
       common/arheld/iheld(0:4,0:2)
       dimension d(255),dd(255),stsave(25)
+      logical intact,aromit,divzero,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       if(fdiff.eq.0d0) iheld=9
       mode=0
       i49=int(extnd(49))
+c Hawaii and Arizona keep both shares. Their credits can also
+c depend on a federal worksheet (such as Form 2441) that lost
+c one share. Use the intact return for the state trials only.
+      id=int(abs(d(6)))
+      intact=any(id.eq.[3,12]).and.any(i49.eq.[85,86,180,216])
+      divzero=any(id.eq.[3,12]).and.i49.eq.12.and..not.ispuf
+      aromit=id.eq.4.and.any(i49.eq.[17,211,212,214,215])
 c Option 51=4 calculates no state tax.
-      if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
-     &   [17,211,212,214,215]).or.
+      if(.not.(intact.or.divzero.or.aromit).or.
      &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
          call tcalc(d,lawyr)
          return
@@ -151,7 +159,15 @@ c Option 51=4 calculates no state tax.
       extnd(49)=0d0
       dd=input
       if(i49.eq.17) dd(216)=0d0
-      dd(i49)=0d0
+      if(aromit) dd(i49)=0d0
+c Zero CSV dividends still carry a mill, including in the
+c federal amounts used by the state. Preserve it at cent ties.
+      if(divzero) then
+         dd(12)=.001d0
+         dd(176:177)=0d0
+         if(lawyr.lt.2003) dd(176)=dd(12)
+         dd(159)=hhincome(dd)
+      endif
       mode=1
       itry=0
       call tcalc(dd,lawyr)

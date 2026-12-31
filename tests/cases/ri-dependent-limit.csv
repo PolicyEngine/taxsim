@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,intrec,pensions,gssi,proptax,idtl,opt1,opt1v
-# Schedule B adds age after the minimum. Subtract $300 relief from
-# 3.75% of 3025-950-1400 and 3025-900-1350: -274.69 and -270.94.
+# Schedule B adds age after the minimum. Claimed filers get no relief.
+# 3.75% of 3025-950-1400 and 3025-900-1350 gives 25.31 and 29.06.
 1,2009,40,8,70,0,0,3025,8000,2200,2,0,0
 2,2008,40,8,70,0,0,3025,8000,2200,2,0,0
 # 2500-2350 leaves 150. Same state tax as itemizing, federal tax zero.

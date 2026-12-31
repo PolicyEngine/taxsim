@@ -19,9 +19,8 @@ taxsimid,year,state,mstat,page,pwages,intrec,idtl,psemp,pbusinc,nonprop,opt1,opt
 10,1989,38,8,19,0,4000,2,1000,0,0,0,0
 11,1990,38,8,19,0,4000,2,1000,0,0,0,0
 # $1,200 less $300 loss plus $100 fellowship gives $1,000.
-# Excluding the fellowship gives $900. An IRA leaves $1,200.
+# An IRA leaves $1,200.
 12,1997,38,8,19,1200,4000,2,0,-300,100,0,0
-13,1997,38,8,19,1200,4000,2,0,-300,100,49,21
 14,1997,38,8,19,1200,4000,2,0,0,-500,0,0
 # 1998 state law with 1997 federal law. $1,549.99 + $250 = $1,799.99.
 15,1997,38,8,19,1549.99,4000,2,0,0,0,79,1

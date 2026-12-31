@@ -31,7 +31,7 @@ c this calculation when the increment is not all income.
 
 c nlaw restores the omitted input. Apply the omission again to
 c statax's private copy. A share alone leaves the couple intact.
-      subroutine stateomit(d,i)
+      subroutine omitinput(d,i)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/calc/s(25)

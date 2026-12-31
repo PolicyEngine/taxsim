@@ -171,7 +171,7 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
 c                                                                               
 c Keep the tax payment for the keepnd and older rules below.
       nost=int(extnd(49)).eq.50
-      if(.not.nost) call stateomit(d,int(extnd(49)))
+      if(.not.nost) call omitinput(d,int(extnd(49)))
 c statax resets option 21 to the year passed by the caller.
 c Use the 1987 schedules when requested, leaving other years alone.
       law=lawyr

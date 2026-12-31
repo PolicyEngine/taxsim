@@ -176,7 +176,11 @@ c      endif
 c      data(206) = min(x(5),x(6))
       data(205)=x(5)
       data(206)=x(6)
-      if(int(data(2)).eq.2.and.int(data(206)).eq.0) data(206)=40d0
+c A missing age on a joint return counts as 40, whoever's it is.
+      if(int(data(2)).eq.2) then
+         if(int(data(205)).eq.0) data(205)=40d0
+         if(int(data(206)).eq.0) data(206)=40d0
+      endif
       data(17) = 0.d0
       data(85) = x(11)
       data(86) = x(12)

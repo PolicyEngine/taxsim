@@ -1591,6 +1591,17 @@ def check_get(exe):
         raise ValueError("The 1024-character GET did not reproduce the short report")
 
 
+def check_standard_sentence(exe):
+    # Virginia follows the federal choice. The standard deduction costs this
+    # filer 54.43 of federal tax and saves 126.50 of state tax.
+    base = "taxsimid,year,state,mstat,page,pwages,mortgage,idtl\n1,2024,47,1,40,160000,{},5\n"
+    words = "takes the standard deduction"
+    if words not in run(exe, base.format(6300)):
+        raise ValueError("The report must name the standard deduction")
+    if words in run(exe, base.format(0)):
+        raise ValueError("The report names a choice that the filer doesn't have")
+
+
 def check_state_year(exe):
     # Rejections have no CSV row to snapshot. Check them both as the first
     # request and after a successful Michigan calculation.
@@ -3637,7 +3648,7 @@ def update_snapshots(pending):
 
 
 INPUT_CHECKS = (check_federal_year, check_options, check_option89, check_spouse_income,
-                check_get, check_state_year,
+                check_get, check_standard_sentence, check_state_year,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages, check_dividend_marker)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,

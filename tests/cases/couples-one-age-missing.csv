@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages
+# A missing age on a joint return counts as 40, whoever's it is. The
+# credit without children in 2024: 632; Minnesota's working family
+# credit: 368.80. Rows 1 to 3 are the same couple.
+1,2024,24,2,0,70,6000,6000
+2,2024,24,2,70,0,6000,6000
+3,2024,24,2,40,70,6000,6000
+# Without a federal credit: neither age, as before.
+4,2024,24,2,0,0,40000,20000

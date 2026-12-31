@@ -8,6 +8,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,dividend
 # Joint: 600 x 6.5% x .91 = 35.49 below row 4.
 4,2021,13,2,40,40,0,0,0,60000,30000,0,0,0,0,0,0,0
 5,2021,13,2,40,40,0,0,0,60000,30000,0,0,0,0,900,0,0
+# The filing chart doesn't count the gifts: at 12550 the 10 dollars of
+# the building fund are due. 10 - 100 - 50 = -140; one cent less: -150.
+19,2021,13,1,40,0,0,0,0,12550,0,0,0,0,0,300,0,0
+20,2021,13,1,40,0,0,0,0,12549.99,0,0,0,0,0,300,0,0
+# Separate, 69: 12550 + 1350 + 300 = 14200.
+21,2021,13,6,69,0,0,0,0,125000,0,0,0,0,0,300,27,2
 # 2022: no such step.
 6,2022,13,1,40,0,0,0,0,60000,0,0,0,0,0,300,0,0
 # Utah TC-40 for 2022, Social Security credit, line 8d: 37000 for a

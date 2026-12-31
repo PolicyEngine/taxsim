@@ -308,20 +308,21 @@ c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
       elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
-         if(mst.eq.2.or.mstd.ne.mst) then
+c A separate filer adds the married amount, 1,350 in 2021.
+         if(mst.eq.2.or.mstd.ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
          endif
-c Form 40 for 2021, line 16 worksheet, step 6: cash gifts of up to
-c $300, or $600 on a joint return, are added.
-         if(law.eq.2021.and.int(extnd(49)).ne.58) then
-            cashmx=300d0
-            if(mst.eq.2) cashmx=600d0
-            stded=stded+twn(d(58),0d0,cashmx)
-         endif
       else
          stded=c(3)
+      endif
+c Form 40 for 2021, line 16 worksheet, step 6: cash gifts of up to
+c $300, or $600 on a joint return, are added.
+      gifts=0d0
+      if(law.eq.2021.and.int(extnd(49)).ne.58) then
+         gifts=twn(d(58),0d0,merge(600d0,300d0,mst.eq.2))
+         stded=stded+gifts
       endif
 c nblage- number of age and blind exemptions                                    
       if(nblage.ge.1.and.law.eq.1987) then                                      
@@ -472,7 +473,8 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       gy=hy-d(91)+taxable
       if(idyears.and..not.ispuf) gy=gy-.001d0
       if(d(10).eq.0) then
-         if(idmustfile(d,c,law,stded,gy)) bfund=10d0
+c The filing chart doesn't count the gifts of 2021.
+         if(idmustfile(d,c,law,stded-gifts,gy)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -600,7 +602,7 @@ c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.2.or.mstsurv(mst).ne.mst) then
+         if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))

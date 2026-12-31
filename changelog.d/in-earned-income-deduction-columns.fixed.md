@@ -1,0 +1,1 @@
+Indiana in 1997 and 1998 now counts both spouses' business and professional income for the earned income deduction. Ignoring profits could raise tax for families with children, and ignoring losses could lower it.

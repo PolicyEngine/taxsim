@@ -124,7 +124,11 @@ c New 1997-1998 , an earned income tax deduction if agi<$12,000.
      &    agi.lt.12000.and.                                                     
      &    .8*max(0.0d0,agi).lt.
      &    merge(0d0,d(11),int(extnd(49)).eq.11)
-     &   +merge(0d0,d(17),int(extnd(49)).eq.17))
+     &   +merge(0d0,d(17),int(extnd(49)).eq.17)
+     &   +merge(0d0,d(211),int(extnd(49)).eq.211)
+     &   +merge(0d0,d(212),int(extnd(49)).eq.212)
+     &   +merge(0d0,d(214),int(extnd(49)).eq.214)
+     &   +merge(0d0,d(215),int(extnd(49)).eq.215))
      &           dedei = 12000. - max(0.0d0,agi)                                
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  

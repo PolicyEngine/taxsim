@@ -1219,26 +1219,28 @@ c 2025 PIT-ADJ line 16 halves the joint limit on separate returns.
         agi=agi-cgded
       endif
 
+c The standard deduction that the filer could claim: PIT-1 line 10,
+c step 7. c(3) can be zero on an itemizing trial. c(177) includes
+c the dependent limit, age and blindness.
+      fsded=c(177)
+c With option 79 use the state year's Form 1040 worksheet.
+      if(law.ne.int(d(101))) then
+         nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
+         fsded=zbrack(nf,law)/sep
+         if(d(105).gt.0d0) then
+            earned=merge(c(37),c(255),d(21).gt.0d0)
+            extra=merge(450d0,400d0,law.ge.2024)
+            fsded=min(fsded,max(depmin(law),earned+extra))
+         endif
+         ia=merge(2,1,nf.eq.2)
+         fsded=fsded+ageadd(ia,law)*(d(9)+d(10))
+      endif
+c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
+      if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0
+
 c NM itemized deductions
       xitded = 0.
       if(c(26).gt.0) then
-c PIT-1 line 10, step 7. c(3) can be zero on an itemizing
-c trial. c(177) includes the dependent limit, age and blindness.
-         fsded=c(177)
-c With option 79 use the state year's Form 1040 worksheet.
-         if(law.ne.int(d(101))) then
-            nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
-            fsded=zbrack(nf,law)/sep
-            if(d(105).gt.0d0) then
-               earned=merge(c(37),c(255),d(21).gt.0d0)
-               extra=merge(450d0,400d0,law.ge.2024)
-               fsded=min(fsded,max(depmin(law),earned+extra))
-            endif
-            ia=merge(2,1,nf.eq.2)
-            fsded=fsded+ageadd(ia,law)*(d(9)+d(10))
-         endif
-c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
-         if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0
 c PIT-1 line 10 uses federal Schedule A lines 5d and 5e,
 c including the federal year's limit and phaseout (option 79).
          xline1 = d(50)
@@ -1265,12 +1267,12 @@ c Standard Deduction
       elseif(law.ge.2025) then 
         stded=c(177) 
       endif                                                                     
-c PIT-1 line 12 follows the federal election.
+c PIT-1 line 12 follows the federal election. With option 79 both
+c choices use the state year's standard deduction.
+      if(stded.gt.0d0.and.(c(26).gt.0d0.or.law.ne.int(d(101))))
+     &   stded=fsded
       deduc=stded
-      if(c(26).gt.0) then
-         if(stded.gt.0d0) stded=fsded
-         deduc=xitded
-      endif
+      if(c(26).gt.0) deduc=xitded
 
 c Exemption for Persons 65 or older or blind (Form ADJ-5)
       elded = 0.                                                                

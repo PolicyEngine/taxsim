@@ -253,6 +253,8 @@ c drf april 2024
          data(207) = x(8)
          data(208) = x(9)
          data(203) = x(10) 
+c Without dep18 the next wider count is depx, as in numlt.
+         if(.not.has18) data(203) = data(8)
          data(209) = data(8)-data(203)
          data(210) = x(37)
       else

@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,intrec,gssi,opt1,opt1v
+# 16000.08 + .5 x 39293.78 = 35646.97; 4500 + .85 x 1646.97 = 5899.9245
+# of the benefits are taxable. Income 21900.0045, in cents the limit of
+# a head of household. The reader's $.001 of dividends may not lift it.
+1,2024,45,1,65,0,1,10,16000.08,39293.78,51,2
+# The same for a dependent of 65 (7350) and a couple of 65 and 64.
+2,2025,45,8,65,0,0,0,2000.03,65999.88,51,2
+3,2025,45,2,65,64,0,0,30000.12,31528.90,51,2

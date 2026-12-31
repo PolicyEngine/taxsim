@@ -468,8 +468,9 @@ c blindness.
 c "If your standard deduction was limited, enter the amount
 c allowed on your federal return": IRC 63(c)(5), a filer whom
 c somebody else claims. It is the federal year's (option 79).
-      if(d(105).gt.0d0) then
-         allowed=c(177)-ageadd(max(1987,min(iyr,2025)))*(d(9)+d(10))
+c The limit began in 1987.
+      if(d(105).gt.0d0.and.iyr.ge.1987) then
+         allowed=c(177)-ageadd(min(iyr,2025))*(d(9)+d(10))
          if(allowed.lt.zbrack(nf,iyr)/sep) utexempt=allowed
       endif
 c Separate filer whose spouse itemizes.
@@ -520,7 +521,7 @@ c Exemptions
 
 c Compare whole cents, without the $.001 that the CLI adds to
 c dividends.
-      if(wcent(agi-agimill(int(d(101))),d).le.
+      if(wcent(cleanfagi(d,c),d).le.
      &   wcent(utexempt(d,c,law),d)) then
          statax=0.d0
          return

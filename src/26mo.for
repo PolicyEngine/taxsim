@@ -237,6 +237,8 @@ c      endif
        stded=c(3)
 c Federal itemization trials clear c(3) after saving c(177).
        if(law.ge.1993.or.c(26).gt.0d0) stded=c(177)
+       if(law.ge.1988.and.int(extnd(79)).ne.0)
+     &    stded=stdmo(d,c,law,sep,int(extnd(49)))
 c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
 c (option 51 set to 2) must itemize and has no standard deduction.
        mustitem=law.ge.1990.and.sep.eq.2.and.int(extnd(51)).eq.2
@@ -654,6 +656,46 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       return
       end
 
+c RSMo 143.131, IRC 63(c) and (f). Option 79 changes the
+c worksheet year, leaving the federal election in place.
+      double precision function stdmo(d,c,law,sep,i49)
+      implicit double precision (a-h,o-z)
+      integer sep
+      logical idyears
+      common/idworksheet/depearn,idyears
+      dimension d(255),c(255),aged(2,1988:2025)
+      dimension depmin(1988:2025),extra(1988:2025)
+c Single or head, then married or surviving spouse.
+      data aged/
+     &  750,600, 750,600, 800,650, 850,650, 900,700, 900,700,
+     &  950,750, 950,750,1000,800,1000,800,1050,850,1050,850,
+     & 1100,850,1100,900,1150,900,1150,950,1200,950,
+     & 1250,1000,1250,1000,1300,1050,1350,1050,1400,1100,
+     & 1400,1100,1450,1150,1450,1150,1500,1200,1550,1200,
+     & 1550,1250,1550,1250,1550,1250,1600,1300,1650,1300,
+     & 1650,1300,1700,1350,1750,1400,1850,1500,1950,1550,
+     & 2000,1600/
+      data depmin/3*500,550,3*600,3*650,3*700,3*750,2*800,
+     & 2*850,900,4*950,2*1000,4*1050,3*1100,1150,1250,1300,1350/
+      data extra/10*0,8*250,7*300,9*350,2*400,2*450/
+      nf=int(filing(mstsurv(int(d(2))),1.,2.,3.,2.))
+      basic=zbrack(nf,law)/sep
+      if(d(105).gt.0d0.and.i49.ne.105) then
+c Federal earnings after option 49. From 2024 use the saved
+c earnings including positive fellowship income only.
+         if(d(101).ge.2024) then
+            earned=merge(c(37),c(255),d(21).gt.0d0)
+         else
+            earned=depearn
+         endif
+         basic=min(basic,max(depmin(law),earned+extra(law)))
+      endif
+      boxes=d(9)+d(10)
+      if(i49.eq.9) boxes=d(10)
+      if(i49.eq.10) boxes=d(9)
+      stdmo=basic+aged(merge(2,1,nf.eq.2),law)*boxes
+      end
+
       subroutine motax22(d,c,statax,law,bizp,bizs)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -790,6 +832,10 @@ c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
       stded=c(177)
+c Leave projections beyond the last Missouri tax chart alone.
+      if(int(extnd(79)).ne.0.and.
+     &   int(d(101))+int(extnd(79)).le.last)
+     &   stded=stdmo(d,c,law,sep,int(extnd(49)))
 c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
 c (option 51 set to 2) must itemize and has no standard deduction.
       mustitem=sep.eq.2.and.int(extnd(51)).eq.2

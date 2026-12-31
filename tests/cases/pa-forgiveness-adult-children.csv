@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages
+# PA-40 Schedule SP, Section II: a dependent is "a minor or adult child"
+# claimed on the federal return. Four children, two of them 19 and 23:
+# full forgiveness up to 13000 + 4 x 9500 = 51000.
+1,2021,39,2,49,54,4,13,14,19,23,40635
+# A child of 30 (the instructions' own example): 13000 + 9500 = 22500.
+2,2023,39,2,58,57,1,30,0,0,0,22000
+# A dependent parent isn't a child. 22000 x .0307 = 675.40.
+3,2023,39,2,58,57,1,80,0,0,0,22000
+# Filer's age unknown.
+4,2023,39,1,0,0,1,20,0,0,0,16000
+# 1997, the first year of this definition: 6300 + 4000 = 10300 is free.
+# 1996 stops at 18: 8000 x .028 = 224.
+5,1997,39,1,45,0,1,20,0,0,0,10000
+6,1996,39,1,45,0,1,20,0,0,0,8000

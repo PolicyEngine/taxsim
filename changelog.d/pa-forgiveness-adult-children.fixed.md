@@ -1,0 +1,1 @@
+Pennsylvania 1997–2025: tax forgiveness now counts every child who is a dependent on the federal return, also one of 19 or older, as Schedule SP says. TAXSIM left those children out, so families with a college-age child could pay up to about $1,600 too much. A dependent who isn't younger than the filer still doesn't count.

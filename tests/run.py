@@ -1594,13 +1594,18 @@ def check_get(exe):
 def check_standard_sentence(exe):
     # Virginia follows the federal choice. The standard deduction costs this
     # filer 54.43 of federal tax and saves 126.50 of state tax.
-    base = "taxsimid,year,state,mstat,page,pwages,mortgage,idtl\n1,2024,47,1,40,160000,{},5\n"
+    base = "taxsimid,year,state,mstat,page,pwages,mortgage,idtl\n1,2024,47,1,40,{},{},5\n"
     words = "takes the standard deduction"
-    if words not in run(exe, base.format(6300)):
-        raise ValueError("The report must name the standard deduction")
-    # At a loan of 6059.35 itemizing costs a cent of federal tax.
-    if words in run(exe, base.format(6059.35)) or words in run(exe, base.format(0)):
-        raise ValueError("The report names a choice that the filer doesn't have")
+    # In the second return itemizing saves a cent of federal tax, 27938.50
+    # for 27938.51.
+    for wages, loan in ((160000, 6300), (160000.03, 6059.40)):
+        if words not in run(exe, base.format(wages, loan)):
+            raise ValueError("The report must name the standard deduction")
+    # Itemizing costs a cent of federal tax, or has nothing to deduct, or
+    # leaves it at 27938.50, or saves 111.89 and costs Virginia's 111.89.
+    for wages, loan in ((160000, 6059.35), (160000, 0), (160000.01, 6059.42), (160000, 6554.02)):
+        if words in run(exe, base.format(wages, loan)):
+            raise ValueError("The report names a choice that the filer doesn't have")
 
 
 def check_state_year(exe):

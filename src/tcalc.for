@@ -193,9 +193,13 @@ c the choice changes. If it itemizes, the step can count an expense.
          if(preferstd) then
            c=cstd
            st=ststd
+c The note names savings, so compare the cents that the report shows.
            if(fdiff.eq.0d0.and.cstd(26).le.0d0.and.
-     &        cstd(1)-citm(1).ge..005d0.and.taxitm.lt.1d98.and.
-     &        taxitm-taxstd.ge..005d0) specitem=.true.
+     &        taxitm.lt.1d98) then
+              fedless=anint(100d0*cstd(1))-anint(100d0*citm(1))
+              stmore=anint(100d0*citm(74))-anint(100d0*cstd(74))
+              specitem=fedless.ge.1d0.and.stmore.gt.fedless
+           endif
          else
            c=citm
            st=stitm

@@ -1621,6 +1621,11 @@ def check_get_children(exe):
     both = base.format(33) + "&depx=2&pwages=60000&dep6=1&dep13=2&dep17=2&dep18=2"
     if run(exe, both + "&age1=5&idtl=5\n") != run(exe, both + "&idtl=5\n"):
         raise ValueError("One age of two takes the counts out of a web request")
+    # An age for one child and a count for the other are used together.
+    for age, count in ((16, "dep13=1"), (17, "dep17=1"), (17, "dep13=1")):
+        pair = base.format(0) + f"&depx=2&pwages=60000&age1={age}"
+        if run(exe, f"{pair}&{count}&idtl=5\n") != run(exe, f"{pair}&age2=8&idtl=5\n"):
+            raise ValueError(f"A request with age {age} and {count} loses a child")
     # A child under 17 is under 18: Pennsylvania's tax is forgiven.
     child = base.format(39) + "&depx=1&pwages=14000&dep17=1"
     if run(exe, child + "&idtl=5\n") != run(exe, child + "&dep18=1&idtl=5\n"):

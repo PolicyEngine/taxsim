@@ -2,6 +2,7 @@
       subroutine begin(line,list,nuse,nx,vars,dnames)
       implicit double precision(a-z)
       integer nx,i,j,list(nx),nuse,iostat,ispost,nfirst
+      double precision ages(10)
 
 c fill namelist taxdat in common xcom from nmls OR list
 c from line of var names.
@@ -111,20 +112,25 @@ c The shared block has another name for child care costs.
 c A web form can send every field, so only a positive age or count
 c says how old the children are. Ages win over counts if every
 c dependent has one.
-         nage=0
-         if(age1.gt.0) nage=nage+1
-         if(age2.gt.0) nage=nage+1
-         if(age3.gt.0) nage=nage+1
-         if(age4.gt.0) nage=nage+1
-         if(age5.gt.0) nage=nage+1
-         if(age6.gt.0) nage=nage+1
-         if(age7.gt.0) nage=nage+1
-         if(age8.gt.0) nage=nage+1
-         if(age9.gt.0) nage=nage+1
-         if(age10.gt.0) nage=nage+1
+         ages=(/age1,age2,age3,age4,age5,age6,age7,age8,age9,age10/)
+         nage=count(ages.gt.0)
          depvars=max(dep6,dep13,dep17,dep18).gt.0.and.nage.lt.depx
          agevars=nage.gt.0.and..not.depvars
          if(depvars) then
+c A count that isn't given takes the next wider one, up to depx, as
+c in a CSV file, less the children whose ages say that they're older.
+c dep17 holds children under 18 in 2021.
+            top=17
+            if(year.eq.2021) top=18
+            if(dep18.lt.0) dep18=depx-count(ages.ge.19)
+            if(nage.gt.0) then
+               if(dep17.lt.0) dep17=min(dep18,depx-count(ages.ge.top))
+               if(dep13.lt.0) dep13=min(dep17,depx-count(ages.ge.13))
+               if(dep6.lt.0) dep6=min(dep13,depx-count(ages.ge.6))
+               dep13=max(dep13,dep6)
+               dep17=max(dep17,dep13)
+            endif
+            dep18=max(dep6,dep13,dep17,dep18)
             age1=0
             age2=0
             age3=0
@@ -136,8 +142,6 @@ c dependent has one.
             age9=0
             age10=0
          endif
-c A child under 13 or 17 is also under 18.
-         if(depvars.and.dep18.lt.0) dep18=max(dep6,dep13,dep17)
 c Name the counts in the request, as a CSV header does.
          if(depvars) then
             if(dep6.ge.0)  dnames(1)='dep6'

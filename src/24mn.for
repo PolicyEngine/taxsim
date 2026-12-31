@@ -2847,7 +2847,8 @@ c pension subtraction, itemized deductions and homestead refund.
       select case(i49)
       case(50,51,56,58,66,72)
          d(i49)=0d0
-      case(11,12,14,17,20,68,70,79,82,91,211:216)
+c At 216 the couple's total stays, so the spouse's share does too.
+      case(11,12,14,17,20,68,70,79,82,91,211:215)
          d(i49)=0d0
 c Marriage and care credits read the split earnings.
          if(i49.eq.11) d(85:86)=0d0
@@ -2865,8 +2866,8 @@ c Household income for the earlier credits predates nlaw.
       end select
 c Only the old federal tax deduction needs SE tax recomputed
 c on remaining earnings. Preserve the federal payroll probe.
-      if(law.le.1986.and.any(i49.eq.[11,17,211,212,214,215,
-     &   216])) then
+      if(law.le.1986.and.any(i49.eq.[11,17,211,212,214,215]))
+     &   then
          oldoas=foasdi
          oldmed=femtx
          call sstax(d,payroll,int(d(101)))

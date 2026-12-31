@@ -12,9 +12,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,psemp,pbusinc,pprofinc,ssemp,sbusi
 7,1998,15,2,40,40,1,5,0,0,0,0,0,9000,0,0,0,0
 # Net earnings 8000 < .8 * 10200. Tax = .034 * 7700 = 261.8000.
 8,1998,15,1,40,0,1,5,0,-1000,0,0,0,0,9000,2200,0,0
-# Omit 300 below the SE tax floor. 7900 < .8 * 10000.
-# No deduction, tax = .034 * 7500 = 255.0000.
-9,1997,15,1,40,0,1,5,0,300,0,0,0,0,7900,2100,49,211
 # The worksheet asks for a child under 19. At 18: .034 * (9000 - 2500
 # - 3000) = 119.0000. At 19, and for a parent of 60: .034 * (9000
 # - 2000) = 238.0000.

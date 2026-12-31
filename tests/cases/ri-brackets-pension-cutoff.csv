@@ -36,30 +36,20 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,pensions,gssi,idtl,opt1,opt1v
 # The original 2011 thresholds stay at $55,000 and $125,000.
 30,2011,40,1,40,0,100000,0,0,0,2,0,0
 31,2011,40,1,40,0,160000,0,0,0,2,0,0
-# Schedule M pension income limit (RIGL 44-30-12(c)(9)). At each
-# limit and one cent below, test with and without the CLI's $0.001
-# dividend marker. Only returns below the limit get the subtraction.
-# In the last row of each group, 85% of $30,000.07 is $25,500.0595.
-# AGI is $0.0005 below the limit, so both SS and pensions qualify.
+# Schedule M pension income limit (RIGL 44-30-12(c)(9)). Test at each
+# limit and one cent below. Only returns below the limit get the
+# subtraction. In the last row of each group, 85% of $30,000.07 is
+# $25,500.0595. AGI is $0.0005 below the limit, so both SS and
+# pensions qualify.
 # 2017 single, $80,000 limit.
-32,2017,40,1,70,0,65000,0,15000,0,2,49,12
-33,2017,40,1,70,0,64999.99,0,15000,0,2,49,12
 34,2017,40,1,70,0,65000,0,15000,0,2,0,0
 35,2017,40,1,70,0,64999.99,0,15000,0,2,0,0
 36,2017,40,1,70,0,39499.94,0,15000,30000.07,2,0,0
 # 2025 single, $107,000 limit.
-37,2025,40,1,70,0,57000,0,50000,0,2,49,12
-38,2025,40,1,70,0,56999.99,0,50000,0,2,49,12
 39,2025,40,1,70,0,57000,0,50000,0,2,0,0
 40,2025,40,1,70,0,56999.99,0,50000,0,2,0,0
 41,2025,40,1,70,0,31499.94,0,50000,30000.07,2,0,0
 # 2025 joint, $133,750 limit.
-42,2025,40,2,70,70,83750,0,50000,0,2,49,12
-43,2025,40,2,70,70,83749.99,0,50000,0,2,49,12
 44,2025,40,2,70,70,83750,0,50000,0,2,0,0
 45,2025,40,2,70,70,83749.99,0,50000,0,2,0,0
 46,2025,40,2,70,70,58249.94,0,50000,30000.07,2,0,0
-# Exact ties that round just below the limit in binary arithmetic.
-47,2017,40,1,70,0,69000.01,1000.01,9999.98,0,2,49,12
-48,2025,40,1,70,0,96000.01,1000.01,9999.98,0,2,49,12
-49,2025,40,2,70,70,131749.99,1000.02,999.99,0,2,49,12

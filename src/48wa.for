@@ -13,7 +13,7 @@ c Personal income tax repealed in 1980 after the oil boom.
       logical in,eicok
       dimension wftca(0:3,2,2022:last),wftcm(0:3,2022:last)
       dimension std(2022:last)
-      dimension wftce(6),iern(6)
+      dimension iern(6)
       data iern/11,17,211,214,212,215/
       namelist/waeic/mst,ndep,pob,eicmax,por,poe,pos,exc,po,earncr
 c exemption amount for capital gains tax
@@ -72,10 +72,7 @@ c Like the federal test, allow investment income at the limit.
 c Either spouse can satisfy the age test on a joint return.
 c Signed joint earned income determines federal EITC eligibility.
          call eicage(law,d,eicf)
-c Option 49 can leave one of these inputs out of federal earnings.
-         wftce=d(iern)
-         where(iern.eq.int(extnd(49))) wftce=0d0
-         earned=sum(wftce)-.5d0*c(175)
+         earned=sum(d(iern))-.5d0*c(175)
 c The federal EIC table starts at $1. Allow for cancellation in
 c earnings (including the split wage step), preserving $.001 gaps
 c even with large offsets. Only earnings enter this tolerance.

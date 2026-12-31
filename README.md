@@ -40,6 +40,9 @@ Past TAXSIM source is on five branches, one commit for each file date, so
 | [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
 | [`history/ishapiro`](https://github.com/PolicyEngine/taxsim/tree/history/ishapiro) | Federal and state files from Inna Shapiro's directory at NBER, May 1999 to February 2023 |
 
+[What changed in past TAXSIM versions](doc/history/README.md) describes the changes
+in 200 of the complete programs, one page a year.
+
 ## Layout
 
 | Path | Contents |
@@ -147,10 +150,6 @@ TAXSIM uses income tax before credits on the supplied return as an estimate
 of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
-
-Option 49 leaves out the one input whose number `opt1v` gives. TAXSIM works
-out the federal and the state return as if that input were zero. Payroll tax
-and the deduction for half of the self-employment tax stay as they are.
 
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep

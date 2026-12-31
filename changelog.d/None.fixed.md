@@ -1,0 +1,1 @@
+Montana couples filing in two columns in 2005–2023 could pay too little when one spouse used the other’s unused capital gains credit. Capping each credit before choosing how to file raises tax by about $73 for a 2022 couple with $30,000 from one job and $18,000 in gains.

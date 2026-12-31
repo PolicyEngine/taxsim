@@ -965,17 +965,14 @@ c federal reduction to apportion the income tax on line 17b.
          endif
       else if(law.ge.2018) then 
          if(c(26).gt.0d0.and.c(30).gt.0d0) then
-c Tax-General 10-218(b)(3) removes only income tax. Schedule A
-c already caps sales and property taxes together. Option 49=50
-c excludes income tax even when it exceeds estimated sales tax.
-            if(c(208).gt.0d0.or.int(extnd(49)).eq.50) then
-               xitded=c(30)
-            else
-               cap=10000.d0/sep
-               capsalt=min(cap,d(50)+d(51))
-               capptax=min(cap,d(51))
-               xitded=max(0.d0,c(30)-capsalt)+capptax
-            endif
+c Tax-General 10-218(b)(3) removes only income tax, and no more
+c than the federal limit left on Schedule A after the property tax.
+c Option 49=50 excludes income tax even when it exceeds estimated
+c sales tax.
+            taxpaid=0d0
+            if(c(208).eq.0d0.and.int(extnd(49)).ne.50)
+     &         taxpaid=max(0d0,d(50)-(c(217)-c(215)))
+            xitded=max(0d0,c(30)-taxpaid)
          endif
       endif
 

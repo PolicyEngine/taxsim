@@ -106,16 +106,7 @@ Nonjoint returns use the federal deduction directly.
 * Cases 43–46 test $200 profit and the $400 net threshold. At $433.13
   profit the unrounded net is $399.995555. At $433.14 SE tax applies.
   Cases 47–49 reduce wages by a loss, including a loss exceeding wages.
-* [Option 49](../src/nlaw.for) masks one federal input after payroll
-  and restores it before state tax. Case 50 is the control. Cases 51–52
-  mask the wage (86 or 85) that exhausted the Social Security base. This makes
-  the earnings limit observable. Only $1,847 × 1.45% is deductible,
-  giving $394.64 of credit despite $286.62 of Additional Medicare Tax.
-  Cases 53–54 leave $1,000 of Social Security base and give $382.25.
-* Cases 55–57 mask combined SE (17), spouse SE (216) or combined
-  wages (11). Slot 17 is `psemp + ssemp`. Masking 216 leaves 17 intact,
-  just as masking 85 or 86 preserves 11. Payroll deductions remain in
-  place. Cases 55–56 each give 20% × ($1,000 − $141.2955) = $171.74.
+* In case 50 the spouse's wage is above the Social Security base.
 
 The following state routines read these federal values in at least one
 year. The payroll earnings slots retain their separate definition.

@@ -22,7 +22,6 @@ c guessed at eicr,xmp,agimax food aifit
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
-      double precision dd(255)
       dimension agimax(1998:last), food(1998:last),aifit(2013:last) 
       dimension foodlo(1998:2012)
       dimension aifstd(2021:last)            
@@ -118,7 +117,6 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
       iyr=int(d(101))
-      i49=int(extnd(49))
       offset=agimill(iyr)/stflate(d)
       rawagi=c(2)-offset
       fagi=cleanfagi(d,c)
@@ -131,7 +129,7 @@ c Remove exempt benefits from the same AGI that included them.
      &   (law.ge.2008.and.tested.le.75000d0).or.law.ge.2024) then
          agi=rawagi-c(79)
       endif
-      if(i49.ne.22) agi=agi-d(22)
+      agi=agi-d(22)
       if(law.le.1987) agi=agi-xjobs(d,law)
 
 c Schedule S, K.S.A. 79-32,117(b)(xix)-(xx) and (c)(xx).
@@ -142,10 +140,8 @@ c law87 limits losses and takes rental losses separately.
             business=c(239)+c(226)+min(0d0,c(151))
          else
 c law60 and law79 add Schedule C and S corporations outside
-c Schedule E. Undo nlaw's restoration of the omitted input.
-            dd=d
-            if(i49.gt.0.and.i49.le.255) dd(i49)=0d0
-            business=c(8)+dd(17)+sum(dd(211:215))
+c Schedule E.
+            business=c(8)+d(17)+sum(d(211:215))
          endif
          seded=0d0
          if(iyr.ge.1990) seded=.5d0*c(175)
@@ -177,11 +173,10 @@ c separately so losses cannot mask income. Ignore the .001 dividend.
           unearned=max(c(4)-offset,c(6),c(8),
      &       c(78),benefits)
 c Nonwage nonprop is unearned. Negative adjustments do not reduce
-c wages or net business earnings. nlaw restored the option 49 input.
-c Keep the existing 2018-20 worksheet trigger for omitted income.
-          if(law.ge.2018.or.i49.ne.14) unearned=max(unearned,d(14))
-          if(law.ge.2018.or.i49.ne.20) unearned=max(unearned,d(20))
-          if(i49.ne.21) unearned=max(unearned,d(21))
+c wages or net business earnings.
+          unearned=max(unearned,d(14))
+          unearned=max(unearned,d(20))
+          unearned=max(unearned,d(21))
           if(wcent(unearned,d).gt.0d0) then
             earned=c(255)
             if(d(101).lt.1987d0) earned=c(37)
@@ -228,9 +223,9 @@ c you must take the stded on your Kansas return(through 2020)
       xitded = 0.                                                               
       ag = max(0.0d0,agi)
 c State income tax comes out only if the federal deduction holds
-c it: not after option 49 omits it, nor beside the sales tax.
+c it: not beside the sales tax.
       sttax=d(50)
-      if(i49.eq.50.or.c(208).gt.0d0) sttax=0d0
+      if(c(208).gt.0d0) sttax=0d0
       if(c(26).gt.0.and.law.le.2020) then                                  
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
@@ -257,9 +252,8 @@ c c(34) is the federal cut (line 9, or line 11 in 2008).
              xitded = max(c(24)-sttax,0.0d0)
         else if(in(law,2015,2017)) then
 c K.S.A. 79-32,120(a)(2): gifts, and a share of home mortgage interest
-c and property tax. Nothing else. Option 49 leaves out its own item.
+c and property tax. Nothing else.
              own=d(51)+d(54)+d(56)
-             if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
              xitded=aifit(law)*own+c(23)
         else if(in(law,2013,2014)) then
 c Schedule S Part C starts with Schedule A line 29. Remove
@@ -272,16 +266,13 @@ c the gifts without the Kansas percentage reduction.
      &           +gifts
                                                                                 
         else if(law.ge.2018) then                                               
-c Option 49 leaves out its own item.
           own=d(51)+d(54)+d(56)
-          if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
           xitded = aifit(law)*(c(20)+own)+c(23)
         endif                                                                   
       endif                                                                     
       if(law.ge.2021) then                                                      
         edical = max(0.d0,d(47)+d(48)+d(49)-.075*ag)                   
         own=d(51)+d(54)+d(56)
-        if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
         xitded = edical + own+c(23)
         if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       endif                                                                     
@@ -324,24 +315,22 @@ c at the full liability. Keep the ordinary schedule on a tie.
          call look(ftabs,taxy,5,n,ftax,1d0,0d0,frt,d)
        endif
 c Scale the tie allowance by the terms of AGI and the amounts
-c actually deducted. nlaw restored the slot omitted by option 49.
-       dd=d
-       if(i49.gt.0.and.i49.le.255) dd(i49)=0d0
+c actually deducted.
        iyr=int(d(101))
        div=c(4)
        if(div.ne.0d0) div=div-.001d0
-       scale=abs(div)+abs(dd(14))+abs(dd(19))+abs(dd(20))
-     &      +abs(dd(21))+abs(d(22))+abs(dd(23))+abs(dd(24))
-     &      +abs(dd(72))+abs(dd(224))+abs(c(78))+abs(c(79))
+       scale=abs(div)+abs(d(14))+abs(d(19))+abs(d(20))
+     &      +abs(d(21))+abs(d(22))+abs(d(23))+abs(d(24))
+     &      +abs(d(72))+abs(d(224))+abs(c(78))+abs(c(79))
      &      +abs(c(17))+abs(exemp)+abs(fedded)
 c Include gross itemized deduction inputs when itemizing so
 c offsetting mortgage and otheritem do not under-scale ties.
        if(c(26).gt.0d0.and.xitded.ge.stded) then
-         scale=scale+abs(dd(56))+abs(dd(66))+abs(c(20))+abs(c(23))
-     &        +abs(dd(57))+abs(dd(61))+abs(dd(63))
-     &        +abs(dd(53))+abs(dd(26))
+         scale=scale+abs(d(56))+abs(d(66))+abs(c(20))+abs(c(23))
+     &        +abs(d(57))+abs(d(61))+abs(d(63))
+     &        +abs(d(53))+abs(d(26))
          if(iyr.le.2017) then
-           scale=scale+abs(dd(51))+abs(dd(54))+abs(d(50))
+           scale=scale+abs(d(51))+abs(d(54))+abs(d(50))
          else
            scale=scale+abs(deduc)
          endif
@@ -350,44 +339,41 @@ c offsetting mortgage and otheritem do not under-scale ties.
        endif
 c Joint wage trials split the step between spouses before summing.
 c Count each spouse's base wage and increment separately.
-       if(i49.ne.11) scale=scale+abs(x(11))+abs(x(12))
+       scale=scale+abs(x(11))+abs(x(12))
      &      +abs(d(85)-x(11))+abs(d(86)-x(12))
 c A binding capital loss limit replaces the entire net loss.
 c Law79 halves a net long-term loss before applying the limit.
        capnet=c(5)
        if(in(iyr,1977,1986).and.capnet.lt.0d0
-     &      .and.dd(70).lt.0d0)
-     &      capnet=capnet-.5d0*max(capnet,dd(70))
+     &      .and.d(70).lt.0d0)
+     &      capnet=capnet-.5d0*max(capnet,d(70))
        if(capnet.lt.c(6)) then
          scale=scale+abs(c(6))
        else
-         scale=scale+abs(dd(68))+abs(dd(70))
+         scale=scale+abs(d(68))+abs(d(70))
        endif
 c Form 461 (2021+ under option 79): count the allowed loss at
 c full weight and raw capped magnitudes at 1/32 weight so cents
 c rounding is covered without over-scaling past one cent.
-       schedc=abs(dd(211))+abs(dd(212))
-     &       +abs(dd(214))+abs(dd(215))
+       schedc=abs(d(211))+abs(d(212))
+     &       +abs(d(214))+abs(d(215))
        if(iyr.ge.2021.and.c(226).gt.0d0) then
-         business=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)+c(8)
+         business=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
          scale=scale+abs(business+c(226))
-     &        +(abs(dd(17))+schedc+abs(c(226)))/32d0
+     &        +(abs(d(17))+schedc+abs(c(226)))/32d0
        else
-         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         scale=scale+abs(d(17)-d(216))+abs(d(216))
          if(extnd(86).gt.0d0) then
            scale=scale+abs(c(8))
          else
-           other=dd(79)
-           if(extnd(89).gt.0d0.and.i49.ne.79) then
-             other=other-d(211)-d(212)
-             dd(211:212)=d(211:212)
-           endif
-           scale=scale+abs(c(151))+abs(dd(74))+abs(dd(75))
-     &          +abs(dd(76))+abs(dd(77))+abs(dd(78))
-     &          +abs(other)+abs(dd(213))
+           other=d(79)
+           if(extnd(89).gt.0d0) other=other-d(211)-d(212)
+           scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
+     &          +abs(d(76))+abs(d(77))+abs(d(78))
+     &          +abs(other)+abs(d(213))
          endif
-         scale=scale+abs(dd(211))+abs(dd(212))
-     &        +abs(dd(214))+abs(dd(215))
+         scale=scale+abs(d(211))+abs(d(212))
+     &        +abs(d(214))+abs(d(215))
        endif
 c Only the reported schedule gets the allowance. Keep the
 c continuous minimum for tax, including in marginal trials.
@@ -544,9 +530,8 @@ c the food refund below.
          rawhy=cleanfagi(d,c)-d(22)-c(79)+d(91)+d(41)+c(59)
          hhy=wcent(rawhy,d)
          if(int(extnd(88)).gt.0) hhy=wdollar(rawhy,d)
-c Option 49 at 51 leaves the property tax out here too.
          pr1=.15d0*d(160)
-         if(int(extnd(49)).ne.51) pr1=pr1+d51
+         pr1=pr1+d51
 c K.S.A. 79-4509 caps the combined claim before the reduction.
 c 1997 Session Laws, ch. 41, sec. 17 prints the 1979-96 schedule.
          if(hhy.le.3500d0) then
@@ -568,9 +553,7 @@ c Kansas paid no claim under $5, and K.S.A. 79-4508 took claims to
 c the nearest dollar, so $4.50 is $5. The refund itself keeps cents.
          if(anint(pcred).lt.5d0) pcred=0d0
       else if(in(law,1997,2004)) then
-c Option 49 at 51 leaves the property tax out here too.
          ptax=d51
-         if(i49.eq.51.and.law.ge.1998) ptax=0d0
          ptax=min(600d0,ptax+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
       else if(law.ge.2021) then
@@ -614,8 +597,7 @@ c kstax decides who qualifies. Through 2012 every Kansas exemption
 c counts, and the limits apply to Kansas income (1998 ch. 130,
 c sec. 32) to the cent, or in whole-dollar lines with option 88.
          if(law.le.2012) then
-            full=fagi
-            if(i49.ne.22) full=full-d(22)
+            full=fagi-d(22)
             tested=wcent(agi,d)
             if(int(extnd(88)).gt.0)
      &         tested=wdollar(full,d)-wdollar(full-agi,d)
@@ -679,8 +661,6 @@ c K-40 payments through 2012 include both credits in full.
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/data51/d51
@@ -704,8 +684,7 @@ c alone every dependent counts as a child, as elsewhere.
          if(agevars) nadult=count(d(243:252).ge.18d0)
          kids=kids-count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 c The child must also be claimed on the federal return.
-         if(int(extnd(49)).eq.8.or.
-     &      (d(105).gt.0d0.and.d(101).ge.2005d0)) then
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) then
             nadult=0
             kids=0
          endif
@@ -758,69 +737,33 @@ c and the separate food sales tax refund (gcred) intact.
       double precision function safesr(d,c,law)
 c Kansas K-40PT lines 3-12. Either spouse must be 65 all year.
       implicit double precision(a-h,o-z)
+      double precision kshinc
       dimension d(255),c(255),upper(2021:2025)
       common/data51/d51
       common /psubr/ dummy(13),extnd(0:100)
-      logical isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
       data upper/20900,22000,23700,24500,25380/
       safesr=0d0
-      if(max(d(205),d(206)).lt.66d0.or.d51.le.0d0.or.
-     &   int(extnd(49)).eq.51) return
-      if(law.le.2022) then
-c hhincome counts all Social Security and floors net capital
-c gains and business income, but leaves d(17) and d(79) signed.
-c Remove the CSV dividend and compare the sum once in cents.
-         hhy=d(159)+c(59)-min(0d0,d(17))-min(0d0,d(79))
-         if(.not.ispuf) hhy=hhy-.001d0
-         if(wcent(hhy,d).gt.upper(law)) return
-         safesr=.75d0*d51
-         if(int(extnd(88)).eq.1) safesr=dnint(.75d0*dnint(d51))
-      else
-c Preserve the separate cent comparisons used since 2023.
-         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
-         if(hhy.le.100d0*upper(law)) safesr=.75d0*d51
-      endif
+      if(max(d(205),d(206)).lt.66d0.or.d51.le.0d0) return
+c Household income is K-40H's, with all of Social Security.
+      if(dnint(100d0*kshinc(d,c,law,1d0)).gt.100d0*upper(law)) return
+      safesr=.75d0*d51
+      if(int(extnd(88)).eq.1) safesr=dnint(.75d0*dnint(d51))
       end
 
-      subroutine kshome(d,c,law,refund)
-c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
-      implicit double precision(a-h,o-z)
-      common/data51/d51
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),upper(2005:2025)
-      logical whole,isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
-c Line 10, inclusive. Each row starts a five-year period.
-      data upper/
-     & 27000,28000,29100,29700,31300,
-     & 30800,31200,32400,32900,33400,
-     & 34000,34100,34450,35000,35700,
-     & 36300,36600,37750,40500,42600,
-     & 43389/
-      refund=0d0
-      whole=int(extnd(88)).eq.1
-c Lines 11-13. Assume qualifying occupied property, appraised
-c at most $350,000 from 2007. Use tax before itemization trials.
-      paid=d51
-c Option 49 at 51 leaves the tax out here too.
-      if(int(extnd(49)).eq.51) paid=0d0
-      rent=0d0
-      if(law.le.2012) rent=d(160)
-      if(whole) then
-         paid=dnint(paid)
-         rent=dnint(rent)
-      endif
-      rent=rent*merge(.20d0,.15d0,law.lt.2007)
-      if(whole) rent=dnint(rent)
-      paid=min(paid+rent,merge(600d0,700d0,law.lt.2007))
-      if(paid.le.0d0) return
-
-c Lines 4-9. Start before the 2013-16 Kansas business exclusions.
+      double precision function kshinc(d,c,law,share)
+c Kansas household income of K-40H and K-40PT, lines 4-9. They
+c count a different share of Social Security.
+c Start before the 2013-16 Kansas business exclusions.
 c Restore net capital and operating losses allowed in federal AGI
 c and any excluded unemployment. Replace taxable SS with the
-c K-40H share. Use this year's federal EIC for the amount received.
+c form's share. Use this year's federal EIC for the amount received.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      logical whole,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      whole=int(extnd(88)).eq.1
       business=c(239)+c(226)+min(0d0,c(151))
       base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
 c Remove the .001 CSV dividend in the same dollars as federal
@@ -838,7 +781,6 @@ c AGI. Keep the full marginal increment even in projected years.
       endif
       base=max(0d0,base)
       exemptui=d(82)-c(78)
-      if(int(extnd(49)).eq.82) exemptui=0d0
       ss=d(91)
       aid=d(41)
       eic=c(59)
@@ -850,9 +792,44 @@ c The dividend offset can also depress a half-dollar EIC.
          ss=dnint(ss)
          aid=dnint(aid)
       endif
-      if(law.ge.2007) ss=.5d0*ss
+      ss=share*ss
       if(whole) ss=dnint(ss)
-      hhy=base+eic+exemptui+ss+aid
+      kshinc=base+eic+exemptui+ss+aid
+      end
+
+      subroutine kshome(d,c,law,refund)
+c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
+      implicit double precision(a-h,o-z)
+      common/data51/d51
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision kshinc
+      dimension d(255),c(255),upper(2005:2025)
+      logical whole
+c Line 10, inclusive. Each row starts a five-year period.
+      data upper/
+     & 27000,28000,29100,29700,31300,
+     & 30800,31200,32400,32900,33400,
+     & 34000,34100,34450,35000,35700,
+     & 36300,36600,37750,40500,42600,
+     & 43389/
+      refund=0d0
+      whole=int(extnd(88)).eq.1
+c Lines 11-13. Assume qualifying occupied property, appraised
+c at most $350,000 from 2007. Use tax before itemization trials.
+      paid=d51
+      rent=0d0
+      if(law.le.2012) rent=d(160)
+      if(whole) then
+         paid=dnint(paid)
+         rent=dnint(rent)
+      endif
+      rent=rent*merge(.20d0,.15d0,law.lt.2007)
+      if(whole) rent=dnint(rent)
+      paid=min(paid+rent,merge(600d0,700d0,law.lt.2007))
+      if(paid.le.0d0) return
+
+c Lines 4-9. Half of Social Security counts from 2007.
+      hhy=kshinc(d,c,law,merge(.5d0,1d0,law.ge.2007))
 c Compare the combined amount in cents. The sum of several
 c fractional amounts can land just above the inclusive limit.
       if(dnint(100d0*hhy).gt.100d0*upper(law)) return
@@ -932,8 +909,6 @@ c you must take the stded on your Kansas return(through 2020)
       agix = max(0.0d0,agi)                                                       
       edical = max(0.d0,d(47)+d(48)+d(49)-.075*agix)                   
       own=d(51)+d(54)+d(56)
-      i49=int(extnd(49))
-      if(i49.eq.51.or.i49.eq.54.or.i49.eq.56) own=own-d(i49)
       xitded = edical + own+c(23)
       if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       deduc=max(stded,xitded)                                                   

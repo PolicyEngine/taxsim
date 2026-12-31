@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pensions,nonprop,proptax,opt1,opt1v,idtl
+# Both refund claims count alimony and other income (homestead booklet
+# of 2021, page 1 and line 5): 18000 + 6000 is over the limit of K-40PT
+# in each year. K-40H pays 700 x 20% = 140 at 24000 (18 steps).
+1,2021,17,1,70,18000,6000,2400,88,1,2
+2,2022,17,1,70,18000,6000,2400,88,1,2
+3,2023,17,1,70,18000,6000,2400,88,1,2
+# 2024: the limit of 24500 is reached exactly, 2400 x .75 = 1800, and
+# passed by a dollar: 19 steps, 700 x 15% = 105.
+4,2024,17,1,70,18000,6500,2400,88,1,2
+5,2024,17,1,70,18000,6501,2400,88,1,2
+# 2025: 25380, and a dollar more: 20 steps, 700 x 10% = 70.
+6,2025,17,1,70,18000,7380,2400,88,1,2
+7,2025,17,1,70,18000,7381,2400,88,1,2

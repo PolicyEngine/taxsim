@@ -20,9 +20,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,dividends,ltcg,proptax,mort
 18,2021,11,1,40,0,0,0,50000,0,0,0,0,1000,51,1
 19,2021,11,1,40,0,0,0,50000,0,0,0,0,1000,51,2
 20,2021,11,1,40,0,0,0,50000,0,0,0,0,1000,51,3
-# No gift gives 2282.7500. Age 62 excludes 4000 of wages as well as
+# Age 62 excludes 4000 of wages as well as
 # the 300 gift, cutting 2265.5000 by 230.0000.
-21,2021,11,1,40,0,0,0,50000,0,0,0,0,1000,49,58
 22,2021,11,1,62,0,0,0,50000,0,0,0,0,1000,0,0
 # 2020 already took 300 from AGI. 2022 takes 5400 instead of 4600
 # and no gift, then takes a 250 refund. Option 79 changes state law only.

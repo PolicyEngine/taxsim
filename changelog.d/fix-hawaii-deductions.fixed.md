@@ -1,1 +1,1 @@
-Hawaii 2008–2017: large gifts now use Hawaii income, so Social Security no longer inflates the deduction. Claimed filers with low earnings get a smaller standard deduction. With option 79 from federal years starting in 2018, omitting income tax with option 49 set to 50 no longer adds sales tax to Hawaii deductions.
+Hawaii 2008–2017: large gifts now use Hawaii income, so Social Security no longer inflates the deduction. Claimed filers with low earnings get a smaller standard deduction.

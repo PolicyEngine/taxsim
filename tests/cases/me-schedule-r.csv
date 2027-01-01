@@ -88,5 +88,3 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,stcg,ltcg,mortgage,proptax,dep
 9976,1997,20,1,66,0,0,0,0,1000,0,0,0,0,0,17,68,25000,2,52,1,10809.09
 # 1997 Schedule SE without Schedule R. Maine minimum tax, net rate 6.52%.
 9977,1997,20,1,40,0,0,0,0,1000,0,0,0,0,0,17,68,25000,2,52,0.005,10809.09
-# 2012 Schedule R. Option 49 omits the dividend step and its qualified part. Maine $19 at 0%.
-20126,2012,20,1,66,0,13000,0,0,0,0,0,0,0,0,12,52,0.001,2,49,12,0

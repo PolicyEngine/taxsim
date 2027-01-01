@@ -8,7 +8,6 @@
 c Option 79 shifts state law only. The federal year determines
 c the dividend in AGI and the limits on Schedule A deductions.
       iy=int(d(101))
-      i49=int(extnd(49))
       form=law.ge.2000.and.int(extnd(88)).eq.1.and.
      &     iy+int(extnd(79)).eq.law
       off=0d0
@@ -38,11 +37,11 @@ c line 10b, c(235), off AGI.
          gifts=cash+asset
       endif
       adjust=max(0d0,gifts-c(235))-max(0d0,c(23)-c(235))
-c Schedule A medical floor (law87). Option 49 restores the input.
+c Schedule A medical floor (law87).
       if(mrh.eq.1.and.law.ge.2019.and.law.le.2023) goto 10
       expenses=0d0
       do i=47,49
-         if(i.ne.i49) expenses=expenses+d(i)
+         expenses=expenses+d(i)
       enddo
       floorpct=.075d0
       if(iy.ge.2013.and.iy.le.2016.and.d(9).lt.1d0)
@@ -50,7 +49,7 @@ c Schedule A medical floor (law87). Option 49 restores the input.
       adjust=adjust+max(0d0,expenses-floorpct*base)
      &   -max(0d0,expenses-floorpct*fedold)
 c Through 2018 the federal total also supplies casualty losses.
-      if(law.le.2018.and.i49.ne.61) then
+      if(law.le.2018) then
          amount=d(61)-100d0
          if(iy.eq.2009) then
             adjust=adjust+max(0d0,d(61)-max(500d0,.1d0*base))
@@ -128,7 +127,7 @@ c Social Security Benefits
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
       agi=c(2)
-      if(int(extnd(49)).ne.22) agi=agi-d(22)
+      agi=agi-d(22)
       call uiowned(d,c,vui)
       call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent

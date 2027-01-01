@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions
+# Form 500 line 16 in 2021. Only the filer qualifies, so exclude
+# 14000 + 4000. 16000 - 7400 - 6000 - 1300 = 1300.
+# 1000 x .01 + 300 x .02 = 16.0000, below the 500 joint cap.
+# In 2023 the standard deduction rises by 1100. Tax on 200 is
+# 2.0000, less 16.0000 refunded. Tax rises 2 cents per
+# wage dollar in 2021 and 1 cent in 2023, for a net rate of -1%.
+1,2023,11,2,70,50,20000,14000
+2,2021,11,2,68,48,20000,14000

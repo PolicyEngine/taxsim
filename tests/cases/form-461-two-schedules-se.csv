@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pprofinc,pbusinc,sbusinc,childcare,proptax,idtl,opt1,opt1v
+# Each spouse's Schedule SE in whole dollars. 1: 3440 and 7026 of profit,
+# 243 + 497 = 740 off. 25321 + 3440 + 7026 - 740 less the business
+# deductions of 688 and 1405 and 4000 is below 30001, so the credit is 95.
+1,2021,26,2,68,68,0,0,0,25321,0,3439.51,7025.51,0,0,0,0,1100,2,88,1
+# 2: 488 + 425 = 913 off, not 914. No credit.
+2,2021,26,2,68,68,0,0,0,23276,0,6911.49,6020.49,0,0,0,0,1100,2,88,1
+# D.C. 3: 200770 + 5700 + 4340 - 403 - 307 - 30000 = 180100: $2,400.
+3,2025,9,2,40,40,2,1,2,110770,90000,5699.51,4339.51,0,0,0,3000,0,2,0,0
+# 4: 195992 + 6500 + 8681 - 459 - 613 - 30000 = 180101: none.
+4,2025,9,2,40,40,2,1,2,105992,90000,6500.49,8681.49,0,0,0,3000,0,2,0,0
+# 5: three businesses are three Schedules C.
+5,2025,26,2,68,68,0,0,0,33759.49,0,0,0,100.49,100.49,100.51,0,1100,2,88,1

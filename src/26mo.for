@@ -628,12 +628,14 @@ c part II. Split unassigned scorp like splitagi, never count rents.
             bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
          endif
 c Only the claim takes business income from whole-dollar lines.
-c Each spouse has a Schedule C. Only the S corporation part of E
+c Each business has a Schedule C. Only the S corporation part of E
 c qualifies.
          claim=bizp+bizs
          if(law.ge.2018.and.int(extnd(88)).eq.1) then
-            cs=wdollar(cs,d)
-            cp=wdollar(cp,d)
+            cs=wdollar(work(216),d)+wdollar(work(214),d)
+     &         +wdollar(work(215),d)
+            cp=wdollar(work(17)-work(216),d)+wdollar(work(211),d)
+     &         +wdollar(work(212),d)
             corp=wdollar(work(213),d)
             pass=corp
             if(d(2).eq.2) pass=corp/2

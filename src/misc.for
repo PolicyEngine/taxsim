@@ -694,17 +694,18 @@ c unrounded income. Half a dollar rounds away from zero.
       wdollar=anint(rndup(x*flate))/flate
       end
 
-c Federal AGI from whole-dollar lines. Keep wages, each spouse's
-c Schedule C and Schedule E separate. The balance holds the rest.
+c Federal AGI from whole-dollar lines. Keep wages, each business and
+c Schedule E separate, and round each spouse's Schedule SE as its
+c lines do. The balance holds the rest.
 c The caller supplies AGI and taxable benefits without the mill.
       double precision function fedlines(d,c,fagi,ss,divoff)
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255),v(255)
-      double precision lines(19)
+      double precision lines(23),seline
       v=d
       lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
-     &   v(17)-v(216)+sum(v(211:212)),v(216)+sum(v(214:215)),
+     &   v(17)-v(216),v(211:212),v(216),v(214:215),
      &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
      &   c(226),-c(14),-v(62),-v(124)]
       balance=fagi-sum(lines)
@@ -712,8 +713,16 @@ c Form 461 takes its amounts from the whole-dollar lines, so what it
 c adds back comes from them too. The limit is in the federal year's
 c dollars, d in those of the last law year.
       iyr=int(d(101))
-      if(iyr.ge.2021) lines(16)=max(0d0,eblf(iyr,d)/stflate(d)
-     &   -sum([(wdollar(lines(k),d),k=13,15)]))
+      f=stflate(d)
+      if(iyr.ge.2021) lines(20)=max(0d0,eblf(iyr,d)/f
+     &   -sum([(wdollar(lines(k),d),k=13,19)]))
+c The balance has half of each spouse's tax. seline is what the whole
+c dollars of Schedule SE add to it. 2011 and 2012 had other halves.
+      if(iyr.ge.2013.and.extnd(87).le.0d0) balance=balance
+     &   -seline(iyr,f*c(209),f*v(85),f*lines(13),f*lines(14),
+     &   f*lines(15))/f
+     &   -seline(iyr,f*c(210),f*v(86),f*lines(16),f*lines(17),
+     &   f*lines(18))/f
       fedlines=wdollar(balance,d)
      &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
       end

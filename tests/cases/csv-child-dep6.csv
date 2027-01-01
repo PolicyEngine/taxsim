@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,dep6,pwages
+# One under six, two through 18. Indiana IT-40 Schedule 3 gives
+# (100000 - 3 * 1000 - 2 * 1500) * .0305 = 2867.0000.
+# Federal HOH tax = 1655 + 46550 * .12 + 15000 * .22
+# minus two 2000 credits = 6541.0000. Payroll = 100000 * .153.
+1,2024,15,1,40,2,1,100000
+# Nobody under six still leaves two through 18. No earnings or
+# tax. RI 44-30-103 gives 2 * 250 = 500.0000 back in 2022.
+2,2022,40,6,40,2,0,0

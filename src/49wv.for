@@ -880,8 +880,8 @@ c subtract benefits that were assigned to the other spouse.
       dimension d(255),c(255)
       common/uisplitc/uisplit
       logical uisplit
-      call penalloc(d,c(79),55,fedt,feds)
-      call penalloc(d,ss,iage,sst,sss)
+      call benalloc(d,c(79),55,fedt,feds)
+      call benalloc(d,ss,iage,sst,sss)
 c ARPA 9042 (2020): attribute each spouse's up-to-$10,200 UI exclusion
 c to that recipient before splitting residual joint income.
       uexh=0d0

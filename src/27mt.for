@@ -43,8 +43,8 @@ c return and its marginal pass follow the same rule at zero.
 c The first spouse's share of a couple's Social Security. A sole
 c spouse of 65 or older has all of it. So has a sole spouse of 62 or
 c older when both ages are given, because nobody younger can draw a
-c retirement benefit. TAXSIM puts in 40 for a missing second age, so
-c 40 doesn't count as given. Otherwise half each.
+c retirement benefit. A spouse's 40 doesn't count as given: TAXSIM
+c puts it in when neither age is there. Otherwise half each.
       double precision function ssolder(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -68,6 +68,7 @@ c
      & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,
      & age65ded,crdnon
 
+      common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
@@ -362,6 +363,7 @@ c Use the same age split as the separate columns.
             pensp=.5d0*retinc
             if(d(205).ge.55.and.d(206).lt.55) pensp=0d0
             if(d(205).lt.55.and.d(206).ge.55) pensp=0d0
+            if(lone.gt.0) pensp=0d0
          endif
          retexc=min(retcap,retinc-pensp)+min(retcap,pensp)
          if(law.ge.1991)
@@ -556,6 +558,7 @@ c In 1984 keep the joint worksheet split from splitagi.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
+c Keep the age split for benefits even with a known pension owner.
          ssdiff=0d0
          if(law.le.1984) ssdiff=c(79)-ssagi
 c The input has one benefit amount for a couple. Use the same owner
@@ -567,8 +570,7 @@ c spouse's exclusion is the first retcap of own pension, less $2 for
 c every $1 of the federal AGI "shown on the taxpayer's return"; (B)
 c (joint FAGI, retexc above) is for the joint return only. Pension
 c and federal AGI by column as in splitagi.
-            penh=penshare*(d(20)+d(72))
-            penw=d(20)+d(72)-penh
+            call penalloc(d,d(20)+d(72),55,penh,penw)
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0

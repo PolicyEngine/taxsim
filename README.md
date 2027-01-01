@@ -171,6 +171,11 @@ Enter nonnegative amounts for the current year. TAXSIM does not track
 carryovers between returns. Exclude those same gifts from `otheritem`,
 which bypasses the percentage limits.
 
+`page` is the taxpayer's age and `sage` the spouse's; 0 means that no age is
+given. If a joint return gives only one of the two, TAXSIM takes the same age
+for the other spouse, and counts the couple's pension as that of the spouse
+whose age is given. Give both ages when you know them.
+
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
 under 13. For `dep17`, count children under 17 except in tax year 2021,
@@ -291,7 +296,8 @@ spouse by half otherwise. An age of 40 counts as not given.
 
 `pensions` also holds a couple's pensions in one amount. Where a state treats
 each spouse's pension separately, TAXSIM usually gives all of it to the only
-spouse of 55 or older, and half to each spouse otherwise. If one spouse
+spouse of 55 or older, and half to each spouse otherwise. If a joint return
+gives only one of the two ages, the pension is that spouse's. If one spouse
 in fact has the whole pension, an even split can give the state return two
 exclusions where the law allows one.
 

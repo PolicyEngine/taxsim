@@ -611,7 +611,11 @@ c A later federal return can carry a child credit in c(81).
       deduc = max(xitded,stded)                                                 
 
 c Exemptions                                                                    
-      if(law.eq.1984.or.law.eq.1985.or.law.ge.1991) then                        
+c IRC 151(d)(5) suspends personal exemptions even when option 79
+c pairs New Mexico law with a federal return from before 2018.
+      if(law.ge.2018) then
+        exemp=0.d0
+      else if(law.eq.1984.or.law.eq.1985.or.law.ge.1991) then
         exemp=c(83)                                                        
       else                                                                      
         exemp=xmp(law)*c(68)                                               

@@ -520,11 +520,20 @@ c The dividend marker can lift taxable benefits over a half dollar.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       if(int(extnd(88)).eq.1) then
-c MO-1040 lines 5-7. Remove the shared dummy dividend before
-c rounding each income to dollars. Round 7Y up at half a point
+c MO-1040 lines 5-7. Share the dummy dividend, but remove its
+c effect on taxable benefits from their owner as in mosplit.
+         flate=stflate(d)
+         off=agimill(int(d(101)))/flate
+         law=int(d(101))+int(extnd(79))
+         iage=55
+         if(law.ge.2007.and.law.le.2023.and.
+     &      max(d(205),d(206)).ge.62d0) iage=62
+         call benalloc(d,divown-off,iage,yt,st)
+c Keep whole dollars in the return's year. Dividing both by
+c flate again can put 7Y just below a half point. Round it up
 c (97.5 becomes 98) and use the balance for 7S. A loss gets 0%.
-         y=max(0d0,wdollar(agit-divown/2,d))
-         s=max(0d0,wdollar(agis-divown/2,d))
+         y=max(0d0,anint(rndup((agit-off/2-yt)*flate)))
+         s=max(0d0,anint(rndup((agis-off/2-st)*flate)))
          pct=0d0
          if(y+s.gt.0d0) pct=anint(100*y/(y+s))
          dedt=dedtot*pct/100

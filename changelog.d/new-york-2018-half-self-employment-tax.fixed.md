@@ -1,0 +1,1 @@
+New York 2018–2020 with option 88 could give self-employed parents too little child care credit when half the self-employment tax rounded down at 50 cents. The income lines now use each spouse’s Schedule SE deduction in cents before rounding the total to whole dollars.

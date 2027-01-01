@@ -308,7 +308,7 @@ c common decimal precision. Otherwise keep the original values.
       end
 
       double precision function ny215se(d,profit,step)
-c 2021 Schedule SE lines 4a, 4c, 9-13. Work in cents through
+c 2018-2021 Schedule SE. Work in cents through
 c each spouse's deduction.
       implicit none
       double precision d(255),profit(3,2),step(0:99),x(55)
@@ -317,7 +317,7 @@ c each spouse's deduction.
       integer k
       common/xcom/x
       ny215se=0d0
-      base=ssmax(2021)
+      base=ssmax(int(d(101)))
       pay=d(85:86)
 c A joint mtr=11 pass shares the step in proportion to wages.
 c Form the totals independently so either can be close to zero.
@@ -371,7 +371,7 @@ c may pair this worksheet with a different federal year's rules.
       if(iyr.ge.1990) fedded=.5d0*c(175)
       if(iyr.eq.2011.or.iyr.eq.2012) fedded=c(214)
       seded=fedded
-      if(iyr.eq.2021.and.extnd(87).le.0d0)
+      if(iyr.ge.2018.and.iyr.le.2021.and.extnd(87).le.0d0)
      &   seded=ny215se(d,profit,step)
 
 c A combined wage trial changes line 1 by exactly fdiff,

@@ -228,11 +228,15 @@ c Deductions
       usitded=c(30)
 c Law79 leaves gifts out of Schedule A on the standard trial
 c and in automatic mode when it takes a nonitemizer allowance.
-      if((idyears.or.idchoice).and.in(iyr,1982,1986).and.
+      if((idyears.or.idchoice.or.int(extnd(51)).eq.1).and.
+     &   in(iyr,1982,1986).and.
      &   (d(4).eq.-2d0.or.c(23).gt.0d0))
      &   usitded=usitded+c(231)
       if(law.ge.2018) then
          usitded = c(30)
+c Form 1040 line 10b already took the cash gift of 2020.
+         if(iyr.eq.2020.and.d(4).eq.-2d0.and.int(extnd(51)).eq.1)
+     &      usitded=usitded-c(235)
          sitax = d(50)
          cap = 10000.d0/sep
          retax = d(51)
@@ -256,7 +260,8 @@ c      xitded=max(0.d0,c(30)-d(50))
          if(agi.gt.phas92.and.c(30).gt.0) then
 c The standard election clears c(24), but leaves the federal
 c reduction in c(34). Prorate it as on an itemized return.
-            if(idchoice.and.c(26).eq.0d0) then
+            if((idchoice.or.int(extnd(51)).eq.1).and.
+     &         c(26).eq.0d0) then
                xitded=xitded*(1d0-c(34)/c(30))
             else
                xitded=max(0d0,c(24)-sitax*c(24)/c(30))
@@ -794,7 +799,8 @@ c Form 40 line 16 worksheet. Dependents use the single cap even
 c with d(7)=0. The caller adds age and blindness after the cap.
 c https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/
 c EIN00046_10-30-2017.pdf#page=9
-         if(law.lt.2018) then
+         if(law.le.2024) then
+c d(11) includes the mtr=86 step. Keep business losses signed.
 c Form 1040 lines 7, 12 and 18 less line 27. As in law87,
 c positive nonprop represents a taxable fellowship. Schedule SE
 c uses a special deduction in 2011 and 2012.
@@ -943,7 +949,10 @@ c claim dependents, even when the input lists children.
       elseif(d(2).ne.1d0.or.(d(8).ne.0d0.and.
      &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0))) then
          return
-      elseif(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
+c Use gross income for the dependent worksheet. Household income
+c (gy) omits fellowships and can net losses against receipts.
+      elseif(d(105).gt.0d0.and.(d(9)+d(10).gt.0d0.or.
+     &       in(law,2018,2024))) then
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
 c state worksheet starts, use the federal basic plus age/blind
 c amount before itemization and Schedule L additions.

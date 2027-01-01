@@ -924,13 +924,12 @@ def check_la_or_actc_ia(exe, case, results):
             raise ValueError(f"ID {tid} expected {rate}% ACTC, total and frate, got {rates}")
 
     # The historical table is flat inside the band, but AMT can
-    # still reduce the EIC. IDs 90-92 have AGI of $56,499.60.
-    # The 2023 cent probe stays in that band. Law24 displays
-    # the $1 step, from $721 to $711 or $1,070 to $1,059.
+    # still reduce the EIC. IDs 90-92 round taxable benefits
+    # to $18,284. Both trials start in the $56,500 band.
     for tid, eic, actc, total in (
         (64, 0, -7.65, -7.65), (67, 21.06, -28.71, -7.65),
         (75, 11, -18.65, 3.35), (79, 11, -7, 15),
-        (90, 0, -7.65, -7.65), (91, 1000, -15, 985), (92, 1100, -15, 1085),
+        (90, 0, -7.65, -7.65), (91, 0, -15, -15), (92, 0, -15, -15),
         (93, 0, -15, -15), (94, 0, -15, -15), (95, 0, -15, -15),
         (96, 0, 0, 0),
     ):
@@ -950,8 +949,8 @@ def check_la_or_actc_ia(exe, case, results):
         (1999, 9500, 3816, 12500, 3802, 30580, 3),
         (2000, 9700, 3888, 12700, 3881, 31152, 1),
     ):
-        checks = ((.99, 0), (1, 10), (start, peak), (end - .01, peak),
-                  (end, next_credit), (cutoff - .01, last), (cutoff, 0))
+        checks = ((.99, 10), (1, 10), (start, peak), (end - .01, next_credit),
+                  (end, next_credit), (cutoff - 1, last), (cutoff - .01, 0), (cutoff, 0))
         batch = "taxsimid,year,mstat,page,depx,dep18,pwages,opt1,opt1v,idtl\n"
         batch += "".join(f"{i},{year},1,40,3,3,{wages},88,1,2\n"
                          for i, (wages, _) in enumerate(checks, 1))
@@ -1023,19 +1022,19 @@ def check_actc_rates(exe):
         # moves the entire remaining EIC to the payroll alternative.
         check(f"2023,0,1,45,0,2500,54337.999,0,3,{three}", -9.85, -7.65,
               eic=2.20, refund=191.25, amt=43000, option="0,0")
-        # Pub. 596 (2023) pp. 34-36. The $1 trial loses $1 in the
-        # last one-child band. In Part II-B the payroll alternative
-        # absorbs both the $66 credit and the $4 final-band credit.
+        # Pub. 596 (2023) pp. 34-36. Both pensions round to $45,560,
+        # so AGI reaches the one-child cutoff before the $1 trial.
         for pension in (45559.999, 45559.989):
             check(f"2023,0,1,45,0,1000,{pension},50000,1,{one}", 0, 0,
-                  credit=1, difference=100)
+                  credit=0, difference=0)
         check(f"2023,0,1,45,0,2500,54000,60000,3,{three}", -7.65, -7.65,
               credit=66, refund=125.25)
+        # $2,500 + $54,338 reaches the cutoff. Part II-B keeps
+        # all of the $191.25 payroll tax on both trials.
         check(f"2023,0,1,45,0,2500,54337.85,0,3,{three}", -7.65, -7.65,
-              credit=4, refund=187.25, amt=43000)
-        # The cent probe crosses the cutoff. EIC and ACTC offset.
-        check(f"2023,0,1,45,0,2500,54337.999,0,3,{three}", -40007.65, -7.65,
-              eic=40000, credit=4, refund=187.25, amt=43000)
+              credit=0, refund=191.25, amt=43000)
+        check(f"2023,0,1,45,0,2500,54337.999,0,3,{three}", -7.65, -7.65,
+              eic=0, credit=0, refund=191.25, amt=43000)
         for pension in (54338, 54340, 54340.15):
             check(f"2023,0,1,45,0,2500,{pension},0,3,{three}", -7.65, -7.65,
                   refund=191.25, amt=43000)

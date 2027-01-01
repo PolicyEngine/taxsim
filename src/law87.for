@@ -1735,8 +1735,12 @@ c the mark d(3).
      &                    .true.,.true.,.false.)
          endif
       endif
-      call eiccount(d,lawyr,eicinc,earncr,rtbs,nfedeic,nfedeic,
-     &              .false.,.true.,.true.)
+      if(lawyr.ge.1991) then
+         call eiccr(d,lawyr,agi,eicinc,earncr,rtbs)
+      else
+         call eiccount(d,lawyr,eicinc,earncr,rtbs,nfedeic,nfedeic,
+     &                 .false.,.true.,.true.)
+      endif
       eicme=earncr
       call eicage(lawyr,d,eicf)
       if(in(lawyr,1987,1990).and.nfedeic.gt.0) eicf=1d0

@@ -502,8 +502,8 @@ c The dividend marker can lift taxable benefits over a half dollar.
             off=agimill(int(d(101)))
             fagi=fedlines(d,c,fagi,benefit,off)
             below=max(0d0,-fagi)
-            closs=closs-max(0d0,-c(6))+max(0d0,-wgains(d,c))
-            if(law.eq.2025) gain=max(0d0,wgains(d,c))
+            closs=closs-max(0d0,-c(6))+max(0d0,-wgains(d,c,stflate(d)))
+            if(law.eq.2025) gain=max(0d0,wgains(d,c,stflate(d)))
          endif
          ptsinc=wdollar(max(0d0,fagi),d)-biz
      &      -wdollar(gain,d)

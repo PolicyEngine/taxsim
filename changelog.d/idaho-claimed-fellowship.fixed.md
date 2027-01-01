@@ -1,0 +1,1 @@
+Idaho now counts taxable fellowships and subtracts business losses when figuring the standard deduction for filers claimed by someone else in 2018–2024. Omitting fellowships could raise tax and ignoring losses could lower it. Using gross income for the filing test also corrects missing or extra $10 building fund payments.

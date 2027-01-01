@@ -570,7 +570,7 @@ c there is no exemption and splitagi's rule stays.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision upper(1977:1997),lower(1977:1997)
       logical in
-      dimension share(2018:2025),work(255)
+      dimension share(2018:2025),work(255),w(6)
       data share/.05d0,3*.10d0,.15d0,3*.20d0/
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
      &           12500,13000,13500,14000,14500,6*15000/
@@ -632,10 +632,10 @@ c Each business has a Schedule C. Only the S corporation part of E
 c qualifies.
          claim=bizp+bizs
          if(law.ge.2018.and.int(extnd(88)).eq.1) then
-            cs=wdollar(work(216),d)+wdollar(work(214),d)
-     &         +wdollar(work(215),d)
-            cp=wdollar(work(17)-work(216),d)+wdollar(work(211),d)
-     &         +wdollar(work(212),d)
+c MO-PTS through 2025 uses the same unscaled profits as AGI.
+            call cprofits(d,w)
+            cp=sum([(wdollar(w(k),d),k=1,3)])
+            cs=sum([(wdollar(w(k),d),k=4,6)])
             corp=wdollar(work(213),d)
             pass=corp
             if(d(2).eq.2) pass=corp/2

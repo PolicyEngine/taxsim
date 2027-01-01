@@ -780,7 +780,10 @@ c Form 40 filing chart from 2018. Separate filers of any age
 c must file at $5 gross income, with or without dependents.
       if(law.ge.2018.and.d(3).eq.2d0) then
          cutoff=5d0
-      elseif(d(2).ne.1d0.or.d(8).ne.0d0) then
+c IRC 152(b)(1): from federal 2005 a claimed filer cannot
+c claim dependents, even when the input lists children.
+      elseif(d(2).ne.1d0.or.(d(8).ne.0d0.and.
+     &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0))) then
          return
       elseif(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the

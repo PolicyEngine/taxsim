@@ -24,12 +24,12 @@ line 5a included in line 5e. The [2024 worksheet][d24] does not prescribe
 an allocation order. As in [Utah](../src/45ut.for) for 2025,
 [Virginia](../src/47va.for) for 2018 and [Colorado](../src/06co.for),
 apply property taxes first. Subtract lines 5b and 5c from the allowed
-total `c(215)`, with a zero floor. Respect any federal omission under
-option 49. Before 2018 federal line 5 already excludes property (ID 28).
+total `c(215)`, with a zero floor. Before 2018 federal line 5 already
+excludes property (ID 28).
 
 Both [Oklahoma routines](../src/37ok.for) now use the elected federal
 amount. Reconstructing it from the state payment in 2018–21 missed
-elected sales tax in ID 26. The [2025 federal worksheet][salt] raises
+elected sales tax. The [2025 federal worksheet][salt] raises
 the $10,000 cap to $40,000, phases it down above $500,000 and halves
 the threshold and limit for separate returns. In IDs 14–17, federal
 limits of $40,000, $25,000, $10,000 and $15,500 yield Oklahoma items

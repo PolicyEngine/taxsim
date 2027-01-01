@@ -75,7 +75,7 @@ c Line 19a adds back a business loss over the limit (IT-558 A-006).
       if(law.eq.2020) y=y+(old461(d,law,1d0)-c(226))
       if(law.eq.2020.and.int(d(101)).eq.2020) then
          y=y+c(235)
-         if(int(extnd(49)).ne.82) y=y+(d(82)-c(78))
+         y=y+(d(82)-c(78))
       endif
       if(whole) then
          y=anint(anint(100d0*y)/100d0)
@@ -159,43 +159,31 @@ c From 2025 a positive excess qualifies for the entire table amount.
 
       subroutine nysalt(d,c,base,tax)
       implicit double precision(a-h,o-z)
-      integer omit
-      double precision income
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
 c IT-201-D takes expenses from Schedule A. Option 79 keeps the
-c federal year in d(101). Option 49 omits one federal input.
-      omit=int(extnd(49))
+c federal year in d(101).
       if(d(101).lt.1987) then
 c The 1977-86 total includes income and sales taxes separately.
 c Only one of the two may enter line 5.
-         income=d(50)
-         sales=d(52)
-         if(omit.eq.50) income=0d0
-         if(omit.eq.52) sales=0d0
-         base=c(30)-income-sales
-         tax=max(income,sales)
+         base=c(30)-d(50)-d(52)
+         tax=max(d(50),d(52))
       else if(d(101).lt.2018) then
 c Property taxes are separate from income or sales tax.
          tax=c(215)
          base=c(30)-tax
       else
 c Line 5 excludes the property taxes in uncapped federal SALT.
-         prop=0d0
-         if(omit.ne.51) prop=prop+d(51)
-         if(omit.ne.54) prop=prop+d(54)
+         prop=d(51)+d(54)
          base=c(30)-c(215)+prop
          tax=c(217)-prop
       endif
       return
       end
 
-      subroutine nyitem(input,c,law,agi,fedagi,pcred,xitded)
+      subroutine nyitem(d,c,law,agi,fedagi,pcred,xitded)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision input(255)
       dimension d(255),c(255)
       double precision nyagi,nyratio,nytol,nygift
       logical exact
@@ -207,14 +195,8 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
      & 290850,349000,319950,174500, 313200,375850,344500,187900,
      & 330200,396250,363250,198100, 340700,408850,374800,204400/
 
-      d=input
       mst=int(d(2))
       if(law.ge.1987) mst=mstsurv(mst)
-      i49=int(extnd(49))
-c Keep federal option 49 exclusions on non-restored inputs.
-      if(i49.gt.0.and.i49.le.255.and.i49.ne.85.and.i49.ne.86
-     &   .and.i49.ne.101.and.i49.ne.51.and.i49.ne.54
-     &   .and.i49.ne.56.and.i49.ne.66) d(i49)=0d0
       call nyagibasis(d,c,law,agi,fedagi,divoff,fagi,nyagi,fscale)
       if(law.eq.2020) fscale=fscale+
      &   abs(fedagi-c(2)-(d(82)-c(78)))
@@ -240,20 +222,16 @@ c Keep the original AGI for the pre-2018 continuous calculation.
      &         +nyratio(second,5d4,agiscale))
 
       if(law.ge.2018) then
-         call nysalt(input,c,base,tax)
-c IT-196 lines 6, 7, 10 and 39 include qualifying property taxes,
-c mortgage interest and other items even if omitted on Schedule A.
-         if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
-     &      base=base+input(i49)
+         call nysalt(d,c,base,tax)
 c From 2022 IT-196 line 6 reduces real estate taxes by property
 c tax credits claimed. Rent alone cannot reduce other expenses.
-         if(law.ge.2022) base=base-min(max(0d0,input(51)),pcred)
+         if(law.ge.2022) base=base-min(max(0d0,d(51)),pcred)
 c IT-196 lines 2 and 26 use federal AGI before state exclusions.
 c In 2020 IT-201 line 19a includes excluded unemployment benefits.
          edical=max(0d0,d(47)+d(48)+d(49)-.10d0*agix)
 c IT-196 lines 23-28 apply the 2% floor once. Before 1987
 c Schedule A includes gross expenses instead of c(97).
-         if(d(101).lt.1987.and.i49.ne.63) base=base-input(63)
+         if(d(101).lt.1987) base=base-d(63)
          stmisc=max(0d0,d(63)-.02d0*agix)
          fedmed=c(20)
          if(d(101).ge.1977) fedmed=c(230)
@@ -284,8 +262,8 @@ c Worksheet 2 reduces the line 41(A) subtraction by the share
 c already disallowed on line 40.
          share=0d0
          if(subject.gt.0d0) then
-            scale=fscale+abs(tax)+abs(input(51))+abs(input(54))
-     &           +abs(input(56))+abs(c(23))+abs(d(53))+abs(input(66))
+            scale=fscale+abs(tax)+abs(d(51))+abs(d(54))
+     &           +abs(d(56))+abs(c(23))+abs(d(53))+abs(d(66))
      &           +stmisc
             if(d(101).ge.1987.and.d(101).lt.1994)
      &         scale=scale+abs(d(26))
@@ -368,7 +346,7 @@ c use Table 2. Separate returns use hhsepny.
       endif
       iyr=int(d(101))
       divoff=.001d0/flate
-      if(ispuf.or.int(extnd(49)).eq.12.or.iyr.le.1986.or.
+      if(ispuf.or.iyr.le.1986.or.
      &   iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
       dmark=min(divoff,max(0d0,c(4)))
       slope=1d0
@@ -425,19 +403,16 @@ c cents because a sum of cents can land just over it.
       subroutine ny213c(d,c,nfed,earned,payroll)
 c IT-213 Worksheet C lines 4a and 7 (Worksheet B from 2023).
       implicit none
-      integer nfed,i49
-      double precision d(255),c(255),earned,payroll,v(255),seded,tax
+      integer nfed
+      double precision d(255),c(255),earned,payroll,seded,tax
       double precision dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
 c Schedule 8812 uses wages and net self-employment. Exclude
 c Schedule E (including S corporations) and nonprop, which
-c c(37) includes. Restore option 49's federal omission.
-      v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+c c(37) includes.
       seded=.5d0*c(175)
       if(int(d(103)).eq.2011.or.int(d(103)).eq.2012) seded=c(214)
-      earned=max(0d0,v(11)+v(17)+v(211)+v(214)+v(212)+v(215)-seded)
+      earned=max(0d0,d(11)+d(17)+d(211)+d(214)+d(212)+d(215)-seded)
 c Line 7 uses IT-213 line 4 and Schedule 8812 (2018 line 13,
 c 2021 line 25). sstax saves employee tax plus half SE tax.
       payroll=0d0
@@ -448,7 +423,7 @@ c For 2011 and 2012 option 88 puts Schedule SE line 13 in c(253).
       if(nfed.ge.3) payroll=max(0d0,tax-c(59))
       end
 
-      subroutine nyctc18(d,c,law,ctc)
+      subroutine nyctc18(d,c,law,ctc,numfed)
       implicit double precision(a-h,o-z)
 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -472,16 +447,18 @@ c Mark skipped worksheet lines on every call for option 30 diagnostics.
       f10=-9
       f11=-9
       f12=-9
-      numfed=numlt(17,d)
-      if(law.le.2022) then 
+      if(law.le.2022) then
           numkid=numfed-numlt(4,d)
       else
-          numkid=numlt(17,d)
+          numkid=numfed
       endif
 c Worksheet A line 1: IT-213 line 4 (all federal qualifying children) x $1,000
       a1=numfed*1000
 c IT-213 uses whole-dollar AGI; c(2) can carry a fraction of a cent
-      a2=anint(c(2))
+      a2=wdollar(cleanfagi(d,c),d)
+c Use IT-201 line 19 before state subtractions, as on IT-215.
+      if(int(extnd(88)).eq.1)
+     &   call ny215(d,c,extnd,unused,a2,law,tabagi,.false.)
 c IT-213 Worksheet A uses $75,000 for single filers and $55,000
 c for married taxpayers filing separately.
       a3=a3a(int(d(2)))
@@ -535,8 +512,7 @@ c IT-213: if line 3 is No (FAGI above the limit), skip lines 14 and 15
       if(a2.gt.a3) f15=0
       f16=max(f13,f15)
 c IT-213: the child is claimed as a dependent on the federal return.
-      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &   int(extnd(49)).ne.105) f16=0
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005) f16=0
       ctc=f16
       if(int(extnd(30)).eq.1331)  write(*,nyctcnml)
       return
@@ -545,7 +521,7 @@ c IT-213: the child is claimed as a dependent on the federal return.
 
 c Sum of magnitudes entering AGI, before pension exclusions.
 c Keep offsetting earnings separate, but count only allowed losses
-c and computed adjustments. Option 49 runs after payroll.
+c and computed adjustments.
       subroutine nyagibasis(d,c,law,agi,recomp,
      &                       divoff,fagi,nyagi,fscale)
       implicit double precision(a-h,o-z)
@@ -556,7 +532,6 @@ c and computed adjustments. Option 49 runs after payroll.
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255),x(55)
       double precision nyagi,interest
-      i49=int(extnd(49))
 c Only the original CSV amounts still need deflating.
       flate=1d0
       iyear=int(d(101))+int(extnd(79))
@@ -568,26 +543,24 @@ c Only the original CSV amounts still need deflating.
 c law60/law79 (<=1986) and law87 (2001-02) already stripped the mill.
       iyr=int(d(101))
       divoff=.001d0/flate
-      if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
+      if(ispuf.or.iyr.le.1986.or.iyr.eq.2001.or.
      &   iyr.eq.2002) divoff=0d0
 c IT-196 (2020) lines 2, 26 and line 40 worksheet line 5
 c all refer to IT-201 line 19a, before NY pension exclusions.
       fagi=c(2)-divoff
       if(law.eq.2020) fagi=recomp-divoff
       nyagi=agi-divoff
-c Option 49 on 85 or 86 does not clear combined wages d(11).
 c Count the two shares of a joint marginal increment separately.
       wages=abs(x(11))+abs(x(12))+abs(d(85)-x(11))
      &     +abs(d(86)-x(12))
-      if(i49.eq.11) wages=0d0
       ui=abs(c(78))
       if(law.eq.2020) ui=abs(d(82))
       business=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
-      if(i49.ne.17) business=business+abs(x(53))+abs(x(54))
-     &                    +abs(d(17)-(x(53)+x(54)))
+      business=business+abs(x(53))+abs(x(54))
+     &        +abs(d(17)-(x(53)+x(54)))
 c Schedule E. Use the rental loss after its own passive loss limit.
       prop=abs(d(79))
-      if(extnd(89).gt.0d0.and.i49.ne.79)
+      if(extnd(89).gt.0d0)
      &    prop=abs(x(17))+abs(x(3))+abs(x(23))
      &        +abs(d(79)-(x(17)+x(3)+x(23)))
       rent=c(151)
@@ -662,7 +635,7 @@ c numerator with the half point in dollars, then round ties up.
       common/xcom/x(55)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      dimension d(255),c(255),q(255)
+      dimension d(255),c(255)
       dimension tab22(3,9,3),tab24(3,9,3)
 
       data tab22/
@@ -769,9 +742,7 @@ c Household Credit
 c Whole dollars straight from the amount, not by way of cents.
       rone(v)=sign(anint(rndup(abs(v))),v)
 
-c nlaw restores the input that option 49 omitted federally.
-      fed(i)=merge(0d0,q(i),i.eq.int(extnd(49)))
-      fedabs(i)=abs(fed(i))
+      fedabs(i)=abs(d(i))
 
 c IT-196. Round only in exact mode. Allow for binary error on
 c input lines. Subsequent fractions use whole-dollar operands.
@@ -791,14 +762,9 @@ c and year-end ages only: if one spouse is >=59.5 all pension is
 c attributed to that spouse (up to $20k); if both on a joint return
 c are >=59.5 the couple gets up to $40k. Ages >=59.5 qualify fully;
 c ages <59.5 receive $0.)
-      i49=int(extnd(49))
-      p20=d(20)
-      if(i49.eq.20) p20=0d0
-      p72=d(72)
-      if(i49.eq.72) p72=0d0
       oldt=d(205).ge.59.5d0
       olds=mst.eq.2.and.d(206).ge.59.5d0
-      pension=max(0d0,p20+p72)
+      pension=max(0d0,d(20)+d(72))
       pensub=0d0
       if(oldt.and.olds) then
          pensub=min(pension,40000d0)
@@ -808,16 +774,13 @@ c ages <59.5 receive $0.)
 c IT-201 line 27 subtracts taxable Social Security at any age
       penex=pensub+c(79)
 c IT-201 line 25, Tax Law 612(c)(7): subtract a state income tax
-c refund in federal AGI. Option 49 can leave it out of c(2).
+c refund in federal AGI.
       refund=d(22)
-      if(i49.eq.22) refund=0d0
 
 c AGI
       agi=c(2)-refund-penex+c(235)
       if(d(105).gt.0) then
-         i49=int(extnd(49))
          iyr=int(d(101))
-         q=d
          flate=1d0
          iyear=iyr+int(extnd(79))
          if(iyear.gt.law) then
@@ -825,7 +788,7 @@ c AGI
             flate=xndxa(iyear)/xndxa(law)
          endif
          divoff=.001d0/flate
-         if(ispuf.or.i49.eq.12.or.c(4).eq.0d0.or.iyr.le.1986.or.
+         if(ispuf.or.c(4).eq.0d0.or.iyr.le.1986.or.
      &      iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
          divs=c(4)-divoff
          if(iyr.ge.2021) then
@@ -833,38 +796,30 @@ c Form 461 net plus its disallowed loss, then allowed negative
 c rent (added after Form 461). Do not mix in excluded benefits
 c or federally taxable state refunds (IT-201 lines 25 and 27).
             allowed=c(239)+c(226)+min(0d0,c(151))
-            base=fed(11)+divs+fed(14)+fed(20)+fed(23)+fed(72)
-     &          +c(6)+fed(21)+fed(24)+fed(19)+fed(224)
+            base=d(11)+divs+d(14)+d(20)+d(23)+d(72)
+     &          +c(6)+d(21)+d(24)+d(19)+d(224)
      &          +allowed-c(17)+c(78)
-            depagi=base+fed(22)+c(79)
+            depagi=base+d(22)+c(79)
             agi=base-pensub
          else
 c Option 79 can pair the state return with earlier federal law.
             depagi=c(2)-divoff+c(235)
-            agi=depagi-fed(22)-penex
+            agi=depagi-d(22)-penex
          endif
-c Federal wages and SE use totals formed before option 49.
-         wages=0d0
-         if(i49.ne.11) wages=(abs(x(11))+abs(x(12)))/flate
-     &        +abs(q(85)-x(11)/flate)+abs(q(86)-x(12)/flate)
+         wages=(abs(x(11))+abs(x(12)))/flate
+     &        +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
          schedc=fedabs(211)+fedabs(212)+fedabs(214)+fedabs(215)
-         if(i49.ne.17) schedc=schedc+abs(q(17)-q(216))+abs(q(216))
+         schedc=schedc+abs(d(17)-d(216))+abs(d(216))
 c Schedule E uses the allowed rental amount. Option 86
-c supplies the total instead. Under 89, the two amounts folded
-c into 79 survive there even if 49 clears one on Schedule C.
+c supplies the total instead. Under 89, two Schedule C amounts
+c are folded into 79.
          buse=abs(c(8))
          if(extnd(86).le.0) then
             buse=abs(c(151))+fedabs(74)+fedabs(75)
      &          +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
-            if(i49.ne.79) then
-               other=q(79)
-               if(extnd(89).gt.0) then
-                  other=other-q(211)-q(212)
-                  if(i49.eq.211.or.i49.eq.212)
-     &               buse=buse+abs(q(i49))
-               endif
-               buse=buse+abs(other)
-            endif
+            other=d(79)
+            if(extnd(89).gt.0) other=other-d(211)-d(212)
+            buse=buse+abs(other)
          endif
          business=schedc+buse
 c Only the allowed loss and subsequent rent reach this sum.
@@ -886,17 +841,17 @@ c IT-201 filing depends on federal AGI before NY subtractions.
                if(c(226).gt.0d0) then
                   rbus=whole(allowed,business)
                else
-                  schc=fed(17)+fed(211)+fed(214)+fed(212)+fed(215)
+                  schc=d(17)+d(211)+d(214)+d(212)+d(215)
                   rbus=whole(schc,schedc)+whole(c(8),buse)
                endif
-               rbase=whole(fed(11),wages)+whole(divs,abs(divs))
-     &              +rounded(fed(14))+rounded(fed(20))
-     &              +rounded(fed(23))+rounded(fed(72))
-     &              +whole(c(6),gains)+rounded(fed(21))
-     &              +rounded(fed(24))+rounded(fed(19))
-     &              +rounded(fed(224))+rbus
+               rbase=whole(d(11),wages)+whole(divs,abs(divs))
+     &              +rounded(d(14))+rounded(d(20))
+     &              +rounded(d(23))+rounded(d(72))
+     &              +whole(c(6),gains)+rounded(d(21))
+     &              +rounded(d(24))+rounded(d(19))
+     &              +rounded(d(224))+rbus
      &              -whole(c(17),abs(c(17)))+rounded(c(78))
-               fedagi=rbase+rounded(fed(22))+rounded(c(79))
+               fedagi=rbase+rounded(d(22))+rounded(c(79))
                stateagi=rbase-rounded(pensub)
             else
                fedagi=whole(depagi,scale)
@@ -926,39 +881,36 @@ c Itemized Deductions
 c Line 40 worksheet. Use nysalt so 1977-86, 1987-2017 and 2018+
 c federal years pair cleanly with NY IT-196.
          call nysalt(d,c,base41,tax5raw)
-         if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
-     &      base41=base41+q(i49)
-         if(iyr.lt.1987.and.i49.ne.63) base41=base41-q(63)
+         if(iyr.lt.1987) base41=base41-d(63)
          taxscale=abs(tax5raw)
-         if(iyr.ge.2018) taxscale=abs(c(217))+abs(q(51))+abs(q(54))
+         if(iyr.ge.2018) taxscale=abs(c(217))+abs(d(51))+abs(d(54))
          tax5=whole(max(0d0,tax5raw),taxscale)
          fedmed=c(20)
          if(iyr.ge.1977) fedmed=c(230)
          dint=c(31)
-         if(i49.eq.56) dint=dint+q(56)
-         other=base41-fedmed-c(97)-dint-c(23)-q(51)-q(54)
+         other=base41-fedmed-c(97)-dint-c(23)-d(51)-d(54)
          residual=abs(base41)+abs(fedmed)+abs(c(97))+abs(dint)
-     &           +abs(c(23))+abs(q(51))+abs(q(54))
-         if(abs(dint-(q(56)+c(236))).lt.0.005d0) then
-            rdint=rounded(q(56))+rounded(c(236))
+     &           +abs(c(23))+abs(d(51))+abs(d(54))
+         if(abs(dint-(d(56)+c(236))).lt.0.005d0) then
+            rdint=rounded(d(56))+rounded(c(236))
          else
             rdint=whole(dint,abs(dint))
          endif
          gifts=nygift(c(23),fagix,law)
-         if(abs(gifts-(fed(58)+fed(59)+fed(60))).lt.0.005d0) then
-            rchar=rounded(fed(58))+rounded(fed(59)+fed(60))
+         if(abs(gifts-(d(58)+d(59)+d(60))).lt.0.005d0) then
+            rchar=rounded(d(58))+rounded(d(59)+d(60))
          else
             rchar=whole(gifts,abs(gifts))
          endif
-         rmisc=max(0d0,rounded(fed(63))-rounded(.02d0*fagix))
-         rmed=max(0d0,rounded(fed(47)+fed(48)+fed(49))
+         rmisc=max(0d0,rounded(d(63))-rounded(.02d0*fagix))
+         rmed=max(0d0,rounded(d(47)+d(48)+d(49))
      &                -rounded(.1d0*fagix))
-         total=tax5+rounded(q(51))+rounded(q(54))+rdint+rchar
+         total=tax5+rounded(d(51))+rounded(d(54))+rdint+rchar
      &        +whole(other,residual)+rmisc
-         exempt=max(0d0,fed(61)-100d0-.1d0*fagix)
+         exempt=max(0d0,d(61)-100d0-.1d0*fagix)
          casualty=whole(exempt,fedabs(61)+.1d0*fagix)
          base40=max(0d0,total-casualty-whole(c(236),abs(c(236)))
-     &                  -rounded(fed(168)))
+     &                  -rounded(d(168)))
          excess=max(0d0,fedagi-dedsop)
          dedphs=rounded(min(.8d0*base40,.03d0*excess))
 c Worksheet 2 lines 3-8. Only subtract the portion of line 5
@@ -987,7 +939,7 @@ c IT-196 lines 46-47, worksheets 3-6, single filer.
          endif
          xitded=max(0d0,xitded)
       elseif(d(105).gt.0) then
-         call nyitem(d,c,law,c(2)-penex-fed(22)+c(235),
+         call nyitem(d,c,law,c(2)-penex-d(22)+c(235),
      &               c(2)+c(235),pcred,xitded)
       else
          call nyitem(d,c,law,agi,c(2)+c(235),pcred,xitded)
@@ -1025,10 +977,10 @@ c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
          schc=d(17)+d(211)+d(214)+d(212)+d(215)
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+refund+schc+c(6)+p20+
-     &         p72+c(8)+c(78)+c(79))
+         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+refund+schc+c(6)+d(20)+
+     &         d(72)+c(8)+c(78)+c(79))
          rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rdol(schc)+
-     &       rdol(c(6))+rdol(p20)+rdol(p72)+rdol(c(8))+rdol(c(78))+
+     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
      &       rdol(c(79))+rdol(frest)-rdol(c(17))+rdol(c(235))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))
@@ -1038,17 +990,14 @@ c joint column.
          ragi=rc2-rpen-rdol(refund)
 c The same lines for the child care credit, each rounded once.
          rcare=rone(d(11))+rone(d(14))+rone(c(4))+rone(schc)+
-     &       rone(c(6))+rone(p20)+rone(p72)+rone(c(8))+rone(c(78))+
+     &       rone(c(6))+rone(d(20))+rone(d(72))+rone(c(8))+rone(c(78))+
      &       rone(c(79))+rone(frest)-rone(c(17))+rone(c(235))
          if(penex.gt.0d0)
      &      rcare=rcare-rone(penex-c(79))-rone(c(79))
          rc2x=max(0d0,rc2)
          rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)
-         i49=int(extnd(49))
-         if(i49.eq.51.or.i49.eq.54.or.i49.eq.56.or.i49.eq.66)
-     &      rbase=rbase+d(i49)
-         if(d(101).lt.1987.and.i49.ne.63) rbase=rbase-d(63)
+         if(d(101).lt.1987) rbase=rbase-d(63)
          redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*rc2x))
          rmisc=max(0d0,rdol(d(63))-rdol(.02d0*rc2x))
          rchar=rdol(rgifts)
@@ -1184,12 +1133,11 @@ c IT-216 lines 6-8 allow more than the federal two-person cap.
       chcr = c(73)*expense*percen
       if(mst.eq.6) chcr=0
 c IT-216 follows eligibility for the federal credit.
-      if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &   int(extnd(49)).ne.105) chcr=0
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005) chcr=0
 
 c Empire State Child Tax Credit
       if(law.le.2024) then 
-          call nyctc18(d,c,law,ctc)
+          call nyctc18(d,c,law,ctc,numlt(17,d))
       else
 c 2025 IT-213 lines 1-9: $1,000 per child under 4, $330 per child
 c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
@@ -1217,6 +1165,12 @@ c x(4) retains surviving spouse status after conversion to HOH.
          endif
       endif
       rebate=rebatef(rebate,law,2023,2025)
+c Book with IT-213 only on request. priorrebate handles 2024.
+      if(law.eq.2023.and.int(extnd(27)).eq.1.and.
+     &   d(105).eq.0d0) then
+         call nychildpay(d,c,law,ctc,pay)
+         rebate=rebate+pay
+      endif
       
       refno=gcred+edcred
       refcrd=pcred+ctc+earncr+chcr+rebate
@@ -1317,8 +1271,7 @@ c IT-213 lines 9-16: share attributable to NY qualifying children
             if(fagi.gt.thresh) x100=0d0
             ctc=max(x33,x100)
 c IT-213: the child is claimed as a dependent on the federal return.
-            if(d(105).gt.0d0.and.int(d(101)).ge.2005.and.
-     &         int(extnd(49)).ne.105) ctc=0d0
+            if(d(105).gt.0d0.and.int(d(101)).ge.2005) ctc=0d0
          endif
       endif
 c      if(int(extnd(30)).eq.133) write(*,nyctca)

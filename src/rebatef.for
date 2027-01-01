@@ -21,6 +21,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       subroutine priorrebate(d,law,paid)
       implicit double precision(a-h,o-z)
       dimension d(255),q(255),saved(0:100)
+      common/xcom/x(55)
+      double precision ages(10)
       common/newshr/f(255)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -44,6 +46,55 @@ c calculation resets /newshr/ and /calc/ before using them again.
       asmain=.false.
       owncap=0d0
       id=int(abs(d(6)))
+      if(id.eq.33.and.law.eq.2024) then
+c Tax Law 606(c-1)(5). Fix the 2023 IT-213 payment before
+c either 2024 deduction trial. Use this return's income.
+         if(int(extnd(27)).ne.0.or.d(105).gt.0d0) return
+         i51=int(extnd(51))
+         if(i51.eq.4) return
+         q=d
+         nchild=numlt(17,d)
+c A positive age under one marks a newborn. Zero is unknown.
+c With counts alone keep the estimate from numlt.
+         if(agevars) then
+            do i=243,252
+               if(d(i).gt.0d0.and.d(i).lt.1d0) then
+                  q(8)=max(0d0,q(8)-1d0)
+                  q(i)=0d0
+               elseif(d(i).ge.1d0) then
+c /xcom/ already excludes children as old as both filers.
+c Subtracting a year from both sides preserves that test.
+                  q(i)=max(.5d0,x(i-200)-1d0)
+               endif
+            enddo
+            nchild=ndeplt(17,q)
+            q(208)=nchild
+            q(207)=ndeplt(13,q)
+            q(210)=ndeplt(6,q)
+            q(203)=ndeplt(19,q)
+            q(209)=count(q(243:252).ge.19d0)
+            q(225)=q(203)
+         endif
+         if(nchild.eq.0) return
+         q(101)=2023d0
+         q(103)=2023d0
+         q(50)=0d0
+         if(i51.eq.1) q(4)=-2d0
+         if(i51.eq.2) q(4)=-1d0
+         saved=extnd
+         extnd(21)=0d0
+         extnd(79)=0d0
+c Settle Schedule A with 2023 state tax. Leave the federal
+c deduction test in charge unless option 51 forces a choice.
+         ages=x(43:52)
+         if(agevars) x(43:52)=q(243:252)
+         call tcalc2(q,2023,0d0)
+         x(43:52)=ages
+         call nyctc18(q,f,2023,ctc,nchild)
+         call nychildpay(q,f,2023,ctc,paid)
+         extnd=saved
+         return
+      endif
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
 c the state year, but ages belong to the input year.
@@ -91,7 +142,6 @@ c The state year shift has already selected the payment year.
          saved=extnd
          extnd(21)=0d0
          extnd(27)=1d0
-         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
          call tcalc2(q,2021,0d0)
          paid=s(14)
@@ -127,7 +177,6 @@ c The return refunds its own tax: tcalc does it once that is known.
          saved=extnd
          extnd(21)=0d0
          extnd(27)=2d0
-         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
          best=huge(best)
          f24=0d0
@@ -184,7 +233,6 @@ c rounded here.
          if(asmain.or.
      &      (d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0)) then
             extnd=saved
-            if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
             do k=2,1,-1
                if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
                q=d
@@ -242,12 +290,8 @@ c d(3) preserves separate status even with dependents.
 
       fagi=dollars(f(2))
       if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
-c law87 saves EIC earnings before nlaw restores option 49's
-c omitted input. Match the omission for ages and child count.
          earned=dollars(f(255))
          eicy=max(earned,fagi)
-         i49=int(extnd(49))
-         if(i49.eq.205.or.i49.eq.206.or.i49.eq.225) q(i49)=0d0
 c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
 c Match eiccount's inclusive investment income test in cents.
          if(separate.or.anint(100d0*f(179)).gt.100d0*dy(iy)) return

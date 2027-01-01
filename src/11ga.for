@@ -271,19 +271,6 @@ c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
       d=input
       d(211:216)=d(211:216)/flate
-c Match option 49's federal income without changing eligibility.
-c AGI uses the totals in d(11) and d(17). Omitting an ownership
-c share alone leaves the corresponding total intact.
-      i=int(extnd(49))
-      select case(i)
-      case(11)
-         d(85:86)=0d0
-      case(17)
-         d(17)=0d0
-         d(216)=0d0
-      case(12,14,20,21,23,68,70,72,74:79,211:215)
-         d(i)=0d0
-      end select
 c Net each person's wages and business income before the earned
 c limit. As in sstax, d(17) includes the spouse's d(216).
       selft=d(17)-d(216)

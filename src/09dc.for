@@ -314,7 +314,7 @@ c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
         xitded=c(30)-d(50)
-        if(law.ge.1982.and.d(101).ge.2018) then
+        if(d(101).ge.2018) then
 c Keep property first within the federal cap before choosing.
           proptx=d(51)+d(54)
           xitded=c(30)-max(0d0,c(215)-proptx)

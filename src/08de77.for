@@ -117,15 +117,8 @@ c Social Security Benefits and State Tax refund are not taxable
       agi=c(2)-c(79)-refund
 
 c 30 Del. C. 1106(b)(10): subtract only benefits in federal AGI.
-      if(law.eq.2020) then
+      if(law.eq.2020.or.law.eq.2021) then
          agi=agi-c(78)
-      else if(law.eq.2021) then
-         if(mst.eq.2) then
-c Option 79 can pair 2021 with a federal exclusion.
-            agi=agi-c(78)
-         else
-            agi=agi-d(82)
-         endif
       endif
       bexp=d(9)+d(10)                                                     
       pension=d(20)+d(72)
@@ -207,9 +200,8 @@ c Section 1106(b)(10) leaves neither spouse any taxable UI.
          if(law.eq.2020.or.law.eq.2021) then
             vui(82)=0d0
             vui(180)=0d0
-         else if(law.eq.2009.and.int(d(101)).eq.2009.and.
-     &           c(78).lt.d(82)) then
-c IRC 85(c): keep each recipient's first $2,400 out of the split.
+         else if(law.eq.2009.and.c(78).lt.d(82)) then
+c Option 79 can pair 2009 with another federal year's exclusion.
             call uitaxed(d,c,vui(82),vui(180))
          endif
          call splitagi(agi-retded,retdedt+ssbent-shift,

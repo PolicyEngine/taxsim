@@ -24,7 +24,7 @@ Iowa for every state year from 1977 through 2025.
   refer to Schedule E. I inferred its precision from 2000 and 2002.
   I found no 1998 schedule and left earlier years unchanged. In 2021
   Option 88 now also honors the lower allocation, 359.75 in ID 13.
-* **Oregon 20–31.** The [1999 DOR glossary](https://www.oregon.gov/dor/programs/gov-research/Documents/PIT99%20Report.pdf#page=189)
+* **Oregon 20–30.** The [1999 DOR glossary](https://www.oregon.gov/dor/programs/gov-research/Documents/PIT99%20Report.pdf#page=189)
   and [ORS 316.680, .685 and .695](https://www.oregonlegislature.gov/bills_laws/archive/1999ors316.pdf#page=64)
   give 1,800 regular tax + 800 AMT − 1,500 credits = 1,100, previously 300.
   Taxable income falls from 28,200 to 27,400. Both routines include AMT
@@ -51,7 +51,7 @@ Iowa for every state year from 1977 through 2025.
 * **ACTC under AMT 40–58.** CSV and the primary wage report already gave
   26%, 26% and −7.65%. Internal ACTC and total rates gave 14%, 14% and
   −7.65% in both years. Reuse #148's one-cent wage trial with the federal
-  year’s routine, payroll before Option 49 and the state deduction fixed.
+  year’s routine, payroll and the state deduction fixed.
   [2024](https://www.irs.gov/pub/irs-prior/f6251--2024.pdf) and
   [2025](https://www.irs.gov/pub/irs-prior/f6251--2025.pdf) Form 6251 give
   26% × 22,100 = 5,746. Schedule 8812 lines 12–27 leave 254 or 204 in
@@ -86,7 +86,7 @@ Iowa for every state year from 1977 through 2025.
   and [2025](https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf#page=9)
   adds 0.45% × (923.50 − 1). With each year's [wage base](https://www.ssa.gov/oact/cola/cbb.html)
   the refunds are 13,632.18, 14,152.98 and 14,617.98.
-* **EIC 90–97.** #636 already applied [§32(a)–(b)](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/pdf/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf)
+* **EIC 90–96.** #636 already applied [§32(a)–(b)](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/pdf/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.pdf)
   and [Pub. 915 Worksheet 1](https://www.irs.gov/pub/irs-prior/p915--2023.pdf#page=8).
   The declining AGI limit gives 21.06% × 1.85 = 38.96% or
   21.06% × 1.50 = 31.59%. The earnings phase-in stays at −45%.

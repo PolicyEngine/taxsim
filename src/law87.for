@@ -33,7 +33,6 @@ c
       common /alm/ almsp,almr1,almr2                                            
 c Real property taxes paid before the itemized inputs are cleared.
       common/data51/d51
-      common/saltsales/sadded
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common /newshr/                                                           
@@ -183,7 +182,7 @@ c the dependent limit (1987 Form 1040 instructions, p. 16).
      &     zbr = zbrack(nfile,1988)/sepret
         agesd = bbrack(nfile,lawyr)*blind
 c IRC 63(c)(7) allows $500 of real property tax ($1,000 joint).
-        if(in(lawyr,2008,2009).and.int(extnd(49)).ne.51)
+        if(in(lawyr,2008,2009))
      &    propsd=min(max(0d0,d51),max(1d0,d(7))*500d0)
 c Schedule L includes qualified new motor vehicle taxes.
         if(in(lawyr,2009,2010)) autosd=max(0d0,d(55))
@@ -225,9 +224,7 @@ c
       call divsplit(d,lawyr,divall,divq,divo,divoff)
 c For the 2001-02 exemption worksheet and the regular income
 c limit in AMT, remove TAXSIM's input offset before computing AGI.
-c Option 49 may already have zeroed the entire dividend.
-      if(amt0102.and..not.ispuf.and.int(extnd(49)).ne.12)
-     &   divall = divall-.001d0
+      if(amt0102.and..not.ispuf) divall = divall-.001d0
       if(lawyr.ge.2003) then                                                    
         if(ltg.ge.0.0d0) then                                                   
           ltg = ltg + divq                                                      
@@ -322,7 +319,7 @@ c in 1990. The EIC earnings in c(255) exclude both signs.
          if(lawyr.ge.1990) earny=earny-seded
          earny=max(0d0,earny)
       endif
-c Share this pass's earnings after option 49 with Idaho.
+c Share this pass's earnings with Idaho.
       depearn=earny
 c Total adjustments
       adjust = disab+keogh+d(30)+d(62)+d(124)+amov+d(27)
@@ -472,7 +469,6 @@ c Charitable contributions
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
 c Remove the CSV dividend increment from the gift base only.
-c Option 49 can have removed the entire dividend already.
       if(lawyr.ge.2018.and.d(12).ne.0d0)
      &   agix=max(0d0,agi-.001d0)
       if(lawyr.eq.2020.or.lawyr.eq.2021) then
@@ -579,8 +575,6 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
          salt=sttax 
          stxlim= saltlim/sepret
          sttaxr=max(0.d0,sttax-stxlim)
-         sadded=0d0
-         if(d52.gt.d(50)) sadded=d52
          if(extnd(8).gt.0) then 
             saltcap=extnd( 8)
             saltpob=extnd( 9)
@@ -591,8 +585,6 @@ c         sttax = min(saltlim/sepret,d(51)+d(50)+d(54))
             stxlim=stxcap/sepret
          endif 
          if(extnd(8).eq.-1) stxlim=0
-c Sales tax that the limit leaves after the property taxes.
-         sadded=min(sadded,max(0d0,stxlim-d(51)-d(54)))
          sttax=min(stxlim,sttax)
          deduc1 = sttax+d(56)+char+busint+d(66)
       endif
@@ -879,8 +871,11 @@ c Below it a smaller SE tax deduction adds 20% of itself.
          secded = min(extnd(23),extnd(24)*wife)                                         
       endif                                                                     
       taxinc = max(0.d0, taxinc - secded) 
-c Don't itemize unless this is a benefit                                        
-      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0).or.                  
+c From 2021 a D.C. loss addition can make itemizing worthwhile
+c even at zero federal taxable income. Keep the election (63(e)).
+      if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0
+     &    .and..not.(abs(d(6)).eq.9d0.and.
+     &                lawyr+int(extnd(79)).ge.2021)).or.
      &             d(4).eq.-2)then                                           
          cded = 0.                                                              
          deduc= 0.                                                              
@@ -1648,24 +1643,21 @@ c first so the ordinary call sets the federal rate outputs.
 c Before 1991 IRC 32(c) used the dependency exemption. With
 c no relationship field, infer a child through age 24 only
 c with a 15-year gap. Ignore the default spouse age of 40.
-c Leave shared counts and option 49 count probes alone.
+c Leave shared counts alone.
       if(in(lawyr,1987,1990).and.agevars) then
-         iomit=int(extnd(49))
-         if(nfedeic.eq.0.and.d(8).gt.0d0.and.iomit.ne.225
-     &      .and.iomit.ne.203.and.iomit.ne.209) then
+         if(nfedeic.eq.0.and.d(8).gt.0d0) then
             filerage=d(205)
             if(mstat.eq.2.and.x(6).gt.0d0)
      &         filerage=max(filerage,d(206))
             if(any(d(243:252).ge.19d0.and.d(243:252).lt.25d0
      &         .and.d(243:252)+15d0.le.filerage)) nfedeic=1
          endif
-c Input 66 can reach this point as a head of household. Option 49
-c at 3 clears the mark d(3), not the entry x(4).
-         if(d(3).eq.2d0.or.x(4).eq.66d0) nfedeic=0
+c Input 66 can reach this point as a head of household, with
+c the mark d(3).
+         if(d(3).eq.2d0) nfedeic=0
       endif
       oldkids=.false.
-      if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars.and.
-     &   int(extnd(49)).ne.225.and.int(extnd(49)).ne.203) then
+      if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars) then
          nold=int(raweic)
          oldkids=nold.gt.nfedeic
          if(oldkids) then
@@ -1944,7 +1936,7 @@ c earnings and tax limits. c(245) is before the liability
 c limit, like c(176). c(246) is after it, like c(53).
       careold=chcrbc
       if(lawyr.ge.2009.and.in(lawst,2009,2013)) then
-         if(sepret.eq.1.and.int(extnd(49)).ne.207) then
+         if(sepret.eq.1) then
             nold=min(2,int(rawcare))
             if(d(105).gt.0d0) nold=0
             if(nold.gt.ncccr.and.extnd(73).le.0d0) then
@@ -2179,7 +2171,7 @@ c unused credit binds, the refund falls as regular tax rises.
          endif
       elseif(lawyr.ge.2001.and.lawyr.ne.2021) then                                 
 c Part II-B: nlaw put the payroll component in rpay (c(207))
-c before option 49. Subtract the EIC even if another limit binds.
+c before the law. Subtract the EIC even if another limit binds.
          if(ideps.gt.2) rpay = rpay - reic
          earlim = ealim(lawyr)                                                   
 c 2019 through 2023 eapct set to 2018 value. Please fix when actual numbers come
@@ -2573,7 +2565,7 @@ c Schedule 8812 Part II-B uses the same payroll base as the refund.
 c The AMT bracket alone misses preferential gains, the QBI income
 c limit and changes in eligible care expenses. Recompute the ACTC
 c at one cent more primary wages, holding the state deduction fixed.
-      subroutine actcamtrate(d,lawyr,i,tableamt)
+      subroutine actcamtrate(d,lawyr,tableamt)
       implicit double precision (a-h,o-z)
       logical tableamt
       common /psubr/ dummy(13),extnd(0:100)
@@ -2582,9 +2574,6 @@ c at one cent more primary wages, holding the state deduction fixed.
       parameter (step=.01d0)
       base = c
       call actcprobe(d,lawyr,step,wages,c)
-c Apply option 49 after payroll, as on the base return.
-      if(i.gt.0) wages(i) = 0d0
-      if(i.eq.12) wages(176) = 0d0
       c(208) = base(208)
       if(lawyr.le.2023) then
          call law87(wages,lawyr)
@@ -2603,10 +2592,10 @@ c effect together, before any rounding in the report.
          return
       endif
 c Measure the EIC over the same cent as the ACTC if it runs out
-c within that cent or option 49 removes combined wages. Use the
-c change in both total tax and the Part II-B payroll alternative.
+c within that cent. Use the change in both total tax and the
+c Part II-B payroll alternative.
 c A table step can also move the payroll limit within that cent.
-      if(i.eq.11.or.(base(118).gt.0d0.and.c(59).eq.0d0).or.
+      if((base(118).gt.0d0.and.c(59).eq.0d0).or.
      &   (int(extnd(88)).eq.1.and.lawyr.ge.1991.and.
      &    lawyr.le.2025.and.base(59).ne.c(59))) then
          reic = 100d0*(base(59)-c(59))/step
@@ -2668,7 +2657,6 @@ c Only the fraction needs ceil, even for very large inputs.
 
 c AGI for credit and exemption worksheets, immediately after
 c computing taxable benefits and unemployment compensation.
-c nlaw has already cleared option 49's input on this pass.
       subroutine phasebase(d,lawyr,base,tol,phss)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -2719,7 +2707,6 @@ c fagibase reads the copy in c(218).
       end
 
 c Gross dollar scale of inputs reaching federal AGI in law87/law24.
-c nlaw has already cleared option 49's input on this pass.
       subroutine phasescale(d,lawyr,off,incui,scale)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -2729,7 +2716,6 @@ c nlaw has already cleared option 49's input on this pass.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical incui,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      i49=int(extnd(49))
       a12=abs(c(4)-off)
       a14=abs(d(14))
       a20=abs(d(20))
@@ -2740,18 +2726,16 @@ c nlaw has already cleared option 49's input on this pass.
       a82=abs(d(82))
       a91=abs(d(91))
       if(.not.ispuf) then
-         if(i49.ne.12) a12=abs(x(13))+abs((c(4)-off)-x(13))
-         if(i49.ne.14) a14=abs(x(14))+abs(d(14)-x(14))
-         if(i49.ne.20) a20=abs(x(19))+abs(d(20)-x(19))
-         if(i49.ne.21) a21=abs(x(18))+abs(d(21)-x(18))
-         if(i49.ne.68) a68=abs(x(15))+abs(d(68)-x(15))
-         if(i49.ne.70) a70=abs(x(16))+abs(d(70)-x(16))
-         if(i49.ne.79) a79=abs(x(17))+abs(d(79)-x(17))
-         if(i49.ne.82) then
-            ui=max(x(21),x(35)+x(36))
-            a82=abs(ui)+abs(d(82)-ui)
-         endif
-         if(i49.ne.91) a91=abs(x(20))+abs(d(91)-x(20))
+         a12=abs(x(13))+abs((c(4)-off)-x(13))
+         a14=abs(x(14))+abs(d(14)-x(14))
+         a20=abs(x(19))+abs(d(20)-x(19))
+         a21=abs(x(18))+abs(d(21)-x(18))
+         a68=abs(x(15))+abs(d(68)-x(15))
+         a70=abs(x(16))+abs(d(70)-x(16))
+         a79=abs(x(17))+abs(d(79)-x(17))
+         ui=max(x(21),x(35)+x(36))
+         a82=abs(ui)+abs(d(82)-ui)
+         a91=abs(x(20))+abs(d(91)-x(20))
       endif
 c TI plus allowed adjustments, taxable UI and taxable benefits.
       scale=a12+a14+abs(d(19))+a20+a21+sum(abs(d(22:24)))
@@ -2764,18 +2748,11 @@ c TI plus allowed adjustments, taxable UI and taxable benefits.
          if(lawyr.eq.2020.and..not.incui) scale=scale+a82
       endif
 c Joint wage trials split the increment before recombining it.
-c Clearing slot 85 or 86 leaves the previously summed 11 intact.
-      if(i49.ne.11) then
-         wp=d(85)
-         ws=d(86)
-         if(i49.eq.85) wp=d(11)-ws
-         if(i49.eq.86) ws=d(11)-wp
-         if(.not.ispuf) then
-            scale=scale+abs(x(11))+abs(x(12))
-     &           +abs(wp-x(11))+abs(ws-x(12))
-         else
-            scale=scale+max(abs(d(11)),abs(wp)+abs(ws))
-         endif
+      if(.not.ispuf) then
+         scale=scale+abs(x(11))+abs(x(12))
+     &        +abs(d(85)-x(11))+abs(d(86)-x(12))
+      else
+         scale=scale+max(abs(d(11)),abs(d(85))+abs(d(86)))
       endif
 c Schedule D and Form 461. Use only the allowed loss when
 c capped, otherwise count offsetting components separately.
@@ -2787,13 +2764,11 @@ c capped, otherwise count offsetting components separately.
       if(c(226).gt.0d0) then
          scale=scale+abs(eblf(lawyr,d))
       else
-         if(i49.ne.17) then
-            if(.not.ispuf) then
-               scale=scale+abs(x(53))+abs(x(54))
-     &              +abs(d(17)-(x(53)+x(54)))
-            else
-               scale=scale+abs(d(17))
-            endif
+         if(.not.ispuf) then
+            scale=scale+abs(x(53))+abs(x(54))
+     &           +abs(d(17)-(x(53)+x(54)))
+         else
+            scale=scale+abs(d(17))
          endif
          scale=scale+abs(d(211))+abs(d(212))+abs(d(214))
      &      +abs(d(215))
@@ -2809,7 +2784,7 @@ c capped, otherwise count offsetting components separately.
       subroutine divsplit(d,lawyr,divall,divq,divo,divoff)
 c Preserve gross dividends in AGI. From 2003 the CSV reader puts
 c the actual dividend in 176, including on a marginal pass.
-c Option 49=12 and state probes can already have removed the mill.
+c State probes can already have removed the mill.
       implicit double precision(a-h,o-z)
       dimension d(255)
       logical isexe,agevars,depvars,ispuf
@@ -2823,7 +2798,7 @@ c Option 49=12 and state probes can already have removed the mill.
          divo=d(177)
       else
 c No split supplied. Keep the historical imputation for PUF
-c inputs and option 49=176, excluding the CSV offset.
+c inputs, excluding the CSV offset.
          divq=.67d0*(d(12)-divoff)
          divo=.33d0*(d(12)-divoff)
       endif

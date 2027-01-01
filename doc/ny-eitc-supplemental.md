@@ -10,10 +10,10 @@ Only 2021 needs a separate NY ceiling. [nytax77](../src/33ny77.for) uses the fed
 
 [IRC §32(i)(1)–(2)](https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm) and [IRS Publication 596, Worksheet 1](https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=7) cover taxable and exempt interest, dividends, net capital gain, net nonbusiness rents and royalties, and net passive income without duplication.
 
-* [taxsim.for](../src/taxsim.for) maps dividends to `d(12)` and interest to `d(14)`. [eicdiv](../src/misc.for) removes the CSV reader’s $0.001 marker unless the input is PUF or Option 49 removed dividends. NY reapplies [nlaw’s](../src/nlaw.for) omission to restored inputs. CSV has no separate field for exempt interest or IT-558 A-014 adjustments.
+* [taxsim.for](../src/taxsim.for) maps dividends to `d(12)` and interest to `d(14)`. [eicdiv](../src/misc.for) removes the CSV reader’s $0.001 marker unless the input is PUF. CSV has no separate field for exempt interest or IT-558 A-014 adjustments.
 * [law87](../src/law87.for) includes both `otherprop` (79) and `scorp` (213) in Schedule E, `c(8)`. NBER’s [test page](https://taxsim.nber.org/taxsimtest/) calls `scorp` passive. This fix follows [TAXSIM35 inputs 19 and 31](https://taxsim.nber.org/taxsim35/) and the repo’s [Indiana worksheet](older-dependents.md). Passive S-corp profits enter through `otherprop`. Active `scorp` gains and losses affect AGI but neither increase nor offset investment income. The four active business and professional slots (211, 212, 214, 215) also stay out.
 * NY combines the available passive property inputs (74–79 and allowed rent in `c(151)`). CSV pools rents, royalties and passive income in `otherprop`, so separate category losses cannot be identified within it. Option 89 leaves active businesses outside this total. Option 86 supplies a replacement Schedule E total. Net property and capital gain each have a zero floor. For offsetting gains, `ny215sum` preserves input precision before the strict comparison with tolerance `64d0*spacing(3650d0)`.
-* Federal `eiccount` stores `c(179)` with positive net Schedule E, including active `scorp` once ([#161](https://github.com/PolicyEngine/taxsim/issues/161)). `c(237)` measures portfolio income before dividends and gains for investment interest. NY uses its own test for both the continuous credit and [#506’s](https://github.com/PolicyEngine/taxsim/issues/506) Option 88 childless worksheet. Only the NY 2021 call skips the federal investment check, which could otherwise reject large active profits or an input restored after Option 49. Federal calculations are unchanged.
+* Federal `eiccount` stores `c(179)` with positive net Schedule E, including active `scorp` once ([#161](https://github.com/PolicyEngine/taxsim/issues/161)). `c(237)` measures portfolio income before dividends and gains for investment interest. NY uses its own test for both the continuous credit and [#506’s](https://github.com/PolicyEngine/taxsim/issues/506) Option 88 childless worksheet. Only the NY 2021 call skips the federal investment check, which could otherwise reject large active profits. Federal calculations are unchanged.
 
 ## Payment
 
@@ -49,7 +49,7 @@ All 36 rows in [payments-2020-returns-eic.csv](../tests/expected/payments-2020-r
 |---|---|
 | 1–11, 65–68 | Exact $3,650, one cent over, mixed income, separate loss floors and offsetting gains of $524,288.04 and −$520,638.04 |
 | 12–22 | Both spouses’ business and professional profits, active S-corp gains and losses, passive profits and a $12,000 active profit above the federal ceiling |
-| 23–31 | Options 49, 86 and 89, including $3,650.001 with no dividend marker |
+| 29–31 | Options 86 and 89 |
 | 32–47 | Zero to three children, both calculation modes, with and without a household offset. Children under four isolate the earned income payment |
 | 48–53 | Payment minimum with and without a child payment, NY investment and age disqualifications |
 | 54–64 | Options 27, 30 and 87 and adjacent-year controls |

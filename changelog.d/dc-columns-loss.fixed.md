@@ -1,0 +1,1 @@
+D.C. from 2024: couples no longer pay tax on unemployment pay entered as one amount (`ui`), or on Social Security when both are under 62. Losses in `pbusinc` and `sbusinc` above $12,000 a spouse are added back like other business losses. Families whose income is above the limit of the early learning credit only with that addition no longer get the credit.

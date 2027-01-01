@@ -219,10 +219,8 @@ c The gains worksheet follows the joint rates from 2002.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       reduce = 0.                                                               
-c Net the gains included in AGI before nlaw restored option 49.
-      altcg=d(70)
-      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
-      if(int(extnd(49)).eq.70) altcg=0d0
+c Net the gains included in AGI.
+      altcg=d(70)+min(0d0,d(68))
 c     AGI                                                                       
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
@@ -324,7 +322,7 @@ c has been replaced by the standard deduction
 c Option 79 can bring the federal cap on state taxes (from 2018)
 c or a sales tax in their place. Hawaii then had neither.
       if(law.le.2007.and.iyr.ge.2018) xitded=xitded-c(215)+
-     &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
+     &   sum(d([50,51,54]))
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
@@ -576,8 +574,9 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Income without the $.001 of dividends that the CLI adds, which
 c agi already leaves out through 1986, and the same in whole cents.
-      clean=agi
-      if(law.ge.1987) clean=agi-agimill(int(d(101)))
+c The gift of 2021 is on N-11 line 23, after the income of line 20.
+      clean=agi+cashded
+      if(law.ge.1987) clean=clean-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
       cexp=min(c(254),2400d0*min(2,ndepcare(d)))
@@ -596,10 +595,12 @@ c 25% to 15% (Act 322). Option 88 takes whole points.
       else if(in(law,2008,2015)) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
       else if(law.ge.2016) then
-         if(agi.le.25.d3) then
+c HRS 235-55.6(a)(2): each step ends "not over" its limit. Compare
+c whole cents, without the $.001 that the CLI adds to dividends.
+         if(cents.le.25.d3) then
             crate = 0.25d0
-         else if(agi.le.50.d3) then
-            steps = ceiling((agi-25.d3)/5.d3)
+         else if(cents.le.50.d3) then
+            steps = ceiling((cents-25.d3)/5.d3)
             crate = 0.25d0 - steps*0.01d0
          else
             crate = 0.15d0
@@ -775,28 +776,20 @@ c in state-year dollars. Snap only roundoff at whole-dollar edges.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical disallow
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c N-11 Worksheet A-2. Remove only income or sales tax included
 c on Schedule A. Option 79 leaves the federal year in d(101).
-      i49=int(extnd(49))
       amount=c(30)
       if(d(101).ge.2018) then
 c Replace capped SALT with uncapped taxes or just property taxes.
          allowed=c(217)
-         if(disallow.or.(i49.eq.50.and.
-     &      d(101)+int(extnd(79)).lt.2018)) then
-            allowed=0d0
-            if(i49.ne.51) allowed=allowed+d(51)
-            if(i49.ne.54) allowed=allowed+d(54)
-         endif
+         if(disallow) allowed=d(51)+d(54)
          amount=amount-c(215)+allowed
       elseif(disallow) then
          if(d(101).ge.1987) then
             amount=amount-c(215)
          else
-            if(i49.ne.50) amount=amount-d(50)
-            if(i49.ne.52) amount=amount-d(52)
+            amount=amount-d(50)
+            amount=amount-d(52)
          endif
       endif
       hiitems=max(0d0,amount-c(235))
@@ -826,8 +819,6 @@ c Line 21d first subtracts cash deducted without itemizing, c(235).
       logical function hirentok(d,c,law,agi,flate,cashded)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c HRS 235-55.7(b)-(c) excludes dependents and requires rent
 c over $1,000. Keep the earlier inclusive rent test.
       hirentok=.false.
@@ -839,7 +830,7 @@ c over $1,000. Keep the earlier inclusive rent test.
 
 c Subtracting c(79) already cancels the SS phase-in shift.
 c Only the dividend marker remains, in state-year dollars.
-c eicdiv returns zero for PUF data and option 49 = 12.
+c eicdiv returns zero for PUF data.
 c Use the federal year even when option 79 shifts Hawaii law.
       iyear=int(d(101))
       hagi=agi
@@ -850,17 +841,10 @@ c Include the 2021 cash deduction. For Hawaii's Form 461, add
 c the disallowed loss to the allowed loss counted by childtol.
       extra=abs(cashded)
       if(law.ge.2018) extra=extra+abs(c(226))
-c Option 49 masks federal inputs that Hawaii uses after nlaw
-c restores them. Unmasked pensions and UI are already counted.
-      i49=int(extnd(49))
-      if(extnd(30).eq.1d0.and.(i49.eq.20.or.i49.eq.72))
-     &   extra=extra+abs(d(i49))
-      if((law.eq.2020.or.law.eq.2021).and.i49.eq.82)
-     &   extra=extra+abs(d(82))
       if(iyear.le.1986) then
 c The law79 scale omits UI before 1979. A shifted state year
 c can still use it on Form 461 or directly in Hawaii AGI.
-         if(iyear.lt.1979.and.law.ge.2018.and.i49.ne.82)
+         if(iyear.lt.1979.and.law.ge.2018)
      &      extra=extra+abs(d(82))
          agitol=64d0*epsilon(1d0)*(c(166)+extra)
       else
@@ -1014,10 +998,8 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
          endif                                                              
          if(joint)statax=statax*2.
       endif     
-c Net the gains included in AGI before nlaw restored option 49.
-      altcg=d(70)
-      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
-      if(int(extnd(49)).eq.70) altcg=0d0
+c Net the gains included in AGI.
+      altcg=d(70)+min(0d0,d(68))
 c N-11 capital gains worksheet uses status even with no exemption.
       brack=filing(mrate,24000.,48000.,36000.,24000.)
       if(altcg.gt.0d0.and.taxinc.gt.brack) then
@@ -1052,10 +1034,13 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Schedule X lines 22-25 use Hawaii's higher expense limit.
       cexp=min(c(254),10000d0*min(2,ndeplt(13,d)))
-      if(agi.le.25.d3+.1) then
+c HRS 235-55.6(a)(2): each step ends "not over" its limit. Compare
+c whole cents, without the $.001 that the CLI adds to dividends.
+      cents=wcent(agi-agimill(int(d(101))),d)
+      if(cents.le.25.d3) then
          crate = 0.25d0
-      else if(agi.le.50.d3) then
-         steps = ceiling((agi-25.d3)/5.d3)
+      else if(cents.le.50.d3) then
+         steps = ceiling((cents-25.d3)/5.d3)
          crate = 0.25d0 - steps*0.01d0
       else
          crate = 0.15d0

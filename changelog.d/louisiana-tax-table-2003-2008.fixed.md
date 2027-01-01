@@ -1,0 +1,1 @@
+Louisiana option 88 now uses the printed table in 2003–05 and 2007, raising or lowering tax by row, and reduces table income for exemptions over eight in 2003–08, lowering tax where the worksheet gave too little relief.

@@ -8,6 +8,7 @@ c cgded from20mar2024 guessed at exlow,eicr,chlim
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825,nmworks,older
+      dimension depmin(1991:2021),unmar(1991:2021),wed(1991:2021)
       common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -395,7 +396,15 @@ c      data std85/2390.,3540.,1770.,2390.,3540.,1770.,2390./
      & 2000.0d0,3500.0d0/                                                       
       data std90/3250.0d0,5450.0d0,2725.0d0,4750.0d0,5450.0d0,                  
      & 2725.0d0,4750.0d0/                                                       
-      data xmp/2*750.0d0,5*1000.0d0,2*0.0d0,4*2000.0d0,                         
+c IRC 63(c)(5) and (f), annual amounts as in law87.
+      data depmin/550,3*600,3*650,3*700,3*750,2*800,2*850,
+     &            900,4*950,2*1000,4*1050,3*1100/
+      data unmar/850,2*900,2*950,2*1000,2*1050,2*1100,2*1150,
+     & 1200,2*1250,1300,1350,2*1400,2*1450,1500,4*1550,1600,
+     & 2*1650,1700/
+      data wed/650,2*700,2*750,2*800,3*850,2*900,2*950,2*1000,
+     & 2*1050,2*1100,2*1150,2*1200,3*1250,3*1300,1350/
+      data xmp/2*750.0d0,5*1000.0d0,2*0.0d0,4*2000.0d0,
      & 2050.0d0,9*0.0d0/                                                        
       data food/2*0.0d0,2*40.0d0,5*45.0d0,4*52.50d0/                            
       data foods/6000.0d0,52.50d0, 9000.0d0,38.0d0,10500.0d0,                   
@@ -468,6 +477,44 @@ c NM itemized deductions
       xitded = 0.
 c A dependent is one filer for the age or blindness test.
       nold = int(min(d(10)+d(9),max(1d0,d(7))))
+c Option 79 changes the year of the deduction, not the election.
+c Keep New Mexico's own 1986-90 amounts below.
+      statebasic=c(3)
+      if(law.ne.int(d(101))) then
+         if(law.le.1985) then
+c Federal zero bracket amounts (Form 1040 rate schedules).
+            nf=mstsurv(mst)
+            statebasic=filing(nf,2300.,3400.,2300.,1700.)
+            if(law.le.1978)
+     &         statebasic=filing(nf,2200.,3200.,2200.,1600.)
+            if(law.eq.1985)
+     &         statebasic=filing(nf,2390.,3540.,2390.,1770.)
+         elseif(law.ge.1991) then
+            nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
+            statebasic=zbrack(nf,law)/sep
+c Limit only the basic amount for a claimed dependent.
+            if(d(105).gt.0d0) then
+c Use this return's wages, signed business income and taxable
+c fellowship, less its federal self-employment tax deduction.
+               earned=d(11)+d(17)+sum(d(211:212))+sum(d(214:215))
+     &                +max(0d0,d(21))
+               if(in(int(d(101)),2011,2012)) then
+                  earned=earned-c(214)
+               elseif(d(101).ge.1990) then
+                  earned=earned-.5d0*c(175)
+               endif
+               plus=0d0
+               if(law.ge.1998) plus=250d0
+               if(law.ge.2006) plus=300d0
+               if(law.ge.2013) plus=350d0
+               statebasic=min(statebasic,max(depmin(law),
+     &                        earned+plus))
+            endif
+            extra=unmar(law)
+            if(nf.eq.2) extra=wed(law)
+            statebasic=statebasic+(d(9)+d(10))*extra
+         endif
+      endif
 c PIT-1 (1996), line 11 takes the federal amount. SB 10 (2010 special
 c session), sections 7 and 14, starts the exclusion in 2010.
       if(in(law,1996,2009).and.c(26).gt.0) then
@@ -480,7 +527,9 @@ c        calculate federal standard deduction amount
 c PIT-1 line 10 uses the standard deduction before itemizing.
 c https://realfile.tax.newmexico.gov/2021pit-1-ins.pdf#page=23
 c https://www.irs.gov/pub/irs-prior/p929--2021.pdf#page=7
-            if(d(105).gt.0d0.and.d(101).eq.2021) then
+            if(d(101).ne.2021) then
+               fsded=statebasic
+            else if(d(105).gt.0d0) then
 c The federal worksheet caps the basic amount before adding age.
                fsded = c(244)
             else if(m.eq.2) then
@@ -508,17 +557,20 @@ c        follow NM Line 10 Worksheet
 c Standard Deduction
       stded = 0.d0                                                            
       if(law.le.1985) then                                       
-        stded=c(3)                                                         
+        stded=statebasic
       elseif(law.ge.1986.and.law.le.1989) then                                 
         stded=std86(mst)                                                        
       elseif(law.eq.1990) then                                                 
         stded=std90(mst)
       elseif(in(law,1991,2024)) then 
         stded=c(3)
+        if(law.ne.int(d(101)).and.stded.gt.0d0) stded=statebasic
       elseif(law.ge.2025) then 
         stded=c(177) 
       endif                                                                     
-      if(law.ge.1982.and.law.le.1985)stded=stded+c(81)                     
+c A later federal return can carry a child credit in c(81).
+      if(in(law,1982,1985).and.law.eq.int(d(101)))
+     &   stded=stded+c(81)
       deduc = max(xitded,stded)                                                 
 
 c Exemptions                                                                    

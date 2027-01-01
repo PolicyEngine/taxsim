@@ -2,7 +2,7 @@
 
 Refs #165, #212 and #238. The [238 cases](../tests/cases/fed-care-mfs-165-212.csv)
 use a fresh build of `91994e2d` as the baseline. Option 30 enables option 88.
-Option 49 can omit dividends, and option 79 moves only the state year.
+Option 79 moves only the state year.
 
 ## Federal checks
 
@@ -14,7 +14,7 @@ Option 49 can omit dividends, and option 79 moves only the state year.
   [2021](https://www.irs.gov/pub/irs-prior/i2441--2021.pdf#page=7), when
   $125,001 gives 49% of $2,000. These steps already worked. Clean AGI
   removes the synthetic $0.001 via `agimill` and `eicdiv` once, including
-  zero adjustment in 2001–02 or with option 49 set to 12. The default now
+  zero adjustment in 2001–02. The default now
   follows both 2021 slopes to their floors at $185,000 and $440,000, while
   preserving `law24`'s stepped 2024–25 default (`tests/run.py`).
 * **Earnings.** [Form 2441 lines 4–5](https://www.irs.gov/pub/irs-prior/i2441--2024.pdf#page=4)

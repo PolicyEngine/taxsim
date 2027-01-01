@@ -1,10 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,mortgage,childcare,idtl,opt1,opt1v
-# 1-4: option 49 at 17 leaves the loss out of the spouses' split, too. 5-10: D.C.'s announced limits for 2026.
+# 5-10: D.C.'s announced limits for 2026.
 # 11-13: a separate return with a business loss keeps the older test, because the input doesn't say whether the business files a D-30.
-1,2025,9,2,35,35,0,0,0,220000,-340000,44000,0,2,49,17
-2,2025,9,2,35,35,0,0,0,220000,0,44000,0,2,49,17
-3,2024,9,2,35,35,0,0,0,220000,-340000,44000,0,2,49,17
-4,2024,9,2,35,35,0,0,0,220000,0,44000,0,2,49,17
 5,2025,9,2,35,35,2,2,3,216404.49,0,0,3000,2,79,1
 6,2025,9,2,35,35,2,2,3,214300.49,0,0,3000,2,79,1
 7,2025,9,2,35,35,2,2,3,214300.50,0,0,3000,2,79,1

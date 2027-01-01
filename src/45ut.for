@@ -377,6 +377,10 @@ c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
          rt = .05d0                                                             
          if(law.ge.2018) rt = rate(law)                                         
          statax = rt * taxinc                                                   
+c TC-40 line 21: no Utah tax when the federal AGI isn't over the
+c federal standard deduction and, through 2017, the exemptions.
+         if(wcent(cleanfagi(d,c),d).le.
+     &      wcent(utexempt(d,c,law),d)) statax=0d0
          taxbc=statax
          credtx=utcredit(d,c,law,exemp,taxinc)
 
@@ -391,6 +395,14 @@ c Retirement benefits of Social Security start at 62.
             do i=1,2
                if(d(204+i).ge.62) share(i)=share(i)+ssben(i)
             enddo
+c The input doesn't say who gets a pension or benefits. If one
+c spouse is 65 or older and the other isn't, they are the older's.
+            if(max(d(205),d(206)).ge.65d0.and.
+     &         min(d(205),d(206)).lt.65d0) then
+               do i=1,2
+                  if(d(204+i).lt.65d0) share(i)=0d0
+               enddo
+            endif
          endif
          crdmax=0d0
          do i=1,merge(2,1,mst.eq.2)
@@ -454,7 +466,7 @@ c Child Tax Credit
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       
-c Qualified Exempt Taxpayer Worksheet, TC-40 line 21, 2021-2025. A
+c Qualified Exempt Taxpayer Worksheet, TC-40 line 21, from 2008. A
 c filer whose federal AGI isn't over this amount owes no Utah tax.
 c https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=9
       double precision function utexempt(d,c,law)
@@ -497,6 +509,9 @@ c Separate filer whose spouse itemizes.
 c Line 3 from 2025: the deduction for seniors, federal Schedule
 c 1-A, line 37. Federal years before 2025 have none (option 79).
       if(law.ge.2025) utexempt=utexempt+c(221)
+c Through 2017 the worksheet adds the federal personal exemptions.
+c A filer whom somebody else claims has none: d(7) is zero.
+      if(law.le.2017) utexempt=utexempt+(d(7)+d(8))*exem(law)
       end
 
       subroutine uttax21(d,c,statax,law)                                  

@@ -9,8 +9,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,pensions,gssi,idtl
 # 11: 1113 less 700 = 413. 12: born 1954, no such credit in 2022:
 # 1940 - 1606.25 = 333.75.
 # 13: 1307.59 - (2 x 288 - 250) = 981.59.
-# 14: At 60 nobody draws retirement benefits yet: 842.80.
-# 15: 989.59 - (450 + 6% of 3000 - 150) = 509.59.
+# 14: Social Security pays no retirement benefits at 60: 842.80.
+# 15: the pension is taken to be the older spouse's:
+# 989.59 - (450 - 150) = 689.59.
 # 16-17: Born 1952 or 1953. 771.48 less 288 or zero.
 1,2016,45,2,68,68,20000,20000,0,0,0,2
 2,2016,45,2,68,68,40000,0,0,0,0,2

@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,scorp,nonprop,idtl,opt1,opt1v
+# A couple without wages in Missouri: its income is split in halves.
+# 29359.50 - 786.50 - 3000 - 4200 - 13850 - 750.95 = 6772.05 of taxable income,
+# half each: 2 x (60 + 3% x 386.025) = 143.16.
+2,2015,26,2,65,64,0,0,3000,10000,25000,573,2,0,0

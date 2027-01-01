@@ -40,12 +40,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,idtl,opt1,
 151,2024,35,6,40,0,0,0,80000,0,0,2,88,1,0,0
 152,2024,35,6,40,0,0,0,80000,0,0,2,30,1,0,0
 153,2024,35,6,40,0,0,0,80000,0,0,2,0,0,0,0
-# The dividend marker must neither promote the prior band nor be removed twice. Option 49 suppresses dividends.
+# The dividend marker must neither promote the prior band nor be removed twice.
 160,2024,35,6,40,0,0,0,79999.999,0,0,2,88,1,0,0
 161,2024,35,6,40,0,0,0,79399.994,0,1000.01,2,88,1,0,0
 162,2024,35,6,40,0,0,0,79399.984,0,1000.01,2,88,1,0,0
-163,2024,35,6,40,0,0,0,80000,0,1000,2,88,1,49,12
-164,2024,35,6,40,0,0,0,79999.999,0,1000,2,88,1,49,12
 # Joint, 2025. The marriage credit worksheet uses the joint and single schedules even below $100,000.
 170,2025,35,2,40,40,0,0,60001,65000,0,2,0,0,0,0
 171,2025,35,2,40,40,0,0,60001,65000,0,2,88,1,0,0

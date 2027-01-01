@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,pwages,gssi,charcash,charprop,idtl,opt1,opt1v
+# N-11: half of 17086.45 is 8543.225. After exemptions,
+# 17086.45 - 2080 - 8543.225 = 6463.225 before tax paid.
+1,2010,12,1,70,17086.45,43466,12202,0,2,0,0

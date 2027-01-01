@@ -1,0 +1,1 @@
+Maryland itemizers using option 79 for 1991–2012 or 2014–2017 with federal years from 2018 could pay too much when Maryland removed property tax or too little when the federal cap left income tax in their deductions. Maryland now removes only the income tax deducted federally.

@@ -21,6 +21,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       subroutine priorrebate(d,law,paid)
       implicit double precision(a-h,o-z)
       dimension d(255),q(255),saved(0:100)
+      common/xcom/x(55)
+      double precision ages(10)
       common/newshr/f(255)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -60,7 +62,9 @@ c With counts alone keep the estimate from numlt.
                   q(8)=max(0d0,q(8)-1d0)
                   q(i)=0d0
                elseif(d(i).ge.1d0) then
-                  q(i)=max(.5d0,d(i)-1d0)
+c /xcom/ already excludes children as old as both filers.
+c Subtracting a year from both sides preserves that test.
+                  q(i)=max(.5d0,x(i-200)-1d0)
                endif
             enddo
             nchild=ndeplt(17,q)
@@ -80,7 +84,12 @@ c With counts alone keep the estimate from numlt.
          saved=extnd
          extnd(21)=0d0
          extnd(79)=0d0
-         call nlaw(q,2023)
+c Settle Schedule A with 2023 state tax. Leave the federal
+c deduction test in charge unless option 51 forces a choice.
+         ages=x(43:52)
+         if(agevars) x(43:52)=q(243:252)
+         call tcalc2(q,2023,0d0)
+         x(43:52)=ages
          call nyctc18(q,f,2023,ctc,nchild)
          call nychildpay(q,f,2023,ctc,paid)
          extnd=saved
@@ -181,7 +190,7 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
 c In 2021 the federal child credit also counted children of 17.
             if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
-            replay=int(extnd(88)).le.0
+            replay=.true.
             band=0d0
             call tcalc2(q,iy,0d0)
             replay=.false.

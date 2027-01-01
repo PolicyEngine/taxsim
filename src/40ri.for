@@ -17,8 +17,8 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
-      dimension tabs88(2,5),tabm88(2,5),tabs99(2,6),tabm99(2,5)
-      dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)                 
+      dimension tabs88(2,6),tabm88(2,5),tabs99(2,6),tabm99(2,5)
+      dimension tabs98(2,6),tabm98(2,5),tabs97(2,6),tabm97(2,5)
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)                             
       dimension tops(4,4,2002:2010),schedule(2,5)
       dimension tab(2,3),b1(2011:2021),b2(2011:2021)
@@ -107,9 +107,9 @@ c separate amount stayed at $4,750 when the joint amount rose.
      &   2*1400.0d0/                                                            
       data oldm /                                                               
      &    2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0/
-c Largest property tax relief credit.
+c Largest property tax relief credit, 44-33-9(2).
       data ptr/
-     &    2*150.d0, 5*175.d0, 13*200.d0,  9*250.d0, 8*300.d0,                    
+     &    55d0,150d0,175d0,17*200d0,9*250d0,8*300d0,
      &      305.d0,   320.d0,    335.d0,    350.d0,   365.d0,                    
      &      385.d0,   400.d0,    415.d0,    600.d0,   675.d0,
      5  las*700.d0/                                        
@@ -138,22 +138,23 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
       data tabm84/                                                              
      &              2000.0d0, .03d0,  2500.0d0, .04d0,  3000.0d0, .05d0,        
      &             12500.0d0, .06d0,     1.e20, .0d0/                           
-      data tabs88/                                                              
+c Finish the single person's slide before the income cutoff.
+      data tabs88/
      &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
-     &             12500.0d0, .06d0,     1.e20, .0d0/                           
+     &             11000d0,.06d0,12500d0,.06d0,1d20,0d0/
       data tabm88/                                                              
      &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
      &             12500.0d0, .06d0,     1.e20, .0d0/                           
 c P.L. 1997, ch. 30, art. 30, sec. 1.
       data tabs97/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,
-     &             18000.0d0, .06d0,     1.e20, .0d0/                           
+     &             15000d0,.06d0,18000d0,.06d0,1d20,0d0/
       data tabm97/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,
      &             18000.0d0, .06d0,     1.e20, .0d0/                           
       data tabs98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,        
-     &             25000.0d0, .06d0,     1.e20, .0d0/                           
+     &             15000d0,.06d0,25000d0,.06d0,1d20,0d0/
       data tabm98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,        
      &             25000.0d0, .06d0,     1.e20, .0d0/                           
@@ -462,7 +463,8 @@ c Art. 30, secs. 3-4 exclude dependents from July 1998.
       if(d(9).gt.0d0.and.(law.lt.1998.or.d(105).eq.0d0)) then
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
-        if(d(7)+d(8).gt.1) then
+c A claimed filer still counts as a person through 1997.
+        if(max(1d0,d(7))+d(8).gt.1) then
            if(law.le.1983) then
               frac=riband(tabm77,5)
            elseif(law.le.1987) then
@@ -482,11 +484,11 @@ c RI-1040H uses real estate tax on the homestead.
            elseif(law.le.1987) then
               frac=riband(tabs84,6)
            elseif(law.le.1996) then
-              frac=riband(tabs88,5)
+              frac=riband(tabs88,6)
            elseif(law.eq.1997) then
-              frac=riband(tabs97,5)
+              frac=riband(tabs97,6)
            elseif(law.eq.1998) then
-              frac=riband(tabs98,5)
+              frac=riband(tabs98,6)
            else
               frac=riband(tabs99,6)
            endif
@@ -752,8 +754,13 @@ c Larger households combine the middle two bands at five percent.
             nb=5
          endif
          clean=max(0d0,hy-eicdiv()/stflate(d))
-         y=bandtop(wcent(clean,d),wdollar(clean,d),
-     &             tops(5,law),1d0,d)
+         top=tops(5,law)
+         y=bandtop(wcent(clean,d),wdollar(clean,d),top,1d0,d)
+c A projected limit can round up too. Keep the slide in cents
+c but use option 88's whole-dollar test at the cutoff.
+         flate=stflate(d)
+         if(y.ge.top.and.anint(rndup(clean*flate)).le.
+     &      anint(top*flate)) y=top-1d-6
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
             pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                

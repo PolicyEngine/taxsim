@@ -1,0 +1,1 @@
+Utah 2021–2025: TAXSIM now leaves its added $0.001 of dividends out of taxable income and the taxpayer credit calculation. Some filers paid a cent too much, including those who owed nothing after credits.

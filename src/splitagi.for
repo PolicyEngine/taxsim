@@ -18,8 +18,13 @@ c Keep each spouse's full Schedule SE deduction out of shared AGI.
 c IRC 164(f) first reduced federal AGI in 1990. West Virginia keeps
 c the older split: what a senior takes off turns on who owns the
 c income that the couple shares, and the input doesn't say.
-          if(d(101).lt.1990.and..not.uiopen(d).and.
-     &       abs(d(6)).ne.49d0) then
+c In early Iowa and Montana, UI without a sui column is split in
+c half, and no business income moves between the spouses.
+          law=int(d(101))+int(extnd(79))
+          if(d(101).lt.1990.and.abs(d(6)).ne.49d0.and.
+     &       (.not.uiopen(d).or..not.uisplit.and.
+     &        ((abs(d(6)).eq.16.and.law.le.1986).or.
+     &         (abs(d(6)).eq.27.and.law.ge.1984)))) then
              secah = 0d0
              secas = 0d0
           elseif(d(101).eq.2011.or.d(101).eq.2012) then
@@ -91,9 +96,8 @@ c federal income mustn't count that part as a spouse's own.
       end
 
 c Federal years before 1990, a couple with unemployment pay when the
-c input doesn't say which spouse got it. Correct columns could move
-c such a couple away from the law, so it keeps the older split. The
-c CSV's own amount leaves out the cent that mtr=82 adds.
+c input doesn't say which spouse got it. Use the CSV's own amount
+c to leave out the cent that mtr=82 adds.
       logical function uiopen(d)
       implicit double precision(a-h,o-z)
       dimension d(255)

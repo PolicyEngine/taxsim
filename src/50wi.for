@@ -457,47 +457,78 @@ c exception with the available inputs. sep comes from d(3).
 c Schedule H, Wis. Stat. 71.52(1e),(6). As in witax77, add
 c disqualified losses back but retain the Schedule SE deduction.
       call hhprofits(d,hd,pse)
-      hse=.5d0*c(175)
+c Question 1d uses signed businesses before hhprofits' loss floors.
+      pay=d
+      hc=c
+      earnh=hd(85)+pse+pay(211)+pay(212)
+      earns=hd(86)+hd(216)+pay(214)+pay(215)
+      pscale=abs(hd(85))+abs(pse)+abs(pay(211))+abs(pay(212))
+      sscale=abs(hd(86))+abs(hd(216))+abs(pay(214))+abs(pay(215))
 c Recompute on signed earnings when the spouse's separate
 c amount can change.
       if(hd(216).ne.0d0) then
-         pay=d
          pay(11)=0d0
          pay(17)=0d0
          pay(216)=0d0
          pay(211)=pay(211)+pse
          pay(214)=pay(214)+hd(216)
-         hc=c
          call sstax(pay,hc,law)
-         hse=.5d0*hc(175)
       endif
+      hse=.5d0*hc(175)
+c Deduct each earner's own half of SE tax. Allow for cancellation.
+      errfac=64d0*epsilon(1d0)
+      earnh=earnh-.5d0*hc(209)
+      earns=earns-.5d0*hc(210)
+      ptol=errfac*(pscale+.5d0*abs(hc(209)))
+      stol=errfac*(sscale+.5d0*abs(hc(210)))
 c Option 86 supplies Schedule E in place of its components.
       if(extnd(86).gt.0d0) then
          hd(73:78)=0d0
          hd(79)=max(0d0,c(8))
          hd(213)=0d0
       endif
+c Round cash support and gross Social Security separately on
+c Schedule H line 9. Keep both out of the other income subtotal.
+      extra9=0d0
+      if(extnd(88).gt.0d0) then
+         extra9=wihdollar(hd(41),errfac*abs(hd(41)))
+     &         +wihdollar(hd(91),errfac*abs(hd(91)))
+         hd(41)=0d0
+         hd(91)=0d0
+      endif
 c Include maintenance and taxable adjustments as in 2022.
       hd(70)=hd(70)+hd(18)
       hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
      &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
-      if(extnd(88).gt.0d0) hy=wihdollar(hy,
-     &   64d0*epsilon(1d0)*(abs(hy)+abs(hse)))
-      is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
-      iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
+c Neither maintenance nor stockholder income is pay for work.
+      is62=d(205).ge.62d0.or.(d(2).eq.2d0.and.d(206).ge.62d0)
+      iselig=wihage(d).and.(is62.or.earnh.gt.ptol.or.earns.gt.stol)
+      hcrd=0d0
       if(iselig) then
-         propmax=1460 
-c Schedule H line 13 uses net tax on the homestead.
-         ptax=min(propmax,d51+.2*d(160))
-         pos=(aif/aif22(2025))*8060
-         pos=8060
-         tablea=.08785*max(0d0,(hy-500*d(8)-pos))
-         hcrd=max(0d0,.8*(ptax-tablea))
-      else
-         hcrd=0d0
+         propmax=1460d0
+         pos=8060d0
+         htol=errfac*(abs(hy)+abs(hse))
+         if(extnd(88).gt.0d0) then
+            hy=wihdollar(hy,htol)+extra9
+            hcrd=wihtable(law,hy-500*d(8),0d0,d51,d(160),
+     &                    pos,.08785d0,propmax,errfac)
+         else
+c Schedule H lines 12-19. Keep the smooth amount through
+c the minimum and allow for roundoff at zero (71.54(3)).
+            hymod=hy-500*d(8)
+            ptax=min(propmax,d51+.2d0*d(160))
+            tablea=.08785d0*max(0d0,hymod-pos)
+            tableb=ptax-tablea
+            btol=errfac*abs(ptax)
+            if(tablea.gt.0d0) btol=btol+.08785d0*htol
+            if(anint(hymod*100).lt.2468000.and.tableb.gt.btol)
+     &         hcrd=max(10d0,.8d0*tableb)
+         endif
       endif
       gcred=hcrd
       if(law.ge.2025.and.spec67) then
+c Schedule SB line 16 bars the credits from the first pass.
+         credit=0d0
          statax=taxbc
       else
          credref=earncr+hcrd

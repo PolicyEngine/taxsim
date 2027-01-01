@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,charcash,charprop,mortgage,proptax,opt1,opt1v,opt2,opt2v
+# Form 1040 line 10b and A.R.S. 43-102(B). Items 24700 lose to
+# 24800. (119700 - 24800 - 54544) x .0334 + 54544 x .0259 = 2760.5800.
+1,2020,3,2,45,45,120000,300,0,14700,10000,0,0,0,0
+# Separate return keeps 850 cash and 400 property. Items 14250.
+# (59850 - 14250 - 27272) x .0334 + 27272 x .0259 = 1318.5000.
+2,2020,3,6,45,0,60000,1000,400,8000,5000,51,1,0,0
+# Federal 2020, Arizona 2024. (119700 - 30000) x .025 = 2242.5000.
+3,2020,3,2,45,45,120000,300,0,20000,10000,79,4,51,1

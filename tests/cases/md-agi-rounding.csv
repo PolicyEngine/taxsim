@@ -1,10 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,ltcg,gssi,rentpaid,mortgage,childcare,idtl,opt1,opt1v,opt2,opt2v,age3
 # Dollar amounts. Law uses the published tables. Negative tax is a refund.
-# 1. Control. AGI $100,000.005 gives no senior credit. siitax main 3723.92, head 3723.92, law 3725.00.
-1,2023,21,1,67,0,0,0,0,84653.51,0,0,0,0,18054.70,0,0,0,2,88,1,49,14,0
-# 2. Option 49 excludes $0.001 interest. Still no senior credit. siitax main 3723.92, head 3723.92, law 3725.00.
-2,2023,21,1,67,0,0,0,0,84653.51,0,0,0.001,0,18054.70,0,0,0,2,88,1,49,14,0
-# 3. Same base tax with option 52 set to $0.001. siitax main 3723.92, head 3723.92, law 3725.00.
+# 3. AGI $100,000.005 gives no senior credit. Option 52 set to $0.001. siitax main 3723.92, head 3723.92, law 3725.00.
 3,2023,21,1,67,0,0,0,0,84653.51,0,0,0,0,18054.70,0,0,0,2,88,1,52,0.001,0
 # 4. Wages and interest reach the tie without benefits. No senior credit. siitax main 4452.88, head 4452.88, law 4454.00.
 4,2023,21,1,67,0,0,0,0,99999.995,0,0,0.01,0,0,0,0,0,2,88,1,0,0,0

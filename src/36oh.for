@@ -645,7 +645,7 @@ c tminus excludes band tops. Keep the unrounded tax base.
          endif
       endif
       statax = statax + statb
-      taxbc=statax  
+      taxbc=statax
          
 c nonrefundable joint filing credit
       statax = max(0.0d0,statax - regcr)
@@ -686,6 +686,7 @@ c in order to receive two-earner joint deduction, each spouse
 c must have earned income of at least $500.
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens)
+c UI shares come from the CSV, outside the state input array.
       agih=d(85)+pent+d(211)+d(212)+x(35)+d(17)-d(216)
       agiw=d(86)+pens+d(214)+d(215)+x(36)+d(216)
 c Deducted business income does not qualify. Allocate the

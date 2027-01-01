@@ -1,1 +1,1 @@
-From 2024, Montana no longer applies lower capital gains rates to ordinary income when option 49 excludes long-term gains (slot 70).
+Montana from 2024: a correction that only option 49 needed is gone with the option.

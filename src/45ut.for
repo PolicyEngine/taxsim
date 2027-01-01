@@ -100,12 +100,31 @@ c includes the additional deduction for age or blindness.
       endif
       end
 
+c IRC 151(d)(5)(C), 2025 to 2028, in the state's year: 6000 from
+c age 65, less 6 percent of income over 75000 (150000 joint).
+      double precision function utsenior(d,c)
+      implicit double precision (a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255)
+      utsenior=0d0
+      iyear=int(d(101))+int(extnd(79))
+      if(iyear.lt.2025.or.iyear.gt.2028) return
+      if(d(2).eq.3.or.d(2).eq.6) return
+      flate=stflate(d)
+      start=75000d0
+      if(d(2).eq.2.or.d(2).eq.4) start=150000d0
+      excess=max(0d0,cleanfagi(d,c)*flate-start)
+      utsenior=max(0d0,6000d0-.06d0*excess)*d(9)/flate
+      end
+
 c TC-40 lines 11-20. Phase out against Utah taxable income.
       double precision function utcredit(d,c,law,exemp,taxinc)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
       common /psubr/ dummy(13),extnd(0:100)
+      logical forced
+      common/meelect/xfull,xneed,melect,forced
       if(c(26).gt.0d0) then
          xl13=exemp+c(24)
          xl14=utline14(d,c,law)
@@ -117,19 +136,29 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
       endif
       xl15=xl13-xl14
 c Before 1987 an unused zero bracket amount can mark a claimed
-c filer as itemizing. Compare actual items net of state tax with
-c Utah's limited deduction, even on that federal trial.
+c filer as itemizing, or itemized deductions can stay unused. Take
+c the larger of all items, state tax included, and the limited
+c deduction, as the federal return of Utah's year does.
       if(law.ge.2021.and.d(101).lt.1987d0.and.d(105).gt.0d0
-     &   .and.c(26).gt.0d0.and.int(extnd(51)).ne.2) then
-         allowed=exemp+utstd(d,law,.true.)
-         if(xl15.gt.allowed) then
+     &   .and.int(extnd(51)).ne.2) then
+         gross=xl13-exemp
+         own=xl15-exemp
+         if(c(26).le.0d0) then
+            gross=0d0
+            if(d(101).ge.1977d0.and.int(extnd(51)).ne.1) gross=xfull
+            own=max(0d0,gross-max(0d0,d(50)))
+         endif
 c Schedule A line 5a. The old federal return has no sales tax
 c estimate for a filer with zero personal exemptions.
-            sales=salefit(d,law,law,law)/stflate(d)
-            if(sales.gt.d(50)) xl15=xl15+sales
-         else
-            xl15=allowed
+         sales=0d0
+         if(gross.gt.0d0) sales=salefit(d,law,law,law)/stflate(d)
+         if(sales.gt.d(50)) then
+            own=own+sales
+            gross=own
          endif
+         xl15=exemp+own
+         if(gross.le.utstd(d,law,.true.))
+     &      xl15=exemp+utstd(d,law,.true.)
       endif
       mst=int(d(2))
       if(mst.eq.4.and.x(4).eq.5d0) mst=2
@@ -566,7 +595,13 @@ c Separate filer whose spouse itemizes.
       if(sep.eq.2.and.int(extnd(51)).eq.2) utexempt=0d0
 c Line 3 from 2025: the deduction for seniors, federal Schedule
 c 1-A, line 37. Federal years before 2025 have none (option 79).
-      if(law.ge.2025) utexempt=utexempt+c(221)
+      if(law.ge.2025) then
+         if(int(extnd(79)).eq.0) then
+            utexempt=utexempt+c(221)
+         else
+            utexempt=utexempt+utsenior(d,c)
+         endif
+      endif
 c Through 2017 the worksheet adds the federal personal exemptions.
 c A filer whom somebody else claims has none (d(7) is zero), and
 c from 2005 none for children either (IRC 152(b)(1)).

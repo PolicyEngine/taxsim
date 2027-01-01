@@ -425,7 +425,7 @@ c non-itemizer charitable contribution
 c Federal Schedule A caps property plus income or sales tax.
 c Replace that line with Arkansas property taxes before taking
 c out federal gifts.
-      if(in(law,1979,2017).and.in(int(d(101)),2018,2025))
+      if(in(law,1977,2017).and.in(int(d(101)),2018,2025))
      &   xitded=max(0d0,c(30)-c(215)+d(51)+d(54))
 c Keep the old nonitemizer adjustment outside the replacement.
       if(.not.early.and.d(254).eq.1d0.and.

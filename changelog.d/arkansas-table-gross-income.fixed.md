@@ -1,1 +1,1 @@
-Arkansas, 1998–2002 and 2007–2020. Losses could put filers in the low income table or a lower row and leave them paying too little tax. Arkansas now counts income before losses for the early table and the later income limit.
+Arkansas now counts income before losses for the 1998–2002 low income table and working taxpayer credit rate and the 2007–2020 table limit. Losses could make tax too low. With option 79, itemizers using 1977–1978 Arkansas law and 2018–2025 federal law could pay too much because the federal cap cut their property tax deduction.

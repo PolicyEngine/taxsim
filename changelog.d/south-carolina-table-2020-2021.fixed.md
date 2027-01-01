@@ -1,0 +1,1 @@
+South Carolina filers using option 88 in 2020 and 2021 now use the tax table below $100,000 and the whole-dollar schedule at $100,000 or more. Tax can rise or fall by a few dollars. Forced itemization can cause a convergence warning at a tax step.

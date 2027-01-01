@@ -216,7 +216,8 @@ c Exemptions
       else if(law.ge.1988.and.law.le.2017) then                                 
          exemp = c(83)*.75d0                                               
       else if(law.ge.2018) then                                                 
-         exemp  = d(8)*xmp(law)                                              
+         exemp  = d(8)*xmp(law)
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) exemp=0d0
       endif                                                                     
       if (law.le.2007) then                                                     
 c Deductions                                                                    
@@ -543,6 +544,7 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
+      logical claimed
       dimension xmp(2021:last),rate(2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
@@ -575,6 +577,9 @@ c TC-40 line 2c, from 2023: a dependent born in the year counts
 c twice. An age between 0 and 1 is a child born in the year.
       if(law.ge.2023) exemp=exemp+xmp(law)*
      &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+c A claimed filer has none (IRC 152(b)(1)).
+      claimed=d(105).gt.0d0.and.d(101).ge.2005d0
+      if(claimed) exemp=0d0
 
 c Compare whole cents, without the $.001 that the CLI adds to
 c dividends.
@@ -640,7 +645,8 @@ c Earned Income Credit
 c Child Tax Credit 
 c 59-10-1047(1)(e): 2024 ages 1-3 (2023 ch 462), 2025 under 6
 c (2025 ch 407, retrospective to 2025).
-      if(law.ge.2024) then
+c A claimed filer has no dependents for IRC 24 (IRC 152(b)(1)).
+      if(law.ge.2024.and..not.claimed) then
          ncage=4
          if(law.ge.2025) ncage=6 
 c A section 24(h)(4) other dependent also meets the credit

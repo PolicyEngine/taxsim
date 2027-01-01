@@ -82,8 +82,8 @@ c Some Georgia returns have a refund for each trial (priorrebate).
          stitm=st
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
-         if(int(abs(d(6))).eq.41.and.(in(lawst,2009,2019).or.
-     &      lawst.ge.2022).and.int(extnd(88)).gt.0)
+         if(int(abs(d(6))).eq.41.and.lawst.ge.2009
+     &      .and.int(extnd(88)).gt.0)
      &      taxitm=taxitm+scgap
 c No state tax agrees with its own deduction there (tcalc2), so the
 c standard deduction holds.
@@ -208,6 +208,10 @@ c Without Montana's rebate, which doesn't count in the election.
          else
            c=citm
            st=stitm
+c Option 30 reports the available standard deduction in v13
+c even when automatic itemization wins the comparison.
+           if(lawyr.eq.2020.and.int(extnd(30)).ge.1)
+     &        c(3)=cstd(3)
          endif
       endif
 

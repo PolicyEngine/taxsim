@@ -1,0 +1,1 @@
+Louisiana now uses column eight after reducing income for extra exemptions in 2021–2024 with option 88. For filers with nine or more exemptions, the old calculation could overstate tax or understate it near a table step.

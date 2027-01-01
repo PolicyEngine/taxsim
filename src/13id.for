@@ -462,14 +462,20 @@ c  Grocery credit
             gcred=(d78)*20+d(9)*15
          else if(law.gt.2007) then
             gcred = d78*gr(law)
-            if(taxinc.le.1000.and.law.le.2014) then
-               if(law.le.2013)gcred = gcred + d78*20
-               if(law.eq.2014)gcred = gcred + d78*10
+c Idaho excludes the artificial dividend and includes the limit.
+            if(law.le.2014) then
+               groceryinc=taxinc-agimill(iyr)
+               if(int(extnd(88)).gt.0) then
+                  groceryinc=wdollar(groceryinc,d)
+               else
+                  groceryinc=wcent(groceryinc,d)
+               endif
+               if(groceryinc.le.1000d0) then
+                  if(law.le.2013)gcred = gcred + d78*20
+                  if(law.eq.2014)gcred = gcred + d78*10
+               endif
             endif
             if(law.le.2024) gcred = gcred + d(9)*20
-            if(in(law,2012,2016)) then
-              if(sep.eq.2.and.d(9).lt.1d0) gcred = 0.d0
-            endif
          endif
       endif
 c no grocery credit for dependent returns                                       
@@ -780,7 +786,10 @@ c Form 40 filing chart from 2018. Separate filers of any age
 c must file at $5 gross income, with or without dependents.
       if(law.ge.2018.and.d(3).eq.2d0) then
          cutoff=5d0
-      elseif(d(2).ne.1d0.or.d(8).ne.0d0) then
+c IRC 152(b)(1): from federal 2005 a claimed filer cannot
+c claim dependents, even when the input lists children.
+      elseif(d(2).ne.1d0.or.(d(8).ne.0d0.and.
+     &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0))) then
          return
       elseif(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the

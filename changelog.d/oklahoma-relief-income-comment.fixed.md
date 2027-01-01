@@ -1,0 +1,1 @@
+Oklahoma 2022–2025: Correct the comment that attributed the omission of state earned income credit to Form 538-S. TAXSIM assumes no state credit was received when comparing a claim alone with filing an itemized return below the filing limit. No amounts changed.

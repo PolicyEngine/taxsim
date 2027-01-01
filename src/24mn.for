@@ -2381,11 +2381,12 @@ c deduction on every pass.
                   if(abs(almtax-tie).le.rndup(scale)-scale)
      &               almtax=rndup(tie)
                endif
-c Keep earlier forms unchanged.
-            else if((law.eq.1982.and.
+c Keep earlier forms unchanged. Minnesota 1977 beside Form 6251
+c takes its share of the whole minimum tax.
+            else if(law.eq.1977.or.(law.eq.1982.and.
      &               c(23).le..3d0*max(0d0,c(2))).or.
-     &              (c(35).eq.0d0.and.(law.eq.1977.or.
-     &               law.eq.1982.or.c(7).eq.0d0))) then
+     &              (c(35).eq.0d0.and.
+     &              (law.eq.1982.or.c(7).eq.0d0))) then
                almtax=.4d0*(c(63)+c(70))
             endif
          else if(in(ifed,1983,1986).and.law.ge.1983) then

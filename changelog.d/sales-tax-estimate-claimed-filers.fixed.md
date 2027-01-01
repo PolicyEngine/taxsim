@@ -1,1 +1,1 @@
-Federal itemizers claimed by someone else now count as one in the sales tax estimate when they have no exemptions from 2004. Omitting them could raise federal tax. From 2005, including two or more children could overstate the deduction and lower tax.
+From 2004, the sales tax estimate counts a federal itemizer whom somebody else claims as a family of one. Without children such filers got no estimate, so their tax falls. From 2005, two or more own children no longer count, so the tax of those filers rises.

@@ -24,7 +24,11 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       namelist/de08/ pent,pens,retyt,retys,retded,retdedt,retdeds,
      & agit,agis,agi,tage,sage,taxinh,taxinw,stath,statw,gcredt,gcreds,
      & eicref,eicnon
-      data pns/22*3000.0d0,5000.0d0,24*12500.0d0,las*12500.d0/                               
+c 30 Del. C. 1106(b)(3). From age 60 the pension limit rose
+c from $2,000 (60 Del. Laws ch. 269) to $3,000 in 1987 (65 ch.
+c 203), $5,000 in 1999 (71 ch. 352) and $12,500 in 2000
+c (72 ch. 246). Below age 60 it stayed at $2,000.
+      data pns/10*2000d0,12*3000d0,5000d0,24*12500d0,las*12500d0/
       data chlim/4*720.0d0,18*1050.0d0,3*4000.d0,las*4000.d0/                                 
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif92/                                                               
@@ -142,19 +146,33 @@ c 60 or over pension exclusion (line 34 in 2006)
 c retirement exclusion for those 60 and over  (line 39 in 2006)                            
       eldexc = 0.d0
       pension=d(20)+d(72)
-c Match splitagi's ownership before applying each age limit.
-      if(law.ge.2021) then
-         call penalloc(d,pension,55,pent,pens)
-      else
+c From age 60 count interest and dividends from 1997 (71 Del.
+c Laws ch. 131) and positive net gains from 2000 (72 ch. 243).
+c Split investment income equally on joint returns.
+      shift=0d0
+      if(law.lt.2000) then
          call penalloc(d,pension,60,pent,pens)
+         cret=0d0
+         if(law.ge.1997) then
+            cret=d(12)+d(14)
+            if(.not.ispuf) cret=cret-.001d0
+         endif
+c Keep the dividend marker out of the low-income test in deage.
+         if(tage.ge.60d0.or.(mst.eq.2.and.sage.ge.60d0))
+     &      agi=agi-agimill(int(d(101)))
+c When only one spouse is 60, put the pension in the column
+c claiming it. splitagi otherwise halves it at ages 55 to 59.
+         if(mst.eq.2.and.
+     &      ((d(205).ge.60d0).neqv.(d(206).ge.60d0))) then
+            call penalloc(d,pension,55,colt,cols)
+            shift=pent-colt
+         endif
+      else
+c Match splitagi's ownership before applying each age limit.
+         call penalloc(d,pension,55,pent,pens)
+         cret=d(12)+d(14)+max(0d0,c(6))
+         if(form.and..not.ispuf) cret=cret-.001d0
       endif
-c Line 6 includes positive net gains only. Keep capital losses
-c in AGI without reducing the exclusion for pensions or interest.
-      cret=d(12)+d(14)+max(0d0,c(6))
-      if(form) cret=cret-eicdiv()
-c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
-c dividends, capital gains) counts only for a person age 60 or older;
-c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
       crett=cret
       crets=0d0
       if(d(7).gt.1) then
@@ -164,13 +182,13 @@ c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
       if(tage.ge.60d0) pent=pent+crett
       if(mst.eq.2.and.sage.ge.60d0) pens=pens+crets
       if(tage.ge.60d0) then 
-         retdedt=min(pent,12500.d0)
+         retdedt=min(pent,pns(law))
       else
          retdedt=min(pent,2000d0)
       endif
       if(mst.eq.2) then 
          if(sage.ge.60d0) then 
-            retdeds=min(pens,12500.d0)
+            retdeds=min(pens,pns(law))
          else
             retdeds=min(pens,2000d0)
          endif
@@ -194,8 +212,8 @@ c Section 1106(b)(10) leaves neither spouse any taxable UI.
 c IRC 85(c): keep each recipient's first $2,400 out of the split.
             call uitaxed(d,c,vui(82),vui(180))
          endif
-         call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
-     &                 vui,c,agit,agis)
+         call splitagi(agi-retded,retdedt+ssbent-shift,
+     &                 retdeds+ssbens+shift,vui,c,agit,agis)
          cinc=agi-(agit+agis)
       else
          agit=0

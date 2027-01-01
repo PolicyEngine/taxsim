@@ -1245,7 +1245,9 @@ c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
       if(in(law,2011,2012)) seded = seded + .096d0*
      &  max(0.d0,hc(209:210)-.029d0*hc(219:220))
       hcare = 0.d0
-      if(in(law,2011,2021).and.hd(3).ne.2.d0) then
+c A claimed filer has no dependents under IRC 21 and 152.
+      if(in(law,2011,2021).and.hd(3).ne.2.d0.and.
+     &   .not.(d(105).gt.0.d0.and.d(101).ge.2005.d0)) then
         hcare = min(hd(64),chexp(law)*min(2,nfedcare(hd)),
      &              earnh-seded(1))
         if(mst.eq.2) hcare = min(hcare,earns-seded(2))
@@ -1416,6 +1418,8 @@ c From 2018 Schedule H adds back the nonfarmer's current loss.
      &   maxval(d(243:252)).ge.65.d0)) hallow = 600.d0
       if(in(law,1989,2009)) hallow = 250.d0*d(8)
       if(law.ge.2010) hallow = 500.d0*d(8)
+      if(law.ge.1989.and.d(105).gt.0.d0.and.d(101).ge.2005.d0)
+     &   hallow = 0.d0
 c From 2018 a net loss contributes nothing, even to the scale.
       if(law.ge.2018.and.hd(68)+hd(70).lt.0.d0) gainscale = 0.d0
       hscale = shared + gainscale + abs(hd(73)) + abs(hd(82))

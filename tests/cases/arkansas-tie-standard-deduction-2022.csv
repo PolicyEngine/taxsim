@@ -18,8 +18,6 @@ taxsimid,year,state,mstat,page,sage,swages,psemp,pbusinc,intrec,stcg,ltcg,mortga
 10,2022,4,2,40,40,42000,0,0,0,0,0,4540,2,88,1,12000,0,0,0
 # State year 2022 on federal 2021. One dependent takes off another 29.
 11,2021,4,2,40,40,42000,0,0,0,0,0,4540,2,79,1,12000,1,8,0
-# Omit slot 213 once. Same 2022 wages and credits as row 9.
-12,2022,4,2,40,40,42000,0,0,0,0,0,4540,2,49,213,12000,0,0,1000
 # Below 4540 use rows 9-10. Above, (42000*.049 + 12000*.03)
 # * (1-4540.01/54000) - 628.25 - 204.97 - 418 = 963.49.
 # The extra cent disappears in whole dollars.

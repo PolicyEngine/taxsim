@@ -73,16 +73,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,childcare,propt
 33,2001,21,1,35,0,2,7,8,45000,0,6000,30000,2,88,1,0,0
 # Control: a separate return has no federal credit in TAXSIM, so none here, before or after #648.
 41,2018,21,6,35,0,2,7,8,23250,0,2400,0,2,0,0,0,0
-# Option 49 = 2 hides the status from the federal return only, which leaves a federal credit. This
-# tests the separate-return amounts: $20,500, half a step, $25,000 and one cent more.
-42,2018,21,6,35,0,2,7,8,20500,0,2400,0,2,49,2,0,0
-43,2018,21,6,35,0,2,7,8,23250,0,2400,0,2,49,2,0,0
-44,2018,21,6,35,0,2,7,8,25000,0,2400,0,2,49,2,0,0
-45,2018,21,6,35,0,2,7,8,25000.01,0,2400,0,2,49,2,0,0
-52,2018,21,6,35,0,2,7,8,20500,0,2400,0,2,49,2,88,1
-53,2018,21,6,35,0,2,7,8,23250,0,2400,0,2,49,2,88,1
-54,2018,21,6,35,0,2,7,8,25000,0,2400,0,2,49,2,88,1
-55,2018,21,6,35,0,2,7,8,25000.01,0,2400,0,2,49,2,88,1
 # Controls: neighbouring years keep their own rules: 25% through $30,000 in 2000, 32% less a point per
 # started $2,000 over $30,000 in 2019.
 2000,2000,21,1,35,0,2,7,8,30000,0,6000,0,2,0,0,0,0

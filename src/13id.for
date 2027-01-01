@@ -872,7 +872,7 @@ c Idaho 1989 ch. 181 writes the 1000 of other income itself.
                chart=min(chart,max(500d0,idearned(d,law)))
      &            +750d0*(d(9)+d(10))
                if(wcent(gross,d).ge.1000d0.and.
-     &            wcent(gross,d).gt.chart) idmustfile=.true.
+     &            wcent(gross,d).gt.wcent(chart,d)) idmustfile=.true.
             elseif(wcent(gross-earned,d).ge.1000d0) then
                idmustfile=.true.
             endif

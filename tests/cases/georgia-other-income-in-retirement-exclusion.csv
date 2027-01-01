@@ -9,9 +9,7 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 2,2023,11,1,63,0,0,0,0,50000,0,0,2,0,0
 # 3: 20000 - 8000 - 2300 - 1500 = 8200, tax 230 + 6% of 1200 = 302.
 3,1989,11,1,62,0,0,0,0,20000,0,0,2,0,0
-# On a joint return the input doesn't say whose nonprop it is. If the owner matters, it stays out
-# of this year's exclusion. The refund is the smallest of three: with all of it, none or half the filer's.
-# 4: it may all be income of the spouse of 60. 60000 - 4300 - 7400 = 48300, 340 + 6% of 38300 = 2638.
+# 4: only one qualifies. 30000 - 4300 - 7400 = 18300, 340 + 6% of 8300 = 838.
 4,2015,11,2,66,60,0,0,0,60000,0,0,2,0,0
 # 5: negative nonprop stays out. 75000 - 4000 - 50000 - 5900 - 2700 = 12400, 230 + 5.75% of 5400.
 5,2019,11,1,66,0,30000,0,50000,-5000,0,0,2,0,0
@@ -23,28 +21,24 @@ taxsimid,year,state,mstat,page,sage,pwages,ltcg,pensions,nonprop,opt1,opt1v,idtl
 9,2024,11,1,63,0,10000,0,0,40000,0,0,2,0,0
 # 10: separate. 45000 - 35000 - 1500 - 1300 - 2700 = 4500, half the joint tax of 290 on 9000.
 10,2008,11,6,65,0,0,0,0,45000,0,0,2,0,0
-# 11: the same in 2024. (130000 - 24000) x 5.39% = 5713.40.
+# 11: (130000 - 65000 - 24000) x 5.39% = 2209.90.
 11,2024,11,2,66,60,0,0,0,130000,0,0,2,0,0
-# 12-13: 66 and 63. Alone the younger could exclude only 35000, so the owner matters.
-# 130000 - 4300 - 7400 = 118300, tax 6838. 60000 - 4300 - 7400 = 48300, tax 2638.
-# The form gives 838 to 4738 in 12 and at most 538 in 13, whoever owns it.
+# 12: 130000 - 65000 - 35000 = 30000, as in 4. In 13 each excludes 30000.
 12,2015,11,2,66,63,0,0,0,130000,0,0,2,0,0
 13,2015,11,2,66,63,0,0,0,60000,0,0,2,0,0
 # 14: 66 and 63. All 30000 would fit under either one's limit, and 4000 of the wages of the first count.
 # 70000 - 34000 - 4300 - 7400 = 24300, 340 + 6% of 14300 = 1198.
 14,2015,11,2,66,63,40000,0,0,30000,0,0,2,0,0
-# 15-16: 66 and 60. 24000 less the deduction of 24000 is 0. In 2023 the filer of 64 can exclude half
-# of 24000, which leaves less than the deduction and no refund. 16: 36000 - 7100 - 1300 - 7400 = 20200,
-# tax 926.50. In 2021 half leaves 18000 - 13400 = 4600, tax 98.
+# 15: 12000 is below both deductions. 16: 18000 - 7100 - 1300 - 7400 = 2200,
+# tax 34. In 2021 half leaves 18000 - 13400 = 4600, tax 98.
 15,2025,11,2,66,60,0,0,0,24000,0,0,2,0,0
 16,2023,11,2,66,60,0,0,0,36000,0,0,2,0,0
-# 17: the pension and nonprop may belong to one spouse, who can exclude 65000 of them.
-# 130000 - 65000 - 24000 = 41000 at 5.39% = 2209.90, as if nonprop didn't count.
+# 17: each excludes 32500 of pension and 32500 of nonprop, leaving zero.
 17,2024,11,2,65,65,0,0,65000,65000,0,0,2,0,0
 # 18: in 2023 only one was 62 or older. Even 90000 - 35000 - 14500 exceeds the refund cap in tax.
-# 2025: half the pension fits under either limit. 24000 less the deduction is 0.
+# 2025: 90000 - 45000 - 35000 = 10000, below the deduction.
 18,2025,11,2,66,63,0,0,66000,24000,0,0,2,0,0
-# 19: in 2020 half leaves 19380.50 - 13400 = 5980.50, tax 149.22. In 2022 they itemize.
-# The sales tax of 442.66 exceeds the income tax. 38761 - 18098 - 2321 - 442.66 - 7400
-# = 10499.34, tax 340 + 5.75% of 499.34 = 368.71. Federal: (38761 - 20861.66) x 10% = 1789.93.
+# 19: in 2020 half leaves 19380.50 - 13400 = 5980.50, tax 149.22.
+# In 2022 standard wins. 19380.50 - 15800 = 3580.50, tax 50 + 3% of 580.50.
+# Federal: (38761 - 27300) x 10% = 1146.10.
 19,2022,11,2,66,59,0,0,0,38761,0,0,2,18098,2321

@@ -1059,7 +1059,12 @@ c 2001-2015 State Earned Income Credit 15% of federal
 c 2016+ State Earned Income Credit 23% of federal                               
       earncr = 0.d0                                                             
       if(law.ge.1997) then                                                      
-        earncr = eicr(law)*c(59)                                           
+        if(law.le.1998.and.int(d(101)).ne.law) then
+           call maeic(d,law,earncr)
+        else
+           earncr=c(59)
+        endif
+        earncr=eicr(law)*earncr
         statax=statax-earncr
         credit=credit+earncr
       endif
@@ -1115,6 +1120,67 @@ c Reported only. The payroll deduction ends in half cents.
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    
       end                                                                       
+c Chapter 62, section 6(h). With option 79 the federal year
+c can even predate the credit. Rebuild AGI and earnings as well
+c as the section 32 credit, then restore the federal worksheets.
+      subroutine maeic(d,law,amount)
+      implicit none
+      integer law,numlt,kids
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      logical claimedqc,qcbase,fedclaim
+      logical, save :: claim=.false.
+      common/qcbasec/qcbase
+      double precision fdiff
+      integer mtr
+      common/mtrstep/fdiff,mtr
+      double precision d(255),amount,q(255),fed(255),saved(255)
+      double precision params(13),extnd(0:100),old(13)
+      double precision fica(2),amt(3),cg(2),ct,earn,add,od
+      logical idyears,prior
+      common/psubr/params,extnd
+      common/newshr/fed
+      common/cficachg/fica
+      common/alm/amt
+      common/cgrt/cg
+      common/fedctc/ct
+      common/idworksheet/earn,idyears
+      common/amtsepa/add
+      common/alodc/od
+      saved=fed
+      prior=idyears
+      old=[params(1),fica,amt,cg,ct,earn,add,od,extnd(79)]
+      q=d
+      q(101)=law
+c Before 1975 every dependent with an age counts as a child for
+c the credit. Count those under 19, as TAXSIM does from 1975 on.
+      if(agevars.and.int(d(101)).lt.1975) then
+         kids=numlt(19,d)
+         q(203)=min(q(203),dble(kids))
+         q(225)=min(q(225),dble(kids))
+      endif
+      extnd(79)=0d0
+c A marginal step keeps the answer of the return itself on who
+c claims the filer, here by the state year.
+      fedclaim=qcbase
+      if(fdiff.ne.0d0) qcbase=claim
+      call nlaw(q,law)
+      if(fdiff.eq.0d0) claim=claimedqc(q,fed,1d0)
+      qcbase=fedclaim
+      amount=fed(59)
+      fed=saved
+      idyears=prior
+      params(1)=old(1)
+      fica=old(2:3)
+      amt=old(4:6)
+      cg=old(7:8)
+      ct=old(9)
+      earn=old(10)
+      add=old(11)
+      od=old(12)
+      extnd(79)=old(13)
+      end
+
       subroutine matax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)

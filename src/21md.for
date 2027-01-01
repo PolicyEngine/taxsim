@@ -928,10 +928,8 @@ c ch. 255, prorate over just the items subject to the limit.
             taxpaid=0d0
             if(c(208).eq.0d0.and.c(215).eq.c(217))
      &         taxpaid=c(215)
-c For 2013 Worksheet 14A with a later federal SALT cap, remove
-c only income tax left after property tax uses the cap.
-            if(law.eq.2013.and.c(208).eq.0d0.and.
-     &         int(d(101)).ge.2018)
+c With a federal SALT cap, property tax uses the cap first.
+            if(c(208).eq.0d0.and.int(d(101)).ge.2018)
      &         taxpaid=max(0d0,d(50)-(c(217)-c(215)))
             if(law.ge.1993.and.c(35).gt.0d0)
      &         taxpaid=taxpaid*(1d0-cut/c(35))

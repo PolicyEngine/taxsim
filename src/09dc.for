@@ -314,6 +314,11 @@ c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
         xitded=c(30)-d(50)
+        if(law.ge.1982.and.d(101).ge.2018) then
+c Keep property first within the federal cap before choosing.
+          proptx=d(51)+d(54)
+          xitded=c(30)-max(0d0,c(215)-proptx)
+        endif
         if(law.le.1981) then
 c The 15% limit applies to the full eligible gift, including
 c cash and property on a separate D.C. itemized return.
@@ -327,13 +332,11 @@ c Exclude disallowed d(60) from gift before applying the 15% cap.
         endif
        else if (law.le.2017) then
         xitded=max(0.0d0,c(24)-d(50)*c(24)/c(30))             
-        if(law.eq.2004.or.law.eq.2007) then
 c From 2018 Schedule A caps income or sales tax together with
 c property taxes. Give property taxes first use of the cap.
-          if(d(101).ge.2018) then
-            proptx=d(51)+d(54)
-            xitded=max(0d0,c(24)-max(0d0,c(215)-proptx))
-          endif
+        if(d(101).ge.2018) then
+          proptx=d(51)+d(54)
+          xitded=max(0d0,c(24)-max(0d0,c(215)-proptx))
         endif
        else if (law.ge.2018) then                                               
 c Calculation F starts after the federal itemized deduction limit.

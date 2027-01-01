@@ -8,11 +8,9 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      logical unsure,before
       common /psubr/ dummy(13),extnd(0:100)
       logical replay
       common/gareplay/band,replay
-      common/gaown/iowner,unsure,before(0:1)
       dimension d(255),c(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:last)              
       dimension xmp(1977:2022),stold(1987:last),std(1987:last,2),               
@@ -95,7 +93,7 @@ c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
             if(d(205).lt.65) rtmaxt=35000d0
             if(d(206).lt.65) rtmaxs=35000d0
          endif
-         call ga_retirement(d,c,agi,law,1d0,4000d0,rtmaxt,rtmaxs,
+         call ga_retirement(d,c,agi,law,1d0,4000d0,
      &                      x5t,x5s,x14t,x14s)
          rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
          agi=agi-rtexc
@@ -140,10 +138,7 @@ c 91A-3606 and O.C.G.A. 48-7-26. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
-        elseif(sep.eq.2.and.(d(8).gt.0.or..not.unsure.or.
-     &         iowner.gt.0)) then
-c Keep the existing treatment of unsure separate filers only
-c for current tax. Earlier line 16 needs the filer exemption.
+        elseif(sep.eq.2) then
            exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
@@ -269,16 +264,12 @@ c smooth mode. Its credit affects Schedule A on the next pass.
       end
 
       subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
-     &                         capt,caps,x5t,x5s,x14t,x14s)
+     &                         x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),losst,losss,losse
-      logical unsure,before
-      common/gaown/iowner,unsure,before(0:1)
-      common/mtrstep/fdiff,mtr
-      common/oneage/lone
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
@@ -327,8 +318,7 @@ c when option 86 replaces the individual Schedule E amounts.
          endif
       endif
 c From 2011 IT-511 puts active S corporation income on line 2.
-c Earlier line 16 allocates it below.
-      if(law.ge.2011.and.iowner.eq.0) then
+      if(law.ge.2011) then
 c With option 79 the federal year can precede 1987, when
 c d(213) entered AGI directly instead of through c(8).
          if(d(101).lt.1987.and.extnd(86).le.0d0)
@@ -337,14 +327,13 @@ c d(213) entered AGI directly instead of through c(8).
          if(d(2).eq.2) then
             earnedt=earnedt+scorp/2d0
             earneds=earneds+scorp/2d0
-c The ownership test below covers only unallocated income.
-            d(213)=0d0
          else
             earnedt=earnedt+scorp
          endif
       endif
-c Split unallocated investments only on joint returns. A dependent
-c filing a return owns the full amount even though d(7) is zero.
+c Split investments and positive other income on joint returns.
+c Use the same pension rule here and on the earlier Form 500.
+      shared=shared+other
       if(d(2).eq.2) shared=shared/2d0
       call penalloc(d,d(20)+d(72),62,pent,pens)
       x5t=0d0
@@ -356,73 +345,7 @@ c TAXSIM has no disability input, so only age can qualify a filer.
       if(d(205).ge.62) x5t=max(0d0,min(earnedt,rtmxern))
       if(d(2).eq.2.and.d(206).ge.62)
      &   x5s=max(0d0,min(earneds,rtmxern))
-c Each spouse excludes only his or her own income, and line 14 of
-c the one can't use a loss of the other. But the input doesn't say
-c who owns a couple's pensions, investments and other income. Two
-c owners can give exclusions that differ by no more than the losses
-c (or the gains, if less) and what one spouse alone would have over
-c the limit. The limit is 0 for a spouse under 62. If that is over a
-c cent, the return is unsure: nonprop stays out of current tax.
-c A cent more or less, or TAXSIM's $.001 of dividends, doesn't
-c matter.
-      unsure=.false.
-      eldest=d(205)
-      if(d(2).eq.2) eldest=max(d(205),d(206))
-      if(d(2).eq.2.and.eldest.ge.62) then
-         gains=other+max(0d0,d(20)+d(72))+max(0d0,d(12))
-     &        +max(0d0,d(14))+max(0d0,d(23))+max(0d0,d(68))
-     &        +max(0d0,d(70))+sum(max(0d0,d(74:79)))+max(0d0,d(213))
-         drops=max(0d0,-d(20)-d(72))+max(0d0,-d(12))
-     &        +max(0d0,-d(14))+max(0d0,-d(23))+max(0d0,-d(68))
-     &        +max(0d0,-d(70))+sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
-         topt=merge(capt,0d0,d(205).ge.62)
-         tops=merge(caps,0d0,d(206).ge.62)
-         spread=min(gains,min(gains,drops)
-     &         +max(0d0,x5t+gains-topt,x5s+gains-tops))
-         unsure=wcent(spread,d).gt..01d0
-      endif
-c A marginal rate keeps the answer of the return itself, so that it
-c can't show the step between the two.
-      if(eldest.ge.62) then
-c Earlier line 16 still needs the owner calculation for scorp.
-         if(iowner.gt.0.and.law.ge.2011.and.d(213).ne.0d0)
-     &      unsure=.true.
-         i=min(iowner,1)
-         if(fdiff.ne.0d0) unsure=before(i)
-         before(i)=unsure
-c For earlier line 16, assign the whole pool by halves. Assume
-c material participation for S corporation income (worksheet
-c line 2 instead of Schedule E).
-         if(iowner.gt.0.and.unsure) then
-            part=1d0
-            if(d(2).eq.2) then
-               shared=2d0*shared
-               part=.5d0
-            endif
-            pool=shared+other-scorp
-            ownt=part*pool
-            owns=(1d0-part)*pool
-c A pension stays with the only spouse whose age is given.
-            if(d(2).ne.2.or.lone.eq.0) then
-               pent=part*(d(20)+d(72))
-               pens=(1d0-part)*(d(20)+d(72))
-            endif
-            ownt=ownt+pent
-            owns=owns+pens
-            if(d(205).ge.62) then
-               x5t=max(0d0,min(earnedt+part*scorp,rtmxern))
-               x14t=max(0d0,ownt)
-            endif
-            if(d(2).eq.2.and.d(206).ge.62) then
-               x5s=max(0d0,min(earneds+(1d0-part)*scorp,rtmxern))
-               x14s=max(0d0,owns)
-            endif
-            return
-         endif
-         if(unsure.or.(d(2).eq.2.and.min(d(205),d(206)).lt.62))
-     &      other=0d0
-         shared=shared+merge(other/2d0,other,d(2).eq.2)
-      endif
+c Line 14 floors each spouse's income separately.
       if(d(205).ge.62) x14t=max(0d0,pent+shared)
       if(d(2).eq.2.and.d(206).ge.62) x14s=max(0d0,pens+shared)
       return
@@ -479,7 +402,7 @@ c IT-511 raised the earned portion to $5,000 in 2024.
       x16s=35000d0
       if(d(205).ge.65) x16t=65000d0
       if(d(206).ge.65) x16s=65000d0
-      call ga_retirement(d,c,agi,law,flate,rtmxern,x16t,x16s,
+      call ga_retirement(d,c,agi,law,flate,rtmxern,
      &                   x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s

@@ -36,18 +36,13 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical, save :: basestd=.false.
       double precision, save :: basecredit=0d0
       logical wide,separate,eicok
-      logical unsure,before
-      common/gaown/iowner,unsure,before(0:1)
       common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
       replay=.false.
-      iowner=0
-      unsure=.false.
       if(fdiff.eq.0d0) then
-         before=.false.
          basestd=.false.
          basecredit=0d0
       endif
@@ -205,8 +200,6 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(21)=0d0
          extnd(27)=2d0
          extnd(79)=0d0
-c Give each spouse half of the income without a named owner.
-         iowner=1
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -217,7 +210,8 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
             q(101)=iy
             q(103)=iy
 c Ages belong to the input year, even with option 79. Rebuild
-c the count for the extra deduction as taxsim does (48-7-27).
+c the count for the extra deduction and let penalloc use the
+c earlier ages for the retirement exclusion (48-7-27).
             where(d(205:206).gt.0d0)
      &         q(205:206)=max(0d0,d(205:206)-(d(101)-iy))
             q(9)=count(q(205:206).ge.65d0)
@@ -257,7 +251,6 @@ c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) tax16=0d0
          enddo
          paid=min(cap,tax16)
-         iowner=0
          extnd=saved
          return
       endif

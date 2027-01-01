@@ -1,0 +1,1 @@
+West Virginia with option 79: from 2009, people who owe federal alternative minimum tax under the law of 1979–86 lose the family tax credit. Dependents who file, with gains, itemized deductions and no regular federal tax under the law of 1977–82, now pay the state minimum tax of 1984–2009.

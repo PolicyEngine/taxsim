@@ -1,0 +1,1 @@
+New York 2020 with option 88: for filers whose business losses exceed the limit, using whole-dollar Form 461 lines instead of cents can raise or lower both the earned income credit and tax before credits.

@@ -376,7 +376,7 @@ c income line before rounding it to a whole dollar.
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
-      double precision tabagi
+      double precision tabagi,business(6),rndup
       logical claim
       integer mtr,k,iyr,law
       common/xcom/x
@@ -403,6 +403,11 @@ c Take dividends before TAXSIM's synthetic .001 increment.
       line(4)=d(22)
       line(5)=d(21)+d(23)
       line(6)=ny215sum([profit,step(17)],7)
+c Match the separate Schedule C amounts in the IT-558 add-back.
+      if(law.eq.2020.and.c(226).gt.0d0) then
+         call cprofits(d,business)
+         line(6)=sum([(anint(rndup(business(k))),k=1,6)])
+      endif
 c Keep the allowed Schedule D loss, Schedule E (including rental
 c limits and option 86), UI and NY's recomputed Form 461 amount.
       line(7)=c(6)

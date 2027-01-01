@@ -427,7 +427,7 @@ c Original Form 461, lines 1-16.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision d(255),early(2018:2020)
+      double precision d(255),early(2018:2020),w(6)
       data early/250000,255000,259000/
 c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
 c subject to the separate passive loss rules.
@@ -437,6 +437,15 @@ c Option 86 replaces Schedule E from federal tax year 1987.
       if(extnd(86).gt.0d0) schede=d(142)
 c Lines 1 and 7 include employee pay and unemployment benefits.
       total461=schedc+schede+d(11)+d(82)
+c NY IT-558 A-006 uses the original Form 461. Take each business
+c from its own return, then round Schedule E, wages and UI once.
+      if(law.eq.2020.and.abs(d(6)).eq.33.and.
+     &   int(extnd(88)).eq.1) then
+         call cprofits(d,w)
+         total461=sum([(anint(rndup(w(k))),k=1,6)])
+     &           +anint(rndup(schede))+anint(rndup(d(11)))
+     &           +anint(rndup(d(82)))
+      endif
 c Only married filing jointly doubles the indexed threshold.
       if(law.lt.2021) then
          threshold=early(law)

@@ -503,7 +503,9 @@ adds to every return. Where a form rounds to whole dollars first, option 88
 follows the form. This rule covers the comparison only, not how to work out the
 tax or credit. In default mode the
 [1997–2023 Connecticut property tax credit](src/07ct77.for) is an example. So
-is the [2020 Vermont renter rebate](src/46vt.for).
+is the [2020 Vermont renter rebate](src/46vt.for). One exception is
+[Montana's credit for people of 62 or older](src/27mt.for): at $35,000 from 1998
+and $45,000 from 2024 it compares whole dollars in default mode too.
 
 Comparisons can run together. An update needs exclusive access to the snapshot
 set, so a conflicting run exits immediately. `--update` refuses symbolic links

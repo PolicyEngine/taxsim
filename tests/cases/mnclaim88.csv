@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,mortgage,idtl,nonprop,proptax,opt1,opt1v
+# Minn. Stat. 290.01 subd. 19a(2), IRC 63(c)(5). Other deductions
+# fall below the dependent amount. Apply 6%, 8%, 8.5% to the bands.
+# 60000 - 500 = 59500. 780 + 2376 + 1428 = 4584.0000.
+1,1988,24,8,19,0,0,0,60000,400,2,0,0,0,0
+# 60000 - 550 = 59450. 817.20 + 2490.40 + 1249.50 = 4557.1000.
+2,1991,24,8,19,0,0,200,59800,400,2,0,100,0,0
+# Wages plus fellowship, no supplement. 60000 - 1500 = 58500.
+# 913.80 + 2784 + 719.95 = 4417.7500.
+3,1994,24,8,19,0,0,1000,58500,400,2,500,100,51,2
+# Age 65 adds 1000 after the minimum. 60000 - 1650 = 58350.
+# 990.60 + 3019.20 + 348.50 = 4358.3000.
+4,1997,24,8,65,0,0,0,60000,400,2,0,100,88,1

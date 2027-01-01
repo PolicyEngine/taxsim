@@ -812,10 +812,9 @@ c Option 79 pairs this year with another federal year. A
 c projected year arrives as law 2025.
          iyr=int(d(101))
          iyear=iyr+int(extnd(79))
-         if(in(law,2008,2010).and.iyr.ne.law.and.iyear.eq.law)
+         if((in(law,2008,2010).or.law.ge.2018).and.iyr.ne.law.and.
+     &      (iyear.eq.law.or.iyr.lt.law.and.iyear.gt.2025))
      &      earned=idearned(d,law)
-         if(law.eq.2025.and.iyr.ne.law.and.(iyear.eq.law.or.
-     &      iyr.lt.law.and.iyear.gt.law)) earned=idearned(d,law)
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)
@@ -827,13 +826,15 @@ c Earnings of a claimed filer on the federal worksheet of Idaho's
 c year, for a return of another federal year. A positive nonprop is
 c a taxable fellowship. From 1990 half of the self-employment tax
 c comes off. The cap of Social Security tax doesn't matter: such
-c earnings are far over the basic deduction.
+c earnings are far over the basic deduction. The $400 of IRC
+c 1402(b)(2) isn't indexed, but d is in 2025 dollars beside a
+c projected year.
       double precision function idearned(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255)
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       half=0d0
-      if(law.ge.1990.and..9235d0*semp.ge.400d0)
+      if(law.ge.1990.and..9235d0*semp*stflate(d).ge.400d0)
      &   half=.5d0*.153d0*.9235d0*semp
 c P.L. 111-312 and 112-96: 59.6% of 10.4% and half of 2.9%.
       if((law.eq.2011.or.law.eq.2012).and.half.gt.0d0)

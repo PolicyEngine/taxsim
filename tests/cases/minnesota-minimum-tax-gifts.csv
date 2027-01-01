@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,otheritem,mortgage,charcash,charprop,idtl
+# 1987-89: add back mortgage interest and the whole gift once.
+# All six owe .06 * (100000 - 30000) = 4200.00, above regular tax.
+1,1989,24,1,45,0,0,100000,0,60000,0,0,2
+2,1989,24,1,45,0,0,100000,0,60000,1,0,2
+3,1988,24,1,45,0,0,100000,0,60000,1,0,2
+4,1987,24,1,45,0,0,100000,0,60000,0,1,2
+5,1988,24,1,45,0,0,100000,0,60000,0,1000,2
+6,1989,24,1,45,0,0,100000,0,60000,0,1000,2

@@ -705,6 +705,21 @@ c the same Schedule C profits on Schedule SE and income lines.
      &   w=anint(100d0*w)/100d0
       end
 
+c Net gain or deductible loss of Schedule D, short-term and
+c long-term each in whole dollars. Before 1987, or if c(6) isn't
+c their sum within the loss limit, round c(6). f turns d and c into
+c the dollars of the form: stflate(d) beside a projected state year.
+      double precision function wgains(d,c,f)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      whole(x)=anint(rndup(x*f))/f
+      wgains=whole(c(6))
+      if(int(d(101)).lt.1987) return
+      cap=filing(int(d(2)),3000.,3000.,3000.,1500.)/f
+      if(abs(max(-cap,d(68)+d(70)+d(18))-c(6)).gt..005d0) return
+      wgains=max(-cap,whole(d(68))+whole(d(70)+d(18)))
+      end
+
 c Federal AGI from whole-dollar lines. Keep wages, each business and
 c Schedule E separate, and round each spouse's Schedule SE as its
 c lines do. The balance holds the rest.
@@ -731,6 +746,7 @@ c Federal EIC uses nominal dollars even with a projected state.
      &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
      &   c(226),-c(14),-v(62),-v(124)]
       balance=fagi-sum(lines)
+      lines(10)=wgains(d,c,f)
 c Form 461 takes its amounts from the whole-dollar lines, so what it
 c adds back comes from them too. The limit is in the federal year's
 c dollars, d in those of the last law year.
@@ -769,8 +785,8 @@ c Long Schedule SE when wages and profits reach the cap.
      &               base=min(base,max(0d0,himax(iyr)-wage))
                   hi=whole(.029d0*base)
                   if(iyr.ge.2011) then
-                     ded=ded+whole(.596d0*whole(.104d0*room))
-     &                   +whole(.5d0*hi)
+                     ded=ded+whole(.596d0*whole(.104d0*room)
+     &                   +.5d0*hi)
                   else
                      ded=ded+whole(.5d0*(whole(.124d0*room)+hi))
                   endif

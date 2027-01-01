@@ -841,12 +841,15 @@ c 1985 Minn. Stat. 290.06 subd. 2c(d), no federal deduction.
      &          4000.0d0,  4.0d0,  11000.0d0, 6.0d0,  21000.0d0,  8.0d0,        
      &             1.e20,  9.0d0/                                               
       data tab87h/3500.d0,4.d0,10000.d0,6.d0,18500.d0,8.d0,1.e20,9.d0/
-      data tab88s/13000.d0,6.d0,42700.d0,8.d0,93000.d0,8.5d0,1.e20,9.d0/
+c Minn. Stat. 290.06 subd. 2c: the extra 0.5% ends at the
+c third limit. The excess above it is taxed at 8%.
+      data tab88s/13000.d0,6.d0,42700.d0,8.d0,93000.d0,8.5d0,
+     & 1.e20,8.d0/
       data tab88j/19000.d0,6.d0,75500.d0,8.d0,165000.d0,8.5d0,                  
-     & 1.e20,9.d0/                                                              
+     & 1.e20,8.d0/
       data tab88h/                                                              
      &         16000.0d0,  6.0d0, 64300.0d0,  8.0d0, 135000.0d0,  8.5d0,        
-     &            1.e20,  9.0d0/                                                
+     &            1.e20,  8.0d0/
 
 c regular tax. until 1985 a single schedule with separate                       
 c accounting for husbands and wives. in 1985 joint filing is                    
@@ -1303,7 +1306,6 @@ c so TAXSIM's .001 dividend cannot start a new step.
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
       logical exact,overcent,mngift,capgift
 
-      common/dindiv/given(255)
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
@@ -2119,31 +2121,39 @@ c M1 line 2 and M1M line 2 share the same standard deduction
 c floor, including each age or blindness box (290.01 subd. 19a).
       add=0d0
       if(c(26).gt.0.and.law.le.2012) then
-         if(law.ge.1988) then
-           oldd=stnd(law,4)*num
-           if(nfile.eq.2) oldd=stnd(law,5)*num
-           stdmn=stnd(law,nfile)/sep
+         if(law.ge.1987) then
+c Laws 1987 ch. 268, 290.01 subd. 19a(2). IRC 63(h) phases
+c in the basic deduction only for filers without age or
+c blindness boxes. The others get the full 1988 amounts.
+           istd=max(1988,law)
+           oldd=stnd(istd,4)*num
+           if(nfile.eq.2) oldd=stnd(istd,5)*num
+           stdmn=stnd(istd,nfile)/sep
+           if(law.eq.1987.and.num.eq.0) stdmn=zbrack(nfile,law)/sep
 c IRC 63(c)(5) limits a dependent's basic amount to depmin, or
 c earned income plus $250 ($300 from 2006) if more. Take earned
-c income as the federal return does, with its year's
-c self-employment deduction. The
-c texts before 1998 weren't read: those years keep the full amount.
-           if(law.ge.1998.and.d(105).gt.0d0) then
+c income as the federal return does. In 1987 the minimum is
+c $500 and there is no supplement. Leave 1988-97 unchanged.
+           if((law.eq.1987.or.law.ge.1998).and.d(105).gt.0d0) then
               seded=0d0
               if(ifed.ge.1990) seded=.5d0*c(175)
               if(in(ifed,2011,2012)) seded=c(214)
               earned=d(11)+d(17)+d(211)+d(212)+d(214)+d(215)
               earned=max(0d0,earned+max(0d0,d(21))-seded)
-              depadd=250d0
-              if(law.ge.2006) depadd=300d0
-              stdmn=min(stdmn,max(depmin(law),earned+depadd))
+              if(law.eq.1987) then
+                 stdmn=min(stdmn,max(500d0,earned))
+              else
+                 depadd=250d0
+                 if(law.ge.2006) depadd=300d0
+                 stdmn=min(stdmn,max(depmin(law),earned+depadd))
+              endif
            endif
            stdmn=stdmn+oldd
 c Add back no more state tax than Schedule A allows under its cap.
            addtax=d(50)
            if(law.ge.1998.and.ifed.ge.2018) addtax=min(addtax,c(215))
            add=min(max(c(24)-stdmn,0d0),addtax)
-         else if(law.lt.1988) then                                              
+         else
            add = d(50)                                                       
            if(c(24)-d(50).lt.c(3))                                 
      &       add = c(24) - c(3)                                       
@@ -2416,11 +2426,9 @@ c d(50) includes the add-on from the preceding pass.
             paid=max(0d0,d(50))
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
-c Leave 1989 gifts and 1987-88 property gifts unresolved.
-      else if(in(law,1985,1998).and.
-     &        (law.ne.1989.or.all(given(58:60).le.0d0)).and.
-     &        (.not.in(law,1987,1988).or.
-     &         all(given(59:60).le.0d0))) then
+      else if(in(law,1985,1998)) then
+c In 1987-89 AGI already restores the full gift deduction.
+c Do not count appreciation again under IRC 57(a)(6).
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then

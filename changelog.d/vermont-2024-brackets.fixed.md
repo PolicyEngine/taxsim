@@ -1,0 +1,1 @@
+Vermont, 2024 without option 88: three bracket limits were off by $50. The brackets charged heads of household above $64,150 of taxable income up to $1.62 too much, and couples above $193,300 up to 73 cents too little. The brackets of 2023 to 2025 also keep half cents now, which can move a tax by a cent.

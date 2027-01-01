@@ -45,15 +45,16 @@ c Each pair gives the lower limit and the printed base tax.
 
       col=int(filing(mst,1.,2.,4.,3.))
       form=int(extnd(88)).eq.1
-      x=max(0d0,taxinc+(cleanfagi(d,c)-c(2)))
       if(form) then
-         x=wdollar(x,d)
+c Line 1 already excludes the artificial dividend.
+         x=wdollar(taxinc,d)
 c Below $75,000 the tax tables use $100 band midpoints,
 c except that the first band owes zero.
          if(x.lt.75000d0) x=100*int(x/100)+50
          if(x.eq.50) x=0
          limit=x
       else
+         x=max(0d0,taxinc+(cleanfagi(d,c)-c(2)))
          limit=wcent(x,d)
       endif
 c "Over" excludes equality except where the tables end.
@@ -107,7 +108,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
       parameter(last=2025,las=1)
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      logical overcent
+      logical overcent,form21
       common/tratec/trate(1960:2026)
       double precision mill
       dimension d(255),c(255),crlw82(2,11),crlw77(2,11)
@@ -219,23 +220,23 @@ c This is confusing
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
-     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.825d0/
       data tab23j/
-     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
-     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.125d0,
+     3 279450d0,7.60d0,4299.125d0,      1d20,8.75d0,7512.80d0/
       data tab23h/
-     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
-     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.625d0,
+     3 254500d0,7.60d0,3549.125d0,      1d20,8.75d0,6475.875d0/
 
       data tab24s/
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -245,7 +246,7 @@ c This is confusing
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
-     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0, 7045.275d0/
 
 c The Vermont legislature reduced each of the income tax rates in               
 c the 2009 session, retroactive to January 1,2009                               
@@ -281,6 +282,11 @@ c
 c Joint rates for surviving spouses, but joint-only limits stay put.
       if(law.ge.2001) mst = mstsurv(mst)
       agi = c(2)
+      form21=law.eq.2021.and.int(extnd(88)).eq.1
+      if(form21) then
+         vtone=vtline1(d,c,ss6b)
+         agi=vtone
+      endif
       sep = 1                                  
       gcred=0d0                                 
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -335,11 +341,12 @@ c Social Security Exemption Worksheet
             endif
 c The worksheet rounds the exempt share from whole-dollar AGI.
             if(int(extnd(88)).eq.1) then
-               ssagi=vtline1(d,c,ss6b)
+               ssagi=agi
+               if(.not.form21) ssagi=vtline1(d,c,ss6b)
                ssleft=phb-ssagi
                ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
 c IN-112 subtracts the whole-dollar exemption from whole AGI.
-               if(ratio.gt.0d0) agi=ssagi
+               if(.not.form21.and.ratio.gt.0d0) agi=ssagi
                ssbded=wdollar(ratio*ss6b,d)
             else
                ssagi=cleanfagi(d,c)
@@ -348,6 +355,7 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
             endif
          endif                
          cgded=min(vtgain,5000d0,vtcap)
+         if(form21) cgded=vtexcl(d,c,vtone)
          agi = agi - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
@@ -463,10 +471,10 @@ c tests the whole dollars on IN-111 line 1.
       endif
       if(in(law,2015,2017).and.int(extnd(88)).gt.0)
      &   vtagi=wdollar(vtfagi,d)
-      if(law.eq.2021.and.int(extnd(88)).eq.1) vtagi=vtline1(d,c,ss6b)
+      if(form21) vtagi=vtone
       if(vtagi.gt.150000d0) then
-c Only the test uses rounded income.
          vtmin=.03d0*c(2)
+         if(form21) vtmin=wdollar(.03d0*vtagi,d)
          if(law.le.2017) vtmin=rndup(.03d0*vtfagi)
          amt=max(0d0,vtmin-statax)
          statax=statax+amt
@@ -697,11 +705,13 @@ c The refundable alternative under 5828c starts in 2003.
       chcr=0d0
       chcref=0d0
 c Until 2022 it needs federal AGI "less than $30,000.00 (or
-c $40,000.00 for married, filing jointly)". Compare whole cents
-c without the $.001 dividend.
+c $40,000.00 for married, filing jointly)". The 2021 IN-112
+c worksheet uses federal AGI, in whole dollars with option 88.
       carelim=30000d0
       if(mst.eq.2) carelim=40000d0
-      if(law.ge.2003.and.wcent(cleanfagi(d,c),d).lt.carelim) then
+      careagi=wcent(cleanfagi(d,c),d)
+      if(form21) careagi=vtone
+      if(law.ge.2003.and.careagi.lt.carelim) then
          chcref=.5d0*c(53)
       else if(law.ge.2001) then
          chcr=.24d0*c(53)
@@ -740,7 +750,7 @@ c only for Child care credit comparasing to have the amount in /calc/
       subroutine vttax22(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025)
-      logical in
+      logical in,form
       dimension d(255),c(255)              
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
@@ -767,23 +777,23 @@ c This is confusing
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
-     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.825d0/
       data tab23j/
-     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
-     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.125d0,
+     3 279450d0,7.60d0,4299.125d0,      1d20,8.75d0,7512.80d0/
       data tab23h/
-     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
-     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.625d0,
+     3 254500d0,7.60d0,3549.125d0,      1d20,8.75d0,6475.875d0/
 
       data tab24s/
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -793,11 +803,17 @@ c This is confusing
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
-     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0, 7045.275d0/
 
       mst = int(d(2))                                                        
       mst = mstsurv(mst)
       agi = c(2)
+      form=int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79))
+     &   .le.2025
+      if(form) then
+         vtone=vtline1(d,c,ss6b)
+         agi=vtone
+      endif
       sep = 1                                  
       gcred=0d0                                 
       chcref=0
@@ -812,6 +828,7 @@ c Schedule D includes distributions but excludes dividends.
 c Lines 20-21 use federal taxable income after deductions.
       ftaxinc=max(0d0,c(29))
       cgded=min(x9,.4d0*ftaxinc)
+      if(form) cgded=vtexcl(d,c,vtone)
       dedf=0d0
 
 c Social Security Exemption Worksheet                                                      
@@ -824,11 +841,12 @@ c Social Security Exemption Worksheet
          endif
 c The worksheet rounds the exempt share from whole-dollar AGI.
          if(int(extnd(88)).eq.1) then
-            ssagi=vtline1(d,c,ss6b)
+            ssagi=agi
+            if(.not.form) ssagi=vtline1(d,c,ss6b)
             ssleft=phb-ssagi
             ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
 c IN-112 subtracts the whole-dollar exemption from whole AGI.
-            if(ratio.gt.0d0) agi=ssagi
+            if(.not.form.and.ratio.gt.0d0) agi=ssagi
             ssbded=wdollar(ratio*ss6b,d)
          else
             ssagi=cleanfagi(d,c)
@@ -883,10 +901,11 @@ c without the $.001 dividend. IN-111 line 8 tests line 1 in
 c whole dollars under option 88.
       vtfagi=cleanfagi(d,c)
       vtagi=wcent(vtfagi,d)
-      if(int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79)).le.2025)
-     &   vtagi=vtline1(d,c,ss6b)
+      if(form) vtagi=vtone
       if(vtagi.gt.wcent(150000d0,d)) then
-         amt=max(0d0,.03*c(2)-statax)
+         vtmin=.03d0*c(2)
+         if(form) vtmin=wdollar(.03d0*vtagi,d)
+         amt=max(0d0,vtmin-statax)
          statax=statax+amt
       endif               
       taxbc=statax 
@@ -994,6 +1013,20 @@ c AMT is separate from tax before credits even in 2000.
       if(law.ge.1988) vtbase=c(52)
       vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
       vtbase=max(0d0,vtbase)
+      end
+
+c Schedule IN-153 in whole dollars: the smaller of Schedule D lines
+c 15 and 16, up to $5,000 and 40% of federal taxable income.
+c fed is federal AGI from whole-dollar lines. Form 1040 has the
+c business income deduction on a line of its own.
+      double precision function vtexcl(d,c,fed)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      gain=max(0d0,min(wgains(d,c,stflate(d)),wdollar(d(70)+d(18),d)))
+      taxed=0d0
+      if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
+     &   -wdollar(c(2)-c(29)-c(181),d))
+      vtexcl=min(gain,5000d0,wdollar(.4d0*taxed,d))
       end
 
 c Form IN-111 line 1 in whole dollars. Form 1040 rounds each line

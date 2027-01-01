@@ -1,0 +1,1 @@
+Minnesota 1987–89: the state's minimum tax, which TAXSIM now charges, adds gifts (`charcash` and `charprop`) back to income in full, like other itemized deductions. What the donor paid for given property makes no difference.

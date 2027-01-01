@@ -20,12 +20,14 @@ c IRC 164(f) first reduced federal AGI in 1990. West Virginia keeps
 c the older split: what a senior takes off turns on who owns the
 c income that the couple shares, and the input doesn't say.
 c In early Iowa and Montana, UI without a sui column is split in
-c half, and no business income moves between the spouses. Delaware
-c and Iowa give pay without an owner to the first spouse.
+c half, and no business income moves between the spouses. With
+c sui, Delaware, Iowa, Missouri and Montana give the balance
+c to the first spouse.
           law=int(d(101))+int(extnd(79))
           if(d(101).lt.1990.and.abs(d(6)).ne.49d0.and.
      &       (.not.uiopen(d).or.uisplit.and.
-     &        (abs(d(6)).eq.8.or.abs(d(6)).eq.16).or.
+     &        (abs(d(6)).eq.8.or.abs(d(6)).eq.16.or.
+     &         abs(d(6)).eq.26.or.abs(d(6)).eq.27).or.
      &        .not.uisplit.and.
      &        ((abs(d(6)).eq.16.and.law.le.1986).or.
      &         (abs(d(6)).eq.27.and.law.ge.1984)))) then
@@ -97,9 +99,12 @@ c federal income mustn't count that part as a spouse's own.
       subroutine uiowned(d,c,v)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),v(255)
-      logical uiopen
+      common/uisplitc/uisplit
+      logical uiopen,uisplit
       v=d
-      if(int(d(2)).ne.2.or.d(101).ge.1990.or.uiopen(d)) return
+      if(int(d(2)).ne.2.or.d(101).ge.1990) return
+      if(uiopen(d).and..not.(uisplit.and.
+     &   (abs(d(6)).eq.26.or.abs(d(6)).eq.27))) return
       if(d(82).le.0d0.or.c(78).ge.d(82)) return
       call uitaxed(d,c,v(82),v(180))
       end

@@ -3,7 +3,7 @@ c 2024 xyz,ded from
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers                              
 c 2024 sale,ymax guessed
       implicit double precision (A-H,O-Z)   
-      logical nofile
+      logical nofile,whole
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/alodc/odused
@@ -189,7 +189,8 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
+      whole=law.eq.2021.and.int(extnd(88)).gt.0
+      if(int(extnd(88)).gt.0.and..not.whole) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -211,7 +212,8 @@ c Social Security Benefits are not taxable Oklahoma
       if(law.ge.1985)agi=agi-c(79)                                         
 
 c Private Pension/Retirement exclusion                                          
-      penmax = 0.     
+      pended=0d0
+      penmax = 0.
       penlim = 1d20                                                          
       pension=d(20)+d(72)
       if(pension.gt.0) then 
@@ -289,7 +291,8 @@ c over, the only one who can exclude it. Through 1996 keep 62.
          endif                                              
       endif
                                                                      
-c 2005+ capital gain deduction                                                  
+      if(whole) call oklines(d,c,pended,base,fagi,agi,share)
+c 2005+ capital gain deduction
 c      if(law.ge.2005) agi = agi - max(0.0d0,c(6))                         
 c 2009 unemployment compensation is taxed in full                               
       if(law.eq.2009) agi = agi - c(78) + d(82)                         
@@ -505,7 +508,11 @@ c IRS CTC is fully refundable in 2021
          chcr=.2*perc2*min(c(53),max(0.0d0,c(52)-d(34)))
       else if(law.ge.2008.and.fagi.le.100000.and.
      &        fagi.gt.0.and.agi.ge.0)then
-         perc = min(1.d0,agi/c(2))
+         if(whole) then
+            perc=share
+         else
+            perc=min(1.d0,agi/c(2))
+         endif
          if(law.ne.2021) then
             chcare = min(c(53),max(0.0d0,c(52)-d(34)))
             chtax = fctc
@@ -531,8 +538,14 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 c Form 511 line 16 and Schedule 511-G use the allowed federal
 c credit through 2021, including the 2021 childless expansion.
       earncr=0d0
-      if(law.ge.2002.and.c(2).gt.0d0)
-     &   earncr=.05d0*c(59)*agi/c(2)
+      if(whole) then
+c Schedule 511-G lines 1, 2 and 4. Line 3 keeps the full ratio.
+         earncr=wdollar(c(59),d)
+         earncr=wdollar(.05d0*earncr,d)
+         earncr=wdollar(earncr*share,d)
+      elseif(law.ge.2002.and.c(2).gt.0d0) then
+         earncr=.05d0*c(59)*agi/c(2)
+      endif
 c Form 511 packets: whoever needn't file takes the full 5%, without
 c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
       if(nofile.and.in(law,2002,2015)) earncr=.05d0*c(59)
@@ -547,7 +560,10 @@ c hy includes the dividend marker.
 c If the two credits together reach a dollar after rounding,
 c keep any denial by the existing test. In projected years
 c that test combines nominal hy with the deflated federal EIC.
-      if(rounded.ge.0d0) then
+      if(whole) then
+         tested=rounded
+         hhy=rounded
+      elseif(rounded.ge.0d0) then
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
@@ -602,6 +618,24 @@ c whose line 5 already excludes property tax.
 c Lines 3-11. Medical expenses and gifts are outside the cap.
       adjusted=max(0d0,c(24)-max(0d0,tax5a))
       okitems=min(adjusted,17000d0+c(20)+c(23))
+      end
+
+c Form 511 line 1 and Schedule 511-A use the same federal lines.
+      subroutine oklines(d,c,pended,base,fagi,agi,share)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      ss=c(79)
+      off=agimill(int(d(101)))/stflate(d)
+      fagi=fedlines(d,c,base,ss,off)
+      base=fagi
+      taken=wdollar(ss,d)+wdollar(pended,d)+wdollar(d(22),d)
+     &     +wdollar(min(100d0*d(7),d(65)),d)
+c Option 79 can select a federal year with a dividend exclusion.
+      agi=base+wdollar(divexc(d,c,int(d(101))),d)-taken
+      if(d(20)+d(72).gt.0d0) agi=max(0d0,agi)
+c No subtraction leaves the credit intact even at zero AGI.
+      share=merge(1d0,0d0,taken.eq.0d0)
+      if(base.gt.0d0) share=max(0d0,min(1d0,(base-taken)/base))
       end
 
       subroutine okincome(d,c,law,flate,mill,earncr,bloss,hhy)
@@ -838,7 +872,7 @@ c Round the sum too: at the same cent no return is due.
 c 2024 xyz,ded from 
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
-      logical nofile
+      logical nofile,whole
       double precision eicrow(255)
       parameter(last=2025,las=1)
       common/mrhc/mrh
@@ -881,7 +915,9 @@ c Form 511 rounds federal AGI to whole dollars.
       flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      if(int(extnd(88)).gt.0) fagi=wdollar(base,d)
+      whole=int(extnd(88)).gt.0.and.int(d(101))+int(extnd(79))
+     &      .le.last
+      if(int(extnd(88)).gt.0.and..not.whole) fagi=wdollar(base,d)
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
@@ -901,8 +937,9 @@ c Private Pension/Retirement exclusion
          pended=pendedt+pendeds
          agi = max(agi-pended,0.0d0)                                              
       endif
-c Exemptions                                                                    
-      exemp=(d(7)+d(8)+d(10))*1000.d0                              
+      if(whole) call oklines(d,c,pended,base,fagi,agi,share)
+c Exemptions
+      exemp=(d(7)+d(8)+d(10))*1000.d0
       old=0.                                                                
       if((mst.eq.2.or.mst.eq.3.or.mst.eq.5.or.mst.eq.6).and.                
      &      fagi.le.25000.d0/sep) old=1.
@@ -964,7 +1001,11 @@ c IRS CTC is fully refundable in 2021
          x3=fctc
          x4=.05*x3
          x5=max(x2,x4)
-         x6=min(1.d0,agi/c(2))
+         if(whole) then
+            x6=share
+         else
+            x6=min(1.d0,agi/c(2))
+         endif
          ctc=x5*x6
          if(chcr.gt.ctc) then 
             ctc=0
@@ -991,28 +1032,24 @@ c including the age test for filers without an EIC child.
          call eiccalc(eicrow,c,2020,earned,earncr,rtbs,nkids,nkids,
      &                .false.,.true.,flate,.true.)
 c Schedule 511-G limits the credit to Oklahoma's share of AGI.
-         share=0d0
-c Option 88 subtracts the whole-dollar lines of Schedule 511-A
-c from whole-dollar federal income. Without it, leave the CSV
-c marker out of the exact amounts.
-         okinc=base-(c(2)-agi)
-         taken=c(2)-agi
-         if(int(extnd(88)).gt.0) then
-            base=fagi
-            taken=wdollar(c(79),d)+wdollar(pended,d)+wdollar(d(22),d)
-     &           +wdollar(min(100d0*d(7),d(65)),d)
-            okinc=base-taken
-         endif
-c No subtraction leaves the credit intact even at zero AGI.
-         if(taken.eq.0d0) share=1d0
-         if(base.gt.0d0) share=max(0d0,min(1d0,okinc/base))
 c Schedule 511-G, lines 1, 2 and 4. Keep the full line 3 ratio.
-         if(int(extnd(88)).gt.0.and.ifedyr+int(extnd(79))
-     &      .le.last) then
+         if(whole) then
             earncr=wdollar(earncr,d)
             earncr=wdollar(.05d0*earncr,d)
             earncr=wdollar(earncr*share,d)
          else
+c Keep projected years on the rounded total and other returns
+c on exact amounts without the CSV marker.
+            taken=c(2)-agi
+            if(int(extnd(88)).gt.0) then
+               base=fagi
+               taken=wdollar(c(79),d)+wdollar(pended,d)
+     &              +wdollar(d(22),d)
+     &              +wdollar(min(100d0*d(7),d(65)),d)
+            endif
+            share=merge(1d0,0d0,taken.eq.0d0)
+            if(base.gt.0d0)
+     &         share=max(0d0,min(1d0,(base-taken)/base))
             earncr=.05d0*earncr*share
          endif
       endif
@@ -1027,7 +1064,10 @@ c hy includes the dividend marker.
 c If the two credits together reach a dollar after rounding,
 c keep any denial by the existing test. In projected years
 c that test combines nominal hy with the deflated federal EIC.
-      if(rounded.ge.0d0) then
+      if(whole) then
+         tested=rounded
+         hhy=rounded
+      elseif(rounded.ge.0d0) then
          if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.

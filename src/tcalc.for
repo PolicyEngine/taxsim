@@ -199,8 +199,9 @@ c The note names savings, so compare the cents that the report shows.
               stmore=centshown(citm(74),citm(54))
      &              -centshown(cstd(74),cstd(54))
 c Without Montana's rebate, which doesn't count in the election.
-              if(int(abs(d(6))).eq.27)
-     &           stmore=stmore+stitm(14)-ststd(14)
+              if(int(abs(d(6))).eq.27) stmore=
+     &           centshown(citm(74)+stitm(14),citm(54))
+     &          -centshown(cstd(74)+ststd(14),cstd(54))
               specitem=fedless.ge.1d0.and.stmore.gt.fedless
            endif
          else

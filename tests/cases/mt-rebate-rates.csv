@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,mortgage,idtl,opt1,opt1v
 2,2021,27,2,40,40,15500,15500,1000,0,2,27,1
 # 2023. .0675*23500-656 = 930.25 stays fixed. Rate 6.75%.
 3,2023,27,1,35,0,32000,0,0,0,2,0,0
-# Standard wins with 2500 back, versus 1250 if itemizing.
+# Both deductions get 2500 back, and itemizing costs less.
 # Montana deducts 30000 + 8716 of federal tax and interest.
 # Itemizing costs less in both taxes together: 30000 and the state tax of
 # 3971.87 leave federal tax 7963.38. 116000-5920-37963.38=72116.62. Tax

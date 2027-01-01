@@ -925,14 +925,7 @@ c so the marginal pass makes the same choice.
 
 c Keep the schedule rate on actual income for v41.
       n=nrows(law)
-      if(.not.usetab.and.law.eq.2025.and.
-     &   wcent(basej,d).gt.wcent(100000d0,d)+1d-6) then
-         taxreg=.039d0*(taxinc-100000)+3809
-         rt=.039d0
-      else
-         call arbracket(tab(:,:,law),n,taxinc,basej,d,taxreg,rt)
-      endif
-      if(usetab) taxreg=artable(tab(:,:,law),n,law,basej,taxtol)
+      call regular(taxinc,basej,taxreg,rt)
       if(d(2).eq.6) then
 c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
@@ -990,10 +983,7 @@ c Both elections start with the same whole-dollar AR1000F lines.
              do i=1,2
                 y=net(i,j)
                 base=clean(i,j)
-                call arbracket(tab(:,:,law),n,y,base,d,t,
-     &                         rates(i,j))
-                if(usetab) t=artable(tab(:,:,law),n,law,base,
-     &                               taxtol)
+                call regular(y,base,t,rates(i,j))
                 before(j)=before(j)+t
                 timely(i,j)=atcqif(y,base,law,.false.)
                 if(relief) infl(i,j)=arrelief(base,1,law,taxtol)
@@ -1141,6 +1131,21 @@ c with the higher column's bracket rate, as pickrt does.
       endif
       if(int(extnd(30)).eq.104) write(*,ar04)
       return
+
+      contains
+
+c AR1000F line 29 applies separately to each status 4 column.
+      subroutine regular(income,amount,tax,rate)
+      double precision income,amount,tax,rate
+      if(.not.usetab.and.law.eq.2025.and.
+     &   wcent(amount,d).gt.wcent(100000d0,d)+1d-6) then
+         tax=.039d0*(income-100000)+3809
+         rate=.039d0
+      else
+         call arbracket(tab(:,:,law),n,income,amount,d,tax,rate)
+         if(usetab) tax=artable(tab(:,:,law),n,law,amount,taxtol)
+      endif
+      end subroutine regular
       end
 
 c AR3 limits gifts before prorating deductions between spouses.

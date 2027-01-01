@@ -118,6 +118,7 @@ c Clear what aidends keeps of the last return before each new one.
       common /psubr/ dummy(13),extnd(0:100)
       common/mtrstep/fdiff,mtr
       common/arheld/iheld(0:4)
+      common/arelect/ielect(0:3,2)
       logical uisplit,in
       common/uisplitc/uisplit
       logical haspui,webui,savedui
@@ -126,6 +127,7 @@ c Clear what aidends keeps of the last return before each new one.
       common/arui/uishare
       dimension d(255)
       if(fdiff.eq.0d0) iheld=9
+      if(fdiff.eq.0d0) ielect=0
 c Treat headerless GET as having both columns only for this rule.
       savedui=uisplit
       if(webui.and.d(6).eq.4.and.d(2).eq.2.and.
@@ -484,7 +486,7 @@ c Test line 27 without the dividend in either AGI floor.
       amount=xitded-edical-tmisc
      &   +max(0d0,d(47)+d(48)+d(49)-.1d0*clean)
      &   +max(0d0,d(63)-.02d0*clean)
-c Only a larger deduction is prorated between the columns.
+c The joint return keeps the larger deduction.
       if(extnd(88).ge.1d0) then
          itemize=wdollar(amount,d).gt.wdollar(stded,d)
       else
@@ -496,10 +498,12 @@ c Only a larger deduction is prorated between the columns.
       taxinh=0d0
       taxinw=0d0
       if(d(7).ne.2) return
+c Return the itemized columns for comparison with two standards.
+      deduc=xitded
 c AR3 lines 30-35, 2021-25. Use the two whole-dollar AGIs,
 c without the dividend marker. Round the percentage first,
 c then the primary deduction. The spouse takes the balance.
-      if(itemize.and.extnd(88).eq.1d0.and.law.ge.2021.and.
+      if(extnd(88).eq.1d0.and.law.ge.2021.and.
      &   int(d(101))+int(extnd(79)).le.2025) then
          primary=columns(1)
          spouse=columns(2)
@@ -514,7 +518,7 @@ c then the primary deduction. The spouse takes the balance.
          endif
       endif
       share=.5d0
-      if(itemize.and.agih+agiw.ne.0d0)
+      if(agih+agiw.ne.0d0)
      &   share=agih/(agih+agiw)
       taxinh=max(0d0,agih-deduc*share)
       taxinw=max(0d0,agiw-deduc*(1d0-share))
@@ -605,6 +609,10 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
       logical uisplit,halves,uiopen,later,lowrow,rows,needtol
+      common/mtrstep/fdiff,mtr
+      common/arelect/ielect(0:3,2)
+      double precision net(2,2),clean(2,2),due(2),rates(2,2)
+      double precision timely(2,2),infl(2,2),before(2)
       common/arui/uishare
       common/arprint/printed,lowrow,rows
       common/arincc/arinc
@@ -964,13 +972,50 @@ c A dependent's dividends lack the marker, so give it back there.
 c Separate filing allowed
       taxcmb=1d20
       if(mst.eq.2) then
-          call arbracket(tab(:,:,law),n,taxinh,baseh,d,taxh,rth)
-          call arbracket(tab(:,:,law),n,taxinw,basew,d,taxw,rtw)
-          if(usetab) then
-             taxh=artable(tab(:,:,law),n,law,baseh,taxtol)
-             taxw=artable(tab(:,:,law),n,law,basew,taxtol)
+c Act 328 of 1997, section 1. Compare both spouses' tax after
+c income credits. AR3 shares items by income, not equally.
+          net(:,1)=max(0d0,[agih,agiw]-stded/2)
+          clean(:,1)=max(0d0,[agih,agiw]-bump/2-stded/2)
+          net(:,2)=[taxinh,taxinw]
+          clean(:,2)=[baseh,basew]
+          infl=0d0
+          before=0d0
+          do j=1,2
+             do i=1,2
+                y=net(i,j)
+                base=clean(i,j)
+                call arbracket(tab(:,:,law),n,y,base,d,t,
+     &                         rates(i,j))
+                if(usetab) t=artable(tab(:,:,law),n,law,base,
+     &                               taxtol)
+                before(j)=before(j)+t
+                timely(i,j)=atcqif(y,base,law,.false.)
+                if(relief) infl(i,j)=arrelief(base,1,law,taxtol)
+             enddo
+             due(j)=before(j)-sum(timely(:,j))-sum(infl(:,j))
+          enddo
+c Keep each pension and federal trial's election on the probe.
+          k=merge(3,lone,spec65)
+          l=merge(2,1,d(4).eq.-1d0)
+          j=int(extnd(51))
+          if(j.ne.1.and.j.ne.2) then
+             j=ielect(k,l)
+             if(fdiff.eq.0d0.or.j.eq.0) then
+                j=merge(2,1,due(2).lt.due(1))
+                if(fdiff.eq.0d0) ielect(k,l)=j
+             endif
           endif
-          taxcmb=taxh+taxw
+          taxinh=net(1,j)
+          taxinw=net(2,j)
+          baseh=clean(1,j)
+          basew=clean(2,j)
+          rth=rates(1,j)
+          rtw=rates(2,j)
+          taxcmb=before(j)
+          atcqih=timely(1,j)
+          atcqiw=timely(2,j)
+          fcrdh=infl(1,j)
+          fcrdw=infl(2,j)
 c A couple must file a joint return if one spouse's total income is
 c negative (booklets, status 4). That is before the exemption and
 c the adjustments, which splitagi halves. A negative nonprop may be
@@ -982,11 +1027,11 @@ c a loss or an adjustment, so it closes no columns.
              smaller=wcent(smaller,d)
           endif
           if(.not.halves.and.smaller.lt.0d0) taxcmb=1d20
-          atcqih=atcqif(taxinh,baseh,law,.false.)
-          atcqiw=atcqif(taxinw,basew,law,.false.)
       else
           atcqih=0
           atcqiw=0
+          fcrdh=0
+          fcrdw=0
       endif
 
 c Credits (all are non-refundable)
@@ -1020,15 +1065,9 @@ c a dependent filing their own return (sec. 26-51-501(a)(1)).
 
 c AR1000F line 28. The status 4 relief worksheet adds the two
 c column credits. Line 38 floors the combined tax at zero.
-      fcrdh=0
-      fcrdw=0
       fcrdj=0
       if(relief) then
          fcrdj=arrelief(basej,m,law,taxtol)
-         if(mst.eq.2) then
-            fcrdh=arrelief(baseh,1,law,taxtol)
-            fcrdw=arrelief(basew,1,law,taxtol)
-         endif
       endif
 
 c 65 Special Credit

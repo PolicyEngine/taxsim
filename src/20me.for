@@ -305,8 +305,10 @@ c    Extra Tax
       amt=0.                                                                    
 c PL 1977 c. 424, section 5203. Form 4625 is an add-on,
 c separate from both the regular tax and the general credit.
-      if(in(law,1977,1978).and.in(int(d(101)),1977,1978)) then
-         amt=.15d0*c(63)
+c In 1979-82 Form 6251 already subtracts regular tax and
+c Form 4625. Use the federal year's two net amounts once.
+      if(in(law,1977,1982).and.in(int(d(101)),1977,1982)) then
+         amt=.15d0*(c(63)+c(70))
       elseif(law.le.1985) then
          if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
       elseif(law.le.2011.and.extnd(50).le.0d0) then
@@ -384,7 +386,8 @@ c In federal 1981 c(4) also holds the interest that d(159) counts.
         if(int(d(101)).eq.1981) divtax=c(4)-d(14)
         if(law.eq.1981)
      &    divtax=max(0d0,d(12)-.001d0-100d0*max(1d0,d(7)))
-        hy=d(159)-d(12)+divtax+max(0d0,d(21))+min(0d0,c(6))
+c Negative nonprop reduces Maine AGI (alimony paid or IRA).
+        hy=d(159)-d(12)+divtax+d(21)+min(0d0,c(6))
      &     -c(32)+min(0d0,sum(d(211:215)))
         hy=wcent(max(0d0,hy),d)
         if(law.eq.1977) then
@@ -559,7 +562,9 @@ c after the elderly, earned income and low-income credits.
       crdnon=crdnon+eldcr+stdcrd
 c Section 5219-N. Same limit for all statuses. No credit for
 c dependents or minimum-tax filers. Keep tax before credits.
-      if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.eq.0d0
+c Compare the unrounded excess after removing the dividend marker.
+      amttol=rndup(c(69))-c(69)
+      if(in(law,1997,2012).and.d(105).eq.0d0.and.amt.le.amttol
      &   .and.taxinc-2000d0.le.taxtol) crdnon=taxbc
       crdnon=twn(crdnon,0d0,taxbc)
       if(in(law,1977,2000)) then

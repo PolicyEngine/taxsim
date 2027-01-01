@@ -1,15 +1,16 @@
-taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl
-# IRC 63(c)(6)(A), NE 77-2716.01. Separate itemizer loses
-# 6550/2 + 750 = 4025.0000. Only the mortgage comes off.
-# 2000*.0262 + 13000*.0365 + 8375*.0524 + 4625*.0699 - 69
-# = 1220.0375 on 28000.0000 taxable.
-1,1995,28,6,65,30000,2000,51,2,0,0,0
-# With 3000 + state tax over 4025, option 51=3 itemizes too.
-# 27000.0000 taxable gives 1220.0375 - 69.9000 = 1150.1375.
-2,1995,28,6,65,30000,3000,51,3,0,0,0
+taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl,intrec,proptax
+# Form 1040N, line 6: a separate filer keeps the amount of the filing
+# status, also if the spouse itemizes. 1995: 6550/2 = 3275. Nebraska
+# 1995 beside federal 1996 gives the same as 1995 alone.
+1,1995,28,6,45,50000,1000,51,2,0,0,0,0,0
+2,1996,28,6,45,50000,1000,51,2,79,-1,0,0,0
 # Option 79, Nebraska 2005. Single min(5000,4980) = 4980.0000.
 # 2400*.0256 + 14600*.0357 + 8020*.0512 - 103 = 890.2840.
-3,1995,28,1,40,30000,0,79,10,0,0,0
+3,1995,28,1,40,30000,0,79,10,0,0,0,0,0
 # At 65 min(5000 + 1250,4980 + 1210) = 6190.0000.
 # 890.2840 - 1210*.0512 = 828.3320.
-4,1995,28,1,65,30000,0,79,10,88,1,0
+4,1995,28,1,65,30000,0,79,10,88,1,0,0,0
+# A claimed filer of 2008 deducts 3000 + 300 without the federal
+# property tax, beside federal 2012 as in 2008 alone.
+5,2008,28,8,20,3000,0,0,0,0,0,0,12000,1200
+6,2012,28,8,20,3000,0,79,-4,0,0,0,12000,1200

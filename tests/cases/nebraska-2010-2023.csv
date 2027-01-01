@@ -198,7 +198,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # 2016 single, age 67. 6300 + 1550 = 7850.
 165,2016,28,1,67,0,0,0,0,0,0,5000,90000,0,2,0,0,0,0
 166,2016,28,1,67,0,0,0,0,0,0,5000,90000,0,2,88,1,0,0
-# 2012 separate itemizer. Only 2000 interest comes off, leaving 98000.
+# 2012 separate return, 5950.
 167,2012,28,6,45,0,0,0,100000,0,0,2000,0,0,2,0,0,0,0
 168,2012,28,6,45,0,0,0,100000,0,0,2000,0,0,2,88,1,0,0
 # Control. 2014 joint with 20000 of mortgage interest, over the 12400 standard deduction.
@@ -302,7 +302,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # 2004 joint, 2000 over 119000. Option 88 takes $5 from each of two credits.
 235,2004,28,2,45,45,0,0,121000,0,0,0,0,0,2,0,0,0,0
 236,2004,28,2,45,45,0,0,121000,0,0,0,0,0,2,88,1,0,0
-# Separate filers have half the joint limit, 53500, but the same 5000. 91 - 5*5 = 66. Tax 4664.32 - 66 = 4598.32.
+# Separate filers have half the joint limit, 53500, but the same 5000. 91 - 5*5 = 66. Tax 4512.52 - 66 = 4446.52.
 237,2000,28,6,45,0,0,0,78500,0,0,0,0,0,2,0,0,0,0
 238,2000,28,6,45,0,0,0,78500,0,0,0,0,0,2,88,1,0,0
 # 2000 separate with a child, 35500 over. 91 - 35.50 = 55.50 for each of two.

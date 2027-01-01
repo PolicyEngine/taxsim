@@ -10,6 +10,7 @@ c guessed cred,st,addst,aif14
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common/data51/d51
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       logical refund,published
@@ -678,8 +679,12 @@ c aged and dependent filers. Follow law87 for surviving spouses.
             stded=filing(mst,2530.,3740.,2530.,1870.)
          elseif(law.le.2017.and.int(extnd(79)).ne.0) then
 c 77-2716.01 and IRC 63. Use the Nebraska year's federal
-c worksheet even when the federal return itemizes.
+c worksheet even when the federal return itemizes. Separate
+c filers keep the amount of their filing status (1040N, line 6).
             stded=stdmo(d,c,law,sep)
+c Nebraska doesn't count the federal property tax of 2008-09.
+            if(in(law,2008,2009)) stded=stded
+     &         -min(max(0d0,d51),max(1d0,d(7))*500d0)
          else
 c 77-2716.01, Form 1040N lines 6 and 10. The property and vehicle
 c taxes on federal Schedule L don't count. Federal itemizers get
@@ -699,10 +704,6 @@ c smaller, except with option 79.
             stded=min(stded,own)
             if(law.ge.2018.and.d(105).le.0d0) stded=own
          endif
-c IRC 63(c)(6)(A). Either spouse itemizing bars a separate
-c filer's federal standard deduction, including the age amount.
-         if(in(law,1988,2017).and.sep.eq.2.and.
-     &      (c(26).gt.0d0.or.int(extnd(51)).eq.2)) stded=0d0
 c  std deduction phaseout see instructions p.10,1993                            
 c  state inc tax refunds                                                        
 c  deduc,state&loc tax flag itmzd                                               

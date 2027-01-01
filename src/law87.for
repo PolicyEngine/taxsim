@@ -13,7 +13,8 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
-      logical idyears,probe
+      logical idyears,probe,nebraska
+      double precision netable,neamt
       common/fedctc/ctcred
       save /fedctc/
       common/idworksheet/depearn,idyears
@@ -893,6 +894,38 @@ c in c(242) and c(243). The amount in c(244) is pre-election.
          propsd=0d0
          autosd=0d0
       endif
+      nebraska=.false.
+      go to 625
+c Nebraska RR 22-10-4. Repeat the regular and gain worksheets
+c on state table income. Keep federal AMTI after exemption:
+c state income tax, deduction limits and personal exemptions
+c cancel on Form 6251. The caller restores /newshr/.
+      entry ne6251(d,lawyr,netable,divmill,neamt)
+      nebraska=.true.
+      lawend=lawyr
+      amt0102=in(lawyr,2001,2002)
+      mstat=mstsurv(int(d(2)))
+      sepret=int(filing(mstat,1.,1.,1.,2.))
+      nfile=int(filing(mstat,1.,2.,3.,2.))
+      exema=exem(lawyr)
+      xmp=exemps
+      taxinc=netable
+      divoff=0d0
+c Remove the dividend marker before the separate addition and
+c exemption phaseout. Preserve any lower child exemption limit.
+      if(divmill.gt.0d0.and.alminc.gt.0d0) then
+         clean=alminy-divmill
+         if(sepret.eq.2.and.lawyr.ge.1988) then
+            clean=clean-amtadd
+            clean=clean+min(almsep(lawyr),
+     &            .25d0*max(0d0,clean-amtsep(lawyr)))
+         endif
+         allowed=exclnt
+         if(exclnt.ge.excl-.25d0*max(0d0,alminy-amtphase))
+     &      allowed=max(0d0,excl-.25d0*max(0d0,clean-amtphase))
+         alminc=max(0d0,clean-allowed)
+      endif
+  625 continue
 c  surtax on 15% rate savings, only for 1988-90
 c  difference4                                                                  
       rsave = 0.                                                                
@@ -993,7 +1026,7 @@ c A cent more, for the rate below. The second call resets the rest.
 c                                                                               
       taxbc = max(0.0d0,tax11+tax2+tax3)                                        
       if(lawyr.ge.2000) taxbc = taxbc + d(46)                                
-c      write(0,*) 'taxinc taxbc',taxinc,taxbc                                   
+      if(nebraska) go to 626
       if(taxin1.lt.0) regrat=0.                                                 
 c regrat is the highest of the ordinary and gain rates. An
 c ordinary dollar can bear both when it moves gains to a higher
@@ -1270,6 +1303,7 @@ c (no 59(j) limit after 2017, 55(d)(4)(A)(iii): amtage is 0)
       endif                                                                     
 c Form 6251 uses the same qualified dividends as Schedule D.
       alminc = max(0d0,alminy-exclnt-divoff)
+  626 continue
       almsp = 175000.0d0                                                        
       if(lawyr.ge.2013.and.lawyr.le.lawend) then                                
          almsp = almspf(lawyr)                                                  
@@ -1508,8 +1542,12 @@ c xxxxxxxxxxxx
          tamt = tamt1 + tamt2                                                   
         endif                                                                   
       endif                                                                     
-      if(lawyr.le.1993) then                                                    
-         amtftc = d(34)                                                      
+      if(nebraska) then
+         neamt=max(0d0,tamt-taxbc)
+         return
+      endif
+      if(lawyr.le.1993) then
+         amtftc = d(34)
       else                                                                      
          amtftc = d(163)                                                     
       endif                                                                     

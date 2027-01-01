@@ -1,0 +1,1 @@
+Nebraska, 1987–2013: Using federal taxable income for the minimum tax overstated tax for filers whose Nebraska taxable income was higher, especially families with dependents and large property tax deductions. The calculation now uses Nebraska taxable income for regular federal tax and the capital gain worksheets.

@@ -16,6 +16,8 @@ c guessed cred,st,addst,aif14
       logical refund,published
       integer fedyr
       double precision nebase,nebasetol,nefedtax
+      common/newshr/federal(255)
+      dimension saved(255),fd(255)
       dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
@@ -1132,7 +1134,24 @@ c no change 2/13/91
 c some credits can not exceed state tax, other can                              
 c Alternative Minimum Tax Eliminated 2014+                                      
       amt = 0.                                                                  
-      if(law.le.2013) amt=arate(law)*(c(70)+d(42))                      
+c Through 1986 nebase already compares the two gross taxes.
+c RR 22-97-1 line 27, RR 22-05-1 and 22-10-4 line 34.
+c Option 79 keeps the federal year's schedules. Preserve the
+c federal return for the liability ceiling and later passes.
+      if(in(law,1987,2013)) then
+         fedyr=int(d(101))
+         extra=c(70)
+         if(in(fedyr,1987,2023).and.extnd(50).le.0d0) then
+            saved=federal
+            fd=d
+            tableinc=taxinc
+            offset=c(2)-cleanfagi(d,c)
+            if(law.ge.1993) tableinc=max(0d0,taxinc-offset)
+            call ne6251(fd,fedyr,tableinc,offset,extra)
+            federal=saved
+         endif
+         amt=arate(law)*(extra+d(42))
+      endif
       statax=statax+amt
       statax=max(statax-credit,0.0d0)
 c 2006 a Nebraska Earned Income Credit - refundable                             

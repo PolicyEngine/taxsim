@@ -360,7 +360,8 @@ c nblage- number of age and blind exemptions
 c IRC 63(c)(5). Limit the basic amount before adding age.
       if(in(law,1993,2007).and.d(105).gt.0d0) then
          earned=depearn
-         if(iyr.ge.2024) earned=merge(c(37),c(255),d(21).gt.0d0)
+c Another federal year can treat self-employment tax differently.
+         if(iyr.ne.law) earned=idearned(d,law)
          if(int(extnd(88)).eq.1) then
             earned=wdollar(earned,d)
          else
@@ -538,10 +539,10 @@ c The filing chart doesn't count the gifts of 2021.
 c 1977 ch. 104 suspended the fund tax for one year.
       if(mustfile.and.law.ne.1977.and.d(10).eq.0d0) bfund=10d0
 c Idaho Code 63-3024A. Below the limit only personal relief
-c remains. Forms 40 for 1994-96 include age 62.
+c remains. The law's "over sixty-two (62)" stays the same from
+c 1977 to 1996, and Forms 40 from 1994 read it as 62 or older.
       if(law.le.1996.and..not.mustfile.and.d(105).eq.0d0) then
-         minage=merge(62,63,law.ge.1994)
-         nolder=count(d(205:204+int(d(7))).ge.minage)
+         nolder=count(d(205:204+int(d(7))).ge.62d0)
          gcred=15d0*max(nolder,int(d(9)),int(d(10)))
      &        +d(9)*merge(5d0,15d0,law.eq.1977)
       endif                                                                     
@@ -817,7 +818,7 @@ c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical isexe,agevars,depvars,ispuf,overcent
+      logical isexe,agevars,depvars,ispuf,overcent,in
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -856,6 +857,19 @@ c interest shares it, but a loss cannot offset dividends.
      &         gross=gross+cleanfagi(d,c)-c(2)+agimill(iyr)
          endif
          idmustfile=wcent(gross,d).ge.xlim
+c The higher limit leaves out a claimed filer under federal
+c section 6012(a)(1)(C), who files from 1000. Federal law names
+c other income of 1000, and in 1987-88 more than the deduction.
+c Idaho 1989 ch. 181 writes the 1000 of other income itself.
+         if(law.ge.1981.and.d(105).gt.0d0) then
+            earned=max(0d0,d(85))+max(0d0,d(86))+max(0d0,d(21))
+     &           +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &           +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
+            if(wcent(gross-earned,d).ge.1000d0) idmustfile=.true.
+            if(in(law,1987,1988).and.wcent(gross,d).ge.1000d0.and.
+     &         wcent(gross,d).gt.min(zbrack(1,law),max(500d0,earned)))
+     &         idmustfile=.true.
+         endif
          return
       endif
       if(d(105).gt.0d0) then

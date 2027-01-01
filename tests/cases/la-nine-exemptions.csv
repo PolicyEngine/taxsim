@@ -13,5 +13,5 @@ taxsimid,year,state,mstat,depx,pwages,opt1,opt1v
 # The next cent adds 8 on the first return, so 80000% prints as 999%.
 4,2024,19,6,8,39999.49,88,1
 5,2024,19,6,8,39999.50,88,1
-# Eight exemptions retain 18.50 + .035 * 27500 = 981.0000.
+# Eight exemptions use 18.50 + .035 * 27625 = 985.3750 -> 985.
 6,2024,19,6,7,40000,88,1

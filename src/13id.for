@@ -476,9 +476,6 @@ c Idaho excludes the artificial dividend and includes the limit.
                endif
             endif
             if(law.le.2024) gcred = gcred + d(9)*20
-            if(in(law,2012,2016)) then
-              if(sep.eq.2.and.d(9).lt.1d0) gcred = 0.d0
-            endif
          endif
       endif
 c no grocery credit for dependent returns                                       

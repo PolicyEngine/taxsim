@@ -1,0 +1,1 @@
+Idaho filers who force the federal standard deduction with option 51 set to 1 can now itemize on their state return in every year. Dropping expenses above the state standard deduction overstated Idaho tax in 1978, 1980–1986 and 1989–2025 and on some returns with different federal and state years.

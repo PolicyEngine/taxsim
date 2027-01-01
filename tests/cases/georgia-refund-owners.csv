@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,ltcg,scorp,opt1,opt1v,idtl
 # A couple's income without a named owner counts half for each.
 # 1-3: earlier ages 62 and 60. The filer can exclude 4000 + 8500.
-# 44000 - 12500 - 7400 less 6000 or 7100 leaves over 17000, so the refund hits 500.
+# 44000 - 12500 - 7400 less 6000 or 7100 leaves 17000 or more, so the refund hits 500.
 # In 1 and 2 this year's tax is 265, on 44000 - 4000 - 17000 - 14500 = 8500.
 1,2022,11,2,64,62,27000,0,17000,0,0,0,0,0,2
 2,2023,11,2,64,62,27000,0,17000,0,0,0,0,0,2

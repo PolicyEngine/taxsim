@@ -210,8 +210,7 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(21)=0d0
          extnd(27)=2d0
          extnd(79)=0d0
-c Give each spouse half of the income without a named owner, as
-c the tax of this year does.
+c Give each spouse half of the income without a named owner.
          iowner=1
          best=huge(best)
          f24=0d0

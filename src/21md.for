@@ -156,6 +156,13 @@ c omits it; before 1996 there is no federal investment-income test.
 c 10-704(c) gives a share of the credit allowable under IRC 32.
       if(d(105).gt.0d0.and.nkids.eq.0) return
       if(claimedqc(d,c,mdflate(d),law)) return
+c The worksheet of a federal year before 1996 has no such total.
+      if(d(105).gt.0d0.and.int(d(101)).lt.1996) then
+         passive=c(8)
+         if(extnd(86).le.0d0) passive=c(151)+sum(d(74:79))
+         prop=max(0d0,d(68)+d(70))+max(0d0,passive)
+     &        +d(12)-eicdiv()/mdflate(d)+d(14)
+      endif
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return

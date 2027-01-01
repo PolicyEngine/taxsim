@@ -308,7 +308,7 @@ c common decimal precision. Otherwise keep the original values.
       end
 
       double precision function ny215se(d,profit,step)
-c 2021 Schedule SE lines 4a, 4c, 9-13. Work in cents through
+c 2018-2021 Schedule SE. Work in cents through
 c each spouse's deduction.
       implicit none
       double precision d(255),profit(3,2),step(0:99),x(55)
@@ -317,7 +317,7 @@ c each spouse's deduction.
       integer k
       common/xcom/x
       ny215se=0d0
-      base=ssmax(2021)
+      base=ssmax(int(d(101)))
       pay=d(85:86)
 c A joint mtr=11 pass shares the step in proportion to wages.
 c Form the totals independently so either can be close to zero.
@@ -371,7 +371,7 @@ c may pair this worksheet with a different federal year's rules.
       if(iyr.ge.1990) fedded=.5d0*c(175)
       if(iyr.eq.2011.or.iyr.eq.2012) fedded=c(214)
       seded=fedded
-      if(iyr.eq.2021.and.extnd(87).le.0d0)
+      if(iyr.ge.2018.and.iyr.le.2021.and.extnd(87).le.0d0)
      &   seded=ny215se(d,profit,step)
 
 c A combined wage trial changes line 1 by exactly fdiff,
@@ -952,7 +952,9 @@ c Through 2009 the subtraction excludes elected sales tax.
      &      .and.c(215).gt.c(217)) sttax=0d0
 c Option 79: a federal return from 2018 can deduct sales tax
 c instead. c(217) is the total before the federal limit.
-         if(law.le.1990.and.d(101).ge.2018d0) then
+         if(law.le.2009.and.d(101).ge.2018d0) then
+c From 2004 the sales election can already be in d(50).
+            if(law.ge.2004.and.c(208).gt.0d0) sttax=0d0
             sales=c(217)-sttax-d(51)-d(54)
             if(sales.gt..005d0) sttax=0d0
          endif

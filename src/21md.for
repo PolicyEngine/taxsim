@@ -930,7 +930,7 @@ c ch. 255, prorate over just the items subject to the limit.
      &         taxpaid=c(215)
 c For 2013 Worksheet 14A with a later federal SALT cap, remove
 c only income tax left after property tax uses the cap.
-            if(law.eq.2013.and.mst.eq.2.and.c(208).eq.0d0.and.
+            if(law.eq.2013.and.c(208).eq.0d0.and.
      &         int(d(101)).ge.2018)
      &         taxpaid=max(0d0,d(50)-(c(217)-c(215)))
             if(law.ge.1993.and.c(35).gt.0d0)
@@ -942,9 +942,17 @@ c deduction on Form 502 line 5. Part III still uses the actual
 c federal reduction to apportion the income tax on line 17b.
                excess=max(0d0,base14-178150d0/sep)
                prot=c(35)
-c Federal years without Pease have no base in c(35).
-               if(mst.eq.2.and..not.in(int(d(101)),1991,2017))
-     &            prot=c(30)
+c Law87 supplies the subject amount even in 2010-12. Rebuild it
+c outside 1991-2017 for every filing status.
+c Apply the federal year's casualty floors before excluding losses.
+               if(.not.in(int(d(101)),1991,2017)) then
+                  casu=d(61)
+                  if(d(101).ge.1964) casu=max(0d0,casu-100d0)
+                  if(d(101).ge.1983)
+     &               casu=max(0d0,casu-.1d0*max(0d0,c(2)))
+                  prot=max(0d0,c(30)-c(20)-c(236)-casu
+     &                     -d(53)-d(168))
+               endif
                tentative=c(30)-min(.03d0*excess,.8d0*prot)
                addback=max(0d0,feditems-tentative)
 c Worksheet 13D line 2 includes the addition. Share it equally

@@ -121,7 +121,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,mortgage,idtl,p
 62,1997,13,8,19,0,0,0,0,2000,12000,0,2,0,0,79,1,0,0
 # Idaho 1997 uses 2000+0=2000.
 63,1998,13,8,19,0,0,0,0,2000,12000,0,2,0,0,79,-1,0,0
-# Federal 1991 standard = 5700/2+650=3500.
+# Idaho 1992 beside federal 1991: 6000/2+700=3700.
 64,1991,13,6,65,0,0,0,0,30000,0,0,2,0,0,79,1,0,0
 # Spouse itemizes. Standard = 0, items = 1000.
 65,1991,13,6,65,0,0,0,0,30000,0,1000,2,0,0,51,2,0,0

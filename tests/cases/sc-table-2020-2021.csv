@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,pwages,idtl,opt1,opt1v
+# Subtract 12400 in 2020 and 12550 in 2021, then round once.
+# At 6999.49 and 6999.50 the row midpoints are 6975 and 7050.
+# 2020: 4% less 153.60 gives 125.40 and 128.40 -> 125 and 128.
+# 2021: 4% less 155.50 gives 123.50 and 126.50 -> 124 and 127.
+# One cent on .49 adds $3 before credits. The rate caps at 999
+# in 2020. In 2021 the earned income credit covers both amounts.
+1,2020,41,1,40,19399.49,2,88,1
+2,2020,41,1,40,19399.50,2,88,1
+3,2021,41,1,40,19549.49,2,88,1
+4,2021,41,1,40,19549.50,2,88,1
+# At 99999 use 7% of 99950 less 523 or 528.80 -> 6474 or 6468.
+# At 100000 use 7000 less 523 or 529 -> 6477 or 6471.
+5,2020,41,1,40,112399,2,88,1
+6,2020,41,1,40,112400,2,88,1
+7,2021,41,1,40,112549,2,88,1
+8,2021,41,1,40,112550,2,88,1

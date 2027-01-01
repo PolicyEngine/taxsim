@@ -1,0 +1,1 @@
+Vermont 2021–2025: Option 88 now uses whole-dollar federal income lines to test the $150,000 threshold for the 3% minimum tax. This can raise or lower tax near the threshold when separate income lines round in different directions.

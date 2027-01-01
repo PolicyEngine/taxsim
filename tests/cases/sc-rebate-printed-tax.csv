@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pwages,idtl,opt1,opt1v,opt2,opt2v
+# Separate filer, no credits. Subtract 12550 for 2021.
+# 6999.49 and 6999.50 round to 6999 and 7000. SC1040 line 6:
+# 4% of 6975 or 7050 less 155.50 gives 123.50 or 126.50 -> 124 or 127.
+# Act 228 section 6 pays that tax in 2022, or in 2021 with option 27.
+# 2022 tax of 101.9700 or 102.0000 less rebate -> -22.0300 or -25.0000.
+1,2022,41,6,40,19549.49,2,88,1,0,0
+2,2022,41,6,40,19549.50,2,88,1,0,0
+3,2021,41,6,40,19549.50,2,88,1,27,1
+# 18999 and 19000: 7% of 18950 or 19050 less 528.80 gives
+# 797.70 or 804.70 -> 798 or 805. Cap the latter at 800.
+# 2022 tax of 550.9350 or 551.0000 less rebate -> -247.0650 or -249.0000.
+4,2022,41,6,40,31549.49,2,88,1,0,0
+5,2022,41,6,40,31549.50,2,88,1,0,0

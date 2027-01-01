@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions
+# 30 Del. C. 1106(b)(3). Each owns 20000. After exclusions of
+# 12500 and 2000 and deductions of 3250, tax on 34250 and 24750
+# is 1514.3750 + 988.0000 - 330 = 2172.3750 in either order.
+1,2000,8,2,60,59,30000,10000,40000
+2,2020,8,2,59,60,10000,30000,40000
+# Only the 57-year-old owns the pension. One 2000 exclusion.
+# Tax on 44750 and 6750 is 2097.1250 + 134.2500 - 220 = 2011.3750.
+3,2015,8,2,57,54,30000,10000,20000

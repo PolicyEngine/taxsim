@@ -351,7 +351,7 @@ c Line 6 tests line 5 tax, including the cents rounding.
             if(tax.le.1464330d0) then
                ny215se=ny215se+anint(5751d0*tax/10000d0)
             else
-               ny215se=ny215se+anint(tax/2d0)+110100d0
+               ny215se=ny215se+anint(tax/2d0)+110000d0
             endif
             cycle
          endif

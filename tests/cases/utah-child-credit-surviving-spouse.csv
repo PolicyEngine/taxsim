@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v
+# 2024 TC-40 child credit worksheet 8e groups survivors with heads.
+# At 60000, 1000 - .10 * (60000 - 43000) floors at zero.
+# .0455 * 60000 - .06 * (29200 + 2046) + .013 * 24696 = 1176.2880.
+1,2024,45,5,35,1,2,60000,0,0
+# 2025 line 8f gives survivors 54000. At 54000 the full 1000
+# offsets .045 * 54000 - .06 * (31500 + 2111) + .013 * 17574
+# = 641.8020, leaving 0.0000.
+2,2025,45,5,35,1,2,54000,0,0
+# At 60000 tax before AT rises by .058 * 6000 to 989.8020.
+# AT = 1000 - .10 * 6000 = 400.0000. Tax = 589.8020.
+# The next dollar costs 4.5% + 1.3% + 10% = 15.8%.
+3,2025,45,5,35,1,2,60000,0,0
+4,2025,45,5,35,1,2,60000,88,1

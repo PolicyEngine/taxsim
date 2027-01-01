@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,intrec,pbusinc,sbusinc,proptax,idtl
+# Opposing trades leave 19000 before the SE deduction.
+# 1600 - 5% of 19000 = 650 even when federal AGI is negative.
+15,2020,20,2,45,45,19000,800000,-800000,1600,2
+# Half of (1600 - 6% of 19010) = 229.70 with a net profit.
+16,2017,20,2,45,45,19000,800010,-800000,1600,2

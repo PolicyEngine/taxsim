@@ -2,7 +2,7 @@
 
 [The 203 regression cases](../tests/cases/state-medical-rules.csv) include
 all nine examples, adjacent years, threshold cases, and controls for
-federal omissions (49), state year shifts (79) and rounding (88).
+state year shifts (79) and rounding (88).
 The rates below are percentage points from the marginal pass.
 
 ## Federal inputs
@@ -18,8 +18,7 @@ of AGI, rising to 10% in 2013–16 if neither spouse is 65. AMT uses 10%
 through 2016 and the regular floor thereafter. Under #272, `c(230)` is the
 medical part of gross items `c(30)` even on a standard return. The Pease
 base `c(35)` excludes it. Federal itemizers have `c(26) > 0` and report the
-medical deduction in `c(20)`. Option 49 restores the input before the
-state calculation. A state with its own deduction can still allow it.
+medical deduction in `c(20)`.
 
 ## Rules and observed rates
 

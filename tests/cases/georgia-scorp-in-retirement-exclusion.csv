@@ -5,11 +5,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,scorp,nonprop,intrec
 # So with scorp both stay as they were: nonprop is out, and this year's line 16 limits the refund.
 # "Law" is the amount with scorp on line 2.
 # 1: 64000 - 20000 - 24000 = 20000, less 6300 is 13700, tax 230 + 6% of 6700 = 632. Law: the same,
-# 20000 + 20000 + 4000 are excluded. 2: without scorp all 40000 is excluded. 3: as 1, but option 49
-# leaves scorp out, so nonprop counts.
+# 20000 + 20000 + 4000 are excluded. 2: without scorp all 40000 is excluded.
 1,2015,11,1,66,0,0,0,0,0,24000,20000,20000,0,85,0,0,2
 2,2015,11,1,66,0,0,0,0,0,0,20000,20000,0,85,0,0,2
-3,2015,11,1,66,0,0,0,0,0,24000,20000,20000,0,85,49,213,2
 # 4: 60000 - 40000 - 12000 = 8000 at 5.19% = 415.20, less 250. Law: 943.70.
 4,2025,11,1,66,0,0,0,0,0,40000,20000,0,0,85,0,0,2
 # 5: 40000 - 5000 - 20000 - 12000 = 3000 at 5.19% = 155.70, less 155.70. Law: 943.70.

@@ -109,9 +109,9 @@ c Social Security Income in agi for 2015-2020
       endif
 c 77-2716.01(4), 1040N line 8. All the state income tax in federal
 c deductions comes off, even the part over the federal limit. An
-c elected sales tax stays. Option 49 can keep the tax out.
+c elected sales tax stays.
       sttax=d(50)
-      if(c(208).gt.0d0.or.int(extnd(49)).eq.50) sttax=0d0
+      if(c(208).gt.0d0) sttax=0d0
       xitded=max(0d0,c(24)-sttax)*c(26)
 c 1040N uses the joint deduction and rates after the SS test.
       if(mst.eq.4.and.mstsurv(mst).eq.5) mst=2
@@ -187,7 +187,16 @@ c A projected limit rounds to whole dollars too.
          refund=careagi.le.wcent(29000d0,d)
       endif
       if(.not.refund) then
-         chcrno=.25*c(197)*max(0d0,1d0-extnd(57))
+c Neb. Rev. Stat. 77-2715.07(2)(a) uses the allowed credit.
+c Option 57 is already in c(53). Option 73 moves it to refunds.
+         fedcare=c(53)
+         if(extnd(73).gt.0d0) then
+            fedcare=c(197)*max(0d0,1d0-extnd(57))
+         elseif(int(d(101)).le.1986) then
+c Under option 79, law60 and law79 save the tax-limited amount.
+            fedcare=c(176)
+         endif
+         chcrno=.25d0*fedcare
       else
          chcrno=0
       endif

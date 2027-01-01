@@ -422,12 +422,9 @@ c Original Form 461, lines 1-16. State law dollars throughout.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision input(255),d(255),early(2018:2020)
       data early/250000,255000,259000/
-c Only Georgia passes undeflated business income. Match the omission
-c under option 49, without changing any other state calculation.
+c Only Georgia passes undeflated business income.
       d=input
       d(211:215)=d(211:215)/flate
-      i=int(extnd(49))
-      if(i.gt.0.and.i.le.255) d(i)=0d0
 c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
 c subject to the separate passive loss rules.
       schedc=d(17)+d(211)+d(214)+d(212)+d(215)
@@ -567,14 +564,13 @@ c Slots with no CSV amount (e.g. 18, 73:78) hold just the step.
          a(79)=abs(prop)/flate
          if(extnd(89).gt.0d0) then
 c Option 89 copies state and rent into 211 and 212 as well.
-c Count both once, even if 49 clears just one of the two paths.
+c Count both once.
             prop=prop+x(3)+x(23)
             a(79)=a(79)+(abs(x(3))+abs(x(23)))/flate
          endif
          a(79)=a(79)+abs(d(79)-prop/flate)
          if(.not.invest) then
 c Joint mtr 11 splits the step before recomputing combined wages.
-c Option 49 can clear 85 or 86 after forming 11 without undoing it.
             a(11)=(abs(x(11))+abs(x(12)))/flate
      &           +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
             a(17)=(abs(x(53))+abs(x(54)))/flate
@@ -587,9 +583,6 @@ c Option 49 can clear 85 or 86 after forming 11 without undoing it.
          endif
       endif
 
-c nlaw restores the omitted input before calling the states.
-      i49=int(extnd(49))
-      if(i49.gt.0.and.i49.le.255) a(i49)=0d0
 c Keep offsetting inputs when the net survives. A binding cap
 c replaces full gains c(5) with the allowed amount c(6).
       gains=a(68)+a(70)+a(18)
@@ -602,7 +595,7 @@ c c(151) is the rent left after the passive loss limitation.
       else
          sched=abs(c(151))+sum(a(74:79))
          if(.not.invest) sched=sched+a(213)
-         if(extnd(89).gt.0d0.and.i49.ne.79) then
+         if(extnd(89).gt.0d0) then
             a(211)=0d0
             a(212)=0d0
          endif
@@ -617,7 +610,6 @@ c only, so select the federal calculation by the original year.
          business=a(17)+(a(211)+a(212)+a(214)+a(215))+sched
          if(iyear.ge.2021.and.c(226).gt.0d0) then
             allowed=eblf(iyear,d)/flate
-            if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
             business=abs(allowed)+abs(min(0d0,c(151)))
          endif
 c law87 and law24 total income, then actual federal adjustments.
@@ -628,10 +620,7 @@ c law87 and law24 total income, then actual federal adjustments.
          case(5)
             scale=scale+a(22)+a(82)+a(91)
          case(16)
-c Iowa uses restored refund, SS and UI even under option 49.
             scale=scale+abs(d(22))+abs(d(91))+a(82)
-            if(i49.eq.82) scale=scale+
-     &         max(0d0,min(d(82),2400d0*d(7)))
          case(9)
 c DC subtracts the taxable amounts included in federal AGI.
 c Their cancellation still loses precision at the ELC limit.
@@ -654,13 +643,27 @@ c Their cancellation still loses precision at the ELC limit.
 
 c Federal AGI c(2) in state-year dollars with TAXSIM's synthetic
 c $.001 dividend marker (and any resulting SS phase-in shift)
-c removed. nlaw restored option 49's input before calling statax.
+c removed.
       double precision function cleanfagi(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       cleanfagi=fagibase(d,c,stflate(d))
+      end
+
+c Whole cents of a tax as the report prints it. The runtime rounds
+c the exact binary amount, so an exact half cent can go either way.
+c out.for rounds it up beside the credit for the elderly.
+      double precision function centshown(x,elderly)
+      implicit none
+      double precision x,elderly,y,rndup
+      character(len=24) text
+      y=x
+      if(elderly.gt.0d0) y=sign(rndup(abs(x)),x)
+      write(text,'(f24.2)') y
+      read(text,'(f24.2)') y
+      centshown=anint(100d0*y)
       end
 
 c Income in the return's own whole cents, for a test against a limit.
@@ -772,12 +775,11 @@ c change that makes in taxable Social Security.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       iyear=int(d(101))
-      i49=int(extnd(49))
       fagiless=c(2)-off
       if(off.eq.0d0) return
 c tax01 overwrites c(152), so use law87's saved xlin9 in c(218)
 c for 1994-2023 and recover provisional income from c(2) in
-c <=1993 and 2024+. c(84) holds post-opt49 ssa; c(227) flags
+c <=1993 and 2024+. c(84) holds ssa; c(227) flags
 c option 86 supplied MFS benefits.
       if(c(79).gt.0d0.and.c(227).eq.0d0) then
          ssa=c(84)
@@ -791,34 +793,12 @@ c option 86 supplied MFS benefits.
                prov=max(0d0,fagiless-c(79)+.5d0*ssa-c(203))
             endif
             mstat=int(d(2))
-            if(i49.eq.2) mstat=0
             span=filing(jstat(mstat),9000.,12000.,9000.,0.)/flate
             ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
      &         +.85d0*max(0d0,prov-span))
          endif
          fagiless=fagiless+(ss-c(79))
       endif
-      end
-
-c Federal AGI with add dollars more of ordinary income, or less, and
-c the change that makes in taxable Social Security. Unlike fagiless
-c it also finds benefits that weren't taxable before. From 1994.
-      double precision function fagimore(d,c,add)
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      iyear=int(d(101))
-      ssa=c(84)
-      fagimore=c(2)+add
-      if(add.eq.0d0.or.ssa.le.0d0.or.c(227).ne.0d0.or.
-     &   iyear.lt.1994) return
-      flate=stflate(d)
-      j=jstat(int(d(2)))
-      prov=max(0d0,c(2)-c(79)+add+.5d0*ssa
-     &   -filing(j,25000.,32000.,25000.,0.)/flate)
-      span=filing(j,9000.,12000.,9000.,0.)/flate
-      ss=min(.85d0*ssa,.5d0*min(prov,span,ssa)
-     &   +.85d0*max(0d0,prov-span))
-      fagimore=fagimore+ss-c(79)
       end
 
 c What to add to d(68)+d(70) to get the net gain in exact cents. A
@@ -874,12 +854,9 @@ c Before 1987 only part of a gain is in federal AGI.
          endif
          return
       endif
-c A net loss over the limit and gains that option 49 leaves out
-c aren't in AGI.
+c A net loss over the limit isn't in AGI.
       fix=0d0
-      i49=int(extnd(49))
-      if(i49.ne.68.and.i49.ne.70.and.
-     &   d(68)+d(70).gt.-filing(int(d(2)),3000.,3000.,3000.,1500.))
+      if(d(68)+d(70).gt.-filing(int(d(2)),3000.,3000.,3000.,1500.))
      &   fix=gainfix(d)
       off=agimill(iyear)-fix
       clean=fagiless(d,c,1d0,off)
@@ -1115,18 +1092,16 @@ c supplies an undivided Schedule E total. NY 2021 tests its own.
       if(checkinv) then
          passive=0d0
          if(law.ge.1996) then
-c A state recalculation may see the input restored by nlaw.
-            i49=int(extnd(49))
             passive=c(8)
             if(extnd(86).le.0d0) then
                passive=c(151)
                do i=74,79
-                  if(i.ne.i49) passive=passive+d(i)
+                  passive=passive+d(i)
                enddo
             endif
             disqy=max(0d0,c(6))+max(0d0,passive)
-            if(i49.ne.12) disqy=disqy+d(12)
-            if(i49.ne.14) disqy=disqy+d(14)
+            disqy=disqy+d(12)
+            disqy=disqy+d(14)
          endif
 c State worksheets expect the raw dividend in c(179). Remove
 c its marker only for the inclusive federal limit comparison.
@@ -1201,11 +1176,7 @@ c Use the return year even when a state reruns an older EIC.
       if(iyr.lt.2005.and.d(205).lt.24d0) return
       limit=exem(iyr)
       if(iyr.ge.2018) limit=qrtest(iyr)
-c Option 49 may have restored its omitted input for the state.
       v=d
-      i49=int(extnd(49))
-      if(in(i49,1,255)) v(i49)=0d0
-      if(i49.eq.17) v(216)=0d0
       v(12)=v(12)-eicdiv()/flate
 c Take the CSV reader's dividend marker out of taxable benefits.
       off=agimill(iyr)/flate
@@ -1230,15 +1201,12 @@ c Allow only for the roundoff of the sum.
       end
 
       double precision function eicdiv()
-c taxsim.for adds a mill to d(12) unless PUF or option 49 removes
-c that input from the federal calculation in nlaw.
+c taxsim.for adds a mill to d(12) unless PUF.
       implicit double precision (A-H,O-Z)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       eicdiv=.001d0
-      if(ispuf.or.int(extnd(49)).eq.12) eicdiv=0d0
+      if(ispuf) eicdiv=0d0
       end
 
       double precision function agimill(iyr)
@@ -1261,42 +1229,38 @@ c business inputs. Preserve a marginal increment on item 79.
       common /xcom/ xa(55)
       dimension v(255)
       eicprop=abs(v(79))
-      if(extnd(89).gt.0d0.and.int(extnd(49)).ne.79)
+      if(extnd(89).gt.0d0)
      &   eicprop=abs(xa(3))+abs(xa(23))+abs(v(79)-xa(3)-xa(23))
       end
 
       subroutine eicinvest(d,c,disqy,tol)
 c Investment ceilings for DC and for IN and WI in 2021-22.
-c Mirror nlaw's option 49 mask. The state routines see restored d.
       implicit double precision (A-H,O-Z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),v(255)
-      v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
+      dimension d(255),c(255)
       id=int(abs(d(6)))
       iyr=int(d(101))
       fdiv=agimill(iyr)
       disqy=c(179)-eicdiv()
 c Count gross inputs only for positive terms in eiccr.
-      gross=abs(c(4)-fdiv)+abs(v(14))
-      if(c(6).gt.0d0) gross=gross+abs(v(68))+abs(v(70))
-     &                           +abs(v(18))
+      gross=abs(c(4)-fdiv)+abs(d(14))
+      if(c(6).gt.0d0) gross=gross+abs(d(68))+abs(d(70))
+     &                           +abs(d(18))
       if(id.eq.50) then
 c Wisconsin keeps its separate floors on the property items.
-         prop=sum(max(0d0,v(73:79)))+max(0d0,v(19))
-         disqy=c(4)-fdiv+v(14)+max(0d0,c(6))+prop
+         prop=sum(max(0d0,d(73:79)))+max(0d0,d(19))
+         disqy=c(4)-fdiv+d(14)+max(0d0,c(6))+prop
          gross=gross+prop
-         if(v(79).gt.0d0) gross=gross-v(79)+eicprop(v)
+         if(d(79).gt.0d0) gross=gross-d(79)+eicprop(d)
       elseif(extnd(86).gt.0d0) then
 c Option 86 supplies the whole Schedule E amount.
          gross=gross+max(0d0,c(8))
       else
 c The federal total already excludes active S corporations.
-         passive=sum(v(74:79))+c(151)
+         passive=sum(d(74:79))+c(151)
          if(passive.gt.0d0) then
-            gross=gross+sum(abs(v(74:78)))+eicprop(v)+abs(c(151))
+            gross=gross+sum(abs(d(74:78)))+eicprop(d)+abs(c(151))
          endif
       endif
       tol=64d0*epsilon(1d0)*gross
@@ -1308,39 +1272,34 @@ c in WI and IN. Use the amounts that reach law87.
       implicit double precision (A-H,O-Z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),v(255)
-      i49=int(extnd(49))
-      v=d
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-c nlaw masks combined wages and SE income after the spouse split.
-      wages=0d0
-      if(i49.ne.11) wages=abs(d(85))+abs(d(86))
-      schc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
-      if(i49.ne.17) schc=schc+abs(d(17)-d(216))+abs(d(216))
-      both=wages+abs(v(21))+.5d0*abs(c(175))
+      dimension d(255),c(255)
+      wages=abs(d(85))+abs(d(86))
+      schc=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
+      schc=schc+abs(d(17)-d(216))+abs(d(216))
+      both=wages+abs(d(21))+.5d0*abs(c(175))
       etol=64d0*epsilon(1d0)*(both+schc)
 c Count the allowed rent, taxable benefits and deductions once.
-      sche=abs(c(151))+sum(abs(v(74:78)))+eicprop(v)+abs(v(213))
+      sche=abs(c(151))+sum(abs(d(74:78)))+eicprop(d)+abs(d(213))
       if(extnd(86).gt.0d0) sche=abs(c(8))
       business=schc+sche
       if(law.ge.2021.and.c(226).gt.0d0) then
 c Form 461 caps the combined loss in AGI, but Indiana Worksheet 3
 c adds back 75% of uncapped negative Schedule C and E totals.
-         semp=v(17)+v(211)+v(214)+v(212)+v(215)
+         semp=d(17)+d(211)+d(214)+d(212)+d(215)
          business=abs(semp+c(8)+c(226))
          if(semp.lt.0d0) business=business+.75d0*schc
          if(c(8).lt.0d0) business=business+.75d0*sche
       endif
-      gains=abs(v(68))+abs(v(70))
-      if(law.ge.2021) gains=gains+abs(v(18))
+      gains=abs(d(68))+abs(d(70))
+      if(law.ge.2021) gains=gains+abs(d(18))
       if(c(6).gt.c(5)) gains=abs(c(6))
       iyr=int(d(101))
       fdiv=agimill(iyr)
-      gross=both+business+gains+abs(c(4)-fdiv)+abs(v(14))
-     &     +abs(v(19))+abs(v(20))+sum(abs(v(22:24)))+abs(v(72))
-     &     +abs(v(224))+abs(c(78))+abs(c(79))+abs(c(12))
-     &     +abs(c(14))+abs(c(32))+abs(c(82))+abs(v(26))
-     &     +abs(v(27))+abs(v(30))+abs(v(62))+abs(v(124))
+      gross=both+business+gains+abs(c(4)-fdiv)+abs(d(14))
+     &     +abs(d(19))+abs(d(20))+sum(abs(d(22:24)))+abs(d(72))
+     &     +abs(d(224))+abs(c(78))+abs(c(79))+abs(c(12))
+     &     +abs(c(14))+abs(c(32))+abs(c(82))+abs(d(26))
+     &     +abs(d(27))+abs(d(30))+abs(d(62))+abs(d(124))
       atol=64d0*epsilon(1d0)*gross
       end
 
@@ -1370,15 +1329,9 @@ c phase-out. Plain AGI outside 1996-2001.
       common /newshr/ c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),dd(255)
+      dimension d(255)
 c Modified AGI (32(c)(5)) runs 1996-2001: PRWORA (P.L. 104-193) sec.
 c 910(c) from 1996; EGTRRA sec. 303(d), 303(i) use AGI from 2002.
-c Option 49 drops one input from the federal return (nlaw.for) and
-c restores it after, so c() excludes it but d() has it back. Read a
-c copy with that input zeroed, matching c(2), c(6) and c(8).
-      dd = d
-      i49 = int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
       eicmagi = c(2)
       if(in(law,1996,2001)) then
          if(c(6).lt.0.) then
@@ -1386,14 +1339,14 @@ c copy with that input zeroed, matching c(2), c(6) and c(8).
          endif
 c Pub. 596 (1998), p. 10. Net Schedule E lines 26, 31 and 39
 c before testing for a loss. c(8) combines otherprop and scorp
-c after options 49 and 86. There is no separate trust loss input.
+c after option 86. There is no separate trust loss input.
 c 50% (PRWORA sec. 910(b)) to 1997, 75% from 1998 (TRA97 sec. 1085(b)),
 c computed separately for sole proprietorships (signed SE income, as
 c in law87; sstax drops losses from c(219) and c(220)) and for other
 c businesses (32(c)(5)(B)(iv)).
          blpct = .75d0
          if(law.le.1997) blpct = .5d0
-         semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+         semp = d(17)+d(211)+d(214)+d(212)+d(215)
          if(semp.lt.0) eicmagi = eicmagi - blpct*semp
          if(c(8).lt.0) eicmagi = eicmagi - blpct*c(8)
       endif

@@ -130,12 +130,14 @@ c Treat headerless GET as having both columns only for this rule.
       savedui=uisplit
       if(webui.and.d(6).eq.4.and.d(2).eq.2.and.
      &   in(lawyr+int(extnd(79)),2022,2025)) uisplit=.true.
-c With sui alone the primary owns ui less sui. Only with both
-c columns share the excess, including the marginal ui increase.
+c With only the spouse's pay named the primary owns ui less sui,
+c also where pui is blank, which reads as 0. Else share the excess,
+c including the marginal ui increase.
       uishare=0d0
       if(d(6).eq.4.and.d(2).eq.2.and.uisplit.and.haspui.and.
      &   in(lawyr+int(extnd(79)),2022,2025).and.
-     &   x(21).gt.x(35)+x(36)+.005d0) then
+     &   x(21).gt.x(35)+x(36)+.005d0.and.
+     &   .not.(x(35).le.0d0.and.x(36).gt.0d0)) then
          uishare=.5d0*(d(82)-x(35)-x(36))
       endif
       call tcalc(d,lawyr)

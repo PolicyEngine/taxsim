@@ -1,1 +1,1 @@
-Arkansas 2021 to 2025, option 88, couples who itemize in separate columns: the percentage that splits their deductions now comes from income and adjustment lines rounded one by one, as on Form AR1000F. Rounding each spouse's total could make the tax too high or too low.
+Arkansas 2021 to 2025, option 88, couples who itemize in separate columns: if an amount has cents, the percentage that splits their deductions (Form AR3) now comes from income and adjustment lines rounded one by one, as on Form AR1000F. Rounding each spouse's total could make the tax too high or too low.

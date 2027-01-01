@@ -1,0 +1,1 @@
+Kansas 2021 to 2025, homestead refund and senior property tax refund: a business loss no longer lowers household income when royalties or other gains offset it, so some homeowners get a smaller refund.

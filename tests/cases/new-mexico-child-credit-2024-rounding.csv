@@ -34,8 +34,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,opt1
 25,2024,32,2,40,40,2,18,19,0,66000.30,10000,-1000,88,1,0,0,2
 # Separate return gets 207 / 2 = 103.50. Option 30 sets 88.
 28,2024,32,6,40,0,1,10,0,0,75000.30,0,0,30,1,0,0,2
-# Preserve default smoothing and the 2023 lookup. 75000.30 - .10
-# exceeds 75000 in 2023, so the credit stays 100.
+# Preserve default smoothing. With option 88, 75000.30 rounds to 75000.
+# In 2023 one child gets 200, so tax is 2247.81 - 1000 - 200 = 1047.81.
 29,2024,32,1,40,0,1,10,0,0,75000.30,0,0,0,0,0,0,2
 30,2024,32,1,40,0,1,10,0,0,75000.30,0,0,88,1,0,0,2
 31,2023,32,1,40,0,1,10,0,0,75000.30,0,0,88,1,0,0,2

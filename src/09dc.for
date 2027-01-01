@@ -622,11 +622,18 @@ c D.C. Code 47-1806.04(e)(1): the credit lifts D.C.'s tax threshold to
 c the federal one. So it is D.C.'s tax on the federal standard deduction
 c and exemptions, less D.C.'s. The booklets print it from the middle of
 c the tax table's $50 rows, by exemptions (nex) and by how many of age
-c 65 and blindness apply (nage). The booklets of 2002 and 2004 kept the
-c federal amounts of the year before, 2011 the exemption and age
-c amounts of 2010. Survivors use the head of household table.
+c 65 and blindness apply (nage). D.C. has no status for survivors: a
+c widowed parent is a head of household.
+c Where the booklets of 2001-13 (not 2006) print something else, this
+c follows them. 2002 and 2004 kept the federal amounts of the year
+c before, 2011 the exemption and age amounts of 2010. Separate filers
+c get the unmarried amount for age from 2005, and in 2008 D.C.'s old
+c deduction. 2007 uses the upper end of the row, and 2006's deduction
+c for singles under 65. 2009 uses no rows.
       double precision function dclow(ms,nex,nage)
       integer ms,nex,nage,iy,ix,nf,na
+      logical single07
+      intrinsic ceiling
       double precision basic,addage(2,1987:2013),low,lowtax,zbrack,exem
       data addage/2*0d0, 750d0,600d0, 750d0,600d0, 800d0,650d0,
      & 850d0,650d0, 900d0,700d0, 900d0,700d0, 950d0,750d0,
@@ -643,9 +650,7 @@ c amounts of 2010. Survivors use the head of household table.
       ix=iy
       if(law.eq.2011) ix=2010
       na=1
-c The printed tables of 2010 and 2013 use the unmarried amount for
-c separate filers.
-      if(nf.eq.2.and.(sep.eq.1.or.law.lt.2010)) na=2
+      if(nf.eq.2.and.(sep.eq.1.or.law.lt.2005)) na=2
       basic=zbrack(nf,iy)/sep+nage*addage(na,ix)
 c 1987 had larger federal deductions for age and blindness only.
       if(law.eq.1987.and.nage.gt.0) then
@@ -654,11 +659,18 @@ c 1987 had larger federal deductions for age and blindness only.
          if(nf.eq.3) basic=4400d0
          basic=basic+nage*merge(600d0,750d0,nf.eq.2)
       endif
+      single07=law.eq.2007.and.nf.eq.1.and.nage.eq.0
+      if(single07) basic=zbrack(1,2006)
       low=basic+nex*exem(ix)-dcstd-(nex+nage)*xmp(law)
       if(nf.eq.3) low=low-xmp(law)
+      if(law.eq.2008.and.sep.eq.2) low=low-500d0
       dclow=0d0
       if(low.le.0d0) return
-      low=50d0*aint(low/50d0)+25d0
+      if(law.eq.2007.and..not.single07) then
+         low=50d0*ceiling(low/50d0)
+      elseif(law.ne.2009) then
+         low=50d0*aint(low/50d0)+25d0
+      endif
       call dcone(low,lowtax)
       dclow=anint(lowtax)
       end function

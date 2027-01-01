@@ -221,11 +221,22 @@ c of their sum. At the wage base line 9 is the base less wages.
      &   p3)
       implicit double precision(a-h,o-z)
       double precision lineup
+      common /psubr/ dummy(13),extnd(0:100)
       up(x)=x+lineup(x)
       seline=0d0
       gross=.9235d0*max(0d0,p1+p2+p3)
       base=.9235d0*max(0d0,up(p1)+up(p2)+up(p3))
       earn=up(base)
+c Short Schedule SE, Section A, lines 4-6. Each spouse tests
+c the wage base separately. From 2020 only the long form remains.
+      if(int(extnd(88)).eq.1.and.law.ge.2013.and.law.le.2019) then
+         if(up(wage)+earn.le.ssmax(law)) then
+            half=0d0
+            if(earn.ge.400d0) half=up(.5d0*up(.153d0*earn))
+            seline=half-.5d0*setax
+            return
+         endif
+      endif
 c Line 4c: under $400 there is no tax, and that is after rounding.
 c setax applied it to the cents. Wages take up the base first.
       if(abs(gross-400d0).le.2d0) then

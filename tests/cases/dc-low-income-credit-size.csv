@@ -21,3 +21,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,intrec,pensions,o
 8,2010,9,6,45,0,7,0,0,0,0,34800,0,0,0,2
 # 2013 booklet, single, no dependents: 169, right before too.
 9,2013,9,1,40,0,0,0,0,0,0,9990,0,88,1,2
+# 2007 booklet, single, under 65: 183, not the 190 of the rule.
+10,2007,9,1,45,0,0,0,0,0,0,8700,0,0,0,2
+# 2008 booklet, separate, under 65, four exemptions.
+11,2008,9,6,45,0,3,0,0,0,0,18900,0,0,0,2

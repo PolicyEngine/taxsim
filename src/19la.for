@@ -49,12 +49,7 @@ c Pub. 501 Table 3. AMT or $400 net SE per spouse requires filing.
 
 c Sum taxable gross income before adjustments and losses. Use
 c positive profits where TAXSIM lacks gross business receipts.
-c nlaw restores the input omitted under option 49.
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-c The combined SE amount in slot 17 includes the spouse's share.
-      if(i49.eq.17) v(216)=0d0
       if(.not.ispuf) v(12)=v(12)-.001d0
       gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
      &     +sum(max(0d0,v(18:24)))+max(0d0,v(68))+max(0d0,v(70))
@@ -64,7 +59,7 @@ c law87 saves the excess over the IRC 86 base in c(218).
 c From 2024 reconstruct it from AGI before taxable benefits.
       taxable=c(79)
       if(taxable.gt.0d0.and.c(227).eq.0d0.and..not.ispuf
-     &   .and.i49.ne.12.and.iyr.ne.2001.and.iyr.ne.2002) then
+     &   .and.iyr.ne.2001.and.iyr.ne.2002) then
          over=c(218)
          if(iyr.ge.2024) over=c(2)-taxable+.5d0*c(84)-c(203)
          over=max(0d0,over-.001d0)
@@ -188,6 +183,10 @@ c the nonrefundable credits c(58), incl. the credit for other
 c dependents; the 2021 child care credit is refundable and is not in
 c line 22) plus the NIIT c(173).
          fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
+c Option 79 can pair 2021 with pre-2001 federal tax.
+         iyr=int(d(101))
+         if(in(iyr,1987,2000)) fedtax=max(0d0,
+     &      fedtax-c(100)*agimill(iyr)/stflate(d))
       else
          fedtax=0d0
       endif
@@ -215,10 +214,9 @@ c LA Schedule E limitation on federal deduction for exempt income
       endif
 
 c AGI
-      agi=c(2)
 c IT-540 removes taxable benefits in subtr. Exclude only the
-c direct dividend marker from the 2022-24 bracket calculation.
-      if(in(law,2022,2024)) agi=agi-agimill(int(d(101)))
+c direct dividend marker from the bracket calculation.
+      agi=c(2)-agimill(int(d(101)))/stflate(d)
       agi=agi-subtr+ftadd
 
 c Tax Table Income Income
@@ -312,7 +310,7 @@ c Step the rate on the form and keep default smoothing.
                excess=max(0d0,agip-15000d0)
                frac=.35d0-.05d0*excess/10000d0
             endif
-            chcref=.5d0*frac*expense
+            chcref=.5d0*frac*expense*max(0d0,1d0-extnd(57))
          endif
       endif
       chcr=chcref+chcrnoref
@@ -338,6 +336,9 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
+c North Carolina asks whether a child credit is left (34nc).
+      common/fedctc/ctcred
+      save /fedctc/
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common /alm/ almsp,almr1,almr2                                            
@@ -464,6 +465,8 @@ c  Marital status and sepret
       almspr = almsep(lawyr)                                
       amtsp = amtsep(lawyr)                                 
       exemps=d(7)+d(8)
+c As in law87, a dependent has no exemptions (IRC 152(b)(1)).
+      if(d(105).gt.0d0) exemps=0d0
       capded = 0.                             
 c  Income terms used in imputation modules (see taxsim.ndx)                     
 c  Long Term CAPITAL GAINS                                                      
@@ -635,7 +638,8 @@ c Option 86 supplies fixed benefits on separate returns.
       dagidw=1d0+ssrate+pdisab
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
-      call phasebase(d,lawyr,phagi,agitol)
+      call phasebase(d,lawyr,phagi,agitol,phss)
+      stepagi=stepcent(phagi)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
 c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
       if(in(lawyr,2025,2028).and.sepret.ne.2) then
@@ -1065,6 +1069,8 @@ c xxxxxxxxxxxx
 c Credits                                                                       
 c Child care credit                                                             
       ncccr = min(2,numlt(13,d))
+c Sections 21(b)(1) and 152(b)(1) require a dependent child.
+      if(d(105).gt.0d0) ncccr=0
 c Section 21(e)(2) requires a joint return for married filers.
       if(sepret.eq.2) ncccr=0
       child = min(d(64),3000.0d0*ncccr)                                    
@@ -1081,8 +1087,8 @@ c Form 2441 lines 4-8. Step the primary wage and AGI together.
       if(mstat.eq.2) careup=max(0d0,min(child,earnh+1d0,earnw))
       child=max(0d0,min(child,careinc))
       if(int(extnd(88)).eq.1) then
-         chr=cdccrate(lawyr,phagi,agitol)
-         chrup=cdccrate(lawyr,phagi+dagidw,agitol)
+         chr=cdccrate(lawyr,stepagi,agitol)
+         chrup=cdccrate(lawyr,stepcent(phagi+dagidw),agitol)
       else
 c The default also steps line 8. Allow for roundoff when
 c several income sources add to an exact threshold.
@@ -1118,9 +1124,9 @@ c applies even when only one spouse is 65 or older.
       if(d(9).gt.0.and.sepret.eq.1) then
        eldlim = 5000d0
        if(d(9).gt.1) eldlim = 7500d0
-       exagi = max(0d0,agi-7500d0)
-       if(mstat.eq.2) exagi = max(0d0,agi-10000d0)
-       a13=d(91)-ssagi
+       exagi = max(0d0,phagi-7500d0)
+       if(mstat.eq.2) exagi = max(0d0,phagi-10000d0)
+       a13=d(91)-phss
        elder = .15*max(0.0d0,eldlim-(.5*exagi+a13))                  
       endif                                                                     
 
@@ -1181,7 +1187,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       x8=x5+x7
       x9=200000d0*max(1d0,d(7))
       cphase=x9
-      steps=phaseunits(phagi,x9,1000d0,agitol)
+      steps=phaseunits(stepagi,x9,1000d0,agitol)
       x10=steps*1000
       x11=.05*x10
       xb1=0
@@ -1194,6 +1200,7 @@ c IRC 152(b)(1) and 24. A dependent cannot claim either credit.
       xb14=0
       xb15=0
          x12=max(0d0,x8-x11)
+         ctcred=x12
          x12yn=.true.
 c Credit limit worksheet
 c Credit Limit Worksheet A: line 1 is Form 1040 line 18 (tax + AMT),
@@ -1202,7 +1209,8 @@ c line 3 = line 1 - line 2 (xlin10)
          xa3=xlin10
          xb1=x12
          xb2=x4*1700
-         xb3=earny
+c Earned income of section 32 (24(d)(1)(B)(i)): no nonprop.
+         xb3=eicinc
          if(xb3.gt.2500) then 
             xb4=max(0d0,xb3-2500)
             xb5=.15*xb4
@@ -1303,7 +1311,7 @@ c total non-refundable credits
       chcr = min(chcr,avail)  
 c Schedule R for option 79. Schedule 3 lines 1 and 2 precede
 c the credit. There is no Form 8978 amount in the inputs.
-      eldallow=eldschr(d,lawyr,agi,ssagi,avail-d(34)-chcr)
+      eldallow=eldschr(d,lawyr,phagi,phss,avail-d(34)-chcr)
       avail = max(0.0d0,avail - chcr - elder - d(34))                      
       chcr=max(0d0,chcr)
       edcred = min(avail,edcred)                                             
@@ -1381,7 +1389,7 @@ c Phase-out indicator for Almtax
       endif
 c  Starting in 2001, the Child Tax Credit is refundable to the extent           
 c  of 10 percent of earned income in excess of $10,000                          
-      earnch = max(0.0d0,earny)
+      earnch = eicinc
       earlim = ealim(lawyr)                                                   
       tenpct = eapct(lawyr)*max(0.0d0,earnch - earlim)                        
 c max for aditional child tax credit -- refch	
@@ -1405,7 +1413,7 @@ c      if(x12.le.taxbc) chcr1=0
       x16a=max(0d0,x12-x14)
       x16b=x4*1700
       x17=min(x16a,x16b)
-      x18a=earny
+      x18a=eicinc
       if(x4.gt.0) then 
          x19=max(0d0,x18a-2500)
       else

@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,gssi,mortgage,idtl,opt1,opt1v,age2
+# 1: 12000 each. Bases 14000 and 36000 give 0 and 10200 taxable.
+# Only 40200 - 3220 - 4950 is positive. 9% of 32030 - 905 = 1977.70.
+1,1999,27,2,70,65,0,0,8000,30000,24000,4695,2,0,0,0
+# 3: give back 1500 each. Deduct half of 3000 plus federal tax.
+# That is 285 more before feedback. Federal tax falls by 42% of the
+# increase, so 2898.05 + 285/(1-.095*.42) = 3194.89.
+3,1984,27,2,45,71,0,0,38441,30352,0,3000,2,0,0,0
+# 4: 10% of 37792.40 - 780 plus 8% of 13438.40 - 372 = 3702.31.
+# 5: 9% of 22093.10 - 540 plus 10% of 25626.10 - 780 = 3230.99.
+4,1983,27,2,70,55,0,0,52143,26829,0,3000,2,51,1,0
+5,1983,27,2,71,45,0,0,32261,34834,0,0,2,88,1,0
+# 6: 2950 taxable benefits. Give the child to the second spouse.
+# 9160 and 7440 give 196.40 + 137.20 - 68.31 EITC = 265.29.
+6,2020,27,2,65,45,1,10,14900,15700,14000,0,2,0,0,0
+# 8: one each leaves 9280 each. Twice (4% of 9280 - 170) - 109.32.
+8,2020,27,2,45,45,2,10,18000,18000,0,0,2,88,1,9

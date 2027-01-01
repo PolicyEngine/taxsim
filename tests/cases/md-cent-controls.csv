@@ -30,10 +30,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,intrec,pen
 2010,2010,21,1,40,0,0,0,0,0,150000.004999995,0,0,0,0,0,2,88,1,0,0
 # 2011. The exemption band includes $250,000. v33 main 1200.00, head 2400.00, law 2400.00.
 2011,2011,21,2,40,40,0,0,0,0,250000.004999995,0,0,0,0,0,2,88,1,0,0
-# 3180. Option 49 excludes wages. The investment limit cannot revive the EIC. v39 main 0.00, head 0.00, law 0.00.
-3180,2023,21,1,45,0,1,7,0,0,22000,0,11000.004999995,0,0,0,2,88,1,49,11
-# 3181. Option 49 removes dividends. Interest rounds to $11,000 and the EIC covers tax. siitax main 975.88, head 0.00, law 0.00.
-3181,2023,21,1,45,0,1,7,0,0,22000,0,11000.004999995,0,0,0,2,88,1,49,12
 # 3182. Capped $80 million loss below the senior tie. Credit $1,000. siitax main 4452.88, head 3376.88, law 3378.00.
 3182,2023,21,1,67,0,0,0,0,0,103000.004999995,0,0,0,-80000000,0,2,88,1,27,2
 # 3183. Schedule D losses stay out of EIC investment income. Tax $856 less 45% of $2,642. siitax main 854.75, head -336.08, law -332.90.

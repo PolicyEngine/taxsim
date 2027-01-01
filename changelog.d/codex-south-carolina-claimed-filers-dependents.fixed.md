@@ -1,0 +1,1 @@
+South Carolina from 2018 charged too little tax when filers whom someone else could claim reported dependents. From federal year 2005 they get neither the dependent exemption nor the extra exemption for children under six.

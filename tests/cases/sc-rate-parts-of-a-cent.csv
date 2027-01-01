@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,psemp,idtl,mtr
+# Half of self-employment tax comes off, so a cent of profit is .92935 cents of taxable income: 7% x .92935 = 6.51 percent.
+1,2015,41,1,40,43580,24172,2,17
+2,2013,41,1,40,45306,10490,2,17
+3,2009,41,1,40,45306,10490,2,17
+4,2018,41,1,40,43580,24172,2,17
+# 2014 always had this rate.
+5,2014,41,1,40,43580,24172,2,17
+# Wages count in full: 7 percent.
+6,2015,41,1,40,43580,24172,2,85

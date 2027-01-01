@@ -1,0 +1,68 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,mortgage
+# Row 1: 2025 SC surviving spouse, age 40, child 10, wages $60,000.
+# Law: (60000 - 31500 + 1500 - 4930) * 6% - 641.70 = 862.50. main 840.00, new 862.50.
+1,2025,41,5,40,0,1,10,60000,2,0
+# Row 2: 2025 SC joint return control, ages 40/40, child 10, wages $60,000.
+# Law: (60000 - 31500 + 1500 - 4930) * 6% - 641.70 = 862.50. main 862.50, new 862.50.
+2,2025,41,2,40,40,1,10,60000,2,0
+# Row 3: 2025 SC surviving spouse at top 6% rate, wages $100,000.
+# Law: (100000 - 31500 + 1500 - 4930) * 6% - 641.70 = 3262.50. main 3240.00, new 3262.50.
+3,2025,41,5,40,0,1,10,100000,2,0
+# Row 4: 2025 SC surviving spouse at lower 3% rate (above $50,434 EITC end), wages $51,000.
+# Law: (51000 - 31500 + 1500 - 4930) * 3% - 106.80 = 375.30. main 364.05, new 375.30.
+4,2025,41,5,40,0,1,10,51000,2,0
+# Row 5: 2025 SC surviving spouse with no tax (0% bracket below $3,560), wages $35,000.
+# Law: 35000 - 31500 + 1500 - 4930 = 70.00 < 3560, tax 0.00. main 0.00, new 0.00.
+5,2025,41,5,40,0,1,10,35000,2,0
+# Rows 6-10: 0% to 3% bracket limit at $3,560 SC taxable income ($38,490 wages, child 20 so EITC is 0), -$1, -$0.01, exact, +$0.01, +$1.
+# Row 6: taxable 3559.00, law 0.00 (srate 0.00). main 0.00, new 0.00.
+6,2025,41,5,40,0,1,20,38489,2,0
+# Row 7: taxable 3559.99, law 0.00 (srate 0.00). main 0.00, new 0.00.
+7,2025,41,5,40,0,1,20,38489.99,2,0
+# Row 8: taxable 3560.00, law 0.00 (srate 3.00). main 0.00 (srate 0.00), new 0.00 (srate 3.00).
+8,2025,41,5,40,0,1,20,38490,2,0
+# Row 9: taxable 3560.01, law 3560.01 * 3% - 106.80 = 0.00 (srate 3.00). main 0.00 (srate 0.00), new 0.00 (srate 3.00).
+9,2025,41,5,40,0,1,20,38490.01,2,0
+# Row 10: taxable 3561.00, law 3561.00 * 3% - 106.80 = 0.03. main 0.00, new 0.03.
+10,2025,41,5,40,0,1,20,38491,2,0
+# Rows 11-15: 3% to 6% bracket limit at $17,830 SC taxable income ($52,760 wages), -$1, -$0.01, exact, +$0.01, +$1.
+# Row 11: taxable 17829.00, law 17829.00 * 3% - 106.80 = 428.07. main 416.82, new 428.07.
+11,2025,41,5,40,0,1,10,52759,2,0
+# Row 12: taxable 17829.99, law 17829.99 * 3% - 106.80 = 428.10 (srate 3.00). main 416.85 (srate 3.00), new 428.10 (srate 3.00).
+12,2025,41,5,40,0,1,10,52759.99,2,0
+# Row 13: taxable 17830.00, law 17830.00 * 6% - 641.70 = 428.10 (srate 6.00). main 416.85 (srate 3.00), new 428.10 (srate 6.00).
+13,2025,41,5,40,0,1,10,52760,2,0
+# Row 14: taxable 17830.01, law 17830.01 * 6% - 641.70 = 428.10 (srate 6.00). main 416.85 (srate 3.00), new 428.10 (srate 6.00).
+14,2025,41,5,40,0,1,10,52760.01,2,0
+# Row 15: taxable 17831.00, law 17831.00 * 6% - 641.70 = 428.16. main 416.88, new 428.16.
+15,2025,41,5,40,0,1,10,52761,2,0
+# Rows 16-21: Federal itemizers (untouched by stdobbb) around the $31,500 SC1040 line a cap and above.
+# Row 16: mortgage 31499.00, line a caps at excess over 31500 -> taxable 63570.00, law 3172.50. main 3172.50, new 3172.50.
+16,2025,41,5,40,0,1,10,100000,2,31499
+# Row 17: mortgage 31499.99, taxable 63570.00, law 3172.50. main 3172.50, new 3172.50.
+17,2025,41,5,40,0,1,10,100000,2,31499.99
+# Row 18: mortgage 31500.00, taxable 63570.00, law 3172.50. main 3172.50, new 3172.50.
+18,2025,41,5,40,0,1,10,100000,2,31500
+# Row 19: mortgage 31500.01, taxable 63569.99, law 3172.50. main 3172.50, new 3172.50.
+19,2025,41,5,40,0,1,10,100000,2,31500.01
+# Row 20: mortgage 31501.00, taxable 63569.00, law 63569.00 * 6% - 641.70 = 3172.44. main 3172.44, new 3172.44.
+20,2025,41,5,40,0,1,10,100000,2,31501
+# Row 21: mortgage 35000.00, taxable 100000 - 35000 - 4930 = 60070.00, law 2962.50. main 2962.50, new 2962.50.
+21,2025,41,5,40,0,1,10,100000,2,35000
+# Rows 22-23: Surviving spouse age 65+ (63(f) adds $1,600; 151(d)(5)(C) $6,000 senior deduction added back; SC $15,000 age-65 deduction).
+# Row 22: age 65, wages $70,000; law (70000 - 33100 - 6000 + 6000 + 1500 - 15000 - 4930) * 6% - 641.70 = 466.50. main 444.00, new 466.50.
+22,2025,41,5,65,0,1,10,70000,2,0
+# Row 23: age 70, wages $80,000 (federal senior deduction $5,700); law 28470.00 * 6% - 641.70 = 1066.50. main 1044.00, new 1066.50.
+23,2025,41,5,70,0,1,10,80000,2,0
+# Row 24: Unmarried filer without a dependent (IRC 2(a)(1)(B) requires a dependent child; mstat=5,depx=0 stops with error 3; single mstat=1).
+# Law: (60000 - 15750 + 750) * 6% - 641.70 = 2058.30. main 2058.30, new 2058.30.
+24,2025,41,1,40,0,0,0,60000,2,0
+# Row 25: 2025 SC head of household control (mstat=1 with dependent -> HoH).
+# Law: (60000 - 23625 + 1125 - 4930) * 6% - 641.70 = 1312.50. main 1312.50, new 1312.50.
+25,2025,41,1,40,0,1,10,60000,2,0
+# Row 26: 2025 SC married filing separately control (mstat=6).
+# Law: (60000 - 15750 + 750 - 4930) * 6% - 641.70 = 1762.50. main 1762.50, new 1762.50.
+26,2025,41,6,40,0,1,10,60000,2,0
+# Row 27: 2024 SC surviving spouse control (rule begins in 2025; 2024 conforms to IRC).
+# Law: (60000 - 29200 - 4790) * 6.2% - 659.00 = 953.62. main 953.62, new 953.62.
+27,2024,41,5,40,0,1,10,60000,2,0

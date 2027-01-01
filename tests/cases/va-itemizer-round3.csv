@@ -10,7 +10,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonp
 # 104 Virginia income $5,050 exceeds $5,000 after the addition. Tax $25.
 104,1993,47,1,40,0,0,0,0,0,0,0,5050,0,0,0,0,0,0,2,0,0,0,0
 # 105 #379 Virginia itemizer born in 1940. Deduct $6,000. Tax $5,101.50.
-105,2004,47,1,64,0,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,0,0,0,0
+105,2004,47,1,64,0,0,0,0,0,100000,0,0,0,0,0,0,0,0,2,51,2,0,0
 # 106 Born in 1941. Last $6,000 transitional deduction. Tax $6,245.75.
 106,2005,47,1,64,0,0,0,0,0,120000,0,0,0,0,0,0,0,0,2,0,0,0,0
 # 107 1989 itemizer: $10,700 taxable, $405 before credits, $105 tax reform credit, $300 net tax.
@@ -28,8 +28,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,nonp
 1111,2021,47,1,40,0,0,0,0,0,308450,0,0,0,0,0,250,22500,0,2,27,2,88,1
 # 119 #267. Only $1,000 wages count for care. Tax $2,280.55, srate zero.
 119,2017,47,1,40,0,1,5,0,0,1000,0,0,49000,0,3000,0,0,0,2,0,0,0,0
-# 125 Option 49 removes alimony once. Care remains $1,000, taxable $44,140.
-125,2017,47,1,40,0,1,5,0,0,1000,0,0,49000,49000,3000,0,0,0,2,49,21,0,0
 # 126 2004 ages 63 and 64 both qualify. Deduct $12,000, taxable $81,400.
 126,2004,47,2,63,64,0,0,0,0,50000,50000,0,0,0,0,0,0,0,2,51,1,0,0
 # 127 2005 spouse age 64 qualifies, age 63 does not. Taxable $86,200.

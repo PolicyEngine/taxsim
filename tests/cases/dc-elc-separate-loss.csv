@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,childcare,idtl,opt1,opt1v,opt2,opt2v
+# 2026, married filing separately, a business loss of 13000. Separate returns have a limit of 92100.
+# 1. Without the loss that D.C. adds back, 120200 - 13000 - 15000 = 92200. Over the limit: no credit.
+1,2025,9,6,35,0,2,2,3,120200,-13000,3000,2,79,1,0,0
+# 2. 184400 without it is over every limit.
+2,2025,9,6,35,0,2,2,3,212400,-13000,3000,2,79,1,0,0
+# 3. Row 1 in whole dollars.
+3,2025,9,6,35,0,2,2,3,120200,-13000,3000,2,79,1,88,1
+# 4-5. At the limit, 120100 - 28000 = 92100, the credit stays. A dollar more and it doesn't.
+4,2025,9,6,35,0,2,2,3,120100,-13000,3000,2,79,1,0,0
+5,2025,9,6,35,0,2,2,3,120101,-13000,3000,2,79,1,0,0

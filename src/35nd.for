@@ -1,10 +1,11 @@
-      subroutine ndtax(d,c,statax,law)                                  
-c 2024 guessed at crmax,earmax,timax,ded
+      subroutine ndtax(d,c,statax,lawyr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in,isexe,agevars,depvars,ispuf
-      logical usetab,exemptss,printhead
+      logical usetab,exemptss,printhead,surtax,older
+      logical nogift
+      common/ndgiftc/nogift
       double precision ndtable
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -37,22 +38,22 @@ c for crmax earmax timax and ded
       data crmax/
      7   300.0d0,  305.0d0, 2*280.0d0,  234.0d0,  241.0d0, 198.0d0,
      4   200.0d0,  185.0d0,   186.0d0,  188.0d0,  192.0d0, 195.0d0,
-     &   198.0d0,  201.0d0,   208.d0,   297d0,    303.0d0, 312.0d0/
+     &   198.0d0,  201.0d0,   208.d0,   287d0,    303.0d0, 312.0d0/
       data earmax/
      7   30154d0, 30854d0,  32212d0,  32312d0,  32776d0,
      2   33575d0, 34494d0,  35045d0,  35555d0,  35705d0,
      7   35955d0, 38055d0,  38756d0,  39430d0,  39830d0,
-     2   40979d0, 43980d0,  46355d0,  47550d0/
+     2   40979d0, 43980d0,  46275d0,  47550d0/
       data timax/
      7   53254d0, 54454d0,  56812d0,  56912d0,  57775d0,
      2   59175d0, 60744d0,  61950d0,  62705d0,  63005d0,
      7   63505d0, 64755d0,  66006d0,  67312d0,  67812d0,
-     2   69812d0, 74862d0,  78904d0,  81036d0/
+     2   69812d0, 74862d0,  78836d0,  81036d0/
       data ded/
      7    8750d0,  8950d0, 2*9350d0,   9500d0,  9750d0,
      3   10000d0, 10150d0,  10300d0,  10350d0, 10400d0,
      8   12000d0, 12200d0,  12400d0,  12550d0, 12950d0,
-     3   13850d0, 14598d0,  15750d0/
+     3   13850d0, 14600d0,  15750d0/
 
       data aif/                                                                 
      &       1.0d0, 1.033d0, 1.05d0, 1.073d0, 1.098d0, 1.133d0,                 
@@ -167,6 +168,17 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
+c statax resets option 21 to the year passed by the caller.
+c Use the 1987 schedules when requested, leaving other years alone.
+      law=lawyr
+      surtax=law.eq.1987
+      if(int(extnd(21)).gt.1) surtax=int(extnd(21)).eq.1987
+      if(surtax) law=1987
+c With any other year in option 21 the long form below keeps the
+c older federal tax and the older credit for gifts.
+      older=.false.
+      if(int(extnd(21)).gt.1)
+     &   older=int(extnd(21)).ne.1987.and.int(extnd(21)).ne.lawyr
 c A dependent counts once for interest, Social Security and the
 c resident credit. Long-form personal exemptions still use c(68).
 c https://www.tax.nd.gov/income-tax-update-special-session-2021
@@ -197,10 +209,23 @@ c Federal Tax deduction for years =<2000
 c      pcn = 1                                                                  
 c      fded=(max(0.0d0,c(1)+d(34)-d(44))) * pcn                      
 c      if(c(2).gt.0.0d0) pcn=twn(agi/c(2),0.0d0,1.0d0)                
-c c(77) already includes the minimum tax.
+c Take the tax after the lower rates on gains, with the minimum tax,
+c from 1987 (1987 ch. 692). c(77) taxes gains at ordinary rates.
+      fedbase=c(77)
+c The state tax to add back stays whole where the federal limit cuts
+c the itemized deductions. Before 2000 the credit below
+c takes every gift of an itemizer for one to a school.
+      if(law.ge.1987.and..not.older) then
+         fedbase=c(52)+c(70)
+c The add-on minimum tax of federal years through 1982 (option 79).
+         if(int(d(101)).le.1982) fedbase=fedbase+c(63)
+      endif
       if(law.le.2000)                                                           
-     & fded = max(0.0d0,c(77)-c(58)+d(34)+d(39)+d(42)        
-     &-c(59))                                                   
+     & fded = fedbase-c(58)+d(34)+d(39)+d(42)-c(59)
+c The refundable part of the child credit lowers that tax as well.
+      if(law.ge.1987.and.d(101).ge.1998.and..not.older)
+     &   fded=fded-c(93)
+      fded=max(0d0,fded)
 c      fded = max(0.0d0,fded) * pcn                                             
                                                                                 
 c Tax before credits for years 1977-1986                                        
@@ -215,12 +240,8 @@ c  interest exclusion is in addition to federal int/div excl
 c  can't exclude the same interest twice                                        
 c https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
           agi = agi - min(d(14),200.0d0*txp)
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
-          iexyr=int(d(101))
-          if(int(extnd(49)).eq.14) iexyr=law
-          if(law.eq.1982) agi = agi + divexc(d,c,iexyr)
+c The exclusion to add back is the federal year's.
+          if(law.eq.1982) agi = agi + divexc(d,c,int(d(101)))
         else if(law.ge.1983) then                                               
           if(law.eq.1985)agi = agi - c(79)                                 
 c https://ndlegis.gov/assembly/sessionlaws/1983/pdf/TAXES.pdf#page=186
@@ -268,17 +289,20 @@ c Head of household or Qualifying widow.
         if(mst.eq.2.or.mst.eq.4.or.mst.eq.5.or.mst.eq.7) addex = 300.           
         if(d(49).gt..075*c(2).and.c(26).gt.0.0d0)                  
      &     medexp = d(49) - .075*c(2)                                   
-        taxinc = max(0.0d0,c(29)+d(50)-fded-addex-medexp)               
+c Add back state income tax only if the federal return deducted
+c it, NDCC 57-38-01.2(1). A standard filer deducted none.
+c https://ndlegis.gov/assembly/sessionlaws/1979/pdf/TAXES.pdf#page=55
+        addback = d(50)
+        if(c(26).le.0d0) addback = 0d0
+        if(older) addback = d(50)
+        taxinc = max(0.0d0,c(29)+addback-fded-addex-medexp)
         call look(tab87,taxinc,8,n,statax,1.0d00,0.0d0,rt,d)                 
 c Tax before credits for years 2001+                                            
       else if(law.ge.2001) then                                                 
 c 30% of the excess of net long-term capital gain over a net short-term capital 
 c 2013+, it became 40%                                                          
-c Federal taxable income omits the slot restored by nlaw.
         gshort = d(68)                                                       
         glong = d(70)                                                        
-        if(int(extnd(49)).eq.68) gshort = 0d0
-        if(int(extnd(49)).eq.70) glong = 0d0
         fullcg = gshort+glong                                                   
         cgltg = 0.                                                              
         if(fullcg.gt.0.) then                                                   
@@ -294,8 +318,7 @@ c Use the same double precision percentage for both exclusions.
            qrate = .3d0
            if(law.ge.2013) qrate = .4d0
            taxinc = c(29) - qrate*max(0d0,cgltg)
-c ND-1 line 13 uses federal qualified dividends. Option 49 can
-c suppress dividends in c(4) even though d(176) was restored.
+c ND-1 line 13 uses federal qualified dividends.
 c Option 79 may pair ND with a federal year that has already
 c removed the offset. Deflate in projected years and skip PUF.
            lawst=int(d(101))+int(extnd(79))
@@ -469,6 +492,12 @@ c line 10 of the marriage penalty worksheet (ND-1 p. 14).
       if(usetab) statax=tabletax
       taxbc=statax
       credit = 0                                                                
+c 1987 Session Laws ch. 696 (HB 1686). The surtax is part of the tax
+c on both forms, before the credit and its limit of 40% of the tax.
+      if(surtax) then
+        statax=1.1d0*statax
+        taxbc=statax
+      endif
 c  Contribution Credit                      
       contcr = 0.                                                               
 c  credit is actually allowed only against educational contributions;           
@@ -478,6 +507,15 @@ c  they will see it is profitable to give to education.
         contcr = min(.5*(d(58)+d(59)+d(60)),.4*statax)                 
         if(law.le.1980)contcr = min(contcr,100.0d0)                             
         if(law.ge.1981)contcr = min(contcr,250.0d0)                             
+c The input doesn't say who got a gift. In 2019 at most 1,250 returns
+c claimed the credits, and 15,180 itemizers alone had gifts. Someone
+c with the standard deduction gets none, whatever option 51 says,
+c unless option 21 names another year (older).
+        if(law.ge.1987.and.c(26).le.0d0.and..not.older) contcr=0d0
+c TAXSIM ends the credit with 1999, also with option 21 at 1987.
+        if(lawyr.ge.2000.and..not.older) contcr=0d0
+c tcalc leaves the credit out where it compares the two deductions.
+        if(nogift) contcr=0d0
       endif                                                                     
       statax = max(0.0d0,statax-contcr-(d(38)/3.5))
       credit = credit + contcr + (d(38)/3.5)                                
@@ -489,6 +527,7 @@ c add-on minimum tax, c(63), ended after 1982.
         fedtax = c(52)+c(70)
         if(law.le.1982) fedtax = fedtax+c(63)
         tax2 = alt(law)*fedtax
+        if(surtax) tax2=1.1d0*tax2
         if(tax2.lt.statax) then                                                 
           statax = tax2
           taxbc=statax                                                         
@@ -498,6 +537,7 @@ c The change in that federal tax for another cent of wages
           if(law.le.1982) shares=shares+fedby(63,:)
           rt=alt(law)*(100d0*sharerate(shares,step))/100d0
         endif    
+        if(surtax) rt=1.1d0*rt
 c "Energy Cost Relief Credit" up to a maximum of r100 only                      
 c  in 1981 and 1982                                                             
         costcr = 0.                                                             
@@ -527,8 +567,21 @@ c schedtax is the joint schedule tax on line 10
       pension=d(20)+d(72)
       if(law.ge.2007.and.mst.eq.2) then
           call penalloc(d,pension,55,pent,pens)
-          emin=min(c(205)+pent,c(206)+pens)
-          if(taxinc.gt.timax(law).and.emin.gt.earmax(law)) then                 
+          tqual=c(205)+pent
+          squal=c(206)+pens
+          testti=taxinc
+          testq=min(tqual,squal)
+          if(law.ge.2021) then
+c ND-1 line 22, NDCC 57-38-01.28(4)(a). Schedule SE line 3
+c nets each spouse's businesses. Restore only the losses that
+c sstax floors at zero, leaving positive earnings unchanged.
+             tqual=tqual+min(0d0,d(17)-d(216)+d(211)+d(212))
+             squal=squal+min(0d0,d(216)+d(214)+d(215))
+             testq=wcent(min(tqual,squal),d)
+             testti=wcent(taxinc,d)
+          endif
+          emin=min(tqual,squal)
+          if(testti.gt.timax(law).and.testq.gt.earmax(law)) then
              taxin3=max(0d0,emin-ded(law))
              if(law.le.2008)                                                    
      &  call look(tab01s,taxin3,5,n,tax3,aif(law),0.0d0,rt3,d)               

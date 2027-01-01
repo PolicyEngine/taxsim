@@ -1,0 +1,1 @@
+Arkansas with option 79 and a federal year before 1987: for returns with a net long-term gain, lower overstated tax by allowing state items in 1987–90 under option 51 at 3 (including option 30) and using Arkansas income to limit gifts in 1987–97.

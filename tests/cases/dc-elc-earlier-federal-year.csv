@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,childcare,mortgage,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 4-6: a separate return with a large loss. At the full limit the credit ends at the same cent as before.
+4,2025,9,6,35,2,2,3,207099.98,-105000,3000,0,2,85,0,0,0,0
+5,2025,9,6,35,2,2,3,207100,-105000,3000,0,2,85,0,0,0,0
+6,2025,9,6,35,2,2,3,207100.49,-105000,3000,0,2,85,0,0,0,0

@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,childcare,idtl,opt1,opt1v
+# IRC 21(b)(1), 152(b)(1): no eligible child from 2005. 2012 tax = 2422.50 with or without care.
+1,2012,0,8,40,1,4,25000,3000,2,0,0
+2,2012,0,8,40,1,4,25000,0,2,0,0
+# P.L. 108-311 sections 201, 208: 30% of 3000 = 900 through 2004 here, zero in 2005 even with 2004 state law.
+3,2004,0,8,40,1,4,25000,3000,2,0,0
+4,2005,0,8,40,1,4,25000,3000,2,79,-1
+# 2021: the credit is refundable, but still needs a dependent: 1295.
+5,2021,0,8,40,1,4,25000,3000,2,88,1
+6,2024,0,8,40,1,4,25000,3000,2,0,0
+7,2025,0,8,40,1,4,25000,3000,2,0,0
+# Kentucky's earlier conformity date still requires a dependent.
+9,2012,18,8,40,1,4,25000,3000,2,0,0
+# The year of the federal return decides (option 79). On a return of 2004 the filer has a dependent: New York's credits of 2015 stay, and Oregon's 28% of 1000 of 2021. On one of 2005 they don't.
+10,2004,33,8,22,1,4,24020,2400,2,79,11
+11,2005,33,8,22,1,4,24020,2400,2,79,10
+12,2004,38,8,22,1,4,4200,1000,2,79,17
+13,2005,38,8,22,1,4,4200,1000,2,79,16
+14,2004,16,8,22,1,4,22000,2000,2,79,11
+15,2005,16,8,22,1,4,22000,2000,2,79,10

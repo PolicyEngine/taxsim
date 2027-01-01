@@ -1,0 +1,1 @@
+North Carolina, 1980–1988. Correct personal exemptions, generally raising tax for singles and lowering it for heads of household and one-earner couples. From 1986 use taxable income for the low-income credit and exclude claimed filers. In 1988 allow one credit per couple and none above $30,000 of gross income.

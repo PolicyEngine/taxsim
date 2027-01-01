@@ -154,7 +154,10 @@ c Through 2015 subtract benefits and the direct marker once.
       if(law.le.1988)agi=agi+d(62)+c(235)
 c Social Security Benefits are not taxable in NC                                
       agi=agi-c(79)
-      if(law.le.1986) then                                                      
+c An earlier federal year can still exclude income taxable in
+c 1987-88. Restore it before working out the credit's income tests.
+      if(law.le.1986.or.
+     &   (law.le.1988.and.sep.eq.1.and.d(101).le.1986d0)) then
 c Federal 1981 pooled interest and dividends, even under option 79.
 c Remove the marker from both gross and taxable dividends.
         grossmill=0d0
@@ -230,8 +233,6 @@ c  interest exclusion
             yw=max(0.0d0,yw-savint)
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
-          eh=xmp2(law)                                                          
-          ew=xmp(law)                                                           
           if(d(9).gt.1) then                                                 
             oh=1.                                                               
             ow=1.                                                               
@@ -252,11 +253,22 @@ c  have to figure deductions and exemptions separately
             bh=0.                                                               
             bw=0.                                                               
           endif                                                                 
-c  also divided dependent exemptions                                            
-          ch=nint(d(8)*.5)                                                   
-          cw=d(8)-ch                                                         
-          eh=eh+((oh+bh)*xmp(law))+(ch*xmpc(law))                               
-          ew=ew+((ow+bw)*xmp(law))+(cw*xmpc(law))                               
+c S.L. 1979-801, secs. 48-55, 65. The higher earner claims
+c all children. On equal earnings use the primary filer first.
+          if(law.ge.1980) then
+            if(d(9).eq.1d0.and.
+     &         merge(d(206),d(205),own.ge.spouse).ge.65d0) then
+              oh=0d0
+              ow=1d0
+            endif
+            eh=(2d0+oh+bh)*xmp2(law)+d(8)*xmpc(law)
+            ew=(1d0+ow+bw)*xmp2(law)
+          else
+            ch=nint(d(8)*.5)
+            cw=d(8)-ch
+            eh=xmp2(law)+(oh+bh)*xmp(law)+ch*xmpc(law)
+            ew=xmp(law)+(ow+bw)*xmp(law)+cw*xmpc(law)
+          endif
 c Nobody enters who paid the expenses. Give the spouse with less
 c income half, but no more than the income that the exemption
 c leaves, and the other spouse the rest.
@@ -298,8 +310,13 @@ c Compare totals once. A tie keeps both standard deductions.
             stded=min(.1*max(0.0d0,agi),550.0d0)                                
           endif                                                                 
           deduc=max(stded,xitded)                                               
-          exemp=xmp(law)+(d(9)+d(10))*xmp2(law)+                          
-     &            (d(8)*xmpc(law))               
+c A separate return cannot identify the higher earner.
+          personal=xmp(law)
+          if(law.ge.1980.and.sep.eq.1) then
+            personal=xmp2(law)
+            if(mst.eq.4.or.mst.eq.7) personal=2d0*xmp2(law)
+          endif
+          exemp=personal+(d(9)+d(10))*xmp2(law)+d(8)*xmpc(law)
           delta=filing(mst,20000.,40000.,15000.,20000.)
           taxinc=max(0.0d0,agi-deduc-exemp)                                     
           call look(tab77,taxinc,5,n,statax,1.0d00,0.0d0,rt,d)               
@@ -623,29 +640,67 @@ c Credits
       lcred = 0.                                                                
       hcred = 0.                                                                
       wcred = 0.                                                                
-c first credit to be taken, low income credit through 1988.                     
-      if(law.ge.1986.and.law.le.1988) then                                      
-        if(mst.ne.2)then                                                        
-          lcred=nclow(agi)
+c G.S. 105-151.11. Through 1988 an eligible child was under 15.
+      chcr=0d0
+      if(law.ge.1981.and.law.le.1988) then
+         ncare=min(2,numlt(13,d))
+         if(agevars) ncare=min(2,numlt(15,d))
+         chcr=.07d0*min(ncare*child(law),d(64))
+      endif
+c S.L. 1985-656 sec. 12 uses net taxable income. Keep the AGI
+c test for separate filers. S.L. 1987-1039 sec. 1 combines spouses
+c in 1988 and excludes gross income above $30,000.
+      if(law.ge.1986.and.law.le.1988.and.d(105).eq.0d0) then
+        gross=0d0
+        if(law.eq.1988.and.sep.eq.1) then
+c G.S. 105-141(a). Count gains before losses. Slot 17 includes
+c both spouses, so restore each loss separately.
+          amount=agi-min(0d0,d(17)-d(216))
+     &       -sum(min(0d0,d(211:216)))
+     &       -sum(min(0d0,d([20,21,79,85,86])))
+     &       +max(0d0,d(68))+max(0d0,d(70))-max(c(5),c(6))
+          if(int(extnd(88)).gt.0) then
+            gross=wdollar(amount,d)
+          else
+            gross=wcent(amount,d)
+          endif
+        endif
+        if(gross.gt.30000d0) then
+          lcred=0d0
+        else if(mst.ne.2) then
+          lcred=nclow(merge(agi,taxinc,sep.eq.2))
           statax=max(statax-lcred,0.0d0)                                        
           credit = credit + lcred                                               
-        else if(mst.eq.2)then                                                   
-          hcred=nclow(yh)
+        else if(law.eq.1988) then
+c Claim it on either return or half on each. Choose the smallest
+c balance after the care credit, which only one spouse can use.
+          lcred=nclow(taxinc)
+          best=huge(best)
+          do i=0,2
+            part=.5d0*i*lcred
+            hbal=max(0d0,staxh-part)
+            wbal=max(0d0,staxw-(lcred-part))
+            owed=hbal+wbal-min(chcr,max(hbal,wbal))
+            if(owed.lt.best) then
+              best=owed
+              hcred=part
+              wcred=lcred-part
+            endif
+          enddo
+          staxh=max(0d0,staxh-hcred)
+          staxw=max(0d0,staxw-wcred)
+          credit=credit+lcred
+        else
+          hcred=nclow(taxyh)
           staxh=max(staxh-hcred,0.0d0)                                          
           credit = credit + hcred                                               
-          wcred=nclow(yw)
+          wcred=nclow(taxyw)
           staxw=max(staxw-wcred,0.0d0)                                          
           credit = credit + wcred                                               
         endif                                                                   
       endif
 c G.S. 105-151.11. S.L. 1981-899 through repeal by 2013-316.
-      chcr=0d0
       if(law.ge.1981.and.law.le.1988) then
-c Through 1988 an eligible child was under 15. The exemption
-c split above can leave ch holding only one spouse's share.
-         ncare=min(2,numlt(13,d))
-         if(agevars) ncare=min(2,numlt(15,d))
-         chcr=.07d0*min(ncare*child(law),d(64))
          if(mst.eq.2) chcr=min(chcr,max(staxh,staxw))
       elseif(law.ge.1989.and.law.le.2013.and.c(176).gt.0d0) then
 c S.L. 1989-728 sec. 1.16 requires eligibility under IRC 21.

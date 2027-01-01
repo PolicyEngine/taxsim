@@ -7,6 +7,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,proptax,gssi,pensions,o
 2,2023,21,1,40,0,0,60000,45000,0,0,0,79,-33,2
 # The same couple with Maryland law of 1991 already kept the sales tax.
 3,2023,21,2,40,40,2,90000,70000,0,0,0,79,-32,2
-# D.C. 1980 and Maryland 1986.
+# D.C. 1980, then Maryland 1986. Row 5: 582780.52 - 573623.69 - 7200
+# = 1956.83, so 20 + .03 * 956.83 = 48.70.
 4,2022,9,2,40,45,1,82249.11,69486.45,3720.87,0,0,79,-42,2
 5,2018,21,2,45,45,7,582780.52,569347.76,2000,0,0,79,-32,2

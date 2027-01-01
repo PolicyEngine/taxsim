@@ -515,6 +515,7 @@ c on the age route so age and count routes agree.
         else
            nkid=nfedctc(d)
         endif
+        if(d(105).gt.0d0.and.d(101).ge.2005d0) nkid=0
         if(law.ge.2018.and.law.le.2021) then
 c Recalculate only the child chart income, leaving Schedule A
 c alone. Round once after including taxable benefits.
@@ -735,6 +736,7 @@ c form.
            if(gone) chld=0d0
         endif
 c The child tax credit is nonrefundable.
+        if(d(105).gt.0d0.and.d(101).ge.2005d0) chld=0d0
         chld=min(statax,chld)
         statax = max(0.0d0,statax-chld)                                         
         credit = credit + chld                                                  
@@ -859,6 +861,7 @@ c Under option 79, apply the selected NC year's federal age rule.
       else
          nkid=nfedctc(d)
       endif
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nkid=0
       chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       rt=rt14(law)

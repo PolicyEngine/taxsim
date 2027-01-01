@@ -520,11 +520,20 @@ c The dividend marker can lift taxable benefits over a half dollar.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       if(int(extnd(88)).eq.1) then
-c MO-1040 lines 5-7. Remove the shared dummy dividend before
-c rounding each income to dollars. Round 7Y up at half a point
+c MO-1040 lines 5-7. Share the dummy dividend, but remove its
+c effect on taxable benefits from their owner as in mosplit.
+         flate=stflate(d)
+         off=agimill(int(d(101)))/flate
+         law=int(d(101))+int(extnd(79))
+         iage=55
+         if(law.ge.2007.and.law.le.2023.and.
+     &      max(d(205),d(206)).ge.62d0) iage=62
+         call benalloc(d,divown-off,iage,yt,st)
+c Keep whole dollars in the return's year. Dividing both by
+c flate again can put 7Y just below a half point. Round it up
 c (97.5 becomes 98) and use the balance for 7S. A loss gets 0%.
-         y=max(0d0,wdollar(agit-divown/2,d))
-         s=max(0d0,wdollar(agis-divown/2,d))
+         y=max(0d0,anint(rndup((agit-off/2-yt)*flate)))
+         s=max(0d0,anint(rndup((agis-off/2-st)*flate)))
          pct=0d0
          if(y+s.gt.0d0) pct=anint(100*y/(y+s))
          dedt=dedtot*pct/100
@@ -570,7 +579,7 @@ c there is no exemption and splitagi's rule stays.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision upper(1977:1997),lower(1977:1997)
       logical in
-      dimension share(2018:2025),work(255)
+      dimension share(2018:2025),work(255),w(6)
       data share/.05d0,3*.10d0,.15d0,3*.20d0/
       data upper/2*7500,8500,9000,9500,2*10000,11000,11500,12000,
      &           12500,13000,13500,14000,14500,6*15000/
@@ -632,10 +641,10 @@ c Each business has a Schedule C. Only the S corporation part of E
 c qualifies.
          claim=bizp+bizs
          if(law.ge.2018.and.int(extnd(88)).eq.1) then
-            cs=wdollar(work(216),d)+wdollar(work(214),d)
-     &         +wdollar(work(215),d)
-            cp=wdollar(work(17)-work(216),d)+wdollar(work(211),d)
-     &         +wdollar(work(212),d)
+c MO-PTS through 2025 uses the same unscaled profits as AGI.
+            call cprofits(d,w)
+            cp=sum([(wdollar(w(k),d),k=1,3)])
+            cs=sum([(wdollar(w(k),d),k=4,6)])
             corp=wdollar(work(213),d)
             pass=corp
             if(d(2).eq.2) pass=corp/2

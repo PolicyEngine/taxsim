@@ -296,7 +296,13 @@ c qualifying income
          endif                                                                  
 c State Tax Declaration Phaseout                                                
          tx=0                                                                   
-         if(xitded.gt.stded) then                                               
+c TC-40 line 5 adds back only the state tax actually deducted.
+c Use the federal proration once on the 2001 worksheet return.
+         if(law.eq.2001.and.d(101).eq.2001d0.and.
+     &      d(105).gt.0d0) then
+            xitded=max(0d0,c(24)*c(26)-utline14(d,c,law))
+            deduc=max(xitded,stded)
+         elseif(xitded.gt.stded) then
             if(law.ge.1993) then                                                
                ag=max(0.0d0,c(2))                                          
                xlin4=max(0.0d0,d(49)-.075*ag)                                

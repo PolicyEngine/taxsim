@@ -191,9 +191,13 @@ c through statax so Maine does not remove the marker twice.
              ispuf=waspuf
 c Use the clean pass only to award the credit. Keep both ends
 c of a taxable marginal step on the same federal inputs.
-             if(recheck.and.fed(74).ne.0d0) then
-                st=mestate
-                fed(74)=original
+c Refundable care can leave negative tax after the credit.
+c Keep the clean pass if it saves more than half a cent.
+             if(recheck) then
+                if(original-fed(74).le..005d0) then
+                   st=mestate
+                   fed(74)=original
+                endif
              endif
              sttax=fed(74)
              eldallow=fed(240)

@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,charcash,opt1,opt1v,idtl
+# 2012 single deducts the gift and tax T. T = 2266 + .079*(47960-T-36000).
+# (2266 + .079*11960)/1.079 = 2975.76.
+1,2012,12,1,40,0,51000,2000,88,1,2
+# Joint uses its own base. (2707 + .076*(62000-2080-6000-48000))/1.076
+# gives 2933.94 after deducting the tax itself.
+2,2012,12,2,40,40,62000,6000,88,1,2

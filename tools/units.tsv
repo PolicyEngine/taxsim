@@ -28,6 +28,7 @@ altax	01al.for
 aktax	02ak.for
 azband	03az.for
 azctc	03az.for
+azptc	03az.for
 azrates	03az.for
 aztax	03az.for
 aztax23	03az.for
@@ -120,6 +121,7 @@ hidepstd	12hi.for
 hifagi	12hi.for
 higift	12hi.for
 hiitems	12hi.for
+hilook	12hi.for
 hirentok	12hi.for
 hitax	12hi.for
 hitax23	12hi.for
@@ -142,6 +144,7 @@ iatax	16ia.for
 iatax23	16ia.for
 iatax77	16ia.for
 uitaxed	16ia.for
+ksded	17ks.for
 kshome	17ks.for
 safesr	17ks.for
 kshinc	17ks.for

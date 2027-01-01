@@ -2398,14 +2398,14 @@ c 290.091(a): half of the net capital gain is the preference, in
 c place of the federal 60 percent deduction. Nothing else changes.
 c The 1981 text names the code of 1980, so the rate cut and the
 c gain ceiling of August 1981 stay out.
-               altbase=c(69)-.1d0*c(7)/.6d0
+               gain=c(7)/.6d0+max(0d0,d(18))
+               altbase=c(69)-.1d0*gain
                regular=c(28)
                if(law.eq.1981) regular=regular/.9875d0
 c Use the actual credit after restoring the 1981 rate.
 c IRC 55(c): omit adjusted deductions and all gain from
 c the credit base. Only 40 percent of gain entered AGI.
                regular=regular-c(58)
-               gain=c(7)/.6d0+max(0d0,d(18))
                crbase=c(2)-c(83)-c(80)-c(3)-.4d0*gain
                crlimit=amt79(crbase,sep,ifed)
                amtcr=min(crlimit,max(0d0,c(58)-d(34)))

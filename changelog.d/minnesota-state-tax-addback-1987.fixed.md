@@ -1,0 +1,1 @@
+Minnesota overstated 1987 tax for federal itemizers whose deductions other than state income tax fell below their standard deduction. The state now adds back only the income tax that increased their deduction.

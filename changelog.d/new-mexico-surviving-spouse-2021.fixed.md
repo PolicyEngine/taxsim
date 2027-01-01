@@ -1,0 +1,1 @@
+New Mexico 2021: surviving spouses who itemize now use the joint standard deduction on PIT-1 line 10. The smaller head-of-household deduction made some of them add back too much state income tax and pay too much.

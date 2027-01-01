@@ -533,7 +533,7 @@ c takes all of Schedule A line 5 back.
          if(in(law,2011,2020)) fsded=couldstd
          if(in(law,2011,2017)) fsded=max(0d0,couldstd+extnd(75))
          if(law.eq.2021) then
-            m = int(d(2))
+            m = mstsurv(mst)
 c PIT-1 line 10 uses the standard deduction before itemizing.
 c https://realfile.tax.newmexico.gov/2021pit-1-ins.pdf#page=23
 c https://www.irs.gov/pub/irs-prior/p929--2021.pdf#page=7
@@ -542,7 +542,7 @@ c https://www.irs.gov/pub/irs-prior/p929--2021.pdf#page=7
             else if(d(105).gt.0d0) then
 c The federal worksheet caps the basic amount before adding age.
                fsded = c(244)
-            else if(m.eq.2) then
+            else if(m.eq.2.or.m.eq.5) then
                fsded = 25100.d0 + nold * 1350.d0
             else if(m.eq.4) then
                fsded = 18800.d0 + nold * 1700.d0

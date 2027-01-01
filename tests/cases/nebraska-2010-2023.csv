@@ -198,7 +198,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # 2016 single, age 67. 6300 + 1550 = 7850.
 165,2016,28,1,67,0,0,0,0,0,0,5000,90000,0,2,0,0,0,0
 166,2016,28,1,67,0,0,0,0,0,0,5000,90000,0,2,88,1,0,0
-# 2012 separate return, 5950.
+# 2012 separate itemizer. Only 2000 interest comes off, leaving 98000.
 167,2012,28,6,45,0,0,0,100000,0,0,2000,0,0,2,0,0,0,0
 168,2012,28,6,45,0,0,0,100000,0,0,2000,0,0,2,88,1,0,0
 # Control. 2014 joint with 20000 of mortgage interest, over the 12400 standard deduction.
@@ -212,7 +212,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # The same in 2012, joint. 20000 + 602.11 of sales tax beats 11900.
 175,2012,28,2,45,45,0,0,42000,0,0,20000,0,0,2,0,0,0,0
 176,2012,28,2,45,45,0,0,42000,0,0,20000,0,0,2,88,1,0,0
-# Option 79. 2012 state law on a 1996 federal return. The smaller amount is the federal 4000.
+# Option 79. Both 2012 amounts are 5950, leaving 74050 taxable.
 177,1996,28,1,45,0,0,0,80000,0,0,2500,0,0,2,0,0,79,16
 178,1996,28,1,45,0,0,0,80000,0,0,2500,0,0,2,88,1,79,16
 # Option 79. 2017 state law on a 2020 federal return. The smaller amount is the state 6350, not 12400.
@@ -266,13 +266,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # Option 79. 2017 law on a 2020 return, 6350, not 12400.
 211,2020,28,1,45,0,0,0,50000,0,0,0,0,0,2,0,0,79,-3
 212,2020,28,1,45,0,0,0,50000,0,0,0,0,0,2,88,1,79,-3
-# Option 79. 2004 law on a 2010 return, 4860, not 5700.
+# Option 79. 2004 law on a 2010 return, min(4850,4860) = 4850.
 213,2010,28,1,45,0,0,0,50000,0,0,0,0,0,2,0,0,79,-6
 214,2010,28,1,45,0,0,0,50000,0,0,0,0,0,2,88,1,79,-6
 # Option 79. 2003 law on a 2017 return, 67. 4750 + 1150 = 5900, so 6100 of mortgage interest counts.
 215,2017,28,1,67,0,0,0,0,0,0,6100,90000,0,2,0,0,79,-14
 216,2017,28,1,67,0,0,0,0,0,0,6100,90000,0,2,88,1,79,-14
-# Option 79. 2005 law on a 1998 joint return. The federal 7100 is the smaller.
+# Option 79. 2005 law on a 1998 joint return, min(10000,8320) = 8320.
 217,1998,28,2,45,45,0,0,60000,0,0,0,0,0,2,0,0,79,7
 218,1998,28,2,45,45,0,0,60000,0,0,0,0,0,2,88,1,79,7
 # 1040N takes whole dollars under option 88. 2021 income of 44460.25 is 44460, at the limit.
@@ -302,7 +302,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,charcash,mortgage,p
 # 2004 joint, 2000 over 119000. Option 88 takes $5 from each of two credits.
 235,2004,28,2,45,45,0,0,121000,0,0,0,0,0,2,0,0,0,0
 236,2004,28,2,45,45,0,0,121000,0,0,0,0,0,2,88,1,0,0
-# Separate filers have half the joint limit, 53500, but the same 5000. 91 - 5*5 = 66. Tax 4512.52 - 66 = 4446.52.
+# Separate filers have half the joint limit, 53500, but the same 5000. 91 - 5*5 = 66. Tax 4664.32 - 66 = 4598.32.
 237,2000,28,6,45,0,0,0,78500,0,0,0,0,0,2,0,0,0,0
 238,2000,28,6,45,0,0,0,78500,0,0,0,0,0,2,88,1,0,0
 # 2000 separate with a child, 35500 over. 91 - 35.50 = 55.50 for each of two.

@@ -19,6 +19,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,dividends,in
 23,1978,50,2,70,70,0,0,0,0,0,7300,0,0,0,0,0,0,0,2,0,0,0,0
 24,1978,50,2,70,70,0,0,0,0,0,7300,0,0,0,0,0,0,0,2,88,1,0,0
 25,1978,50,2,70,70,4,4,6,8,10,7300,0,0,0,0,0,0,0,2,0,0,0,0
-# Carbon P1 #1: OR 1983 exact $20,000 federal AGI with taxable dividends matches intrec control ($35 preference tax, no double divmill strip).
+# OR 1983 at $20,000 federal AGI. The excluded $100 adds $1.50 to the interest control's $35 preference tax.
 41,1983,38,1,40,0,0,0,0,0,0,15800,300,0,0,0,0,0,10000,2,91,1,0,0
 42,1983,38,1,40,0,0,0,0,0,0,15800,0,200,0,0,0,0,10000,2,91,1,0,0

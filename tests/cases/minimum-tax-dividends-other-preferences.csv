@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,dividends,ltcg,mtr,idtl
+# Form 6251 restores $200. (231327 - 40000) / 5 = 38265.4000.
+# An extra cent of other preferences leaves the dividend intact, rate 20%.
+1,1984,44,2,35,36,0,327,231000,81,2
+# Oregon taxes the extra $80 at 1.5%, adding 1.2000 before credits.
+2,1983,38,1,40,0,30000,80,10000,81,2
+3,1985,38,1,40,0,30000,80,10000,81,2

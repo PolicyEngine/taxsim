@@ -1323,8 +1323,9 @@ c the regular tax (1984 Form 6251, instructions for line 2).
          endif                                                                  
          c169=abs(d(68))+abs(d(70))+abs(d(18))+abs(d(81))
          pref = capded+d(81)+(1.-caprat)*max(0.0d0,d(18))                 
-         if(fullcg.lt.0) pref = fullcg-capgn+d(81)+                          
-     & (1.-caprat)*max(0.0d0,d(18))                                          
+c AGI already includes the allowed loss. Form 6251 line 4a
+c restores the dividend exclusion.
+         if(lawyr.le.1986) pref = pref+(max(0d0,div)-divall)
          alminy = max(0.0d0,agi-prfded+pref)                                    
          almtax = .2*max(0.0d0,alminy-offset)                                   
          if(almtax.gt.0) almrat=.2d0                                            

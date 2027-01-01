@@ -309,7 +309,11 @@ c In 1979-82 Form 6251 already subtracts regular tax and
 c Form 4625. Use the federal year's two net amounts once.
       if(in(law,1977,1982).and.in(int(d(101)),1977,1982)) then
          amt=.15d0*(c(63)+c(70))
-      elseif(law.le.1985) then
+c Section 5203 through 1985 takes 15% of net federal AMT.
+c Form 6251 already deducted regular tax from tentative tax.
+      elseif(in(law,1983,1985)) then
+         amt=.15d0*c(70)
+      elseif(law.le.1982) then
          if(c(70).gt.0d0) amt=.15d0*max(0d0,c(70)-c(28))
       elseif(law.le.2011.and.extnd(50).le.0d0) then
          amt=max(0d0,meminimum()-statax)

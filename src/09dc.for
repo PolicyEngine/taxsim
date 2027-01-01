@@ -440,7 +440,7 @@ c Total only, even if the file has both individual columns.
             if(in(law,1982,1989).and.xa(21).gt.0d0.and.
      &         xa(35).eq.0d0.and.xa(36).eq.0d0) v(180)=c(78)/2d0
          endif
-         if(in(law,1982,2017).and.fullxm.gt.0d0) then
+         if(law.le.2017.and.fullxm.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents are. Pool them with
 c the line f deduction when both columns keep the same share.

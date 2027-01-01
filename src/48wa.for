@@ -11,6 +11,7 @@ c Personal income tax repealed in 1980 after the oil boom.
      & earncr,eicf,earned,taxinc,cgtax      
       dimension d(255),c(255)               
       logical in,eicok
+      double precision q(255)
       dimension wftca(0:3,2,2022:last),wftcm(0:3,2022:last)
       dimension std(2022:last)
       dimension iern(6)
@@ -44,7 +45,8 @@ c https://revenue.iowa.gov/media/4099
 c WAC 458-20-285(4) requires federal EITC eligibility.
 c https://github.com/PolicyEngine/policyengine-us/issues/7398
       earned=0
-      ndep=min(int(d(225)),3)
+      call stateeicdata(d,law,q)
+      ndep=min(int(q(225)),3)
       mst=int(d(7))
 c The WFTC income limit (eicok below) must not skip the capital gains
 c tax (RCW 82.87.040) or leave statax unset from the previous record.
@@ -71,7 +73,7 @@ c Like the federal test, allow investment income at the limit.
       if(eicok) then
 c Either spouse can satisfy the age test on a joint return.
 c Signed joint earned income determines federal EITC eligibility.
-         call eicage(law,d,eicf)
+         call eicage(law,q,eicf)
          earned=sum(d(iern))-.5d0*c(175)
 c The federal EIC table starts at $1. Allow for cancellation in
 c earnings (including the split wage step), preserving $.001 gaps

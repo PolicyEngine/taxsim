@@ -1,0 +1,1 @@
+Federal itemizers in 2021–2025: the general sales tax estimate now stops rising when the average estimate reaches the last IRS table row. At high incomes the estimate could make the deduction too large and federal tax too low.

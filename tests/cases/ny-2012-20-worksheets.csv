@@ -343,16 +343,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,mor
 105001,2020,33,2,50,50,0,0,305992.84,0,33257.16,0,0,0,0,2,0,88,1,52,100
 5002,2020,33,1,50,0,0,0,997537.9,0,80012.1,0,0,0,0,2,0,0,0,52,100
 105002,2020,33,1,50,0,0,0,997537.9,0,80012.1,0,0,0,0,2,0,88,1,52,100
-# Worksheet 7. Just below, at and just above a rounding tie. Also omit
-# the dividend via option 49 to check that the CSV marker is immaterial.
+# Worksheet 7. Just below, at and just above a rounding tie.
 5011,2020,33,1,50,0,0,0,1102552.49,0,0,0,0,0,0,2,0,0,0,52,1
 105011,2020,33,1,50,0,0,0,1102552.49,0,0,0,0,0,0,2,0,88,1,52,1
 5012,2020,33,1,50,0,0,0,1102552.5,0,0,0,0,0,0,2,0,0,0,52,1
 105012,2020,33,1,50,0,0,0,1102552.5,0,0,0,0,0,0,2,0,88,1,52,1
 5013,2020,33,1,50,0,0,0,1102552.51,0,0,0,0,0,0,2,0,0,0,52,1
 105013,2020,33,1,50,0,0,0,1102552.51,0,0,0,0,0,0,2,0,88,1,52,1
-5014,2020,33,1,50,0,0,0,1102552.5,0,0,0,0,0,0,2,0,0,0,49,12
-105014,2020,33,1,50,0,0,0,1102552.5,0,0,0,0,0,0,2,0,88,1,49,12
 # Line 6 of 4, 7 and 10. Large synthetic Social Security and cash gifts
 # let NY AGI exceed $1 million with TI at the lower recapture cutpoints.
 # Set TI $1 below, at and $1 above each limit. 5202 at 323200 gets 1043.

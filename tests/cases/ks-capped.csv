@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage,opt1,opt1v,idtl
+# Federal 2024 Schedule A caps taxes at 10000. Kansas 2008
+# removes only the income tax left after property tax, 0 then 2000.
+# D = 25788 + min(property,10000). Taxable = 362729.52 - D - 2250.
+# 1462.50 + .0645 x (324691.52 - 30000) = 20470.10.
+1,2024,17,1,50,362729.52,15429,25788,79,-16,2
+# Losing 2000 of deduction adds 129.00, giving 20599.10.
+2,2024,17,1,50,362729.52,8000,25788,79,-16,2

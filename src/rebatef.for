@@ -22,7 +22,9 @@ c calculation resets /newshr/ and /calc/ before using them again.
       implicit double precision(a-h,o-z)
       dimension d(255),q(255),saved(0:100)
       common/xcom/x(55)
-      double precision ages(10)
+      double precision oldx(55),oldf(255),olds(25),oldfica(31)
+      double precision item(255),fitm(255)
+      common/ssa/ficavars(31)
       common/newshr/f(255)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -79,19 +81,39 @@ c Subtracting a year from both sides preserves that test.
          q(101)=2023d0
          q(103)=2023d0
          q(50)=0d0
-         if(i51.eq.1) q(4)=-2d0
-         if(i51.eq.2) q(4)=-1d0
          saved=extnd
+         oldx=x
+         oldf=f
+         olds=s
+         oldfica=ficavars
          extnd(21)=0d0
          extnd(79)=0d0
-c Settle Schedule A with 2023 state tax. Leave the federal
-c deduction test in charge unless option 51 forces a choice.
-         ages=x(43:52)
          if(agevars) x(43:52)=q(243:252)
+c As in tcalc, keep expenses for IT-196 on both trials.
+c Option 51=3 leaves the larger deduction to the federal return.
+         if(i51.eq.0) then
+            item=q
+            item(4)=-1d0
+            call tcalc2(item,2023,0d0)
+            fitm=f
+         endif
+         if(i51.eq.0.or.i51.eq.1) q(4)=-2d0
+         if(i51.eq.2) q(4)=-1d0
          call tcalc2(q,2023,0d0)
-         x(43:52)=ages
+c The standard trial stays standard in New York in 2023
+c and wins a tie on combined federal and state tax.
+         if(i51.eq.0) then
+            if(fitm(1)+fitm(74).lt.f(1)+f(74)) then
+               q=item
+               f=fitm
+            endif
+         endif
+         x=oldx
          call nyctc18(q,f,2023,ctc,nchild)
          call nychildpay(q,f,2023,ctc,paid)
+         f=oldf
+         s=olds
+         ficavars=oldfica
          extnd=saved
          return
       endif
@@ -190,7 +212,7 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
 c In 2021 the federal child credit also counted children of 17.
             if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
-            replay=int(extnd(88)).le.0
+            replay=.true.
             band=0d0
             call tcalc2(q,iy,0d0)
             replay=.false.

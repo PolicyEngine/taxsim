@@ -43,6 +43,7 @@ c Preserve the actual trial increment separately from the sum.
       common/dindiv/data(255)
       common/data51/d51
       common/xcom/x(55)
+      common/oneage/lone
       double precision csvrow(nx+1)
       double precision childage(43:52),filerage
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -159,6 +160,15 @@ c Head of Household is determined way below.
          write(*,*) 'Bad mstat',x(4),"x=",x
          stop 4
       endif
+c If a joint return gives one age, both spouses count as that old.
+c The couple's pension stays with the spouse whose age is given.
+      lone=0
+      if(x(4).eq.2) then
+         if(x(5).gt.0.and.x(6).le.0) lone=1
+         if(x(6).gt.0.and.x(5).le.0) lone=2
+         if(x(5).le.0) x(5)=x(6)
+         if(x(6).le.0) x(6)=x(5)
+      endif
       data(9) = 0.
       if(x(5).ge.65) data(9) = 1.d0
       if(x(6).ge.65) data(9) = data(9) + 1.d0
@@ -222,8 +232,8 @@ c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          childage=x(43:52)
 c IRC 152(c)(3) from 2009: younger than either joint filer.
-c Skip the test if either required age is missing (d(206) may
-c already contain a default for the spouse).
+c Skip the test if either required age is missing. On a joint return
+c with one age the other was filled in above.
          if(lawyr.ge.2009.and.x(5).gt.0.and.
      &      (x(4).ne.2.or.x(6).gt.0)) then
             filerage=x(5)

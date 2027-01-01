@@ -627,6 +627,7 @@ c numerator with the half point in dollars, then round ties up.
       implicit double precision(a-h,o-z)
       double precision nygift
 
+      common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -766,7 +767,8 @@ c ages <59.5 receive $0.)
       olds=mst.eq.2.and.d(206).ge.59.5d0
       pension=max(0d0,d(20)+d(72))
       pensub=0d0
-      if(oldt.and.olds) then
+c If only one age was given, the pension is that spouse's.
+      if(oldt.and.olds.and.lone.eq.0) then
          pensub=min(pension,40000d0)
       elseif(oldt.or.olds) then
          pensub=min(pension,20000d0)
@@ -1102,18 +1104,13 @@ c 2021 NYS eic for individuals with No Qualifying Children
       earncr = max(0.0d0,.3d0*eitc-min(hcred,max(0d0,taxbc)))
 
 c Child and Dependent Care Credit
-c IT-216 line 13: decimal from the NYS child and dependent care
-c credit limitation table (the table includes the 606(c)(1-b)
-c factors, so no further multiplier is applied)
-      percen=pnycdc(agi)
-c The table jumps at multiples of $5,000, which end their bands.
-c With option 88 use whole-dollar income, as on the form.
-      agix=wcent(agi-agimill(int(d(101))),d)
+c IT-216 line 13 uses NY AGI, in whole dollars on the form.
+      agix=wcent(base,d)
       if(int(extnd(88)).eq.1) then
-         agix=rcare
-         percen=pnycdc(agix)
+         percen=care216(rcare)
+      else
+         percen=pnycdc(base,agix)
       endif
-      if(mod(agix,5000d0).eq.0d0) percen=pnycdc(agix-1d-6)
       num=numlt(13,d)
       if(num.eq.0) then 
          chcrlim=0
@@ -1130,7 +1127,16 @@ c With option 88 use whole-dollar income, as on the form.
       endif
 c IT-216 lines 6-8 allow more than the federal two-person cap.
       expense=min(chcrlim,c(254))
-      chcr = c(73)*expense*percen
+c IT-216 line 10 uses the ordinary section 21 rate even when
+c option 79 pairs this state law with federal 2021.
+      carerate=c(73)
+      if(int(d(101)).eq.2021) then
+         fcagi=c(2)
+         if(int(extnd(88)).eq.1) fcagi=wcent(fcagi,d)
+         phaseout=.01d0*ceil((fcagi-15000d0)/2000d0)
+         carerate=max(.20d0,min(.35d0,.35d0-phaseout))
+      endif
+      chcr=carerate*expense*percen
       if(mst.eq.6) chcr=0
 c IT-216 follows eligibility for the federal credit.
       if(d(105).gt.0d0.and.int(d(101)).ge.2005) chcr=0
@@ -1477,34 +1483,67 @@ c          write(*,*)3,rated*100,brkd,save
        stop
        end
 
-      double precision function pnycdc(agi)
-c IT-216 (2018-2025) line 13, "New York State child and dependent
-c care credit limitation table" in the instructions: $25,000 or
-c less 1.100; 25,000-40,000 falls to 1.001; 40,000-50,000 1.000;
-c 50,000-55,000 1.162 to 0.863; 55,000-60,000 0.927 to 0.601;
-c 60,000-65,000 1.070 to 0.476; 65,000-150,000 0.600; over
-c 150,000 0.200. Linear between the nodes (the table uses $200
-c steps).
-      implicit double precision(a-h,o-z)
-      dimension chcra(3,10)
-      data chcra/
-     & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
-     & 40000,1.033,1.000,  50000,1.000,1.000,
-     & 55000,1.162,0.863,  60000,0.927,0.601,
-     & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
-      do index=1,10
-         ii=index
-         if(agi.lt.chcra(1,index)) exit
-      enddo
-      if(ii.eq.1) then
-         pnycdc=1.1
-      elseif(ii.eq.10) then
-         pnycdc=.2
+      double precision function care216(income)
+c IT-216 line 13, NYS limitation table, 2018-2025. The caller
+c supplies whole dollars. Each $200 row includes its upper end.
+c Store printed thousandths, including the jumps at 55 and 60k.
+      implicit none
+      double precision income
+      integer low(75),high(75)
+      data low/
+     & 1099,1098,1097,1095,1094,1093,1091,1090,1089,1087,
+     & 1086,1085,1083,1082,1081,1079,1078,1077,1075,1074,
+     & 1073,1071,1070,1069,1067,1066,1065,1063,1062,1061,
+     & 1059,1058,1057,1055,1054,1053,1051,1050,1049,1047,
+     & 1046,1045,1043,1042,1041,1039,1038,1037,1035,1034,
+     & 1033,1031,1030,1029,1027,1026,1025,1023,1022,1021,
+     & 1019,1018,1017,1015,1014,1013,1011,1010,1009,1007,
+     & 1006,1005,1003,1002,1001/
+      data high/
+     & 1162,1150,1137,1125,1112,1099,1088,1075,1062,1050,
+     & 1037,1025,1013,1000, 987, 975, 963, 950, 938, 925,
+     &  912, 901, 888, 875, 863,
+     &  927, 913, 900, 886, 872, 859, 845, 831, 819, 805,
+     &  791, 778, 764, 750, 737, 723, 709, 696, 682, 668,
+     &  656, 642, 628, 615, 601,
+     & 1070,1047,1022, 996, 973, 947, 922, 899, 873, 848,
+     &  824, 799, 773, 750, 724, 699, 676, 650, 625, 601,
+     &  576, 550, 527, 502, 476/
+      if(income.le.25000d0) then
+         care216=1.1d0
+      elseif(income.le.40000d0) then
+         care216=low(1+(int(income)-25001)/200)/1000d0
+      elseif(income.le.50000d0) then
+         care216=1d0
+      elseif(income.le.65000d0) then
+         care216=high(1+(int(income)-50001)/200)/1000d0
+      elseif(income.le.150000d0) then
+         care216=.6d0
       else
-         range=chcra(1,ii)-chcra(1,ii-1)
-         delta=chcra(2,ii)-chcra(3,ii)
-         excess=agi-chcra(1,ii-1)
-         pnycdc=chcra(2,ii)-excess*delta/range
+         care216=.2d0
+      endif
+      end
+
+      double precision function pnycdc(agi,limitagi)
+c NY Tax Law 606(c)(1-a) from 2018 includes each lower limit.
+c Compare cents at the limits and use unrounded AGI on slopes.
+      implicit none
+      double precision agi,limitagi,share
+      if(limitagi.lt.50000d0) then
+         pnycdc=1d0+min(15000d0,max(0d0,40000d0-agi))/150000d0
+      elseif(limitagi.lt.65000d0) then
+         share=1d0-.8d0*(agi-50000d0)/15000d0
+         if(limitagi.lt.55000d0) then
+            pnycdc=share*1.1682d0
+         elseif(limitagi.lt.60000d0) then
+            pnycdc=share*1.2733d0
+         else
+            pnycdc=share*2.322d0
+         endif
+      elseif(limitagi.lt.150000d0) then
+         pnycdc=.6d0
+      else
+         pnycdc=.2d0
       endif
       return
       end

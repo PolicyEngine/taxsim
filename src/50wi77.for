@@ -1,6 +1,7 @@
       subroutine witax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/data51/d51
+      common/oneage/lone
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -478,8 +479,8 @@ c New for 2008: Social Security benefits are not taxable in WI
       if(law.ge.2008) agi = agi - c(79)                                    
 c Form 1 code 26, then Schedule SB line 17. Wis. Stat.
 c 71.05(1)(ae) through 2020 and 71.05(6)(b)54 thereafter.
-c Assume taxable pensions and IRAs qualify and split equally
-c on joint returns. For separate returns assume the other
+c Assume taxable pensions and IRAs qualify. Split only if the
+c owner is unknown. For separate returns assume the other
 c spouse has no income for the combined federal AGI test.
       retded = 0.d0
       rinc = 0.d0
@@ -489,6 +490,8 @@ c spouse has no income for the combined federal AGI test.
          rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
          if(hd(205).ge.65.d0) rinc = rshare
          if(mst.eq.2.and.hd(206).ge.65.d0) rinc = rinc + rshare
+         if(lone.gt.0.and.hd(205).ge.65d0)
+     &      rinc=min(5000d0,max(0d0,hd(20)+hd(72)))
          if(rinc.gt.0.d0) then
 c Form 1 federal AGI includes taxable Social Security. Schedule I
 c line 5 in 2009 refigures IRC 86 after restoring UI. In 2020

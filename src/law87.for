@@ -55,7 +55,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,qomitp,qomits,c200,
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
@@ -252,7 +252,7 @@ c The primary gets the balance of d(82), including any mtr=82 step.
      &        +max(0d0,sui-uithrs(lawyr))
       endif
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
-     &             eblnii,ptbus,ptsst)
+     &             eblnii,ptbus,ptsst,eblshare)
       busraw = d17+schede
       ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
@@ -840,10 +840,24 @@ c each spouse's SE tax by SE income between SSTB and other QBI,
 c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
-        sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
-        sesst=sesst/2d0
+        sessth=0d0
+        sesstw=0d0
+        if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
+        sesst=(sessth+sesstw)/2d0
+c Iowa subtracts these exclusions from each owner's net income.
+c Restore losses disallowed on Form 461, but only the qualifying
+c fraction for a profession. Each spouse owns half the S corp.
+        qomitp=perc*(d(212)-sessth/2d0)
+        qomits=perc*(d(215)-sesstw/2d0)
+        if(eblshare.gt.0d0) then
+           sloss=0d0
+           if(extnd(86).le.0d0) sloss=max(0d0,-d(213))/2d0
+           qomitp=qomitp-eblshare*(sloss+max(0d0,d(216)-d(17))
+     &          +max(0d0,-d(211))+(1d0-perc)*max(0d0,-d(212)))
+           qomits=qomits-eblshare*(sloss+max(0d0,-d(216))
+     &          +max(0d0,-d(214))+(1d0-perc)*max(0d0,-d(215)))
+        endif
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
 c Past the limit each dollar of taxable income adds 20 cents.
@@ -1982,6 +1996,10 @@ c Keep the tentative Schedule R amount for state calculations.
         chcr = min(chcr,avail)                                                  
         avail = max(0.0d0,avail - chcr - elder - d(34))                      
        chcr=max(0d0,chcr)
+      else
+c 2021 Schedule 8812, Credit Limit Worksheet A, line 2.
+c Care is refundable. Reserve foreign tax and Schedule R first.
+         avail=max(0d0,avail-d(34)-elder)
       endif
       if(lawyr.ge.1998)  then                                                   
          edcred = min(avail,edcred)                                             

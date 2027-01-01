@@ -575,6 +575,8 @@ c the nearest dollar, so $4.50 is $5. The refund itself keeps cents.
          ptax=d51
          ptax=min(600d0,ptax+.2d0*d(160))
          if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
+      else if(law.ge.2021) then
+         pcred=safesr(d,c,law)
       endif
 c Kansas food sales tax refund
       fd=0.                                                                     
@@ -737,7 +739,7 @@ c disability or survivor status.
          endif
       endif
 c Only one claim per household. Compare K-40H with the K-40PT
-c already calculated for 2023 onward, as Kansas WebFile does.
+c already calculated for 2021 onward, as Kansas WebFile does.
       if(law.ge.2005) then
          call kshome(d,c,law,refund)
          pcred=max(pcred,refund)
@@ -751,42 +753,36 @@ c and the separate food sales tax refund (gcred) intact.
       endif
       end
 
-      subroutine kshome(d,c,law,refund)
-c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
+      double precision function safesr(d,c,law)
+c Kansas K-40PT lines 3-12. Either spouse must be 65 all year.
       implicit double precision(a-h,o-z)
+      double precision kshinc
+      dimension d(255),c(255),upper(2021:2025)
       common/data51/d51
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),upper(2005:2025)
-      logical whole,isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
-c Line 10, inclusive. Each row starts a five-year period.
-      data upper/
-     & 27000,28000,29100,29700,31300,
-     & 30800,31200,32400,32900,33400,
-     & 34000,34100,34450,35000,35700,
-     & 36300,36600,37750,40500,42600,
-     & 43389/
-      refund=0d0
-      whole=int(extnd(88)).eq.1
-c Lines 11-13. Assume qualifying occupied property, appraised
-c at most $350,000 from 2007. Use tax before itemization trials.
-      paid=d51
-      rent=0d0
-      if(law.le.2012) rent=d(160)
-      if(whole) then
-         paid=dnint(paid)
-         rent=dnint(rent)
-      endif
-      rent=rent*merge(.20d0,.15d0,law.lt.2007)
-      if(whole) rent=dnint(rent)
-      paid=min(paid+rent,merge(600d0,700d0,law.lt.2007))
-      if(paid.le.0d0) return
+      common /psubr/ dummy(13),extnd(0:100)
+      data upper/20900,22000,23700,24500,25380/
+      safesr=0d0
+      if(max(d(205),d(206)).lt.66d0.or.d51.le.0d0) return
+c Household income is K-40H's, with all of Social Security.
+      if(dnint(100d0*kshinc(d,c,law,1d0)).gt.100d0*upper(law)) return
+      safesr=.75d0*d51
+      if(int(extnd(88)).eq.1) safesr=dnint(.75d0*dnint(d51))
+      end
 
-c Lines 4-9. Start before the 2013-16 Kansas business exclusions.
+      double precision function kshinc(d,c,law,share)
+c Kansas household income of K-40H and K-40PT, lines 4-9. They
+c count a different share of Social Security.
+c Start before the 2013-16 Kansas business exclusions.
 c Restore net capital and operating losses allowed in federal AGI
 c and any excluded unemployment. Replace taxable SS with the
-c K-40H share. Use this year's federal EIC for the amount received.
+c form's share. Use this year's federal EIC for the amount received.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      logical whole,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      whole=int(extnd(88)).eq.1
       business=c(239)+c(226)+min(0d0,c(151))
       base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
 c Remove the .001 CSV dividend in the same dollars as federal
@@ -815,9 +811,44 @@ c The dividend offset can also depress a half-dollar EIC.
          ss=dnint(ss)
          aid=dnint(aid)
       endif
-      if(law.ge.2007) ss=.5d0*ss
+      ss=share*ss
       if(whole) ss=dnint(ss)
-      hhy=base+eic+exemptui+ss+aid
+      kshinc=base+eic+exemptui+ss+aid
+      end
+
+      subroutine kshome(d,c,law,refund)
+c Kansas K-40H. Annual forms and assumptions in doc/ks-homestead.md.
+      implicit double precision(a-h,o-z)
+      common/data51/d51
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision kshinc
+      dimension d(255),c(255),upper(2005:2025)
+      logical whole
+c Line 10, inclusive. Each row starts a five-year period.
+      data upper/
+     & 27000,28000,29100,29700,31300,
+     & 30800,31200,32400,32900,33400,
+     & 34000,34100,34450,35000,35700,
+     & 36300,36600,37750,40500,42600,
+     & 43389/
+      refund=0d0
+      whole=int(extnd(88)).eq.1
+c Lines 11-13. Assume qualifying occupied property, appraised
+c at most $350,000 from 2007. Use tax before itemization trials.
+      paid=d51
+      rent=0d0
+      if(law.le.2012) rent=d(160)
+      if(whole) then
+         paid=dnint(paid)
+         rent=dnint(rent)
+      endif
+      rent=rent*merge(.20d0,.15d0,law.lt.2007)
+      if(whole) rent=dnint(rent)
+      paid=min(paid+rent,merge(600d0,700d0,law.lt.2007))
+      if(paid.le.0d0) return
+
+c Lines 4-9. Half of Social Security counts from 2007.
+      hhy=kshinc(d,c,law,merge(.5d0,1d0,law.ge.2007))
 c Compare the combined amount in cents. The sum of several
 c fractional amounts can land just above the inclusive limit.
       if(dnint(100d0*hhy).gt.100d0*upper(law)) return
@@ -878,12 +909,10 @@ c 2024 values from https://klrd.gov/2024/06/18/summary-of-special-session-sb-1/
       dimension tab24(2,2,2,2024:last)
       dimension d(255),c(255)                
       dimension aifstd(2023:last)            
-      dimension hyprc(2023:last)
       double precision fedded,fedtax                                            
       integer sep                                                               
       logical in
       double precision ksded
-      data hyprc/23700d0,24500d0,25380d0/
       data aifstd/1.0d0,1.03d0,1.03/
 
       data tab18/ 15000.0d0, 3.1d0, 30000.0d0, 5.25d0, 1.e20, 5.7d0/            
@@ -980,14 +1009,7 @@ c child care credit
       endif                                                                     
 
 c kstax compares this SAFESR amount with the K-40H claim.
-      pcred=0d0
-c K-40PT lines 3-12 require age 65 all year (66 at year-end).
-c Include federal EIC and compare cents at the inclusive limit,
-c ignoring the .001 dividend.
-      if(max(d(205),d(206)).ge.66d0.and.d51.gt.0d0) then
-         hhy=dnint(100d0*d(159))+dnint(100d0*c(59))
-         if(hhy.le.100d0*hyprc(law)) pcred=.75d0*d51
-      endif
+      pcred=safesr(d,c,law)
 
 c Kansas food sales tax refund                                                  
       fd=0.                                                                     

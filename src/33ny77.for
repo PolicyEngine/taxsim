@@ -480,6 +480,7 @@ c higher midpoint. The first zero bands start at $15,950/$21,900.
       subroutine nytax77(d,c,statax,law,propcr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
+      common/oneage/lone
       common/xcom/x(55)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -894,7 +895,8 @@ c Chapter 103 of the Laws of 1981 first applies in 1982.
       oldt=law.ge.1982.and.d(205).ge.59.5d0
       olds=law.ge.1982.and.mst.eq.2.and.d(206).ge.59.5d0
       pensub=0d0
-      if(oldt.and.olds) then
+c If only one age was given, the pension is that spouse's.
+      if(oldt.and.olds.and.lone.eq.0) then
          pensub=min(pension,40000d0)
       elseif(oldt.or.olds) then
          pensub=min(pension,20000d0)
@@ -1694,10 +1696,12 @@ c down to 1.00 at $40,000, 1.00 to $50,000, down to .20 at $65,000.
                frac=.2d0+.8d0*twn(65000d0-agi,0d0,15000d0)/15000d0
             endif
          else
-c IT-216 line 13: NYS child and dependent care credit limitation table
-            frac=pnycdc(agi)
-c The table jumps at multiples of $5,000, which end their bands.
-            if(mod(agix,5000d0).eq.0d0) frac=pnycdc(agix-1d-6)
+c IT-216 line 13 uses IT-201 income, rounded by line on the form.
+            if(tablemode) then
+               frac=care216(tabagi)
+            else
+               frac=pnycdc(cagi,agix)
+            endif
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0

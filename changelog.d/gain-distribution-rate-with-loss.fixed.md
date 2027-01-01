@@ -1,0 +1,1 @@
+Federal and state, 1979–86: For filers with capital losses, the marginal rate on gain distributions now falls to zero while the loss limit binds and can rise when a distribution reduces a deductible loss.

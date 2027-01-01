@@ -2,7 +2,7 @@
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
-      double precision q(255)
+      double precision q(255),ineic
       logical in
       double precision modagi                                                   
       common/data51/d51
@@ -232,7 +232,8 @@ c separate table stops at two (IC 6-3.1-21-6).
          call stateeicdata(d,law,q)
          ieic=min(2,int(q(225)))
          elig=1d0
-         if(c(59).le.0d0) elig=0d0
+         fedeic=ineic(d,c,law)
+         if(fedeic.le.0d0) elig=0d0
          if(ieic.eq.0.and.d(205)+d(206).gt.0d0.and.
      &      .not.in(int(d(205)+1d0/365d0+1d-5),25,64).and.
      &      (mst.ne.2.or.
@@ -264,7 +265,7 @@ c and modified AGI must each be below the limit before rounding.
          if(law.eq.2021) earncr=.09d0*earncr
 c 2022 Worksheets A and B subtract 10% of federal AMT and
 c limit the result to 10% of the federal credit.
-         if(law.eq.2022) earncr=.10d0*min(c(59),
+         if(law.eq.2022) earncr=.10d0*min(fedeic,
      &                                max(0d0,earncr-c(70)))
       endif
       credit = pcred + ecred + earncr
@@ -290,6 +291,38 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
       statax=statax-rebate
       return                                                                    
       end                                                                       
+      double precision function ineic(d,c,law)
+c Schedule IN-EIC. Test a claimed filer against Indiana's year
+c of IRC 32(c)(1)(B) and 152(d), including on marginal passes.
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),q(255),work(255)
+      logical claimedqc
+      ineic=c(59)
+      iyr=int(d(101))
+      if(d(105).le.0d0.or.iyr.eq.law) return
+      if(claimedqc(d,c,1d0,law)) then
+         ineic=0d0
+         return
+      endif
+      if(ineic.gt.0d0.or.iyr.lt.1991.or.d(225).eq.0d0) return
+      if(.not.claimedqc(d,c,1d0,iyr)) return
+c Check that only the federal claim test denied the credit.
+c Use copies so eicwork leaves federal rates and income intact.
+      q=d
+      q(105)=0d0
+      work=c
+      n=int(q(225))
+      call eicwork(q,work,iyr,c(255),test,rate,n,n,.false.,
+     &             .true.,1d0,.true.,.true.)
+      if(test.le.0d0) return
+      call stateeicdata(d,law,q)
+      n=int(q(225))
+      if(n.eq.0) return
+      q(105)=0d0
+      call eicwork(q,work,law,c(255),ineic,rate,n,n,.false.,
+     &             .true.,1d0,.true.,.true.)
+      end
+
       subroutine intax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -303,6 +336,7 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
 
       subroutine intax23(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
+      double precision ineic
       parameter(last=2025,las=1)
       integer sep                                                               
       logical in
@@ -384,7 +418,7 @@ c Elderly credits for all years
 
 c HEA 1001 sec. 100. Schedule IN-EIC A-1 and A-3 use the
 c federal credit directly from 2023 (no state worksheets).
-      earncr=.10d0*c(59)
+      earncr=.10d0*ineic(d,c,law)
       credit=ecred+earncr
       statax = statax - credit
 

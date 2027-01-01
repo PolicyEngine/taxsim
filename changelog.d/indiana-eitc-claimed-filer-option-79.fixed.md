@@ -1,0 +1,1 @@
+With option 79, Indiana from 2011 now uses its own year's qualifying relative income limit for claimed filers with children. Using the federal year's limit could pay too much or too little earned income credit.

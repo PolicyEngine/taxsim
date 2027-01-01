@@ -401,9 +401,9 @@ c Option 30 leaves only the base pass.
 c Marginal passes keep this answer (see claimedqc).
          qcheld=.false.
          qcbase=claimedqc(data,comnew,1d0,lawyr)
-c California and Maryland test the unperturbed income against
+c California, Indiana and Maryland test unperturbed income against
 c the limit for the state credit, even with option 79.
-         if(istate.eq.5.or.istate.eq.21) then
+         if(istate.eq.5.or.istate.eq.15.or.istate.eq.21) then
             call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
      &                      istlaw,iybase)
             qcstate=claimedqc(data,comnew,1d0,istlaw)

@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 1,2021,37,2,45,45,3,18,15,15,75000,0,0,0,0,2
 # 5% of (2 x 500) = 50. Tax 2560 - 50 = 2510.
 2,2021,37,2,45,45,2,18,20,0,75000,0,0,0,0,2
-# 10% of (28000 - 25100) limits the 500 to 290. Tax 260 - 120 EIC - 14.50 = 125.50.
+# 10% of (28000 - 25100) limits the 500 to 290. Tax 260 - 120 sales tax relief - 14.50 = 125.50.
 3,2021,37,2,45,45,1,20,0,0,28000,0,0,0,0,2
 # Above both the 100000 state ceiling and the federal phaseout. Tax stays 21360.
 4,2021,37,2,45,45,1,18,0,0,450000,0,0,0,0,2

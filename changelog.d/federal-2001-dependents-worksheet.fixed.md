@@ -1,0 +1,1 @@
+Federal 2001: filers claimed as dependents now use the tax worksheet of the Form 1040 instructions, which takes a third off the tax, up to $300. TAXSIM left it out, so their federal tax was too high. State taxes that depend on federal tax follow, and Utah's deduction for state tax takes back only the part that the federal return allowed.

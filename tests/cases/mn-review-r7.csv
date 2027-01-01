@@ -1,8 +1,7 @@
 taxsimid,year,state,mstat,page,depx,age1,pwages,proptax,mortgage,charcash,idtl,mtr,opt1,opt1v,opt2,opt2v
 # 2013 separate standard deduction adjustment is $1,025 (half of $2,050), M1M line 1:
-# 11116: $18,000 - $6,100 - $3,900 + $1,025 = $9,025 -> $482.84; 40508: v36 = $51,025.
+# 11116: $18,000 - $6,100 - $3,900 + $1,025 = $9,025 -> $482.84.
 11116,2013,24,6,40,0,0,18000,0,5075,0,2,85,51,3,0,0
-40508,2013,24,6,40,0,0,60000,1000,1000,0,2,58,51,3,49,51
 # 2019-2023 separate aged-65 standard deduction uses married age increment + $1,200 gift:
 # v34 = 13500, 13700, 13825, 14250, 15275; v36 = 16150, 15950, 15825, 15400, 14375.
 2019,2019,24,6,65,0,0,30000,0,0,1200,2,58,0,0,0,0

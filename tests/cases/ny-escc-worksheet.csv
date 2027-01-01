@@ -23,6 +23,5 @@ taxsimid,year,state,mstat,depx,age1,age2,age3,pwages,intrec,pensions,scorp,psemp
 # Half of $565.18 SE tax qualifies. In 17 the $306 alternative is capped at $189.
 16,2018,33,2,3,3,5,6,0,27912.59,0,0,4000,0,2,51,1
 17,2018,33,2,3,5,6,7,4000,46600,0,0,0,0,2,51,1
-# Nonprop and wages omitted by option 49 stay out of Worksheet C.
+# Nonprop stays out of Worksheet C.
 18,2021,33,2,2,3,5,0,0,0,0,0,0,10000,2,0,0
-19,2021,33,2,2,3,5,0,10000,0,0,0,0,0,2,49,11

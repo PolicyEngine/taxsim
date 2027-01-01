@@ -1,0 +1,1 @@
+Utah’s 2024 child tax credit now counts children ages one through three. TAXSIM also counted babies under one, which could lower state income tax by up to $1,000 per baby. The change applies when individual ages are supplied. Babies still qualify in 2025.

@@ -1,0 +1,1 @@
+Oregon with option 79 projecting to 2026 or later: the Kids Credit falls to zero over $5,000 of income. TAXSIM let that range grow with prices too, but the law indexes only the credit and the income limit. For a family with two young children the credit for 2026 was up to about $63 too high, and more in later years.

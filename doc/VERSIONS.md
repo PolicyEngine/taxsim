@@ -1,23 +1,66 @@
 # Versions and releases
 
 TAXSIM's versions follow [semantic versioning](https://github.com/semver/semver/blob/f99d5485190a47c0863949e7da810a5553e0ed4d/semver.md)
-on the CSV interface, starting at 1.0.0
-([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+on two files: the file of returns people send, now a CSV, and the results file
+they get back ([#257](https://github.com/PolicyEngine/taxsim/issues/257)).
+
+Version 1.0.0 is Daniel Feenberg's program of June 9, 2009, the first of the
+[complete programs NBER archived on its ftp server](https://taxsim.nber.org/old/).
+Older source survives as separate files, and we don't know for certain which
+ones ran together. If we build a program from them, its number will start with
+0, so the numbers from 1.0.0 on stay the same whatever older files turn up.
+
+By the rules below, the version of December 3, 2026 is 74.0.1, and
+[Version numbers of past TAXSIM programs](PAST-VERSIONS.md) lists every version
+in between. Main's source comes from another program of December 3 that takes
+the same inputs and options and gives the same results columns, so its versions
+follow 74.0.1. Main has breaking changes since then, so the next release will be
+75.0.0. The two earlier releases have date tags, `v2026.12.06` and
+`v2026.12.08`, and no version number.
+
+## What raises each number
 
 | Part | We raise it when we |
 |---|---|
-| Major | remove or redefine a column or an option |
+| Major | remove or redefine a column or an option, refuse an input that gave results, or change the layout of the results file |
 | Minor | add an optional column, option, year or state |
-| Patch | correct a calculation |
+| Patch | correct a calculation, or change only a message, the detailed printout, the build stamp or the expiry date |
 
-The date tags, `v2026.12.06` and `v2026.12.08`, predate versioning.
+A version raises only the highest part that any of its changes calls for.
+
+These count as major:
+
+- TAXSIM stops on a value it used to accept, even if only some states or years
+  refuse it, or if the value was probably a mistake.
+- An option goes away, gets a new number, or has no effect in some states or
+  years where it had one.
+- A filing status code or a number of dependents puts the same people in a
+  different filing status or age group.
+- A results column is renamed or moved, or fixed-width results change width.
+- We undo any of these.
+
+These don't:
+
+- A results column adds up different amounts for some states or years, or one
+  credit's age limit changes. These are calculations, so they raise the patch.
+- An option reaches the same result by another calculation, or Congress enacts
+  the law it simulated, so everyone gets that result.
+- Option 30, the comparison with TaxAct, changes what it calculates. Turning it
+  on in another way, or having it override another option, is major.
+- We add or remove something the code shows to be an accident, such as a
+  debugging line or a stray comma.
+- The build stamp or release that names the last column changes its text, its
+  format or its place at the end of the results.
+- An option value that the instructions never gave changes its effect.
+- Only the detailed printout, a message or the expiry date changes.
 
 ## How the next version is worked out
 
 Each change adds a [changelog fragment](../changelog.d/README.md) that says
 which part it raises. `tools/version.py` reads the fragments added since
 the last release and gives the next version; with none added, it gives
-none. The last release is the highest `vX.Y.Z` tag on an earlier commit in
+none. The count starts at the last release's number, or at 74.0.1 if that's
+higher. The last release is the highest `vX.Y.Z` tag on an earlier commit in
 the history. A tag on the commit itself doesn't count, so a commit just
 tagged still gives that tag's version. A release's fragments stay as they
 were.
@@ -61,7 +104,7 @@ new run before you merge.
 
 The notes compare `tests/expected` with the last release. Before the first
 release, or when the last release holds no `tests/expected`, they compare
-with the latest date tag that has one and no `changelog.d`, now
+with the latest date tag that has one and no changelog fragment, now
 `v2026.12.08`. With neither, the script still checks the case files.
 
 For some cases, `tests/expected` holds one checksum of all the results, in a
@@ -83,9 +126,9 @@ such names can read alike there; `moved-rows.csv` keeps the exact names.
 ## Making a release
 
 1. Read the next version in the latest `version` run on main.
-2. Tag that commit with a lower-case `v` and the version, such as `v1.0.0`,
-   or a lower-case pre-release of it, such as `v1.0.0-rc.1`. Use at most 32
-   characters after the `v`.
+2. Tag that commit with a lower-case `v` and the version, such as `v75.0.0`,
+   or a lower-case pre-release of it, such as `v75.0.0-rc.1`, with no other
+   hyphen. Use at most 32 characters after the `v`.
 3. After the run finishes, check the Releases page.
 4. Unless the tag is a pre-release, update the branch of each open pull request
    that edits a fragment already on main: merge main into it, or press "Update
@@ -163,6 +206,13 @@ The executable also holds one build stamp, the one in `src/cdates.for`,
 since policyengine-taxsim rejects an executable that holds none or several.
 On every platform, CI runs `tools/check_build.sh`, which checks the probe's
 three lines and the stamp.
+
+A results file says which version made it. In a release, the last column is
+named after the version, with `_` for each `.` and `-`: `taxsim_75_0_0` for
+75.0.0 and `taxsim_75_0_0_rc_1` for 75.0.0-rc.1. In any other build it has the
+build stamp's name, such as `cd2026120313`. A pre-release holds no other
+hyphen, so no two releases share a name. When parameters are given, their first
+80 characters follow the name. [tests/last_column.py](../tests/last_column.py) checks this.
 
 [tests/test_version.py](../tests/test_version.py) and
 [tests/test_build_tools.py](../tests/test_build_tools.py) hold the cases for

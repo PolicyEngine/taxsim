@@ -14,9 +14,8 @@ only the food credit used against tax counts in `v40`.
 For the food credit, a dependent whose age is given as zero cannot
 qualify the household alone. If someone else qualifies, the dependent
 still counts as an exemption. A child must be claimed on
-the federal return to qualify the household. Option 49 with value 8
-removes those exemptions. With only `depx`, the food credit and the
-homestead calculation assume that the dependents are children.
+the federal return to qualify the household. With only `depx`, the food
+credit and the homestead calculation assume that the dependents are children.
 
 A filer claimed by someone else has no federal exemption of their own
 from 1987, and none for dependents from 2005 (IRC 152(b)(1)). Through 2023
@@ -35,9 +34,6 @@ which exemptions they get, TAXSIM follows the statutes.
 The booklets for 2002-2023 give such a filer 0 Kansas exemptions, so
 nothing for dependents in 2002-2004 and no food refund through 2012. The
 one for 2024 gives a filer who is 55 all year one food credit of $125.
-
-Option 49 with value 51 omits property tax from the property refunds
-from 1998.
 
 ## Food sales tax refund, 1998-2012
 
@@ -126,9 +122,9 @@ give $29,700 for food sales tax and $29,100 for homestead.
   The model withholds payments below $5 in either mode.
 * **Other programs.** [K.S.A. 79-32,263](https://kslegislature.gov/b2025_26/laws/079_000_0000_chapter/079_032_0000_article/079_032_0263_section/079_032_0263_k/)
   makes SAFESR refundable and bars a second claim for the same home.
-  For 2023–25, pay the larger of the existing K-40PT calculation and
+  For 2021–25, pay the larger of the K-40PT calculation and
   K-40H once, following [Kansas WebFile](https://www.ksrevenue.gov/faqs-taxhomestead.html).
-  Earlier SAFESR years and the separate K-40SVR program remain unmodeled.
+  SAFESR before 2021 and the separate K-40SVR program remain unmodeled.
 
 ## Regression checks
 

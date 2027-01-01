@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,idtl
+# Schedule S, Calculation J excludes Social Security from both incomes.
+# 150000 less the joint deduction leaves 124900, 124100 and 122300.
+# 3500 + 8.5% above 60000, plus 1000 on 20000, gives
+# 10016.50, 9948.50 and 9795.50. Swapping spouses changes no tax.
+1,2021,9,2,62,35,150000,20000,30000,2
+2,2022,9,2,35,62,20000,150000,30000,2
+3,2023,9,2,62,35,150000,20000,30000,2

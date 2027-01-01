@@ -22,13 +22,13 @@ midpoint, 4.75% of $4,300 rounds to $204 and 6.75% of $950 rounds to
 $64. [or-dependent-deduction](or-dependent-deduction.csv) IDs 1 and 101
 compare the default $268.71 with the table's $268.
 
-[or-column-s](or-column-s.csv) checks the $50,000 cutoff and
+[or-column-s](or-column-s.csv) checks
 [#454 part 1](https://github.com/PolicyEngine/taxsim/issues/454) under
 option 88. Compare [or-personal-credit-cliff](or-personal-credit-cliff.csv)
 for default rates. The [exemption worksheet](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf#page=18)
 includes federal AGI of exactly $100,000 single or $200,000 joint.
-Removing the dividend marker with option 49 = 12 leaves the credit
-unchanged. An actual cent over the limit eliminates it in either mode.
+By default a cent over the limit ends it. Under option 88 income is
+rounded first, so the next whole dollar does.
 
 ## Retirement income credit
 

@@ -9,7 +9,6 @@ c guessed xmp,old,aif13
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/msoption/saved49
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/x(55)
       common/dindiv/raw(255)
@@ -73,13 +72,12 @@ c Section 164(f) first applied in federal year 1990.
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
 c Returns to correct. Decide from the inputs, which a marginal rate
-c run leaves alone, so both runs decide the same way. With option 49
-c the state can't tell what the federal return left out. The law
+c run leaves alone, so both runs decide the same way. The law
 c that taxed benefits and unemployment pay hasn't been read for the
 c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
-      fix=repair.and.int(saved49).eq.0
+      fix=repair
       if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
      &   .gt.0d0) fix=.false.
       if(law.ne.1981) then
@@ -394,7 +392,6 @@ c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/msoption/saved49
       common/mtrstep/fdiff,mtr
       common/times/zitem,ptax,txrate,h                                          
       namelist/ms25cmb/agih,agiw,taxyh,taxyw,taxh,taxw,
@@ -423,8 +420,7 @@ c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
       iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
-      if(iyr.eq.1981.and.int(saved49).eq.0)
-     &   agi=agi+d(14)-eicdiv()/stflate(d)
+      if(iyr.eq.1981) agi=agi+d(14)-eicdiv()/stflate(d)
 c Mississippi allows half even if federal AGI predates 164(f).
 c Leave the offsetting two-earner deduction unresolved.
       sefix=iyr.lt.1990.and.c(175).gt.0d0
@@ -432,8 +428,7 @@ c Leave the offsetting two-earner deduction unresolved.
      &   sefix=.false.
       if(sefix) then
          agi=agi-.5d0*c(175)
-         if(iyr.ne.1981.or.int(saved49).ne.0)
-     &      agi=agi-eicdiv()/stflate(d)
+         if(iyr.ne.1981) agi=agi-eicdiv()/stflate(d)
       endif
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)
@@ -449,8 +444,7 @@ c Like pensions, excluded Social Security belongs in neither column.
 c A 1981 federal return taxes only part of unemployment pay.
       d82=d(82)
       d180=d(180)
-      if(int(d(101)).eq.1981.and.int(saved49).eq.0.and.
-     &   d82.gt.0d0) then
+      if(int(d(101)).eq.1981.and.d82.gt.0d0) then
          d(82)=c(78)
          d(180)=d180*c(78)/d82
       endif

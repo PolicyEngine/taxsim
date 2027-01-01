@@ -27,17 +27,15 @@ apply 2024 Delaware law to a $40,000 step. The 1971, 1972 and 1976 federal
 deductions are $40,000, $32,500 and $10,000.
 
 [NLaw](../src/nlaw.for) saves the allowed amount in `c(236)` for every
-federal year, after removing mortgage interest and before restoring the
-option 49 input. Option 79 changes the state law year. Federal totals
+federal year, after removing mortgage interest. Option 79 changes the state law year. Federal totals
 `c(30)` and `c(24)` already include the allowance. [IRC §68(c)(2)](https://www.govinfo.gov/content/pkg/USCODE-2017-title26/pdf/USCODE-2017-title26-subtitleA-chap1-subchapB-partI-sec68.pdf#page=2)
 protects only the deductible amount from the overall limitation.
 
 ## State audit
 
 * **Alabama** — [Rule 810-3-15-.03](https://admincode.legislature.state.al.us/api/rule/810-3-15-.03#page=1)
-  allows all interest through 1987 and adopts §163 in 1988. Option 49 now
-  suppresses item 57 in every period. Preserve the federal amount through
-  2005. [2006](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/06f40nr.pdf#page=6)
+  allows all interest through 1987 and adopts §163 in 1988. Preserve the
+  federal amount through 2005. [2006](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/06f40nr.pdf#page=6)
   is the earliest Form 4952A verified here. Like [2017](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/17f4952ablk.pdf)
   and [2025](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f4952ablk.pdf),
   lines 4 and 6 include net capital gain and exclude qualified dividends.
@@ -81,8 +79,7 @@ protects only the deductible amount from the overall limitation.
   The federal itemized total already includes the interest once
   ([2024 instructions](https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=28)).
 * **North Carolina** — [Former §105-147(5)](https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/1977-1978/SL1977-657.pdf#page=3)
-  allows gross interest on taxable property through 1988. Apply option 49
-  there too. [1989–2011](https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/1989-1990/SL1989-728.html)
+  allows gross interest on taxable property through 1988. [1989–2011](https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/1989-1990/SL1989-728.html)
   and [2012–13](https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2011-2012/SL2012-79.html)
   include federal items. [From 2014](https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2013-2014/SL2013-316.html)
   the [state list](https://www.ncdor.gov/documents/files/2018-d-401-individual-income-tax-instructions/open#page=18)

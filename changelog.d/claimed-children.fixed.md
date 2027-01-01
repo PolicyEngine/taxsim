@@ -1,1 +1,1 @@
-Indiana from 2005, Louisiana 2021 to 2024 and Vermont from 2022: a filer whom somebody else claims (mstat 8) no longer gets exemptions or, in Vermont, the child tax credit for children. The tax was up to $1,000 a child too low in Vermont. Option 49 set to 105 leaves out the claim, and then the children count.
+Indiana from 2005, Louisiana 2021 to 2024 and Vermont from 2022: a filer whom somebody else claims (mstat 8) no longer gets exemptions or, in Vermont, the child tax credit for children. The tax was up to $1,000 a child too low in Vermont.

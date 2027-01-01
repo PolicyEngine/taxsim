@@ -228,10 +228,8 @@ c Joint rates for surviving spouses, but joint-only limits stay put.
       rt = 0.                                                                   
       taxinc=c(29)
 c IN-153 uses the smaller of Schedule D lines 15 and 16.
-c Count distributions but omit gains restored after option 49.
-      vtlong=d(70)
-      if(int(extnd(49)).eq.70) vtlong=0d0
-      vtgain=max(0d0,min(c(6),vtlong+d(18)))
+c Count distributions.
+      vtgain=max(0d0,min(c(6),d(70)+d(18)))
 c 32 V.S.A. 5811(21)(B)(ii), federal income cap in 2008-09 and
 c from 2011 (2010 Act 160, secs. 60 and 62(18)), not in 2010.
       vtcap=.4d0*max(0d0,c(29))
@@ -743,9 +741,7 @@ c This is confusing
       rt = 0.
 c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
 c Schedule D includes distributions but excludes dividends.
-      vtlong=d(70)
-      if(int(extnd(49)).eq.70) vtlong=0d0
-      x2=min(c(6),vtlong+d(18))
+      x2=min(c(6),d(70)+d(18))
       x4=x2
       x8=max(0d0,x4)
       x9=min(x8,5000d0)
@@ -904,8 +900,7 @@ c dollars. Option 88 follows the table. The default interpolates.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
-      if(d(101).ge.2005d0.and.d(105).gt.0d0.and.
-     &   int(extnd(49)).ne.105) then
+      if(d(101).ge.2005d0.and.d(105).gt.0d0) then
          vtctc=0d0
          return
       endif

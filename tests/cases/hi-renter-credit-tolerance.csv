@@ -1,14 +1,10 @@
 taxsimid,year,state,mstat,page,pwages,gssi,rentpaid,opt1,opt1v,idtl
 # HRS 235-55.7 (#547). At age 67 the credit is $100 in state-law dollars.
 # In these cases v40 minus sptcr isolates the renter credit.
-# Exact $30,000 after subtracting taxable SS, without and with the mill.
-1,2021,12,1,67,30000,60000.52,2000,49,12,2
-2,2024,12,1,67,30000,60000.52,2000,49,12,2
+# Exact $30,000 after subtracting taxable SS, with the mill.
 3,2021,12,1,67,30000,60000.52,2000,0,0,2
 4,2024,12,1,67,30000,60000.52,2000,0,0,2
 # One cent below. The default wage increment loses the credit.
-5,2021,12,1,67,29999.99,60000.52,2000,49,12,2
-6,2024,12,1,67,29999.99,60000.52,2000,49,12,2
 7,2021,12,1,67,29999.99,60000.52,2000,0,0,2
 8,2024,12,1,67,29999.99,60000.52,2000,0,0,2
 # The mill raises taxable SS by $.00085. Hawaii already removes it.
@@ -20,11 +16,10 @@ taxsimid,year,state,mstat,page,pwages,gssi,rentpaid,opt1,opt1v,idtl
 # Option 52 reaches the same amount on the trial. Both passes qualify.
 13,2021,12,1,67,29999.99,30000.07,2000,52,0.0095,2
 14,2024,12,1,67,29999.99,30000.07,2000,52,0.0095,2
-# At $20,000 the 1984 excise credit ends and 1988 starts its last band.
+# At $20,000 the 1984 excise credit ends.
 # Row 17 is $20,000.00 in whole cents, so 1987 pays neither the excise
 # nor the renter credit. A cent under (row 23) pays 2 x 8 and $100.
 15,1984,12,1,67,20000,61072.05,2000,0,0,2
-16,1988,12,1,67,20000,61072.05,2000,49,12,2
 17,1987,12,1,67,19999.9995,61072.05,2000,0,0,2
 23,1987,12,1,67,19999.99,61072.05,2000,0,0,2
 # Federal years without the mill, including shifts to later Hawaii law.

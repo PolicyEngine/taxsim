@@ -1,9 +1,8 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
 # IT-540. Keep 4500 for the filer and 1000 at 65. No federal dependents.
 # 2024 tax before credits = 8000 x 1.85% + 12500 x 3.5% = 585.50.
-# Age 66 removes 18.50. Omitting the claim restores 2000, saving 37.
+# Age 66 removes 18.50.
 1,2024,19,8,40,2,1,16,25000,2,0,0
 2,2024,19,8,66,2,1,16,25000,2,88,1
-3,2024,19,8,40,2,1,16,25000,2,49,105
 # 2021: two excluded allowances raise tax before credits by 2000 x 2% = 40.
 4,2021,19,8,40,2,1,16,25000,2,0,0

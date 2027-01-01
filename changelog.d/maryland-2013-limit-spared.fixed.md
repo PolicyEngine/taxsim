@@ -1,0 +1,1 @@
+Maryland 2013 with option 79 and a federal year before 1991 or from 2018: joint itemizers with high incomes could pay too much Maryland tax because the 80% limit counted medical expenses, investment interest and casualty losses. The limit now excludes those deductions.

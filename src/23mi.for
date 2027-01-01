@@ -968,7 +968,7 @@ c SE deduction before recomputing IRC 86 taxable Social Security.
          provisional=fedagi-c(79)+.5d0*c(84)
          if(iyr.eq.2020) then
             ui=dd(82)
-            provisional=provisional+ui-c(78)+c(235)
+            provisional=provisional+ui-c(78)
          endif
          excess=max(0d0,provisional-c(203))
          if(iyr.le.1993) then

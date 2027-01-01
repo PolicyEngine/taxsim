@@ -793,12 +793,11 @@ c law87 flags that override in c(227) on the federal pass.
       if(taxable.gt.0d0.and.c(227).eq.0d0.and.offset.gt.0d0) then
 c tax01 reuses c(152). Recover provisional income from AGI,
 c taxable and gross benefits. Pub. 915 Worksheet 1 includes UI
-c before the 2020 exclusion and precedes the 2020 line 10b
-c cash gift c(235). Use the federal base in c(203).
+c before the 2020 exclusion. Keep line 10b deducted.
          provisional=fagi-c(79)+.5d0*c(84)
          if(iyr.eq.2020) then
             ui=d(82)
-            provisional=provisional+ui-c(78)+c(235)
+            provisional=provisional+ui-c(78)
          endif
          excess=max(0d0,provisional-c(203))
          if(iyr.le.1993) then

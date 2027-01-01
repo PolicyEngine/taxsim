@@ -788,26 +788,21 @@ c Use eicage's one-day tolerance only at the lower bound.
 
       subroutine caeicbase(d,c,law,earned,disqy)
 c FTB 3514 Steps 2 and 5. Use the same inputs in both state
-c routines. nlaw has restored the field omitted by option 49.
+c routines.
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),q(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      q=d
-      i=int(extnd(49))
-      if(i.gt.0.and.i.le.255) q(i)=0d0
+      dimension d(255),c(255)
 c Line 19 excludes nonwage nonprop. California first included
 c net self-employment in 2017.
-      earned=q(11)
+      earned=d(11)
       if(law.ge.2017) then
-         earned=earned+q(17)+(q(211)+q(214)+q(212)+q(215))
+         earned=earned+d(17)+(d(211)+d(214)+d(212)+d(215))
      &          -.5d0*c(175)
       endif
       earned=max(0d0,earned)
 c Compare the inclusive investment limit in cents so the .001
 c CSV dividend cannot move a filer past the limit.
-      disqy=max(0d0,c(6))+c(4)+q(14)
-     &     +sum(max(0d0,q(73:79)))+max(0d0,q(19))
+      disqy=max(0d0,c(6))+c(4)+d(14)
+     &     +sum(max(0d0,d(73:79)))+max(0d0,d(19))
       disqy=dnint(100d0*disqy)/100d0
       end
 
@@ -1056,8 +1051,6 @@ c Item 63 and item 57 cannot both be stepped from CSV.
       drop=min(divoff,max(0d0,c(4)))
       portfolio=c(237)+(c(4)-drop)+c(238)
       caint=min(max(0d0,d(57)),max(0d0,portfolio))
-      i49=int(extnd(49))
-      if(i49.eq.57) caint=0d0
 c FTB 3526 lines 9-10 replace federal investment interest.
       total=max(0d0,caitem(d,c)-c(236)+caint)
 c Itemized Deductions Worksheet line 2 uses California amounts
@@ -1106,22 +1099,18 @@ c Keep the scale of the amounts reaching each comparison separate.
       subroutine caincome(law,d,c,divadj,fagi,agi,fscale,scale,
      &                    exclude,services)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),q(255)
+      dimension d(255),c(255)
       common /xcom/ x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c nlaw restores the field omitted by option 49.
-      q=d
-      i=int(extnd(49))
-      if(i.gt.0.and.i.le.255) q(i)=0d0
       lawst=int(d(101))+int(extnd(79))
       lawf=lawst
       if(int(extnd(21)).gt.1) lawf=int(extnd(21))
       flate=1d0
       if(law.eq.2025.and.lawst.gt.2025)
      &   flate=xndxa(lawf)/xndxa(2025)
-      call cabusiness(d,q,c,biznet,exclude,services,bscale)
-      if(i.ne.11) services=services+max(0d0,d(85))+max(0d0,d(86))
+      call cabusiness(d,c,biznet,exclude,services,bscale)
+      services=services+max(0d0,d(85))+max(0d0,d(86))
 c The qualifying return in priorrebate already removed the offset,
 c as do law79 (<=1986) and law87 (2001-02).
       iyr=int(d(101))
@@ -1135,25 +1124,25 @@ c Federal 2020 nonitemizer cash deduction is outside c(17).
       gift=0d0
       if(iyr.eq.2020) gift=c(235)
 c Signed income and each spouse's marginal wage increment.
-      gross=abs(div)+abs(c(17))+gift+abs(q(19))+abs(q(20))
-     &     +abs(q(23))+abs(q(24))+abs(q(72))+abs(q(224))
-      if(i.ne.11) gross=gross+abs(x(11))+abs(x(12))
+      gross=abs(div)+abs(c(17))+gift+abs(d(19))+abs(d(20))
+     &     +abs(d(23))+abs(d(24))+abs(d(72))+abs(d(224))
+      gross=gross+abs(x(11))+abs(x(12))
      &     +abs(d(85)-x(11))+abs(d(86)-x(12))
-      if(i.ne.14) gross=gross+abs(x(14))+abs(d(14)-x(14))
-      if(i.ne.21) gross=gross+abs(x(18))+abs(d(21)-x(18))
+      gross=gross+abs(x(14))+abs(d(14)-x(14))
+      gross=gross+abs(x(18))+abs(d(21)-x(18))
       if(c(5).lt.c(6)) then
          gross=gross+abs(c(6))
       else
-         if(i.ne.68) gross=gross+abs(x(15))+abs(d(68)-x(15))
-         if(i.ne.70) gross=gross+abs(x(16))+abs(d(70)-x(16))
-         if(d(101).ge.1997) gross=gross+abs(q(18))
+         gross=gross+abs(x(15))+abs(d(68)-x(15))
+         gross=gross+abs(x(16))+abs(d(70)-x(16))
+         if(d(101).ge.1997) gross=gross+abs(d(18))
       endif
 c Group the federal allowed loss before combining it with wages.
 c Schedule E in federal AGI includes option 89's duplicate.
-      bus=q(17)+q(211)+q(214)+q(212)+q(215)+c(8)+c(226)
+      bus=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)+c(226)
       gbscale=bscale
       if(c(226).gt.0d0) bscale=abs(bus)
-      fscale=gross+bscale+abs(q(22))+abs(c(78))+abs(c(79))
+      fscale=gross+bscale+abs(d(22))+abs(c(78))+abs(c(79))
 c No federal slot stores AGI before UI and Social Security. Use
 c the allowed components when subtracting large excluded amounts
 c or a capped loss would lose precision in the rest of income.
@@ -1161,16 +1150,16 @@ c or a capped loss would lose precision in the rest of income.
       if(d(101).lt.1987) then
 c Option 79 can pair newer state law with law79. Its c(8)
 c omits S corporations and 1981 c(4) includes interest.
-         agi=fagi-(q(22)+c(78)+c(79))
-         biznet=biznet+q(213)
+         agi=fagi-(d(22)+c(78)+c(79))
+         biznet=biznet+d(213)
       else if(law.eq.2025.and.lawst.gt.2025) then
-         agi=fagi-(q(22)+c(78)+c(79))+gift
-      else if(c(78).ne.0d0.or.c(79).ne.0d0.or.q(22).ne.0d0.or.
+         agi=fagi-(d(22)+c(78)+c(79))+gift
+      else if(c(78).ne.0d0.or.c(79).ne.0d0.or.d(22).ne.0d0.or.
      &        c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
-         other=q(11)+div+q(14)+q(20)+q(23)+q(72)+c(6)
-     &        +q(21)+q(24)+q(19)+q(224)-c(17)-gift
+         other=d(11)+div+d(14)+d(20)+d(23)+d(72)+c(6)
+     &        +d(21)+d(24)+d(19)+d(224)-c(17)-gift
          if(c(226).gt.0d0)
-     &      fagi=other+bus+q(22)+c(78)+c(79)
+     &      fagi=other+bus+d(22)+c(78)+c(79)
 c Schedule CA line 22 reverses line 10b only for state income.
          other=other+gift
          agi=other+bus
@@ -1180,7 +1169,7 @@ c (2020), lines 10-16. Exclude employee pay and UI. Apply the
 c state limit once even when option 79 shifts the federal base.
       if(law.eq.2019.or.law.eq.2020) then
          allowance=merge(255000d0,259000d0,law.eq.2019)
-         if(q(2).eq.2) allowance=2d0*allowance
+         if(d(2).eq.2) allowance=2d0*allowance
          addback=max(0d0,-biznet-allowance)
          if(d(101).lt.1987) then
             agi=agi+addback
@@ -1215,12 +1204,9 @@ c from nonnegative deductions before replacing the tax line.
      &                                    xitded,reduce)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       extra=stded
       if(xitded.gt.stded) then
          other=d(66)
-         if(int(extnd(49)).eq.66) other=0d0
          extra=abs(c(30)-other)+abs(other)+reduce
          if(d(101).ge.2018) then
             extra=extra+abs(c(215))+abs(d(51))+abs(d(54))
@@ -1333,22 +1319,21 @@ c through 2020. From 2021 look already doubles the exact X edges.
 c Schedule P Part I line 17, R&TC 17062(b)(4), FTB 6839 Q3.
 c Treat each Schedule C field as a separate service business.
 c Count profits before losses for the child and receipts tests.
-      subroutine cabusiness(d,q,c,biznet,exclude,services,bscale)
+      subroutine cabusiness(d,c,biznet,exclude,services,bscale)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),q(255)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common /xcom/ x(55)
-      i=int(extnd(49))
-      bscale=abs(q(211))+abs(q(212))+abs(q(214))+abs(q(215))
-      if(i.ne.17) bscale=bscale+abs(x(53))+abs(x(54))
+      bscale=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
+      bscale=bscale+abs(x(53))+abs(x(54))
      &            +abs(d(17)-(x(53)+x(54)))
-      services=max(0d0,q(211))+max(0d0,q(212))
-     &        +max(0d0,q(214))+max(0d0,q(215))
+      services=max(0d0,d(211))+max(0d0,d(212))
+     &        +max(0d0,d(214))+max(0d0,d(215))
 c d(17) combines both spouses. d(216) is the spouse's share.
       s216=d(216)
-      if(i.ne.17) services=services+max(0d0,d(17)-s216)
-     &                             +max(0d0,s216)
+      services=services+max(0d0,d(17)-s216)
+     &                 +max(0d0,s216)
       sche=c(8)
       receipts=services
       if(extnd(86).gt.0d0) then
@@ -1358,18 +1343,18 @@ c Option 86 supplies only a Schedule E total.
       else
 c Use otherprop as business income. Under option 89 it also
 c contains the primary business and professional amounts.
-         bscale=bscale+abs(q(213))+abs(q(74))+abs(q(75))
-     &         +abs(q(76))+abs(q(77))+abs(q(78))+max(0d0,q(73))
-         prop=q(79)
-         if(extnd(89).gt.0d0.and.i.ne.79) then
+         bscale=bscale+abs(d(213))+abs(d(74))+abs(d(75))
+     &         +abs(d(76))+abs(d(77))+abs(d(78))+max(0d0,d(73))
+         prop=d(79)
+         if(extnd(89).gt.0d0) then
             bscale=bscale+abs(x(3))+abs(x(23))
             prop=prop-(d(211)+d(212))
             sche=sche-(d(211)+d(212))
          endif
-         if(i.ne.79) bscale=bscale+abs(x(17))+abs(prop-x(17))
-         receipts=receipts+max(0d0,prop)+max(0d0,q(213))
+         bscale=bscale+abs(x(17))+abs(prop-x(17))
+         receipts=receipts+max(0d0,prop)+max(0d0,d(213))
       endif
-      biznet=q(17)+q(211)+q(214)+q(212)+q(215)+sche
+      biznet=d(17)+d(211)+d(214)+d(212)+d(215)+sche
 c Positive profits are a lower bound on aggregate receipts.
 c Assume eligibility only if that bound is below $1 million.
       exclude=0d0
@@ -1495,7 +1480,7 @@ c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      dimension d(255),c(255),q(255)
+      dimension d(255),c(255)
       dimension aif(2021:last)                            
       dimension xmpaif(2021:last)            
       dimension xmpdep(2021:last),renta(2021:last)          
@@ -1685,10 +1670,7 @@ c through $100,000. Only option 88 uses whole-dollar filed lines
 c and the printed $100 bands; default mode stays continuous.
       useband=d(105).gt.0d0.and.int(extnd(88)).gt.0
       if(useband) then
-         i49=int(extnd(49))
          iyr=int(d(101))
-         q=d
-         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
          lawst=iyr+int(extnd(79))
          lawf=lawst
          if(int(extnd(21)).gt.1) lawf=int(extnd(21))
@@ -1699,27 +1681,20 @@ c and the printed $100 bands; default mode stays continuous.
          if(c(4).eq.0d0.or.iyr.le.1986.or.iyr.eq.2001.or.
      &      iyr.eq.2002) divoff=0d0
          rdiv=c(4)-divoff
-         wages=0d0
-         if(i49.ne.11) wages=abs(x(11))+abs(x(12))
+         wages=abs(x(11))+abs(x(12))
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
-         rwage=whole(q(11),wages)
-         rschc=q(17)+q(211)+q(214)+q(212)+q(215)
-         bscal=abs(q(211))+abs(q(214))+abs(q(212))+abs(q(215))
-         if(i49.ne.17) bscal=bscal+abs(d(17)-d(216))+abs(d(216))
+         rwage=whole(d(11),wages)
+         rschc=d(17)+d(211)+d(214)+d(212)+d(215)
+         bscal=abs(d(211))+abs(d(214))+abs(d(212))+abs(d(215))
+         bscal=bscal+abs(d(17)-d(216))+abs(d(216))
 c Gross Schedule E scale before offsetting components cancel.
          buse=abs(c(8))
          if(extnd(86).le.0d0) then
-            buse=abs(c(151))+abs(q(74))+abs(q(75))+abs(q(76))
-     &          +abs(q(77))+abs(q(78))+abs(q(213))
-            if(i49.ne.79) then
-               rother=d(79)
-               if(extnd(89).gt.0d0) then
-                  rother=rother-(d(211)+d(212))
-                  if(i49.eq.211.or.i49.eq.212)
-     &               buse=buse+abs(d(i49))
-               endif
-               buse=buse+abs(rother)
-            endif
+            buse=abs(c(151))+abs(d(74))+abs(d(75))+abs(d(76))
+     &          +abs(d(77))+abs(d(78))+abs(d(213))
+            rother=d(79)
+            if(extnd(89).gt.0d0) rother=rother-(d(211)+d(212))
+            buse=buse+abs(rother)
          endif
 c Dependent worksheet (Form 540 line 18): whole-dollar earned lines.
          rearn=rwage+whole(rschc,bscal)
@@ -1740,37 +1715,37 @@ c Schedule CA income lines rounded individually before summing.
             rgain=abs(c(6))
             if(c(5).ge.c(6)) then
                rgain=0d0
-               if(i49.ne.68) rgain=rgain+abs(x(15))+abs(d(68)-x(15))
-               if(i49.ne.70) rgain=rgain+abs(x(16))+abs(d(70)-x(16))
-               if(iyr.ge.1997) rgain=rgain+abs(q(18))
+               rgain=rgain+abs(x(15))+abs(d(68)-x(15))
+               rgain=rgain+abs(x(16))+abs(d(70)-x(16))
+               if(iyr.ge.1997) rgain=rgain+abs(d(18))
             endif
             if(iyr.eq.2020.and.c(26).eq.0d0) then
                rcap=300d0
-               if(q(2).eq.3.or.q(2).eq.6) rcap=150d0
-               rgift=anint(min(rcap,max(0d0,q(58))))
+               if(d(2).eq.3.or.d(2).eq.6) rcap=150d0
+               rgift=anint(min(rcap,max(0d0,d(58))))
             endif
-            ragi=rwage+whole(rdiv,abs(rdiv))+anint(q(14))
-     &          +anint(q(20))+anint(q(23))+anint(q(72))
-     &          +whole(c(6),rgain)+anint(q(21))+anint(q(24))
-     &          +anint(q(19))+anint(q(224))+rbus
+            ragi=rwage+whole(rdiv,abs(rdiv))+anint(d(14))
+     &          +anint(d(20))+anint(d(23))+anint(d(72))
+     &          +whole(c(6),rgain)+anint(d(21))+anint(d(24))
+     &          +anint(d(19))+anint(d(224))+rbus
      &          -whole(c(17),abs(c(17)))-rgift
          endif
 c Schedule CA Part II itemized lines rounded individually.
 c Use c(230) (schedmed) so medical stays separate when cded == 0.
          rmed=anint(c(230))
-         rprop=anint(q(51))
-         rper=anint(q(54))
+         rprop=anint(d(51))
+         rper=anint(d(54))
 c FTB 3526 investment interest replaces federal c(236).
          rdrop=min(divoff,max(0d0,c(4)))
          rport=c(237)+(c(4)-rdrop)+c(238)
-         rcaint=min(max(0d0,q(57)),max(0d0,rport))
-         if(abs(c(31)-(q(56)+c(236))).lt.0.005d0) then
-            rdint=anint(q(56))+anint(rcaint)
+         rcaint=min(max(0d0,d(57)),max(0d0,rport))
+         if(abs(c(31)-(d(56)+c(236))).lt.0.005d0) then
+            rdint=anint(d(56))+anint(rcaint)
          else
             rdint=anint(max(0d0,c(31)-c(236)+rcaint))
          endif
-         if(abs(c(23)-(q(58)+q(59)+q(60))).lt.0.005d0) then
-            rchar=anint(q(58))+anint(q(59)+q(60))
+         if(abs(c(23)-(d(58)+d(59)+d(60))).lt.0.005d0) then
+            rchar=anint(d(58))+anint(d(59)+d(60))
          else
             rchar=anint(c(23))
          endif
@@ -1780,13 +1755,13 @@ c FTB 3526 investment interest replaces federal c(236).
             rscal=abs(c(30))+abs(c(215))+abs(c(230))
      &           +abs(c(31))+abs(c(23))
          else
-            rres=c(30)-q(50)-q(51)-q(54)-c(230)-c(31)-c(23)
-            rscal=abs(c(30))+abs(q(50))+abs(q(51))+abs(q(54))
+            rres=c(30)-d(50)-d(51)-d(54)-c(230)-c(31)-c(23)
+            rscal=abs(c(30))+abs(d(50))+abs(d(51))+abs(d(54))
      &           +abs(c(230))+abs(c(31))+abs(c(23))
          endif
          filedit=max(0d0,rmed+rprop+rper+rdint+rchar
      &                   +whole(rres,rscal))
-         rfagi=ragi+anint(q(22))+anint(c(78))+anint(c(79))
+         rfagi=ragi+anint(d(22))+anint(c(78))+anint(c(79))
          rred=0d0
          if(rfagi.gt.phaded) then
             rred=anint(min(.8d0*max(0d0,filedit-anint(c(236))),
@@ -1882,7 +1857,8 @@ c that a projected limit rounds to the same unit as the income.
       else
          ratio2 = 0.0d0
       endif
-      chcr = child * ratio1 * ratio2
+c Apply option 57 to the credit computed with California limits.
+      chcr = child * ratio1 * ratio2 * max(0d0,1d0-extnd(57))
 
       polcr=min(.25*d(65),25.*txp)                            
 c     energy credit; not related to federal credit, but d38 was best            
@@ -1991,7 +1967,7 @@ c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
 c With nonpositive earnings, lines 23a and 23b also limit wages
 c and Form 540 line 17 total net loss without capital loss limits.
             divadj=0d0
-            if(.not.ispuf.and.int(extnd(49)).ne.12) divadj=.001d0
+            if(.not.ispuf) divadj=.001d0
             unragi=agi-divadj-c(6)+d(68)+d(70)
             if(d(11).le.yclim(law).and.
      &         dnint(-100d0*unragi).le.100d0*yclim(law))

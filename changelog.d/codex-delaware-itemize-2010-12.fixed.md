@@ -1,0 +1,1 @@
+Delaware 2010 to 2012: people can itemize for the state although they took the standard deduction on their federal return. TAXSIM allowed that only from 2013, so it charged too much state tax or, to get the state deduction, too much federal tax.

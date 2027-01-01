@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,pwages,swages,psemp,pbusinc,pprofinc,sprofinc,sbusinc,idtl
+# Form 461 spreads the excess over $1,100,000 of losses. Above the
+# professional range only the $100,000 SE loss gets a QBI add-back.
+# IA 1040 line 32. Split federal tax by AGI, deduct $2,210 each
+# ($2,130 in 2021), apply the Iowa rates and subtract $40 each.
+# 1: 460000/11 x .20 x .75 = 6272.73, all primary. AGI 45000/465000
+# less shares of 114013.73 gives tax 1024.061 + 28477.660 = 29501.72.
+1,2022,16,2,265000,785000,-100000,100000,-450000,-550000,0,2
+# 2: 459800/11 x .15 = 6270 and 200 x .15 = 30. AGI 44900/465100
+# less shares of 114001 gives tax 1019.663 + 28482.714 = 29502.38.
+2,2022,16,2,265000,785000,-100000,100000,-450000,-550000,200,2
+# 3: 476000/11 x .20 x .50 = 4327.27, all primary. AGI 53000/473000
+# less shares of 121374.41 gives tax 1514.274 + 28804.474 = 30318.75.
+3,2021,16,2,265000,785000,-100000,100000,-450000,-550000,0,2

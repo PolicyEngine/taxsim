@@ -1,7 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,nonprop,charcash,idtl,mtr,opt1,opt1v
 # 1-2: option 21 doesn't change the state's law of 2024. The couple keeps the federal standard deduction and the state deduction.
-# 3-4: the limit on gifts counts the deduction of 5000 in nonprop with option 49 as without it: 60% x 12000 = 7200.
+# 4: the limit on gifts counts the deduction of 5000 in nonprop: 60% x 12000 = 7200.
 1,2024,22,2,65,65,140000,0,22100,2,58,21,2022
 2,2024,22,2,65,65,140000,0,22008.49,2,58,21,2022
-3,2025,22,6,40,0,17000,-5000,10200,2,85,49,21
 4,2025,22,6,40,0,17000,-5000,10200,2,85,0,0

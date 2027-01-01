@@ -441,6 +441,17 @@ class BuildScriptTest(unittest.TestCase):
         self.assertNotEqual(self.build(release="1.0.0-rc." + "1" * 24)[0].returncode, 0)
         self.assertNotEqual(self.build(release="1.0'x")[0].returncode, 0)
 
+    def test_a_release_gives_the_results_column_its_own_name(self):
+        for release, ok in (("none", True), ("1.0.0", True), ("1.0.0-rc.1", True),
+                            ("1.0.0-RC.1", False), ("1.0.0-rc-1", False),
+                            ("1.0.0-rc-", False), ("1.0.0-rc.", False),
+                            ("1.0.0-", False), ("1.0", False), ("01.0.0", False),
+                            ("unknown", False), ("x\n1.0.0", False),
+                            ("1.0.0-rc.01", False), ("1.0.0-01a.0", True),
+                            ("999.0.0", True), ("1000.0.0", False)):
+            with self.subTest(release=release):
+                self.assertEqual(self.build(release=release)[0].returncode == 0, ok)
+
 
 class TagCheckTest(unittest.TestCase):
     """tools/tag_names_commit.sh, with a gh that answers from fixtures."""

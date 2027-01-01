@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,pwages,intrec,opt1,opt1v
+# TC-40 line 21: a filer isn't exempt above the standard deduction
+# allowed on the federal return. Claimed by somebody else, interest
+# of 5000: .0495 x 5000 - .06 x 1100 = 181.5000.
+1,2021,45,8,19,0,5000,0,0
+# .0485 x 5000 - .06 x 1150 = 173.5000.
+2,2022,45,8,19,0,5000,0,0
+# .0465 x 5000 - .06 x 1250 = 157.5000.
+3,2023,45,8,19,0,5000,0,0
+# .0455 x 5000 - .06 x 1300 = 149.5000.
+4,2024,45,8,19,0,5000,0,0
+# .0450 x 5000 - .06 x 1350 = 144.0000.
+5,2025,45,8,19,0,5000,0,0
+# 3000 of wages: the deduction is 3000 + 450 = 3450.
+# .0455 x 11000 - .06 x 3450 = 293.5000.
+6,2024,45,8,19,3000,8000,0,0
+# Wages alone stay under the deduction: exempt.
+7,2024,45,8,19,9000,0,0,0
+# Separate, spouse itemizes: line 2 is 0. .0455 x 10000 = 455.0000.
+8,2024,45,6,40,10000,0,51,2
+# The same if the spouse doesn't itemize: exempt.
+9,2024,45,6,40,10000,0,0,0

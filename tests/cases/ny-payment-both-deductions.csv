@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,ltcg,intrec,mortgage,idtl,opt1,opt1v
+# 2023 standard: ($34155 - $27700) x 10% + ($94244 - $89250)
+# x 15% = $1394.6000 before credits. IT-213 gives 33% = $460.2180.
+# Both federal bills are zero. NY costs $4794.9500 less $460.2180
+# or $93.2900. Standard wins. $460.22 / 4 rounds to $115.0600.
+1,2024,33,2,40,40,3,12,6,5,87789,34155,27446,2,0,0
+# Itemized: $27446 + $4701.66 leaves $2007.34 ordinary and
+# $546.34 above the zero-rate band. 33% of $282.6850 gives
+# $93.29 to cents. $93.29 / 4 falls below $25, so pay $0.0000.
+2,2024,33,2,40,40,3,12,6,5,87789,34155,27446,2,51,2
+3,2024,33,2,40,40,3,12,6,5,87789,34155,27446,2,51,3
+4,2024,33,2,40,40,3,12,6,5,87789,34155,27446,2,51,1

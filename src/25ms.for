@@ -9,7 +9,6 @@ c guessed xmp,old,aif13
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/msoption/saved49
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/x(55)
       common/dindiv/raw(255)
@@ -22,7 +21,9 @@ c All updates from instructions
       dimension tab20(2,4),tab21(2,4),tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
-      logical in,fix,overcent,adjust,repair,sefix,uiopen
+      double precision msuipay
+      logical in,fix,overcent,adjust,repair,sefix,uiopen,keepse
+      common/oneage/lone
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -73,13 +74,12 @@ c Section 164(f) first applied in federal year 1990.
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
 c Returns to correct. Decide from the inputs, which a marginal rate
-c run leaves alone, so both runs decide the same way. With option 49
-c the state can't tell what the federal return left out. The law
+c run leaves alone, so both runs decide the same way. The law
 c that taxed benefits and unemployment pay hasn't been read for the
 c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
-      fix=repair.and.int(saved49).eq.0
+      fix=repair
       if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
      &   .gt.0d0) fix=.false.
       if(law.ne.1981) then
@@ -112,9 +112,6 @@ c For 1977-78 check the gift cap below before changing income.
      &       (law.eq.1981.or.iyr.eq.1981)
       twoern=0d0
       if(in(iyr,1982,1986)) twoern=c(32)
-c Keep main when double interest offsets the missing add-back.
-      if(law.eq.1981.and.twoern.gt.0d0.and.c(175).eq.0d0
-     &   .and..not.overcent(d(14),twoern)) adjust=.false.
       change=0d0
       if(adjust.or.(fix.and.law.le.1978)) then
 c divexc restores gross dividends including the CSV marker.
@@ -129,10 +126,12 @@ c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        
 c Early distributions are not considered retirement income and may be subject to
       retiry = d(20) + d(72)   
+      recipients=d(7)
+      if(lone.gt.0) recipients=1d0
       if(law.le.1989) then                                                      
-        agi=agi-min(retiry,5000.*d(7))                                       
+        agi=agi-min(retiry,5000d0*recipients)
       else if(law.ge.1990.and.law.le.1993) then                                 
-        agi=agi-min(retiry,6000.*d(7))                                       
+        agi=agi-min(retiry,6000d0*recipients)
       else if(law.ge.1994) then                                                 
         agi=agi-retiry                                                          
       endif                  
@@ -148,10 +147,8 @@ c SS benefits and pensions are not taxable in MS
       endif                                                                     
 c Form 80-105 has no adjustment for federal line 10b gifts.
       agi=agi+c(235)
-c 2020 CARES Act                                                                
-      if(law.eq.2020) then                                                      
-         agi = agi + d(82) - c(78)                                      
-      endif                  
+c Count gross unemployment from state year 2007.
+      agi=agi+msuipay(law,d,c)
 c Compare gifts and the limit in cents before computing deductions.
       if(law.le.1978.and.fix) then
         cap=wcent(.2d0*max(0d0,agi+change),d)
@@ -161,6 +158,9 @@ c Compare gifts and the limit in cents before computing deductions.
 c Keep the comparison return and unresolved 1977-78 gift cases.
 c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
+c Preserve the offset for missing 1981
+c interest when another state year still excludes it.
+      keepse=iyr.eq.1981.and.law.ne.1981.and..not.adjust
 c The marginal run's extra cent is no second income.
       if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
      &   0d0).and..not.in(law,1982,1986)))) then
@@ -178,6 +178,7 @@ c Miss. Code 27-7-21(d): head of family gets $8,000 in 1979-80
 c and $9,500 thereafter, plus dependents beyond the first.
 c From 1981, $8,000 plus $1,500 for every dependent is equivalent.
       depnum=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) depnum=0d0
       if(in(law,1979,1980).and.(mst.eq.4.or.mst.eq.7))
      &   depnum=max(0d0,depnum-1d0)
       exemp = exemp+depnum*dep(law)+(d(9)+d(10))*old(law)
@@ -193,12 +194,11 @@ c Standard deduction
         if(law.ge.1999.and.(mst.eq.2.or.sep.eq.2)) stded = 4600.d0/sep          
       endif          
 
-c Before 1992 state tax itself can offset the excess income.
-c Keep the old result when that unsettled deduction matters.
+c Only the comparison cases above keep the itemizer add-back.
 c The standard trial hides the expenses. Count them there too, so
 c the choice between the two trials doesn't move.
       given=sum(raw(51:61))+raw(63)+raw(66)
-      if(sefix.and.law.le.1991.and.d(50).gt.0d0.and.
+      if(keepse.and.sefix.and.law.le.1991.and.d(50).gt.0d0.and.
      &   max(c(30),d(50)+given).gt.stded) then
          agi=agi+.5d0*c(175)
          sefix=.false.
@@ -256,8 +256,8 @@ c Adjust the federal deduction to Mississippi's percentage.
 c Before 1990 splitagi now takes nothing off either column.
          seh=0d0
          ses=0d0
-         if((adjust.or.sefix).and.law.lt.2019.and.
-     &      (iyr.lt.1990.or.law.lt.2017)) then
+c Keep the unresolved pre-1990 comparison returns above.
+         if(law.lt.2019.and.(iyr.ge.1990.or.adjust.or.sefix)) then
             undo=.5d0
             if(law.eq.2017) undo=.33d0
             if(law.eq.2018) undo=.16d0
@@ -265,8 +265,9 @@ c Before 1990 splitagi now takes nothing off either column.
             ses=undo*c(210)
 c As in splitagi, 2011 and 2012 have their own amounts.
             if(in(iyr,2011,2012)) then
-               seh=c(251)
-               ses=c(252)
+c Option 79 may still allow a partial state deduction.
+               seh=c(251)-(0.5d0-undo)*c(209)
+               ses=c(252)-(0.5d0-undo)*c(210)
             endif
          endif
          if(iyr.lt.1990.and..not.uiopen(d)) then
@@ -277,28 +278,26 @@ c add-back offsets another adjustment.
          endif
          d20=d(20)
          d72=d(72)
-         d82=d(82)
-         d180=d(180)
 c Form 80-100 keeps each spouse's income in that spouse's column.
 c Give splitagi only the retirement amounts left in state AGI.
          c79=c(79)
          if(law.ge.1984) c(79)=0d0
          d(20)=0d0
          d(72)=0d0
-         if(law.le.1989) d(20)=max(0d0,retiry-5d3*d(7))
-         if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*d(7))
-         if(adjust) then
-            if(law.ne.2020.and.d82.gt.0d0) then
-               d(82)=c(78)
-               d(180)=d180*c(78)/d82
-            endif
+         if(law.le.1989) d(20)=max(0d0,retiry-5d3*recipients)
+         if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*recipients)
+         d82=d(82)
+         d180=d(180)
+         if(adjust.and.law.lt.2007.and.d82.gt.0d0) then
+            d(180)=d(180)*c(78)/d(82)
+            d(82)=c(78)
          endif
          call splitagi(agi,-seh,-ses,d,c,agih,agiw)
+         d(82)=d82
+         d(180)=d180
          c(79)=c79
          d(20)=d20
          d(72)=d72
-         d(82)=d82
-         d(180)=d180
 c ms allows optimal assignment of exemp
          call optalloc(exemp+deduc,agih,agiw,xmpdedh,xmpdedw)
          taxyh = max(agih-xmpdedh,0.0d0)                                        
@@ -353,6 +352,15 @@ c Keep half cents through the split, then round each output once.
       rebate=0.d0
       return                                                                    
       end                                                                       
+c Restore only the federal exclusion. Keep the existing 2020 state
+c adjustment once.
+      double precision function msuipay(law,d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      msuipay=0d0
+      if(law.ge.2007) msuipay=d(82)-c(78)
+      end
+
       subroutine mstax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -394,7 +402,6 @@ c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/msoption/saved49
       common/mtrstep/fdiff,mtr
       common/times/zitem,ptax,txrate,h                                          
       namelist/ms25cmb/agih,agiw,taxyh,taxyw,taxh,taxw,
@@ -404,6 +411,7 @@ c All updates from instructions
       dimension tab22(2,3),tab23(2,2,2023:2024)                                
       dimension tab25(2,2,2025:last)
       integer sep                                                               
+      double precision msuipay
       logical in,overcent,sefix,uiopen
     
 
@@ -420,11 +428,14 @@ c Schedule of Tax Computation in form 80-100
 
 c AGI                                                                           
 c Form 80-105 takes the full current loss (Notice 80-19-001).
-      agi=c(2)-c(226)+divexc(d,c,law)-d(22)-d(20)-d(72)-c(79)
+      agi=c(2)-c(226)+divexc(d,c,law)-d(22)
+      agi=agi-d(20)
+      agi=agi-d(72)
+      agi=agi-c(79)
       iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
-      if(iyr.eq.1981.and.int(saved49).eq.0)
-     &   agi=agi+d(14)-eicdiv()/stflate(d)
+      agi=agi+msuipay(law,d,c)
+      if(iyr.eq.1981) agi=agi+d(14)-eicdiv()/stflate(d)
 c Mississippi allows half even if federal AGI predates 164(f).
 c Leave the offsetting two-earner deduction unresolved.
       sefix=iyr.lt.1990.and.c(175).gt.0d0
@@ -432,8 +443,7 @@ c Leave the offsetting two-earner deduction unresolved.
      &   sefix=.false.
       if(sefix) then
          agi=agi-.5d0*c(175)
-         if(iyr.ne.1981.or.int(saved49).ne.0)
-     &      agi=agi-eicdiv()/stflate(d)
+         if(iyr.ne.1981) agi=agi-eicdiv()/stflate(d)
       endif
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)
@@ -446,14 +456,6 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
 c Like pensions, excluded Social Security belongs in neither column.
       c79=c(79)
       c(79)=0d0
-c A 1981 federal return taxes only part of unemployment pay.
-      d82=d(82)
-      d180=d(180)
-      if(int(d(101)).eq.1981.and.int(saved49).eq.0.and.
-     &   d82.gt.0d0) then
-         d(82)=c(78)
-         d(180)=d180*c(78)/d82
-      endif
 c Form 80-105 deducts half in each column even when option 79
 c pairs this state return with a federal year before 1990.
       if(iyr.lt.1990.and..not.uiopen(d)) then
@@ -464,8 +466,6 @@ c pairs this state return with a federal year before 1990.
       c(79)=c79
       d(20)=d20
       d(72)=d72
-      d(82)=d82
-      d(180)=d180
 
 c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        
@@ -480,7 +480,9 @@ c Exemptions
       else                                                                      
          exemp = 6000                                                     
       endif                                                                     
-      exemp = exemp+1500d0*(d(8)+d(9)+d(10))/sep            
+      depnum=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) depnum=0d0
+      exemp = exemp+1500d0*(depnum+d(9)+d(10))/sep
 
 c Standard deduction                                                            
       txp = d(7)                                                             

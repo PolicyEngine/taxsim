@@ -1074,8 +1074,14 @@ c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
       if(law.eq.2021.and.d(2).ne.6) then
-         careagi=merge(formagi,agi,form)
-         chr=.01*max(20d0,35d0-max((careagi-15000d0)/2000d0,0d0))
+c AR2441 lines 7-8 use federal AGI and the pre-2021 rate table.
+         careagi=cleanfagi(d,c)
+         if(form) then
+            chr=cdccrate(2020,wdollar(careagi,d),0d0)
+         else
+            steps=max(0d0,(careagi-15000d0)/2000d0)
+            chr=.01d0*max(20d0,35d0-steps)
+         endif
          chrmax=min(2,numlt(13,d))*3000d0
          if(d(7).eq.1) then 
            earnmin=c(205)
@@ -1088,10 +1094,14 @@ c c(205:206) are each spouse's earnings.
          if(d(7).eq.2) earnmin=min(earnmin,max(0d0,d(86))+
      &      .9235d0*max(0d0,d(216)+d(214)+d(215)))
          child=min(d(64),chrmax,earnmin)
-         chcr=child*chr*.2
+         carebase=child*chr
       else
-         chcr=.2*c(197)
+         carebase=c(197)
       endif
+c Round the qualifying credit before taking the state's 20%.
+      if(form) carebase=wdollar(carebase,d)
+      chcr=.2d0*carebase
+      if(form) chcr=wdollar(chcr,d)
 c Apply option 57 to the separate 2021 calculation too.
       if(d(101).ge.1987) chcr=chcr*max(0d0,1d0-extnd(57))
 

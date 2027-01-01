@@ -1,0 +1,1 @@
+Arkansas families whose state income excluded part of their federal income could get too much child care credit in 2021. Options 88 and 30 also smoothed the 2021 rate steps and kept cents in 2021–2025, which could raise or lower tax.

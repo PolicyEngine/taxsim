@@ -1,1 +1,1 @@
-Vermont filers using option 88 or 30 in 2021–2025 now round the care, earned income and charitable gift credits separately, and the child care contribution in 2024–2025. Keeping cents could raise or lower tax by up to 50 cents per entry.
+Vermont filers using option 88 or 30 in 2021–2025 now round the care, earned income and charitable gift credits separately, and the child care contribution in 2024–2025. Keeping cents could raise or lower each of them by less than a dollar.

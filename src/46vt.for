@@ -1038,7 +1038,7 @@ c business income deduction on a line of its own.
       double precision function vtexcl(d,c,fed)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
+      gain=max(0d0,min(wgains(d,c,stflate(d)),wdollar(d(70)+d(18),d)))
       taxed=0d0
       if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
      &   -wdollar(c(2)-c(29)-c(181),d))

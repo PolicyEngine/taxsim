@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,depx,age1,pwages,childcare,opt1,opt1v,idtl,charcash,psemp
-# IN-112: .72 * 550.22 -> 396 and .38 * 1044 -> 397.
+# IN-112: .72 * 550 -> 396 and .38 * 1044 -> 397.
 # IN-111: 662 - 396 - 397 - 1000 = -1131.0000.
 1,2023,46,1,40,1,3,40000,2501,88,1,2,0,0
 # Smooth control retains cents. Tax 661.63 less total credits

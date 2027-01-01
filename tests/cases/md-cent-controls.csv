@@ -2,9 +2,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,intrec,pen
 # Dollar amounts. Law uses the published tables. Negative tax is a refund.
 # 3130. Investment income rounds to $11,000. The Maryland EIC offsets tax. siitax main 975.88, head 0.00, law 0.00.
 3130,2023,21,1,45,0,1,7,0,0,22000,0,11000.004999995,0,0,0,2,88,1,27,2
-# 3131. Investment income rounds to $11,000.01. No EIC. siitax main 975.88, head 975.88, law 977.00.
+# 3131. In whole dollars investment income is $11,000, the limit. The Maryland EIC offsets the tax as in 3130. siitax 0.00.
 3131,2023,21,1,45,0,1,7,0,0,22000,0,11000.005,0,0,0,2,88,1,27,2
-# 3133. Earnings round to $0.99. The next cent starts the EIC (srate -99%). At +$1 the EIC starts (srate -30.52%). v39 main 0.15, head 0.00, law 0.00.
+# 3133. Earnings round to $1. Federal table EIC $9, and 45% of it is 4.05. siitax -4.05.
 3133,2023,21,1,45,0,1,7,0,0,0.994999995,0,0,1,0,0,2,88,1,27,2
 # 3134. Earnings round to $1. Federal table EIC $9. siitax main -0.15, head -0.15, law -4.05.
 3134,2023,21,1,45,0,1,7,0,0,0.995,0,0,1,0,0,2,88,1,27,2

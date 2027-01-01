@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,ssemp,idtl,opt1,opt1v
+# Long Schedule SE of 2011 rounds line 13 once, .596 of line 10
+# plus half of line 12. Spouse: 106800 - 61747 = 45053 of room.
+# .104 * 45053 = 4685.5 -> 4686. .9235 * 159100 = 146928.9, .029
+# of 146929 = 4260.9 -> 4261. .596 * 4686 + .5 * 4261 = 4923.36
+# -> 4923. AGI 61747 - 177724 + 159100 - 4923 = 38200.
+# 5751 - .2106 * (38225 - 21770) = 2285.6 -> 2286.
+1,2011,0,2,45,38,3,15,2,2,0,61746.68,-177723.95,159100.40,2,88,1

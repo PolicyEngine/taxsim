@@ -872,13 +872,15 @@ c Virginia follows federal entitlement. A dependent could claim
 c one self exemption through 1986. Leave d(7)=0 for later years.
 c https://register.dls.virginia.gov/vol03/iss06/v03i06.pdf#page=54
 c https://www.irs.gov/pub/irs-prior/f1040x--1988.pdf#page=2
-      if(law.le.2004) then                                                      
-       exemp = (d(7)+d(8)+aged)*xmp(law)                      
+      persons=d(7)+d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) persons=d(7)
+      if(law.le.2004) then
+       exemp = (persons+aged)*xmp(law)
        if(law.le.1986.and.lawyr.le.1986.and.d(105).gt.0d0)
      &    exemp=exemp+xmp(law)
       else                                                                      
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
-       exemp = (d(7)+d(8))*xmp(law)+aged*800.               
+       exemp = persons*xmp(law)+aged*800.
       endif                                                                     
 
       ocred=0d0
@@ -1140,13 +1142,13 @@ c Credit for low income individuals since 2000
       if(law.ge.2000) then  
          if(law.ge.2016) then
 c In 2016 the increment varies with family size through eight.
-            hymax=povertf(law,int(d(7)+d(8))-1)
+            hymax=povertf(law,int(persons)-1)
          else
-            hymax=cli(law)+(d(8)+d(7)-1)*cli1(law)
+            hymax=cli(law)+(persons-1)*cli1(law)
          endif
 c The filing test already removed the synthetic dividend.
          if(vaform(filingagi,law,d).le.vaform(hymax,law,d))
-     &      crlow=300d0*(d(8)+d(7))
+     &      crlow=300d0*persons
       endif
       if(in(law,2006,2021)) then
          eicnot=0.20d0*c(59)
@@ -1425,7 +1427,9 @@ c option 79 pairs Virginia law with the larger 2021 federal cap.
 
 c Exemptions                                                                    
 c A dependent's own $930 exemption is unverified. Keep d(7)=0.
-      exemp = (d(7)+d(8))*930d0+aged*800d0               
+      persons=d(7)+d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) persons=d(7)
+      exemp = persons*930d0+aged*800d0
 
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - deduc - exemp)
@@ -1457,9 +1461,9 @@ c Credit for low income individuals since 2000
       crlow = 0.                                                                
       earncr = 0.                                                               
 c Form 760, Schedule ADJ line 11 uses the HHS poverty guidelines.
-      hymax=povertf(law,int(d(7)+d(8))-1)
+      hymax=povertf(law,int(persons)-1)
       if(vaform(filingagi,law,d).le.vaform(hymax,law,d)) then
-         x13=300.*(d(8)+d(7))
+         x13=300.*persons
       else
          x13=0
       endif

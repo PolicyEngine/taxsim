@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,depx,age1,age2,childcare,idtl,opt1,opt1v
+# 30 Del. C. 1117(b). Only one column can use the 20% credit.
+# At $13,250 taxable each, .048 x 13250 - 219 = 417 each.
+# .2 x (3584 - .1598 x 7780) = 468.1512 covers 417 - 110 = 307.
+# The other owes 417 - 220 = 197.0000. Joint costs 286.0988.
+1,2020,8,2,35,35,16500,16500,1,7,0,0,2,0,0
+# Table midpoint 13275 gives $418 each. $467 covers $308, leaving $198.
+2,2020,8,2,35,35,16500,16500,1,7,0,0,2,88,1
+# First year. $10,250 taxable gives $273 each. The credit covers
+# $163 in one column, leaving 273 - 220 = 53.0000 in the other.
+3,2006,8,2,35,35,13500,13500,1,7,0,0,2,0,0
+# $13,750 and $12,750 give $441 and $393. The EITC covers $331.
+# Both children and half of $104 care leave 393 - 330 - 52 = 11.0000.
+# Joint wins at 0.0000 since 1084.25 - 440 - 52 < 821.0584.
+4,2019,8,2,35,35,17000,16000,2,7,9,400,2,0,0

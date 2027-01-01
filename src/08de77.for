@@ -260,7 +260,12 @@ c PIT-RSA line 16 counts other deductions outside the SALT cap.
          xitded=xitded+d(66)
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
-      if(form) xitded=xitded+adjust
+      if(form.and.law.ge.2023) then
+c For the whole-dollar schedule adjust holds line 14.
+         xitded=dersa(d,c,fedagi,10000d0/sep,adjust,law)
+      else if(form) then
+         xitded=xitded+adjust
+      endif
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
@@ -315,8 +320,10 @@ c since 1996 only personal exemption credit exists, no exemptions
       yj=taxinc
       if(form) yj=wdollar(max(0d0,taxinc-off),d)
 c PIT-RES lines 12 and 13 round separately before subtraction.
-      if(form.and.law.ge.2023)
-     &   yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
+      if(form.and.law.ge.2023) then
+         yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
+         taxinc=yj
+      endif
       if(law.le.1996) then
          call look(tab,yj,17,n,statax,1d0,0d0,rt,d)
       else if(law.le.1998) then
@@ -356,11 +363,12 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
-c Compare filing methods after the EITC from 2021.
+c 30 Del. C. 1117(b). Compare filing methods after the EITC.
+c Only the higher taxable income column can use it in desep.
       eicnon=0d0
       eicref=0d0
-      if(law.ge.2021) then
-         eicref =.045d0*c(59)
+      if(law.ge.2006) then
+         if(law.ge.2021) eicref=.045d0*c(59)
          eicnon =.2d0*c(59)
          if(form) then
             eicref=dnint(rndup(eicref))
@@ -438,6 +446,10 @@ c Keep the winning columns for the detailed report.
                bestrt=max(rth,rtw)
                taxinh=baseh
                taxinw=basew
+               if(form.and.law.ge.2023) then
+                  taxinh=yh
+                  taxinw=yw
+               endif
                stath=dueh
                statw=duew
             endif
@@ -463,8 +475,7 @@ c Report the higher bracket only if separate filing wins.
 c since 2006, EITC - non-refundable                                             
       earncr = 0.                                                               
       if(law.ge.2006.and.law.le.2020) then                                      
-         earncr = .2*c(59)                                                 
-         if(form) earncr=dnint(rndup(earncr))
+         earncr=eicnon
          statax=max(0.0d0,statax-earncr)
          credit = earncr
       else if(law.ge.2021) then                                                 

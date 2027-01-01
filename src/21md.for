@@ -138,6 +138,8 @@ c minimum age for workers without a qualifying child.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical isexe,agevars,depvars,ispuf,eicunder25,claimedqc
+      logical qcheld,qcans,ownyear
+      common/qcheldc/qcheld,qcans
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -153,7 +155,16 @@ c omits it; before 1996 there is no federal investment-income test.
       nkids=min(3,int(d(225)))
 c 10-704(c) gives a share of the credit allowable under IRC 32.
       if(d(105).gt.0d0.and.nkids.eq.0) return
-      if(claimedqc(d,c,mdflate(d))) return
+      if(claimedqc(d,c,mdflate(d),law)) return
+c The worksheet of a federal year before 1996 has no such total.
+      if(d(105).gt.0d0.and.int(d(101)).lt.1996) then
+         passive=c(8)
+         if(extnd(86).le.0d0) passive=c(151)+sum(d(74:79))
+         prop=max(0d0,d(68)+d(70))+max(0d0,passive)
+     &        +d(12)-eicdiv()/mdflate(d)+d(14)
+c With option 88 from whole-dollar lines, as the federal limit.
+         if(int(extnd(88)).eq.1) prop=eiclimit(d,c)
+      endif
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return
@@ -177,7 +188,10 @@ c Pub. 596: test both limits (strictly) before computing the credit.
 c At the investment limit the federal test can zero c(59) due
 c to the extra .001. Use the Maryland calculation in that case
 c too, as for the age waiver and alimony.
-      if(eicf.ne.0d0.and.earned.eq.c(37)) then
+c A claimed filer's federal year can deny the credit or use
+c another rate. Only the Schedule A payment keeps that amount.
+      ownyear=.not.qcheld.and.d(105).gt.0d0.and.law.ne.int(d(101))
+      if(eicf.ne.0d0.and.earned.eq.c(37).and..not.ownyear) then
          eicmd19=c(59)
          if(c(59).gt.0d0.or.prop.lt.dy(law)) return
       endif
@@ -185,7 +199,15 @@ c Form 502, Instruction 18. Under option 88 look the credit up in
 c the Pub. 596 table when there is no federal credit to copy, as
 c with the minimum age waived, or when nonprop is in c(37).
       if(extnd(88).gt.0d0.and.law.le.2025) then
-         call eictable(law,nkids,m,ecents,agi,eicmd19,eicpo)
+         ein=ecents
+         if(ownyear.and.earned.eq.c(37)) then
+c Use the whole-dollar lines of the federal worksheet here, too.
+            fagi=cleanfagi(d,c)
+            off=agimill(int(d(101)))
+            ss=c(79)+(fagi-(c(2)-off))
+            call formlines(d,c,fagi,ss,off,1d0,agi,ein,.true.,.true.)
+         endif
+         call eictable(law,nkids,m,ein,agi,eicmd19,eicpo)
          return
       endif
       higher=max(c(2),earned)

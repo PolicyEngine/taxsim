@@ -5,8 +5,9 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,psemp,depx,age1,opt1,opt1v,opt
 2,2025,45,8,65,0,900.06,6450.01,0,0,0,0,0,0,0
 # Half of the self-employment tax lowers both amounts alike.
 3,2025,45,8,65,0,0,6450,2011,0,0,0,0,0,0
-# Federal 2021 has no deduction for seniors, so Utah's 2025 worksheet
-# adds none: 43500 x .045 - (27800 x .06 - (43500 - 36426) x .013).
+# Beside federal 2021 Utah's own year decides, too, with its deduction
+# for seniors: 31500 + 2 x 6000 = 43500 and 15750 + 6000 = 21750 are
+# exempt.
 4,2021,45,2,65,65,0,43500,0,0,0,79,4,0,0
 5,2021,45,1,65,0,0,21750,0,0,0,79,4,0,0
 # The same couple in federal 2025: 31500 + 2 x 6000 = 43500 is exempt.

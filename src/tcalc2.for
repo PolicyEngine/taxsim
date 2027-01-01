@@ -70,6 +70,8 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       logical mecare,lastitem,mecared,forced,mepref
       common/mtrstep/fdiff,mtr
       logical mebase,price,recheck
+      logical claimedqc,qcheld,qcans,splitqc
+      common/qcheldc/qcheld,qcans
       double precision mestate(25)
       common/memintrial/mebase
       common/meelect/xfull,xneed,melect,forced
@@ -80,6 +82,9 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       d(50)=0.
       sales=0d0
       lawst = lawyr + int(extnd(79))
+      splitqc=d(105).gt.0d0.and.lawst.ne.lawyr.and.
+     &   ((abs(d(6)).eq.5.and.lawst.ge.2015).or.
+     &    (abs(d(6)).eq.21.and.lawst.ge.2017))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
       fixed=extnd(91).gt.0.d0
 c Keep the same side of a two-pass cycle as the original three passes.
@@ -173,6 +178,16 @@ c A state can call nlaw for its own worksheet. Keep the elected
 c federal deduction and NIIT together across those calls.
           fed=c
           nyboth=.false.
+c Keep the federal year's claim test for the payment deducted
+c on Schedule A. The state return uses its own year's test.
+          if(splitqc.and.iters.gt.1) then
+             qcans=claimedqc(d,c,1d0,lawyr)
+             qcheld=.true.
+             call statax(d,lawst,fed)
+             qcheld=.false.
+             fedpaid=fed(74)
+             fed=c
+          endif
           call statax(d,lawst,fed)
 c Near a low-income credit tie, repeat without the dividend
 c marker. Its tax depends on the gain rate. Keep ispuf set
@@ -246,6 +261,7 @@ c return (now ORS 291.349(5)(e)-(f)), which does reduce the tax
 c paid. Its earlier refunds aren't in c(74) yet. tcalc subtracts
 c them after the last pass.
              d(50)=c(74)
+             if(splitqc) d(50)=fedpaid
 c Do not assume the new Maine minimum was paid in the year.
              if(abs(d(6)).eq.20d0.and.in(lawst,1977,1978).and.
      &          in(lawyr,1977,1978)) d(50)=max(0d0,d(50)-st(18))

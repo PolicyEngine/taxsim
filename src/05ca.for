@@ -769,7 +769,7 @@ c evidence of living apart.
       caeicfiler=.false.
       if(d(3).eq.2d0) return
       if(d(225).gt.0d0) then
-         caeicfiler=.not.claimedqc(d,c,stflate(d))
+         caeicfiler=.not.claimedqc(d,c,stflate(d),law)
       elseif(d(105).gt.0d0) then
          return
       else

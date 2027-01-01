@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,idtl,opt1,opt1v
+# IN-111 line 21: 5414 x .9235 = 4999.829 rounds to 5000.
+# 1074 + round(5000 x .0011) = 1080. Default keeps $5.4998.
+5,2025,46,1,40,0,40000,5414,0,2,88,1
+# 4922 x .9235 = 4545.467. 1074 + round(4545 x .00055) = 1076.
+6,2024,46,1,40,0,40000,4922,0,2,88,1
+7,2025,46,1,40,0,40000,5414,0,2,0,0
+# Each spouse files Schedule SE. No taxable income or EIC.
+# 438 and 4976 give 404 + 4595 = 4999, so $5 instead of $6.
+9,2025,46,2,70,70,0,438,4976,2,88,1
+# Round spouse profit to 5414 first, then line 6 to 5000: $6.
+10,2025,46,2,70,70,0,0,5413.50,2,88,1

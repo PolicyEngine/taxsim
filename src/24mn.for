@@ -1769,6 +1769,10 @@ c marker out of the income taxed on M1 and M1MT as well.
       if(law.le.1984)agi=agi-xjobs(d,law)                                    
 c lower capital gains deduction                                                 
       if(law.ge.1979.and.law.le.1981)agi=agi + (.1*c(5))
+c c(5) and c(7) leave gain distributions, d(18), out. Losses take
+c them up first, as on Schedule D, line 5.
+      if(law.ge.1979.and.law.le.1982) agi=agi+.1d0*
+     &   max(0d0,min(d(18),d(18)+d(70)+min(0d0,d(68))))
 c Minn. Stat. 1981, 290.01 subd. 20(a)(16): add a sixth of the gain
 c deducted on the federal return. Laws 1981, 3rd special session,
 c ch. 2 ended that for sales after June 30, 1982. A net loss or a short-term gain
@@ -2396,14 +2400,14 @@ c 290.091(a): half of the net capital gain is the preference, in
 c place of the federal 60 percent deduction. Nothing else changes.
 c The 1981 text names the code of 1980, so the rate cut and the
 c gain ceiling of August 1981 stay out.
-               altbase=c(69)-.1d0*c(7)/.6d0
+               gain=c(7)/.6d0+max(0d0,d(18))
+               altbase=c(69)-.1d0*gain
                regular=c(28)
                if(law.eq.1981) regular=regular/.9875d0
 c Use the actual credit after restoring the 1981 rate.
 c IRC 55(c): omit adjusted deductions and all gain from
 c the credit base. Only 40 percent of gain entered AGI.
                regular=regular-c(58)
-               gain=c(7)/.6d0+max(0d0,d(18))
                crbase=c(2)-c(83)-c(80)-c(3)-.4d0*gain
                crlimit=amt79(crbase,sep,ifed)
                amtcr=min(crlimit,max(0d0,c(58)-d(34)))

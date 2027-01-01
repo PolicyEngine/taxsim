@@ -35,8 +35,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/screbate/screplay
       common/mtrstep/fdiff,mtr
       logical keepstd
-      logical, save :: basestd(3)
-      double precision, save :: basecredit(3)
+      logical, save :: basestd=.false.
+      double precision, save :: basecredit=0d0
       logical wide,separate,eicok
       logical unsure,before
       common/gaown/iowner,unsure,before(0:1)
@@ -210,11 +210,9 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(21)=0d0
          extnd(27)=2d0
          extnd(79)=0d0
-c Choose the earlier deduction independently for each owner.
-c Start with equal shares. Only an unsure couple needs more.
-         paid=cap
-         do j=1,3
-         iowner=j
+c Give each spouse half of the income without a named owner, as
+c the tax of this year does.
+         iowner=1
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -245,13 +243,13 @@ c trial ended up itemizing fewer expenses (#472).
 c A small probe can cross a tie within a printed credit band.
 c Keep the base election there, but allow a real credit step.
                if(fdiff.eq.0d0) then
-                  basestd(j)=keepstd
-                  basecredit(j)=band
+                  basestd=keepstd
+                  basecredit=band
                elseif(i51.eq.0.and.int(extnd(88)).le.0.and.
      &            abs(fdiff).le.1d0.and.abs(cost-best).lt.abs(fdiff)
-     &            .and.s(11).ge.s(13).and.band.eq.basecredit(j).and.
+     &            .and.s(11).ge.s(13).and.band.eq.basecredit.and.
      &            band.gt.0d0.and.band.lt.26d0.and.d(105).eq.0) then
-                  keepstd=basestd(j)
+                  keepstd=basestd
                endif
                if(keepstd) cycle
             endif
@@ -264,9 +262,7 @@ c Line 16 is in whole dollars on the form (option 88).
 c The later acts admit claimed dependents who earned income.
             if(d(105).gt.0d0.and.f(205).le.0d0) tax16=0d0
          enddo
-         paid=min(paid,tax16)
-         if(.not.unsure.or.d(2).ne.2d0) exit
-         enddo
+         paid=min(cap,tax16)
          iowner=0
          extnd=saved
          return

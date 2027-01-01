@@ -37,12 +37,12 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,stcg,nonprop,m
 15,2025,11,2,63,60,24000,0,0,0,0,0,21,0,0,2
 16,2025,11,2,63,60,24000,0,0,0,0,0.01,21,0,0,2
 17,2025,11,2,63,60,24000,0,0,0,0,100,21,0,0,2
-# 18: the filer was 65 in 2024. All 30000 can be excluded, so the smallest refund is zero.
+# 18: the filer was 65 in 2024. Half of 30000 can be excluded, and 15000 is under the deduction: no refund.
 # In 2026 nonprop stays out. 30000 - 24720.15 = 5279.85 at 5.19% = 274.02. Prices raise the deduction.
 18,2025,11,2,66,60,0,0,0,0,0,30000,85,79,1,2
 # 19: both 66. 5000 and 40000 fit under one limit. 70000 - 45000 - 24000 = 1000 at 5.19% = 51.90.
 # 2023: both 64. Split evenly, 70000 - 44000 - 7100 - 7400 = 11500, tax 340 + 5.75% of
-# 1500 = 426.25. Either sole owner reaches the refund cap. 51.90 - 426.25 = -374.35.
+# 1500 = 426.25. 51.90 - 426.25 = -374.35.
 19,2025,11,2,66,66,30000,0,30000,10000,0,0,85,0,0,2
 # 20-21: 66 and 60 with wages alone, or a loss too. There is nothing else to exclude.
 # 2023: 64 and 58. 28000 - 4000 - 7100 - 7400 = 9500, tax 315. With the loss 6500, tax 170.

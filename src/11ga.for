@@ -327,7 +327,7 @@ c when option 86 replaces the individual Schedule E amounts.
          endif
       endif
 c From 2011 IT-511 puts active S corporation income on line 2.
-c Earlier line 16 allocates it separately for each owner below.
+c Earlier line 16 allocates it below.
       if(law.ge.2011.and.iowner.eq.0) then
 c With option 79 the federal year can precede 1987, when
 c d(213) entered AGI directly instead of through c(8).
@@ -390,15 +390,14 @@ c Earlier line 16 still needs the owner calculation for scorp.
          i=min(iowner,1)
          if(fdiff.ne.0d0) unsure=before(i)
          before(i)=unsure
-c For earlier line 16, assign the whole pool by halves, to the
-c filer or to the spouse. Assume material participation for
-c S corporation income (worksheet line 2 instead of Schedule E).
+c For earlier line 16, assign the whole pool by halves. Assume
+c material participation for S corporation income (worksheet
+c line 2 instead of Schedule E).
          if(iowner.gt.0.and.unsure) then
             part=1d0
             if(d(2).eq.2) then
                shared=2d0*shared
-               if(iowner.eq.1) part=.5d0
-               if(iowner.eq.3) part=0d0
+               part=.5d0
             endif
             pool=shared+other-scorp
             ownt=part*pool

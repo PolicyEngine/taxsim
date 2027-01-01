@@ -41,7 +41,7 @@ Iowa for every state year from 1977 through 2025.
   [OR-17 p. 71](https://www.oregon.gov/obtp/Documents/2025%20OR%2017.pdf#page=71) explicitly includes AMT.
 * **Iowa 100–106.** Report the deduction already used through 2022.
   In 1999 the display changes from 0 to 1,950, leaving
-  120,000 − 111,750 − 1,950 = 6,300 taxable. Option 79 follows state law.
+  120,000 − 111,750 − 1,950 = 6,300 taxable.
   Compare §422.9 in [1999](https://www.legis.iowa.gov/DOCS/IACODE/1999/422/9.html),
   [2022](https://www.legis.iowa.gov/docs/code/2022/422.9.pdf) and
   [2023](https://www.legis.iowa.gov/docs/code/2023/422.9.pdf).

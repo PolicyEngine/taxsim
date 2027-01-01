@@ -89,12 +89,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,gssi,rentpaid,idt
 76,1984,12,2,40,40,2,10,10,0,19599.98,0,2000,2,0,0,0,0,0,1000.02,0,0
 77,1984,12,2,40,40,2,10,10,0,19599.99,0,2000,2,0,0,0,0,0,1000.02,0,0
 78,1984,12,2,40,40,2,10,10,0,19600,0,2000,2,0,0,0,0,0,1000.02,0,0
-# Federal 1986 with 1988 Hawaii law, three children. Hawaii counts all of the gain in 1988, so income is 20600.01 in row 79. The tax is 1001.56. The excise credit is
-# 4 x 10, food 4 x 45 and general 4 x 1, so v40 is 224 and the tax 777.56. There is no renter credit. A cent less (row 80) is the same.
-# By default (row 81) the excise credit slides from 15 at $20,000 to 10 at $30,000: 4 x 14.70, so 1001.56 - 242.80 = 758.76.
-79,1986,12,1,40,0,3,10,10,10,19599.99,0,2000,2,88,1,79,2,0,1000.02,0,0
-80,1986,12,1,40,0,3,10,10,10,19599.98,0,2000,2,88,1,79,2,0,1000.02,0,0
-81,1986,12,1,40,0,3,10,10,10,19599.99,0,2000,2,79,2,0,0,0,1000.02,0,0
 # 1987 by default. From 9000 to 10000 the credit falls 27 - 24 = 3 for each of five exemptions, 1.5 points on
 # top of the 4.25% rate. Below 9000 it falls 5, or 2.5 points.
 82,1987,12,2,40,40,3,10,10,10,8999.99,0,0,2,0,0,0,0,0,0,0,0
@@ -114,7 +108,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,gssi,rentpaid,idt
 92,1994,12,2,45,45,1,10,0,0,11001,0,0,2,88,1,0,0,0,0,11000,2400
 # Half of a 1978 gain counts, so row 93 has $20,000 and no excise credit. The 4% method: T = 647 + .0915 x (8000-T) + 40 = 1300.05. Row 94: the same on a 1990 federal return.
 93,1978,12,1,45,0,1,10,0,0,19500,0,0,2,88,1,0,0,0,1000,0,0
-94,1990,12,1,45,0,1,10,0,0,19500,0,0,2,88,1,79,-12,0,1000,0,0
 # At a limit and a cent over it: $10,000 in 1987, $22,000 in 1989. Row 95: 232.50 + .0725 x 1420 - 2 - 90 - 40 - 360 = -156.55. Row 97: 1028.40 - 540 - 360 = 128.40.
 95,1987,12,1,45,0,1,10,0,0,10000,0,0,2,88,1,0,0,0,0,0,2400
 96,1987,12,1,45,0,1,10,0,0,10000.01,0,0,2,88,1,0,0,0,0,0,2400
@@ -122,6 +115,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,gssi,rentpaid,idt
 98,1989,12,2,45,45,1,10,0,0,11000.01,0,0,2,88,1,0,0,0,0,11000,2400
 # By default the rate slides. Row 99: $24,100 is 1.05 points over, and 23.95% of 4800 is 1149.60.
 99,1990,12,2,45,45,2,10,10,0,12050,0,0,2,0,0,0,0,0,0,12050,4800
-# Row 106: the same at $20,000.00. The credits are still 224. A cent less (row 107) has 4 x 15 and the renter credit of 4 x 50, so 444.
-106,1986,12,1,40,0,3,10,10,10,18999.98,0,2000,2,88,1,79,2,0,1000.02,0,0
-107,1986,12,1,40,0,3,10,10,10,18999.97,0,2000,2,88,1,79,2,0,1000.02,0,0

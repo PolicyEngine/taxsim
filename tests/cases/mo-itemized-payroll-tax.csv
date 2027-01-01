@@ -11,5 +11,3 @@ taxsimid,year,state,mstat,page,sage,gssi,pwages,psemp,mortgage,proptax,rentpaid,
 11,2013,26,6,40,0,0,150000,0,30000,0,0,2,0,0
 12,2017,26,1,40,0,0,300000,0,30000,0,0,2,0,0
 13,2017,26,1,40,0,0,40000,0,35000,0,0,2,0,0
-# A 2018 Schedule A with 2017 state law retains the property tax.
-14,2018,26,1,40,0,0,221000,0,30000,1000,0,2,79,-1

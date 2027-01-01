@@ -7,13 +7,6 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,opt1,opt1v,opt2,opt2v
 # 2: 46142 + 2 x 929 = 48000. Full 24000 exemption.
 # (400 + 4001.62 x .045) x .85 = 493.06.
 2,2025,7,2,40,40,46142,1000.49,1000.49,87,2000,0,0
-# 3: CT 2025. 24071 + 929 = 25000 keeps the 35% credit.
-# (200 + .81 x .045) x .65 = 130.02.
-3,2024,7,1,40,0,24071,1000.49,0,87,1,79,1
-# 4: Federal 2023 uses the override. No SE tax supplied, so
-# AGI is 30071.49. CT 2024 smooth exemption 15000 - 500 - 71.47.
-# (200 + 5642.96 x .045) x .85 = 385.84.
-4,2023,7,1,40,0,29071,1000.49,0,87,1,79,1
 # 5: 1550 x .9235 rounds to 1431. Half of 177 + 41 is 109.
 # 45119 + 2 x (1550 - 109) = 48001. Table A takes off 1000.
 # Smooth exemption 23499.12. (400 + 4501.78 x .045) x .85 = 512.19.

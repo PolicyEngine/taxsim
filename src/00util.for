@@ -42,7 +42,6 @@ c A spouse increment belongs only to the spouse. Use the primary
 c input directly so a large loss cannot erase a small profit.
       pse=x(53)
       if(mtr.eq.17) pse=pse+fdiff
-      pse=pse/stflate(d)
       hd(17)=max(0d0,pse)+max(0d0,hd(216))
       hd(79)=max(0d0,hd(79))
       hd(211:215)=max(0d0,hd(211:215))
@@ -117,15 +116,14 @@ c
       double precision function socsec(data,comnew,law)
       implicit double precision (a-h,o-z)
       dimension data(255),comnew(255)
-c Use the state year for wages and the federal return for SE tax
-c (including an option 87 override) and Additional Medicare Tax.
+c Use the federal return for SE tax (including an option 87
+c override) and Additional Medicare Tax.
       socsec=wagefica(data,law)+comnew(175)+data(44)
       if(law.ge.2013) socsec=socsec+comnew(180)
       end
 
       double precision function wagefica(data,law)
-c Employee FICA only. Option 79 can shift the state year, so the
-c federal total in c(190) need not use these rates or wage bases.
+c Employee FICA only.
       implicit double precision (a-h,o-z)
       parameter(last=2026)
       common/tratec/trate(1960:last)

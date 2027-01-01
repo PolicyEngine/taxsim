@@ -119,7 +119,7 @@ c  tab24(limeinxyz,incomebracket,filetype,year)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
       iyr=int(d(101))
-      offset=agimill(iyr)/stflate(d)
+      offset=agimill(iyr)
       rawagi=c(2)-offset
       fagi=cleanfagi(d,c)
       benefits=c(79)+(fagi-rawagi)
@@ -139,17 +139,9 @@ c Remove exempt benefits from the same AGI that included them.
 c Schedule S, K.S.A. 79-32,117(b)(xix)-(xx) and (c)(xx).
 c Reverse only business income and SE deductions in federal AGI.
       if(in(law,2013,2016)) then
-         if(iyr.ge.1987) then
 c law87 limits losses and takes rental losses separately.
-            business=c(239)+c(226)+min(0d0,c(151))
-         else
-c law60 and law79 add Schedule C and S corporations outside
-c Schedule E.
-            business=c(8)+d(17)+sum(d(211:215))
-         endif
-         seded=0d0
-         if(iyr.ge.1990) seded=.5d0*c(175)
-         if(in(iyr,2011,2012)) seded=c(214)
+         business=c(239)+c(226)+min(0d0,c(151))
+         seded=.5d0*c(175)
          agi=agi+seded-business
       endif
 c Standard Deduction                                                            
@@ -183,7 +175,6 @@ c wages or net business earnings.
           unearned=max(unearned,d(21))
           if(wcent(unearned,d).gt.0d0) then
             earned=c(255)
-            if(d(101).lt.1987d0) earned=c(37)
             stded=min(stded,max(500d0,earned))
           endif
         endif
@@ -230,12 +221,6 @@ c State income tax comes out only if the federal deduction holds
 c it: not beside the sales tax.
       sttax=d(50)
       if(c(208).gt.0d0) sttax=0d0
-c Option 79: give property taxes first use of federal Schedule A
-c line 5e, as in the state refund worksheet. nlaw restored d.
-      if(iyr.ge.2018.and.law.le.2014.and.sttax.gt.0d0) then
-         proptax=d(51)+d(54)
-         sttax=min(sttax,max(0d0,c(215)-proptax))
-      endif
       if(c(26).gt.0.and.law.le.2020) then                                  
         if(law.le.1987) then                                                    
           edm=max(0.0d0,d(49)+d(48)+d(47)-50.)                         
@@ -285,7 +270,6 @@ c Kansas Schedule A, line 2: federal AGI, not Kansas's.
         edical = max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
         own=d(51)+d(54)+d(56)
         xitded = edical + own+c(23)
-        if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       endif                                                                     
       deduc=max(stded,xitded)                                                   
 
@@ -327,7 +311,6 @@ c at the full liability. Keep the ordinary schedule on a tie.
        endif
 c Scale the tie allowance by the terms of AGI and the amounts
 c actually deducted.
-       iyr=int(d(101))
        div=c(4)
        if(div.ne.0d0) div=div-.001d0
        scale=abs(div)+abs(d(14))+abs(d(19))+abs(d(20))
@@ -340,11 +323,7 @@ c offsetting mortgage and otheritem do not under-scale ties.
          scale=scale+abs(d(56))+abs(d(66))+abs(c(20))+abs(c(23))
      &        +abs(d(57))+abs(d(61))+abs(d(63))
      &        +abs(d(53))+abs(d(26))
-         if(iyr.le.2017) then
-           scale=scale+abs(d(51))+abs(d(54))+abs(d(50))
-         else
-           scale=scale+abs(deduc)
-         endif
+         scale=scale+abs(d(51))+abs(d(54))+abs(d(50))
        else
          scale=scale+abs(deduc)
        endif
@@ -353,39 +332,23 @@ c Count each spouse's base wage and increment separately.
        scale=scale+abs(x(11))+abs(x(12))
      &      +abs(d(85)-x(11))+abs(d(86)-x(12))
 c A binding capital loss limit replaces the entire net loss.
-c Law79 halves a net long-term loss before applying the limit.
-       capnet=c(5)
-       if(in(iyr,1977,1986).and.capnet.lt.0d0
-     &      .and.d(70).lt.0d0)
-     &      capnet=capnet-.5d0*max(capnet,d(70))
-       if(capnet.lt.c(6)) then
+       if(c(5).lt.c(6)) then
          scale=scale+abs(c(6))
        else
          scale=scale+abs(d(68))+abs(d(70))
        endif
-c Form 461 (2021+ under option 79): count the allowed loss at
-c full weight and raw capped magnitudes at 1/32 weight so cents
-c rounding is covered without over-scaling past one cent.
-       schedc=abs(d(211))+abs(d(212))
-     &       +abs(d(214))+abs(d(215))
-       if(iyr.ge.2021.and.c(226).gt.0d0) then
-         business=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
-         scale=scale+abs(business+c(226))
-     &        +(abs(d(17))+schedc+abs(c(226)))/32d0
+       scale=scale+abs(d(17)-d(216))+abs(d(216))
+       if(extnd(86).gt.0d0) then
+         scale=scale+abs(c(8))
        else
-         scale=scale+abs(d(17)-d(216))+abs(d(216))
-         if(extnd(86).gt.0d0) then
-           scale=scale+abs(c(8))
-         else
-           other=d(79)
-           if(extnd(89).gt.0d0) other=other-d(211)-d(212)
-           scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
-     &          +abs(d(76))+abs(d(77))+abs(d(78))
-     &          +abs(other)+abs(d(213))
-         endif
-         scale=scale+abs(d(211))+abs(d(212))
-     &        +abs(d(214))+abs(d(215))
+         other=d(79)
+         if(extnd(89).gt.0d0) other=other-d(211)-d(212)
+         scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
+     &        +abs(d(76))+abs(d(77))+abs(d(78))
+     &        +abs(other)+abs(d(213))
        endif
+       scale=scale+abs(d(211))+abs(d(212))
+     &      +abs(d(214))+abs(d(215))
 c Only the reported schedule gets the allowance. Keep the
 c continuous minimum for tax, including in marginal trials.
        fedtax=0d0
@@ -431,8 +394,7 @@ c K-40 line 7. Round each Schedule S entry before adding it.
             taxed=wdollar(fedinc,d)-wdollar(ssline,d)
             taxed=taxed-wdollar(d(22),d)
             if(law.eq.2016) then
-               sched=c(8)
-               if(iyr.ge.1987) sched=sched+min(0d0,c(151))
+               sched=c(8)+min(0d0,c(151))
                taxed=taxed+wdollar(seded,d)-wdollar(sched,d)
      &              -wdollar(business-sched,d)
             endif
@@ -705,8 +667,7 @@ c Through 2012 a household is the claimant and all others for whom
 c an exemption is claimed (1998 ch. 130, sec. 32). Federal returns
 c from 1987 give a filer claimed by someone else no exemption.
          people=fedex
-         if(law.le.2012.and.d(105).gt.0d0.and.d(101).ge.1987d0)
-     &      people=people+1d0
+         if(law.le.2012.and.d(105).gt.0d0) people=people+1d0
          if(max(d(205),d(206)).ge.minage.or.d(10).gt.0d0.or.
      &      kids.gt.0) foodex=people
 c 79-32,271(d) counts no dependent of 18 or older.
@@ -806,20 +767,9 @@ c royalties and other gains. Form 461 already restored c(226).
 c Kansas income of 2013-16 has no deduction for half of the
 c self-employment tax, K.S.A. 79-32,117(b)(xx).
       iyr=int(d(101))
-      if(law.ge.2013.and.law.le.2016.and.iyr.ge.1990)
-     &   base=base+merge(c(214),.5d0*c(175),iyr.eq.2011.or.iyr.eq.2012)
-c Remove the .001 CSV dividend in the same dollars as federal
-c AGI. Keep the full marginal increment even in projected years.
-      if(.not.ispuf.and.c(4).ne.0d0.and.iyr.ge.1987.and.
-     &   iyr.ne.2001.and.iyr.ne.2002) then
-         offset=.001d0
-         lawst=iyr+int(extnd(79))
-         if(lawst.gt.law) then
-            if(int(extnd(21)).gt.1) lawst=int(extnd(21))
-            offset=offset*xndxa(law)/xndxa(lawst)
-         endif
-         base=base-offset
-      endif
+      if(law.ge.2013.and.law.le.2016) base=base+.5d0*c(175)
+c Remove the .001 CSV dividend. Keep the full marginal increment.
+      if(.not.ispuf.and.c(4).ne.0d0) base=base-.001d0
       exemptui=d(82)-c(78)
       ss=d(91)
       aid=d(41)
@@ -940,7 +890,6 @@ c Schedule S through 2017) totals the printed expense lines.
       ksitems=ksitems+wdollar(d(56),d)
       cash=min(c(21),c(23))
       gifts=wdollar(cash,d)+wdollar(c(23)-cash,d)
-      if(law.ge.2021) gifts=gifts-wdollar(max(0d0,c(235)),d)
       ksded=max(ksded,wdollar(share*ksitems,d)+gifts)
       end
 
@@ -1004,7 +953,6 @@ c Kansas Schedule A, line 2: federal AGI, not Kansas's.
       edical = max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
       own=d(51)+d(54)+d(56)
       xitded = edical + own+c(23)
-      if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
       deduc=max(stded,xitded)                                                   
 
 c Exemptions                                                                    
@@ -1016,8 +964,7 @@ c Exemptions
 c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
 c The $2,320 needs a dependent claimed on the federal return.
          exemp=9160d0*txp
-         if(d(105).le.0d0.or.d(101).lt.2005d0)
-     &      exemp=exemp+2320d0*d(8)
+         if(d(105).le.0d0) exemp=exemp+2320d0*d(8)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                

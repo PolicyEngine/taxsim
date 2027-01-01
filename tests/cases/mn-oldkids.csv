@@ -2,10 +2,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
 # MN 290.0671 follows IRC 32. At $14,000 no state tax precedes credits.
 # 2008 counts both children even at equal ages. 10% of $12,060 = $1,206.
 # 2009 counts only the younger child. The $761 one-child credit plus
-# $25 fuel credit gives $786. Option 79 selects the Minnesota year.
+# $25 fuel credit gives $786.
 1,2008,24,1,18,2,10,18,14000,0,0,0
 2,2008,24,1,19,2,10,18,14000,0,0,0
 3,2009,24,1,18,2,10,18,14000,0,0,0
 4,2008,24,1,30,2,10,18,14000,0,0,0
-5,2009,24,1,18,2,10,18,14000,0,79,-1
-6,2008,24,1,18,2,10,18,14000,0,79,1

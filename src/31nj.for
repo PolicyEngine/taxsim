@@ -6,7 +6,7 @@
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       fdiv=0d0
-      if(.not.ispuf) fdiv=.001d0/stflate(d)
+      if(.not.ispuf) fdiv=.001d0
       if(law.le.2020) then
          call njtax77(d,c,statax,law)
       elseif(law.ge.2021) then
@@ -63,8 +63,7 @@ c mtr=20 or 72, which must not change the rules for the return.
       dimension d(255)
       common/mtrstep/fdiff,mtr
       ownpension=d(20)+d(72)
-      if(mtr.eq.20.or.mtr.eq.72)
-     &   ownpension=ownpension-fdiff/stflate(d)
+      if(mtr.eq.20.or.mtr.eq.72) ownpension=ownpension-fdiff
       end
 
 c Wages and business income of the spouse under 62, GIT-1&2 p. 25.
@@ -129,7 +128,7 @@ c Compare investment income in cents.
       eiclim=amax(law,0,max(1,int(d(7))))
       njeicwaiver=c(255).ge.1d0.and.
      &   max(wcent(cleanfagi(d,c),d),wcent(c(255),d)).lt.eiclim
-     &   .and.wcent(c(179)-eicdiv()/stflate(d),d).le.dy(law)
+     &   .and.wcent(c(179)-eicdiv(),d).le.dy(law)
       end
 
       subroutine njtax21(d,c,statax,law,fdiv)
@@ -225,13 +224,12 @@ c AGI
       d17=d(17)+d(211)+d(214)+d(212)+d(215)
 c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
 c Federal Schedule E, c(8), nets S corporation income with rents
-c and royalties, but before 1987 it leaves S corporations out.
-c Option 86 replaces c(8).
+c and royalties. Option 86 replaces c(8).
       scorp=0d0
       proper=c(8)
-      if(int(d(101)).lt.1987.or.extnd(86).le.0d0) then
+      if(extnd(86).le.0d0) then
          scorp=d(213)
-         if(d(101).ge.1987d0) proper=c(8)-scorp
+         proper=c(8)-scorp
       endif
       wages=max(0d0,d(11))
       agi=wages+(d(12)-fdiv)+d(14)+max(0d0,d17)+d(18)+
@@ -282,8 +280,8 @@ c it earns less, the other exclusion covers that dollar's half too.
             bandagi=bandtop(agi,agi,penpoa(1,3,ipo),
      &         merge(1d0,.01d0,whole),d)
          else
-c Half a cent of the state year, like the cent of wcent.
-            bandagi=wcent(agi,d)-.005001d0/stflate(d)
+c Half a cent, like the cent of wcent.
+            bandagi=wcent(agi,d)-.005001d0
          endif
 c Start the slide only above the last cent of the full exclusion.
          if(slope.and.wcent(agi,d).le.100000d0)
@@ -347,7 +345,7 @@ c the bands of the credits.
 c Exemptions
 c NJ-1040 lines 10 and 11 require federal dependents.
       deps=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      if(d(105).gt.0d0) deps=0d0
       exemp=1000d0*(max(1d0,d(7))+deps+d(9)+d(10))
       exemp=exemp+deps*500d0
 
@@ -358,13 +356,6 @@ c Itemized deductions
 c Taxable Income with no property tax deduction
 
       abld=busloss(law,d17,scorp)
-c From 2026 the share falls above $500,000 of gross income (P.L.
-c 2026, c.22). Projected years keep the older result there.
-      njyear=int(d(101))+int(extnd(79))
-      if(njyear.gt.2025) then
-         if(int(extnd(21)).gt.1) njyear=int(extnd(21))
-         if(agip*xndxa(njyear)/xndxa(2025).gt.5d5) abld=0d0
-      endif
       taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic
@@ -453,8 +444,7 @@ c Taxable income, line 42, to look up in the credits' bands
          chcr=c(53)*tablki(chcr21,6,band,d)
       endif
       ctc=0d0
-      if(law.ge.2022.and.sep.eq.1.and.
-     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
+      if(law.ge.2022.and.sep.eq.1.and.d(105).le.0d0) then
          band=bandtop(t,y,child22(1,5,law),.01d0,d)
          ctc=depage5(d)*tablki(child22(1,1,law),6,band,d)
       endif

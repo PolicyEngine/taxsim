@@ -24,6 +24,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,mortgage,idt
 16,2010,10,1,40,0,0,0,0,0,0,900000,30000,2,0,0,0,0
 # A state without a sales tax.
 17,2018,8,1,40,0,0,0,0,0,0,900000,30000,2,0,0,0,0
-# Arizona 2023 beside federal 2019. The rebate looks back to 2020, whose
-# stop is lower: 2135.81 of sales tax, not 2310.88, leaves tax to rebate.
-18,2019,3,2,40,40,1,8,0,0,0,350000,343950,2,51,2,79,4

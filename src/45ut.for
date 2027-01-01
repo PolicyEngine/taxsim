@@ -38,8 +38,7 @@ c A dependent uses the single threshold.
       return
       end
 
-c TC-40 line 14. Read the elected federal Schedule A, even when
-c option 79 selects a different year for the Utah instructions.
+c TC-40 line 14, from the elected federal Schedule A.
       double precision function utline14(d,c,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
@@ -51,12 +50,11 @@ c A sales tax election or no payment leaves line 14 blank.
 c Schedule A lines 5b and 5c.
          realty=d(51)
          personal=d(54)
-c The federal year can supply a higher sales tax than the state
-c pass. Check line 5d, allowing for separate scaling in statax.
+c A higher sales tax can win the election. Check line 5d.
          total=realty+d(50)+personal
          if(abs(c(217)-total).gt.4d0*epsilon(total)*total) return
-c For 2025 or a shift to HB 359, deduct only the income tax
-c left in line 5e after property taxes.
+c For 2025 (HB 359), deduct only the income tax left in line 5e
+c after property taxes.
          allowed=max(0d0,c(215)-realty-personal)
       else
 c Before 2018, Schedule A line 5 excludes property. A larger
@@ -76,130 +74,21 @@ c for all filers in 2018-24, even when federal line 5e is smaller.
       endif
       end
 
-c IRC 63(c), in Utah's year under option 79. Only the credit
-c includes the additional deduction for age or blindness.
-      double precision function utstd(d,law,extra)
-      implicit double precision (a-h,o-z)
-      logical extra
-      dimension d(255),flooramt(2021:2025),plus(2021:2025),
-     &   married(2021:2025),single(2021:2025)
-      double precision idearned,married
-      data flooramt/1100,1150,1250,1300,1350/
-      data plus/350,400,400,450,450/
-      data married/1350,1400,1500,1550,1600/
-      data single/1700,1750,1850,1950,2000/
-      mst=mstsurv(int(d(2)))
-      nf=int(filing(mst,1.,2.,3.,1.))
-      utstd=zbrack(nf,law)
-c Federal income before 1990 has no deduction for half of the
-c self-employment tax, so the earnings keep it, too.
-      learn=law
-      if(d(101).lt.1990d0) learn=1989
-      if(d(105).gt.0d0) utstd=min(zbrack(1,law),
-     &   max(flooramt(law),idearned(d,learn)+plus(law)))
-      if(extra) then
-         add=filing(mst,single(law),married(law),
-     &      single(law),married(law))
-         utstd=utstd+add*(d(9)+d(10))
-      endif
-      end
-
-c IRC 151(d)(5)(C), 2025 to 2028, in the state's year: 6000 from
-c age 65, less 6 percent of income over 75000 (150000 joint).
-      double precision function utsenior(d,c)
-      implicit double precision (a-h,o-z)
-      common /psubr/ dummy(13),extnd(0:100)
-      dimension d(255),c(255)
-      utsenior=0d0
-      iyear=int(d(101))+int(extnd(79))
-      if(iyear.lt.2025.or.iyear.gt.2028) return
-      if(d(2).eq.3.or.d(2).eq.6) return
-      flate=stflate(d)
-      start=75000d0
-      if(d(2).eq.2.or.d(2).eq.4) start=150000d0
-      excess=max(0d0,cleanfagi(d,c)*flate-start)
-      utsenior=max(0d0,6000d0-.06d0*excess)*d(9)/flate
-      end
-
 c TC-40 lines 11-20. Phase out against Utah taxable income.
       double precision function utcredit(d,c,law,exemp,taxinc)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
-      common /psubr/ dummy(13),extnd(0:100)
       if(c(26).gt.0d0) then
          xl15=exemp+c(24)-utline14(d,c,law)
       else
          xl15=exemp+c(3)
       endif
-      if(law.ge.2021.and.int(extnd(79)).ne.0)
-     &   xl15=exemp+utown(d,c,law)
       mst=int(d(2))
       if(mst.eq.4.and.x(4).eq.5d0) mst=2
       xl17=utphase(law,mst)
       xl18=max(0d0,taxinc-xl17)
       utcredit=max(0d0,.06d0*xl15-.013d0*xl18)
-      end
-
-c Lines 12 to 14 under option 79: the deduction that a federal
-c return of Utah's year would take, without the state income tax.
-c tcalc prices an itemized trial, d(4)=-1, and then a standard one.
-      double precision function utown(d,c,law)
-      implicit double precision (a-h,o-z)
-      dimension d(255),c(255)
-      common /psubr/ dummy(13),extnd(0:100)
-      common/utitemc/utitem,utgross
-      logical forced,old
-      common/meelect/xfull,xneed,melect,forced
-      i51=int(extnd(51))
-      stand=utstd(d,law,.true.)
-      utown=stand
-      if(i51.eq.1) return
-c All items with the state tax in them, then without it. From 1977
-c to 1986 they can stay unused on the federal return.
-      old=d(101).ge.1977d0.and.d(101).lt.1987d0
-      gross=0d0
-      own=0d0
-      if(c(26).gt.0d0) then
-         gross=c(24)
-         own=gross-utline14(d,c,law)
-      elseif(old) then
-         gross=xfull
-         own=gross-max(0d0,d(50))
-      elseif(i51.eq.3.and.d(101).ge.1987d0) then
-         gross=c(30)
-         own=gross-utline14(d,c,law)
-      endif
-c Schedule A line 5a. The old federal return has no sales tax
-c estimate for a filer with zero personal exemptions.
-      if(gross.gt.0d0.and.d(101).lt.1987d0.and.d(105).gt.0d0) then
-         sales=salefit(d,law,law,law)/stflate(d)
-         if(sales.gt.d(50)) then
-            own=own+sales
-            gross=own
-         endif
-      endif
-      own=max(0d0,own)
-      if(i51.eq.2) then
-         utown=own
-      elseif(i51.ge.3) then
-         if(gross.gt.stand) utown=own
-      else
-c Both trials give Utah the same deduction. The standard one has
-c the items of the itemized trial before it.
-         if(d(4).eq.-1d0) then
-            utitem=own
-            utgross=gross
-         endif
-         if(utitem.ge.stand) then
-            utown=utitem
-c Less than the standard deduction only after the state tax comes
-c out: federal tax falls by about 12 percent of the excess, and
-c Utah's credit by 6 percent of what is lacking.
-         elseif(.12d0*(utgross-stand).gt..06d0*(stand-utitem)) then
-            utown=utitem
-         endif
-      endif
       end
 
       subroutine uttax77(d,c,statax,law)                                  
@@ -323,7 +212,7 @@ c Exemptions
          exemp = c(83)*.75d0                                               
       else if(law.ge.2018) then                                                 
          exemp  = d(8)*xmp(law)
-         if(d(105).gt.0d0.and.d(101).ge.2005d0) exemp=0d0
+         if(d(105).gt.0d0) exemp=0d0
       endif                                                                     
       if (law.le.2007) then                                                     
 c Deductions                                                                    
@@ -405,8 +294,7 @@ c State Tax Declaration Phaseout
          tx=0                                                                   
 c TC-40 line 5 adds back only the state tax actually deducted.
 c Use the federal proration once on the 2001 worksheet return.
-         if(law.eq.2001.and.d(101).eq.2001d0.and.
-     &      d(105).gt.0d0) then
+         if(law.eq.2001.and.d(105).gt.0d0) then
             xitded=max(0d0,c(24)*c(26)-utline14(d,c,law))
             deduc=max(xitded,stded)
          elseif(xitded.gt.stded) then
@@ -611,32 +499,20 @@ c blindness.
       utexempt=zbrack(nf,law)/sep
 c "If your standard deduction was limited, enter the amount
 c allowed on your federal return": IRC 63(c)(5), a filer whom
-c somebody else claims. From 2021 use the credit's basic amount
-c even beside a federal year before zbrack begins.
-      if(law.ge.2021.and.int(extnd(79)).ne.0) then
-         utexempt=utstd(d,law,.false.)
-      elseif(d(105).gt.0d0.and.iyr.ge.1987) then
+c somebody else claims.
+      if(d(105).gt.0d0) then
          old=d(9)+d(10)
-         allowed=c(177)-ageadd(min(iyr,2025))*old
+         allowed=c(177)-ageadd(iyr)*old
 c Federal 2008 and 2009 add property tax to the standard deduction.
          if(iyr.eq.2008.or.iyr.eq.2009)
      &      allowed=allowed-min(max(0d0,d51),max(1d0,d(7))*500d0)
-c Federal 1987 has the full amount of 1988 for the old or blind.
-         ifull=iyr
-         if(iyr.eq.1987.and.old.gt.0d0) ifull=1988
-         if(allowed.lt.zbrack(nf,ifull)/sep) utexempt=allowed
+         if(allowed.lt.zbrack(nf,iyr)/sep) utexempt=allowed
       endif
 c Separate filer whose spouse itemizes.
       if(sep.eq.2.and.int(extnd(51)).eq.2) utexempt=0d0
 c Line 3 from 2025: the deduction for seniors, federal Schedule
-c 1-A, line 37. Federal years before 2025 have none (option 79).
-      if(law.ge.2025) then
-         if(int(extnd(79)).eq.0) then
-            utexempt=utexempt+c(221)
-         else
-            utexempt=utexempt+utsenior(d,c)
-         endif
-      endif
+c 1-A, line 37.
+      if(law.ge.2025) utexempt=utexempt+c(221)
 c Through 2017 the worksheet adds the federal personal exemptions.
 c A filer whom somebody else claims has none (d(7) is zero), and
 c from 2005 none for children either (IRC 152(b)(1)).
@@ -691,7 +567,7 @@ c twice. An age between 0 and 1 is a child born in the year.
       if(law.ge.2023) exemp=exemp+xmp(law)*
      &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 c A claimed filer has none (IRC 152(b)(1)).
-      claimed=d(105).gt.0d0.and.d(101).ge.2005d0
+      claimed=d(105).gt.0d0
       if(claimed) exemp=0d0
 
 c Compare whole cents, without the $.001 that the CLI adds to
@@ -738,7 +614,7 @@ c Why does taxact not include this credit?
 c Remove the dividend from worksheet income. The rest of the
 c change in AGI is the change in taxable Social Security.
          x06 = fagi
-         divmark = agimill(int(d(101)))/stflate(d)
+         divmark = agimill(int(d(101)))
          ss = c(79) + (x06-(agi-divmark))
          x07 = max(0d0,ss) * rate(law)
          x08 = aif*50000.d0 / sep

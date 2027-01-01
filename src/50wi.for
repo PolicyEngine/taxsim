@@ -297,7 +297,7 @@ c age 67+ $24,000 credits-restricted election from 2025.
 c Test AGI without TAXSIM's $.001 dividend, which also moves the
 c taxable benefits.
       agitest=fagi-(c(2)-cleanfagi(d,c))
-      if(num65.gt.0.and.wiretlow(d,agitest,agimax)) then
+      if(num65.gt.0.and.wiretlow(agitest,agimax)) then
 c Only line 17 requires each spouse's own income. Line 16
 c allows $48,000 regardless of which spouse received it.
          if(lone.gt.0) num65=1
@@ -371,7 +371,6 @@ c Head of household: not less than the single filer's deduction.
       if(d(105).gt.0d0) then
 c Form 1 worksheet: a scholarship isn't earned income.
          earned=c(255)
-         if(d(101).lt.1987d0) earned=c(37)
          stded=min(stded,max(depmin(law),earned+depinc(law)))
       endif
       taxinc=max(0d0,agi-exemp-stded) 
@@ -396,7 +395,7 @@ c Itemized Deduction Tax Credit
 c Schedule 1 line 2 includes Schedule A investment interest.
       health=c(20)
       if(d(254).eq.1) health=c(230)
-      gifts=max(0d0,giftded(d,c)-c(235))
+      gifts=max(0d0,giftded(d,c))
       xitded=max(0d0,health+gifts+d(56)+c(236)-stded)
       xitcrd=.05*xitded
 
@@ -411,7 +410,7 @@ c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
       elseif(law.ge.2024.and.d(2).ne.6.and.
-     &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
+     &       .not.d(105).gt.0d0) then
          chcrexpmax=10000d0*min(2,numlt(13,d))
 c Schedule WI-2441 lines 7-9 use the federal earnings test.
          child=min(c(254),chcrexpmax)
@@ -503,14 +502,14 @@ c Schedule H line 9. Keep both out of the other income subtotal.
       endif
 c Include maintenance and taxable adjustments as in 2022.
       hd(70)=hd(70)+hd(18)
-      hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
+      hy=hhincome(hd)-eicdiv()+max(0d0,hd(21))
      &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
 c Neither maintenance nor stockholder income is pay for work.
       is62=d(205).ge.62d0.or.(d(2).eq.2d0.and.d(206).ge.62d0)
       iselig=wihage(d).and.(is62.or.earnh.gt.ptol.or.earns.gt.stol)
 c 71.52(5): a dependent as defined in IRC 152. A claimed filer has none.
       deps=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      if(d(105).gt.0d0) deps=0d0
       hcrd=0d0
       if(iselig) then
          propmax=1460d0
@@ -625,12 +624,11 @@ c Inclusive tops. Compare cents so the added mill cannot change
 c the bracket. Keep the marginal rate even on a table return.
       x=wcent(y,d)
       do i=1,n-1
-         if(x.le.wcent(tab(1,i),d)+1d-6) exit
+         if(x.le.tab(1,i)+1d-6) exit
       enddo
       rt=tab(2,i)/100d0
       tax=y*rt-tab(3,i)
       if(form.le.0d0) return
-c State inputs already use 2025 dollars for projected years.
       whole=anint(x+1d-7)
       if(whole.ge.100000d0) return
       if(whole.lt.20d0) then
@@ -661,11 +659,7 @@ c Keep the filed return's AGI and benefits for the care credit.
       c(232)=c(2)
       c(233)=c(79)
       c(234)=c(218)
-c Keep its medical deduction for the 1981-85 minimum tax. No state
-c reads the federal payment that was in 225.
-      c(225)=c(230)
       if(c(226).le.0d0) return
-c These are federal rules, so option 79 doesn't move their year.
       lawf=int(d(101))
       fagi=c(2)
       c(2)=c(2)-c(226)
@@ -694,28 +688,26 @@ c Self-employment losses count in full against earnings.
       earny=d(11)+d(17)+d(211)+d(214)+d(212)+d(215)-.5d0*c(175)
       nkids=int(d(225))
       call eiccalc(d,c,lawf,max(0d0,earny),earncr,rtbs,nkids,nkids,
-     &             .false.,.true.,1d0,.true.)
+     &             .false.,.true.,.true.)
       c(59)=earncr
       end
 
-      logical function wiretlow(d,fagi,agimax)
+      logical function wiretlow(fagi,agimax)
 c Is federal AGI below the limit for the $5,000 retirement
 c subtraction? Test whole cents. Form 1 enters whole dollars, so
-c option 88 rounds first, with a half dollar going up. Projected
-c years round the return's own dollars.
+c option 88 rounds first, with a half dollar going up.
       implicit none
-      double precision d(255),fagi,agimax,test,flate,stflate,rndup
+      double precision fagi,agimax,test,rndup
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical overcent
-      flate=stflate(d)
 c Round once, straight to cents or to dollars.
       if(int(extnd(88)).eq.1) then
-         test=anint(rndup(fagi*flate))
+         test=anint(rndup(fagi))
       else
-         test=anint(100d0*rndup(fagi*flate))/100d0
+         test=anint(100d0*rndup(fagi))/100d0
       endif
-      wiretlow=overcent(agimax*flate,test)
+      wiretlow=overcent(agimax,test)
       end

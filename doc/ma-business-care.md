@@ -28,8 +28,8 @@ in 1986. The model assumes the corporation did not elect the transitional
 prior-law treatment. See [830 CMR 62.17A.2][scorp] and
 [Directive 86-40][transition]. Through 1986, `law79` includes `d(73:79)`
 in `c(8)` and handles `d(213)` separately. From 1987, `law87` and then
-`law24` include `d(213)` in `c(8)`. The Massachusetts adjustment uses the
-two law years so that option 79 can shift the state year independently.
+`law24` include `d(213)` in `c(8)`. The Massachusetts adjustment follows the
+law year.
 Rows 45–48 show the transition. In 1986 and 1987, adding $20,000 to
 $40,000 of wages gives $55,800 taxable and $2,790 tax in both years.
 

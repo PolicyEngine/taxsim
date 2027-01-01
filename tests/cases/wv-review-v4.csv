@@ -1,8 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,pbusinc,pprofinc,dividends,intrec,ui,nonprop,otherprop,proptax,mortgage,charcash,idtl,opt1,opt1v,opt2,opt2v
 # Review v4 regressions: Form 461 2024+ (nonprop and pbusinc), mstat=8 eblf, 1982-86 UI + twoded, dependent unused-ZBA, earnscale, zero-tax electtol.
-9001,2024,49,1,40,0,310000,0,-1000000,0,0,0,0,0,6800.01,0,0,0,0,2,79,-40,0,0
-9002,2024,49,1,40,0,316800.01,0,0,-1000000,0,0,0,0,0,0,0,0,0,2,79,-40,0,0
-9003,2021,49,8,20,0,273000.01,0,-1000000,0,0,0,0,0,0,0,0,0,0,2,79,-37,0,0
 9004,1984,49,2,40,40,9920,9920,0,0,0,300,0,4000,0,0,0,0,0,2,0,0,0,0
 9005,1984,49,2,40,40,10000,10000,0,0,0,300,0,4000,0,0,0,0,0,2,0,0,0,0
 9010,1984,49,8,20,0,2299.99,0,0,0,0,0,0,0,0,8000,1800,0,0,2,51,3,0,0

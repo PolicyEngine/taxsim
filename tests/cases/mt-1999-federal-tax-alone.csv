@@ -1,7 +1,4 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,mortgage,mtr,idtl,opt1,opt1v,opt2,opt2v
-# Montana's law of 1999 lets federal tax alone be the itemized deduction, as in every other year.
-3,1986,27,1,45,0,120000,0,0,0,56,2,51,1,79,13
-4,1986,27,1,45,0,120000,0,0,0.01,56,2,51,1,79,13
 # 5: option 21 doesn't change the year of Montana's law here: 2795.74, as without it. 6: no option.
 5,1999,27,2,71,61,28443.12,20232,19271.83,3174.14,56,2,21,2019,0,0
 6,1999,27,2,71,61,28443.12,20232,19271.83,3174.14,56,2,0,0,0,0

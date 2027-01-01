@@ -240,10 +240,8 @@ Output uses SOI codes.
   conflicts with that request and stops the run. Other FIPS values are
   ignored.
 
-The state law year must be 1977 or later. Option 79 adds its value to
-the federal year, so a 1975 return can use 2022 state law with
-`opt1=79,opt1v=47`. For an earlier state law year, only `state=0`
-with `statefip=0` or 57–86 is allowed.
+State tax needs a `year` of 1977 or later. For an earlier year, only
+`state=0` with `statefip=0` or 57–86 is allowed.
 
 `fica` includes employee and employer payroll taxes, self-employment tax
 and Additional Medicare Tax. Its marginal rate, `ficar`, equals 100 times

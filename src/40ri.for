@@ -258,9 +258,9 @@ c Schedule D takes the smaller of federal Schedule D lines 15 and 16,
 c so it leaves out short-term gains and qualified dividends.
 c 44-30-2.6(c)(2)(B) cites 26 USC 1(h), which since 2003 counts
 c qualified dividends, so the statute can be read either way for
-c 2007-09. This follows the state's forms, the same in each year. Under
-c option 79 only the part of the gain in federal AGI counts: c(6)
-c less a net short-term gain.
+c 2007-09. This follows the state's forms, the same in each year. Only
+c the part of the gain in federal AGI counts: c(6) less a net
+c short-term gain.
       ltg=max(0d0,min(d(18)+d(70)+min(0d0,d(68)),
      &     c(6)-max(0d0,d(68))))
       if(law.ge.2010) ltg=0d0
@@ -368,7 +368,7 @@ c the elimination of additional st ded schedules
             stded = stndm(law)                                                  
         endif                                                                   
         exemp = c(68)*xmp(law)                                  
-        ratio=risteps(d,agi-c(2)+fagi,phout(1,law),
+        ratio=risteps(agi-c(2)+fagi,phout(1,law),
      &   phout(2,law))
         ratio=max(.0d0,1-ratio*.2d0)
         stded = ratio*stded                                         
@@ -546,7 +546,7 @@ c for joint returns. Count claimed dependents through age 18.
       contains
       double precision function riband(bands,nb)
       dimension bands(2,nb)
-      clean=max(0d0,hy-eicdiv()/stflate(d))
+      clean=max(0d0,hy-eicdiv())
 c Smooth on cents but test the last limit in whole dollars.
       y=bandtop(wcent(clean,d),wdollar(clean,d),
      &          bands(1,nb-1),1d0,d)
@@ -706,7 +706,7 @@ c Apply the pension limit per qualifying recipient.
       endif                                                                   
       exemp = c(68)*xmp(law)                                  
       divisor=stdpoa(2,law)
-      quot=risteps(d,fagi,stdpoa(1,law),divisor)
+      quot=risteps(fagi,stdpoa(1,law),divisor)
       ratio=max(.0d0,1-quot*.2d0)
       stded = ratio*stded
       exemp = ratio*exemp
@@ -721,8 +721,7 @@ c Report the deduction actually used on a separate return.
       tab(1,3)=1.d20
       tab(2,3)=5.99d0
       call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
-      if(int(extnd(88)).eq.1.and.
-     &   int(d(101))+int(extnd(79)).le.2025) then
+      if(int(extnd(88)).eq.1) then
          divoff=c(2)-fagi
          if(sssub.gt.0d0) divoff=agimill(int(d(101)))
          call ritable(law,taxinc-divoff,b1(law),statax)
@@ -757,14 +756,9 @@ c Larger households combine the middle two bands at five percent.
             bands(2,5)=0d0
             nb=5
          endif
-         clean=max(0d0,hy-eicdiv()/stflate(d))
+         clean=max(0d0,hy-eicdiv())
          top=tops(5,law)
          y=bandtop(wcent(clean,d),wdollar(clean,d),top,1d0,d)
-c A projected limit can round up too. Keep the slide in cents
-c but use option 88's whole-dollar test at the cutoff.
-         flate=stflate(d)
-         if(y.ge.top.and.anint(rndup(clean*flate)).le.
-     &      anint(top*flate)) y=top-1d-6
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
             pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                
@@ -814,7 +808,7 @@ c If the original signed inputs explain the total, keep only
 c the profits left by hhprofits.
          parts=sum(d(73:79))+d(213)
          if(law.lt.2011.or.
-     &      abs(parts-c(8))*stflate(d).gt..0100001d0) then
+     &      abs(parts-c(8)).gt..0100001d0) then
             hd(73:78)=0d0
             hd(79)=c(8)
             if(law.ge.2011) hd(79)=max(0d0,hd(79))
@@ -843,16 +837,11 @@ c household income ignores losses.
             hc=c
             oldoas=foasdi
             oldmed=femtx
-c Apply the SE threshold and wage base in federal-year dollars.
-            flate=stflate(d)
-            pay(85:86)=pay(85:86)*flate
-            pay(211:215)=pay(211:215)*flate
             call sstax(pay,hc,int(d(101)))
             foasdi=oldoas
             femtx=oldmed
             hse=.5d0*hc(175)
             if(in(int(d(101)),2011,2012)) hse=hc(214)
-            hse=hse/flate
          endif
       endif
       rihouse=max(0d0,gross+max(0d0,hd(21))-hse)
@@ -868,23 +857,16 @@ c ($87,500 on a separate return).
 
 c Steps of the exemption and standard deduction phase-out. The
 c worksheets round a fraction up to the next whole number, so
-c option 88 does. It tests the return's own dollars: whole cents,
-c a half cent up, without the $.001 dividend and before statax
-c deflates them. The allowance keeps a half cent from falling just
+c option 88 does. It tests whole cents, a half cent up, without the
+c $.001 dividend. The allowance keeps a half cent from falling just
 c under one in floating point. The default stays smooth.
-      double precision function risteps(d,agi,start,step)
+      double precision function risteps(agi,start,step)
       implicit double precision(a-h,o-z)
-      dimension d(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       exc=agi-start
-      width=step
-      if(int(extnd(88)).eq.1) then
-         flate=stflate(d)
-         exc=anint(100d0*rndup(agi*flate))/100d0-start*flate
-         width=step*flate
-      endif
-      risteps=ceil(max(0d0,exc)/width)
+      if(int(extnd(88)).eq.1) exc=anint(100d0*rndup(agi))/100d0-start
+      risteps=ceil(max(0d0,exc)/step)
       end
 
 c RI full tax tables, 2011-25. Keep LOOK's bracket rate and

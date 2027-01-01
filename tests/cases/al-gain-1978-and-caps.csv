@@ -7,5 +7,3 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,stcg,ltcg,proptax,idtl,opt1,opt
 # Joint returns through 1981: at most 1000. 3: the higher state tax is deducted on the federal return, so 50.93 more than with 2000.
 # 40000 - 1000 - 3000 - 7646.12 = 28353.88, and 165 + 5% x 23353.88 = 1332.69.
 3,1981,1,2,40,40,40000,0,0,0,6000,2,0,0
-# 4: federal 1990 under Alabama's law of 1981: 30000 - 1000 - 3000 - 3067.50 = 22932.50, and 165 + 5% x 17932.50 = 1061.63.
-4,1990,1,2,40,40,30000,0,0,0,0,2,79,-9

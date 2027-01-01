@@ -1,12 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pensions,dividends,charcash,pui,stcg,idtl,opt1,opt1v,opt2,opt2v
-# Massachusetts law of 2001 beside federal law of 2020, which leaves out 10200 of unemployment pay. Income is 102400 with it, so
-# the gift stops at 51200. 1: 60000 - 51200 = the exemptions of 8800, and the gain is taxed in full: 12% x 42400 = 5088.
-1,2020,22,2,40,40,0,0,49800,0,60000,10200,42400,2,79,-19,0,0
 # 2: The same with the federal year 2001.
 2,2001,22,2,40,40,0,0,49800,0,60000,10200,42400,2,0,0,0,0
 # 3-4: Single: 60000 - 51200 - 4400 = 4400 at 5.6% is 246.40 more: 5334.40.
-3,2020,22,1,40,0,0,0,49800,0,60000,10200,42400,2,79,-19,0,0
 4,2001,22,1,40,0,0,0,49800,0,60000,10200,42400,2,0,0,0,0
 # 5-6: With a child 1400 of exemptions are left for the gain: 12% x 41000 = 4920.
-5,2020,22,1,40,0,1,8,49800,0,60000,10200,42400,2,79,-19,0,0
 6,2001,22,1,40,0,1,8,49800,0,60000,10200,42400,2,0,0,0,0

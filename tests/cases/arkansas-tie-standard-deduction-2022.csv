@@ -17,8 +17,6 @@ taxsimid,year,state,mstat,page,sage,swages,psemp,pbusinc,intrec,stcg,ltcg,mortga
 # Table rows 38450 and 11050 give 1256 + 127 - 418 = 965.
 9,2022,4,2,40,40,42000,0,0,0,0,0,4540,2,0,0,12000,0,0,0
 10,2022,4,2,40,40,42000,0,0,0,0,0,4540,2,88,1,12000,0,0,0
-# State year 2022 on federal 2021. One dependent takes off another 29.
-11,2021,4,2,40,40,42000,0,0,0,0,0,4540,2,79,1,12000,1,8,0
 # A cent less or more gives the same as rows 9 and 10.
 13,2022,4,2,40,40,42000,0,0,0,0,0,4539.99,2,0,0,12000,0,0,0
 14,2022,4,2,40,40,42000,0,0,0,0,0,4539.99,2,88,1,12000,0,0,0

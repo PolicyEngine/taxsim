@@ -87,7 +87,6 @@ c Subtracting a year from both sides preserves that test.
          olds=s
          oldfica=ficavars
          extnd(21)=0d0
-         extnd(79)=0d0
          if(int(d(101)).ge.2024) extnd(87)=0d0
          if(agevars) x(43:52)=q(243:252)
 c As in tcalc, keep expenses for IT-196 on both trials.
@@ -119,8 +118,8 @@ c and wins a tie on combined federal and state tax.
          return
       endif
       if(id.eq.24) then
-c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Option 79 selects
-c the state year, but ages belong to the input year.
+c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Ages belong to the
+c input year.
          if(d(105).ne.0d0.or.int(extnd(51)).eq.4) return
          if(rebatef(1d0,law,2021,2023).eq.0d0) return
          units=merge(2d0,1d0,int(d(2)).eq.2)
@@ -140,7 +139,6 @@ c depx. Only the first ten dependents have individual slots.
          q(50)=0d0
          saved=extnd
          extnd(21)=0d0
-         extnd(79)=0d0
          call nlaw(q,2021)
 c Remove the dividend marker and its effect on taxable benefits.
 c Round once to cents by default or whole dollars on Form M1.
@@ -153,11 +151,10 @@ c Round once to cents by default or whole dollars on Form M1.
       if(id.eq.41) then
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
 c 2021 eligibility calculation with its own credits and SALT.
-c The state year shift has already selected the payment year.
          if(law.ne.2022.or.int(extnd(27)).ne.0) return
          i51=int(extnd(51))
          if(i51.eq.4) return
-c Option 79 can pair 2022 with different federal EIC age rules.
+c The two years have different federal EIC age rules.
          call stateeicdata(d,2021,q)
          q(101)=2021d0
          q(103)=2021d0
@@ -166,7 +163,6 @@ c Option 79 can pair 2022 with different federal EIC age rules.
          saved=extnd
          extnd(21)=0d0
          extnd(27)=1d0
-         extnd(79)=0d0
          call tcalc2(q,2021,0d0)
          paid=s(14)
          extnd=saved
@@ -178,9 +174,7 @@ c 500, up to a cap. Work that return out by its own year's law,
 c with the deduction that costs less in all. Liability years are
 c 2020, 2021, 2023 and 2024, paid two years later or, with option
 c 27=1, booked with the return whose tax they refund.
-c The year comes from the return and option 79. statax doesn't take
-c Georgia's law from option 21, so the refund doesn't either.
-         lawst=int(d(101))+int(extnd(79))
+         lawst=int(d(101))
          iy=0
          do k=2022,2026
             if(k.ne.2024.and.rebatef(1d0,lawst,k-2,k).gt.0d0) iy=k-2
@@ -201,7 +195,6 @@ c The return refunds its own tax: tcalc does it once that is known.
          saved=extnd
          extnd(21)=0d0
          extnd(27)=2d0
-         extnd(79)=0d0
          if(int(d(101)).ge.2024) extnd(87)=0d0
          best=huge(best)
          f24=0d0
@@ -212,7 +205,7 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
             q=d
             q(101)=iy
             q(103)=iy
-c Ages belong to the input year, even with option 79. Rebuild
+c Ages belong to the input year. Rebuild
 c the count for the extra deduction and let penalloc use the
 c earlier ages for the retirement exclusion (48-7-27).
             where(d(205:206).gt.0d0)
@@ -276,7 +269,7 @@ c rebatef selects payment year, eligibility year, or neither.
       if(r21+r22+r23.eq.0d0) return
 
 c Count children under the qualifying year's rules before
-c replacing the federal year on the return.
+c replacing the year on the return.
       call stateeicdata(d,iy,q)
       q(101)=iy
       q(103)=iy
@@ -368,16 +361,11 @@ c Form 502 Worksheet 18A, line 2.
 c NJ 54A:9-30. Use the qualifying-child count as a proxy for
 c section 152(c). NJ-1040 line 50 precedes refundable credits.
          if(q(225).le.0d0) return
-c The return is for 2020, so option 79 must not shift it further:
-c wcent would round to cents of a projected year.
-         shift=extnd(79)
-         extnd(79)=0d0
          call njreplay77(q,f,xtax,iy,0d0)
          gross=s(3)
          rlim=75000d0
          if(wide) rlim=150000d0
          bal=wcent(s(13)-s(9),q)
-         extnd(79)=shift
          if(gross.le.rlim.and.bal.ge.1d0)
      &      paid=r21*min(500d0,bal)
 

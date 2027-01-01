@@ -131,13 +131,13 @@ c Clear what aidends keeps of the last return before each new one.
 c Treat headerless GET as having both columns only for this rule.
       savedui=uisplit
       if(webui.and.d(6).eq.4.and.d(2).eq.2.and.
-     &   in(lawyr+int(extnd(79)),2022,2025)) uisplit=.true.
+     &   in(lawyr,2022,2025)) uisplit=.true.
 c With only the spouse's pay named the primary owns ui less sui,
 c also where pui is blank, which reads as 0. Else share the excess,
 c including the marginal ui increase.
       uishare=0d0
       if(d(6).eq.4.and.d(2).eq.2.and.uisplit.and.haspui.and.
-     &   in(lawyr+int(extnd(79)),2022,2025).and.
+     &   in(lawyr,2022,2025).and.
      &   x(21).gt.x(35)+x(36)+.005d0.and.
      &   .not.(x(35).le.0d0.and.x(36).gt.0d0)) then
          uishare=.5d0*(d(82)-x(35)-x(36))
@@ -146,7 +146,7 @@ c including the marginal ui increase.
       uisplit=savedui
       end
 
-c AR2441 uses the ordinary limits even with a 2021 federal return.
+c AR2441 for 2021 uses the ordinary limits.
       double precision function arcare(d,c,form)
       implicit double precision(a-h,o-z)
       logical form
@@ -160,22 +160,17 @@ c Lines 4-5 include losses and deduct Schedule SE line 13.
       if(form) then
          cost=min(cost,wdollar(d(64),d))
          call cprofits(d,profit)
-         f=stflate(d)
          do k=1,int(d(7))
             j=3*k-2
-            wage=f*d(84+k)
-            tax=f*c(208+k)
-            half=0d0
-            if(iyr.ge.1990) half=anint(.5d0*tax)
-            if(iyr.eq.2011.or.iyr.eq.2012)
-     &         half=anint(f*c(250+k))
-            if(iyr.ge.2013) half=.5d0*tax+
+            wage=d(84+k)
+            tax=c(208+k)
+            half=.5d0*tax+
      &         seline(iyr,tax,wage,profit(j),profit(j+1),profit(j+2))
             earn=anint(rndup(wage))-half
             do i=j,j+2
                earn=earn+anint(rndup(profit(i)))
             enddo
-            cost=min(cost,earn/f)
+            cost=min(cost,earn)
          enddo
          agi=vtline1(d,c,ssline)
          rate=cdccrate(2020,agi,0d0)
@@ -256,8 +251,7 @@ c the positive part of each input, and of each spouse's wages.
       double precision lines(17)
       data list/68,70,73,74,75,76,77,78,79,213/
 c Use whole-dollar receipts for the filing and low-table limits.
-      if(extnd(88).ge.1d0.and.law.ge.2021.and.
-     &   int(d(101))+int(extnd(79)).le.2025) then
+      if(extnd(88).ge.1d0.and.law.ge.2021) then
          lines=[d(12)-.001d0,max(0d0,d(85))+max(0d0,d(86)),
      &      d([14,19,20,21,23,24,72]),d(17)-d(216),d(216),
      &      d(211:212),d(214:215),d(68),d(70)]
@@ -272,7 +266,7 @@ c Use whole-dollar receipts for the filing and low-table limits.
          endif
          return
       endif
-      gross=max(0d0,d(12)-.001d0/stflate(d))
+      gross=max(0d0,d(12)-.001d0)
      &     +max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
      &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
      &     +max(0d0,d(17)-d(216))+max(0d0,d(216))
@@ -308,20 +302,14 @@ c count as far as c(8) and capgn hold them.
       if(d(2).eq.2d0) spouse=spouse
      &   +max(0d0,-d(214))+max(0d0,-d(215))
       both=sum(max(0d0,-d([14,19,20,23,24,72])))
-c Before 1987 capgn can hold only the taxed part of a net gain. The
-c rest isn't a loss.
+c A net gain counts in full, a net loss as far as capgn holds it.
       net=d(68)+d(70)
       if(net.le.0d0) net=capgn
       if(min(d(68),d(70)).lt.0d0) both=both
      &   +max(0d0,max(0d0,d(68))+max(0d0,d(70))-net)
 c From 1987 c(8) holds S corporation income, which artax has cleared.
-c In earlier federal years it stands by itself.
       scorp=0d0
-      if(d(101).lt.1987d0) then
-         both=both+max(0d0,-d(213))
-      elseif(isexe) then
-         scorp=x(28)/stflate(d)
-      endif
+      if(isexe) scorp=x(28)
       gains=max(0d0,scorp)+sum(max(0d0,d(list)))
       if(extnd(86).gt.0d0) then
          both=both+max(0d0,-c(8))
@@ -347,9 +335,7 @@ c retain the 7.5% floor for either spouse 65+ through 2016.
       if(law.eq.2017.or.(law.ge.2013.and.d(9).lt.1)) pct=.1d0
       edical=max(0d0,sum(d(47:49))-pct*max(0d0,agi))
 c Replace only the medical amount in gross federal items.
-c Option 79 can select a federal year before slot 230.
       fedmed=c(230)
-      if(d(101).lt.1977.and.c(30).gt.0d0) fedmed=c(20)
       if(edical.eq.fedmed) return
       cc=c
       cc(30)=c(30)-fedmed+edical
@@ -365,13 +351,13 @@ c Option 79 can select a federal year before slot 230.
             d(8)=j
             do k=15000,30000,5000
                agi=k
-               call taxlow(agi,d,2024,tax,0d0,0d0)
+               call taxlow(agi,d,2024,tax,0d0)
             enddo
          enddo
       enddo
       stop
       end
-      subroutine taxlow(agi,d,law,tlitt,tol,bump)
+      subroutine taxlow(agi,d,law,tlitt,bump)
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       common /psubr/ dummy(13),extnd(0:100)
@@ -414,10 +400,6 @@ c dependents and with 2 or more, joint with 0 or 1 and 2 or more.
      5 24695,29000, 768,104,     0,   0,  0,
      5 29722,36100,1114,104, 31500,2889,109/
 
-      if(int(d(101))+int(extnd(79)).gt.last) then
-         call taxlow26(agi,d,tlitt,tol,bump)
-         return
-      endif
       i=1
       if(int(d(2)).eq.4) i=2
       if(int(d(2)).eq.2) i=4
@@ -448,38 +430,6 @@ c The printed tax of the row that ends at to, from a line of low.
       else
          artlow=(t(3)+t(4)*(to/100-(t(1)+100)/100)+5)/10
       endif
-      end
-
-c Years after 2025 have no printed table yet. They keep the older
-c estimate from the 2025 amounts: by default a line from zero income
-c to the end of the table.
-      subroutine taxlow26(agi,d,tlitt,tol,bump)
-      implicit double precision(a-h,o-z)
-      common /psubr/ dummy(13),extnd(0:100)
-      dimension d(255),tab(4,5)
-c Start, end, first and last tax, in the order of taxlow
-      data tab/
-     5 14701,17500,33,222, 20820,25300,67,481, 24818,29000,94,603,
-     j 24695,29000,77,524, 29722,36100,111,790/
-      i=1+int(min(2d0,d(8)))
-      if(int(d(7)).eq.2) i=max(4,i+2)
-      start=tab(1,i)
-      finish=tab(2,i)
-      stax=tab(3,i)
-      ftax=tab(4,i)
-      whole=wcent(agi-bump,d)
-      if(whole.gt.wcent(finish,d)) then
-         tlitt=1d20
-      elseif(int(extnd(88)).eq.0) then
-         tlitt=agi*(ftax/finish)
-      elseif(whole.lt.wcent(start,d)) then
-         tlitt=0d0
-      else
-         rate=(ftax-stax)/(finish-start)
-         tlitt=min(ftax,stax+rate*max(0d0,agi-start)+50d0*rate)
-      endif
-      if(int(extnd(88)).ne.0.and.int(d(2)).eq.1.and.
-     &   agi.le.14701d0+tol) tlitt=29d0
       end
 
 c      subroutine arlook(table,taxinc,m,n,statax,law,rt,d)
@@ -653,13 +603,12 @@ c The 2022 and 2023 tables round exact half-dollar ties down.
       end
 
 c Compare marker-free cents but apply the rate to actual income.
-c A projected year's limit is rounded to a cent as well.
       subroutine arbracket(tab,n,y,base,d,tax,rt)
       implicit double precision(a-h,o-z)
       dimension tab(3,n),d(255)
       cents=wcent(base,d)
       do i=1,n-1
-         if(cents.le.wcent(tab(1,i),d)+1d-6) exit
+         if(cents.le.tab(1,i)+1d-6) exit
       enddo
       rt=tab(2,i)/100
       tax=y*rt-tab(3,i)
@@ -671,7 +620,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves,uiopen,later,lowrow,rows,needtol,form
+      logical uisplit,lowrow,rows,form
       common/mtrstep/fdiff,mtr
       common/arelect/ielect(0:3,2)
       double precision net(2,2),clean(2,2),due(2),rates(2,2)
@@ -793,24 +742,7 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
       agiw=0
       relief=in(law,2022,2023)
       usetab=extnd(88).ge.1d0
-      later=int(d(101))+int(extnd(79)).gt.last
-      form=usetab.and..not.later
-c Without a sui column splitagi halves taxed unemployment pay, and
-c whether it is the primary's is open (#518), as it is for the
-c household's ui above pui plus sui when both columns exist.
-c For 2022-25 arcalc shares only that unnamed remainder.
-c Keep the older columns and low income table treatment for
-c projections beyond 2025.
-c The CSV's own amount leaves out the cent that mtr=82 adds.
-      unemp=d(82)
-      if(isexe) unemp=max(x(21),x(35)+x(36))
-      halves=later.and.mst.eq.2.and.unemp.gt.0d0.and.
-     &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
-c No printed tax here, and none left from the call before.
-      if(lone.gt.0.and.halves) then
-         printed=1d20
-         return
-      endif
+      form=usetab
       
 c Pension exclusion can't be taken with pension credit
       pension=d(20)+d(72)
@@ -839,10 +771,6 @@ c Half of a gain is exempt, and no part of a loss (AR1000D line 8).
          endif
       else
          capgn = c(6)
-c Before 1987 c(6) holds only half of a long-term loss. The booklets
-c allow up to $3,000 of a net loss.
-         if(int(d(101)).lt.1987) capgn=max(d(68)+d(70),
-     &      -3000d0/merge(2,1,int(d(2)).eq.3.or.int(d(2)).eq.6))
       endif
 
 c Leave taxsim.for's added dividend out of the dependent's
@@ -853,12 +781,6 @@ c taxable income before choosing a rate or recapture bracket.
      &d(21)-d(26)-d(124)-d(62)+d(24)
      &+pension-penexc+capgn+c(8)-c(14)
      &+d(211)+d(212)+d(214)+d(215)
-c Federal Schedule E includes S corporation income from 1987 on. Add
-c it when option 79 pairs an earlier federal year, except for the
-c couples who keep the older result.
-      scorp=0d0
-      if(d(101).lt.1987.and..not.halves) scorp=d(213)
-      agi=agi+scorp
       if(law.ge.2018) then 
          if(law.ne.2021) agi=agi+d(82)
       endif
@@ -873,10 +795,8 @@ c exemption, goes in that spouse's column (status 4)
 c splitagi takes half of each spouse's self-employment tax out of
 c that column. Arkansas has no such deduction (booklets, list of
 c adjustments) and agi doesn't take it, so put it back.
-      if(mst.eq.2.and..not.halves) then
-         back=0d0
-         if(d(101).ge.1990.or.uiopen(d)) back=.25d0*(c(209)-c(210))
-         if(any(int(d(101)).eq.[2011,2012])) back=.5d0*(c(251)-c(252))
+      if(mst.eq.2) then
+         back=.25d0*(c(209)-c(210))
          agih=agih+back
          agiw=agiw-back
 c splitagi puts federally taxable Social Security in a column too.
@@ -897,48 +817,33 @@ c splitagi assigned the entire remainder to the primary.
 c Tax
 c The low table uses AGI. Only the regular table uses the
 c selected deduction.
-      tol=0d0
-      taxtol=0d0
-      needtol=usetab.or.relief.or..not.later.or.
-     &   (d(105).gt.0.and.law.ge.2022)
-      if(needtol) then
-         scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
-     &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
-     &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
-     &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
-     &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
-     &        +abs(d(214))+abs(d(215))+abs(d(82))+abs(scorp)
-         if(extnd(86).gt.0) then
-            scale=scale+abs(c(8))
-         else
-            scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
-     &           +abs(d(76))+abs(d(77))+abs(d(78))+abs(d(213))
-            other=d(79)
-            if(extnd(89).gt.0) other=other-d(211)-d(212)
-            scale=scale+abs(other)
-         endif
+      scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
+     &     +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
+     &     +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
+     &     +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
+     &     +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
+     &     +abs(d(214))+abs(d(215))+abs(d(82))
+      if(extnd(86).gt.0) then
+         scale=scale+abs(c(8))
+      else
+         scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
+     &        +abs(d(76))+abs(d(77))+abs(d(78))+abs(d(213))
+         other=d(79)
+         if(extnd(89).gt.0) other=other-d(211)-d(212)
+         scale=scale+abs(other)
+      endif
 c Keep offsetting gains separate unless a ceiling or floor binds.
-         gains=abs(capgn)
-         if(c(6).gt.0) then
-            if(d(70)+min(0d0,d(68)).le.m*10d6)
-     &         gains=abs(d(68))+abs(d(70))
-         elseif(c(5).ge.c(6)) then
-            gains=abs(d(68))+abs(d(70))+abs(d(18))
-         endif
-         if(d(105).gt.0) tol=64d0*epsilon(1d0)*(scale+gains)
+      gains=abs(capgn)
+      if(c(6).gt.0) then
+         if(d(70)+min(0d0,d(68)).le.m*10d6)
+     &      gains=abs(d(68))+abs(d(70))
+      elseif(c(5).ge.c(6)) then
+         gains=abs(d(68))+abs(d(70))+abs(d(18))
       endif
 c Remove the CSV dividend marker before allocating deductions.
 c splitagi shares it equally. The dependent already removed $.001.
       bump=0d0
-      if(.not.ispuf) then
-         bump=.001d0
-         lawst=int(d(101))+int(extnd(79))
-         if(lawst.gt.last) then
-            lawf=lawst
-            if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-            bump=bump/(xndxa(lawf)/xndxa(last))
-         endif
-      endif
+      if(.not.ispuf) bump=.001d0
       if(d(105).gt.0) bump=bump-.001d0
 c AR1000F, 2021-25: round each line before adding it. A joint
 c return has one wage line and one share of each common amount.
@@ -948,7 +853,7 @@ c Keep the original income for reporting and the schedule rate.
       formagi=agi-bump
       if(form) then
          shared=[div-bump,d(14),d(19),max(0d0,d(21)),
-     &      d(23),d(24),argain(1),c(8)+scorp]
+     &      d(23),d(24),argain(1),c(8)]
          adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
          off=sum([(wdollar(adjust(k),d),k=1,5)])
          formagi=sum([(wdollar(shared(k),d),k=1,8)])-off
@@ -975,6 +880,7 @@ c those same lines for AR3. Keep unassigned UI as in splitagi.
 c Act 154 exempts unemployment pay in 2021.
             if(law.ne.2021) then
 c Half each without a sui column, and for what nobody is named for.
+c Whose pay that is stays open (#518).
                uisp=d(180)+uishare
                if(.not.uisplit) uisp=.5d0*d(82)
                own=own+wdollar(d(82)-uisp,d)
@@ -997,8 +903,7 @@ c so the marginal pass makes the same choice.
       endif
       call arnet21(d,form,items,law,armill(d),agi,agih,agiw,
      &             stded,xitded,taxinc,taxinh,taxinw,columns)
-      if(needtol)
-     &   taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
+      taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       call arnet21(d,form,items,law,0d0,formagi,agih-bump/2,
      &             agiw-bump/2,stded,critems,basej,baseh,basew,columns)
       if(form) basej=max(0d0,formagi-max(stded,items(1)))
@@ -1011,16 +916,15 @@ c Keep the schedule rate on actual income for v41.
 c The low-income tables have no separate-return column: "Married
 c couples must file a joint return (Filing Status 2) to qualify".
          tlitt=taxreg
-      elseif(penexc.gt.0d0.and..not.(halves.and.later)) then
+      elseif(penexc.gt.0d0) then
 c The low income table is closed to users of the $6,000 exemption.
          tlitt=1d20
       else
 c Income from all sources must fall within the table, taxed or
 c not (Ark. Code 26-51-301(g)). That includes transfers, such as
-c workers' compensation, but not in projected years, which keep the
-c older estimate. Look it up to find the end.
+c workers' compensation. Look it up to find the end.
          total=agi+d(91)+d(26)+d(124)+d(62)+c(14)
-         if(.not.later) total=total+max(0d0,d(41))
+         total=total+max(0d0,d(41))
          if(law.eq.2021) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
 c The act goes by gross income (Act 195 of 2007), so a loss doesn't
@@ -1028,7 +932,7 @@ c lower it. Exempt income comes on top.
          if(form) then
             total=arinc+wdollar(d(91),d)+wdollar(max(0d0,d(41)),d)
             if(law.eq.2021) total=total+wdollar(d(82),d)
-         elseif(.not.later) then
+         else
             untaxed=d(91)+max(0d0,d(41))
             if(law.eq.2021) untaxed=untaxed+d(82)
 c arinc is without the dividend marker, and taxlow takes off bump.
@@ -1037,10 +941,10 @@ c A dependent's dividends lack the marker, so give it back there.
             if(d(105).gt.0) gross=gross+min(.001d0,max(0d0,d(12)))
             total=max(total,gross)
          endif
-         call taxlow(total,d,law,tltop,tol,merge(0d0,bump,form))
-         call taxlow(merge(formagi,agi,form),d,law,tlitt,tol,
+         call taxlow(total,d,law,tltop,merge(0d0,bump,form))
+         call taxlow(merge(formagi,agi,form),d,law,tlitt,
      &               merge(0d0,bump,form))
-         if(tltop.gt.1d10.and..not.(halves.and.later)) tlitt=1d20
+         if(tltop.gt.1d10) tlitt=1d20
       endif
       if(tlitt.lt.taxreg) then
            taxbc=tlitt
@@ -1105,7 +1009,7 @@ c a loss or an adjustment, so it closes no columns.
              smaller=min(agih+back+penexh,agiw+back+penexs)
              smaller=wcent(smaller,d)
           endif
-          if(.not.halves.and.smaller.lt.0d0) taxcmb=1d20
+          if(smaller.lt.0d0) taxcmb=1d20
       else
           atcqih=0
           atcqiw=0
@@ -1116,7 +1020,7 @@ c a loss or an adjustment, so it closes no columns.
 c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
-      if(law.eq.2021.or.d(101).eq.2021) then
+      if(law.eq.2021) then
          carebase=arcare(d,c,form)
       else
          carebase=c(197)
@@ -1126,7 +1030,7 @@ c Round the qualifying credit before taking the state's 20%.
       chcr=.2d0*carebase
       if(form) chcr=wdollar(chcr,d)
 c Apply option 57 to the separate 2021 calculation too.
-      if(d(101).ge.1987) chcr=chcr*max(0d0,1d0-extnd(57))
+      chcr=chcr*max(0d0,1d0-extnd(57))
 
 c AR1000F line 7A grants each filer a personal credit, including
 c a dependent filing their own return (sec. 26-51-501(a)(1)).
@@ -1158,7 +1062,7 @@ c With a low income table line 27 is zero, so net income (line 28) is
 c AGI, and both income credits go by that. Compare the two ways after
 c these credits. The other credits are the same for both.
       lowrow=.false.
-      rows=.not.usetab.and..not.later
+      rows=.not.usetab
       printed=1d20
       if(rows) then
 c The smallest tax by the printed tables, before the other credits.
@@ -1170,14 +1074,14 @@ c The smallest tax by the printed tables, before the other credits.
      &      -atcqif(taxinh,baseh,law,.true.)
      &      -atcqif(taxinw,basew,law,.true.))
       endif
-      if(tlitt.lt.1d10.and..not.later.and.d(2).ne.6) then
+      if(tlitt.lt.1d10.and.d(2).ne.6) then
          flow=0d0
          if(relief) flow=arrelief(formagi,m,law,taxtol)
          alow=m*atcqif(agi,formagi,law,.true.)
          printed=min(printed,tlitt-flow-alow)
       endif
       printed=max(0d0,printed-credit)
-      if(taxbc.lt.taxreg.and..not.later) then
+      if(taxbc.lt.taxreg) then
          lowrow=.true.
          flow=0d0
          if(relief) flow=arrelief(formagi,m,law,taxtol)
@@ -1241,7 +1145,7 @@ c AR1000F line 29 applies separately to each status 4 column.
       subroutine regular(income,amount,tax,rate)
       double precision income,amount,tax,rate
       if(.not.usetab.and.law.eq.2025.and.
-     &   wcent(amount,d).gt.wcent(100000d0,d)+1d-6) then
+     &   wcent(amount,d).gt.100000d0+1d-6) then
          tax=.039d0*(income-100000)+3809
          rate=.039d0
       else
@@ -1272,23 +1176,4 @@ c a dependent's income already leaves it out.
       double precision d(255)
       armill=0d0
       if(d(12).ne.0d0.and.d(105).le.0d0) armill=.001d0
-      end
-
-c Arkansas 1987-97, a couple with pensions over $6,000, and both or
-c neither spouse is 55 or older. The input doesn't say whether one
-c spouse or both get them, so whether one exemption applies or two.
-c These couples keep the older calculation, federal choice included.
-c Leave out what mtr adds to a pension, so that a return and its
-c marginal pass agree.
-      logical function arkeep(d,c,law)
-      implicit double precision (A-H,O-Z)
-      dimension d(255),c(255)
-      logical in
-      common/mtrstep/fdiff,mtr
-      p=c(82)
-      if(mtr.eq.20.or.mtr.eq.72) p=p-fdiff
-      p=p+d(20)
-      p=p+d(72)
-      arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.wcent(p,d).gt.6000d0
-     &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0))
       end

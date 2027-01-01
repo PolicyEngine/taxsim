@@ -65,10 +65,7 @@ c        write(*,*) 'Year',data(103),' Value',mstat,' Record',data(100)
       endif                                                                     
 c      data(3) = 1.                                                             
 c      if(mstat.eq.3.or.mstat.eq.6) data(3) = 2.                                
-      call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
-     &                istlaw,lawst)
-      if(in(lawyr,2009,2023).and.in(lawst,2009,2013))
-     &   call oldcounts(data,comnew,lawst)
+      if(in(lawyr,2009,2013)) call oldcounts(data,comnew,lawyr)
 c The ACTC payroll probe, for three children or more.
       if(in(lawyr,1998,2025).and.lawyr.ne.2021.and.
      &   nfedctc(data).ge.3)

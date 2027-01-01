@@ -2,7 +2,6 @@
 
 Refs #165, #212 and #238. The [238 cases](../tests/cases/fed-care-mfs-165-212.csv)
 use a fresh build of `91994e2d` as the baseline. Option 30 enables option 88.
-Option 79 moves only the state year.
 
 ## Federal checks
 

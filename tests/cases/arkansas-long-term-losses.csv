@@ -25,20 +25,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,pbusinc,stcg,ltcg,pension
 # 1998 counts all of a gain (the act's older text caps the rate on it at 6%). 26000 - 2000
 # = 24000: 30 + 75 + 105 + 270 + 540 = 1020, less 20 and 22000*.00125 is 972.50. The same
 # with a federal return of 1986, which taxes 40% of the gain, of 1987 and of 1998.
-11,1986,4,1,40,0,0,0,0,22000,0,4000,0,79,12,0,0,2
-12,1986,4,1,40,0,0,0,0,22000,0,4000,0,79,12,88,1,2
-13,1987,4,1,40,0,0,0,0,22000,0,4000,0,79,11,0,0,2
 14,1998,4,1,40,0,0,0,0,22000,0,4000,0,0,0,0,0,2
-# A net loss with a federal year before 1987, which counts only half of a long-term loss.
-# Arkansas allows all of it, up to 3000. 2013: 60000 - 1000 - 2000 = 57000:
-# .07*57000 - 926.50 - 26 = 3037.50.
-15,1984,4,1,40,0,0,60000,0,0,0,-1000,0,79,29,0,0,2
-16,1984,4,1,40,0,0,60000,0,0,5000,-6000,0,79,29,0,0,2
-# No more than 3000 of 8000: .07*55000 - 926.50 - 26 = 2897.50.
-17,1986,4,1,40,0,0,60000,0,0,0,-8000,0,79,27,0,0,2
-# Gross income of 19000 exceeds 16200. Regular tax on 12000 is
-# 32 + 80 + 112 + .045*2400 = 332 before personal and working credits.
-18,1981,4,2,60,46,0,3000,16000,0,0,-3000,0,79,20,0,0,2
 # 1998: the tax on a net capital gain is at most 6%, so 1% comes off the part above 25000.
 # A short-term gain isn't one. 50000 + 10000 - 2000 = 58000: 1080 + .07*33000 = 3390, less
 # 20 and 50 is 3320.
@@ -47,16 +34,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,pbusinc,stcg,ltcg,pension
 20,1998,4,1,40,0,0,50000,0,0,0,40000,0,0,0,0,0,2
 # 20000 less a short-term loss of 5000: 1080 + .07*38000 - 150 - 70 = 3520.
 21,1998,4,1,40,0,0,50000,0,0,-5000,20000,0,0,0,0,0,2
-# The same limit with a federal return of 1986: 3390 - 100 - 70 = 3220.
-22,1986,4,1,40,0,0,50000,0,0,0,10000,0,79,12,0,0,2
 # A couple in two columns, half of the gain in each: 47000 gives 2620 - 90 and 17000 gives
 # 600. 3130 - 40 - 50 - 12.50 = 3027.50.
 23,1998,4,2,40,40,0,40000,10000,0,0,18000,0,0,0,0,0,2
 # The same with a short-term gain: 3220 - 102.50 = 3117.50.
 24,1998,4,2,40,40,0,40000,10000,0,18000,0,0,0,0,0,0,2
-# The limit of 3000 is the same for a head of household, and half of it for a separate return.
-# 2023 law: 60000 - 3000 - 2340 = 54660. .047*54660 - 597.35 = 1971.67, less three credits
-# of 29 and the relief credit of 150 is 1734.67.
-25,1983,4,1,50,0,1,60000,0,0,-1000,-4000,0,79,40,0,0,2
-# 60000 - 1500 - 2340 = 56160. .047*56160 - 597.35 = 2042.17, less 29 and 150 is 1863.17.
-26,1983,4,6,50,0,0,60000,0,0,-1000,-4000,0,79,40,0,0,2

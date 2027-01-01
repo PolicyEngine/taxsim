@@ -49,9 +49,7 @@ c guessed eirt
       rt=rate(law)                                                              
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
-c Use the federal year for the exclusion added back.
-      iexyr=int(d(101))
-      agi=c(2)+divexc(d,c,iexyr)+c(7)
+      agi=c(2)+divexc(d,c,law)+c(7)
 c Illinois does not tax retirement plans                                        
 c Only subtract retirement income included in federal AGI.
       penson=d(20)+d(72)
@@ -66,7 +64,7 @@ c basic amount above that year's threshold.
 c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K204
       exemp=c(68)*xmp(law)
       if(d(105).gt.0.d0) then                                                
-         if(law.ge.1992) agi=agi-eicdiv()/stflate(d)
+         if(law.ge.1992) agi=agi-eicdiv()
          exemp=0d0
          if(law.lt.1992.or.wcent(agi,d).le.wcent(xmp(law),d))
      &      exemp=xmp(law)
@@ -151,9 +149,7 @@ c guessed eirt
 
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
-c Use the federal year for the exclusion added back.
-      iexyr=int(d(101))
-      agi=c(2)+divexc(d,c,iexyr)+c(7)
+      agi=c(2)+divexc(d,c,law)+c(7)
 
 c Illinois does not tax retirement plans                                        
 c Only subtract retirement income included in federal AGI.
@@ -164,7 +160,7 @@ c Exemptions
 c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
       exemp=xmp(law)*c(68)
       if(d(105).gt.0.d0) then                                                
-         agi=agi-eicdiv()/stflate(d)
+         agi=agi-eicdiv()
          exemp=0d0
          if(wcent(agi,d).le.wcent(xmp(law),d)) exemp=xmp(law)
       endif 

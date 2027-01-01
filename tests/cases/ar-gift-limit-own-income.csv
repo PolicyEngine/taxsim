@@ -20,6 +20,3 @@ taxsimid,year,state,mstat,page,pwages,ui,charcash,charprop,opt1,opt1v,opt2,opt2v
 13,2016,4,1,40,100000,20000,0,30001,0,0,0,0
 # Cash of 35000 leaves 15000 for property. Same tax as row 1.
 14,2016,4,1,40,100000,20000,35000,20000,0,0,0,0
-# Federal standard election in 1984 with 2016 Arkansas law.
-# Count 10000 once. .069*90000 - 909.70 - 26 = 5274.30.
-15,1984,4,1,40,100000,0,10000,0,79,32,51,1

@@ -883,7 +883,7 @@ c From 2021 a D.C. loss addition can make itemizing worthwhile
 c even at zero federal taxable income. Keep the election (63(e)).
       if((cded.gt.0.and.taxinc.eq.0.and.agi-amex-zbr.lt.0
      &    .and..not.(abs(d(6)).eq.9d0.and.
-     &                lawyr+int(extnd(79)).ge.2021)).or.
+     &                lawyr.ge.2021)).or.
      &             d(4).eq.-2)then                                           
          cded = 0.                                                              
          deduc= 0.                                                              
@@ -1708,8 +1708,6 @@ c Section 32(c)(2). Save earnings before eligibility in c(255).
       if(lawyr.ge.1990) eicinc = max(0.0d0,d(11)+d17-seded)
 c Iowa 2009 uses the old qualifying-child test. Compute c(247)
 c first so the ordinary call sets the federal rate outputs.
-      call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
-     &                istlaw,lawst)
       nfedeic=int(d(225))
 c Before 1991 IRC 32(c) used the dependency exemption. With
 c no relationship field, infer a child through age 24 only
@@ -1728,7 +1726,7 @@ c the mark d(3).
          if(d(3).eq.2d0) nfedeic=0
       endif
       oldkids=.false.
-      if(lawyr.ge.2009.and.lawst.eq.2009.and.agevars) then
+      if(lawyr.eq.2009.and.agevars) then
          nold=int(raweic)
          oldkids=nold.gt.nfedeic
          if(oldkids) then
@@ -2010,7 +2008,7 @@ c Pre-P.L. 110-351 section 21. Reuse the Form 2441 rate,
 c earnings and tax limits. c(245) is before the liability
 c limit, like c(176). c(246) is after it, like c(53).
       careold=chcrbc
-      if(lawyr.ge.2009.and.in(lawst,2009,2013)) then
+      if(in(lawyr,2009,2013)) then
          if(sepret.eq.1) then
             nold=min(2,int(rawcare))
             if(d(105).gt.0d0) nold=0
@@ -2712,7 +2710,7 @@ c The 20% floor itself phases out above $400,000.
       cdccrate=pct/100d0
       end
 
-c Use Form 1040 lines in nominal dollars even with option 79.
+c Use Form 1040 lines.
 c phasebase has removed the dividend marker from AGI and benefits.
       double precision function stepincome(d,base,ss)
       implicit double precision(a-h,o-z)
@@ -2724,12 +2722,12 @@ c phasebase has removed the dividend marker from AGI and benefits.
 c Keep Schedule R's taxable benefits. The dividend input still
 c includes the marker even when AGI already omits it in 2001-02.
       benefit=ss
-      call formlines(d,c,base,benefit,eicdiv(),1d0,stepincome,
+      call formlines(d,c,base,benefit,eicdiv(),stepincome,
      &               ein,.true.,.false.)
       end
 
-c Earlier federal worksheets use nominal cents, even if option 79
-c projects a state return. The input already excludes the marker.
+c Earlier federal worksheets use cents. The input already excludes
+c the marker.
       double precision function stepcent(base)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -2798,7 +2796,7 @@ c fagibase reads the copy in c(218).
       implicit double precision(a-h,o-z)
       dimension d(255)
       common/newshr/c(255)
-      agilate=fagibase(d,c,1d0)
+      agilate=fagibase(d,c)
       end
 
 c Gross dollar scale of inputs reaching federal AGI in law87/law24.

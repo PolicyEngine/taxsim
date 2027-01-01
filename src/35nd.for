@@ -205,7 +205,7 @@ c the itemized deductions. Before 2000 the credit below
 c takes every gift of an itemizer for one to a school.
       if(law.ge.1987.and..not.older) then
          fedbase=c(52)+c(70)
-c The add-on minimum tax of federal years through 1982 (option 79).
+c The add-on minimum tax of federal years through 1982.
          if(int(d(101)).le.1982) fedbase=fedbase+c(63)
       endif
       if(law.le.2000)                                                           
@@ -228,7 +228,6 @@ c  interest exclusion is in addition to federal int/div excl
 c  can't exclude the same interest twice                                        
 c https://ndlegis.gov/assembly/sessionlaws/1981/pdf/TAXES.pdf#page=74
           agi = agi - min(d(14),200.0d0*txp)
-c The exclusion to add back is the federal year's.
           if(law.eq.1982) agi = agi + divexc(d,c,int(d(101)))
         else if(law.ge.1983) then                                               
           if(law.eq.1985)agi = agi - c(79)                                 
@@ -307,20 +306,11 @@ c Use the same double precision percentage for both exclusions.
            if(law.ge.2013) qrate = .4d0
            taxinc = c(29) - qrate*max(0d0,cgltg)
 c ND-1 line 13 uses federal qualified dividends.
-c Option 79 may pair ND with a federal year that has already
-c removed the offset. Deflate in projected years and skip PUF.
-           lawst=int(d(101))+int(extnd(79))
-           lawf=lawst
-           if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-           flate=1d0
-           if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
+c PUF records have no offset.
            divoff=0d0
-           if(.not.ispuf) divoff=.001d0/flate
-c Only older federal years still include the offset in slot 176.
-           qdiv = d(176)
-           if(d(101).lt.2003) qdiv = qdiv-divoff
-           qdiv = min(c(4),max(0d0,qdiv))
-           if(d(101).ge.1987.and.c(4).eq.d(12)) offset=divoff
+           if(.not.ispuf) divoff=.001d0
+           qdiv = min(c(4),max(0d0,d(176)))
+           if(c(4).eq.d(12)) offset=divoff
            taxinc=taxinc-offset
            taxinc = taxinc - qrate*qdiv
         endif
@@ -549,11 +539,6 @@ c Schedule SE line 13 during the payroll tax holiday.
           if(in(int(d(101)),2011,2012)) then
              thalf=c(251)
              shalf=c(252)
-          endif
-c Before 1990 federal law allowed no deduction for the tax.
-          if(d(101).lt.1990d0) then
-             thalf=0d0
-             shalf=0d0
           endif
           tqual=max(0d0,d(85))+pent+tnet-thalf
           squal=max(0d0,d(86))+pens+snet-shalf

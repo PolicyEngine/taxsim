@@ -146,9 +146,7 @@ c        if(law.ge.1978)agi=agi-c(76)
          if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                       
 c interest and dividend income exclusions                                       
          if(law.ge.1980) then                                                    
-c The exclusion to add back is the federal year's.
-            iexyr=int(d(101))
-            agi=agi+divexc(d,c,iexyr)
+            agi=agi+divexc(d,c,law)
             agi=agi-twn(d(14),0.0d0,200.d0*d(7))                            
             agi=agi-twn(d(12),0.0d0,200.d0*d(7))                            
          endif                                  
@@ -270,13 +268,12 @@ c the marriage penalty subtraction under (4)(j) and (k).
             endif
             if(c(26).gt.0.and.law.ge.1992) then
 c Schedule A line 5 (5a from 2018). d(50) can contain sales tax.
-c Use the federal year.
                axamt=0d0
-               if(d(101).ge.2018d0) then
+               if(law.ge.2018) then
                   realty=d(51)
                   personal=d(54)
-c Check uncapped line 5d for a federal sales tax election under
-c option 79. Property taxes take priority under the line 5e cap.
+c Check uncapped line 5d for a federal sales tax election.
+c Property taxes take priority under the line 5e cap.
                   if(c(208).eq.0d0
      &               .and.c(217).eq.realty+d(50)+personal)
      &               axamt=min(d(50),c(215)-realty-personal)
@@ -470,13 +467,10 @@ c 2021 DR 0104 lines 27-28 add whole-dollar federal AGI and nontaxable
 c Social Security; line 32 tiers include each band's upper dollar.
 c Strip TAXSIM's synthetic $.001 dividend and any SS phase-in shift.
         mill=0d0
-        ifedyr=int(d(101))
-        if(.not.ispuf.and.ifedyr.ge.1987.and.
-     &     ifedyr.ne.2001.and.ifedyr.ne.2002)
-     &     mill=min(.001d0,max(0d0,c(4)))
+        if(.not.ispuf) mill=min(.001d0,max(0d0,c(4)))
         slope=1d0
         ssmill=0d0
-        if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0) then
+        if(c(91).gt.0d0.and.c(227).eq.0d0) then
            slope=c(91)
            if(c(105).gt.0d0.and.c(121).eq.0d0.and.c(127).eq.0d0)
      &        ssmill=max(0d0,(slope-1d0)*mill)
@@ -523,9 +517,8 @@ c Colorado Child Care Credit 1996+ refundable
         chcr=chcare*tablki(ch96,4,agix,d)
       elseif(in(law,1998,2001)) then
          n6=numlt(6,d)
-         ifedyr=int(d(101))
 c Keep prior treatment when no tax remains for the federal CTC.
-         if(n6.gt.0.and.ifedyr.ge.1998.and.c(81).le.0d0.and.
+         if(n6.gt.0.and.c(81).le.0d0.and.
      &      (c(52).le.c(53)+d(34).or.c(93).gt.0d0)) then
             if(law.eq.1998) then
                chcr=.5d0*chcare
@@ -540,8 +533,7 @@ c SB 98-158 and HB 00-1351 exclude AGI starting at 60001
 c and 64001. Federal care already reflects earnings and tax.
             agix=wcent(cleanfagi(d,c),d)
             chcare=c(53)
-            if(ifedyr.le.1986) chcare=c(176)
-            if(ifedyr.lt.1998.or.c(81).le.0d0) n6=0
+            if(c(81).le.0d0) n6=0
 c Do not make itemizing worthwhile solely by creating
 c federal tax where the standard deduction left none.
             if(law.lt.2000.and.n6.gt.0.and.d(4).eq.-1d0.and.
@@ -552,7 +544,7 @@ c federal tax where the standard deduction left none.
                semtx=femtx
                fd=d
                fd(4)=-2d0
-               call nlaw(fd,ifedyr)
+               call nlaw(fd,law)
 c An itemizer already ahead on care alone can claim both.
                stdtax=fed(1)+rt*max(0d0,fed(29)-refund)
      &                -.5d0*fed(53)
@@ -605,9 +597,7 @@ c "$25,000 or less" and so on: each band includes its upper end.
          if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
-c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            if(int(d(101)).eq.2021) x5=0d0
 c The credit for the elderly comes before the child credit too.
             x5=x5+c(240)
             x6=max(0d0,x4-x5)
@@ -615,10 +605,8 @@ c The credit for the elderly comes before the child credit too.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-c Without nonprop, as in the federal credit. A federal year before
-c 1987 (option 79) doesn't set c(255).
+c Without nonprop, as in the federal credit.
             x11=c(255)
-            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line
@@ -725,7 +713,7 @@ c DR 0347, CRS 39-22-119 and 39-22-119.5. Part III uses the
 c allowed federal credit. Part IV is an alternative only when
 c insufficient federal liability prevented a claim.
       implicit none
-      integer law,numlt,iyr
+      integer law,numlt
       double precision d(255),c(255),x4,pct,x3,x6,x8,x11
       double precision cleanfagi,off,tol,dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
@@ -736,9 +724,6 @@ c dollar caps exceed the expenses needed to reach the state caps.
       x3=c(204)
       x6=c(52)+c(70)
       x8=c(53)
-      iyr=int(d(101))
-c Option 79 keeps the federal year. In law79 c(176) is limited.
-      if(iyr.le.1986) x8=c(176)
 c A synthetic dividend alone can create both tax and a credit
 c at exactly the standard deduction. Preserve 2021 refunds.
       if(x6.gt.0d0.and.x6.eq.c(28)) then
@@ -746,7 +731,7 @@ c at exactly the standard deduction. Preserve 2021 refunds.
          tol=64d0*epsilon(1d0)*max(1d0,abs(c(2)))
          if(off.gt.0d0.and.c(29).le.off+tol) then
             x6=0d0
-            if(iyr.ne.2021) x8=0d0
+            if(law.ne.2021) x8=0d0
          endif
       endif
       if(law.ge.2022.and.extnd(30).eq.6) then
@@ -825,7 +810,6 @@ c itemized deduction limitation,new rate,need to work on property tax credit
 c and senior property tax credit but maybe not important because of low
 c income limit. Why is pmax(2,*) not used?
       implicit double precision (A-H,O-Z)                                       
-      logical coadd
       logical in,age55t,age55s,age65t,age65s,ss55all,eicunder25,exact
       logical isexe,agevars,depvars,ispuf
       parameter(last=2025,las=1)
@@ -906,27 +890,14 @@ c source for 2023-4 reic is str 6dec2023page4 and 29may2024
       strbt=0.d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       agi=c(2)
-      ifedyr=int(d(101))
-      taxinc1=c(29)
       qbid=0d0
       stadd=0d0
       dedadd=0d0
-c The coordinated additions require the combined Schedule A
-c tax deduction and Form 6251 adjustments available from 2018.
-      coadd=law.ge.2022.and.ifedyr.ge.2018
 c DR 0104 line 1 includes negative federal taxable income.
-      if(coadd) taxinc1=c(222)-c(181)-c(194)-c(221)
-c Convert option 68 to state law dollars even if the federal
-c trial omits the dividend increment.
-      flate=1d0
-      iyear=ifedyr+int(extnd(79))
-      if(iyear.gt.law) then
-         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-         flate=xndxa(iyear)/xndxa(law)
-      endif
+      taxinc1=c(222)-c(181)-c(194)-c(221)
 c Compare AGI in cents for both addback limits. Keep the
 c unrounded value for credits in default mode.
-      if(coadd.and.law.eq.2022) then
+      if(law.eq.2022) then
 c Line 3, CRS 39-22-104(3)(o). Only joint returns have the higher
 c threshold. Remove the dividend increment unless PUF omitted it.
          fedagi=agi
@@ -943,7 +914,7 @@ c available standard deduction (zero if filing separately).
             if(sep.eq.2) fsded=0d0
             salt=c(215)
             salt=salt-d(51)-d(54)
-            if(d(50).gt.saletx(d,ifedyr))
+            if(d(50).gt.saletx(d,law))
      &         stadd=max(0d0,min(d(50),salt,c(24)-fsded))
 c Line 4, CRS 39-22-104(3)(p) and 1 CCR 201-2, Rule (3)(p)(2)-(3).
 c Separate and head of household returns use the single limit.
@@ -956,35 +927,20 @@ c Reduce the excess by the individual income tax on line 2.
          endif
       else
          mill=0d0
-         if(.not.ispuf.and.ifedyr.ge.1987.and.
-     &      ifedyr.ne.2001.and.ifedyr.ne.2002) then
-            mill=min(.001d0/flate,max(0d0,c(4)))
-         endif
+         if(.not.ispuf) mill=min(.001d0,max(0d0,c(4)))
          slope=1d0
-         if(ifedyr.ge.1987.and.c(91).gt.0d0.and.c(227).eq.0d0)
-     &      slope=c(91)*flate
+         if(c(91).gt.0d0.and.c(227).eq.0d0) slope=c(91)
          fedagi=agi-mill*slope
          addagi=anint(100d0*fedagi)/100d0
          qbcut=500000d0
          if(mst.eq.2) qbcut=1000000d0
          if(addagi.gt.qbcut) qbid=c(181)
          if(c(26).gt.0d0) then
-            if(coadd) then
-               fsded=c(177)
-               if(sep.eq.2) fsded=0d0
-               salt=c(215)-d(51)-d(54)
-               if(c(208).eq.0d0) then
-                  if(int(extnd(79)).ge.0) then
-                     stadd=max(0d0,min(d(50),salt,c(24)-fsded))
-                  elseif(d(50).gt.saletx(d,ifedyr)) then
-                     stadd=max(0d0,min(d(50),salt,c(24)-fsded))
-                  endif
-               endif
-            elseif(ifedyr.ge.1987.or.c(208).eq.0d0) then
-c With option 79 even a pre-1987 return can have a sales tax
-c estimate in d(50). Only income tax belongs in the addition.
-               stadd=min(c(215),d(50))
-            endif
+            fsded=c(177)
+            if(sep.eq.2) fsded=0d0
+            salt=c(215)-d(51)-d(54)
+            if(c(208).eq.0d0)
+     &         stadd=max(0d0,min(d(50),salt,c(24)-fsded))
          endif
 c CRS 39-22-104(3)(p.5) and 1 CCR 201-2 Rule 39-22-104(3)(p.5):
 c from 2023, add back federal standard or itemized deductions above
@@ -1081,32 +1037,25 @@ c 2001+ Qualifying Charitable Contributions
      &      taxinc = max(0.0d0,taxinc-max(0.0d0,c(23)-500))
       statax = rate(law)*taxinc
       rt = rate(law)
-      if(coadd) then
 c DR 0104AMT line 1 uses signed Form 6251 income less exemption.
-         amti=c(69)
-         amtex=c(40)
+      amti=c(69)
+      amtex=c(40)
 c Line 2 adds back QBI. Form 6251 already disallows the entire
 c standard deduction or, for itemizers, all Schedule A taxes.
-         amtadd=qbid
-         if(c(26).gt.0d0.and.dedadd.gt.0d0) then
-            amtadd=amtadd+max(0d0,dedadd-(c(215)-stadd))
+      amtadd=qbid
+      if(c(26).gt.0d0.and.dedadd.gt.0d0) then
+         amtadd=amtadd+max(0d0,dedadd-(c(215)-stadd))
 c Restore losses floored before option 68 or after QBI in c(69).
-c For Form 6251 line 5, statax scales the federal year's
-c exemption c(49) and phase-out threshold c(241) together.
-            base=agi-c(30)+d(116)+c(71)
-            if(base.lt.0d0.or.amti.eq.0d0) then
-               amti=base+extnd(68)/flate-c(181)
-               amtex=max(0d0,c(49)-.25d0*max(0d0,amti-c(241)))
-            endif
+         base=agi-c(30)+d(116)+c(71)
+         if(base.lt.0d0.or.amti.eq.0d0) then
+            amti=base+extnd(68)-c(181)
+            amtex=max(0d0,c(49)-.25d0*max(0d0,amti-c(241)))
          endif
-c Line 4 includes the pension and social security subtractions.
-         altax=.0347d0*max(0d0,amti-amtex+amtadd-subtr)
-         amt=max(0d0,altax-statax)
-         statax=statax+amt
-      else
-         altax=.0347*max(0d0,c(69)-c(40))
-         statax=statax+max(altax-statax,0d0)
       endif
+c Line 4 includes the pension and social security subtractions.
+      altax=.0347d0*max(0d0,amti-amtex+amtadd-subtr)
+      amt=max(0d0,altax-statax)
+      statax=statax+amt
       taxbc=statax
 c     Credits                                                                   
       credit=0.                                                                 
@@ -1187,9 +1136,7 @@ c "$25,000 or less" and so on: each band includes its upper end.
          if(cfagi.le.75000.d0+ctcx.and.d(105).le.0d0) then
             x3=d(210)*2000.d0
             x4=c(52)
-c The care credit of 2021 is refundable: it takes nothing off x4.
             x5=c(53)
-            if(int(d(101)).eq.2021) x5=0d0
 c The credit for the elderly comes before the child credit too.
             x5=x5+c(240)
             x6=max(0d0,x4-x5)
@@ -1197,10 +1144,8 @@ c The credit for the elderly comes before the child credit too.
             x8=x3-x7
             x9=coctc(law)*d(210)
             x10=min(x8,x9)
-c Without nonprop, as in the federal credit. A federal year before
-c 1987 (option 79) doesn't set c(255).
+c Without nonprop, as in the federal credit.
             x11=c(255)
-            if(d(101).lt.1987d0) x11=c(37)
             x12=max(x11-2500.d0,0.d0)
             x13=.15*x12
 c DR 0104CN Section C/D: line 21 is the smaller of line 10 and line

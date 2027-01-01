@@ -89,9 +89,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,depx,age1,dividends,idtl,
 # 65-66. Surviving spouse, 2 x 800 = 1600.
 65,2023,21,5,45,0,200000,0,0,1,10,0,2,0,0,0,0
 66,2023,21,5,45,0,200000,0,0,1,10,0,2,88,1,0,0
-# 69-70. 2022 federal income of 200000 gives 2 x 800 under 2023 law.
-69,2022,21,2,45,45,200000,0,0,0,0,0,2,79,1,0,0
-70,2022,21,2,45,45,200000,0,0,0,0,0,2,79,1,88,1
 # 71-74. The loss is capped at 3000. Just below half a cent,
 # 203000.004999995 - 3000 rounds to 200000 (1600 exempt).
 # At half a cent it rounds to 200000.01 (nothing exempt).

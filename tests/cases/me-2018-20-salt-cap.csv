@@ -31,12 +31,6 @@ taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl,depx,age1,mtr,opt1,o
 # standard deduction precludes Maine itemization under section 5125(1).
 17,2019,20,8,18,40000,10000,12000,2,0,0,0,0,0,0,0
 18,2019,20,1,40,80000,10000,12000,2,0,0,0,51,1,0,0
-# 19-21. Option 79 selects Maine 2019. Federal 1986 deducts income
-# and sales taxes separately. In 2017 property is outside c(215).
-# The 2025 federal limit leaves room for all taxes, Maine caps at $29,550.
-19,1986,20,1,40,80000,10000,12000,2,0,0,52,79,33,0,0
-20,2017,20,1,40,80000,10000,12000,2,0,0,0,79,2,0,0
-21,2025,20,1,40,80000,21000,12000,2,0,0,0,79,-6,0,0
 # 22-26. Same Schedule 2 rule in metax77 and metax22. The 2022
 # joint cap of $31,150 phases out by half. In 2025 line 5e is $20,000
 # for this separate return, so $28,000 federally becomes $30,000 in Maine.

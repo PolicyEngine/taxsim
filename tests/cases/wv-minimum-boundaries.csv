@@ -9,4 +9,3 @@ taxsimid,year,state,mstat,page,sage,psemp,ltcg,idtl,opt1,opt1v
 5,1984,49,2,45,45,-159999,200000,2,0,0
 # Same floor under option 88 and with 1986 law.
 6,1984,49,2,45,45,-159999,200000,2,88,1
-7,1984,49,2,45,45,-159999,200000,2,79,2

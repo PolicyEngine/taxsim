@@ -13,6 +13,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,mortgage,idtl,opt1,op
 # 2023 at 63: 48350 - 35000 - 5400 - 2700 = 5250, tax
 # 142.50, rounded to 143 on Form 500.
 5,2025,11,1,65,0,0,0,48350,0,2,88,1
-# Option 79 selects 2026. The age in 2024 was 61, one year
-# before the input. (14000 - 12000) x 5.39% = 107.80.
-6,2025,11,1,62,0,14000,0,0,0,2,79,1

@@ -56,9 +56,7 @@ c no dividend exclusion
 c Unemployment income is exempt from state taxes                                
 c state tax refund is not taxable                                               
 c Form 40 Part I takes business losses before federal Form 461.
-c The exclusion to add back is the federal year's.
-      iexyr=int(d(101))
-      agi=c(2)-c(226)+divexc(d,c,iexyr)-c(78)-d(22)
+      agi=c(2)-c(226)+divexc(d,c,law)-c(78)-d(22)
 
 c Private pensions taxable???
       pension=d(20)+d(72)
@@ -79,7 +77,7 @@ c Form 40 allows cash gifts only on Schedule A.
       agi=agi+c(235)
 
 c Form 40 Part II omits SE tax. Schedule A line 6 takes it below
-c AGI. Reverse the federal deduction using the year before option 79.
+c AGI. Reverse the federal deduction.
 c Federal returns before 1990 have no such deduction (IRC 164(f)).
       if(in(int(d(101)),2011,2012)) then
          agi=agi+c(214)
@@ -99,8 +97,7 @@ c Before 1982 Alabama excluded receipts and disallowed payments.
         agi=agi+d(62)
         agi=agi+c(12)+c(14)                                           
       endif 
-c The federal deduction for two earners. Option 79 can part the
-c federal year from the state's.
+c The federal deduction for two earners.
       if(in(int(d(101)),1982,1986)) agi=agi+c(32)
 c All social security income is exempt from state taxes                         
       if(law.ge.1984) agi=agi-c(79)                                         
@@ -126,7 +123,7 @@ c Form 40 uses whole dollars. Rounding to cents first can
 c move income just below a half dollar into the next band.
          ragi=agi
          if(int(extnd(88)).eq.1) then
-            divmark=.001d0/stflate(d)
+            divmark=.001d0
             if(ispuf) divmark=0d0
 c When large dividends cancel losses, one spacing can exceed
 c rndup's allowance for lost precision at a half dollar.
@@ -178,7 +175,7 @@ c together above $250,000. The 0.9% on self-employment income is
 c self-employment tax and stays. So does the tax owed when a joint
 c return gets part of the withholding back. One employer a person.
       paytax=c(190)
-      if(law.ge.2013.and.d(101).ge.2013d0) then
+      if(law.ge.2013) then
          wage1=max(0d0,d(85))
          wage2=max(0d0,d(86))
          paytax=paytax-max(0d0,addmedtax(d,wage1+wage2)
@@ -189,7 +186,7 @@ c for 2012 or earlier. The 0.9% began in 2013, so none is in it.
      &      -max(0d0,c(180)-addmedtax(d,wage1+wage2))
       endif
 c In federal 1982-86 c(23) can be just the nonitemizer amount.
-c Use the household's gifts on every trial, even with option 79.
+c Use the household's gifts on every trial.
 c Rule 810-3-15-.17 uses Alabama AGI for each federal limit.
       gift=c(23)
       if(in(int(d(101)),1982,1986).or.in(law,2013,2025)) then
@@ -223,7 +220,7 @@ c Cash up to 50% through 2017, gifts and property 30% within it.
       if(law.ge.2025) then
 c Form 40 limits property taxes using Alabama AGI. Payroll
 c tax is separate and state income tax uses none of the cap.
-         excess=max(0d0,agi-eicdiv()/stflate(d)-500000d0/sep)
+         excess=max(0d0,agi-eicdiv()-500000d0/sep)
          cap=max(10000d0,saltlimf(law)-.30d0*excess)/sep
          xitded=xitded+min(d(51)+d(54),cap)+paytax
       else if(law.ge.1982) then
@@ -276,13 +273,10 @@ c Line 22 is after nonrefundable credits, including other dependents.
      &      -c(81)-c(59))
 c Part II: tax recomputed with 2020 child tax, child care and earned
 c income credits. Line 1e: tax before these credits.
-         base=max(0d0,c(52)+c(70))
 c For federal 2021, line 21 includes other dependents but not
 c refundable child or care credits. Restore only the amount used
 c for other dependents before recomputing line 3 below.
-         if(d(101).eq.2021d0) then
-            base=max(0d0,c(52)+c(70)+odused-c(58))
-         endif
+         base=max(0d0,c(52)+c(70)+odused-c(58))
 c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          nkcc=min(2,numlt(13,d))
          if(sep.eq.2) nkcc=0
@@ -290,10 +284,8 @@ c Line 4: 2020 Form 2441 credit, 20-35% of up to $3,000 per person
          if(int(d(2)).eq.2) then
             ccx20=max(0d0,min(ccx20,c(205),c(206)))
          else
-c Earnings without nonprop. Federal years before 1987 (option 79)
-c don't set c(255).
+c Earnings without nonprop.
             eicearn=c(255)
-            if(d(101).lt.1987d0) eicearn=c(37)
             ccx20=max(0d0,min(ccx20,eicearn))
          endif
          chr20=.01*max(20.0d0,35.-max((c(2)-15000.)/2000.,0.0d0))
@@ -313,7 +305,6 @@ c the 2021 dep17 count. Only children under 17 enter the ACTC cap.
      &      -50d0*dble(ceiling(max(0d0,c(2)-ctcth)/1000d0)))
          ctcnr=min(ctc20,max(0d0,base-cc20))
          eicearn=c(255)
-         if(d(101).lt.1987d0) eicearn=c(37)
 c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
          actc20=.15d0*max(0d0,eicearn-2500d0)
 c Line 8b: 2020 earned income credit. Earnings include net self-

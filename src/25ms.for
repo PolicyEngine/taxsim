@@ -22,7 +22,7 @@ c All updates from instructions
       dimension tab25(2,2,2025:last)
       integer sep                                                               
       double precision msuipay
-      logical in,fix,overcent,adjust,repair,sefix,uiopen,keepse
+      logical in,fix,overcent,adjust,repair,sefix,uiopen
       common/oneage/lone
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
@@ -74,14 +74,12 @@ c Section 164(f) first applied in federal year 1990.
 c Notice 80-19-001 allows current losses without the federal cap.
       agi=c(2)-c(226)+divexc(d,c,law)+halfse
 c Returns to correct. Decide from the inputs, which a marginal rate
-c run leaves alone, so both runs decide the same way. The law
-c that taxed benefits and unemployment pay hasn't been read for the
-c early years. Dependents get no standard deduction through 1979 and
+c run leaves alone, so both runs decide the same way. The law that
+c taxed benefits hasn't been read for the early years.
+c Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
       fix=repair
-      if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
-     &   .gt.0d0) fix=.false.
       if(law.ne.1981) then
         if(law.le.1983.and.x(20).gt.0d0) fix=.false.
         if(d(105).gt.0d0.and.(law.le.1979.or.
@@ -94,31 +92,12 @@ c standard deduction. Take out the step of a marginal rate run.
         if(in(mtr,58,60)) gifts=gifts-fdiff
 c The federal standard deduction hides expenses. Option 51 can set
 c it, and it can save the minimum tax on large untaxed gains.
-        if(iyr.lt.1977.or.int(extnd(51)).eq.1) fix=.false.
-        if(iyr.le.1978) then
-          untaxd=.6d0
-          if(iyr.eq.1977) untaxd=.5d0
-          gain=min(x(16),x(15)+x(16))
-          if(overcent(untaxd*gain,5d3/sep)) fix=.false.
-        else
-c In 1979-82 it can also save the minimum tax on large interest.
-          if(iyr.gt.1986.or.gifts.gt.0d0.or.x(24).ne.0d0.or.
-     &       x(25).ne.0d0.or.x(27).ne.0d0) fix=.false.
-        endif
+        if(int(extnd(51)).eq.1) fix=.false.
+        untaxd=.6d0
+        if(iyr.eq.1977) untaxd=.5d0
+        gain=min(x(16),x(15)+x(16))
+        if(overcent(untaxd*gain,5d3/sep)) fix=.false.
       endif
-c Select the federal exclusion on cross-year interest returns.
-c For 1977-78 check the gift cap below before changing income.
-      adjust=fix.and.law.ne.iyr.and.
-     &       (law.eq.1981.or.iyr.eq.1981)
-      twoern=0d0
-      if(in(iyr,1982,1986)) twoern=c(32)
-      change=0d0
-      if(adjust.or.(fix.and.law.le.1978)) then
-c divexc restores gross dividends including the CSV marker.
-        change=divexc(d,c,iyr)-divexc(d,c,law)
-     &         -eicdiv()/stflate(d)+twoern
-      endif
-      if(law.gt.1978) agi=agi+change
       if(law.eq.2017) agi = agi - .17*c(175)                               
       if(law.eq.2018) agi = agi - .34*c(175)                               
       if(law.ge.2019) agi = agi - .5*c(175)                                
@@ -150,19 +129,17 @@ c Form 80-105 has no adjustment for federal line 10b gifts.
 c Count gross unemployment from state year 2007.
       agi=agi+msuipay(law,d,c)
 c Compare gifts and the limit in cents before computing deductions.
+      adjust=.false.
       if(law.le.1978.and.fix) then
+c divexc restores gross dividends including the CSV marker.
+        change=-eicdiv()
         cap=wcent(.2d0*max(0d0,agi+change),d)
         adjust=.not.overcent(gifts,cap)
         if(adjust) agi=agi+change
       endif
 c Keep the comparison return and unresolved 1977-78 gift cases.
-c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
-c Preserve the offset for missing 1981
-c interest when another state year still excludes it.
-      keepse=iyr.eq.1981.and.law.ne.1981.and..not.adjust
-c The marginal run's extra cent is no second income.
-      if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
+      if(sefix.and.(law.le.1978.or.(overcent(-.1d0*fdiff,
      &   0d0).and..not.in(law,1982,1986)))) then
          agi=agi+.5d0*c(175)
          sefix=.false.
@@ -194,16 +171,7 @@ c Standard deduction
         if(law.ge.1999.and.(mst.eq.2.or.sep.eq.2)) stded = 4600.d0/sep          
       endif          
 
-c Only the comparison cases above keep the itemizer add-back.
-c The standard trial hides the expenses. Count them there too, so
-c the choice between the two trials doesn't move.
-      given=sum(raw(51:61))+raw(63)+raw(66)
-      if(keepse.and.sefix.and.law.le.1991.and.d(50).gt.0d0.and.
-     &   max(c(30),d(50)+given).gt.stded) then
-         agi=agi+.5d0*c(175)
-         sefix=.false.
-      endif
-      if(sefix) agi=agi-eicdiv()/stflate(d)
+      if(sefix) agi=agi-eicdiv()
 c Itemized Deduction                                                            
 c State Income Taxes have not been deductible on MS itemized deductions Sched   
 c since 1992                                                                    
@@ -218,9 +186,6 @@ c place before the limit, even for federal itemizers.
         if(overcent(agi,phas92).and.c(30).gt.0.and.law.le.2017)
      &   xitded = max(0.d0,c(30)-c(34) -                              
      &   (d(50) - d(50)*c(34)/c(30)))
-c In 1982-86 law79 keeps nonitemizers' gifts outside c(30).
-         if(d(254).eq.1.and.in(int(d(101)),1982,1986))
-     &      xitded=xitded+giftded(d,c)
       endif
       if(law.le.1978) then                                                      
         taxded = d(55)+d(52)                                              
@@ -267,9 +232,8 @@ c Keep the unresolved pre-1990 comparison returns above.
             ses=undo*c(210)
 c As in splitagi, 2011 and 2012 have their own amounts.
             if(in(iyr,2011,2012)) then
-c Option 79 may still allow a partial state deduction.
-               seh=c(251)-(0.5d0-undo)*c(209)
-               ses=c(252)-(0.5d0-undo)*c(210)
+               seh=c(251)
+               ses=c(252)
             endif
          endif
          if(iyr.lt.1990.and..not.uiopen(d)) then
@@ -290,7 +254,7 @@ c Give splitagi only the retirement amounts left in state AGI.
          if(in(law,1990,1993)) d(20)=max(0d0,retiry-6d3*recipients)
          d82=d(82)
          d180=d(180)
-         if(adjust.and.law.lt.2007.and.d82.gt.0d0) then
+         if(adjust.and.d82.gt.0d0) then
             d(180)=d(180)*c(78)/d(82)
             d(82)=c(78)
          endif
@@ -404,7 +368,6 @@ c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/mtrstep/fdiff,mtr
       common/times/zitem,ptax,txrate,h                                          
       namelist/ms25cmb/agih,agiw,taxyh,taxyw,taxh,taxw,
      & exch,excw,dedxmph,dedxmpw
@@ -414,7 +377,7 @@ c All updates from instructions
       dimension tab25(2,2,2025:last)
       integer sep                                                               
       double precision msuipay
-      logical in,overcent,sefix,uiopen
+      logical in,overcent
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -434,23 +397,7 @@ c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=agi-d(20)
       agi=agi-d(72)
       agi=agi-c(79)
-      iyr=int(d(101))
-c In 1981 federal AGI left out interest and dividends together.
       agi=agi+msuipay(law,d,c)
-      if(iyr.eq.1981) agi=agi+d(14)-eicdiv()/stflate(d)
-c Mississippi allows half even if federal AGI predates 164(f).
-c Leave the offsetting two-earner deduction unresolved.
-      sefix=iyr.lt.1990.and.c(175).gt.0d0
-      if(in(iyr,1982,1986).and.overcent(c(32)-.1d0*fdiff,0d0))
-     &   sefix=.false.
-      if(sefix) then
-         agi=agi-.5d0*c(175)
-         if(iyr.ne.1981) agi=agi-eicdiv()/stflate(d)
-      endif
-c Option 79 can pair 2020's line 10b gift with a later state year.
-      agi=agi+c(235)
-c Option 79 can pair a 2011-12 federal return with the 50% limit.
-      if(in(int(d(101)),2011,2012)) agi=agi+c(214)-.5d0*c(175)
       d20=d(20)
       d72=d(72)
       d(20)=0
@@ -458,13 +405,7 @@ c Option 79 can pair a 2011-12 federal return with the 50% limit.
 c Like pensions, excluded Social Security belongs in neither column.
       c79=c(79)
       c(79)=0d0
-c Form 80-105 deducts half in each column even when option 79
-c pairs this state return with a federal year before 1990.
-      if(iyr.lt.1990.and..not.uiopen(d)) then
-         call splitagi(agi,.5d0*c(209),.5d0*c(210),d,c,agih,agiw)
-      else
-         call splitagi(agi,0d0,0d0,d,c,agih,agiw)
-      endif
+      call splitagi(agi,0d0,0d0,d,c,agih,agiw)
       c(79)=c79
       d(20)=d20
       d(72)=d72
@@ -483,7 +424,7 @@ c Exemptions
          exemp = 6000                                                     
       endif                                                                     
       depnum=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) depnum=0d0
+      if(d(105).gt.0d0) depnum=0d0
       exemp = exemp+1500d0*(depnum+d(9)+d(10))/sep
 
 c Standard deduction                                                            
@@ -530,11 +471,6 @@ c ms allows optimal assignment of exemp
          statax = min(statax,taxh+taxw)         
          if(int(extnd(30)).eq.125) write(*,ms25cmb)                                
       endif
-      if(sefix) then
-         agi=wcent(agi,d)
-         taxinc=wcent(taxinc,d)
-      endif
-      if(sefix.and.statax.gt.0d0) statax=rndup(statax)
       taxbc=statax                             
       chcr=0                                        
       if(law.ge.2023.and.

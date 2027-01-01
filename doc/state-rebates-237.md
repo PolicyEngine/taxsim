@@ -3,8 +3,7 @@
 The [98 cases](../tests/cases/state-rebates-237.csv) use a fresh build of
 `origin/main` (`3cc45dac`) as the baseline. Arrows show eligibility → payment.
 Option 27 selects payment (0), eligibility (1) or suppression (2).
-Option 30 selects eligibility and Option 88's statutory steps. Option 79
-shifts the state year. Prior returns assume timely filing and reuse the
+Option 30 selects eligibility and Option 88's statutory steps. Prior returns assume timely filing and reuse the
 supplied household and income.
 
 ## Changes

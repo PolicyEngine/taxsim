@@ -9,12 +9,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,intrec,otherprop,m
 # raises tax from $1547.50 to $1547.57.
 3,1981,34,2,40,40,30000,0,0,0,400,-2000,0,0,0,14,2
 4,1981,34,2,40,40,30000,0,0,0,401,-2000,0,0,0,14,2
-# 5. With 1979 law restore the federal Schedule W deduction.
-# $28500 and $17500 taxable give $1775 + $1005 = $2780.
-5,1986,34,2,40,40,30000,20000,0,0,0,0,0,79,-7,85,2
-# 6. The sole earner itemizes $3000 under 1978 law even on
-# federal standard. $16000 taxable gives $480 + $420 = $900.
-6,2020,34,2,40,40,0,20000,0,0,0,0,3000,79,-42,85,2
 # 7. Forcing the federal standard deduction also leaves the
 # $3000 state deduction intact in 1978. Same $900 as row 6.
 7,1978,34,2,40,40,0,20000,0,0,0,0,3000,51,1,85,2
@@ -31,9 +25,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,intrec,otherprop,m
 # 12. She earns 10000. Half each, 6000. 30000-6000-2200 = 21800 pays
 # 1306, and 10000-6000-1100 = 2900 pays 96.
 12,1985,34,2,40,40,30000,10000,0,0,0,0,12000,0,0,85,2
-# 13. North Carolina 1988 beside federal 1985 adds the two-earner
-# deduction back. 27250 pays 1687.50 and 18350 pays 1064.50.
-13,1985,34,2,40,40,30000,20000,0,0,0,0,0,79,3,85,2
 # 14-15. A spouse's business loss of 8000 stays out of the other's
 # 70000. Nothing is left for expenses, so the earner takes 12000:
 # 480+.07*(70000-12000-2200-10000) = 3686.00. Interest of 2000 adds

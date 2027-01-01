@@ -6,8 +6,6 @@ taxsimid,year,state,mstat,page,depx,dep13,pwages,psemp,dividends,ltcg,childcare,
 # 204. 1982 Form 6251 line 4a. At zero adjusted AGI the preference
 # falls by 60 cents per dollar. 18% x 20% x 40% = 1.44%.
 # 205. Same 1.44% bracket above zero. Tax rises $1.42 with feedback.
-# 216. Option 79 mixes 1987 Schedule X and 1986 Nebraska law.
-# The component rates give 28% x 19% = 5.32%.
 # 218. NE 77-2715(1). The $300 care credit offsets AMT under #256.
 # Before credits, 18% x $7,600 = $1,368. Two food credits leave $1,312.
 # 219. A cent below 201, the add-on rises on 40% of a dollar, 1.08%.
@@ -29,7 +27,6 @@ taxsimid,year,state,mstat,page,depx,dep13,pwages,psemp,dividends,ltcg,childcare,
 203,1981,28,1,40,0,0,0,-161228,0,430000,0,0,2,0,0
 204,1982,28,1,40,0,0,0,-96104,0,250000,0,5000,2,51,2
 205,1982,28,1,40,0,0,100,-96104,0,250000,0,5000,2,51,2
-216,1987,28,1,40,0,0,30000,0,0,0,0,0,2,79,-1
 218,1982,28,1,40,1,1,200000,0,0,0,1500,173000,2,91,1
 219,1977,28,6,40,3,0,24999.99,0,0,0,0,22000,2,0,0
 220,1981,28,1,40,0,0,0,-161228.01,0,430000,0,0,2,0,0

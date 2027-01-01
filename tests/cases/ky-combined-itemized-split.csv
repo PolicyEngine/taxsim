@@ -83,9 +83,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,mortgage,proptax,pui
 1989,1989,18,2,40,40,0,0,35000,6500,5500,0,0,0,2,0,0,0,0
 340,1983,18,2,40,40,0,0,22000,5200,0,0,0,0,2,2000,0,51,1
 341,1999,18,2,40,40,0,0,48000,6300,3500,0,0,0,2,0,0,51,1
-# Option 79 applies 2013 KY law with 2018 federal SALT. Recover the
-# full property taxes.
-351,2018,18,2,40,40,0,0,129975,43325,16000,20000,0,0,2,0,0,79,-5
 # The pension belongs to the older spouse. 1995-97 exclude
 # $6,250, $12,500 and $18,750 respectively, before the split.
 355,1995,18,2,40,65,0,0,82000,7000,14000,0,0,26000,2,0,0,0,0

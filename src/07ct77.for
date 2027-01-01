@@ -227,7 +227,7 @@ c from federal AGI.
       endif
       mill=0d0
       if(law.ge.1991.and..not.ispuf.and.
-     &   ifedyr.ge.1987.and.ifedyr.ne.2001.and.ifedyr.ne.2002)
+     &   ifedyr.ne.2001.and.ifedyr.ne.2002)
      &   mill=min(.001d0,max(0d0,c(4)))
 
 c Schedule 394 line 3 excludes benefits. Ordinary CT income
@@ -238,11 +238,7 @@ c and its effect on taxable benefits once, before either tax.
          aginoss=agi-mill-ssinc
 c Only the early federal returns preserve provisional income
 c in c(152) through the state call. Tax01 reuses that slot.
-         if(in(ifedyr,1987,2000)) then
-            call agiclean(d,ifedyr,mill,agi,phss)
-         else
-            agi=agi-mill
-         endif
+         call agiclean(d,ifedyr,mill,agi,phss)
          ssinc=agi-aginoss
          mill=0d0
       endif
@@ -274,8 +270,7 @@ c PA 99-173 introduced the full exclusion below the AGI limit.
          if(law.ge.1999.and.flim.lt.ssblim(law,nssb)) then
             agi=agi-ssinc
          elseif(law.le.1999) then
-c 1994 CT-1040 line 36. Compute I from G and H even when
-c option 79 starts from a pre-1994 return with no c(218).
+c 1994 CT-1040 line 36. Compute I from G and H.
 c K is the 1993 taxable amount. PA 97-309 halves it in 1998.
             ssbase=filing(mst,25000.,32000.,25000.,0.)
             if(mst.eq.5) ssbase=25000d0
@@ -284,13 +279,10 @@ c K is the 1993 taxable amount. PA 97-309 halves it in 1998.
             if(law.ge.1998) ssk=.5d0*ssk
 c Line M subtracts only the excess of L over K.
             agi=agi-max(0d0,ssinc-ssk)
-         elseif(c(203).gt.0d0.or.
-     &      (sep.eq.2.and.ifedyr.ge.1987)) then
+         elseif(c(203).gt.0d0.or.sep.eq.2) then
 c Section 86(b)(1) excess. The base is zero for separate filers.
-c Slot 218 holds it in law87 from 1994 and holds gains from 2024.
+c Slot 218 holds it in law87 from 1994.
             excess=c(218)
-            if(in(ifedyr,1987,1993).or.ifedyr.ge.2024)
-     &         excess=max(0d0,c(2)-c(79)+.5d0*c(84)-c(203))
             xf=max(0d0,ssinc-.25d0*min(d(91),excess))
             agi=max(0d0,agi-xf)
          endif
@@ -372,7 +364,6 @@ c Preserve fractional cents. Scale roundoff by gross components
 c since offsetting income and losses may dwarf net AGI.
       if(law.le.1991) then
          err=64d0*epsilon(agi)
-c Match the federal year even with option 79.
          iyear=int(d(101))
 c Keep each spouse's wages, SE income and trial increments
 c separate. Slot 17 has already combined psemp and ssemp.
@@ -412,14 +403,10 @@ c into 79. Count each input once.
             endif
          endif
          buscale=buscale+abs(d(211))+abs(d(212))
-         if(iyear.ge.2021.and.c(226).gt.0d0) then
-            buscale=abs(eblf(iyear,d))
-         endif
          agiscale=agiscale+buscale
 c IRC 1211(b). A capped loss reaches AGI only at the
 c allowed amount. Slot 18 bypasses the cap before 1987.
          cgscale=abs(d(68))+abs(d(70))
-         if(iyear.ge.1997) cgscale=cgscale+abs(d(18))
          cglim=3000d0/sep
          if(iyear.eq.1977) cglim=2000d0/sep
          if(iyear.lt.1987) cglim=min(cglim,max(0d0,c(65)))
@@ -743,7 +730,7 @@ c PA 22-118, section 408, ends that restriction after 2021
 c and raises the cap to $300 beginning in 2022.
       if(law.ge.2017.and.law.le.2021) then
          deps=d(8)
-         if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+         if(d(105).gt.0d0) deps=0d0
          if(deps.lt.1.d0.and.d(9).lt.1.d0) pcred = 0.d0
       endif                                                                     
       statax=max(0.0d0,statax-pcred)
@@ -765,7 +752,7 @@ c The reader maps a surviving spouse with children to head.
          rebmax=filing(irb,100000.,200000.,160000.,100000.)
 c DRS TSSB 2022-5, Q14 includes dependents through age 18.
          rebate=min(3,ndeplt(19,d))*250d0
-         if(d(105).gt.0d0.and.d(101).ge.2005d0) rebate=0d0
+         if(d(105).gt.0d0) rebate=0d0
          rbagi=cleanfagi(d,c)
          if(int(extnd(88)).eq.1) rbagi=anint(100d0*rbagi)/100d0
          excess=max(0d0,rbagi-rebmax)

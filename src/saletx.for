@@ -1,14 +1,5 @@
                                                                                 
       function saletx(data,lawyr)                                               
-      implicit double precision(a-h,o-z)
-      dimension data(255)
-      common/xcom/raw(55)
-      saletx=salefit(data,lawyr,int(raw(2)),int(data(101)))
-      end
-
-c Utah can price a claimed filer's items in its own year without
-c changing the federal return or the original input year.
-      function salefit(data,lawyr,iyinput,ifed)
 c from http://www.nber.org/~taxsim/salestax                                     
 c for years past LASTYR, use LASTYR and deflate data                            
       implicit double precision(a-h,o-z)                                        
@@ -374,15 +365,13 @@ c CA and NV already include their uniform local rates.
      & 2.013811,.374065,.211952, 2.539464,.379684,.206722,
      & 2.112228,.410675,.230705, 2.279279,.378906,.214444,
      & 1.938622,.384738,.198483/
-      salefit = 0.
+      saletx = 0.
       if(extnd(30).gt.0d0) return
       is = int(data(6))                                                              
       iy = lawyr                                                                
       if(is.gt.51) return                                                       
       if(is.eq.0..or.iy.lt.2004) return                                         
-c Keep the 2015 projection on older returns even if option 79
-c passes a later year or a rebate calculation resets data(101).
-      if(iy.gt.2015.and.min(iy,iyinput).lt.2021) iy=2015
+      if(iy.gt.2015.and.iy.lt.2021) iy=2015
       if(iy.gt.LASTYR) iy=LASTYR
 c Alaska, Delaware, Montana, New Hampshire and Oregon have no state
 c sales tax. Their coefficients are zero, and exp(0) would be $1.
@@ -392,21 +381,20 @@ c sales tax. Their coefficients are zero, and exp(0) would be $1.
       family=data(7)+data(8)
 c Schedule A sales tax worksheet, line 1: use at least column one.
 c IRC 152(b)(1) bars a claimed filer's own dependents from 2005.
-c Option 79 can shift lawyr here, so use the federal return year.
-      if(data(105).gt.0d0.and.ifed.ge.2004) then
+      if(data(105).gt.0d0) then
          family=max(1d0,data(8))
-         if(ifed.ge.2005) family=1d0
+         if(lawyr.ge.2005) family=1d0
       endif
       if(hy.gt.0.and.family.gt.0.) then
 c The years 2016-2020 project the fit of 2015. Cap their own
 c income first.
         if(lawyr.ge.2004.and.lawyr.le.2025)
      &     dhy=(xndxa(iy)/xndxa(lawyr))*min(hy,top(lawyr))
-        salefit = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+
+        saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+
      &                x(3,is,iy)*log(family))
-        salefit = salefit*xndxa(lawyr)/xndxa(iy)
+        saletx = saletx*xndxa(lawyr)/xndxa(iy)
        else                                                                     
-        salefit = 0.
+        saletx = 0.
        endif                                                                    
       return                                                                    
       end                                                                       

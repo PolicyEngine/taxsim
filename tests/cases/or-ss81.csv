@@ -1,7 +1,0 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,gssi,opt1,opt1v,idtl
-# $43,100 + $1,900 two-earner deduction - $6,000 benefits = $39,000.
-# Less $3,000 exemptions, $1,500 standard and $7,000 federal tax
-# gives $27,500. Tax is $690 + 10% of $17,500 = $2,440.
-1,1984,38,2,40,40,1,5,20000,19000,12000,79,-3,2
-2,1985,38,2,40,40,1,5,20000,19000,12000,79,-4,2
-3,1986,38,2,40,40,1,5,20000,19000,12000,79,-5,2

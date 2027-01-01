@@ -73,9 +73,7 @@ c https://forms.in.gov/download.aspx?id=7505
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + c(235)
-c Use the federal year for the exclusion added back.
-      iexyr=int(d(101))
-      if(law.eq.1981) agi=agi+divexc(d,c,iexyr)
+      if(law.eq.1981) agi=agi+divexc(d,c,law)
      &   -min(d(12),100.*d(7))
 c Nontaxable portion of unemployment compensation                               
       if(d(82).gt.0.0d0) then                                                
@@ -169,8 +167,7 @@ c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
 c IT-40 Schedule 3: a claimed filer keeps only personal exemptions.
-      if(law.ge.2005.and.d(101).ge.2005d0.and.d(105).gt.0d0)
-     &   nchild=0
+      if(law.ge.2005.and.d(105).gt.0d0) nchild=0
       if(law.eq.1997.or.law.eq.1998) then                                       
          exemp = exemp + 500.*nchild
       elseif(law.ge.1999) then
@@ -212,11 +209,6 @@ c IN-EIC sections A-D. Use total income before adjustments
 c and earnings before the federal credit's eligibility tests.
          total=max(0d0,c(65)+(cleanfagi(d,c)-c(2)))
          earned=c(255)
-         if(d(101).lt.1987d0) then
-c Older federal years omit capital gains from c(65).
-            total=max(0d0,c(2)+c(17))
-            earned=c(37)
-         endif
          call dolsum(d,c,law,etol,atol)
          call stateeicdata(d,law,q)
          if(q(225).gt.0d0.and.earned.gt.0d0.and.total.lt.12000d0
@@ -353,7 +345,7 @@ c Deductions
       deduc = dedr+dedown
                   
 c Exemptions                                                                    
-      countin=c(68)+xif(d(101).ge.1987d0,d(105))
+      countin=c(68)+d(105)
       exemp=(countin+d(9)+d(10))*1000d0
       exemp = exemp+xif(c(2).lt.40000.,500.0d0)*d(9)                            
 
@@ -361,7 +353,7 @@ c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
 c IT-40 Schedule 3 excludes dependents of a claimed filer.
-      if(d(101).ge.2005d0.and.d(105).gt.0d0) nchild=0
+      if(d(105).gt.0d0) nchild=0
       exemp = exemp + 1500.*nchild
 c IT-40 Schedule IN-DEP, box F, from 2023: 3,000 instead of 1,500 in
 c the first year of a child. An age between 0 and 1 is that year.
@@ -413,7 +405,6 @@ c nonprop in c(37). Start Worksheet 3 without the dividend marker.
          fagi=cleanfagi(d,c)
       else
          earny=c(255)
-         if(d(101).lt.1987d0) earny=c(37)
          fagi=c(2)
       endif
       modagi=max(0d0,fagi+caploss+.75d0*bloss)

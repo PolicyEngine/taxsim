@@ -14,9 +14,7 @@ living-apart exception. It also lacks student and disability data for
 imputing earnings.
 
 [`savecare`](../src/earnmin.for) stores expenses limited by nonnegative
-earnings in `c(254)` during the federal calculation. This preserves the
-federal year under option 79 and lets the state projection scale expenses
-and earnings together.
+earnings in `c(254)` during the federal calculation.
 `careearn` supplies the limit through 1986. From 1987 `carejoint` uses
 each spouse's signed business income and the federal nonjoint calculation
 uses the filer's net income. The [deductible SE tax](va-2004-cdcc-se.md)

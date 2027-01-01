@@ -3,7 +3,7 @@
 Replayed [#243](https://github.com/PolicyEngine/taxsim/issues/243) and
 [#252](https://github.com/PolicyEngine/taxsim/issues/252) on a clean build
 of `origin/main` at `22224056`. The [183 cases](../tests/cases/state-eic-ny85-243-252.csv)
-include Options 79 (shift state law) and 88 (use published tables). [Expected results](../tests/expected/state-eic-ny85-243-252.csv)
+include option 88 (use published tables). [Expected results](../tests/expected/state-eic-ny85-243-252.csv)
 include both tax liabilities and marginal rates.
 
 ## California

@@ -73,7 +73,7 @@ correction](https://github.com/PolicyEngine/taxsim/pull/591).
 uses $2,480 for the ZBA and $2,160.30 + 23% × ($18,920 − $16,190)
 for the tax. This branch's original forced result was $3,411.40.
 
-## Option 79 and Schedule A
+## State income tax on Schedule A
 
 [1975 Schedule A](https://www.irs.gov/pub/irs-prior/f1040sab--1975.pdf)
 and [1986 Schedule A, line 6](https://www.irs.gov/pub/irs-prior/f1040sab--1986.pdf)
@@ -97,23 +97,6 @@ Separate amounts in 51, 52 and 54 stay out of both slots.
 The [runner](../tests/run.py) checks the slots directly, including
 nonitemizers.
 
-* [Colorado](../src/06co.for) uses the pre-2018 federal branch even
-  after [#294](https://github.com/PolicyEngine/taxsim/pull/294).
-  Row 112 gives $400,000 − $1,080 − $25,000 = $373,920 of Colorado
-  taxable income. At 4.4%, $16,452.48 less $486 gives the $15,966.48
-  deducted federally. The separate $750 refund leaves $15,216.48.
-  Row 125 keeps the [sales tax exclusion](https://tax.colorado.gov/income-tax-topics-state-income-tax-addback)
-  when the projected estimate occupies slot 50 and slot 208 identifies it.
-* [Montana](../src/27mt.for) in 2021 already reconstructs the older
-  taxes from inputs, so row 113 retains $367,420 of taxable income
-  and $24,752.78 of tax. The 2024 worksheet reads slot 215 directly.
-  Row 115 gives $375,000 of taxable income and $21,879 of tax.
-* The CSV and Python checks now enforce the 1977 lower bound on the
-  state year after option 79. Row 114 pairs 1975 with 2022 Colorado
-  and gives $374,250 of taxable income and $15,231 of tax. Row 118
-  retains the former Maine rejection input as a success case.
-  Requests that still project before 1977 fail with code 16.
-
 ## Existing snapshot audit
 
 The clean baseline at `59d424c4` matched all snapshots. Before updating,
@@ -124,15 +107,6 @@ unchanged fields and group identical changes. No federal year after
 
 Field names follow the CSV header. A slash groups fields that changed
 by the same amount from the same starting value. Rates are percentages.
-
-### [co-2022-addback-offset.csv](../tests/expected/co-2022-addback-offset.csv)
-
-Colorado adds back the payment from slot 215. Higher Colorado tax increases
-the federal deduction on the next pass, reducing federal taxable income.
-
-| ID | Year | Changed fields (before → after) |
-|---|---|---|
-| 112 | 1986 | fiitax/v19/v28 167534.22 → 167197.76 · siitax 14543.56 → 15216.48 · frate 47.89 → 47.80 · srate 4.21 → 4.40 · v17 40293.56 → 40966.48 · v18 358626.44 → 357953.52 · v36 358626.44 → 373920.00 · staxbc 15779.56 → 16452.48 |
 
 ### [ct-1977-90-div-exemptions-ss.csv](../tests/expected/ct-1977-90-div-exemptions-ss.csv)
 
@@ -428,6 +402,4 @@ The exact tie on 9012 stays unchanged.
   ordering checks passed. The same eight records in the standard grid
   reported convergence warnings before and after the change.
 * The Virginia boundary and tie checks, runner tests and source
-  splitting tests passed. Supplemental checks of option 79 found
-  convergence warnings on some 1960 returns projected into Rhode Island
-  and Vermont. The requested 1975 and 1986 projections converged.
+  splitting tests passed.

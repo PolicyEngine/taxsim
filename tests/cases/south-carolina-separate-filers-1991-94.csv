@@ -67,24 +67,14 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v,stcg,depx
 45,1994,41,6,40,55900.01,0,0,2,51,2,0,0,0,0,0,0,0
 # Loss and child. 50000 - 1000 - 1500 - 4700 = 42800. Tax 2673.81.
 46,1993,41,6,40,50000,0,1500,2,0,0,-1000,1,10,0,0,0,0
-# 1991 law with the 1993 exemption. 50000 - 1500 - 2350 = 46150. Tax 2908.31.
-49,1993,41,6,40,50000,0,1500,2,79,-2,0,0,0,0,0,0,0
 # Joint control. 50000 - 7000 - 4700 = 38300. Tax 2358.81 less 0.7% x 10000 = 2288.81.
 50,1993,41,2,40,40000,0,7000,2,0,0,0,0,0,40,10000,0,0
 # Mixed deductions under the federal limit. No standard deduction here either. Tax 3611.87.
 51,1993,41,6,40,60000,0,1500,2,51,2,0,0,0,0,0,0,0
 # 46150.50 rounds to 46151. Tax 2908.38.
 52,1993,41,6,40,50000.5,0,1500,2,88,1,0,0,0,0,0,0,0
-# 53-54. Federal 2023 caps the deducted tax at 5000. In 53 property tax fills it, so no state
-# tax is added back. 136156.37 - 5000 - 6436.05 = 124720.32. Tax 8408.23. In 54 it leaves 4000.
-53,2023,41,6,72,136156.37,5218.74,6436.05,2,79,-30,0,1,10,0,0,51,2
-54,2023,41,6,40,100000,1000,6000,2,79,-30,0,0,0,0,0,51,2
 # Row 5 itemized. 72000 - 0 - 2300 = 69700. Tax = 7% x 69700 - 322.19 = 4556.81.
 55,1992,41,6,70,72000,0,0,2,51,2,0,0,0,0,0,0,0
-# 1994 law with 1991 federal deductions, already cut by 3% of the income over 50000 (177), on
-# both sides of the 1994 limit of 55900. The cut falls on state tax and mortgage in proportion.
-56,1991,41,6,40,55899.99,0,1500,2,79,3,0,0,0,0,0,51,2
-57,1991,41,6,40,55900.01,0,1500,2,79,3,0,0,0,0,0,51,2
 # The marginal rate where the federal limit cuts deductions:
 # 7% x (1 + .03 x 8000 / (8000 + state tax)) = 7.16%.
 58,1991,41,6,40,50002.83,0,8000,2,51,2,0,0,0,0,0,0,0

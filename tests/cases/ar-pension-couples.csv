@@ -3,5 +3,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,proptax,idtl,opt1,opt
 # 3: Each column has 22000 - 2325 = 19675. Twice (480 + .06 x 4675 - 20) = 1481.
 # Federal items of 4650 + 1481 beat 5200. 4642.50 + .28 x (45869 - 30950) = 8819.82.
 3,1989,4,2,56,56,22000,22000,12000,4650,2,0,0,0,0
-# 14: Federal standard, Arkansas items. Twice (105 + .035 x (10000 - 1050 - 6000)) - 40 = 376.50.
-14,1975,4,2,56,56,10000,10000,12000,2100,2,79,18,51,3

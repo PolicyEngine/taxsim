@@ -37,8 +37,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,child
 19,1983,20,1,67,0,1,5,0,0,0,5700,0,2400,0,2,0,0,0
 20,1984,20,1,67,0,1,5,0,0,0,6400,0,2400,0,2,0,0,0
 21,1985,20,1,35,0,1,5,0,0,0,6950,0,2400,4800,2,51,2,0
-22,1985,20,1,35,0,1,5,0,0,0,4900,0,2400,0,2,79,1,0
-23,1987,20,1,35,0,1,5,0,0,0,4900,0,2400,0,2,79,-1,0
 # 24-27. Bump political gifts by 100. Federal room drops
 # from 14 to 0, 84 to 34, 66 to 16, then stays 66.
 # State care falls by 2, 6.90, 7.50 and 0 respectively.

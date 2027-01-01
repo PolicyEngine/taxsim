@@ -93,7 +93,7 @@ c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
             if(d(205).lt.65) rtmaxt=35000d0
             if(d(206).lt.65) rtmaxs=35000d0
          endif
-         call ga_retirement(d,c,agi,law,1d0,4000d0,
+         call ga_retirement(d,c,agi,law,4000d0,
      &                      x5t,x5s,x14t,x14s)
          rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
          agi=agi-rtexc
@@ -102,7 +102,7 @@ c 2021 IT-511 adjustment 27 takes Form 1040 line 12b.
 c Match law87's cas for standard filers. In 2020 c(235)
 c already reduced federal AGI on line 10b. A later return's
 c cash gift is not evidence of a gift in the refund base year.
-      if(law.eq.2021.and.int(d(101)).eq.2021.and..not.replay.and.
+      if(law.eq.2021.and..not.replay.and.
      &   c(26).eq.0d0)
      &   agi=agi-min(300d0*max(1d0,d(7)),d(58))
 c  Social Security Benefits (taxable portion)                                   
@@ -263,18 +263,14 @@ c smooth mode. Its credit affects Schedule A on the next pass.
       endif
       end
 
-      subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
+      subroutine ga_retirement(d,c,agi,law,rtmxern,
      &                         x5t,x5s,x14t,x14s)
 c IT-511 retirement income exclusion worksheet, lines 1-14.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision input(255),losst,losss,losse
+      double precision losst,losss,losse
       dimension d(255),c(255)
-c Statax projects d(17), wages and federal results to state law
-c dollars. Use the same dollars for the business and spouse shares.
-      d=input
-      d(211:216)=d(211:216)/flate
 c Net each person's wages and business income before the earned
 c limit. As in sstax, d(17) includes the spouse's d(216).
       selft=d(17)-d(216)
@@ -296,7 +292,7 @@ c IT-511 Schedule 1 retains section 461(l) before CARES.
 c The low-income credit still uses federal AGI.
       excess=c(226)
       if(law.ge.2018) then
-         excess=old461(input,law,flate)
+         excess=old461(d,law)
          agi=agi+(excess-c(226))
       endif
       if(excess.gt.0d0) then
@@ -305,7 +301,7 @@ c losses from each activity. Nonbusiness income is excluded.
 c Rental losses enter Schedule E after the limit. Match old461
 c when option 86 replaces the individual Schedule E amounts.
          losse=sum(max(0d0,-d(74:79)))+max(0d0,-d(213))
-         if(d(101).ge.1987.and.extnd(86).gt.0d0) losse=max(0d0,-c(8))
+         if(extnd(86).gt.0d0) losse=max(0d0,-c(8))
          losst=max(0d0,-selft)+max(0d0,-d(211))+max(0d0,-d(212))
          losss=max(0d0,-selfs)+max(0d0,-d(214))+max(0d0,-d(215))
          total=losst+losss+losse
@@ -319,10 +315,6 @@ c when option 86 replaces the individual Schedule E amounts.
       endif
 c From 2011 IT-511 puts active S corporation income on line 2.
       if(law.ge.2011) then
-c With option 79 the federal year can precede 1987, when
-c d(213) entered AGI directly instead of through c(8).
-         if(d(101).lt.1987.and.extnd(86).le.0d0)
-     &      shared=shared+d(213)
          shared=shared-scorp
          if(d(2).eq.2) then
             earnedt=earnedt+scorp/2d0
@@ -351,7 +343,7 @@ c Line 14 floors each spouse's income separately.
       return
       end
 
-      subroutine gatax(d,c,statax,law,lawyr,flate)
+      subroutine gatax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       dimension v(255)
@@ -361,11 +353,11 @@ c IT-511 line 7 uses federal dependent eligibility.
       if(law.le.2023) then
          call gatax77(v,c,statax,law)
       else
-         call gatax24(v,c,statax,law,lawyr,flate)
+         call gatax24(v,c,statax,law)
       endif
       return
       end
-      subroutine gatax24(d,c,statax,law,lawyr,flate)
+      subroutine gatax24(d,c,statax,law)
       implicit double precision (A-H,O-Z)                                       
 c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       parameter(last=2025,las=1)
@@ -402,7 +394,7 @@ c IT-511 raised the earned portion to $5,000 in 2024.
       x16s=35000d0
       if(d(205).ge.65) x16t=65000d0
       if(d(206).ge.65) x16s=65000d0
-      call ga_retirement(d,c,agi,law,flate,rtmxern,
+      call ga_retirement(d,c,agi,law,rtmxern,
      &                   x5t,x5s,x14t,x14s)
       x15t=x5t+x14t
       x15s=x5s+x14s

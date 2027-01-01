@@ -1,11 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pprofinc,scorp,psemp,ssemp,childcare,proptax,idtl,opt1,opt1v
-# D.C. law of 2026 beside a federal return of 2025. The limit stays 313000,
-# or 626000 on a joint return: 420101 - 313000 - 15000 = 92101, a dollar
-# above 92100, and 840301 - 626000 - 30000 = 184301, above 184300. No credit.
-1,2025,9,6,40,0,2,1,2,420101,-350000,-500,0,0,3000,0,2,79,1
-2,2025,9,6,40,0,2,1,2,420100,-350000,-500,0,0,3000,0,2,79,1
-3,2025,9,2,40,40,2,1,2,840301,-666000,-100,0,0,3000,0,2,79,1
-4,2025,9,2,40,40,2,1,2,840300,-666000,-100,0,0,3000,0,2,79,1
 # Missouri, a Schedule C for each spouse. 23531 + 6578 + 6047 - 892 - 658
 # - 605 - 4000 = 30001: no credit. 25884 + 5292 + 4493 - 691 - 529 - 449
 # - 4000 = 30000: 95.

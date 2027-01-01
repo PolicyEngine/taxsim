@@ -4,7 +4,3 @@ taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl
 # .049 x (60000 - 1000) - 204 = 2687.00, also in 2021.
 1,2019,32,6,40,60000,1000,51,2,0,0,2
 2,2021,32,6,40,60000,1000,51,2,0,0,2
-# Federal 2009 with law of 2019: no exemption, also 2687.0000.
-3,2009,32,6,40,60000,1000,79,10,51,2,2
-# Federal 2025 with law of 2019.
-4,2025,32,6,40,60000,1000,79,-6,51,2,2

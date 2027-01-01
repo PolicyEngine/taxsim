@@ -23,10 +23,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 12,2024,38,2,35,35,50000,0,0,10000,0,0,0,0,12000,1,13,0,2,0,0,0,0,0,0,0,0,0,0
 # 2016 law with 2015 and 2016 federal returns, then form mode
 # and a projection. Net costs are 9293.5225 before applying rates.
-13,2015,38,2,35,35,30000,0,0,10000,0,0,0,0,12000,1,6,0,2,79,1,0,0,0,0,0,0,0,0
 14,2016,38,2,35,35,30000,0,0,10000,0,0,0,0,12000,1,6,0,2,0,0,0,0,0,0,0,0,0,0
 15,2021,38,2,35,35,30000,0,0,10000,0,0,0,0,12000,1,6,0,2,88,1,0,0,0,0,0,0,0,0
-16,2025,38,2,35,35,50000,0,0,10000,0,0,0,0,12000,1,6,0,2,79,1,0,0,0,0,0,0,0,0
 # Business and professional profits give the same 3066.86 as 1.
 # S corporation income alone supplies no earned income.
 17,2024,38,2,35,35,0,50000,0,0,10000,0,0,0,12000,1,6,0,2,0,0,0,0,0,0,0,0,0,0
@@ -57,9 +55,5 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 # With four such months for the lower earner the credit is 12720, and the entries are the same. 49: the two profits change places.
 48,2024,38,2,35,36,0,0,0,0,26000,0,0,24000,24000,2,4,9,2,0,0,0,0,0,0,0,0,0,0
 49,2024,38,2,35,36,0,0,0,0,24000,0,0,26000,24000,2,4,9,2,0,0,0,0,0,0,0,0,0,0
-# 50: option 79 pairs Oregon 2024 with federal 1989, which had no deduction for self-employment tax: 24000 x 75% = 18000.
-# 51: with federal 2011 the deduction is 22164 x (10.4% x 59.6% + 1.45%) = 1695.19: 22304.81 x 70% = 15613.37.
 # 52: 22304.45 x 75% = 16728.34. If the spouse had four months with a disability it would be 18000.
-50,1989,38,1,35,0,0,0,24000,0,0,0,0,0,24000,2,2,5,2,79,35,0,0,0,0,0,0,0,0
-51,2011,38,1,35,0,0,0,24000,0,0,0,0,0,24000,2,2,5,2,79,13,0,0,0,0,0,0,0,0
 52,2024,38,2,35,36,26000,0,0,24000,0,0,-16000,0,24000,2,2,4,2,0,0,0,0,0,0,0,0,0,0

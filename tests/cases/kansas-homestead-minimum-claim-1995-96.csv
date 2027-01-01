@@ -53,8 +53,6 @@ taxsimid,year,state,mstat,page,pensions,proptax,opt1,opt1v,idtl,sage,depx,age1,o
 # 402 + .15 * 19.90 - 400 = 4.985. 402 + .15 * 19.97 - 400 = 4.9955. Both are paid.
 40,1996,17,1,70,13000,402,88,1,2,0,0,0,0,19.9
 41,1996,17,1,70,13000,402,88,1,2,0,0,0,0,19.97
-# Federal 1994 plus 2 selects Kansas 1996. 404 - 400 = 4.
-43,1994,17,1,70,13000,404,79,2,2,0,0,0,0,0
 # Income 3500 gives a reduction of 5. 7 + .15 * 19.90 - 5 = 4.985, paid.
 # At 3500.25 the reduction is 5.005. 10 - 5.005 rounds up to 5.
 44,1995,17,1,70,3500,7,0,0,2,0,0,0,0,19.9

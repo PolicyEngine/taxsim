@@ -11,7 +11,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,
 # Schedule SE deduction, so 4500 - 3930 = 570 even with a shifted year.
 5,2001,22,1,67,0,0,0,0,40000,0,0,16400,0,0,0,2,0,0
 6,2011,22,1,67,0,0,0,0,40000,0,0,18000,0,0,0,2,0,0
-7,2012,22,1,67,0,0,0,0,40000,0,0,18000,0,79,1,2,0,0
 # 2022: (1495 - 570) less 14.0312% = 795.21.
 8,2022,22,1,67,0,0,0,0,40000,0,0,18000,0,0,0,2,0,0
 # Homeowners: subtract 700 for age and 1000 per dependent.
@@ -31,8 +30,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,
 # 19: 2011 under the law of 2022: the deduction of 2011 comes back: 2700 - 10% of 23300 = 370.
 # 20: transfers count once: 4500 - 10% of (20000 + 10000 - 700) = 1570.
 17,2021,22,1,67,0,0,0,0,30000,0,0,0,3300,87,1,2,0,0
-18,1995,22,1,67,0,0,0,0,72650,0,0,0,9932.14,79,29,2,0,0
-19,2011,22,1,67,0,0,0,0,24000,0,0,0,2700,79,11,2,0,0
 20,2024,22,1,67,0,0,0,20000,0,0,0,18000,0,0,0,2,10000,0
 # 21: a net capital loss doesn't lower the income for the credit: 4500 - 10% of (20000 - 700) = 2570, as in 22 without it.
 21,2024,22,1,67,0,0,0,20000,0,0,0,18000,0,0,0,2,0,-5000

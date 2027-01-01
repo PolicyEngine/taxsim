@@ -1,0 +1,1 @@
+Michigan 2021–2025: the home heating credit uses the amounts printed in Table A for each number of exemptions. Before, TAXSIM worked them out from the first row, which made the credit up to $2.87 too high for many families, most of them in 2024 and 2025, and about $0.30 too low for families with six or more exemptions close to the income limit of 2023.

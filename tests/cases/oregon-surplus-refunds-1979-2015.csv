@@ -67,10 +67,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,proptax,mortgage,idtl,
 39,1995,38,1,40,0,0,0,0,30000,0,0,2,30,1
 40,2014,38,1,40,0,0,0,0,30000,0,0,2,30,1
 41,2015,38,1,40,0,0,0,0,30000,0,0,2,30,1
-# Option 79. The state year decides whether the refund is a check:
-# federal 2015 with Oregon 2007, then federal 2007 with Oregon 2015.
-42,2015,38,2,40,40,0,0,0,100000,5000,20000,2,79,-8
-43,2007,38,2,40,40,0,0,0,100000,5000,20000,2,79,8
 # Option 88. The rows above without an option. Every amount is the same
 # except in row 49, the copy of row 11. The printed credit table gives
 # $3,210 of federal earned income credit for wages of $8,000 to $8,050,

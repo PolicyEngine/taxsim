@@ -5,11 +5,8 @@
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c Option 79 shifts state law only. The federal year determines
-c the dividend in AGI and the limits on Schedule A deductions.
       iy=int(d(101))
-      form=law.ge.2000.and.int(extnd(88)).eq.1.and.
-     &     iy+int(extnd(79)).eq.law
+      form=law.ge.2000.and.int(extnd(88)).eq.1
       off=0d0
       fedagi=c(2)
       adjust=0d0
@@ -39,10 +36,6 @@ c line 10b, c(235), off AGI.
 c From 2023 pass PIT-RSA line 14 instead of a federal adjustment.
 c Lines 11 and 12 round separately after applying the gift limits.
       if(law.ge.2023) then
-         if(iy.le.2017) then
-            cash=min(cash,gifts)
-            asset=gifts-cash
-         endif
          adjust=wdollar(max(0d0,cash-c(235)),d)
      &         +wdollar(asset,d)
          goto 10
@@ -162,10 +155,6 @@ c joint income for the two separate columns.
       agi=c(2)
       agi=agi-d(22)
       call uiowned(d,c,vui)
-c Keep the federal year's exclusion with each recipient.
-      if(c(78).lt.d(82)) then
-         call uitaxed(d,c,vui(82),vui(180))
-      endif
       call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent
       agis=agin-x8s-ssbens
@@ -213,7 +202,7 @@ c PIT-RES lines 12 and 13 round separately before subtraction.
 c Personal Exemption Credit (part 1)
       pcr=110d0
       numd=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) numd=0
+      if(d(105).gt.0d0) numd=0
       numt=1
 c 30 Del. C. 1110(b)-(c) preserves the separate age credit.
       if(d(105).gt.0d0) numt=0
@@ -378,7 +367,6 @@ c With option 88 y is taxable income in whole dollars.
      &    1d20, 6.6d0,1016.5d0/
 
 c PIT-RES pp. 4, 8. Below $60,000 use the middle of the table row.
-c Projected years use the last schedule in constant dollars.
       base=y
       if(form.and.y.lt.60000d0) base=50*int(y/50d0)+25
 

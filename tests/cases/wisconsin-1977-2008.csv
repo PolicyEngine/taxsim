@@ -54,13 +54,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 39,1986,50,1,40,0,0,0,0,0,0,0,200000,0,2,51,1,0,0,0
 40,1986,50,1,40,0,0,0,50000,0,0,0,20000,0,2,0,0,0,0,0
 41,1986,50,1,40,0,0,0,50000,0,0,0,20000,0,2,88,1,0,0,0
-# Option 79: 1984 Wisconsin law with 1990 federal law. Federal AGI
-# has the whole gain, so there is no preference. The spouses have
-# 100000 and 50000 of AGI. 50000 is taxed 4142.50 and 96600 is taxed
-# 8794.50, less 40 credit = 12897. Then 2005 law with 1986 federal
-# law.
-42,1990,50,2,40,40,0,0,50000,0,0,0,100000,0,2,79,-6,0,0,0
-43,1986,50,1,50,0,0,0,30000,0,0,0,0,0,2,79,19,0,0,0
 # Fiscal Bureau Informational Paper 2, January 2009, Table 12, for
 # 2000-08. Option 88 uses the printed tax table under 100000.
 # 2005, single: 120700 - 700 exemption = 120000. 8840 x .046 +
@@ -209,42 +202,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 163,1995,50,1,50,0,0,0,50830.01,0,0,0,0,0,2,88,1,0,0,0
 164,1998,50,1,50,0,0,0,50830.01,0,0,0,0,0,2,0,0,0,0,0
 165,1998,50,1,50,0,0,0,50830.01,0,0,0,0,0,2,88,1,0,0,0
-# Option 79, 1984 Wisconsin law. srate is the added tax per dollar of
-# a gain distribution (mtr 18). Federal 1977 law leaves out half: .5 x
-# 10% income tax + .5 x 5% minimum tax = 7.5%. Federal 1978 leaves out
-# 60%: .4 x 10% + .6 x 5% = 7%. Federal 1997 taxes it whole: 10%.
-# 1977: 100000-2300 = 97700 is taxed 8904.50. Less 20 credit plus
-# .05 x (50000-10000) = 10884.50.
-166,1977,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,7,18,0,0
-167,1977,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,7,18,88,1
-168,1978,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,6,18,0,0
-169,1978,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,6,18,88,1
-170,1997,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,-13,18,0,0
-171,1997,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,-13,18,88,1
-# Medical deductions (mtr 49) are not a preference. 100000 of wages
-# and 90000 of mortgage interest: 10000 is taxed 491.20. Less 20 plus
-# .05 x (30000-10000) = 1471.20. 33000 of medical costs, option 52,
-# deducts 30000. Taxable income is then 0 and the recomputed income
-# 10000, so there is no tax: -1471.20/33000 = -4.46%. The 1977 row is
-# a control. Two options fill a row, so these have no option 88 twin.
-172,1976,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,8,49,52,33000
-173,1977,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,7,49,52,33000
-# Federal 1966, age 65: no 3% floor. One more cent of medical costs
-# saves 7% and adds no minimum tax. 491.20 - 25 + 1000 = 1466.20.
-174,1966,50,1,65,0,0,0,100000,0,0,0,0,90000,2,79,18,49,0,0
-175,1966,50,1,65,0,0,0,100000,0,0,0,0,90000,2,79,18,49,88,1
-# Casualty losses (mtr 61) aren't a preference either. Federal 1963 has
-# no floor and 1964-82 has $100. From 1983 it is $100 and 10% of AGI,
-# but federal 2009 here uses the larger of $500 and 10%. 1963 with a
-# 20000 loss: recomputed income 100000-20000-60000 = 20000, so the tax
-# is .05 x 10000 = 500. (500-1471.20)/20000 = -4.86%. 1970 and 1990
-# deduct 19900, so the tax is 505.
-176,1963,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,21,61,52,20000
-177,1970,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,14,61,52,20000
-178,2009,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-25,61,52,30000
-179,1990,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-6,61,52,30000
-180,1963,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,21,61,0,0
-181,1963,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,21,61,88,1
 # Wis. Stat. 71.05(1)(a)2 adds back the federal deduction for a gain
 # distribution: all of it through 1981, 2/3 in 1982, 1/3 in 1983.
 # srate for 1980 and 1981 is then 10%. For 1982 it is .8 x 10% + .2 x
@@ -258,23 +215,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 187,1982,50,1,40,0,0,0,50000,0,0,0,100000,0,2,88,1,18,0,0
 188,1983,50,1,40,0,0,0,50000,0,0,0,100000,0,2,0,0,18,0,0
 189,1983,50,1,40,0,0,0,50000,0,0,0,100000,0,2,88,1,18,0,0
-190,1990,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,-6,18,0,0
-191,1990,50,1,40,0,0,0,50000,0,0,0,100000,0,2,79,-6,18,88,1
-# From 2018 federal law caps the tax deduction at 10000. Wisconsin's
-# 1984 deductions have no taxes, so only 350000 of interest counts.
-# 150000 is taxed 14134.50. Less 20 plus .05 x (50000-10000) =
-# 16114.50.
-192,2018,50,1,40,0,0,0,500000,0,0,0,0,350000,2,79,-34,0,0,0
-193,2018,50,1,40,0,0,0,500000,0,0,0,0,350000,2,79,-34,0,88,1
-# Wis. Stat. 71.02(2)(f): from 1979 itemized deductions leave out all
-# taxes in IRC 164. More of a tax then changes nothing, so srate is 0.
-# The slots are 50 state income tax, 51 property tax, 52 sales tax, 54
-# personal property tax and 55 motor vehicle tax. Take out only what
-# federal deductions, c(30), had in them. Federal 1990 has no sales or
-# motor vehicle tax. 10000 is taxed 491.20. Less 20 plus .05 x
-# (90000-60000-10000) = 1471.20.
-194,1990,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-6,52,52,1000
-195,1990,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-6,55,52,1000
 # Personal property tax (54) in 1984, with a minimum tax.
 200,1984,50,1,40,0,0,0,100000,0,0,0,0,90000,2,52,1000,54,0,0
 # The same with no minimum tax. 50000 less 20000 of interest is 30000.
@@ -283,39 +223,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 # 2018, which has all taxes in c(215).
 201,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,0,0,54,0,0
 202,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,88,1,54,0,0
-203,1970,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,14,54,0,0
-204,1970,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,14,54,88,1
-205,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,54,0,0
-206,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,54,88,1
-207,2015,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-31,54,0,0
-208,2015,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-31,54,88,1
-209,2018,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-34,54,0,0
-210,2018,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-34,54,88,1
 # Sales tax (52). Federal 1990 and 2015 leave it out. Federal 2005
 # deducts the larger of it and the state income tax, here with 10000
 # more. Federal 1984 deducts it, a control.
-211,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,52,0,0
-212,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,52,88,1
-213,2015,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-31,52,0,0
-214,2015,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-31,52,88,1
-215,2005,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-21,52,52,10000
 216,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,0,0,52,0,0
 217,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,88,1,52,0,0
-# Motor vehicle tax (55). Only federal 2009 and 2010 deduct it after
-# 1986, so 2009 is a control.
-218,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,55,0,0
-219,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,55,88,1
-220,2012,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-28,55,0,0
-221,2012,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-28,55,88,1
-222,2009,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-25,55,0,0
-223,2009,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-25,55,88,1
-# A homestead credit can make the state tax negative. Federal 2005 then
-# deducts the larger of it and a sales tax of 0. 12000 of wages less
-# 5000 of interest is 7000. It is taxed 293.80, less 20 = 273.80. 1200
-# of property tax (51) adds a school credit of 99 and a homestead credit
-# of .8 x (1200 - 4600 x .13187) = 474.72. That makes -299.92, and
-# (-299.92-273.80)/1200 = -47.81%.
-233,2005,50,1,40,0,0,0,12000,0,0,0,0,5000,2,79,-21,51,52,1200
 # The other years. 1979: 30000 is taxed 2380, less 20 and then 16% = 1982.40.
 # In 1981-85 the tax is 2242.50 or, with the 1981 brackets, 2283.50. 1983
 # adds 10%.
@@ -363,27 +275,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 # table from 850 to 919: 69/8000 = .86%.
 261,2005,50,1,40,0,0,0,12632.08,0,0,0,0,0,2,88,1,82,52,3000
 262,2003,50,1,40,0,0,0,23033.27,0,0,0,0,0,2,88,1,91,52,8000
-# 1984 law with a business loss that federal law limits. Federal 2021
-# allows 262000 of the 400000, so federal AGI is 238000 and Wisconsin's
-# is 100000. The minimum tax leaves out medical (49) and casualty (61)
-# amounts only as far as the federal return deducted them: over .075 x
-# 238000 = 17850, and over 100 + 23800 = 23900. The base tax is 491.20 -
-# 20 + .05 x (90000 - 60000 - 10000) = 1471.20, and amounts up to the
-# floor change nothing.
-263,2021,50,1,40,0,0,0,500000,0,-400000,0,0,90000,2,79,-37,49,52,15000
-264,2021,50,1,40,0,0,0,500000,0,-400000,0,0,90000,2,79,-37,49,52,17850
-# 33000 of medical costs: 15150 is deducted, so no income is taxable.
-# The minimum tax is held to 100000 - 15150 - 60000 = 24850, and .05 x
-# 14850 = 742.50. (742.50 - 1471.20)/33000 = -2.21%.
-265,2021,50,1,40,0,0,0,500000,0,-400000,0,0,90000,2,79,-37,49,52,33000
-266,2021,50,1,40,0,0,0,500000,0,-400000,0,0,90000,2,79,-37,61,52,20000
-# A casualty loss of 30000: 6100 is deducted. 3900 x .034 - 20 + 1000 =
-# 1112.60. (1112.60 - 1471.20)/30000 = -1.20%.
-267,2021,50,1,40,0,0,0,500000,0,-400000,0,0,90000,2,79,-37,61,52,30000
-# 1983 law with federal 2023, which allows 289000: AGI 211000, floor
-# 15825. 1.1 x 491.20 - 20 + 1.1 x 1000 = 1620.32, and no change.
-268,2023,50,1,40,0,0,0,500000,0,-400000,0,0,90000,2,79,-40,49,52,15000
-# Control: the whole loss is allowed. Both AGIs are 100000, 7500 is
-# deducted, and 2500 x .034 - 20 + 1000 = 1065. (1065 - 1471.20)/15000
-# = -2.71%.
-269,2021,50,1,40,0,0,0,362000,0,-262000,0,0,90000,2,79,-37,49,52,15000

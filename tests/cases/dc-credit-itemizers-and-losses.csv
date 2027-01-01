@@ -1,7 +1,3 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,mortgage,childcare,idtl,opt1,opt1v
-# D.C. 2026: 223500 - 38825 of interest - 2 x 1590 for two people over 65 = 181495, under 184300, so the credit is paid. 2-3: one of them.
-1,2025,9,2,68,66,2,2,3,223500,0,40000,3000,2,79,1
-2,2025,9,2,68,40,2,2,3,222000,0,40000,3000,2,79,1
-3,2025,9,2,40,66,2,2,3,222000,0,40000,3000,2,79,1
 # A separate return with a business loss keeps the older test: the input doesn't say whether the business files a D-30.
 5,2025,9,6,35,0,2,2,3,140000,-30000,0,3000,2,0,0

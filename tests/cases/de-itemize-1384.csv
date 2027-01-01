@@ -3,9 +3,6 @@ taxsimid,year,state,mstat,page,pwages,proptax,idtl,opt1,opt1v
 # standard deduction and claim property tax in Delaware.
 # 2010: 25000 - 4500 = 20500. Tax = 741 + 500 * .052 - 110 = 657.
 1,2010,8,1,40,25000,4500,2,0,0
-# Federal 2018 caps taxes at 10000. Delaware 2010: 90000 taxable.
-# 2943.50 + 30000 * .0695 - 110 = 4918.50.
-2,2018,8,1,40,100000,15000,2,79,-8
 # Force federal standard. At and below 3250 the state tax is
 # 741 + 1750 * .052 - 110 = 722. A dollar more saves 5.2 cents.
 3,2012,8,1,40,25000,3249,2,51,1

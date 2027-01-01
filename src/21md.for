@@ -4,7 +4,6 @@ c year-by-year sources and scope notes in doc/md-worksheets.md.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       integer limits(4,2017:2025),prior(6,1977:2016)
-      double precision mdflate
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -111,7 +110,7 @@ c d(17) includes both spouses' SE income, d(216) the second's.
       profit=max(0d0,d(17)-d(216))+max(0d0,d(216))
      &      +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
       divinc=d(12)
-      if(.not.ispuf) divinc=divinc-.001d0/mdflate(d)
+      if(.not.ispuf) divinc=divinc-.001d0
       gross=max(0d0,d(11))+max(0d0,divinc)+max(0d0,d(14))
      &     +sum(max(0d0,d(18:24)))+max(0d0,c(78))+profit
      &     +max(0d0,d(68))+max(0d0,d(70))+max(0d0,d(72))
@@ -141,19 +140,16 @@ c minimum age for workers without a qualifying child.
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision mdflate
       eicmd19=0d0
       if(d(3).eq.2d0.or.d(202).lt.0d0.or.d(197).lt.0d0) return
 c Use the federal investment total, net of the dividend bump.
-c c(179) keeps the .001 dividend bump in 2001-02 even though c(2)
-c omits it; before 1996 there is no federal investment-income test.
       ebump=0d0
-      if(.not.ispuf.and.int(d(101)).ge.1996) ebump=.001d0/mdflate(d)
+      if(.not.ispuf) ebump=.001d0
       prop=centmd(c(179)-ebump,propscale(d,c,.true.))
       nkids=min(3,int(d(225)))
 c 10-704(c) gives a share of the credit allowable under IRC 32.
       if(d(105).gt.0d0.and.nkids.eq.0) return
-      if(claimedqc(d,c,mdflate(d))) return
+      if(claimedqc(d,c)) return
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return
@@ -161,7 +157,7 @@ c 10-704(c) gives a share of the credit allowable under IRC 32.
 
 c With option 88 the federal worksheet has made the tests below in
 c whole dollars. Share its credit, also when it is zero.
-      if(int(extnd(88)).eq.1.and.int(extnd(79)).eq.0.and.
+      if(int(extnd(88)).eq.1.and.
      &   eicf.ne.0d0.and.earned.eq.c(37)) then
          eicmd19=c(59)
          return
@@ -194,21 +190,6 @@ c with the minimum age waived, or when nonprop is in c(37).
      &                    crmax(law,nkids,m)-phaseout))
       end
 
-c Deflation factor nlaw applies to federal inputs and outputs when
-c the requested state law year exceeds Maryland's last modeled year.
-      double precision function mdflate(d)
-      implicit double precision(a-h,o-z)
-      dimension d(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      lawst=int(d(101))+int(extnd(79))
-      mdflate=1d0
-      if(lawst.gt.2025) then
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         mdflate=xndxa(lawf)/xndxa(2025)
-      endif
-      end
 
 c PUF, <=1986 and 2001-02 already omit the dividend
 c increment from federal AGI.
@@ -216,13 +197,12 @@ c increment from federal AGI.
       implicit double precision(a-h,o-z)
       dimension d(255)
       logical isexe,agevars,depvars,ispuf
-      double precision mdflate
       common/comexe/isexe,agevars,depvars,ispuf
       iyr=int(d(101))
       mdbump=0d0
       if(ispuf.or.iyr.le.1986
      &   .or.iyr.eq.2001.or.iyr.eq.2002) return
-      mdbump=.001d0/mdflate(d)
+      mdbump=.001d0
       end
 
 c Federal AGI without the .001 that taxsim.for adds to dividends.
@@ -231,7 +211,7 @@ c Federal AGI without the .001 that taxsim.for adds to dividends.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision mdbump,mdflate
+      double precision mdbump
       bump=mdbump(d)
       agimd=c(2)-bump
       ssa=c(84)
@@ -257,7 +237,7 @@ c Before 1994 law87 has only the 50% band and no c(218).
       else
          over=max(0d0,agimd-c(79)+.5d0*ssa-c(203))
       endif
-      band=filing(mst,9000.,12000.,9000.,0.)/mdflate(d)
+      band=filing(mst,9000.,12000.,9000.,0.)
       taxable=.5d0*min(over,band,ssa)+.85d0*max(0d0,over-band)
       agimd=agimd-c(79)+min(.85d0*ssa,taxable)
       end
@@ -306,11 +286,9 @@ c Wages and self-employment combine two filers before nlaw.
       double precision function earnscale(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      double precision mdflate
       common/xcom/x(55)
-      flate=mdflate(d)
-      earnscale=(abs(x(11))+abs(x(12)))/flate
-     &   +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
+      earnscale=(abs(x(11))+abs(x(12)))
+     &   +abs(d(85)-x(11))+abs(d(86)-x(12))
       earnscale=earnscale+abs(d(17)-d(216))
      &                         +abs(d(216))
       do i=211,215
@@ -323,7 +301,7 @@ c operands. No amount for the return is computed from this sum.
       double precision function agiscale(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      double precision eblf,mdflate
+      double precision eblf
       logical capped
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -331,7 +309,6 @@ c operands. No amount for the return is computed from this sum.
       integer, parameter :: gains(*)=(/18,68,70/)
       integer, parameter :: fields(*)=(/19,20,21,22,23,24,72,82,224/)
       iyr=int(d(101))
-      flate=mdflate(d)
 c From 2021 Form 461 caps Schedule C plus E at eblf(iyr,d). Count
 c only the allowed loss and any passive rent loss c(151) in AGI.
       capped=iyr.ge.2021.and.c(226).gt.0d0
@@ -345,9 +322,9 @@ c only the allowed loss and any passive rent loss c(151) in AGI.
             enddo
          endif
          agiscale=agiscale
-     &      +(abs(x(11))+abs(x(12)))/flate
-     &      +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
-         allowed=eblf(iyr,d)/flate
+     &      +(abs(x(11))+abs(x(12)))
+     &      +abs(d(85)-x(11))+abs(d(86)-x(12))
+         allowed=eblf(iyr,d)
          agiscale=agiscale+abs(allowed)+abs(c(17))
          if(extnd(86).le.0d0)
      &      agiscale=agiscale+abs(min(0d0,c(151)))
@@ -424,7 +401,7 @@ c apply the filing test before computing nonrefundable credits.
       logical mdmustfile,uisplit,in
       common/xcom/x(55)
       common/uisplitc/uisplit
-      double precision mdbump,mdflate,fd(255),loweragi
+      double precision mdbump,fd(255),loweragi
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       integer, parameter :: business(*)=(/17,211,214,212,215/)
@@ -498,7 +475,7 @@ c subtracts them all, puiex and suiex already cover gross UI.
       iyr=int(d(101))
       if(uisplit.and.(iyr.eq.2009.or.iyr.eq.2020).and.
      &   uit+uis.eq.0d0.and.d(82)-c(78).ge..005d0) then
-         uilim=merge(2400d0,10200d0,iyr.eq.2009)/mdflate(d)
+         uilim=merge(2400d0,10200d0,iyr.eq.2009)
          uit=min(uilim,d(82)-d(180))
          uis=min(uilim,d(180))
       endif
@@ -515,8 +492,7 @@ c replaces Schedule E with its total.
          uis=uis-addback*blosss
       endif
 c Cancel splitagi's deduction when option 87 omits it from AGI.
-c splitagi already handles federal years before 1990.
-      if(extnd(87).gt.0d0.and.iyr.ge.1990.and.iyr.le.2023.and.
+      if(extnd(87).gt.0d0.and.iyr.le.2023.and.
      &   iyr.ne.2011.and.iyr.ne.2012) then
          uit=uit-c(209)/2
          uis=uis-c(210)/2
@@ -551,7 +527,7 @@ c Use original pension and Social Security on both rate passes.
 c Form 502 line 9 (Tax-General 10-208(e), 1978 Md. Ch. 42).
 c Form 2441 expenses in c(204) already reflect each spouse's
 c wages, business profit or loss and deductible SE tax. Keep
-c Maryland's own dollar limit in 2021 and under option 79.
+c Maryland's own dollar limit in 2021.
       double precision function mdcare(expense,nqual,law,sep)
       implicit none
       double precision expense,cap
@@ -576,13 +552,12 @@ c are free, and from 1979 the first $20,000 of income after the
 c deductions with 60 percent of gains, half on a separate return.
 c Taxes don't count among the 60 to 100 percent then (Form 6251).
 c From 1979 the other preferences have a tax of their own, the same
-c with either deduction. Amounts are in the state year's dollars.
+c with either deduction.
       logical function mdpref(d,c)
       implicit double precision(a-h,o-z)
       logical mintax
       dimension d(255),c(255)
       common/mtrstep/fdiff,mtr
-      flate=stflate(d)
       iyear=int(d(101))
 c A short-term loss comes off the gains first. Leave no doubt out: take
 c 60 percent of gains from 1978 (sales after October), and take the
@@ -590,7 +565,7 @@ c larger excess deductions, with or without the taxes.
       gains=d(70)
       gnet=max(0d0,gains+min(0d0,d(68)))
       prefs=max(0d0,d(81))+max(0d0,d(164))
-      free=1d4/flate
+      free=1d4
       if(d(2).eq.3d0.or.d(2).eq.6d0) free=free/2
       if(iyear.le.1978) then
          extra=max(0d0,min(c(30),max(0d0,c(2)))-.6d0*max(0d0,c(2)))
@@ -603,13 +578,13 @@ c larger excess deductions, with or without the taxes.
          extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
          mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
       endif
-      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff/flate
+      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff
       own81=d(81)
       own164=d(164)
-      if(mtr.eq.81) own81=own81-fdiff/flate
-      if(mtr.eq.164) own164=own164-fdiff/flate
+      if(mtr.eq.81) own81=own81-fdiff
+      if(mtr.eq.164) own164=own164-fdiff
       prefs=max(0d0,own81)+max(0d0,own164)
-      mdpref=iyear.le.1982.and.(gains.gt..005d0/flate.or.
+      mdpref=iyear.le.1982.and.(gains.gt..005d0.or.
      &   prefs.gt.1d-6)
       end
 
@@ -811,8 +786,6 @@ c Half of the preferences of IRC 57 above $10,000 a person. They
 c include the untaxed part of a long-term gain (57(a)(9)(A), 92
 c Stat. 2868). Only the 1979-82 federal calculation leaves it out
 c of c(36). In 1982 there is no Form 4625, so add up its parts.
-c The federal return's year counts here and for the exclusion to
-c add back.
       if(law.le.1986) then
          prefs=c(36)
          if(in(int(d(101)),1979,1982)) then
@@ -919,16 +892,7 @@ c an exemption of $1,000 replaces the $800 for age or blindness.
 c Itemized Deductions                                                           
       xitded = 0.           
       if(law.le.1990) then                                                 
-         taxpaid=d(50)
-         if(d(101).ge.2018) then
-c Give property tax first use of the federal Schedule A limit. Only
-c income tax comes out (10-218(b)(3)); c(208) is the sales tax that
-c some deduct in its place.
-            proptx=d(51)+d(54)
-            taxpaid=0d0
-            if(c(208).eq.0d0) taxpaid=max(0d0,c(215)-proptx)
-         endif
-         xitded=max(c(30)-taxpaid,c(3))
+         xitded=max(c(30)-d(50),c(3))
       elseif(in(law,1991,2017)) then
          if(c(26).gt.0d0.and.c(30).gt.0d0) then
 c Worksheet 14A starts with Schedule A after the federal limit.
@@ -945,9 +909,6 @@ c ch. 255, prorate over just the items subject to the limit.
             taxpaid=0d0
             if(c(208).eq.0d0.and.c(215).eq.c(217))
      &         taxpaid=c(215)
-c With a federal SALT cap, property tax uses the cap first.
-            if(c(208).eq.0d0.and.int(d(101)).ge.2018)
-     &         taxpaid=max(0d0,d(50)-(c(217)-c(215)))
             if(law.ge.1993.and.c(35).gt.0d0)
      &         taxpaid=taxpaid*(1d0-cut/c(35))
             xitded=max(0d0,feditems-taxpaid)
@@ -956,19 +917,7 @@ c Parts I-II. Only Maryland itemizers add the excess federal
 c deduction on Form 502 line 5. Part III still uses the actual
 c federal reduction to apportion the income tax on line 17b.
                excess=max(0d0,base14-178150d0/sep)
-               prot=c(35)
-c Law87 supplies the subject amount even in 2010-12. Rebuild it
-c outside 1991-2017 for every filing status.
-c Apply the federal year's casualty floors before excluding losses.
-               if(.not.in(int(d(101)),1991,2017)) then
-                  casu=d(61)
-                  if(d(101).ge.1964) casu=max(0d0,casu-100d0)
-                  if(d(101).ge.1983)
-     &               casu=max(0d0,casu-.1d0*max(0d0,c(2)))
-                  prot=max(0d0,c(30)-c(20)-c(236)-casu
-     &                     -d(53)-d(168))
-               endif
-               tentative=c(30)-min(.03d0*excess,.8d0*prot)
+               tentative=c(30)-min(.03d0*excess,.8d0*c(35))
                addback=max(0d0,feditems-tentative)
 c Worksheet 13D line 2 includes the addition. Share it equally
 c and compare itemizing with the standard deduction after 13D.
@@ -1031,7 +980,7 @@ c Law79 clears a voluntary election when neither choice leaves
 c taxable income. Former IRC 63(g) still allows it. Article 81
 c sec. 282 makes the Maryland standard deduction optional.
 c Keep the old treatment of early dependent
-c preference items. Option 79 can separate the two law years.
+c preference items.
 c Keep it too where itemizing could raise the federal minimum tax,
 c because the federal return is already done here.
 c Article 81 sec. 281(a-1) still allows items up to the federal
@@ -1051,7 +1000,7 @@ c A claimed filer who earns less than the zero bracket amount must
 c itemize federally, but can't deduct more than the own items here.
 c State tax alone can put the federal deduction over the limit.
 c Switching federal elections must not turn that tax into items.
-      if(in(law,1977,1986).and.in(int(d(101)),1977,1986)
+      if(in(law,1977,1986)
      &   .and.(c(26).eq.0d0.or.(c(30).gt.c(3).and.other.lt.c(3))
      &   .or.(d(105).gt.0d0.and.other.le.c(3)))) then
          ruled=over.and.c(29).eq.0d0.and..not.norule
@@ -1061,7 +1010,7 @@ c Switching federal elections must not turn that tax into items.
          if(.not.ruled) other=min(other,c(3))
 c Leave out the .001 that the CSV driver adds to dividends. With
 c almost no income left it would show in the rate.
-         dmill=eicdiv()/stflate(d)
+         dmill=eicdiv()
 c Use the same income on both sides of a tie. Otherwise the
 c dividend marker changes the rate on the first cent of items.
          pct=.13d0
@@ -1277,12 +1226,6 @@ c here would pay it twice on a return exempt under 10-809.
       common/mdrulec/norule,ruled
       common/calc/state(25)
       common/mtrstep/fdiff,mtr
-      double precision mdflate
-      flate=mdflate(d)
-      if(flate.ne.1d0) then
-         d(211:216)=d(211:216)/flate
-         d(224)=d(224)/flate
-      endif
       if(law.le.2021) then
          norule=.false.
          ruled=.false.

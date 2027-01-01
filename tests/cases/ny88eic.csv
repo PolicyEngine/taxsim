@@ -1,0 +1,23 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,intrec,idtl,opt1,opt1v,opt2,opt2v,sage,age3,psemp,gssi,pui,ltcg,otherprop
+# IT-215. Both wages round to 1950. Two children give 40% of
+# 1975 = 790. NY takes 30% = 237.0000, plus 100 child credit.
+1,2020,33,1,30,2,2,9,1949.50,0,2,88,1,0,0,0,0,0,0,0,0,0
+2,2020,33,1,30,2,2,9,1950,0,2,88,1,0,0,0,0,0,0,0,0,0
+3,2021,33,1,30,2,2,9,1949.50,0,2,88,1,0,0,0,0,0,0,0,0,0
+4,2021,33,1,30,2,2,9,1950,0,2,88,1,0,0,0,0,0,0,0,0,0
+# 3650.49 rounds to the inclusive 3650 limit. One child gives
+# 30% of 3584 less 75 household credit = 1000.2000.
+5,2020,33,1,30,1,9,0,13000,3650.49,2,88,1,0,0,0,0,0,0,0,0,0
+6,2020,33,1,30,1,9,0,13000,3650,2,88,1,0,0,0,0,0,0,0,0,0
+# 2021 keeps the NY limit. 3650.49 permits 237.0000,
+# 3650.50 rounds to 3651 and rules out the credit.
+7,2021,33,1,30,2,2,9,1950,3650.49,2,88,1,0,0,0,0,0,0,0,0,0
+8,2021,33,1,30,2,2,9,1950,3650.50,2,88,1,0,0,0,0,0,0,0,0,0
+# Taxed benefits and income of 34350, exactly on a step of the table:
+# 30% of 4105 = 1231.50.
+10,2021,33,2,64,2,10,10,31887,0,2,88,1,0,0,66,0,0,10078,0,0,0
+# Unemployment pay, taxed benefits and self-employment in 2020:
+# income is a few dollars under or over a step of the table.
+16,2020,33,2,43,2,8,11,27833.49,0,2,88,1,0,0,44,0,0,11102.59,4816.21,0,0
+17,2020,33,2,43,2,8,11,22058.5,0,2,88,1,0,0,44,0,6033.13,0,2883.69,0,0
+18,2020,33,2,43,2,8,11,17383.99,0,2,88,1,0,0,44,0,7139.52,16856.32,7971.19,0,0

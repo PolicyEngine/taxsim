@@ -77,7 +77,7 @@ TAXSIM uses the election from the current pass and verifies the federal
 total before the cap, since the federal sales tax estimate can exceed the
 payment carried from the state calculation.
 
-## Baseline and option 79
+## Baseline
 
 [PR #351](https://github.com/PolicyEngine/taxsim/pull/351) had already
 promoted all six [dependent cases](../tests/cases/ut-dependent-credit.csv).
@@ -86,19 +86,6 @@ I ran the original pending CSV from `9d484f1^` on `origin/main` at
 4 gave $40 and $10 in place of the obsolete $37.74 and $9.43. Both equal
 $400 less 6% of mortgage interest alone ($6,000 and $6,500). All six
 complete rows match today's active snapshots.
-
-The [shifted loss case](../tests/cases/ut-dependent-loss.csv) reproduced
-$19,417.36 of federal AGI at `233db89` and immediately before
-[PR #143](https://github.com/PolicyEngine/taxsim/pull/143). The old
-dependent loss limit was zero and Utah reran federal tax on the projected
-state copy. The reported AGI was the pension scaled by
-`3.01137 / 3.10173`. At `a4c996c`, all four elections already gave
-$17,000. [tcalc2](../src/tcalc2.for) saves the federal results while
-[statax](../src/statax.for) projects the state copy. PR #351 removed
-Utah's federal recalculations. [law24](../src/19la.for) includes the
-$3,000 [Schedule E loss](https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1)
-once, below the [$313,000 single limit](https://www.irs.gov/pub/irs-prior/i461--2025.pdf#page=1).
-No federal code needed changing.
 
 ## Existing snapshot audit
 

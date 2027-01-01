@@ -3,7 +3,3 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,mtr,idtl,opt1,opt1v
 # 15% and 2.67% x 85% = 2.27%. 2: the next cent of wages.
 1,1988,35,2,40,40,10900.45,4955.91,11.73,85,2,0,0
 2,1988,35,2,40,40,10900.46,4955.91,11.73,85,2,0,0
-# 3-4: federal 1986. The state tax alone makes this return itemize, so the first cent of a gift takes
-# .50 / (1 + .50 x .14) = 46.73% off the federal tax and 14% of that off the state's.
-3,1986,35,1,40,0,150000,0,0,58,2,79,2
-4,1986,35,1,40,0,150000,0,.01,58,2,79,2

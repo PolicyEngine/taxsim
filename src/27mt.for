@@ -27,7 +27,7 @@ c income, but not in 2011 and 2012. Keep the replaced one.
       implicit none
       integer iyr,k
       double precision d(255),c(255),himax,ssmax,ny215round
-      double precision stflate,scale,net,pay,room,ss,hi,ded
+      double precision scale,net,pay,room,ss,hi,ded
       double precision dummy,extnd
       logical holiday
       common/himaxc/himax(1960:2026)
@@ -35,7 +35,7 @@ c income, but not in 2011 and 2012. Keep the replaced one.
       mtseadj=0d0
       holiday=iyr.eq.2011.or.iyr.eq.2012
       if(extnd(87).gt.0d0.and.iyr.le.2023.and..not.holiday) return
-      scale=100d0*stflate(d)
+      scale=100d0
       mtseadj=.5d0*c(175)
       if(holiday) mtseadj=c(214)
       ded=0d0
@@ -79,7 +79,7 @@ c return and its marginal pass follow the same rule at zero.
       common/mtrstep/fdiff,mtr
       dimension d(255)
       xnonpr=d(21)
-      if(mtr.eq.21) xnonpr=xnonpr-fdiff/stflate(d)
+      if(mtr.eq.21) xnonpr=xnonpr-fdiff
       if(abs(xnonpr).lt.1d-6) xnonpr=0d0
       end
 
@@ -308,7 +308,7 @@ c the other spouse's income is missing.
       if(law.ge.1983.and.xnonpr(d).lt.0d0) keephy=.true.
       if(keephy) hyadj=0d0
 c Schedule SE line 13 replaces half the tax in 2011 and 2012.
-      if(keephy.and.law.ge.1983.and.iyr.ge.1990) then
+      if(keephy.and.iyr.ge.1990) then
          hyadj=.5d0*cin(175)
          if(iyr.eq.2011.or.iyr.eq.2012) hyadj=cin(214)
       endif
@@ -321,9 +321,9 @@ c the base run's rounding adjustment for the credit amount.
 c 2021 Form 2EC, line 7: include the Economic Impact Payment.
 c Include it before rounding household income.
       isold=d(9).gt.0.or.max(d(205),d(206)).ge.62
-      paid21=isold.and.iyr.eq.2021.and.law.eq.2021.and.c(186).gt.0
+      paid21=isold.and.law.eq.2021.and.c(186).gt.0
       if(paid21) hynew=hynew+c(186)
-      if(.not.ispuf) hynew=hynew-.001d0/stflate(d)
+      if(.not.ispuf) hynew=hynew-.001d0
       if(fdiff.eq.0d0) hyup=wcent(hynew,d)-hynew
       if(law.ge.1983) hy=hynew+hyup
 c The dividend can change both income and deductible federal
@@ -491,20 +491,12 @@ c Replace Schedule A line 5e with Montana's own capped taxes.
 c Montana has no general sales tax. Use any actual sales tax
 c in slot 52 instead of the federal estimate.
       salt=0d0
-      if(law.ge.2018.or.d(101).ge.2018d0) then
+      if(law.ge.2018) then
          xitemp=c(30)-c(215)
 c 2020 Form 2 itemized line 11 excludes Form 1040 line 10b.
          if(c(235).gt.0d0) xitemp=max(0d0,xitemp-c(235))
-c Option 79 can pair this schedule with an older federal return.
-c Before 2018 property was separate. Before 1987 slot 215
-c omits d(52) and is zero for federal nonitemizers. Remove
-c only amounts included in slot 30.
-         if(d(101).lt.2018d0) then
-            if(d(101).lt.1987d0) xitemp=c(30)-d(50)-d(52)
-            xitemp=xitemp-d(51)-d(54)
-         endif
          salt=d(51)+d(52)+d(54)
-         if(law.ge.2018) salt=min(salt,10000d0/sep)
+         salt=min(salt,10000d0/sep)
          xitemp=xitemp+salt
       else
          xitemp=c(30)-d(50)
@@ -513,7 +505,6 @@ c only amounts included in slot 30.
 c MCA 15-30-2131(1)(b), 2020 Form 2 itemized deductions, line 4.
 c Use federal tax after nonrefundable credits (taxaft in law87)
 c before EITC, refundable child credits and recovery rebates.
-c Option 79 shifts Montana's law year. The federal year is d(101).
 c In law79 only the EITC is subtracted from that liability.
       fitaxu=c(154)
       if(d(101).lt.1987) fitaxu=max(0d0,c(1)+c(59))
@@ -613,9 +604,7 @@ c and federal AGI by column as in splitagi.
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0
-c For earlier federal years uiowned already removes the exclusion.
-            if(uisplit.and.d(82)-c(78).ge..005d0.and.
-     &         d(101).ge.1990) then
+            if(uisplit.and.d(82)-c(78).ge..005d0) then
                uimax=merge(2400d0,10200d0,int(d(101)).eq.2009)
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))
@@ -626,12 +615,8 @@ c For earlier federal years uiowned already removes the exclusion.
 c Form 2 pension worksheet line 1 includes the recipient
 c column's federal taxable benefits.
                shift=(sshare-penshare)*c(79)
-c The deduction for two earners of federal years 1982-86 is only on
-c a joint return.
-               pair=0d0
-               if(d(101).ge.1982.and.d(101).le.1986) pair=c(32)/2
-               fagih=fagih+shift+pair
-               fagiw=fagiw-shift+pair
+               fagih=fagih+shift
+               fagiw=fagiw-shift
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else
@@ -687,7 +672,6 @@ c Schedule E income equally, including S corporations.
          endif
 c Federal income of 1982-86 is after the deduction for two earners
 c (former IRC 221), which only a joint return has. Give it back.
-c Ask the federal year, which option 79 can part from the state's.
          if(d(101).ge.1982.and.d(101).le.1986) then
             agih=agih+c(32)/2
             agiw=agiw+c(32)/2
@@ -1159,19 +1143,12 @@ c Form 2EC has no cents.
 c Form 2 Worksheet A (2024), Worksheet B (2025). An itemizing
 c separate filer has no allowable federal standard deduction.
       stded=c(177)
-c Use the Form 1040 worksheet for Montana's year. Keep the
-c federal amount for projections past the last Montana form.
-      if(int(extnd(79)).ne.0.and.
-     &   int(d(101))+int(extnd(79)).le.last) then
-         isep=merge(2,1,d(2).eq.3d0.or.d(2).eq.6d0)
-         stded=stdmo(d,c,law,isep)
-      endif
       if(c(26).gt.0d0.and.(d(2).eq.3d0.or.d(2).eq.6d0))
      &   stded=0d0
 c Subtract only property included on Schedule A. A sales tax
 c election leaves no addition.
       wks5=c(215)
-      if(d(101).ge.2018d0) wks5=wks5-d(51)-d(54)
+      wks5=wks5-d(51)-d(54)
       wks5=max(0d0,min(d(50),wks5))
       if(c(208).gt.0d0) wks5=0d0
       wks8=max(0d0,c(24)-stded)
@@ -1217,8 +1194,6 @@ c Show half cents up without rounding the inputs to the schedule.
       agi=wcent(agi,d)
       taxinc=wcent(taxinc,d)
 c Property/Rent Credit (Schedule 2EC)
-c In projected years statax already converted income and rent
-c to 2025 dollars, like the limits and d51.
 c As before 2024, take off the adjustments that federal AGI is after
 c (MCA 15-30-2337(9)). The schedule has no line for them.
       iyr=int(d(101))
@@ -1226,18 +1201,14 @@ c (MCA 15-30-2337(9)). The schedule has no line for them.
 c A separate return doesn't show the other spouse's income, which
 c counts too. Still take off the known Schedule SE deduction.
       if(xnonpr(d).lt.0d0.or.d(2).eq.3d0.or.d(2).eq.6d0) then
-         hyadj=0d0
-         if(iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
-         if(iyr.ge.1990) hyadj=.5d0*c(175)
-         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=c(214)
+         hyadj=.5d0*c(175)
       endif
-      if(iyr.eq.2020) hyadj=hyadj+c(235)
       hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend.
       hyc=hy
-      if(.not.ispuf) hyc=hy-.001d0/stflate(d)
+      if(.not.ispuf) hyc=hy-.001d0
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
 c Schedule 2EC adds whole-dollar lines. As in hhmont, exclude
@@ -1245,20 +1216,18 @@ c losses before combining spouses, gains and Schedule E income.
 c Use gross Social Security. Take the SE adjustment off business
 c income before rounding since it has no separate line.
       call cprofits(d,profits)
-      scale=stflate(d)
       hhline(1)=max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
       hhline(2)=d(12)
-      if(.not.ispuf) hhline(2)=hhline(2)-.001d0/scale
+      if(.not.ispuf) hhline(2)=hhline(2)-.001d0
       hhline(2)=max(0d0,hhline(2))
       hhline(3:8)=max(0d0,d([14,19,20,23,41,82]))
       hhline(9)=d(91)
       hhline(10)=max(0d0,d(21))
       hhline(11)=max(0d0,d(68))+max(0d0,d(70))
       hhline(12)=max(0d0,d(79))+max(0d0,d(213))
-      hhline(13)=sum(max(0d0,profits))/scale-hyadj
-      if(iyr.ge.1990) hhline(13)=hhline(13)+mtseadj(d,c,iyr)
-c In projections add nominal dollars before scaling back once.
-      hylimit=sum([(anint(rndup(hhline(k)*scale)),k=1,13)])/scale
+      hhline(13)=sum(max(0d0,profits))-hyadj
+      hhline(13)=hhline(13)+mtseadj(d,c,iyr)
+      hylimit=sum([(anint(rndup(hhline(k))),k=1,13)])
 c Keep the income reduction table in cents unless option 88 is set.
       hyform=wcent(hyc,d)
       if(int(extnd(88)).gt.0) hyform=hylimit

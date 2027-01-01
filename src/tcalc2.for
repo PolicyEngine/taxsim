@@ -16,7 +16,7 @@ c what it has to pass, and also be the tax that it leads to? That
 c tax rises by less than two cents with each dollar paid, so the
 c smallest payment that lifts it decides. melect 1 itemizes, 2 takes
 c the standard deduction, and 0 leaves it to the test in law79.
-      subroutine mechoice(d,lawyr,lawst)
+      subroutine mechoice(d,lawyr)
       implicit double precision(a-h,o-z)
       dimension d(255),fed(255)
       common/calc/st(25)
@@ -40,8 +40,8 @@ c Who has to itemize without any state tax stays with that test.
       c(74)=0d0
       st=0d0
       fed=c
-      call statax(d,lawst,fed)
-      tax=max(fed(74)+max(0d0,st(14)),saletx(d,lawst))
+      call statax(d,lawyr,fed)
+      tax=max(fed(74)+max(0d0,st(14)),saletx(d,lawyr))
       d(50)=0d0
 c The state tax may not add to Schedule A.
       if(up.lt..5d0*pay.or.
@@ -79,7 +79,6 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       nyboth=.false.
       d(50)=0.
       sales=0d0
-      lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
       fixed=extnd(91).gt.0.d0
 c Keep the same side of a two-pass cycle as the original three passes.
@@ -88,7 +87,7 @@ c Keep the same side of a two-pass cycle as the original three passes.
 c Minnesota 1978-84: losing Schedule A raises the state tax, which
 c brings Schedule A back. Keep the cheaper side of that cycle.
       mncyc=.not.fixed.and.int(abs(d(6))).eq.24.and.
-     &   lawst.ge.1978.and.lawst.le.1984
+     &   lawyr.ge.1978.and.lawyr.le.1984
       if(mncyc) iters=22
 c Minnesota 1999-2000: with less state tax deducted, taxable income
 c can reach the marriage credit's second column. The credit falls,
@@ -98,7 +97,7 @@ c too high (passes 22-81). That finds the state tax that agrees with
 c its own deduction, or shows that none does (nofix). Then pass 82
 c repeats the cheaper of passes 20 and 21.
       mnjump=.not.fixed.and.int(abs(d(6))).eq.24.and.
-     &   (lawst.eq.1999.or.lawst.eq.2000)
+     &   (lawyr.eq.1999.or.lawyr.eq.2000)
       if(mnjump) iters=82
       nofix=.false.
       dedlo=-1d99
@@ -111,7 +110,7 @@ c repeats the cheaper of passes 20 and 21.
       lastitem=.false.
       melect=0
       if(mecare.and.d(4).ge.-1d0) 
-     &   call mechoice(d,lawyr,lawst)
+     &   call mechoice(d,lawyr)
       if(melect.eq.2) d(4)=-2d0
       stdded=-1d30
       twoago=0d0
@@ -120,7 +119,7 @@ c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
       do 10 i=1,iters
         recheck=.false.
-        schr=meschedr(d,lawst)
+        schr=meschedr(d,lawyr)
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
    16   if(schr) then
@@ -143,8 +142,7 @@ c in full. Tcalc compares both federal and Maine liabilities.
 c As in metax, use only the payments the filer supplied.
         if(i.eq.1.and.abs(d(6)).eq.20d0.and.
      &     (d(4).eq.-1d0.or.(int(extnd(51)).eq.3.and.
-     &      d(4).ge.0d0)).and.lawyr.ge.1977.and.lawyr.le.1982
-     &     .and.lawst.ge.1977.and.lawst.le.1986) then
+     &      d(4).ge.0d0)).and.lawyr.ge.1977.and.lawyr.le.1982) then
 c A small step keeps the base return's treatment of state tax
 c and the zero bracket, as for elect0 in metax.
            price=mebase
@@ -154,7 +152,7 @@ c and the zero bracket, as for elect0 in metax.
      &           (d(4).eq.-1d0.or.xfull.gt.xneed).and.
      &           c(29).eq.0d0.and.wcent(c(30),d).gt.
      &           wcent(c(3),d)+1d-6) price=c(63)+c(70).gt.0d0
-     &           .or.mepref(d,c,lawyr,1d0)
+     &           .or.mepref(d,c,lawyr)
               if(fdiff.eq.0d0) mebase=price
            endif
            if(price) then
@@ -163,7 +161,7 @@ c and the zero bracket, as for elect0 in metax.
            endif
         endif
         if(i.gt.1.and.d(105).gt.0.and.d(6).eq.21.and.
-     &     lawst.ge.2007.and.lawst.le.2009) c(208)=sales
+     &     lawyr.ge.2007.and.lawyr.le.2009) c(208)=sales
         c(74) = 0.
         do 20 ii=1,25
         st(ii) = 0.
@@ -173,12 +171,12 @@ c A state can call nlaw for its own worksheet. Keep the elected
 c federal deduction and NIIT together across those calls.
           fed=c
           nyboth=.false.
-          call statax(d,lawst,fed)
+          call statax(d,lawyr,fed)
 c Near a low-income credit tie, repeat without the dividend
 c marker. Its tax depends on the gain rate. Keep ispuf set
 c through statax so Maine does not remove the marker twice.
           if(.not.schr.and..not.ispuf.and.abs(d(6)).eq.20d0
-     &       .and.in(lawst,1997,2011).and.lawyr.ge.1987
+     &       .and.in(lawyr,1997,2011)
      &       .and.d(105).eq.0d0.and.st(18).gt.0d0
      &       .and.st(18).lt..001d0.and.st(7).lt.2001d0) then
              mestate=st
@@ -216,7 +214,7 @@ c the requested single pass unless both NY elections exist.
                 iters=21
                 goto 15
              elseif(iters.eq.1.and.abs(d(6)).eq.33.and.
-     &          lawst.ge.1979.and.lawst.le.1981.and.
+     &          lawyr.ge.1979.and.lawyr.le.1981.and.
      &          (d(2).eq.4.or.d(2).eq.5).and.d(3).ne.2.and.
      &          c(30).gt.0d0.and.c(30).lt.st(5)) then
                 nyfed=c
@@ -232,12 +230,7 @@ c the requested single pass unless both NY elections exist.
           endif
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
-c Preserve the pre-1987 treatment before the federal election.
-             if(lawyr.lt.1987) then
-                c(208)=saletx(d,lawst)
-             else
-                c(208)=saletx(d,lawyr)
-             endif
+             c(208)=saletx(d,lawyr)
 c Schedule A line 5a: separate rebate payments (Georgia's surplus
 c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
 c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
@@ -247,18 +240,11 @@ c paid. Its earlier refunds aren't in c(74) yet. tcalc subtracts
 c them after the last pass.
              d(50)=c(74)
 c Do not assume the new Maine minimum was paid in the year.
-             if(abs(d(6)).eq.20d0.and.in(lawst,1977,1978).and.
-     &          in(lawyr,1977,1978)) d(50)=max(0d0,d(50)-st(18))
+             if(abs(d(6)).eq.20d0.and.in(lawyr,1977,1978))
+     &          d(50)=max(0d0,d(50)-st(18))
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
-c From 2018 the federal routines find the sales tax themselves.
-c State law before 2004 takes d(50) for income tax. A refund
-c isn't a deduction.
-                if(lawst.ge.2004.or.lawyr.lt.2018) then
-                   d(50)=c(208)
-                else
-                   d(50)=max(0d0,d(50))
-                endif
+                d(50)=c(208)
              else
                 c(208)=0d0
              endif

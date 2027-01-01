@@ -56,13 +56,6 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,nonprop,intrec,dividen
 36,2023,5,8,22,1,2,0,0,0,0,0,0,0,2,0,0,4699.99
 # Under 19: zero.
 37,2023,5,8,18,1,2,0,0,4000,0,0,0,0,2,0,0,0
-# Option 79 moves the state year to 2026, with projected dollars.
-# The 2025 limit of $5,200 still holds. California has no credit
-# left at the limit.
-40,2025,21,8,22,1,2,0,0,5100,100,0,0,0,2,79,1,0
-41,2025,21,8,22,1,2,0,0,5099.99,100,0,0,0,2,79,1,0
-42,2025,5,8,22,1,2,0,0,5200,0,0,0,0,2,79,1,0
-43,2025,5,8,22,1,2,0,0,5199.99,0,0,0,0,2,79,1,0
 # Indiana 1999-2002 set its own conditions and didn't exclude a
 # filer who is someone's qualifying child (Schedule IN-EIC, page 3).
 # 3.4% x ($12,000 - $9,000) = $102 stays. From 2003 it is a share of

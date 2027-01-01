@@ -1,19 +1,10 @@
       double precision function nefedtax(d,c)
-c Option 79 shifts Nebraska law, not the federal return.
-c law60 through 1976 and law79 in 1977-86 save tax before
-c credits in c(52). c(137) is pzbr in law60, unused in law79.
-c Include the separate add-on minimum tax through 1982.
 c From 1987 c(137) holds tax before credits, including AMT
 c from 2000. Retirement distribution tax is always separate.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       iyr=int(d(101))
-      if(iyr.lt.1987) then
-         nefedtax=c(52)+d(42)
-         if(iyr.le.1982) nefedtax=nefedtax+c(63)
-      else
-         nefedtax=c(137)+d(42)
-      endif
+      nefedtax=c(137)+d(42)
       if(iyr.lt.2000) nefedtax=nefedtax+c(70)
       end
 
@@ -137,25 +128,14 @@ c 1040N uses the joint deduction and rates after the SS test.
       nblind = int(d(09)+d(10))                                         
       stded = st(nfile,law)/sep+addst(nfile,law)*nblind                    
 c 1040N line 6. The separate Schedule 1-A deduction is in c(221).
-c Option 79 can select a federal year that clears c(3) on Schedule A.
-      if(d(105).gt.0d0) stded=min(stded,
-     &   merge(c(177),c(3),c(26).gt.0d0))
+      if(d(105).gt.0d0) stded=min(stded,c(3))
       deduc=stded
       if(int(c(26)).eq.1) deduc=max(xitded,stded)
       taxinc=max(0d0,agi-deduc-ssbded)
       if(mst.eq.1.or.sep.eq.2) then
 c Social Security cancels in line 14. Only the dividend marker
-c itself can remain, in the same dollars as the federal inputs.
-         iyr=int(d(101))
-         divoff=0d0
-         if(iyr.ge.1987.and.iyr.ne.2001.and.iyr.ne.2002)
-     &      divoff=eicdiv()
-         lawst=iyr+int(extnd(79))
-         if(lawst.gt.last) then
-            if(int(extnd(21)).gt.1) lawst=int(extnd(21))
-            divoff=divoff*xndxa(last)/xndxa(lawst)
-         endif
-         taxinc=max(0d0,taxinc-divoff)
+c itself can remain.
+         taxinc=max(0d0,taxinc-eicdiv())
 c Each band includes its upper endpoint. Accumulate unrounded
 c tax for a continuous schedule unless option 88 selects the
 c printed bases, which round to cents at each bracket.
@@ -186,7 +166,7 @@ c added to other items on Schedule A. Retain fractional cents.
 
 c Nebraska Personal Exemption Credit                                                      
       gcred=cred(law)*(d(7)+d(8))
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) gcred=0d0
+      if(d(105).gt.0d0) gcred=0d0
 
 c elderly credit                                                                
       ocred=c(54)                                                        
@@ -199,8 +179,7 @@ c Form 1040N takes whole dollars (option 88), a half rounded up.
       if(int(extnd(88)).ne.0) then
          careagi=wdollar(careagi,d)
          refund=careagi.le.wdollar(29000d0,d)
-c A projected limit rounds to whole dollars too.
-         tol=.5d0/stflate(d)
+         tol=.5d0
       else
          careagi=wcent(careagi,d)
          refund=careagi.le.wcent(29000d0,d)
@@ -211,9 +190,6 @@ c Option 57 is already in c(53). Option 73 moves it to refunds.
          fedcare=c(53)
          if(extnd(73).gt.0d0) then
             fedcare=c(197)*max(0d0,1d0-extnd(57))
-         elseif(int(d(101)).le.1986) then
-c Under option 79, law60 and law79 save the tax-limited amount.
-            fedcare=c(176)
          endif
          chcrno=.25d0*fedcare
       else
@@ -242,14 +218,11 @@ c $1,000 per child to $150,000. povertf counts additional persons.
       if(extnd(30).lt.1) chcr46=0
       if(refund) then
 c Form 2441N uses federal qualifying expenses before the tax
-c limit. Keep the federal year under option 79 and the option
-c 49 omissions in c(204). Law87 and law24 apply option 57.
+c limit, saved in c(204). Law24 applies option 57.
          iyr=int(d(101))
          frac1=cdccrate(iyr,careagi,tol)
-         if(iyr.le.1981) frac1=.2d0
          fedcare=frac1*c(204)
-         if(iyr.ge.1987)
-     &      fedcare=fedcare*max(0d0,1d0-extnd(57))
+         fedcare=fedcare*max(0d0,1d0-extnd(57))
          perc2=100d0-10d0*phaseunits(careagi,22000d0,1000d0,tol)
          frac2=perc2/100d0
          chcrref=fedcare*frac2

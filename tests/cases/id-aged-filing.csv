@@ -28,6 +28,3 @@ taxsimid,year,state,mstat,page,pwages,intrec,dividends,pensions,idtl,opt1,opt1v,
 # The 2025 filing test remains independent of federal itemization.
 21,2025,13,8,65,0,3350,0,0,2,51,2,0,0
 22,2025,13,8,65,0,3351,0,0,2,51,2,0,0
-# Use the 2025 cutoff with 2023 federal law and forced itemization.
-23,2023,13,8,65,0,3350,0,0,2,51,2,79,2
-24,2023,13,8,65,0,3351,0,0,2,51,2,79,2

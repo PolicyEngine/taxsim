@@ -12,5 +12,3 @@ taxsimid,year,state,mstat,page,pwages,intrec,pensions,gssi,proptax,idtl,opt1,opt
 # 7500-5700-1400 = 400, tax 15. Nondependent: 4250 x .0375.
 7,2009,40,8,70,5500,2000,0,0,0,2,0,0
 8,2009,40,1,70,0,0,15000,0,0,2,0,0
-# Option 79 selects 2006: 4500-3300 = 1200, tax 45.
-19,2005,40,8,24,3000,1500,0,0,0,2,79,1

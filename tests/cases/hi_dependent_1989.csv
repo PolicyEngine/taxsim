@@ -36,5 +36,4 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,pbusinc,nonprop,mort
 17,2012,12,8,20,0,0,0,0,0,0,3000,0,2,0,0
 # Federal 1989, Hawaii 2012: 4000 - 1000 gives 52.80.
 # 2017 whole dollars: 4200.50 - 1201 gives 34 + .032*599.50 = 53.18.
-19,1989,12,8,25,0,0,0,0,3000,1000,0,0,2,79,23
 20,2017,12,8,25,0,0,0,1200.50,3000,0,0,0,2,88,1

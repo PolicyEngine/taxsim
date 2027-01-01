@@ -14,7 +14,6 @@ c agi is what agi[ts] should sum to before exclusion
           seih = d(212)+d(211)+d(17)-d(216)
           seis = d(215)+d(214)+d(216)
           seitot = seih+seis
-c Use the federal year even when option 79 shifts the state year.
 c Keep each spouse's full Schedule SE deduction out of shared AGI.
 c IRC 164(f) first reduced federal AGI in 1990. West Virginia keeps
 c the older split: what a senior takes off turns on who owns the
@@ -23,7 +22,7 @@ c In early Iowa and Montana, UI without a sui column is split in
 c half, and no business income moves between the spouses. With
 c sui, Delaware, Iowa, Missouri and Montana give the balance
 c to the first spouse.
-          law=int(d(101))+int(extnd(79))
+          law=int(d(101))
           if(d(101).lt.1990.and.abs(d(6)).ne.49d0.and.
      &       (.not.uiopen(d).or.uisplit.and.
      &        (abs(d(6)).eq.8.or.abs(d(6)).eq.16.or.

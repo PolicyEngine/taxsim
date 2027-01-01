@@ -38,8 +38,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,otherprop,dividen
 20,2013,13,6,65,0,1,10,0,30000,2,0,0,0,0,0,0
 # Claimed filer control: zero personal exemptions.
 21,2015,13,8,19,0,0,0,0,30000,2,0,0,0,0,0,0
-# 2012 federal exemption, 2013 Idaho: 10900 - 6100 - 3800 = 1000. Credit 100.
-23,2012,13,6,40,0,0,0,0,10900,2,0,0,79,1,0,0
 # Repeat in form mode. Round taxable income once to whole dollars.
 24,2012,13,6,40,0,0,0,0,30000,2,0,0,88,1,0,0
 25,2013,13,6,40,0,0,0,0,30000,2,0,0,88,1,0,0
@@ -62,4 +60,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,idtl,otherprop,dividen
 42,2013,13,2,64,65,0,0,0,50000,2,0,0,88,1,0,0
 43,2013,13,6,65,0,1,10,0,30000,2,0,0,88,1,0,0
 44,2015,13,8,19,0,0,0,0,30000,2,0,0,88,1,0,0
-46,2012,13,6,40,0,0,0,0,10900,2,0,0,88,1,79,1

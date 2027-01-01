@@ -134,8 +134,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,intrec,otherprop,scor
 113,2023,31,1,66,0,0,0,0,0,30000,5000,3000,0,0,0,0,0,0,0,88,1,2
 # Option 86 takes S corporation income of 10,000 out of gross income, so it stays out of the test too. The exclusion covers the 40,000 of interest.
 115,2022,31,1,66,0,0,0,0,0,40000,0,10000,0,0,0,0,0,0,0,86,1,2
-# Option 79: federal year 1986, state year 2022. S corporation income of 10,000 is over 3,000. Tax on 50,000 - 2,000 = 48,000 is 717.50 + 442 = 1,159.50.
-116,1986,31,1,66,0,0,0,0,0,40000,0,10000,0,0,0,0,0,0,0,79,36,2
 # 4,000 profit, wages floor at zero. 54,000 - 2,000 = 52,000. 717.50 + 12,000 x 5.525% = 1,380.50.
 117,2022,31,1,66,0,0,0,-2000,0,40000,10000,0,4000,0,0,0,0,0,0,88,1,2
 # 4,000 profit exceeds 3,000. 54,000 - 2,000 = 52,000. 717.50 + 12,000 x 5.525% = 1,380.50.

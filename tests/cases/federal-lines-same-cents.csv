@@ -1,14 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,childcare,proptax,idtl,opt1,opt1v,opt2,opt2v
-# Schedule SE: 686 x .9235 rounds to 634, half of 79 + 18 rounds to 49.
-# 22490 gives 20770 and half of 2575 + 602 rounds to 1589.
-# D.C. 2026: 90000 + 102763 + 686 + 22490 - 49 - 1589 - 30000
-# = 184301, above 184300. Only 600 x .32 = 192 credit remains.
-# At 685.4999 profit rounds to 685 and half of 78 + 18 is 48.
-# Taxable income stays 184301. The other three profits round to 686.
-3,2025,9,2,40,40,2,1,2,90000,102763,685.499999995,22489.95,3000,0,2,79,1,0,0
-4,2025,9,2,40,40,2,1,2,90000,102763,685.50,22489.95,3000,0,2,79,1,0,0
-5,2025,9,2,40,40,2,1,2,90000,102763,685.4999,22489.95,3000,0,2,79,1,0,0
-6,2025,9,2,40,40,2,1,2,90000,102763,685.5001,22489.95,3000,0,2,79,1,0,0
 # Missouri: 2522 gives 2329 and half of 289 + 68 rounds to 179.
 # 31662 + 686 + 2522 - 49 - 179 - 137 - 504 - 4000 = 30001.
 # No credit for either spouse order. At 688 the deduction is 138:

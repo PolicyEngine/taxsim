@@ -1,1 +1,1 @@
-Nebraska, 1987 to 1992: filers who owe federal minimum tax but no regular federal tax now owe Nebraska's share of it; most of them paid nothing. With option 79, Nebraska's law of 1987 or later beside a federal year before 1987 left out the regular federal tax, so the state tax before refundable credits was usually zero; it is now worked out.
+Nebraska, 1987 to 1992: filers who owe federal minimum tax but no regular federal tax now owe Nebraska's share of it; most of them paid nothing.

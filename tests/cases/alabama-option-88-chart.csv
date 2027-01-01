@@ -118,6 +118,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v,opt2,opt2v
 85,2016,1,2,40,40,0,0,20499.5,2,88,1,0,0
 # 86: row 1 with option 30, which sets option 88. Deduction 7,325.
 86,2016,1,2,40,40,0,0,20500,2,30,1,0,0
-# 87-88: the chart follows the state year. Option 79 pairs federal 2018 with Alabama 2019, then federal 2019 with Alabama 2018.
-87,2018,1,2,40,40,0,0,23500,2,88,1,79,1
-88,2019,1,2,40,40,0,0,20500,2,88,1,79,-1

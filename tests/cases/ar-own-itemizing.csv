@@ -26,10 +26,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,pensions,p
 8,1993,4,1,40,0,0,0,33000,0,0,0,1000.01,0,2,51,1
 9,1993,4,1,40,0,0,0,33000,0,0,0,1001,0,2,51,1
 # 10: A dependent. 1080 + .07*(36500 - 25000) - 20 = 1865.
-# 11-12: Shift state law to 1997, then force federal standard in
-# 1997. Both use row 1's state calculation.
+# 12: 1997, as row 1's state calculation.
 10,1989,4,8,40,0,0,0,37500,0,0,0,1000,0,2,0,0
-11,1998,4,1,40,0,0,0,33000,0,0,0,1950,0,2,79,-1
 12,1997,4,1,40,0,0,0,33000,0,0,0,1950,0,2,51,1
 # 13-15: Items under $1,000 change nothing: 1550 on all three (Act 124 of
 # 1951: 10% up to $1,000, or $500 on a married individual's separate
@@ -52,12 +50,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,pensions,p
 22,1990,4,1,40,0,1,8,20000,0,0,0,2000,0,2,0,0
 23,1987,4,6,40,0,0,0,9999.99,0,0,0,1000,0,2,0,0
 24,1987,4,6,40,0,0,0,10000,0,0,0,1000,0,2,0,0
-# 25-26: Option 79 pairs a federal year with a gift outside Schedule A
-# with a later Arkansas year. Count the gift. 20024 - 1430 - 1683 =
-# 16911: 480 + .06*1911 - 20 = 574.66. Couple: 30000 - 1300 - 1200 =
-# 27500, 13750 each: 2*(210 + .045*4750) - 40 = 807.50.
-25,1986,4,1,40,0,0,0,20024,0,0,0,1430,1683,2,79,4
-26,1984,4,2,40,40,0,0,15000,15000,0,0,1300,1200,2,79,3
 # 27: The low income table on 11000 beats items, 210 + .045*100 - 20 =
 # 194.50. The act's row is 169, less 20. TAXSIM's line through the
 # table gives 106 + .02*2600 - 20 = 138. 28: No table above 11400:

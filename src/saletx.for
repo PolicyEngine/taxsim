@@ -4,7 +4,6 @@ c from http://www.nber.org/~taxsim/salestax
 c for years past LASTYR, use LASTYR and deflate data                            
       implicit double precision(a-h,o-z)                                        
       parameter (LASTYR=2025,last=2026)
-      common/xcom/raw(55)
       common/newshr/comnew(255)                                                 
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -372,9 +371,7 @@ c CA and NV already include their uniform local rates.
       iy = lawyr                                                                
       if(is.gt.51) return                                                       
       if(is.eq.0..or.iy.lt.2004) return                                         
-c Keep the 2015 projection on older returns even if option 79
-c passes a later year or a rebate calculation resets data(101).
-      if(iy.gt.2015.and.min(iy,int(raw(2))).lt.2021) iy=2015
+      if(iy.gt.2015.and.iy.lt.2021) iy=2015
       if(iy.gt.LASTYR) iy=LASTYR
 c Alaska, Delaware, Montana, New Hampshire and Oregon have no state
 c sales tax. Their coefficients are zero, and exp(0) would be $1.
@@ -384,21 +381,20 @@ c sales tax. Their coefficients are zero, and exp(0) would be $1.
       family=data(7)+data(8)
 c Schedule A sales tax worksheet, line 1: use at least column one.
 c IRC 152(b)(1) bars a claimed filer's own dependents from 2005.
-c Option 79 can shift lawyr here, so use the federal return year.
-      if(data(105).gt.0d0.and.data(101).ge.2004d0) then
+      if(data(105).gt.0d0) then
          family=max(1d0,data(8))
-         if(data(101).ge.2005d0) family=1d0
+         if(lawyr.ge.2005) family=1d0
       endif
       if(hy.gt.0.and.family.gt.0.) then
 c The years 2016-2020 project the fit of 2015. Cap their own
 c income first.
         if(lawyr.ge.2004.and.lawyr.le.2025)
      &     dhy=(xndxa(iy)/xndxa(lawyr))*min(hy,top(lawyr))
-        saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+                            
+        saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+
      &                x(3,is,iy)*log(family))
-        saletx = saletx*xndxa(lawyr)/xndxa(iy)                                  
+        saletx = saletx*xndxa(lawyr)/xndxa(iy)
        else                                                                     
-        saletx = 0.                                                             
+        saletx = 0.
        endif                                                                    
       return                                                                    
       end                                                                       

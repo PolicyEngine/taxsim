@@ -38,11 +38,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl,opt1,opt1v,op
 # Head: 40000-7750-5800 = 26450. 2 x 806.15 + 10 - 55 = 1567.30.
 24,2001,13,1,66,0,1,10,40000,0,2,0,0,0,0
 25,2001,13,5,45,0,1,10,40000,20000,2,0,0,0,0
-# Option 79: state law 1993 on a 1992 return, then 2007 on 2008. The state year sets
-# the deduction, the federal year the exemption.
-# 1993: 40000-6200-2x2300 = 29200. 2 x 966.30 + 10 - 30 = 1912.60.
-26,1992,13,5,45,0,1,10,40000,0,2,0,0,79,1
-27,2008,13,5,45,0,1,10,40000,0,2,0,0,79,-1
 # Idaho Code 63-3022(j)(1), IRC 63(c)(2)(A): the joint amount. Option 88, same amounts.
 # 2001: 40000-7600-2x2900 = 26600. 2 x 811.70 + 10 fund - 40 credit = 1593.40.
 28,1995,13,5,45,0,1,10,40000,0,2,88,1,0,0
@@ -82,8 +77,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl,opt1,opt1v,op
 # Head: 40000-7750-5800 = 26450. 2 x 806.15 + 10 - 55 = 1567.30.
 51,2001,13,1,66,0,1,10,40000,0,2,88,1,0,0
 52,2001,13,5,45,0,1,10,40000,20000,2,88,1,0,0
-# Option 79: state law 1993 on a 1992 return, then 2007 on 2008. The state year sets
-# the deduction, the federal year the exemption. Option 88, same amounts.
-# 1993: 40000-6200-2x2300 = 29200. 2 x 966.30 + 10 - 30 = 1912.60.
-53,1992,13,5,45,0,1,10,40000,0,2,88,1,79,1
-54,2008,13,5,45,0,1,10,40000,0,2,88,1,79,-1

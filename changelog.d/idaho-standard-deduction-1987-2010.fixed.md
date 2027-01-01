@@ -1,1 +1,1 @@
-Idaho now uses the 1987 standard deduction with later federal years, so a larger federal deduction no longer lowers Idaho tax. For 2008–2010, separate filers whose spouses itemize (option 51 set to 2) lose the standard deduction and may owe more. With option 79, federal years outside 1987–2023 no longer let option 75 raise or lower the deduction under Idaho’s 1987–1992 rules.
+Idaho 2008–2010: separate filers whose spouses itemize (option 51 set to 2) now lose the standard deduction and may owe more.

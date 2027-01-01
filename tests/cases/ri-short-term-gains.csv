@@ -36,21 +36,12 @@ taxsimid,year,state,mstat,page,pwages,dividends,stcg,ltcg,proptax,idtl,opt1,opt1
 22,2010,40,1,40,100000,0,0,0,30000,2,88,1
 # 2010 has no lower rates, so gains stay in the minimum tax's base.
 23,2010,40,1,40,60000,0,0,40000,30000,2,88,1
-# Federal law of 1996 with state law of 2006 (option 79).
-24,1996,40,1,40,60000,0,0,20000,0,2,79,10
-25,1996,40,1,40,60000,0,20000,0,0,2,79,10
-26,1996,40,1,40,80000,0,0,0,0,2,79,10
 # Form RI-6251, 2006: 62300*6.5% = 4049.50. Dividends get no lower rate (27 and
 # 29). With no taxable income the filer doesn't complete Schedule D, so 28 gets
 # no Part 2.
 27,2006,40,1,40,60000,40000,0,0,100000,2,88,1
 28,2006,40,1,40,60000,0,0,40000,100000,2,88,1
 29,2006,40,1,40,60000,40000,0,0,30000,2,88,1
-# Option 79 with federal years that left out part of a long-term gain. Only
-# the part in federal AGI gets the lower rates.
-30,1965,40,1,40,60000,0,0,20000,0,2,79,41
-31,1978,40,1,40,60000,0,0,20000,0,2,79,28
-32,1978,40,1,40,60000,0,10000,20000,0,2,79,28
 # The default doesn't stop Part 2 there. The 2.5% amount is zero, as in the
 # regular tax: 22300*6.5% + 40000*5% = 3449.50.
 33,2006,40,1,40,60000,0,0,40000,100000,2,0,0

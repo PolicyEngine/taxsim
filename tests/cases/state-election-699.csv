@@ -63,10 +63,6 @@ taxsimid,year,state,mstat,page,pwages,mortgage,idtl,sage,swages,charcash,proptax
 # MS 2025 property tax limit, $40,000.
 49,2025,25,2,40,120000,0,2,40,0,0,25000,0,0,0,0,0,0
 50,2025,25,1,40,60000,0,2,0,0,0,13000,0,0,0,0,0,0
-# Federal 2017 with state 2018: MS items are $4,000, below $4,600.
-51,2017,25,2,40,70000,1500,2,40,20000,0,2500,79,1,0,0,0,0
-# The election continues in projected years: AL 2026.
-52,2025,1,1,40,90000,9000,2,0,0,0,0,79,1,0,0,0,0
 # Oregon at 65. From 1992 to 2012 all medical expenses count, $7,000 of
 # items here. In 2015 only the part above the federal floor does.
 53,2005,38,1,70,30000,3000,2,0,0,0,1000,51,1,49,52,3000,0

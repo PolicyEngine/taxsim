@@ -88,12 +88,6 @@ Direct worksheet tests covered fully and partly protected items.
 
 ### Existing rows compared with bdc4854
 
-* [ky-ui-stress-2009](../tests/cases/ky-ui-stress-2009.csv) has the six
-  Kentucky tax changes. Option 79 selects 2006 for 3919/23919 and 2008
-  for the other pairs. The high-column reductions are $1,653.89,
-  $485.09 and $517.58. Taxes rise from $9,492.53 to $9,529.46,
-  $10,656.11 to $10,663.35 (11347/31347) and $10,888.08 to $10,892.03
-  (11520/31520). The federal deduction changes in the first and last pairs.
 * Only `v36` changes on 96 combined returns. Each now subtracts two
   [standard deductions](https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=29067).
   These are all 87 married couples in ky-dividend-exclusion,

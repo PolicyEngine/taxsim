@@ -26,5 +26,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,dividends,stc
 # 16-17. 1983, a partnership loss: 5000 - 1000 + 2000 = 6000, under 6200.
 16,1983,20,1,70,0,0,0,0,0,5000,0,0,2000,500,2,0,0,0,-1000,0
 17,1983,20,1,70,0,0,0,0,0,5000,0,0,2000,500,2,88,1,0,-1000,0
-# Federal 1981 with Maine 1983. The 1981 exclusion of $200 covers interest too: 5000 + 1000 - 200 = 5800, under 6200.
-18,1981,20,1,70,0,0,0,0,0,5000,0,0,0,500,2,79,2,0,0,1000

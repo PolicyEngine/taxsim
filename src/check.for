@@ -43,7 +43,6 @@ c           if(exist.and.uparms.eq." ") write(*,'(a)')
 c     & 'were read from taxsim.nml.'
 c        endif
         write(*,*)'State law coded through 2025.'
-        write(*,*)'Later state laws extrapolated from that year.'
          iext1 = int(x(4))
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'
@@ -207,8 +206,7 @@ c they leave the state unspecified. An error stops the whole run.
 
 c The state loop has not set data(6) yet. Check this row's SOI
 c request (including -1 for all states) or state FIPS code.
-c Option 79 shifts the year that tcalc2 passes to statax.
-      if(lawyr+int(extnd(79)).lt.1977.and.
+      if(lawyr.lt.1977.and.
      &   (x(3).ne.0.or.in(int(x(55)),1,56))) then
          write(*,*) 'TAXSIM: State tax calculator available 1977+ only'
          ierr=16
@@ -254,6 +252,10 @@ c Match the subscript guard in taxsim before truncating to an integer.
          elseif(x(ii).eq.49.and.x(ii+1).ne.0) then
             write(*,*) 'TAXSIM: Option 49 was removed. Set the input ',
      &                 'to zero instead.'
+            ierr=25
+         elseif(x(ii).eq.79.and.x(ii+1).ne.0) then
+            write(*,*) 'TAXSIM: Option 79 was removed. The last ',
+     &                 'release that has it is v2026.12.08.'
             ierr=25
          endif
       enddo

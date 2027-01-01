@@ -242,7 +242,7 @@ c  Exemptions; no deductions
       else                                                                      
        exema = xmp(law)                                                         
        if(law.ge.2014) then                                                     
-         clean=baseagi-agimill(int(d(101)))/stflate(d)
+         clean=baseagi-agimill(int(d(101)))
          if(bandtop(baseagi,clean,40000d0,1d0,d).lt.40000d0) then
             exema=exmp(law,1)
          else if(bandtop(baseagi,clean,80000d0,1d0,d)
@@ -271,12 +271,12 @@ c Taxable Income
 c Low Income Tax Credit 2005-2016 : taxpayers                                   
 c whose Ohio taxable income is less than or equal  $10000 owe no tax
 c The 2013-2016 forms test income before business income comes off.
-      cents=wcent(agi-exemp-agimill(int(d(101)))/stflate(d),d)
+      cents=wcent(agi-exemp-agimill(int(d(101))),d)
       if(in(law,2005,2016).and.cents.le.10000d0) then
          statax=0d0
          return    
       endif         
-      cents=wcent(taxinc-agimill(int(d(101)))/stflate(d),d)
+      cents=wcent(taxinc-agimill(int(d(101))),d)
       credit = 0.                                                               
 c Credits from Schedule B                                                       
       regcr=0.                                                                  
@@ -447,9 +447,9 @@ c with its joint credit for the final credit calculation.
           endif
         elseif(law.ge.2024) then
 c tminus excludes band tops. Keep the unrounded tax base.
-          if(cents.le.wcent(tab24(1,1,law),d)) then
+          if(cents.le.tab24(1,1,law)) then
              statax=0d0
-          else if(cents.eq.wcent(tab24(1,2,law),d)) then
+          else if(cents.eq.tab24(1,2,law)) then
              rt=tab24(2,2,law)/100d0
              statax=taxinc*rt-tab24(3,2,law)
           else
@@ -557,9 +557,9 @@ c state y tx refunds and disability are always subtracted from agi
 c  Exemptions; no deductions 
 c The form rounds to the nearest dollar. The first two limits are
 c inclusive; in 2025 the last is "less than" $750,000.
-      band=bandtop(agi,agi-agimill(int(d(101)))/stflate(d),1d20,1d0,d)
+      band=bandtop(agi,agi-agimill(int(d(101))),1d20,1d0,d)
       if(int(extnd(88)).gt.0.and.agi.gt.80001d0)
-     &   band=band+.5001d0/stflate(d)
+     &   band=band+.5001d0
       exema=tablki(xmp(1,1,law),5,band,d)
       exemp = exema*(d(7) + d(8))                                        
       if(d(105).gt.0.d0) exemp = 0.d0                                        
@@ -583,7 +583,7 @@ c of line 14 (line 12) and IT 1040 line 5, taxed at 3% on line 16
       statb=.03d0*x15
       x6=x15
       taxinc=x5-x6
-      cents=wcent(taxinc-agimill(int(d(101)))/stflate(d),d)
+      cents=wcent(taxinc-agimill(int(d(101))),d)
 
 c Credits
       credit = 0.                                                               
@@ -619,7 +619,7 @@ c retirement income credit & senior citizen' credit
 c exemption credit - nonrefundable                                              
       excred = 0.                                                               
       if(agi-exemp.lt.30000.0d0) excred = 20.*(d(7) + d(8))                                      
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) excred=0d0
+      if(d(105).gt.0d0) excred=0d0
       credit = credit+excred
       dedy=0.                                                                   
       dedtx=0.
@@ -637,9 +637,9 @@ c exemption credit - nonrefundable
          endif
       elseif(law.ge.2024) then
 c tminus excludes band tops. Keep the unrounded tax base.
-         if(cents.le.wcent(tab24(1,1,law),d)) then
+         if(cents.le.tab24(1,1,law)) then
             statax=0d0
-         else if(cents.eq.wcent(tab24(1,2,law),d)) then
+         else if(cents.eq.tab24(1,2,law)) then
             rt=tab24(2,2,law)/100d0
             statax=taxinc*rt-tab24(3,2,law)
          else
@@ -720,13 +720,12 @@ c Joint Filing Credit
          else
 c The first three bands include their tops. From 2025 the
 c credit requires income strictly below $750,000.
-            cents=wcent(agiex-agimill(int(d(101)))/stflate(d),d)
+            cents=wcent(agiex-agimill(int(d(101))),d)
             do i=1,3
-               if(cents.le.wcent(crt84(1,i),d)) exit
+               if(cents.le.crt84(1,i)) exit
             enddo
             frac=crt84(2,i)
-            if(law.ge.2025.and.cents.ge.wcent(750000d0,d))
-     &         frac=0d0
+            if(law.ge.2025.and.cents.ge.750000d0) frac=0d0
             jcred=max(0.0d0,frac*statax)
          endif 
       endif 

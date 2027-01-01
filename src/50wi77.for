@@ -455,15 +455,12 @@ c agi=agi-(c(5)+capded) was before 12.09.2021
 c Wis. Stat. 71.05(1)(a)2 also adds back a gain distribution, slot
 c 18, which c(7) omits: all of the part federal AGI leaves out
 c through 1981, 2/3 in 1982 and 1/3 in 1983. That part is half
-c through federal 1977, 60% in 1978-86 and none from 1987. law87
-c omits the whole distribution in 1987-96, so put it back.
-      lawfed=int(d(101))
+c in 1977 and 60% from 1978.
       distout=0d0
       if(law.le.1985) then
         dist=max(0d0,hd(18))
-        if(lawfed.le.1986) distout=.6d0*dist
-        if(lawfed.le.1977) distout=.5d0*dist
-        if(in(lawfed,1987,1996)) agi=agi+dist
+        distout=.6d0*dist
+        if(law.eq.1977) distout=.5d0*dist
         if(law.le.1981) agi=agi+distout
         if(law.eq.1982) agi=agi+2d0*distout/3d0
         if(law.eq.1983) agi=agi+distout/3d0
@@ -502,7 +499,7 @@ c law87 already used full UI in the benefits worksheet.
                fagi = fagiwi - c(79) - agimill(int(d(101)))
                fagi = fagi + wissa(d,c,fagi,c(84))
             endif
-            if(wiretlow(d,fagi,agimax)) retded = rinc
+            if(wiretlow(fagi,agimax)) retded = rinc
             agi = agi - retded
          endif
       endif
@@ -590,7 +587,6 @@ c 2001-06, 2008 and 2012 also have tables, not used yet.
          if(law.ge.1997) then
 c Form 1 worksheet: a scholarship isn't earned income.
             earned=c(255)
-            if(d(101).lt.1987d0) earned=c(37)
             stded=min(stded,max(depmin(law),earned+depinc(law)))
          else if(law.ge.1986) then
             stded=min(stded,max(1050d0,c(37)+350d0))
@@ -693,20 +689,17 @@ c Preserve 1986 cents and avoid integer overflow in other years.
       if(law.le.1985) then                                                      
         xitded=c(30)
 c Federal nonitemizers in law79 retain gifts outside c(30).
-        if(d(254).eq.1.and.in(int(d(101)),1982,1986))
+        if(d(254).eq.1.and.law.ge.1982)
      &     xitded=xitded+giftded(d,c)
 c       if(law.le.1983)xitded=xitded+c(76)                                 
         if(law.ge.1979.and.law.le.1985) then                                    
           xitded=xitded+min(d(65),100.*txp)                                  
 c Wis. Stat. 71.02(2)(f) leaves out section 164 taxes from 1979.
-c Take out those the federal year put in c(30). c(215) has the
-c income or sales tax from 1987 and every tax, capped, from 2018.
+c Take out those in c(30).
 c A standard federal return has no property tax in d(51), but
 c hd(51) keeps it for credits.
-          taxout=c(215)
-          if(lawfed.le.1986) taxout=hd(50)+hd(52)+hd(55)
-          if(lawfed.le.2017) taxout=taxout+hd(54)+d(51)
-          if(in(lawfed,2009,2010)) taxout=taxout+hd(55)
+          taxout=hd(50)+hd(52)+hd(55)
+          taxout=taxout+hd(54)+d(51)
           xitded=max(0.d0,xitded-taxout)
         endif                                                                   
       else if(law.ge.1986) then                                                 
@@ -957,8 +950,6 @@ c Schedule EICW. Only AGI contains the dividend adjustment.
 c Apply both statutory limits before rounding in either mode.
       elseif(law.eq.1994) then
          fdiv=eicdiv()
-         if(int(d(101)).le.1986.or.int(d(101)).eq.2001.or.
-     &      int(d(101)).eq.2002) fdiv=0d0
          agi94=c(2)-fdiv
          call dolsum(d,c,law,etol,atol)
          if(ieic.gt.0.and.sep.eq.1.and.d(105).eq.0d0.and.
@@ -1099,22 +1090,15 @@ c counts the part of a net long-term gain it leaves out.
         if(law.ge.1984) wipref=wipref+wigain
 c Itemized deductions other than medical and casualty, up to AGI,
 c over 60% of AGI. None with the standard deduction. Take out the
-c medical and casualty amounts that the federal year put in c(30).
-c wischedi keeps the federal medical deduction in c(225) and AGI in
-c c(232), before it takes off a disallowed business loss. law60 has
-c the medical deduction in c(20). The casualty floor is none through
-c 1963, then $100, and from 1983 10% of AGI as well.
-c In 2009 law87 uses the larger of $500 and 10%.
+c medical and casualty amounts in c(30). The casualty floor is
+c $100, and from 1983 10% of AGI as well.
         wiout=0d0
         wioth=0d0
         if(xitded.ge.stded) then
-          wimed=c(225)
-          if(lawfed.le.1976) wimed=c(20)
-          tenth=.1d0*max(0d0,c(232))
-          casmin=0d0
-          if(lawfed.ge.1964) casmin=100d0
-          if(lawfed.ge.1983) casmin=100d0+tenth
-          if(lawfed.eq.2009) casmin=max(500d0,tenth)
+          wimed=c(230)
+          tenth=.1d0*max(0d0,c(2))
+          casmin=100d0
+          if(law.ge.1983) casmin=100d0+tenth
           wicas=max(0d0,hd(61)-casmin)
           wiout=min(xitded,wimed+wicas)
           wioth=xitded-wiout
@@ -1242,7 +1226,7 @@ c Schedule SE line 13 deducts 59.6% of OASDI and 50% of HI.
       hcare = 0.d0
 c A claimed filer has no dependents under IRC 21 and 152.
       if(in(law,2011,2021).and.hd(3).ne.2.d0.and.
-     &   .not.(d(105).gt.0.d0.and.d(101).ge.2005.d0)) then
+     &   .not.d(105).gt.0.d0) then
         hcare = min(hd(64),chexp(law)*min(2,nfedcare(hd)),
      &              earnh-seded(1))
         if(mst.eq.2) hcare = min(hcare,earns-seded(2))
@@ -1396,7 +1380,7 @@ c (IRC 86). Under option 86 retain supplied separate benefits.
             fedss = wissa(d,c,fagi,grossss)
           endif
           fagi = fagi + fedss
-          if(wiretlow(d,fagi,agimax)) wiord = wiord - rinc
+          if(wiretlow(fagi,agimax)) wiord = wiord - rinc
         endif
 c law87 includes distributions in c(5) and c(6) from 1997.
         caplss = -c(6)
@@ -1531,29 +1515,17 @@ c Report each amount from its own unrounded value after tax.
       endif
       return                                                                    
       end                                                                       
-c Federally taxable Social Security when other income is y, by the
-c rules of the federal year (IRC 86). law87 and law24 save the
-c filing threshold in c(203). law79 doesn't, so set it here. y is
-c net of the two-earner deduction, c(32), which IRC 86 adds back.
+c Federally taxable Social Security (IRC 86) when other income is
+c y. law87 and law24 save the filing threshold in c(203).
       double precision function wissa(d,c,y,ssa)
       implicit none
-      integer lawf,m,jstat
-      double precision d(255),c(255),y,ssa,base,over,slope,filing,prov
-      double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd,xndxa
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      integer lawf,m
+      double precision d(255),c(255),y,ssa,base,over,slope,prov
       wissa=0d0
       lawf=int(d(101))
-      if(lawf.lt.1984) return
       m=int(d(2))
       base=c(203)
       prov=y+.5d0*ssa
-      if(lawf.le.1986) then
-         prov=prov+c(32)
-         base=filing(jstat(m),25000d0,32000d0,25000d0,0d0)
-         if(extnd(17).ne.0d0) base=base*xndxa(lawf)/xndxa(1984)
-      endif
       call ssbenefits(lawf,m,ssa,prov,base,over,wissa,slope)
       end
 

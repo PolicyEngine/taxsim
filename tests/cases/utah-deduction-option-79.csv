@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,intrec,opt1,opt1v,opt2,opt2v,mortgage,nonprop,sage
+# 3000 x .0485 - 1150 x .06 = 76.5000.
+3,2022,45,8,20,4650,7870,0,0,0,0,0,0,0
+# 1000 is below 1150, so the worksheet exempts this filer.
+7,2022,45,1,40,40000,0,0,0,0,0,0,0,0
+# Option 51 at 2 asks to itemize. The only item is the state tax,
+# which line 14 takes out: no credit, .0485 * 40000 = 1940.
+10,2022,45,1,40,40000,0,51,2,0,0,0,0,0

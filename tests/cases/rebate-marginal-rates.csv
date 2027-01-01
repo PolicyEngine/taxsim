@@ -13,10 +13,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,scorp,pbusinc
 # Row 2: the 2021 rebate of 1,400 ends over 5,000 of AGI, 28%.
 # (22 + 28) * 1.85 = 92.50.
 2,2021,0,1,66,0,0,0,0,46000,40000,0,0,0,0,0,86,2,0,0,0,0
-# Rows 3 and 4: Rhode Island law of 2000, 26% of the 22% bracket: v41 is
-# 5.72 without the rebate. #875 and #901 corrected these.
-3,2020,40,1,40,0,0,0,58000,20000,0,0,0,0,0,0,86,2,79,-20,0,0
-4,2021,40,1,40,0,0,0,57000,20000,0,0,0,0,0,0,86,2,79,-21,0,0
 # Row 5: head of household, one child of 10, AGI 112,499.996, which is
 # 112,500.00 in cents. The next dollar bears 24%, 5% of the larger child
 # credit and 2,800/7,500 of the rebate: 24 + 5 + 37.33 = 66.33. frate

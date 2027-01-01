@@ -127,7 +127,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,mortgage,ltcg,opt1,
 # Net gain 6000 less 44% leaves 3360.
 114,2025,41,2,40,40,1,10,200000,15000,40000,10000,0,0,2,-4000,0
 115,2025,41,2,40,40,1,10,200000,15000,40000,10000,88,1,2,-4000,0
-119,2024,41,2,40,40,1,10,200000,15000,40000,10000,79,1,2,-4000,0
 # Line r: 40000 + 80000 exceeds 110000 by 10000, so add back
 # 30000 - 10000 = 20000. Tax = 1200 - 641.70 = 558.30.
 # With only 12000 property and 3000 interest, line e adds 2000

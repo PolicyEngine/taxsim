@@ -27,7 +27,7 @@ apply 2024 Delaware law to a $40,000 step. The 1971, 1972 and 1976 federal
 deductions are $40,000, $32,500 and $10,000.
 
 [NLaw](../src/nlaw.for) saves the allowed amount in `c(236)` for every
-federal year, after removing mortgage interest. Option 79 changes the state law year. Federal totals
+federal year, after removing mortgage interest. Federal totals
 `c(30)` and `c(24)` already include the allowance. [IRC §68(c)(2)](https://www.govinfo.gov/content/pkg/USCODE-2017-title26/pdf/USCODE-2017-title26-subtitleA-chap1-subchapB-partI-sec68.pdf#page=2)
 protects only the deductible amount from the overall limitation.
 

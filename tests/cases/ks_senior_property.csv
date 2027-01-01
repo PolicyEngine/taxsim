@@ -15,8 +15,6 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,stcg,pensions,proptax,mortgage
 5,2021,17,1,65,0,0,0,0,0,1200,0,0,0,2,0,0,0
 6,2021,17,1,66,0,0,0,0,0,1200,0,0,0,2,0,0,0
 7,2022,17,1,66,0,0,0,0,0,0,0,0,0,2,0,0,5000
-# State law 2022 admits 21500. K-40PT pays 900.0000.
-9,2021,17,1,66,0,0,0,0,0,1200,0,79,1,2,21500,0,0
 # K-40H's 600.0000 beats 450.0000.
 10,2022,17,1,66,0,0,0,0,0,600,0,0,0,2,0,0,0
 # Without option 88 the limit is tested to the cent. A cent above it

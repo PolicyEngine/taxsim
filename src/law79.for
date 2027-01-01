@@ -349,17 +349,9 @@ c in both the regular and minimum tax calculations.
          charni=0d0
       else
          if(lawyr.ge.1982) then
-c Retain full gifts for Delaware, D.C., Kentucky, Virginia,
-c Montana through 1986, Hawaii through 2017 and Arkansas 1987-2017.
-c Arkansas replaces the full gift even if itemization is canceled.
-            istate=int(abs(d(6)))
-            if(istate.ne.8.and.istate.ne.18.and.istate.ne.47.and.
-     &         (istate.ne.27.or..not.in(lawyr+int(extnd(79)),1977,
-     &                            1986)).and.
-     &         (istate.ne.4.or..not.in(lawyr+int(extnd(79)),1987,
-     &                            2017)).and.
-     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2018).and.
-     &         (istate.ne.9.or.lawyr+int(extnd(79)).ge.1989))
+c Retain full gifts for Delaware, D.C., Hawaii, Kentucky,
+c Montana and Virginia.
+            if(.not.any(int(abs(d(6))).eq.[8,9,12,18,27,47]))
      &         deducp=deduc
             ungift=char
             char=charni
@@ -386,7 +378,7 @@ c still links its election to federal tax.
       keepitems=lawyr.le.1982.and.capded+d(81).gt.0d0.and.
      &   (d(4).eq.-1d0.or.int(extnd(51)).eq.3).and.
      &   abs(d(6)).ne.20d0.and.
-     &   (abs(d(6)).ne.41d0.or.lawyr+int(extnd(79)).ge.1982)
+     &   (abs(d(6)).ne.41d0.or.lawyr.ge.1982)
 c Keep compulsory elections even if no regular tax is due.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
      &   .le.0d0.and..not.spitem.and.unused.eq.0d0.and.
@@ -500,10 +492,12 @@ c   Alternative computation of tax (for capital gains)
       garb2=0.
 c 1981 Schedule D lines 29-35. Assume all sales after June 9.
 c Keep the unreduced schedule tax for Form 4726 line 26.
-      if(lawyr.eq.1981.and.cgnet.gt.0.d0) then
-         cg1 = max(0.d0,taxy-.4d0*cgnet)
+c A distribution is a long-term gain here, too, after losses.
+      cgsale=cgnet+max(0d0,min(d(18),d(18)+d(70)+min(0d0,d(68))))
+      if(lawyr.eq.1981.and.cgsale.gt.0.d0) then
+         cg1 = max(0.d0,taxy-.4d0*cgsale)
          call tax79(cg1,sepret,nfile,garb,cgtx1)
-         cgtx2 = .2d0*cgnet
+         cgtx2 = .2d0*cgsale
          acgtax = .9875d0*cgtx1+cgtx2
       endif
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
@@ -1078,7 +1072,7 @@ c CSV cannot identify qualifying public pensions or disability.
          elder = 0.
       endif 
 
-c Schedule R (option 79). Through 1983 use tax after the
+c Schedule R. Through 1983 use tax after the
 c general credit. From 1984 care comes first. The CSV has ages
 c but no claim for an under-65 disability.
       eldroom=taxbc-gencr

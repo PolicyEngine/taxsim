@@ -894,14 +894,13 @@ def check_la_or_actc_ia(exe, case, results):
         batch = ",".join(row) + "\n" + ",".join(map(str, row.values())) + "\n"
         return check_report(exe, batch, checks)
 
-    # OR takes tax including AMT, subject to the cap. IA stops in
-    # 2023, even if option 79 moves only the state across that date.
+    # OR takes tax including AMT, subject to the cap. IA stops in 2023.
     for tid, deduction, taxable in (
-        (20, 1100, 27400), (21, 3000, 25500), (22, 1100, 27400),
+        (20, 1100, 27400), (21, 3000, 25500),
         (23, 1100, 27400), (24, 1300, 10700), (26, 1260, 8040),
         (28, 1200, 43960), (30, 1200, 43305),
         (100, 1950, 6300), (101, 1950, 6150), (102, 49155, 69845),
-        (103, 9936, 104614), (104, 0, 92300), (105, 0, 94100), (106, 8921, 105629),
+        (103, 9936, 104614), (104, 0, 92300),
     ):
         report(tid, [("Federal tax deduction", -2, deduction),
                      ("36. Taxable Income", -2, taxable)])
@@ -960,7 +959,9 @@ def check_la_or_actc_ia(exe, case, results):
 
     for tid, fields in {
         1: dict(v32=103602.07), 2: dict(v32=103602.10, srate=1.65),
-        3: dict(v32=103602.07), 5: dict(v32=103720.80), 6: dict(v32=103727.58),
+        # ID 6 keeps the $1,500 credit at $120,000 on Form 1040.
+        # Schedule E adds 13.59% of $300 to $103,680.01.
+        3: dict(v32=103602.07), 5: dict(v32=103720.80), 6: dict(v32=103720.78),
         15: dict(srate=1.65), 16: dict(srate=-2.76),
         60: dict(v22=450, actc=0), 61: dict(v22=750, actc=0), 62: dict(v22=750, actc=0),
         63: dict(v25=1068, actc=921), 64: dict(v25=1170, actc=819),
@@ -1425,17 +1426,6 @@ def check_wv_homestead(exe):
             raise ValueError(f"Expected no AMT and HEPTC {credit} for {row}{result}")
 
 
-def check_ne_projected_child_credit(exe):
-    # Option 79 projects $21,150 for two people to $21,784.63 and
-    # the Nebraska parent credit to $2,060.01. No child care expenses.
-    header = "taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,opt2,opt2v,idtl\n"
-    for wages, credit in ((18000, 2060.01), (21784.63, 2060.01), (21784.64, 0)):
-        batch = header + f"1,2025,28,1,40,1,4,{wages},30,1,79,1,2\n"
-        row, = run_csv(exe, batch).values()
-        if num(row, "v38") != credit:
-            raise ValueError(f"Expected Nebraska child credit {credit} for {batch}{row}")
-
-
 def check_ks_homestead(exe):
     # K-40H lines 10 and 13-15, annual sources in doc/ks-homestead.md.
     # Pensions avoid the federal EIC. Age 60 avoids the SAFESR election.
@@ -1666,20 +1656,27 @@ def check_get_children(exe):
             raise ValueError(f"Wrong upper age band in {year}")
 
 
-def check_removed_option(exe):
-    # Option 49 left one input out of the federal return. It must not be
-    # ignored silently, in a CSV file or in a web request.
+def check_removed_options(exe):
+    # Option 49 left one input out of the federal return. Option 79 gave the
+    # state another year than the federal return. Neither may be ignored
+    # silently, in a CSV file or in a web request.
     header = "taxsimid,year,state,mstat,page,pwages,opt1,opt1v,opt2,opt2v\n"
     plain = run(exe, header + "1,2024,5,1,40,50000,0,0,0,0\n")
-    if run(exe, header + "1,2024,5,1,40,50000,49,0,0,0\n") != plain:
-        raise ValueError("Option 49 with a value of 0 must change nothing")
-    message = "Option 49 was removed. Set the input to zero instead."
-    for options in ("49,11,0,0", "88,1,49,85", "49,-1,0,0"):
-        rejection(exe, header + f"1,2024,5,1,40,50000,{options}\n", message, 25)
-    request = ("taxsimid=1&year=2024&state=5&mstat=1&page=40&pwages=50000"
-               "&opt1=49&opt1v=11&idtl=5\n")
-    if message not in run(exe, request, rejection=True):
-        raise ValueError(f"A web request with option 49 must be refused by name: {request}")
+    for option, message, options, value in (
+        (49, "Option 49 was removed. Set the input to zero instead.",
+         ("49,11,0,0", "88,1,49,85", "49,-1,0,0"), 11),
+        (79, "Option 79 was removed. The last release that has it is v2026.12.08.",
+         ("79,1,0,0", "88,1,79,-7", "79,-1,0,0", "79,0.5,0,0"), 1),
+    ):
+        for zero in (f"{option},0,0,0", f"0,0,{option},0"):
+            if run(exe, header + f"1,2024,5,1,40,50000,{zero}\n") != plain:
+                raise ValueError(f"Option {option} with a value of 0 must change nothing")
+        for entry in options:
+            rejection(exe, header + f"1,2024,5,1,40,50000,{entry}\n", message, 25)
+        request = ("taxsimid=1&year=2024&state=5&mstat=1&page=40&pwages=50000"
+                   f"&opt1={option}&opt1v={value}&idtl=5\n")
+        if message not in run(exe, request, rejection=True):
+            raise ValueError(f"A web request with option {option} must be refused by name: {request}")
 
 
 def check_state_year(exe):
@@ -1688,9 +1685,6 @@ def check_state_year(exe):
     header = "taxsimid,year,state,mstat,page,pwages,idtl,statefip,opt1,opt1v\n"
     michigan = "1,2021,23,1,40,0,2,0,0,0\n"
     for request in (
-        # Option 79 must still leave a supported state year.
-        "2,1976,20,1,66,13000,2,0,79,-1",
-        "2,1977,20,1,66,13000,2,0,79,-1",
         "2,1976,5,0,40,90000,2,0,0,0",
         "2,1976,-1,0,40,90000,2,0,0,0",
         "2,1976,0,0,40,90000,2,6,0,0",
@@ -2240,8 +2234,6 @@ def check_ca_schedule_p(results):
         return dict(siitax=tax, v40=credits, v38=care, **fields)
 
     checks = {
-        "1": check(6621.06, 118, v35=18000, v36=102000),
-        "2": check(6359.29, 129, v35=18000, v36=102000),
         "3": check(671.01, 467, samt=0),
         "4": check(688.83, 485),
         "5": check(128.47, 628, samt=0),
@@ -2364,8 +2356,6 @@ def check_ca_business_loss(results):
     checks["19"] = dict(v32=182000)
     checks["28"] = dict(samt=62027.44)
     checks["29"] = dict(samt=0)
-    checks["30"] = dict(v32=65000)
-    checks["31"] = dict(v32=90000)
     check_ca_fields(results, checks, "business loss")
 
 
@@ -2529,15 +2519,6 @@ def check_ptc(exe, case):
     ptc = tuple(map(number, report.split("comnew=", 1)[1].split()[190:193]))
     if ptc != (0, 0, 0):
         raise ValueError(f"Unexpected separate filer ptcr, pptcr, rptcr {ptc}")
-
-    # Option 79 applies Rhode Island's 2000 piggyback rate to the
-    # federal return for 2014. Both rates are 26% of the federal 15%.
-    batch = ("year,state,mstat,page,pwages,transfers,idtl,opt1,opt1v\n"
-             "2014,40,1,40,35000,15000,2,79,-14\n")
-    row = next(iter(run_csv(exe, batch).values()))
-    rates = tuple(num(row, field) for field in ("frate", "srate", "v41"))
-    if rates != (15, 3.90, 3.90):
-        raise ValueError(f"Unexpected RI frate, srate, v41 {rates} for:\n{batch}")
 
 
 def check_maximum_tax_rates(exe):
@@ -3674,7 +3655,7 @@ def update_snapshots(pending):
 
 INPUT_CHECKS = (check_federal_year, check_options, check_option89, check_spouse_income,
                 check_get, check_get_children, check_standard_sentence,
-                check_state_year, check_removed_option,
+                check_state_year, check_removed_options,
                 check_dependent_counts, check_statefip, check_all_state_ficar,
                 check_verbose, check_combined_wages, check_dividend_marker)
 TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
@@ -3692,7 +3673,7 @@ TAX_CHECKS = (check_credit_counts, check_eitc, check_eitc_limits,
               check_ga_personal_exemptions, check_indiana_eic,
               check_dc_schedule_h_1978_81, check_dc_schedule_h_limits,
               check_property_tax_options, check_household_income_rates, check_ks_homestead,
-              check_wv_homestead, check_ne_projected_child_credit,
+              check_wv_homestead,
               check_dependent_additions, check_vehicle_addition)
 
 

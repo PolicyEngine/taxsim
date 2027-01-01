@@ -1,13 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,opt1,opt1v,idtl
-# M.G.L. c. 62 s. 6(h) uses the federal credit for the state year.
-# 1999 one-child maximum 2312 x 10% = 231.2000.
-1,1998,22,1,40,0,1,8,0,0,12000,79,1,2
-# 2025 wages 12000 x 34% x 40% plus 440 = 2072.0000.
-2,2010,22,1,40,0,1,8,0,0,12000,79,15,2
-# 2023 childless maximum 600 x 40% = 240.0000.
-3,2021,22,1,40,0,0,0,0,0,8000,79,2,2
-# 2025 joint, three children. 13453 x 5% - 440 - 8046 x 40% = -2985.7500.
-4,1978,22,2,65,25,3,16,1,18,27953,79,47,2
 # Same years. Repeat the 2025 calculation, then 3050 x 15% = 457.5000.
 5,2025,22,1,40,0,1,8,0,0,12000,0,0,2
 6,2010,22,1,40,0,1,8,0,0,12000,0,0,2

@@ -9,10 +9,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,pbusi
 5,2021,24,2,40,40,0,0,0,0,0,149070.65,0,1000,2,0,0,0,0
 # Remove the infant (.5) before the cap: 2 + 3 = 5 units, $1300.
 6,2023,24,2,40,40,4,.5,2,8,23,100000,0,0,2,0,0,0,0
-# 2021 input ages stay put even with 2023 state law: 2 + 1 = $780.
-7,2021,24,2,40,40,1,1,0,0,0,100000,0,0,2,79,2,0,0
-# 2023 input ages still go back two years under 2021 law: $520.
-8,2023,24,2,40,40,1,1,0,0,0,100000,0,0,2,79,-2,27,1
 # 149013.39 + 1000 - 13.39075 rounds to the limit. Next cent
 # loses $520. No step at 149070.65 (row 1).
 9,2023,24,2,40,40,0,0,0,0,0,149013.39,0,1000,2,0,0,0,0

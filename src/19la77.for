@@ -30,7 +30,7 @@ c off or its part in the AMT phase-outs. Schedule R is clean.
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
       common/amtsepa/amtadd
-      amill=agimill(int(d(101)))/stflate(d)
+      amill=agimill(int(d(101)))
       dividtax=c(100)*(off-amill)
       if(c(70).gt.0d0) then
          up=off
@@ -135,7 +135,7 @@ c From 2005 a claimed filer has no dependents (IRC 152(b)(1)).
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
 c Outside 2003-08, subtr already removes taxable benefits.
-      agi=c(2)-agimill(iyr)/stflate(d)
+      agi=c(2)-agimill(iyr)
 c Annual retirement income exemption for taxpayers 65 and over.                 
       penexc = 0.                                                               
       pencap=6000d0*d(9)
@@ -147,7 +147,7 @@ c Taxable social security benefits
       if(period) then
          agi=cleanfagi(d,c)
          if(ssi.gt.0d0)
-     &      ssi=ssi-max(0d0,c(2)-agi-agimill(iyr)/stflate(d))
+     &      ssi=ssi-max(0d0,c(2)-agi-agimill(iyr))
       endif
       subtr = ssi + penexc                                                      
 c IT-540 Schedule E uses the federal deduction before refundable
@@ -164,14 +164,13 @@ c the federal return either, so off is zero there.
       if(period.and..not.own) then
          off=careoff_la(d,c,iyr)
          elder=max(0d0,c(240)+c(53)-off)
-c In 2021 the credit is refundable and was never taken off.
-         if(iyr.ne.2021) fedtax=fedtax+off
+         fedtax=fedtax+off
       endif
       if(period) fedtax=max(0d0,fedtax-dividtax(d,c,c(2)-agi))
 c Through 2000 the regular federal tax still includes tax on
 c the marker. Remove it before deducting tax net of credits.
       if(in(iyr,1987,2000)) fedtax=max(0d0,
-     &   fedtax-c(100)*agimill(iyr)/stflate(d))
+     &   fedtax-c(100)*agimill(iyr))
       ftadd=0.d0
       if(agi.gt.0d0.and.fedtax.gt.0d0.and.subtr.gt.0d0)then
          if(subtr.le.50000.d0) then                                             
@@ -197,11 +196,7 @@ c Excess federal Itemized deductions
         else                                                                    
           nfile = 2                                                             
         endif                                                                   
-c Option 79 shifts only the Louisiana deduction percentage.
-        if(law.ge.2007) then
-           fedbas=c(3)
-           if(iyr.ge.1987) fedbas=zbrack(nfile,iyr)/sep
-        else if(law.ge.1987) then
+        if(law.ge.1987) then
            fedbas = zbrack(nfile,law)/sep                                       
         else                                                                    
            fedbas = c(3)                                                   
@@ -355,10 +350,9 @@ c Special Allowable Credit (part 4 schedule A 1980)
          fedcr=.1d0*(c(58)+c(59))
       else if(in(law,2003,2019)) then
 c R.S. 47:297(B). Count the elderly, foreign, candidate, jobs and
-c energy credits only to the extent used. Care comes first, but is
-c refundable in 2021.
+c energy credits only to the extent used. Care comes first.
          room=c(52)+c(70)
-         if(own.and.iyr.ne.2021) room=room-c(53)
+         if(own) room=room-c(53)
          used=elder+d(34)+d(35)+d(37)+d(38)
          used=max(0d0,min(room,used))
          if(form) used=wcent(used,d)
@@ -390,12 +384,9 @@ c Take the federal credit before the tax limit from 2006.
 c The federal 2021 credit was already refundable.
           if(law.ge.2006.and.iyr.ne.2021.and.sep.eq.1
      &       .and.own) then
-c Before 1987 c(53) is already unreduced. For stepped rates
-c use the whole-dollar income on the form.
-             if(iyr.ge.1987) care=c(176)
-             if(form.and.in(iyr,1982,1986))
-     &          care=c(204)*cdccrate(iyr,base,0d0)
-             if(form.and.iyr.ge.1987.and.c(73).gt.0d0)
+c For stepped rates use the whole-dollar income on the form.
+             care=c(176)
+             if(form.and.c(73).gt.0d0)
      &          care=care*cdccrate(iyr,base,0d0)/c(73)
           endif
           chcref=.5d0*care

@@ -1,1 +1,1 @@
-With option 79 pairing federal law from 2018 onward with D.C. law from 1977 through 1981 or Maryland law from 1977 through 1990, itemizers could pay too much state tax. Both states now count property tax first and remove only the income tax that fit within the federal limit.
+D.C. 1977–81 and Maryland 1977–90: a correction that only option 79 needed is gone with the option.

@@ -299,13 +299,6 @@ c table when Arkansas actually uses its standard deduction.
 c AGI                                                                           
       if(law.le.1998) then                                                      
         capgn = c(6)                                                       
-c Acts 35 of 1987 and 933 of 1989: count the full net gain
-c in c(5), before the federal long-term exclusion in c(6).
-        if(in(law,1987,1990).and.int(d(101)).lt.1987.and.
-     &     capgn.gt.0d0) capgn=c(5)
-c From 1991 the 6% ceiling applies (26-51-815(b)).
-        if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).gt.0)
-     &     capgn=d(68)+d(70)
         if(law.le.1990.and.capgn.lt.0) capgn = c(5)                        
       else if(law.ge.1999) then                                                 
         if(c(6).gt.0) then                                                 
@@ -321,17 +314,12 @@ c 2016 has 55% for a half-year and 50% for another half. I take 50%
           capgn = c(6)                                                     
         endif                                                                   
       endif                                                                     
-c Nor does it hold all of a long-term loss. The booklets allow up to
-c $3,000 of a net loss.
-      if(law.ge.1991.and.int(d(101)).lt.1987.and.c(6).le.0d0)
-     &   capgn=max(d(68)+d(70),-3000d0/sep)
 
 c Act 882 of 1991: the 6% ceiling is for a net capital gain, so a
 c long-term gain less a short-term loss (IRC 1222(11)). It is what
 c capgn holds beyond a net short-term gain. nlaw keeps that gain in
 c c(238) from 1987.
       short=c(238)
-      if(int(d(101)).lt.1987) short=max(0d0,d(68))
       gain=0d0
       if(in(law,1991,1998)) gain=max(0d0,capgn-short)
 
@@ -421,28 +409,16 @@ c A loss is a deduction too, as in argross.
           stded=twn(.1d0*agi,0.0d0,4000.d0*m/sep)
       endif                                                                     
 c Federal nonitemizer gifts. From 1998 c(81) holds a credit.
-      if(in(law,1983,1986).and.in(int(d(101)),1982,1986))
-     &   stded=stded+c(81)
+      if(in(law,1983,1986)) stded=stded+c(81)
       xitded = max(0.0d0,c(30)-d(50))                                   
-c Federal Schedule A caps property plus income or sales tax.
-c Replace that line with Arkansas property taxes before taking
-c out federal gifts.
-      if(in(law,1977,2017).and.in(int(d(101)),2018,2025))
-     &   xitded=max(0d0,c(30)-c(215)+d(51)+d(54))
-c Keep the old nonitemizer adjustment outside the replacement.
-      if(.not.early.and.d(254).eq.1d0.and.
-     &   c(26).eq.0d0.and.law.lt.1998.and.
-     &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
+c Keep the old nonitemizer adjustment.
+      if(d(254).eq.1d0.and.c(26).eq.0d0.and.in(law,1982,1986))
+     &   xitded=xitded+giftded(d,c)
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
-c income before the itemized deduction reduction. Law79 keeps
-c the full gift in c(30) but moves it to c(231) on cancellation
-c and for ordinary nonitemizers from 1982. AR3 lines 1 and 16
-c (2016) use Arkansas AGI, excluding unemployment pay.
+c income before the itemized deduction reduction. AR3 lines 1 and
+c 16 (2016) use Arkansas AGI, excluding unemployment pay.
       if(early.or.in(law,1998,2017)) then
-         fedgift=c(23)
-         if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
-     &      fedgift=c(231)
-         xitded=max(0d0,xitded-fedgift)
+         xitded=max(0d0,xitded-c(23))
      &      +argift(d,agi-armill(d),law)
       endif
 c Arkansas has not conformed to certain provisions in TCJA                      
@@ -465,10 +441,6 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
-c Subtracting federal Schedule A state tax can leave a roundoff
-c error at a tie and switch the rate table on successive passes.
-      if(in(law,1983,1986).and.d(101).ge.1998d0.and.
-     &   abs(xitded-stded).lt.1d-8) xitded=stded
       deduc = max(stded,xitded)
 c The separate state trial compares taxes in tcalc. The standard
 c table uses AGI, so its saving need not equal tax on stded.

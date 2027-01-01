@@ -769,7 +769,7 @@ c evidence of living apart.
       caeicfiler=.false.
       if(d(3).eq.2d0) return
       if(d(225).gt.0d0) then
-         caeicfiler=.not.claimedqc(d,c,stflate(d))
+         caeicfiler=.not.claimedqc(d,c)
       elseif(d(105).gt.0d0) then
          return
       else
@@ -1037,20 +1037,9 @@ c excludes qualified dividends. FTB 3526 still counts them.
       subroutine ca3526(d,c,law,divadj,fagi,phaded,xitded,reduce)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c FTB 3526 lines 4a-8, no capital gain election or carryover.
 c Item 63 and item 57 cannot both be stepped from CSV.
-      lawst=int(d(101))+int(extnd(79))
-      lawf=lawst
-      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-      flate=1d0
-      if(law.eq.2025.and.lawst.gt.2025)
-     &   flate=xndxa(lawf)/xndxa(2025)
-      iyr=int(d(101))
-      divoff=divadj/flate
-      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
-      drop=min(divoff,max(0d0,c(4)))
+      drop=min(divadj,max(0d0,c(4)))
       portfolio=c(237)+(c(4)-drop)+c(238)
       caint=min(max(0d0,d(57)),max(0d0,portfolio))
 c FTB 3526 lines 9-10 replace federal investment interest.
@@ -1103,21 +1092,13 @@ c Keep the scale of the amounts reaching each comparison separate.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /xcom/ x(55)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      lawst=int(d(101))+int(extnd(79))
-      lawf=lawst
-      if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-      flate=1d0
-      if(law.eq.2025.and.lawst.gt.2025)
-     &   flate=xndxa(lawf)/xndxa(2025)
       call cabusiness(d,c,biznet,exclude,services,bscale)
       services=services+max(0d0,d(85))+max(0d0,d(86))
 c The qualifying return in priorrebate already removed the offset,
-c as do law79 (<=1986) and law87 (2001-02).
+c as does law87 (2001-02).
       iyr=int(d(101))
-      divoff=divadj/flate
-      if(iyr.le.1986.or.iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
+      divoff=divadj
+      if(iyr.eq.2001.or.iyr.eq.2002) divoff=0d0
       div=c(4)
       if(div.ne.0d0) div=div-divoff
       fagi=c(2)
@@ -1149,15 +1130,8 @@ c No federal slot stores AGI before UI and Social Security. Use
 c the allowed components when subtracting large excluded amounts
 c or a capped loss would lose precision in the rest of income.
       agi=fagi+gift
-      if(d(101).lt.1987) then
-c Option 79 can pair newer state law with law79. Its c(8)
-c omits S corporations and 1981 c(4) includes interest.
-         agi=fagi-(d(22)+c(78)+c(79))
-         biznet=biznet+d(213)
-      else if(law.eq.2025.and.lawst.gt.2025) then
-         agi=fagi-(d(22)+c(78)+c(79))+gift
-      else if(c(78).ne.0d0.or.c(79).ne.0d0.or.d(22).ne.0d0.or.
-     &        c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
+      if(c(78).ne.0d0.or.c(79).ne.0d0.or.d(22).ne.0d0.or.
+     &   c(226).gt.0d0.or.law.eq.2019.or.law.eq.2020) then
          other=d(11)+div+d(14)+d(20)+d(23)+d(72)+c(6)
      &        +d(21)+d(24)+d(19)+d(224)-c(17)-gift
          if(c(226).gt.0d0)
@@ -1168,17 +1142,13 @@ c Schedule CA line 22 reverses line 10b only for state income.
       endif
 c R&TC 17560.5. Schedule CA 8f, Form 461 (2019) and FTB 3461
 c (2020), lines 10-16. Exclude employee pay and UI. Apply the
-c state limit once even when option 79 shifts the federal base.
+c state limit once.
       if(law.eq.2019.or.law.eq.2020) then
          allowance=merge(255000d0,259000d0,law.eq.2019)
          if(d(2).eq.2) allowance=2d0*allowance
          addback=max(0d0,-biznet-allowance)
-         if(d(101).lt.1987) then
-            agi=agi+addback
-         else
-            bus=bus-c(226)+addback
-            agi=other+bus
-         endif
+         bus=bus-c(226)+addback
+         agi=other+bus
          if(biznet.lt.-allowance) then
             bscale=abs(bus)
          else
@@ -1187,7 +1157,7 @@ c state limit once even when option 79 shifts the federal base.
       endif
       scale=gross+bscale
 c Schedule CA (540) line 27, column B. Only half the actual SE tax
-c is deductible. The federal year determines the excess deduction.
+c is deductible.
       if(iyr.eq.2011.or.iyr.eq.2012) then
          adj=c(214)-.5d0*c(175)
          agi=agi+adj
@@ -1450,13 +1420,13 @@ c R&TC 17201, 17220. Schedule CA (540) Part II, 2018 onward.
 c Combine 5a B and 5e C before the line 29 worksheet. Replace
 c federal Schedule A line 5e in c(30) with both property taxes.
 c c(215) reflects the separate-return cap and the 2025 limits.
-c Option 79 shifts only state law. Before federal 2018, Schedule
-c A lines 6-7 are already separate from line 5 in c(30).
+c Before 2018, Schedule A lines 6-7 are already separate from
+c line 5 in c(30).
 c Federal adjustments already deduct d(27) in AGI. The CSV
 c otheritem amount in d(66) is subject to the 80% limit.
 c Only mtr=57 identifies investment interest separately.
       if(d(101).ge.2018) then
-         caitem=max(0d0,c(30)-c(215)+d(51)+d(54)-c(23)+cagift(d,c))
+         caitem=max(0d0,c(30)-c(215)+d(51)+d(54)-c(23)+cagift(c))
       else
          caitem=max(0d0,c(30)-d(50))
       endif
@@ -1465,11 +1435,9 @@ c Only mtr=57 identifies investment interest separately.
 c R&TC 17201 keeps the 50% limit on gifts. Schedule CA Part II
 c lines 11-12 take back what federal law allows above half of
 c federal AGI from 2018.
-      double precision function cagift(d,c)
+      double precision function cagift(c)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      cagift=c(23)
-      if(d(101).lt.2018) return
+      dimension c(255)
       base=c(2)
       if(c(4).ne.0d0) base=base-.001d0
       cagift=min(c(23),.5d0*max(0d0,base))
@@ -1673,16 +1641,8 @@ c through $100,000. Only option 88 uses whole-dollar filed lines
 c and the printed $100 bands; default mode stays continuous.
       useband=d(105).gt.0d0.and.int(extnd(88)).gt.0
       if(useband) then
-         iyr=int(d(101))
-         lawst=iyr+int(extnd(79))
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=1d0
-         if(law.eq.2025.and.lawst.gt.2025)
-     &      flate=xndxa(lawf)/xndxa(2025)
-         divoff=.001d0/flate
-         if(c(4).eq.0d0.or.iyr.le.1986.or.iyr.eq.2001.or.
-     &      iyr.eq.2002) divoff=0d0
+         divoff=.001d0
+         if(c(4).eq.0d0) divoff=0d0
          rdiv=c(4)-divoff
          wages=abs(x(11))+abs(x(12))
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
@@ -1705,34 +1665,24 @@ c Dependent worksheet (Form 540 line 18): whole-dollar earned lines.
          rstd=min(anint(1000d0*aif(law)),
      &            max(depmin(law),rearn+depadd(law)))
 c Schedule CA income lines rounded individually before summing.
-         rgift=0d0
-         if(iyr.lt.1987) then
-            ragi=whole(agi,scale)
+         if(c(226).gt.0d0) then
+            bus=rschc+c(8)+c(226)
+            rbus=whole(bus,abs(bus))
          else
-            if(c(226).gt.0d0) then
-               bus=rschc+c(8)+c(226)
-               rbus=whole(bus,abs(bus))
-            else
-               rbus=whole(rschc,bscal)+whole(c(8),buse)
-            endif
-            rgain=abs(c(6))
-            if(c(5).ge.c(6)) then
-               rgain=0d0
-               rgain=rgain+abs(x(15))+abs(d(68)-x(15))
-               rgain=rgain+abs(x(16))+abs(d(70)-x(16))
-               if(iyr.ge.1997) rgain=rgain+abs(d(18))
-            endif
-            if(iyr.eq.2020.and.c(26).eq.0d0) then
-               rcap=300d0
-               if(d(2).eq.3.or.d(2).eq.6) rcap=150d0
-               rgift=anint(min(rcap,max(0d0,d(58))))
-            endif
-            ragi=rwage+whole(rdiv,abs(rdiv))+anint(d(14))
-     &          +anint(d(20))+anint(d(23))+anint(d(72))
-     &          +whole(c(6),rgain)+anint(d(21))+anint(d(24))
-     &          +anint(d(19))+anint(d(224))+rbus
-     &          -whole(c(17),abs(c(17)))-rgift
+            rbus=whole(rschc,bscal)+whole(c(8),buse)
          endif
+         rgain=abs(c(6))
+         if(c(5).ge.c(6)) then
+            rgain=0d0
+            rgain=rgain+abs(x(15))+abs(d(68)-x(15))
+            rgain=rgain+abs(x(16))+abs(d(70)-x(16))
+            rgain=rgain+abs(d(18))
+         endif
+         ragi=rwage+whole(rdiv,abs(rdiv))+anint(d(14))
+     &       +anint(d(20))+anint(d(23))+anint(d(72))
+     &       +whole(c(6),rgain)+anint(d(21))+anint(d(24))
+     &       +anint(d(19))+anint(d(224))+rbus
+     &       -whole(c(17),abs(c(17)))
 c Schedule CA Part II itemized lines rounded individually.
 c Use c(230) (schedmed) so medical stays separate when cded == 0.
          rmed=anint(c(230))
@@ -1752,16 +1702,10 @@ c FTB 3526 investment interest replaces federal c(236).
          else
             rchar=anint(c(23))
          endif
-         if(cagift(d,c).lt.c(23)) rchar=anint(cagift(d,c))
-         if(iyr.ge.2018) then
-            rres=c(30)-c(215)-c(230)-c(31)-c(23)
-            rscal=abs(c(30))+abs(c(215))+abs(c(230))
-     &           +abs(c(31))+abs(c(23))
-         else
-            rres=c(30)-d(50)-d(51)-d(54)-c(230)-c(31)-c(23)
-            rscal=abs(c(30))+abs(d(50))+abs(d(51))+abs(d(54))
-     &           +abs(c(230))+abs(c(31))+abs(c(23))
-         endif
+         if(cagift(c).lt.c(23)) rchar=anint(cagift(c))
+         rres=c(30)-c(215)-c(230)-c(31)-c(23)
+         rscal=abs(c(30))+abs(c(215))+abs(c(230))
+     &        +abs(c(31))+abs(c(23))
          filedit=max(0d0,rmed+rprop+rper+rdint+rchar
      &                   +whole(rres,rscal))
          rfagi=ragi+anint(d(22))+anint(c(78))+anint(c(79))
@@ -1772,7 +1716,6 @@ c FTB 3526 investment interest replaces federal c(236).
             filedit=max(0d0,filedit-rred)
          endif
          rded=max(rstd,filedit)
-         ragi=ragi+rgift
          filed=max(0d0,ragi-rded)
          useband=filed.le.100000d0
          if(useband) then
@@ -1835,13 +1778,11 @@ c FTB 3506 lines 3-6. Form 2441 expenses already reflect each
 c spouse's wages, SE profit or loss and deductible SE tax.
 c California kept its $3,000/$6,000 limits and rates in 2021.
 c Lines 7 and 9 include the top of each band, as in catax77.
-c Compare from just under half a unit below, as bandtop does, so
-c that a projected limit rounds to the same unit as the income.
       fagi=cleanfagi(d,c)
       if(int(extnd(88)).gt.0) then
-         fagi=wdollar(fagi,d)-.5001d0/stflate(d)
+         fagi=wdollar(fagi,d)
       else
-         fagi=wcent(fagi,d)-.005001d0/stflate(d)
+         fagi=wcent(fagi,d)
       endif
       child=min(c(204),3000d0*min(2,numlt(13,d)))
       if(sep.eq.2) child=0d0

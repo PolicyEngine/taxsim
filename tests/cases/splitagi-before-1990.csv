@@ -17,13 +17,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pprofinc,sprof
 # 1.5% there plus 6% of the rest less 225 gives 953.58.
 6,1989,26,2,40,40,0,1000,30000,0,0,0,0,0,0,2,0,0
 # 1990 takes 30000 x .9235 x .153 / 2 = 2119.4325 off the
-# primary alone. Option 79 changes neither federal treatment.
+# primary alone.
 7,1990,26,2,40,40,0,1000,30000,0,0,0,0,0,0,2,0,0
-8,1989,26,2,40,40,0,1000,30000,0,0,0,0,0,0,2,79,1
-10,1990,26,2,40,40,0,1000,30000,0,0,0,0,0,0,2,79,-1
-# 1989: SE tax is 30000 x .1302 = 3906. No transfer of 976.50.
-# AR 2021 has no deduction to restore. 34000 - 4400 = 29600.
-104,1989,4,2,40,40,0,4000,30000,0,0,0,0,0,0,2,79,32
 # DE: subtract 800 + 1250 each for 27950 and 1950 taxable.
 # The smaller column owes zero. 1276 + .07 x 2950 = 1482.50.
 108,1989,8,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
@@ -33,27 +28,16 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pprofinc,sprof
 # IA: allocate 3720 in ratio 30:4 and deduct 1230 each.
 # Tax on 25487.65 and 2332.35 less 40 credit gives 1471.80.
 116,1989,16,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
-# KY 1991: after 650 each, 29350 and 3350 give 1561 and
-# 70.50, less 40 = 1591.50.
-118,1989,18,2,40,40,0,4000,30000,0,0,0,0,0,0,2,79,2
-# MD 1999: lower income 1000, below the 1200 cap. Subtract
-# 1000 from 31000, leaving 30000.
-121,1989,21,2,40,40,0,1000,30000,0,0,0,0,0,0,2,79,10
 # MS: 34000 - 9500 - 3400 = 21100. No second add-back.
 125,1989,25,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
 # MT: standard deductions 2250 + 20% of 4000 = 3050.
 # 34000 - 3050 - 2400 = 28550.
 127,1989,27,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
-# VA 2004: smaller column 4000 - 800 = 3200. Adjustment
-# .0575 x 3200 - (60 + .03 x 200) = 118.
-147,1989,47,2,40,40,0,4000,30000,0,0,0,0,0,0,2,79,15
 # WV keeps the older split. By law the senior owns 4000, and
 # the tax on 26000 is 945.
 149,1989,49,2,40,66,0,4000,30000,0,0,0,0,0,0,2,0,0
 # KY 1989 already used the full shares. 34000 - 3720 = 30280.
 218,1989,18,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
-# MS 2022 allows half itself. 34000 - 1953 = 32047.
-225,1989,25,2,40,40,0,4000,30000,0,0,0,0,0,0,2,79,33
 # Wages in place of profit give the same 953.58 as row 6.
 226,1989,26,2,40,40,30000,1000,0,0,0,0,0,0,0,2,0,0
 # Both spouses pay SE tax. Split 22680 in ratio 4:30 for 1027.41.

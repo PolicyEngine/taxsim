@@ -82,8 +82,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,otherprop,
 # 41: each spouse has a business, one a loss. SE tax on 6000 is
 # 423.89, so 30000 + 6000 - 423.89 = 35576.11: 40% of 1051.19 = 420.48.
 41,2022,27,2,70,68,30000,0,-5000,6000,0,0,0,0,0,2200,2,0,88,1,0,0
-# 42: a 2024 return under the law of 2022 (option 79): 1100.32.
-42,2024,27,1,70,0,25300,0,10000,0,0,-700,0,0,0,2200,2,0,88,1,79,-2
 # 43: a dollar of alimony paid (mtr=62) lowers income of 10000 by a
 # dollar and raises the credit, 500 - .016 x 3700 = 440.80, by 1.6 cents.
 43,2015,27,1,70,0,0,0,0,0,0,0,10000,0,0,500,2,62,88,1,52,1

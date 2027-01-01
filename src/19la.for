@@ -28,7 +28,6 @@ c so the rate increment cannot turn a nonfiler into a filer.
       end
 
 c R.S. 47:101(A)(1), Act 1136 of 1997, effective Jan. 1, 1999.
-c Use the federal year even if option 79 shifts the state year.
       logical function la_base_nonfiler(d,c,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255),v(255),widage(1999:2025)
@@ -42,7 +41,7 @@ c Pub. 501 Table 1 age addition for a qualifying surviving spouse.
      & 2*1150,2*1200,3*1250,3*1300,1350,1400,1500,1550,1600/
       la_base_nonfiler=.false.
       iyr=int(d(101))
-      if(law.lt.1999.or.iyr.lt.1999.or.iyr.gt.2025) return
+      if(law.lt.1999) return
 c Pub. 501 Table 3. AMT or $400 net SE per spouse requires filing.
       if(c(70).gt.0d0.or.anint(100d0*max(c(219),c(220)))
      &   .ge.40000d0) return
@@ -112,7 +111,7 @@ c requires a dependent to exceed the applicable limit.
      & credit,chcref,chcnoref,crdref,crdnoref,statax,pent,pens
       namelist/la19b/agi,subtr,penexc,ftadd,ftadd1,ftadd2,taxinc
       namelist/la19a/taxinc,exemp,rt,taxbc
-      logical in,la_nonfiler
+      logical la_nonfiler
       dimension d(255),c(255)
       dimension xmpt(2021:last),xmpd(2021:last),xmpeld(2021:last)
       dimension tab21(2,3,2021:2024)
@@ -194,10 +193,6 @@ c the nonrefundable credits c(58), incl. the credit for other
 c dependents; the 2021 child care credit is refundable and is not in
 c line 22) plus the NIIT c(173).
          fedtax=max(0d0,c(52)+c(70)-c(58))+c(173)
-c Option 79 can pair 2021 with pre-2001 federal tax.
-         iyr=int(d(101))
-         if(in(iyr,1987,2000)) fedtax=max(0d0,
-     &      fedtax-c(100)*agimill(iyr)/stflate(d))
       else
          fedtax=0d0
       endif
@@ -227,7 +222,7 @@ c LA Schedule E limitation on federal deduction for exempt income
 c AGI
 c IT-540 removes taxable benefits in subtr. Exclude only the
 c direct dividend marker from the bracket calculation.
-      agi=c(2)-agimill(int(d(101)))/stflate(d)
+      agi=c(2)-agimill(int(d(101)))
       agi=agi-subtr+ftadd
 
 c Tax Table Income Income
@@ -252,7 +247,7 @@ c IT-540 lines 6A-6B count the filer even when claimed elsewhere.
          if(mst.eq.4) exemp=2*xmpt(law)
 c IT-540 line 6C uses federal dependents. Keep the age allowance.
          ndep=int(d(8))
-         if(d(105).gt.0d0.and.int(d(101)).ge.2005) ndep=0
+         if(d(105).gt.0d0) ndep=0
          exemp=exemp+xmpd(law)*(ndep+d(9))
          bottom=exemp
          taxable=taxinc
@@ -305,21 +300,14 @@ c Act 11 replaces exemptions with the standard deduction in 2025.
 
 c Nonrefundable Credits
 c R.S. 47:297.4 includes each limit in the band below it. IT-540
-c takes whole dollars. Round income to the return's own cent or
-c dollar and sit half a unit below it, so that a projected limit
-c rounds to the same unit.
-      flate=stflate(d)
+c takes whole dollars.
       agip=wcent(cleanfagi(d,c),d)
-      tested=agip-.005d0/flate
-      if(int(extnd(88)).gt.0) then
-         agip=wdollar(cleanfagi(d,c),d)
-         tested=agip-.5d0/flate
-      endif
-      if(tested.le.25000d0) then
+      if(int(extnd(88)).gt.0) agip=wdollar(cleanfagi(d,c),d)
+      if(agip.le.25000d0) then
          chcrnoref=0d0
-      elseif(tested.le.35000d0) then
+      elseif(agip.le.35000d0) then
          chcrnoref=.3*c(53)
-      elseif(tested.le.60000d0) then
+      elseif(agip.le.60000d0) then
          chcrnoref=.1*c(53)
       else
          chcrnoref=min(.1d0*c(53),25d0)
@@ -332,15 +320,12 @@ c Earned Income
       earncr=.05*c(59)
 
 c Child Care
-      if(tested.le.25000d0) then
+      if(agip.le.25000d0) then
          iyr=int(d(101))
 c R.S. 47:297.4: half of the federal credit before its tax limit.
 c A federal 2021 return has no such limit.
          if(iyr.eq.2021) then
             chcref=.5d0*c(53)
-         elseif(iyr.lt.2003) then
-c Earlier federal years used a different pre-limit schedule.
-            chcref=.5d0*c(176)
          else
 c Form 2441 expenses already reflect both spouses' earnings.
 c Step the rate on the form and keep default smoothing.
@@ -680,7 +665,7 @@ c Option 86 supplies fixed benefits on separate returns.
      &+ prent*abs(max(d(73),-25000.0d0/sepret))/(50000.0d0/sepret)           
       agix = max(0.0d0,agi)               
       call phasebase(d,lawyr,phagi,agitol,phss)
-      stepagi=stepcent(phagi)
+      stepagi=stepincome(d,phagi,phss)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
 c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
       if(in(lawyr,2025,2028).and.sepret.ne.2) then
@@ -840,19 +825,6 @@ c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
         if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
         sesst=(sessth+sesstw)/2d0
-c Option 79 can select Iowa 2019-22. As in law87, exclude each
-c owner's phased-out profession and restore disallowed losses
-c only to the extent the activity qualifies after phaseout.
-        c198=perc*(d(212)-sessth/2d0)
-        c199=perc*(d(215)-sesstw/2d0)
-        if(eblshare.gt.0d0) then
-           sloss=0d0
-           if(extnd(86).le.0d0) sloss=max(0d0,-d(213))/2d0
-           c198=c198-eblshare*(sloss+max(0d0,d(216)-d(17))
-     &          +max(0d0,-d(211))+(1d0-perc)*max(0d0,-d(212)))
-           c199=c199-eblshare*(sloss+max(0d0,-d(216))
-     &          +max(0d0,-d(214))+(1d0-perc)*max(0d0,-d(215)))
-        endif
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))
@@ -1143,7 +1115,7 @@ c Form 2441 lines 4-8. Step the primary wage and AGI together.
       child=max(0d0,min(child,careinc))
       if(int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,stepagi,agitol)
-         chrup=cdccrate(lawyr,stepcent(phagi+dagidw),agitol)
+         chrup=cdccrate(lawyr,anint(stepagi+dagidw),agitol)
       else
 c The default also steps line 8. Allow for roundoff when
 c several income sources add to an exact threshold.
@@ -1364,8 +1336,8 @@ c total non-refundable credits
       chcrbc = chcr                                                             
       avail = taxbc+almtax                                                             
       chcr = min(chcr,avail)  
-c Schedule R for option 79. Schedule 3 lines 1 and 2 precede
-c the credit. There is no Form 8978 amount in the inputs.
+c Schedule R. Schedule 3 lines 1 and 2 precede the credit. There
+c is no Form 8978 amount in the inputs.
       eldallow=eldschr(d,lawyr,phagi,phss,avail-d(34)-chcr)
       avail = max(0.0d0,avail - chcr - elder - d(34))                      
       chcr=max(0d0,chcr)

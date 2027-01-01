@@ -1,9 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,scorp,stcg,ltcg,mortgage,proptax,childcare,idtl,opt1,opt1v,opt2,opt2v
-# D.C. 2026 beside federal 2025. 751 + 750 is over the separate
-# filer's loss limit of 1500. 108601 - 1500 - 15000 = 92101 is
-# over the 92100 of Schedule ELC, so no child care credit.
-1,2025,9,6,35,0,1,2,108601,0,-750.50,-749.50,0,0,3000,2,79,1,88,1
-2,2025,9,6,35,0,1,2,108601,0,-751,-750,0,0,3000,2,79,1,88,1
 # Vermont 2024: federal taxable income 33999 - 24800 - 200 = 8999,
 # 40% of it is 3600. 33999 - 3600 - 7400 - 5100 = 17899.
 # .0335 * 17850 = 597.9750 -> 598.

@@ -593,7 +593,7 @@ c wages, times the state's percentage.
          enddo
          statax=rate(law)*fedtax
          rt=rate(law)*sharerate(shares,step)
-         tol=nebasetol(d,c)
+         tol=nebasetol(c)
       else                                                                      
          published=in(law,2015,2021).or.law.eq.2023
          fagi=c(2)
@@ -647,7 +647,7 @@ c effect. Restore their share here. The benefits of 2015-21 are
 c clean already, and nefedcap adjusts its own copy.
          if(law.eq.2023.and.c(79).gt.0d0) then
             ssdec=agidec+ssaded-d(22)
-            offset=c(2)-fagi-agimill(int(d(101)))/stflate(d)
+            offset=c(2)-fagi-agimill(int(d(101)))
             agi=agi+offset*(ssdec/c(79))
          endif
          if(law.eq.1987) then
@@ -679,28 +679,19 @@ c aged and dependent filers. Follow law87 for surviving spouses.
                if(x(4).eq.5d0) mst=2
             endif
             stded=filing(mst,2530.,3740.,2530.,1870.)
-         elseif(law.le.2017.and.int(extnd(79)).ne.0) then
-c 77-2716.01 and IRC 63. Use the Nebraska year's federal
-c worksheet even when the federal return itemizes. Separate
-c filers keep the amount of their filing status (1040N, line 6).
-            stded=stdmo(d,c,law,sep)
-c Nebraska doesn't count the federal property tax of 2008-09.
-            if(in(law,2008,2009)) stded=stded
-     &         -min(max(0d0,d51),max(1d0,d(7))*500d0)
          else
 c 77-2716.01, Form 1040N lines 6 and 10. The property and vehicle
 c taxes on federal Schedule L don't count. Federal itemizers get
 c the greater of the standard and itemized amounts. The itemized
 c trial clears c(3), so take the federal amount, with age and
-c blindness and any dependent limit, from c(244). Federal years
-c without it leave c(3) whole.
+c blindness and any dependent limit, from c(244).
             stded=c(3)-c(242)-c(243)
             if((c(26).gt.0d0.or.c(3).le.0d0).and.c(244).gt.0d0)
      &         stded=c(244)
          endif
 c From 2003 the law allows the smaller of the federal amount and
 c the state's own. From 2018 only a dependent's federal amount is
-c smaller, except with option 79.
+c smaller.
          if(law.ge.2003) then
             own=st(nfile,law)/sep+addst(nfile,law)*nblind
             stded=min(stded,own)
@@ -721,8 +712,7 @@ c and gambling losses and investment interest are protected.
                sttax=min(d(50),c(215))
 c Elected sales tax isn't an income tax.
                if(c(208).gt.0d0.or.c(215).gt.c(217)) sttax=0d0
-               prot=c(20)+c(236)
-               if(in(int(d(101)),1991,2017)) prot=c(30)-c(35)
+               prot=c(30)-c(35)
                dis=max(0d0,c(30)-prot-sttax)
                gifts=min(c(23),dis)
                if(law.ge.1995) then
@@ -1094,14 +1084,12 @@ c Option 88 steps both percentages. Otherwise interpolate.
          units=phaseunits(careagi,22000d0,1000d0,tol)
          frac2=(100d0-10d0*units)/100d0
          if(refund) then
-c c(204) keeps federal eligibility and expenses under options
-c 49 and 79. Apply option 57 before the federal tax limit.
+c c(204) has the federal qualifying expenses. Apply option 57
+c before the federal tax limit.
             fedyr=int(d(101))
             frac1=cdccrate(fedyr,careagi,tol)
-            if(fedyr.le.1981) frac1=.2d0
             fedcare=frac1*c(204)
-            if(fedyr.ge.1987)
-     &         fedcare=fedcare*max(0d0,1d0-extnd(57))
+            fedcare=fedcare*max(0d0,1d0-extnd(57))
             chcref=fedcare*frac2
          endif
       elseif(law.ge.2024) then
@@ -1136,12 +1124,12 @@ c Alternative Minimum Tax Eliminated 2014+
       amt = 0.                                                                  
 c Through 1986 nebase already compares the two gross taxes.
 c RR 22-97-1 line 27, RR 22-05-1 and 22-10-4 line 34.
-c Option 79 keeps the federal year's schedules. Preserve the
+c Preserve the
 c federal return for the liability ceiling and later passes.
       if(in(law,1987,2013)) then
          fedyr=int(d(101))
          extra=c(70)
-         if(in(fedyr,1987,2023).and.extnd(50).le.0d0) then
+         if(extnd(50).le.0d0) then
             saved=federal
             fd=d
             tableinc=taxinc
@@ -1167,8 +1155,7 @@ c 2006 a Nebraska Earned Income Credit - refundable
 c LB773 sec. 5. Exempt only at zero federal liability. The
 c dividend marker can create both regular tax and AMT.
 c divinc includes the rise in taxable Social Security.
-c With option 79, AMT on the marker is at most
-c 1.85 x $.001 x 28% = $.000518. A real cent of wages
+c AMT on the marker is below $.001. A real cent of wages
 c adds at least $.0021 at the lowest AMT rate of 21%.
          fedlim=nefedtax(d,c)
          if(fedlim.le.0d0.or.
@@ -1194,7 +1181,7 @@ c Sec. 77-2715(1), 1983 Form 1040N lines 15-16. Use the elected
 c federal tax before credits. c(77) can undo income averaging,
 c maximum tax on earnings or the alternative tax on gains.
       implicit double precision(a-h,o-z)
-      logical in,uses79
+      logical in
       integer fedyr
       double precision nebasetol
       dimension d(255),c(255)
@@ -1205,13 +1192,10 @@ c Form 6251, 1979-81. Tax before credits.
       sep=1d0
       if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2d0
       fedtax=c(52)
-c Option 79 shifts state law only. Other federal routines use
-c the saved law79 slots for different amounts.
       fedyr=int(d(101))
-      uses79=in(fedyr,1977,1986)
-      tol=nebasetol(d,c)
+      tol=nebasetol(c)
 c Reverse only the 1981 rate reduction from IRC 6428 (saved in c(143)).
-      if(uses79.and.fedyr.eq.1981) fedtax=fedtax+c(143)
+      if(fedyr.eq.1981) fedtax=fedtax+c(143)
 c IRC 56(b), 58(h). No prior income to absorb a loss. Only
 c preferences above the shortfall in unfloored taxable income
 c can benefit this return. Form 4625 lines 1a, 1k and 8-16.
@@ -1225,44 +1209,33 @@ c RR 22-10-4 p. 2. With no sec. 77-2716 adjustments, compare
 c tentative minimum tax with pre-credit regular plus add-on.
 c c(70) is net of credits. law79 saves gross tax in c(146).
          fedtax=fedtax+c(63)
-         if(uses79) then
-            tentative=c(146)
+         tentative=c(146)
 c Recompute 1979-82 AMT bands with full state tolerance for ties.
-            if(in(fedyr,1979,1981).and.c(142).gt.0d0) then
-               amti=c(69)
-               tentative=gross79(amti)
+         if(in(fedyr,1979,1981).and.c(142).gt.0d0) then
+            amti=c(69)
+            tentative=gross79(amti)
 c ERTA sec. 102 and PL 97-448 sec. 101(aa). A binding
 c ceiling limits the gain to AMTI.
-               if(fedyr.eq.1981.and.c(7).gt.0d0) then
-                  gain=c(7)/.6d0
-                  ceiling=gross79(amti-gain)+.2d0*min(gain,amti)
-                  if(ceiling.le.tentative+tol)
-     &               tentative=min(ceiling,tentative)
-               endif
+            if(fedyr.eq.1981.and.c(7).gt.0d0) then
+               gain=c(7)/.6d0
+               ceiling=gross79(amti-gain)+.2d0*min(gain,amti)
+               if(ceiling.le.tentative+tol)
+     &            tentative=min(ceiling,tentative)
             endif
-            if(tentative.gt.fedtax+tol) fedtax=tentative
-         else
-            tentative=c(52)-c(58)+c(63)+c(70)
-            if(c(70).gt.0d0.and.tentative.gt.fedtax+tol)
-     &         fedtax=tentative
          endif
+         if(tentative.gt.fedtax+tol) fedtax=tentative
       endif
 c LB273 (1985) secs. 49, 71. Form 1040N line 6 includes IRA tax.
       if(law.ge.1985) fedtax=fedtax+d(42)
       nebase=fedtax
       end
 
-      double precision function nebasetol(d,c)
+      double precision function nebasetol(c)
 c Roundoff in that base. From the full federal input scale, in case
 c large inputs cancel.
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      logical in
-      if(in(int(d(101)),1977,1986)) then
-         scale=c(166)+abs(c(169))+abs(c(24))+abs(c(80))+abs(c(83))
-     &       +abs(c(3))+abs(c(7))+abs(c(35))+abs(c(69))
-      else
-         scale=abs(c(2))+abs(c(24))+abs(c(52))+abs(c(70))
-      endif
+      dimension c(255)
+      scale=c(166)+abs(c(169))+abs(c(24))+abs(c(80))+abs(c(83))
+     &    +abs(c(3))+abs(c(7))+abs(c(35))+abs(c(69))
       nebasetol=64d0*epsilon(1d0)*max(scale,1d0)
       end

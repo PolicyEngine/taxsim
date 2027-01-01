@@ -6,7 +6,7 @@ c and with it what the dividend added there.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       scown=c(2)-cleanfagi(d,c)
-      if(law.ge.1984) scown=agimill(int(d(101)))/stflate(d)
+      if(law.ge.1984) scown=agimill(int(d(101)))
       end
 
       subroutine sctax(d,c,statax,law)
@@ -44,8 +44,7 @@ c the base (IL 93-18).
       if(law.lt.1995) return
       fedyr=int(d(101))
       mst=mstsurv(int(d(2)))
-      if(law.eq.2025.and.fedyr.ge.2025)
-     &   stdobbb=filing(mst,750.,1500.,1125.,750.)
+      if(law.eq.2025) stdobbb=filing(mst,750.,1500.,1125.,750.)
       if(c(26).eq.0d0) return
 
 c Section 12-6-1130(2). The itemized trial can zero c(3).
@@ -53,13 +52,12 @@ c c(177) retains the federal standard deduction including age.
       fsded=c(177)
       if(sep.eq.2) fsded=0d0
       prop=d(51)+d(54)
-      paid=max(0d0,d(50))
       if(fedyr.ge.2018) then
-c Schedule A line 5e already applies the federal year's cap
+c Schedule A line 5e already applies the federal cap
 c and phaseout. Property uses the available room first.
 c The larger of income and sales tax is added back.
          paid=max(0d0,c(215)-prop)
-      elseif(fedyr.ge.1987) then
+      else
          paid=max(0d0,c(215))
 c The worksheets of 2013-17 take Schedule A before the federal
 c limit: the whole tax and the whole total.
@@ -69,15 +67,14 @@ c limit: the whole tax and the whole total.
 c The law names elected sales tax only since 2005 Act 145.
       if(law.lt.2004.and.c(208).gt.0d0) paid=0d0
       gross=c(24)
-      if(law.ge.2013.and.law.le.2017.and.fedyr.le.2017)
-     &   gross=c(24)+c(34)
+      if(law.ge.2013.and.law.le.2017) gross=c(24)+c(34)
       excess=max(0d0,gross-fsded)
       stdobbb=0d0
       tx=min(paid,excess)
 c IL 26-4 item 6, SC1040 lines e and r. Restore only property
 c deducted above the 2024 cap, net of unused deductions. The
 c senior deduction c(221) counts: sctax22 adds it back whole.
-      if(law.eq.2025.and.fedyr.ge.2025)
+      if(law.eq.2025)
      &   tx=tx+max(0d0,min(prop,c(215))-10000d0/sep
      &             -max(0d0,c(24)+c(221)-c(2)))
       end subroutine scmods
@@ -232,7 +229,6 @@ c
      & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c AGI                                                                           
       if(law.le.1984) then                                                      
-c The exclusion to add back is the federal year's.
         agi=c(2)+divexc(d,c,int(d(101)))+max(0.0d0,d(82)-
      &    c(78))
         call sccg(cg,d)        
@@ -362,19 +358,13 @@ c Keep the earlier itemization and phaseout rules through 1994.
         if(law.lt.1995.and.c(26).gt.0d0) then
           tx=d(50)
           if(law.ge.1991) then
-c c(34) is the federal year's reduction, zero below its limit. With
-c option 79 that limit isn't the state year's.
+c c(34) is the federal reduction, zero below its limit.
             if((sep.eq.2.or.c(2).gt.phas92).and.c(30).gt.0)
      &        tx=d(50)-c(34)*d(50)/c(30)
 c Separate itemizers have no standard deduction on the worksheet.
             fsded=c(177)
             if(sep.eq.2) fsded=0d0
             tx=min(tx,max(0d0,c(24)-fsded))
-c From 2018 Schedule A line 5e caps the tax. Property goes first.
-            if(sep.eq.2.and.int(d(101)).ge.2018) then
-               prop=d(51)+d(54)
-               tx=min(tx,max(0d0,c(215)-prop))
-            endif
           endif
 c An elected sales tax stays deducted (Code 12-7-430(d)(1)).
           if(c(208).gt.0d0) tx=0d0
@@ -390,13 +380,10 @@ c a federal law change not adopted by South Carolina
 c       if(law.ge.2008.and.d(51).gt.0)add = min(500*d(7),d(51))        
 c SC Phase-out Adjustment                                                       
         adjust = 0.d0                                                           
-c The exemption is the federal year's, as in c(83). A federal year
-c without a phaseout has nothing to give back. South Carolina
-c refused the federal phaseouts from 2013 (Act 10 of 2013). The
-c code of 1987-90 adopted federal law from before they began.
+c South Carolina refused the federal phaseouts from 2013 (Act 10
+c of 2013).
         ify=int(d(101))
-        if((in(law,1987,1990).or.in(law,2013,2017)).and.
-     &     in(ify,1991,2017).and.c(26).gt.0.d0) then
+        if(in(law,2013,2017).and.c(26).gt.0.d0) then
 c The state's SC1040 worksheets of 2014, 2016 and 2017 include
 c separate filers here. With option 14 at 1, leave federal
 c personal exemptions out of worksheet line 4.
@@ -406,8 +393,8 @@ c personal exemptions out of worksheet line 4.
            adjust =  max(0.0d0,xl4 - xl7)
 c Section 12-6-50(17) also applies without Schedule A. It names
 c joint returns, surviving spouses, heads and the unmarried, but
-c not separate filers. The limits are those of the state year.
-        elseif(in(law,2013,2017).and.in(ify,1991,2017)
+c not separate filers.
+        elseif(in(law,2013,2017)
      &         .and.sep.eq.1.and.extnd(14).ne.1d0
      &         .and.c(39).gt.0d0) then
            xl4=phase1(law)
@@ -424,7 +411,7 @@ c Option 85 can remove exemptions before the federal phaseout.
 c From 2018 SC1040 line w allows one exemption per dependent.
         exemp = 0.d0            
 c Section 12-6-1160 phases in a second exemption for each
-c child under six. Option 79 selects the state year's amount.
+c child under six.
 c From 2005 a filer whom someone else can claim has no dependents
 c (IRC 152(b)(1)).
         if(.not.(d(105).gt.0d0.and.ify.ge.2005)) then
@@ -706,10 +693,10 @@ c deduction that person claims under (A), not the couple's total
         endif                                                                   
       endif 
  
-c IRC 152(b)(1) uses the federal year even with option 79.
+c IRC 152(b)(1): a dependent cannot claim dependents.
       exemp=0d0
       child6x=0d0
-      if(.not.(d(105).gt.0d0.and.int(d(101)).ge.2005)) then
+      if(.not.d(105).gt.0d0) then
          child6x=child6a(law)*ndeplt(6,d)
          exemp=xmp(law)*d(8)
       endif
@@ -734,7 +721,7 @@ c counts it when it compares the two.
       roundsc=int(extnd(88)).le.0.or.c(26).eq.0d0.or.tx.gt.0d0.or.
      &        c(24).ge.c(177).or.
      &        int(extnd(51)).eq.2.or.
-     &        (law.eq.2025.and.int(d(101)).ge.2025.and.
+     &        (law.eq.2025.and.
      &         sep.eq.1.and.wcent(c(24),d).lt.c(177))
       if(roundsc) then
          taxinc=max(0d0,taxinc-scown(d,c,law))

@@ -1,1 +1,1 @@
-Montana 2024–2025: Option 79 used the federal year's standard deduction, overstating tax when that deduction was too small and understating it when it was too large. Montana now uses its own year's amounts, including age, blindness and dependent adjustments.
+Montana 2024 and 2025: a correction that only option 79 needed is gone with the option.

@@ -29,12 +29,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pui,sui,pensions,i
 # Schedule SE line 13 returns to half the tax outside 2011-12.
 1020,2010,18,2,40,40,0,5000,100000,0,0,0,0,2,0,0
 1320,2013,18,2,40,40,0,5000,100000,0,0,0,0,2,0,0
-# Option 79 shifts the state year across each boundary in both
-# directions. The federal year still determines the SE deduction.
-1030,2010,21,2,40,40,60000,1000,60000,0,0,0,0,2,79,1
-1130,2011,21,2,40,40,60000,1000,60000,0,0,0,0,2,79,-1
-1230,2012,21,2,40,40,60000,1000,60000,0,0,0,0,2,79,1
-1330,2013,21,2,40,40,60000,1000,60000,0,0,0,0,2,79,-1
 # Option 87 overrides SE tax but law87 still deducts Schedule SE
 # line 13 in these two years.
 1140,2011,21,2,40,40,60000,1000,60000,0,0,0,0,2,87,1

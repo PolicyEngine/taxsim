@@ -28,5 +28,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,dividends,intrec,stcg
 # Table taxes 586 and 781. 20% of 4080 covers only 781 - 110.
 # The smaller balance is 586 - 550 = 36.
 12,2023,8,2,41,39,20000,24000,0,0,0,0,0,0,0,4,14,13,11,7,2,88,1
-# Row 2 with federal 2020. Only 9198.13 entered AGI. Same 2449.69.
-13,2020,8,2,45,45,54476.19,5699.05,0,0,3716.77,0,0,0,19398.13,0,0,0,0,0,2,79,1

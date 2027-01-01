@@ -1,1 +1,1 @@
-With option 79, a federal year before 1987 passes the itemized deduction for state income tax to the state calculation.
+Federal before 1987: a correction that only option 79 needed is gone with the option.

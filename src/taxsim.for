@@ -400,7 +400,7 @@ c Option 30 leaves only the base pass.
          call arcalc(data,lawyr)
 c Marginal passes keep this answer (see claimedqc).
          qcheld=.false.
-         qcbase=claimedqc(data,comnew,1d0)
+         qcbase=claimedqc(data,comnew)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)
@@ -416,7 +416,7 @@ c Marginal passes keep this answer (see claimedqc).
             d(i) = comnew(i)
 8        continue
 c Through 2013 D.C. reports Schedule H household gross income.
-         dchouse=istate.eq.9.and.lawyr+int(extnd(79)).le.2013
+         dchouse=istate.eq.9.and.lawyr.le.2013
      &           .and.data(2).ne.0
          if(.not.dchouse) s(1) = dat159
          do 9 i=1,25
@@ -500,7 +500,7 @@ c care credit can put the unrounded tax just below half a cent.
                   melect=1
                   call nlaw(itemin,lawyr)
                   melect=0
-                  call statax(itemin,lawyr+int(extnd(79)),comnew)
+                  call statax(itemin,lawyr,comnew)
                   if(d(26).gt.0d0) then
                      fbase=comnew(1)
                      if(.not.qbiout) sbase=comnew(74)
@@ -523,8 +523,8 @@ c care credit can put the unrounded tax just below half a cent.
          if(isexe) then
 c Clean the saved Oregon return after the marginal passes.
 c The federal amounts here are still in nominal dollars.
-           if(istate.eq.38.and.lawyr+int(extnd(79)).ge.2008) then
-              base=fagibase(data,d,1d0)
+           if(istate.eq.38.and.lawyr.ge.2008) then
+              base=fagibase(data,d)
               bump=d(2)-base
               d(2)=orprint(base)
               d(29)=orprint(max(0d0,d(29)-bump))
@@ -544,16 +544,15 @@ c Subtracting two nearly equal taxes loses digits in the rate.
            endif
 c Preserve half-cent ties exposed by removing the dividend
 c marker. Only adjust display values after both tax passes.
-           lawst=lawyr+int(extnd(79))
            if(agimill(lawyr).gt.0d0.and..not.qbiout.and.
-     &        ((istate.eq.19.and.(lawst.lt.2003.or.
-     &          (lawst.gt.2008.and.lawst.le.2021).or.
-     &          lawst.ge.2025)).or.
-     &         (istate.eq.33.and.lawst.ge.1983.and.
-     &          (lawst.lt.2022.or.data(105).le.0d0)).or.
-     &         (istate.eq.34.and.lawst.ge.1989.and.
-     &          lawst.le.2015).or.
-     &         (istate.eq.45.and.lawst.ge.2021))) then
+     &        ((istate.eq.19.and.(lawyr.lt.2003.or.
+     &          (lawyr.gt.2008.and.lawyr.le.2021).or.
+     &          lawyr.ge.2025)).or.
+     &         (istate.eq.33.and.lawyr.ge.1983.and.
+     &          (lawyr.lt.2022.or.data(105).le.0d0)).or.
+     &         (istate.eq.34.and.lawyr.ge.1989.and.
+     &          lawyr.le.2015).or.
+     &         (istate.eq.45.and.lawyr.ge.2021))) then
               t(7)=orprint(t(7))
               t(13)=orprint(t(13))
               if(sold.gt.0d0) sold=rndup(sold)

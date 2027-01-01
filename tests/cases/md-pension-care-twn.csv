@@ -62,11 +62,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pen
 38,2003,21,1,35,0,1,7,0,0,0,70000,0,0,0,0,0,3000,2,0,0,0,0,0
 # A negative expense step in law79 cannot make the subtraction negative.
 39,1986,21,1,35,0,1,7,0,20000,0,0,0,0,0,0,0,0,2,64,52,-100,0,0
-# Option 79 changes Maryland's cap while retaining the actual federal
-# expense. Both directions give $2,000 in 40-41 and $2,400 in 42-43.
-40,1981,21,1,35,0,1,7,0,0,0,20000,0,0,0,0,0,3000,2,0,79,1,0,0
-41,1982,21,1,35,0,1,7,0,0,0,20000,0,0,0,0,0,3000,2,0,79,-1,0,0
-42,2002,21,1,35,0,1,7,0,0,0,70000,0,0,0,0,0,3000,2,0,79,1,0,0
-43,2003,21,1,35,0,1,7,0,0,0,70000,0,0,0,0,0,3000,2,0,79,-1,0,0
-# ARPA federal expenses are capped at $3,000 under 2022 Maryland law.
-44,2021,21,1,35,0,1,7,0,0,0,60000,0,0,0,0,0,8000,2,0,79,1,0,0

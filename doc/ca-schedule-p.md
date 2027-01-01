@@ -7,8 +7,7 @@ deductions, even when regular taxable income is zero
 ([Schedule P line 15](https://www.ftb.ca.gov/forms/2018/18-540P-instructions.html)).
 Use the original surviving spouse status for Schedule P. For regular
 tax the [annual booklets](#regular-tax-and-itemized-deductions)
-identify the years verified for Schedule Y. The law year matters
-when option 79 shifts state law.
+identify the years verified for Schedule Y.
 The function returns tentative minimum tax (TMT) before credits.
 
 1. For a separate return, add 25% of AMTI above the line 21 threshold,

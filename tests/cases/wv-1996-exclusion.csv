@@ -25,9 +25,6 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,nonprop,idtl
 # Whole dollars: 10000.49 qualifies, 10000.50 does not.
 14,1996,49,1,40,0,0,10000.49,0,0,0,0,2,88,1
 15,1996,49,1,40,0,0,10000.50,0,0,0,0,2,88,1
-# Select WV 1996 from 1995 (60), then WV 1995 from 1996 (180).
-16,1995,49,1,40,0,0,8000,0,0,0,0,2,79,1
-17,1996,49,1,40,0,0,8000,0,0,0,0,2,79,-1
 # 18-20: half of self-employment tax is 1412.955, so 20000 - 1412.955 - 8587.04 = 10000.005, which
 # rounds to 10000.01: over the limit. 3% x 8000.005 = 240. A cent less of income gets half: 90.
 # Separate: 5000.005 rounds to 5000.01, 3% x 3000.005 = 90.

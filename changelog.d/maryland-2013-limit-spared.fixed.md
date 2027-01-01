@@ -1,1 +1,1 @@
-Maryland 2013 with option 79 and a federal year before 1991 or from 2018: the marginal rate on a joint return with a high income was wrong for medical expenses, investment interest and casualty losses, because the 80% limit counted them. The limit now excludes those deductions.
+Maryland 2013, joint returns: a correction that only option 79 needed is gone with the option.

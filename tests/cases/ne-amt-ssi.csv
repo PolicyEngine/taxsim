@@ -12,6 +12,3 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,proptax,opt1,opt1v,idtl
 3,1992,28,1,70,0,27000,8000,27700.01,0,0,2
 4,1992,28,1,70,0,26999.99,8000,27700.01,0,0,2
 5,1992,28,1,70,0,27000.01,8000,27700.01,0,0,2
-# Federal 1994, Nebraska 1992. AMTI = exemption = 33750.0000.
-# .001 x .26 = .00026 is all marker. Nebraska tax = 0.0000.
-6,1994,28,1,35,0,33750,0,32000,79,-2,2

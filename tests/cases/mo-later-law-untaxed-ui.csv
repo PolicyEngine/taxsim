@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pui,sui,idtl,opt1,opt1v
-# Federal 1980 with Missouri law of 2022 and 2023: pay that federal income leaves out isn't a spouse's income. Each pair is equal.
-1,1980,26,2,40,40,0,3000,18000,0,729,0,2,79,42
-2,1980,26,2,40,40,0,3000,18000,0,0,0,2,79,42
-3,1980,26,2,40,40,0,3000,18000,0,729,0,2,79,43
-4,1980,26,2,40,40,0,3000,18000,0,0,0,2,79,43

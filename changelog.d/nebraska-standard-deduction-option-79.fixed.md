@@ -1,1 +1,1 @@
-Nebraska, 1988–2002: Option 79 now uses the state year’s standard deduction. Using a later federal year could give filers too large a deduction and too little tax, and an earlier year could do the reverse.
+Nebraska 1988–2002: a correction that only option 79 needed is gone with the option.

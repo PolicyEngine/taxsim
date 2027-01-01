@@ -1,1 +1,1 @@
-D.C.: option 79 overstated tax for itemizers pairing 1982–1988 D.C. law with federal years from 2018 by removing deductible sales tax as if it were income tax.
+D.C. 1982–88, sales tax: a correction that only option 79 needed is gone with the option.

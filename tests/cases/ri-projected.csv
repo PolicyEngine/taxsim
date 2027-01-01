@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,sage,pwages,ssemp,nonprop,proptax,opt1,opt1v,opt2,opt2v,idtl
-# 445 x .9235 = 410.9575 exceeds 400. Deduct 7.65% of 410.9575.
-# 42760.46 + 445 + 30 less that deduction is 43204.02.
-# Project by 3.10173 x 1.03 / 3.01137. The limit is 43210.72.
-# 4000 - 6% of income exceeds the projected cap of 742.63.
-23,2024,40,2,70,68,42760.46,445,30,4000,79,3,88,1,2

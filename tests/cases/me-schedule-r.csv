@@ -14,8 +14,6 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,stcg,ltcg,mortgage,proptax,dep
 15,2015,20,1,66,0,10000,0,0,7300,0,1044,0,0,0,0,0,0,2,0,0,0
 # 2015 Maine PTFC p.2 and Schedule R. Standard gives $0 federal and $9.75 - $59 = -$49.25 Maine.
 16,2015,20,1,66,0,6200,0,0,11000,0,1150,0,0,0,0,0,0,2,0,0,0
-# 2024 Schedule R, 2012 Maine Schedule A line 4. $22.50 allowed, $4.50 Maine credit, tax $180.75.
-79,2024,20,1,66,0,17200,0,0,0,0,0,0,0,0,0,79,-12,2,0,0,0
 # 2004 Form 2441 and Schedule R. At 34% care $75 fits. Maine 3.5%. Default smooths care.
 4,2004,20,1,66,0,13500,0,0,3000,0,0,1,5,66,0,0,0,2,0,0,0
 # IRC 63(e), 2004 R and 36 MRSA 5125. Itemizing leaves $0 Maine, as on #346.
@@ -26,10 +24,6 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,stcg,ltcg,mortgage,proptax,dep
 1,2012,20,1,66,0,0,0,0,13500,0,0,0,0,0,0,0,0,2,0,0,0
 # 1976 Schedule R lines 1-7. $13,000 exceeds the single $12,500 cutoff. Credit $0.
 76,1976,0,1,66,0,13000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
-# 1977 Schedule R lines 5-7. $112.50 fits. Maine 1989 credit is $22.50.
-77,1977,20,1,66,0,11000,0,0,0,0,0,0,0,0,0,79,12,2,0,0,0
-# 1986 1040 lines 40-42 and Schedule R. $375 fits. Maine 1989 credit is $75.
-86,1986,20,1,66,0,12500,0,0,0,0,0,0,0,0,0,79,3,2,0,0,0
 # IRC 26, 1989 Form 6251 line 15. $97.50 - $42 yields $11.10. Maine tax $1.90 at 3.2%.
 89,1989,20,1,66,0,5500,0,1000,0,0,0,0,0,0,0,68,23700,2,0,0,0
 # 1991 R instructions p.2 and 6251 line 18. $90 - $24 yields $13.20. Maine $0.45 at 3.9%.
@@ -52,10 +46,6 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,stcg,ltcg,mortgage,proptax,dep
 2012,2012,20,1,66,0,6000,0,0,7500,0,0,0,0,0,0,68,45100,2,51,1,0
 # 2012 Schedule R lines 20-22. $270 at the crossover. Maine $19 at 3.5% on a mill step.
 2013,2012,20,1,66,0,13900,0,0,0,0,0,0,0,0,0,52,0.001,2,0,0,0
-# 2021 Form 2441 and Schedule R. Refundable care leaves $37.50. Maine 1989 credit is $7.50.
-2021,2021,20,1,66,0,17000,0,0,0,0,0,1,5,4000,0,79,-32,2,51,2,0
-# 2024 Schedule R instructions p.5. $25 tax caps $52.50. Maine 2012 credit is $5.
-2024,2024,20,1,66,0,16800,0,0,0,0,0,0,0,0,0,79,-12,2,0,0,0
 # 1997 Schedule D and 6251 Part IV. First dollar of long gain adds 10 cents to both taxes. Maine minimum tax, net rate 2.70%.
 9971,1997,20,1,66,0,9000,0,1000,0,0,0,0,0,0,70,68,24700,2,52,0.001,0
 # 2012 R and qualified dividends worksheet. First dividend adds no federal tax. Maine 2%.

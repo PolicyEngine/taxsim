@@ -1,8 +1,4 @@
 taxsimid,year,state,mstat,page,pwages,intrec,dividends,ltcg,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v
-# 1. Idaho 2024 under option 79. At $14,600 the $10 filing levy is already due, so 0%.
-1,1986,13,1,40,14600,0,0,0,0,2,12,52,100,79,38
-# 2. The $100 step reaches the same inclusive filing threshold, so 10%.
-2,1986,13,1,40,14500,0,0,0,0,2,12,52,100,79,38
 # 3. Connecticut PA 86-397 exempts AGI below $54,000. $53,999 to $53,999.25 gives 0%.
 3,1986,7,1,40,53099,900,99.25,0,0,2,12,52,1,0,0
 # 4. The explicit endpoint also owes $0. The next dollar reaches the 1% bracket.

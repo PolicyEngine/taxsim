@@ -95,8 +95,7 @@ c deceased spouse. So does line 5b of the 2018 form.
       if(mstsurv(int(d(2))).eq.5) exemp=exemp+amounts(5,law)
 c 2019 Act 71 sec. 2. Subtract IN-111 line 6 from federal
 c Schedule A line 4 only if the federal return itemizes.
-c Use c(20) for the filed amount, including option 79 with
-c a pre-1977 federal year that lacks c(230).
+c Use c(20) for the filed amount.
 c There is no separate input for retirement community fees.
       if(law.ge.2019.and.c(26).gt.0d0)
      &   agi=agi-max(0d0,c(20)-exemp-stded)
@@ -409,8 +408,7 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
           statax = statx/sep                                                    
         endif                                                                   
       else if(law.eq.2021.or.(in(law,2023,2025).and.
-     &   int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79))
-     &   .le.2025)) then
+     &   int(extnd(88)).eq.1)) then
          call vtrates(d,c,law,mst,taxinc,statax,rt)
       else if(in(law,2018,2020)) then
         if(mst.eq.1) then                                                       
@@ -630,7 +628,7 @@ c 32 V.S.A. 6061(5)(A) (Act 143 of 2012 sec. 10) nets sole-proprietor
 c gains and losses (HI-144 line i), but keeps rental/royalty (line l)
 c and K-1/S-corp/farm gains (line m) floored separately at zero.
              d17=d(17)+d(211)+d(212)+d(214)+d(215)
-             if(int(d(101)).eq.law.and.extnd(87).le.0d0) then
+             if(extnd(87).le.0d0) then
                 vtfica=c(190)
              else
                 vtfica=max(0.0d0,socsec(d,c,law))
@@ -708,7 +706,8 @@ c Until 2022 it needs federal AGI "less than $30,000.00 (or
 c $40,000.00 for married, filing jointly)". The 2021 IN-112
 c worksheet uses federal AGI, in whole dollars with option 88.
       carelim=30000d0
-      if(mst.eq.2) carelim=40000d0
+c 2021 IN-112, p. 31 groups qualifying widows with joint filers.
+      if(mst.eq.2.or.(law.eq.2021.and.mst.eq.5)) carelim=40000d0
       careagi=wcent(cleanfagi(d,c),d)
       if(form21) careagi=vtone
       if(law.ge.2003.and.careagi.lt.carelim) then
@@ -731,6 +730,15 @@ c https://tax.vermont.gov/business/child-care-contribution
           ccsecon=max(0d0,.0011d0*d(17))
       endif
 
+c IN-111, IN-112 and IN-119 take each credit in whole dollars, and
+c so the federal credit or the gift that they multiply.
+      if(form21) then
+         care=wdollar(c(53),d)
+         if(chcr.gt.0d0) chcr=wdollar(.24d0*care,d)
+         if(chcref.gt.0d0) chcref=wdollar(.5d0*care,d)
+         earncr=wdollar(earncr,d)
+         contr=wdollar(.05d0*min(20000d0,wdollar(c(23),d)),d)
+      endif
       statax=statax+ccsecon
       credit=lowcr+studcr+chcr+contr
       statax = max(statax-credit,0.0d0)
@@ -755,6 +763,7 @@ c only for Child care credit comparasing to have the amount in /calc/
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
+      double precision profits(6)
 c Retirement Income Exemption Worksheet page 16 in 202 instructions
       dimension sse(4,2022:last)
       data sse/
@@ -808,8 +817,7 @@ c This is confusing
       mst = int(d(2))                                                        
       mst = mstsurv(mst)
       agi = c(2)
-      form=int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79))
-     &   .le.2025
+      form=int(extnd(88)).eq.1
       if(form) then
          vtone=vtline1(d,c,ss6b)
          agi=vtone
@@ -858,8 +866,7 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022.or.(in(law,2023,2025).and.
-     &   int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79))
-     &   .le.2025)) then
+     &   int(extnd(88)).eq.1)) then
          call vtrates(d,c,law,mst,taxinc,statax,rt)
       elseif(law.eq.2023) then
         if(mst.eq.1) then 
@@ -902,7 +909,7 @@ c whole dollars under option 88.
       vtfagi=cleanfagi(d,c)
       vtagi=wcent(vtfagi,d)
       if(form) vtagi=vtone
-      if(vtagi.gt.wcent(150000d0,d)) then
+      if(vtagi.gt.150000d0) then
          vtmin=.03d0*c(2)
          if(form) vtmin=wdollar(.03d0*vtagi,d)
          amt=max(0d0,vtmin-statax)
@@ -950,6 +957,14 @@ c The base is each person's self-employment income under 26 USC 1402
 c (32 VSA 10552(5)), which excludes net earnings under $400.
       secc1=c(219)
       secc2=c(220)
+c Schedule SE lines 3 and 4a: round each business, then each
+c spouse's net earnings before the line 4c test.
+      if(form.and.law.ge.2024) then
+         call cprofits(d,profits)
+         profits=anint(profits)
+         secc1=wdollar(.9235d0*sum(profits(1:3)),d)
+         secc2=wdollar(.9235d0*sum(profits(4:6)),d)
+      endif
       if(secc1.lt.400d0) secc1=0d0
       if(secc2.lt.400d0) secc2=0d0
       if(law.le.2023) then 
@@ -960,6 +975,13 @@ c (32 VSA 10552(5)), which excludes net earnings under $400.
           ccsecon=max(0d0,.0011d0*(secc1+secc2))
       endif
 
+c Round each IN-111 and IN-112 entry before combining them.
+      if(form) then
+         chcref=wdollar(.72d0*wdollar(c(53),d),d)
+         earncr=wdollar(earncr,d)
+         contr=wdollar(.05d0*min(20000d0,wdollar(c(23),d)),d)
+         ccsecon=wdollar(ccsecon,d)
+      endif
       credit=contr
 c IN-111 line 20 = line 16 - credits, not below 0; line 21 (child
 c care contribution) is added after, so credits do not offset it.
@@ -991,7 +1013,7 @@ c dollars. Option 88 follows the table. The default interpolates.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
-      if(d(101).ge.2005d0.and.d(105).gt.0d0) then
+      if(d(105).gt.0d0) then
          vtctc=0d0
          return
       endif
@@ -1022,7 +1044,7 @@ c business income deduction on a line of its own.
       double precision function vtexcl(d,c,fed)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      gain=max(0d0,min(wgains(d,c,stflate(d)),wdollar(d(70)+d(18),d)))
+      gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
       taxed=0d0
       if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
      &   -wdollar(c(2)-c(29)-c(181),d))

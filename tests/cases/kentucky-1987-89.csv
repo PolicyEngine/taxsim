@@ -41,5 +41,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,ltcg,proptax,charprop,idt
 # IRC 1222(11). The 100 gift leaves net gain at 5000 and the exclusion at 3000.
 33,1988,18,1,40,0,50000,0,-5000,10000,0,100,2,0,0
 34,1988,18,1,40,0,50000,0,-5000,10000,0,100,2,88,1
-# KRS 141.010(8). Option 79 selects Kentucky 1987. Deduct 1986 regular tax only: .06 * (50000 - 13076.53) - 220 = 1995.41.
-35,1986,18,1,40,0,200000,0,0,0,150000,0,2,79,1

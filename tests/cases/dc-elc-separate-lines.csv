@@ -47,9 +47,4 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,mortgage,pui,gssi
 # Both have 97551 + 851 - 851 - 13850 = 83701, over 83700.
 26,2023,9,6,35,1,2,0,97550.98,3000,0,0,1000.60,2,0,0
 27,2023,9,6,35,1,2,0,97550.99,3000,0,0,1000.60,2,0,0
-# 5514.58, 5514.58.
-# Option 79 projects the D.C. law of 2026: the deduction is 15450.09 and the credit 1236.01. The test takes what D.C. announced,
-# a limit of 92100 and a deduction of 15000: 108150 - 15000 = 93150, over it. dc-elc-loss-and-2026.csv has the limit itself.
-28,2025,9,6,35,1,2,0,108150.49,3000,0,0,0,2,79,1
-29,2025,9,6,35,1,2,0,108150.50,3000,0,0,0,2,79,1
 # 6231.52, 6231.52.

@@ -51,9 +51,3 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,ssemp,pbusinc,sbusinc,ppro
 # SE tax at the cutoff. Just below, assume qualifying receipts and $0 TMT.
 28,2020,5,2,40,0,0,0,400000,-100000,0,0,0,350000,250000,0,0,0,0,1050000,2,51,3,0,0
 29,2020,5,2,40,0,0,0,399999.99,-100000,0,0,0,350000,250000,0,0,0,0,1050000,2,51,3,0,0
-# 30 Option 79 applies 1987 state law to a 1986 federal return.
-# Exclude UI, keep the S corporation profit. CA AGI $65,000.
-30,1986,5,1,40,0,0,45000,0,0,0,0,0,20000,0,0,0,0,1000,0,2,79,1,0,0
-# 31 Option 79 projects 2025 law. Deflate all business amounts
-# consistently with federal AGI. $90,000 after excluding UI.
-31,2025,5,1,40,0,0,0,0,0,-10000,0,0,0,0,0,0,100000,1000,0,2,79,1,0,0

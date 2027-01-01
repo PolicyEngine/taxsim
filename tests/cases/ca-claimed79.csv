@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,idtl,pui,opt2,opt2v,age2,age3,gssi,dividends,stcg,ltcg
+# FTB 3514 Step 3, IRC 32(c) and 152(d). For 2021, $5,392
+# reaches $4,300. No credit. ($5,392 - $4,803) x 1% = $5.8900.
+3,2021,5,8,29,1,16,5392,0,0,2,0,0,0,0,0,0,0,0,0
+# Maryland 502 worksheet 21A. The 2015 federal limit ($4,000)
+# would deny 45% x 34% x $4,299.99 = $657.8985. Keep -15.30%.
+7,2021,21,8,22,1,16,4299.99,0,0,2,0,0,0,0,0,0,0,0,0
+# 2020 left up to 10200 out, here all 233.11: 4067.89 is under 4300.
+# Same as the next row.
+11,2020,5,8,50,3,5,4067.89,0,0,2,233.11,0,0,12,12,0,0,0,0
+# Option 30 reads the table at 4300, as the 2021 return does.
+13,2021,21,8,23,3,3,4299.99,30,1,2,0,0,0,9,5,0,0,0,0

@@ -53,12 +53,11 @@ c PA allows a full pension income exclusion
        proper=c(8)
 c PA-40 line 4, 61 Pa. Code 121.15(d). Net by owner first.
        if(law.ge.2021) then
-c Federal Schedule E includes scorp from 1987 unless replaced
-c by option 86.
+c Federal Schedule E includes scorp unless replaced by option 86.
           scorp=0d0
-          if(d(101).lt.1987d0.or.extnd(86).le.0d0) then
+          if(extnd(86).le.0d0) then
              scorp=d(213)
-             if(d(101).ge.1987d0) proper=proper-scorp
+             proper=proper-scorp
           endif
 c The input gives no owner for scorp. Split it equally on
 c joint returns. d(216) is the spouse's part of d(17).
@@ -155,12 +154,7 @@ c Joint claim for tax forgiveness
 c PA-40 line 9 adds whole-dollar income entries. Schedule SP
 c uses that sum for its inclusive limits, before rounding tax.
       if(law.ge.2008) then
-         lawst=int(d(101))+int(extnd(79))
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=1d0
-         if(lawst.gt.last) flate=xndxa(lawf)/xndxa(last)
-         divmill=.001d0/flate
+         divmill=.001d0
          if(ispuf) divmill=0d0
          spextra=eligy-(taxinc+d(23))
          if(int(extnd(88)).ne.0) then
@@ -204,16 +198,6 @@ c The synthetic dividend cannot by itself yield a cent of credit.
       if(int(extnd(88)).eq.1) allowed=parnd(allowed)
       if(law.ge.2022.and.anint(100d0*allowed).gt.0d0) then
          chcr=c(197)
-c Section 1605-W fixes the Code at July 2022. When option 79
-c pairs PA with 2021, strip the temporary federal expansion.
-         if(int(d(101)).eq.2021) then
-            cost=min(c(204),3000d0*min(2,nfedcare(d)))
-            base=cleanfagi(d,c)
-            pct=max(.20d0,.35d0-max(0d0,base-15000d0)/2d5)
-            if(int(extnd(88)).eq.1)
-     &         pct=cdccrate(2022,base,childtol(d,c,law,.false.,0d0))
-            chcr=pct*cost
-         endif
 c The allowed credit tests eligibility only. Scale line 9a too.
          chcr=chcr*max(0d0,1d0-extnd(57))
          if(int(extnd(88)).eq.1) chcr=parnd(chcr)

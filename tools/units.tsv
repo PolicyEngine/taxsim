@@ -36,10 +36,10 @@ aztax77	03az.for
 azgiftrate	03az.for
 arbracket	04ar.for
 arcalc	04ar.for
+arcare	04ar.for
 arfree	04ar.for
 argift	04ar.for
 argross	04ar.for
-arkeep	04ar.for
 arloss	04ar.for
 armill	04ar.for
 arnet21	04ar.for
@@ -51,7 +51,6 @@ artlow	04ar.for
 artrial	04ar.for
 atcqif	04ar.for
 taxlow	04ar.for
-taxlow26	04ar.for
 testar	04ar.for
 artax77	04ar77.for
 aidends	04ar77.for
@@ -192,7 +191,6 @@ exmd	21md.for
 fagimd	21md.for
 mdbump	21md.for
 mdcare	21md.for
-mdflate	21md.for
 mditem	21md.for
 mdmustfile	21md.for
 mdpref	21md.for
@@ -204,7 +202,6 @@ propscale	21md.for
 stepmd	21md.for
 cbdiv	22ma.for
 cbgain	22ma.for
-cblimit	22ma.for
 cbloss	22ma.for
 ma62f	22ma.for
 mabank	22ma.for
@@ -216,7 +213,6 @@ maroom	22ma.for
 macbcr	22ma.for
 macbinc	22ma.for
 macbline	22ma.for
-maeic	22ma.for
 matax	22ma.for
 magifts	22ma.for
 matax22	22ma.for
@@ -252,7 +248,6 @@ mstax77	25ms.for
 msuipay	25ms.for
 moalloc	26mo.for
 mosplit	26mo.for
-stdmo	26mo.for
 motax	26mo.for
 motax22	26mo.for
 motax77	26mo.for
@@ -312,7 +307,6 @@ nytax22	33ny.for
 nytaxp	33ny.for
 care216	33ny.for
 pnycdc	33ny.for
-adjitemny	33ny77.for
 ny215	33ny77.for
 ny215round	33ny77.for
 ny215se	33ny77.for
@@ -337,6 +331,7 @@ ohtax21	36oh.for
 ohtax77	36oh.for
 okincome	37ok.for
 okitems	37ok.for
+oklines	37ok.for
 oktax	37ok.for
 oktax22	37ok.for
 oktax77	37ok.for
@@ -400,7 +395,6 @@ wvbenalloc	49wv.for
 wvbenefits	49wv.for
 wvhomestead	49wv.for
 wvitemok	49wv.for
-wvitems	49wv.for
 wvlook	49wv.for
 wvtax	49wv.for
 wvtax22	49wv.for
@@ -499,7 +493,6 @@ portprop	invint.for
 form4952income	invint.for
 pre87income	invint.for
 itablt	itablt.for
-aritem3	law60.for
 eldschr	law60.for
 law60	law60.for
 pre87gifts	law60.for
@@ -518,6 +511,7 @@ peaselimit	law87.for
 phasebase	law87.for
 phasescale	law87.for
 stepcent	law87.for
+stepincome	law87.for
 phaseunits	law87.for
 ssbenefits	law87.for
 look	look.for
@@ -546,6 +540,7 @@ eiccr	misc.for
 eicdiv	misc.for
 eicinvest	misc.for
 eiclimits	misc.for
+eiclosses	misc.for
 eicmagi	misc.for
 eicprop	misc.for
 eictable	misc.for
@@ -575,7 +570,6 @@ saltlimf	misc.for
 sharerate	misc.for
 ssfra	misc.for
 ssmax	misc.for
-stflate	misc.for
 test	misc.for
 testeic	misc.for
 testfullret	misc.for
@@ -623,7 +617,6 @@ addmedtax	sstax.for
 ficachange	sstax.for
 sstax	sstax.for
 statax	statax.for
-stateyears	statax.for
 staten	staten.for
 stop	stop.for
 tax01	tax01.for

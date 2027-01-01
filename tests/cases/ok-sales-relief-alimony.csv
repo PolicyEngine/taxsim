@@ -52,10 +52,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,pensions,nonpro
 # and $499 of pension 499, together $20,000: -$80. A pension of $499.50 is 500: $0.
 27,2016,37,2,40,38,0,0,0,0,19500.50,499,-300.50,0,2,88,1,0,0
 28,2016,37,2,40,38,0,0,0,0,19500.50,499.50,-300.50,0,2,88,1,0,0
-# Rows 30-31. Option 79 moves a 2004 return to 2003 and its $12,000 limit ($0),
-# and a 2003 return to 2002 and its $15,000 (-$80).
-30,2004,37,2,40,38,0,0,0,0,14000,0,-2500,0,2,79,-1,0,0
-31,2003,37,2,40,38,0,0,0,0,13800,0,-1000,0,2,79,-1,0,0
 # Rows 32-33. The property tax credit never deducted alimony paid. 2016 single, 70,
 # pension $11,000, property tax $300: $300 less 1% = $190, and $40: -$230.00. With
 # $12,000.01 only the $40.

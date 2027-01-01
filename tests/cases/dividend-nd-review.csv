@@ -17,5 +17,3 @@ taxsimid,year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v,opt2,opt2v,l
 10,2023,35,1,40,27975,1000,2,12,52,0.01,0,0,50000
 # 11. The same first taxable cent of long-term gain also faces 1.17%.
 11,2023,35,1,40,27975,1000,2,70,52,0.01,0,0,50000
-# 12. Option 79 applies 2023 ND rates to 2002 federal taxable income of $45,125. After the 40% exclusion the next cent faces 1.17%.
-12,2002,35,1,40,51825,1000,2,12,52,0.01,79,21,0

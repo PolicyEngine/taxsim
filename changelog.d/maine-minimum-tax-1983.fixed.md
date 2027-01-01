@@ -1,0 +1,1 @@
+Maine now subtracts regular federal tax only once, raising minimum tax for affected filers in 1983–1985. For 1997–2011, a tie between regular and minimum tax preserves the low-income credit, reducing tax by up to $40 for parents with refundable child care credits from 2001.

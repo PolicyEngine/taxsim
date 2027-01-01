@@ -1128,6 +1128,12 @@ c as the section 32 credit, then restore the federal worksheets.
       integer law,numlt,kids
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      logical claimedqc,qcbase,fedclaim
+      logical, save :: claim=.false.
+      common/qcbasec/qcbase
+      double precision fdiff
+      integer mtr
+      common/mtrstep/fdiff,mtr
       double precision d(255),amount,q(255),fed(255),saved(255)
       double precision params(13),extnd(0:100),old(13)
       double precision fica(2),amt(3),cg(2),ct,earn,add,od
@@ -1154,7 +1160,13 @@ c the credit. Count those under 19, as TAXSIM does from 1975 on.
          q(225)=min(q(225),dble(kids))
       endif
       extnd(79)=0d0
+c A marginal step keeps the answer of the return itself on who
+c claims the filer, here by the state year.
+      fedclaim=qcbase
+      if(fdiff.ne.0d0) qcbase=claim
       call nlaw(q,law)
+      if(fdiff.eq.0d0) claim=claimedqc(q,fed,1d0)
+      qcbase=fedclaim
       amount=fed(59)
       fed=saved
       idyears=prior

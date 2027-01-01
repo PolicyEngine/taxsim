@@ -676,6 +676,12 @@ c aged and dependent filers. Follow law87 for surviving spouses.
                if(x(4).eq.5d0) mst=2
             endif
             stded=filing(mst,2530.,3740.,2530.,1870.)
+         elseif(law.le.2002.and.int(extnd(79)).ne.0) then
+c 77-2716.01 and IRC 63. Use the Nebraska year's federal
+c worksheet even when the federal return itemizes. A separate
+c filer gets no standard deduction if the spouse itemizes.
+            stded=stdmo(d,c,law,sep)
+            if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          else
 c 77-2716.01, Form 1040N lines 6 and 10. The property and vehicle
 c taxes on federal Schedule L don't count. Federal itemizers get

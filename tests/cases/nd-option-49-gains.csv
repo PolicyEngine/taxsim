@@ -34,5 +34,5 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,stcg,idtl,opt1,opt1v,opt2
 # ND 2008 head of household. Both returns have 120000 - 8000 - 7000 = 105000.
 # 112. Printed schedule. .021 * 43650 + .0392 * (105000 - 43650) = 3321.57.
 112,2008,35,1,40,0,120000,0,0,0,2,0,0,88,1,1
-# 113. Default. 36250 * 1.203 = 43608.75. .021 * 43608.75 + .0392 * 61391.25 = 3322.32 to cents.
+# 113. Default. The same limits, 3321.57.
 113,2008,35,1,40,0,120000,0,0,0,2,0,0,0,0,1

@@ -36,16 +36,21 @@ c calculation resets /newshr/ and /calc/ before using them again.
       logical, save :: basestd=.false.
       double precision, save :: basecredit=0d0
       logical wide,separate,eicok
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
+      logical unsure,before
+      common/gaown/iowner,unsure,before(0:1)
       common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
       replay=.false.
-      bytrial=.false.
-      asmain=.false.
+      iowner=0
+      unsure=.false.
+      if(fdiff.eq.0d0) then
+         before=.false.
+         basestd=.false.
+         basecredit=0d0
+      endif
       owncap=0d0
       id=int(abs(d(6)))
       if(id.eq.33.and.law.eq.2024) then
@@ -200,6 +205,8 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(21)=0d0
          extnd(27)=2d0
          extnd(79)=0d0
+c Give each spouse half of the income without a named owner.
+         iowner=1
          best=huge(best)
          f24=0d0
          f26=0d0
@@ -209,6 +216,11 @@ c Slot 4 is -2 for the standard deduction and -1 for itemizing.
             q=d
             q(101)=iy
             q(103)=iy
+c Ages belong to the input year, even with option 79. Rebuild
+c the count for the extra deduction as taxsim does (48-7-27).
+            where(d(205:206).gt.0d0)
+     &         q(205:206)=max(0d0,d(205:206)-(d(101)-iy))
+            q(9)=count(q(205:206).ge.65d0)
 c In 2021 the federal child credit also counted children of 17.
             if(agevars) q(208)=numlt(merge(18,17,iy.eq.2021),q)
             if(i51.ne.3) q(4)=-k
@@ -216,7 +228,6 @@ c In 2021 the federal child credit also counted children of 17.
             band=0d0
             call tcalc2(q,iy,0d0)
             replay=.false.
-            asmain=asmain.or.unsure
             cost=f(1)+f(74)
 c Choose as tcalc does: the standard deduction on a tie, unless its
 c trial ended up itemizing fewer expenses (#472).
@@ -242,31 +253,11 @@ c Keep the base election there, but allow a real credit step.
 c Line 16 is in whole dollars on the form (option 88).
             tax16=s(13)
             if(int(extnd(88)).gt.0) tax16=wdollar(tax16,q)
-            paid=min(cap,tax16)
 c The later acts admit claimed dependents who earned income.
-            if(d(105).gt.0d0.and.f(205).le.0d0) paid=0d0
+            if(d(105).gt.0d0.and.f(205).le.0d0) tax16=0d0
          enddo
-c A return that is unsure in ga_retirement, for the earlier year or
-c this one, keeps the refund limited by this year's line 16. That can
-c differ between the years only for a couple from 62. Work this
-c return out with its own year and options, and give each trial of
-c tcalc the refund that goes with its deduction. Line 16 isn't
-c rounded here.
-         if(asmain.or.
-     &      (d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0)) then
-            extnd=saved
-            do k=2,1,-1
-               if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
-               q=d
-               if(i51.ne.3) q(4)=-k
-               call tcalc2(q,int(d(101)),0d0)
-               asmain=asmain.or.unsure
-               paidk(k)=min(cap,s(13))
-               if(d(105).gt.0d0.and.f(205).le.0d0) paidk(k)=0d0
-            enddo
-            if(asmain) paid=paidk(merge(1,2,i51.eq.2))
-            bytrial=asmain.and.i51.eq.0
-         endif
+         paid=min(cap,tax16)
+         iowner=0
          extnd=saved
          return
       endif

@@ -468,13 +468,7 @@ c https://code.wvlegislature.gov/11-21-3/ (Signed Bills, 1983)
 c Section 11-21-3(a)(3). 2009 HB 2401 ends the minimum tax after
 c 2009. Its start on April 1, 1983 leaves the 1983 amount open.
 c Federal years before 1983 can also have the add-on tax, c(63).
-c Through 1982 law79 drops an itemizer's deductions when no regular
-c tax is due, from the minimum tax too. That tax is too high, so
-c leave West Virginia's out. State tax alone doesn't count here: it
-c would switch this test on and off from pass to pass.
-      othded=c(30)-d(50)
-      if(in(law,1984,2009).and..not.(fedyr.le.1982.and.
-     &   c(26).eq.0d0.and.c(29).le.0d0.and.othded.gt.c(3))) then
+      if(in(law,1984,2009)) then
         amt=max(0d0,.25d0*(c(63)+c(70))-statax)
         statax=statax+amt
       endif
@@ -566,11 +560,8 @@ c under option 88/30. Smooth only within the eligible range.
             perc = .01*max(0.0d0,50-5*(fagi-fcp)/(300.d0/sep))
             famcrd = perc * statax
          endif
-c Section 11-21-22 bars federal AMT payers starting in 2009. The
-c minimum tax of federal years before 1987 can miss deductions,
-c so it doesn't take the credit away.
-         if(law.ge.2009.and.d(101).ge.1987d0.and.
-     &      wcent(c(70),d).gt.0d0) famcrd=0d0
+c Section 11-21-22 bars federal AMT payers starting in 2009.
+         if(law.ge.2009.and.wcent(c(70),d).gt.0d0) famcrd=0d0
          if(d(105).gt.0.d0) famcrd = 0.d0                                     
          statax = max(0.d0,statax - famcrd-chcr)
       endif
@@ -1070,7 +1061,7 @@ c Family Tax Credit is a new credit in 2007
       nexemp = min(8,int(c(68)))                                                  
 c Section 11-21-22 bars those owing federal AMT in whole cents.
       if(statax.gt.0..and.nexemp.gt.0.and.d(105).lt.1
-     &   .and.(d(101).lt.1987d0.or.wcent(c(70),d).eq.0d0)) then
+     &   .and.wcent(c(70),d).eq.0d0) then
          fcp = fcpa(nexemp,law)/sep                                     
          if(int(extnd(88)).ge.1) then
             excess=max(0d0,wdollar(ftcagi,d)-fcp)

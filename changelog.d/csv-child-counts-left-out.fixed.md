@@ -1,0 +1,1 @@
+New tests cover the existing fix for CSV files that give only dep6 or dep13 alongside depx. Treating an omitted dep18 as zero could raise Indiana tax in 2024 and erase Rhode Island's 2022 child rebate. TAXSIM already uses depx for those children.

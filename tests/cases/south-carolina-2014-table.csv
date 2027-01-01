@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,opt1,opt1v,idtl
+# SC1040 line 6. Subtract 6200 and 3950. Both 29880 and 29850
+# use the 29800-29900 row, 29850 * .07 - 489.60 = 1599.90 -> 1600.
+1,2014,41,1,40,40030,88,1,2
+2,2014,41,1,40,40000,88,1,2
+# Default keeps 1599.9000 and the 7% marginal rate.
+3,2014,41,1,40,40000,0,0,2
+# 2015 keeps the midpoint of 29700-29800 after 6300 and 4000.
+# 29750 * .07 - 494.70 = 1587.80 -> 1588.
+4,2015,41,1,40,40030,88,1,2

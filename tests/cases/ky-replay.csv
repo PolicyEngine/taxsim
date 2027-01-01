@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,ltcg,intrec,pui,mortgage,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1987 includes all 8296.35. Federal deductions include mortgage plus Kentucky tax, 3415.83.
+# .06*(54858.47+8296.35-19456.32-1078.64)-220 = 2337.19.
+5,1976,18,1,45,0,54858.47,0,0,0,0,0,8296.35,1078.64,2,11,79,11,0,0
+# 1977 excludes benefits. .06*(16563.33+2479.69+14281.02/2-7889.68-650)-220 = 838.63.
+6,1979,18,1,45,0,16563.33,0,0,0,14281.02,2479.69,7404.99,0,2,11,79,-2,0,0

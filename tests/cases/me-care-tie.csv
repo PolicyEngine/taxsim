@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,proptax,childcare,opt1,opt1v
+# 2005: 2% of (34250 - 26800 - 5700) = 7% of (34250 - 33750).
+# Section 5219-N cancels all 35.0000. Another cent loses the
+# credit (7% exceeds 2%), so the reported rate hits 999%.
+# Refund 21.5% of 160 x 25% = 8.6000 with printed steps.
+1,2005,20,1,35,1,6,34250,26800,160,88,1
+# Smooth care rate: 35% - (34250 - 15000) / 2000 x 1%.
+# Refund 21.5% of 160 x 25.375% = 8.7290.
+2,2005,20,1,35,1,6,34250,26800,160,0,0

@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,otherprop,charcash,idtl,opt1,opt1v
+# AR1000F: 10000 - 10001 = -1. Joint only. Taxable 84999.51 rounds to 85000.
+# Round(84951 x .039 - 409.86) - 2 x 29 = 2903 - 58 = 2845.
+11,2024,4,2,42,40,10000.30,95000,-10000.79,0,10000,2,88,1
+# 10000 + round(-20000.01 / 2) = 0. Separate columns allowed.
+# Round(74950 x .039 - 409.86) - 58 - 60 = 2513 - 118 = 2395.
+14,2024,4,2,42,40,10000,95000,0,-20000.01,10000,2,88,1

@@ -15,11 +15,14 @@ c
       common/idworksheet/depearn,idyears
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      common/xcom/x(55)
+      double precision filerage
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
       dimension eas(1977:1981),eam(1977:1981),eah(1977:1981),                   
      & easep(1977:1981)                                                         
-      logical in,eok2,eok3,eicok,eictab,spitem
+      logical in,eok2,eok3,eicok,eictab,spitem,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
       common /tab84/ toptab(49,1984:1986),tmrtab(49),
      &               acctab(50,1984:1986),ibeg(3)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
@@ -68,7 +71,6 @@ c
       div = d(176)+d(177)
       if(div.le.0.d0) div = d(12)
 c Remove the CLI offset before the exclusion on every pass.
-c Option 49 can already have removed dividends entirely.
       if(.not.ispuf.and.div.gt.0.d0) div = div-.001d0
       if(lawyr.eq.1981) then
          divexc = 200.d0
@@ -222,7 +224,6 @@ c
       endif                                                                     
 c Dollar scale of federal AGI, shared with the state cutoffs.
 c nlaw starts c(166) with the components of retained totals.
-c Use effective amounts after option 49 for the other inputs.
 c Keep offsetting gains separate unless the loss limit binds.
 c Only the allowed loss then reaches AGI and the share midpoint.
       cgscale = abs(d(68))+abs(d(70))
@@ -241,11 +242,10 @@ c Exclude 1981 interest/dividends eliminated by the zero floor.
      &   +abs(d(26))+abs(d(27))+abs(d(30))+abs(d(62))
      &   +sum(abs(d(72:78)))+sum(abs(d(213:215)))+abs(d(224))
       if (ispuf.and.lawyr.eq.1979) c166=c166+abs(d(13))
-      if (extnd(89).le.0.d0.or.int(extnd(49)).eq.79)
+      if (extnd(89).le.0.d0)
      &   c166=c166+abs(d(79))+abs(d(211))+abs(d(212))
       if (lawyr.ge.1979) c166=c166+abs(d(82))
       if (lawyr.ge.1984) c166=c166+abs(ssa)
-      if (int(extnd(49)).eq.11) c166=c166+abs(twoded)
 c Itemized deductions                                                           
       agix = max(0.0d0,agi)                                                     
 c Medical                                                                       
@@ -310,6 +310,10 @@ c Former IRC 63(e),(g). Only explicit mode 2 means the other
 c spouse itemizes. The default also tries d(4)=-1.
       spitem=sepret.eq.2.and.int(extnd(51)).eq.2.and.d(4).eq.-1d0
       fullitem=deduc+char
+c The state tax on Schedule A is in cents. With Maine's care credit
+c a fraction of one could lift it over the zero bracket amount.
+      ztest=fullitem
+      if(mecared(d,lawyr)) ztest=anint(1d2*fullitem+1d-6)/1d2
 c Keep exact ties on the boundary despite roundoff in sums.
 c Only earnings enter the dependent's separate earnings test.
       ztol=64d0*epsilon(1d0)*(zbr+abs(deduc)+abs(char))
@@ -323,13 +327,20 @@ c Only earnings enter the dependent's separate earnings test.
      &      earned=zbr
          unused=max(0d0,zbr-max(earned,fullitem))
       endif
+c For Maine's choice in tcalc2: Schedule A and what it has to pass.
+      forced=spitem.or.unused.gt.0d0
+      xfull=fullitem
+      xneed=zbr
+      if(d(4).ge.0d0) xneed=zbr+charni
 c Test eligibility against the full Schedule A. In automatic
 c mode compare it with the nonitemizer gift allowance as well.
       ungift=0d0
       deducp=fullitem
       if(spitem.or.unused.gt.0d0.or.
-     &   (d(4).eq.-1d0.and.fullitem.gt.zbr).or.
-     &   (d(4).ge.0d0.and.fullitem.gt.zbr+charni+ztol)) then
+     &   (melect.eq.1.and.d(4).ge.-1d0).or.
+     &   (melect.eq.3.and.d(4).ge.-1d0).or.
+     &   (d(4).eq.-1d0.and.min(fullitem,ztest).gt.zbr).or.
+     &   (d(4).ge.0d0.and.min(fullitem,ztest).gt.zbr+charni+ztol)) then
          cded=1d0
          deduc=fullitem
 c Slot 80 is the net reduction. Apply the unused amount once
@@ -338,11 +349,14 @@ c in both the regular and minimum tax calculations.
          charni=0d0
       else
          if(lawyr.ge.1982) then
-c Retain full gifts for the D.C., Kentucky and Virginia trials,
-c and for Hawaii law through 2007.
+c Retain full gifts for Delaware, D.C., Kentucky and Virginia,
+c Hawaii through 2017 and Arkansas 1987-2017. Arkansas replaces
+c the same full gift even if itemization is canceled below.
             istate=int(abs(d(6)))
-            if(istate.ne.18.and.istate.ne.47.and.
-     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2008).and.
+            if(istate.ne.8.and.istate.ne.18.and.istate.ne.47.and.
+     &         (istate.ne.4.or..not.in(lawyr+int(extnd(79)),1987,
+     &                            2017)).and.
+     &         (istate.ne.12.or.lawyr+int(extnd(79)).ge.2018).and.
      &         (istate.ne.9.or.lawyr+int(extnd(79)).ge.1989))
      &         deducp=deduc
             ungift=char
@@ -365,7 +379,8 @@ c Form 1040 line 36, 1985 and 1986.
       if (taxinc.lt.0.) taxinc = 0.                                             
 c Keep compulsory elections even if no regular tax is due.
       if(cded.gt.0d0.and.taxinc.eq.0d0.and.agi-amex-zbr-charni
-     &   .le.0d0.and..not.spitem.and.unused.eq.0d0) then
+     &   .le.0d0.and..not.spitem.and.unused.eq.0d0.and.
+     &   melect.ne.3) then
          cded = 0                                                               
          deduc= 0                                                               
          ungift = char
@@ -373,7 +388,7 @@ c Keep compulsory elections even if no regular tax is due.
          excess=0.                                                              
       endif                                                                     
 c As in pre-2018 law87, property is separate. The payment in
-c slots 215 and 217 is uncapped and net of option 49.
+c slots 215 and 217 is uncapped.
       sttax=0d0
       if(cded.gt.0d0) sttax=d(50)
       salt=sttax
@@ -551,7 +566,7 @@ c New York adjusts the excluded taxes before applying this floor.
             exded = max(0.d0,prfded-.6d0*prfddy)
          endif
 c Oregon includes Form 6251 line 4b. Only short-term losses
-c can reduce the gain. Use inputs before nlaw restores option 49.
+c can reduce the gain.
          cgscale=max(0.d0,d(18))
          if (capded.gt.0.d0) cgscale=cgscale+d(70)+max(0.d0,-d(68))
 c Form 4726 line 8 excludes gains even for a reported total.
@@ -988,10 +1003,9 @@ c Child care credit
       rchild=0d0
       if(lawyr.ge.1982.and.min(chmax,d(64)).gt.0d0) then
          if(int(extnd(88)).eq.1) then
-c AGI already excludes the CLI dividend marker. Use its input
-c scale to distinguish roundoff from a real fraction of a cent.
+c AGI already excludes the CLI dividend marker.
             agitol=64d0*epsilon(agi)*c166
-            chr=cdccrate(lawyr,agi,agitol)
+            chr=cdccrate(lawyr,stepcent(agi),agitol)
          else
 c Keep dividends in cents for the continuous calculation.
             careagi=ti-adjust+capgn-divall+anint(100d0*divall)/100d0
@@ -1135,7 +1149,22 @@ c IRC 43(c)(1), later 32(c)(1), requires a child. Test eligibility
 c before taking the right-hand slope at zero net earnings.
         eicok=sepret.ne.2.and.d(8).ne.0.and.d(105).le.0.and.
      &        d(202).ge.0.and.d(197).ge.0
-        if((agevars.or.depvars).and.d(225).eq.0d0) eicok=.false.
+        if((agevars.or.depvars).and.d(225).eq.0d0) then
+c PL 95-600 sec. 104(e): no child age limit from 1979.
+c Estimate the relationship: 19 to 24 and at least 15 years
+c younger than either reported filer. TAXSIM chose the limit of 25,
+c so older sons and daughters are missed. Use x to avoid the default
+c spouse age 40. Status 66 is a separate return too, with d(3) = 2.
+           if(agevars.and.lawyr.ge.1979.and.d(3).ne.2d0) then
+              filerage=x(5)
+              if(mstat.eq.2) filerage=max(filerage,x(6))
+              filerage=min(filerage-15d0,25d0-1d-6)
+              eicok=eicok.and.any(d(243:252).ge.19d0.and.
+     &                            d(243:252).le.filerage)
+           else
+              eicok=.false.
+           endif
+        endif
         highinc=max(agi,earned)
         eictab=lawyr.ge.1979.and.int(extnd(88)).eq.1
 c Compare cents for the worksheet, retaining the full income
@@ -1163,8 +1192,7 @@ c At a tie follow the limit on the next dollar. Allow for
 c roundoff in comparisons only, never in the amount of credit.
               eictol=8d0*epsilon(amax)*amax
               if(earncr.lt.eiccap-eictol) then
-                 if(d(11)+d17.ge.0d0.and.int(extnd(49)).ne.11)
-     &              reic=-rtbase
+                 if(d(11)+d17.ge.0d0) reic=-rtbase
               else if(earncr.gt.eictol.and.
      &                highinc.ge.ymax-eictol) then
 c The larger income controls. At equality use the larger slope.
@@ -1275,7 +1303,6 @@ c in tcalc moves it to slot 253. Keep the PUF amount separate.
          prfded = d(56)
          if(isexe.and.d(56).eq.0d0) prfded = d(253)
          if(ispuf) prfded = d(116)
-         if(int(extnd(49)).eq.56) prfded = 0d0
 c Form 6251 line 2(e), former section 55(e)(3),(5). Limit
 c Schedule A nonhousing interest to qualified investment
 c income. Include excluded dividends and net portfolio gains.

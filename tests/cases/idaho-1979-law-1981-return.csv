@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,dividends,intrec,pui,mortgage,idtl,opt1,opt1v
+# Idaho's 1979 law on a 1981 federal return, surviving spouse. Idaho had adopted a federal code with a $100
+# exclusion for dividends only. TAXSIM uses the $200 one for interest and dividends of 1981, so income is too low.
+# With unemployment pay the gap grows by half: 22500-3400-1500 = 17600 of taxable income, 1000.00. TAXSIM: 977.50.
+1,1981,13,5,40,1,10,20000,0,1000,2000,2900,2,79,-2
+2,1981,13,5,40,1,10,20000,0,1000,2000,3100,2,79,-2
+# Dividends instead of interest: 22350-3400-1500 = 17450, 988.75. TAXSIM: 977.50.
+3,1981,13,5,40,1,10,20000,1000,0,2000,3250,2,79,-2
+# No unemployment pay: 1637.50 with interest, 1630.00 with dividends. TAXSIM: 1622.50.
+4,1981,13,5,40,1,10,30000,0,1000,0,3200,2,79,-2
+5,1981,13,5,40,1,10,30000,1000,0,0,3300,2,79,-2

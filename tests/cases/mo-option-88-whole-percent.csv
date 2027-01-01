@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,pwages,swages,opt1,opt1v,idtl
+# MO-1040 instructions, line 7: 97.5 becomes 98 and the two add to 100.
+# https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf
+# At 200000 there is no federal tax deduction. Line 26 is 200000 - 31500.
+# TAXSIM's continuous chart above 9191 gives T(x) = 256.035 + .047*(x-9191).
+# 999 rounds to 0 percent. T(168500) = 7743.5580.
+1,2025,26,2,999,199001,88,1,2
+# 999.99 rounds to 1000 on 5Y. Half a percent rounds to 1 on 7Y.
+# 1% of 168500 is 1685. .02*(1685-1313) + T(166815) = 7671.8030.
+2,2025,26,2,999.99,199000.01,88,1,2
+3,2025,26,2,1000,199000,88,1,2
+# 1.5% becomes 2%. 26.26 + .025*(3370-2626) + T(165130) = 7630.0280.
+4,2025,26,2,3000,197000,88,1,2
+# 99.5% becomes 100%, leaving 0% for the spouse. T(168500) = 7743.5580.
+5,2025,26,2,199000,1000,88,1,2
+# 2021 line 25: 1% and 99% of 200000 - 25100 are 1749 and 173151.
+# 16.32 + .02*(1749-1088) + 282.88 + .054*(173151-8704) = 9192.5580.
+6,2021,26,2,1000,199000,88,1,2

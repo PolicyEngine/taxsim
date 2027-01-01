@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,proptax,charcash,opt1,opt1v,idtl
+# 2022 Form 511. Itemizing leaves $6,350 - $1,800 - $1,000 = $3,550.
+# $2.50 + $11.25 + $18.375 exceeds 5% of 7.65% of $6,350 ($24.29).
+# Take $40 alone. Standard deduction leaves no tax, so take both.
+1,2022,37,1,35,6350,1500,300,51,2,2
+2,2022,37,1,35,6350,1500,300,0,0,2
+# $4,000 leaves $1,200 taxable. $4 tax - $15.30 EIC - $40 = -$51.30.
+3,2025,37,1,35,4000,1500,300,51,2,2
+# At $7,350 take $40 alone. One cent above, $4,550.01 taxable:
+# $35.625 + 2.75% of $800.01 less 5% of the $538 cap and $40 = -$9.27.
+4,2023,37,1,35,7350,1500,300,51,2,2
+5,2023,37,1,35,7350.01,1500,300,51,2,2

@@ -1,0 +1,1 @@
+Louisiana 2003-19: people of 65 and over get the state's credit for certain federal credits, such as the federal credit for the elderly: 10% up to $25 through 2014, 7.2% up to $18 in 2015-16 and 7% up to $18 in 2017-19. From 2009, filers claimed by someone else who report dependents still get none.

@@ -16,7 +16,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 12,2019,4,1,62,0,0,0,0,11400,0,0,1000,0,0,0,88,1,2,0,0,0,0,0
 # Heads and couples at the last income of the 2005 and 2025 tables, then $1
 # over it. 2005 head: 225.50 by default and 225 as printed, less 3*21.
-# 2025 couple: 524 - 58 - 120 = 346, then .034*24060 - 287.97 - 178 = 352.07.
+# 2025 couple: the table leaves 524 - 58 = 466, so the regular tax with the $1 exemption is less:
+# .034*24059 - 287.97 - 178 = 352.04 (352 with option 88), then .034*24060 - 287.97 - 178 = 352.07.
 13,2005,4,1,62,0,1,10,0,16199,0,0,1,0,0,0,0,0,2,0,0,0,0,0
 14,2005,4,1,62,0,1,10,0,16199,0,0,1,0,0,0,88,1,2,0,0,0,0,0
 15,2005,4,1,62,0,1,10,0,16200,0,0,1,0,0,0,0,0,2,0,0,0,0,0
@@ -33,8 +34,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 26,2025,4,2,62,62,0,0,0,28999,0,0,1,0,0,0,88,1,2,0,0,0,0,0
 27,2025,4,2,62,62,0,0,0,29000,0,0,1,0,0,0,0,0,2,0,0,0,0,0
 28,2025,4,2,62,62,0,0,0,29000,0,0,1,0,0,0,88,1,2,0,0,0,0,0
-# Ark. Code 26-51-301(g): income from all sources decides, taxed or not.
-# 2019: .03*10200 - 182.97 - 3*26 = 45.03 at 66. $14,900 is in the table.
+# Ark. Code 26-51-301(g): income from all sources decides who may use the table,
+# taxed or not. It ends at $14,900 in 2019. But under (b) gross income under
+# $12,493 is exempt, also over that end.
 29,2019,4,1,66,0,0,0,0,12400,0,20000,0,0,0,0,0,0,2,0,0,0,0,0
 30,2019,4,1,66,0,0,0,0,12400,0,20000,0,0,0,0,88,1,2,0,0,0,0,0
 31,2019,4,1,66,0,0,0,0,12400,0,0,0,0,0,0,0,0,2,0,0,0,0,0
@@ -45,11 +47,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 36,2019,4,1,62,0,0,0,0,12400,0,2501,0,0,0,0,88,1,2,0,0,0,0,0
 # The same as row 29 under 2019 state law with a 2020 federal return.
 37,2020,4,1,66,0,0,0,0,12400,0,20000,0,0,0,0,79,-1,2,0,0,0,0,0
-# 2005: $12,000 is over $11,400. 35 + 87.50 - 21 = 101.50.
+# 2005: only gross income decides (Act 328 of 1997, sec. 2), and it leaves out Social
+# Security. $9,000 is 32.5 + 15 - 21 = 26.50 by default and 47 - 21 = 26 printed.
 38,2005,4,1,62,0,0,0,0,9000,0,3000,0,0,0,0,0,0,2,0,0,0,0,0
 39,2005,4,1,62,0,0,0,0,9000,0,3000,0,0,0,0,88,1,2,0,0,0,0,0
 # Unemployment pay in 2017, .034*9800 - 152.98 - 26 = 154.22, and in 2021
-# for a single filer and a couple.
+# for a single filer and a couple. It isn't gross income in 2021, so those
+# two are exempt, under $13,055 and $22,016.
 40,2017,4,1,40,0,0,0,0,12000,0,0,0,0,0,4000,0,0,2,0,0,0,0,0
 41,2017,4,1,40,0,0,0,0,12000,0,0,0,0,0,4000,88,1,2,0,0,0,0,0
 42,2021,4,1,40,0,0,0,0,12500,0,0,0,0,0,4000,0,0,2,0,0,0,0,0
@@ -150,18 +154,17 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 117,2013,4,2,40,40,0,0,0,40000,40000,0,0,0,0,0,88,1,2,0,0,0,0,0
 118,2015,4,2,40,40,0,0,0,40000,40000,0,0,0,0,0,0,0,2,0,0,0,0,0
 119,2015,4,2,40,40,0,0,0,40000,40000,0,0,0,0,0,88,1,2,0,0,0,0,0
-# The table ends at the last whole cent: $11,400.00 of income from all
-# sources is in it and $11,400.01 is over it, also with option 88. 2005:
-# the row for $9,000 is 47 - 21 = 26, and 32.5 + 15 - 21 = 26.50 by
-# default. Over the end, 35 + 87.50 - 21 = 101.50.
+# In 2005 income from all sources doesn't close the table, at $11,400.00 or a
+# cent over it. The row for $9,000 is 47 - 21 = 26, and 32.5 + 15 - 21 = 26.50
+# by default.
 120,2005,4,1,62,0,0,0,0,9000,0,2399.99,0,0,0,0,0,0,2,0,0,0,0,0
 121,2005,4,1,62,0,0,0,0,9000,0,2399.99,0,0,0,0,88,1,2,0,0,0,0,0
 122,2005,4,1,62,0,0,0,0,9000,0,2400,0,0,0,0,0,0,2,0,0,0,0,0
 123,2005,4,1,62,0,0,0,0,9000,0,2400,0,0,0,0,88,1,2,0,0,0,0,0
 124,2005,4,1,62,0,0,0,0,9000,0,2400.01,0,0,0,0,0,0,2,0,0,0,0,0
 125,2005,4,1,62,0,0,0,0,9000,0,2400.01,0,0,0,0,88,1,2,0,0,0,0,0
-# A couple at $16,200 and a cent over it. $15,000 of AGI is tax free in the
-# table. Over the end, 35 + 87.50 + 122.50 + 22.50 - 42 = 225.50.
+# The same for a couple at $16,200 and a cent over it. $15,000 of gross income is
+# tax free.
 126,2005,4,2,62,62,0,0,0,15000,0,1200,0,0,0,0,0,0,2,0,0,0,0,0
 127,2005,4,2,62,62,0,0,0,15000,0,1200,0,0,0,0,88,1,2,0,0,0,0,0
 128,2005,4,2,62,62,0,0,0,15000,0,1200.01,0,0,0,0,0,0,2,0,0,0,0,0
@@ -201,17 +204,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # the joint 3.4. Credits of 594 cover it.
 148,2022,4,2,66,66,0,0,0,28000,0,0,0,0,0,0,0,0,2,0,0,0,0,0
 149,2022,4,2,66,66,0,0,0,28000,0,0,0,0,0,0,88,1,2,0,0,0,0,0
-# $16,000 in 2022. By default the columns are lower, 2*(.02*5730 - 101.98)
-# = 25.24 at 2%. With option 88 the low income table prints 0, and v41 is the
-# joint schedule's 3.
+# $16,000 in 2022 is exempt, and tax free in the low income table. v41 is the
+# joint schedule's 3 with that table, by default and with option 88.
 150,2022,4,2,40,40,0,0,0,8000,8000,0,0,0,0,0,0,0,2,0,0,0,0,0
 151,2022,4,2,40,40,0,0,0,8000,8000,0,0,0,0,0,88,1,2,0,0,0,0,0
-# 1995, single: Act 785 closes the table to users of the exemption, 145.50 -
-# 20 = 125.50. Without the exemption $8,100 is 26 + 26 - 20 = 32.
+# 1995, single: Act 95 of 1991 closes the table to users of the exemption, 105
+# + .035*1200 - 20 = 127. Without the exemption $8,100 is 26 + 26 - 20 = 32.
 152,1995,4,1,62,0,0,0,0,8000,0,0,100,0,0,0,0,0,2,0,0,0,0,0
 153,1995,4,1,62,0,0,0,0,8000,0,0,100,0,0,0,88,1,2,0,0,0,0,0
-# Control: a 1995 couple with one spouse of 55 or over has one exemption.
-# 2*897.50 - 40 = 1755.
+# A 1995 couple with one spouse of 55 or over has one exemption. 26000 and
+# 20000 less 500 each: 1080 + .07*500 + 480 + .06*4500 - 40 = 1825.
 154,1995,4,2,62,40,0,0,0,20000,20000,0,12000,0,0,0,0,0,2,0,0,0,0,0
 155,1995,4,2,62,40,0,0,0,20000,20000,0,12000,0,0,0,88,1,2,0,0,0,0,0
 # A filer may use the table instead of itemizing ("If you itemize your
@@ -226,17 +228,15 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # Asking for federal itemizing (option 51=2) leaves the Arkansas choice.
 160,2005,4,1,62,0,0,0,0,11000,0,0,100,3000,0,0,51,2,2,0,0,0,0,0
 # Option 79: 2021 Arkansas law with a 1986 federal return, whose Schedule E
-# leaves out S corporation income. $13,000 of AGI and $3,000 of Social Security
-# are over $15,700: .03*10800 - 190.97 - 29 = 104.03, or 135 - 29 = 106.
+# leaves out S corporation income. $13,000 with it is exempt, under $13,055.
 161,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,0,0,0,0
 162,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,88,1,0,0
-# Control: a 1987 federal return has it in Schedule E. In row 164 option 49 leaves
-# it out, and the other $15,000 is within the table, which is tax free here.
+# Control: a 1987 federal return has it in Schedule E.
 163,1987,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,34,2,1000,0,0,0,0
-164,2021,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,49,213,2,1000,0,0,0,0
 # Surviving spouses. The 2003-06 booklets put them in the joint column of the
-# table: $15,000 is tax free in 2005. $16,100 with a $100 pension is 118 - 63
-# = 55 without the exemption.
+# table, but Ark. Code 26-51-301 didn't name them until 2007, so they pay the regular
+# tax. 2005: 245 + .045*2500 - 63 = 294.50 at $15,000. $16,100 with an exempt
+# pension of $100 is 245 + .045*3600 - 63 = 344.
 165,2005,4,5,40,0,1,10,0,15000,0,0,0,0,0,0,0,0,2,0,0,0,0,0
 166,2005,4,5,40,0,1,10,0,15000,0,0,0,0,0,0,88,1,2,0,0,0,0,0
 167,2005,4,5,62,0,1,10,0,16100,0,0,100,0,0,0,0,0,2,0,0,0,0,0
@@ -244,8 +244,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # From 2007 the head column is right for them (Act 195 of 2007). $15,100: 59 +
 # 61.60 - 69 = 51.60.
 169,2007,4,5,62,0,1,10,0,15000,0,0,100,0,0,0,0,0,2,0,0,0,0,0
-# Through 2002 they keep the older result, because no table that names them was
-# read. 1995: 42 + .0119*4100 - 60 = 30.79. 2000: 200.50 + 17.50 - 60 = 158.
+# Through 2002 no table that names them was read. In 1995 the exemption closes
+# the table for them too (Act 95 of 1991): on $12,000 without it, 189 + 12 - 60
+# = 141 beats 210 + .045*1500 - 60 = 217.50 with it. In 1998-2002 they keep the
+# older result: 2000: 200.50 + 17.50 - 60 = 158.
 170,1995,4,5,62,0,1,10,0,11500,0,0,500,0,0,0,0,0,2,0,0,0,0,0
 171,1995,4,5,62,0,1,10,0,11500,0,0,500,0,0,0,88,1,2,0,0,0,0,0
 172,2000,4,5,62,0,1,10,0,15900,0,0,100,0,0,0,0,0,2,0,0,0,0,0
@@ -265,8 +267,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 177,2011,4,2,67,67,2,9,12,8834.08,0,10668.14,9350.43,0,0,0,0,0,2,0,0,0,13295.91,1140.06
 178,2012,4,2,67,67,3,9,12,29409.64,0,11153.33,16419.64,0,3636.32,0,0,0,2,0,0,0,6592.13,0
 # 1995, head of household with interest under the federal standard deduction.
-# No text says whether that filer may itemize for Arkansas alone, so the older
-# result stays: 189 + .03*(15803.19 - 11600) - 60 = 255.10.
+# That filer may itemize for Arkansas (Act 382 of 1987), and the exemption
+# closes the table: 15803.19 - 4418.38 = 11384.81, 210 + .045*2384.81 - 60 =
+# 257.32.
 180,1995,4,1,40,0,1,9,0,15624.19,0,0,6179,4418.38,0,0,88,1,2,0,0,0,0,0
 # One spouse is 55 or over and has the pension. The $20,000 left after the
 # exemption is in that column: 3133.50 on $58,000 and 137 on $8,000, less 52.
@@ -289,7 +292,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # A wage and a loss that nearly cancel leave roundoff in the last digits. Taxable income is $85,500.005: in whole dollars the last of the bracket that ends at $85,500, .059 x 85500 - 687.50 - 29 = 4328.
 194,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,0,0,2,0,0,0,-32522975.47,14190.40
 195,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,88,1,2,0,0,0,-32522975.47,14190.40
-# Row 161 with option 49 = 213, which leaves S corporation income out: $15,000 is within the table, which is tax free here.
-196,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,49,213,0,0
 # 2021 law with a federal year through 1986, S corporation income and unemployment pay.
 197,1983,4,2,40,40,0,0,0,0,0,0,0,0,0,47000,79,38,2,20000,0,0,60000,30000

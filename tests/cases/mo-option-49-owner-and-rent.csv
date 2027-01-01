@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,ssemp,pensions,scorp,nonprop,proptax,rentpaid,idtl,opt1,opt1v
+# 2 and 4: wages of 60000, and 10000 of self-employment income that is all the spouse's.
+# 2015: 46112 of taxable income, 9293.52/69293.52 of it the spouse's: 2170.65 + 173.30 = 2343.95.
+# 2020: 42186.58, and 8293.52/68293.52 with 1000 less for the business: 1942.53.
+2,2015,26,2,40,40,60000,10000,0,0,0,0,0,2,0,0
+4,2020,26,2,40,40,60000,10000,0,0,0,0,0,2,0,0
+# 6: Without rent or property tax there is no property tax credit: 351.90.
+6,2012,26,1,70,0,30000,0,0,0,-10000,0,0,2,0,0
+# 9: The couple owned its home all year. 1000 - 16000 x 1700 / 480000 =
+# 943.33 of credit, 27 of tax: -916.33.
+9,2012,26,2,70,70,20000,0,0,0,0,1000,0,2,0,0

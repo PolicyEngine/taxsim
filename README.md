@@ -27,6 +27,22 @@ pull requests and automated tests.
 2026120313 (downloaded 2026-12-03). Dan replaces that file on every test compile,
 so a later download can contain unfinished work or debug output.
 
+## Past versions
+
+Past TAXSIM source is on five branches, one commit for each file date, so
+`git log` and `git diff` show what changed. The notice above covers them too.
+
+| Branch | Contents |
+|---|---|
+| [`history/taxsimtest`](https://github.com/PolicyEngine/taxsim/tree/history/taxsimtest) | 61 complete programs, January 2023 to December 2026, from the same first commit as `main` |
+| [`history/ftp`](https://github.com/PolicyEngine/taxsim/tree/history/ftp) | 160 complete programs from NBER's ftp server, June 2009 to September 2021; the tax code doesn't change after January 2019 |
+| [`history/parts`](https://github.com/PolicyEngine/taxsim/tree/history/parts) | Federal, state, web calculator and sales tax files, June 1999 to February 2026 |
+| [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
+| [`history/ishapiro`](https://github.com/PolicyEngine/taxsim/tree/history/ishapiro) | Federal and state files from Inna Shapiro's directory at NBER, May 1999 to February 2023 |
+
+[What changed in past TAXSIM versions](doc/history/README.md) describes the changes
+in 200 of the complete programs, one page a year.
+
 ## Layout
 
 | Path | Contents |
@@ -41,6 +57,7 @@ so a later download can contain unfinished work or debug output.
 | `tools/tag_names_commit.sh` | Checks, for the release job, that a tag still names the commit CI built |
 | `tools/is_latest.sh` | Says, for the release job, whether a tag's Release becomes Latest |
 | `tests/test_version.py`, `tests/test_build_tools.py` | Test the version, build and release scripts on small git repositories and fixtures |
+| `tests/last_column.py` | Checks that a release names the results' last column after its version |
 | `changelog.d/` | Changelog fragments, which `tools/version.py` reads; a pull request that changes the source or a result adds one |
 | `tests/cases/` | Input CSVs, one file per open `PolicyEngine/policyengine-taxsim` issue |
 | `tests/expected/` | Snapshot of this build's output for each case |
@@ -91,6 +108,20 @@ when its row passes or leaves the suite. Both cases fail the check.
 `cat src/*.for` rebuilds a program that gives the same output as Dan's
 `taxsim.f` on all 255 batches (15,000 records) of the PolicyEngine CPS census.
 
+## Inputs and options
+
+We correct TAXSIM's calculations, but we don't add input columns, options or
+option values. A pull request can fix what an existing option does, including
+in years and states where it does nothing yet.
+
+Some tax rules depend on facts that TAXSIM has no column for. For example,
+[federal law](https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf)
+allows deductions for tips and overtime pay in tax years 2025–2028. TAXSIM has
+no column for either, so it leaves both deductions out.
+[PolicyEngine](https://policyengine.org/us) calculates both. Issues labeled
+[`needs new input`](https://github.com/PolicyEngine/taxsim/issues?q=is%3Aissue+label%3A%22needs+new+input%22)
+describe other facts like these.
+
 ## CSV options
 
 The header names the columns for the run. Each row starts with the run's
@@ -107,18 +138,18 @@ By default (option 27 = 0), it estimates the refund from 2022 liability
 on the 2022 return. Use option 27 = 1 to calculate and report the refund
 on the 2021 return, or 2 to omit it. Option 30 selects mode 1.
 
+From 1999 Massachusetts taxes interest from its own banks with wages and
+other interest with dividends. The input doesn't say which it is. TAXSIM
+taxes `intrec` as interest from a Massachusetts bank. In 2001 gifts to charity
+could reduce that interest. Since the deduction for gifts returned in 2023,
+TAXSIM keeps it from reducing `intrec`, because the interest could come from
+another bank.
+
 For Idaho's [two 2022 rebates](https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024B/),
 TAXSIM uses income tax before credits on the supplied return as an estimate
 of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
-
-For Nebraska from 1987, option 36 supplies the total additions to federal
-adjusted gross income on Nebraska Schedule I. For example, use `opt1=36`
-and `opt1v=5000` for $5,000 of federally exempt out-of-state municipal
-bond interest. Exclude that amount from `intrec`. The option defaults to
-zero and affects only the Nebraska calculation. Enter additions before
-subtracting any Nebraska deductions.
 
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
@@ -133,12 +164,17 @@ cash gifts and the 2020–21 qualified contribution election. Use
 applies a [30% AGI limit](https://www.law.cornell.edu/cfr/text/26/1.170A-8#d)
 starting in 1970. In 1970–86, cash gifts count first toward the 50%
 overall limit. [Massachusetts in 2001](https://malegislature.gov/Laws/SessionLaws/Acts/2001/Chapter136)
-uses federally allowable gifts even when the federal return takes the
+and from 2023 uses federally allowable gifts even when the federal return takes the
 standard deduction.
 
 Enter nonnegative amounts for the current year. TAXSIM does not track
 carryovers between returns. Exclude those same gifts from `otheritem`,
 which bypasses the percentage limits.
+
+`page` is the taxpayer's age and `sage` the spouse's; 0 means that no age is
+given. If a joint return gives only one of the two, TAXSIM takes the same age
+for the other spouse, and counts the couple's pension as that of the spouse
+whose age is given. Give both ages when you know them.
 
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
@@ -166,9 +202,22 @@ Supply `dep17` to distinguish qualifying children from older dependents
 included in `dep18`. For example, if your only dependent was a qualifying
 17-year-old in 2021, enter `dep17=1` and `dep18=1`.
 
+An age of 0 means that no age was given, so that dependent brings no federal
+child tax credit, earned income credit or child care credit. For a child born
+during the tax year, enter an age between 0 and 1, such as 0.5. Some states,
+such as Indiana and Utah, have rules for children born in the year.
+
+From 1997, if you give ages, Pennsylvania's tax forgiveness counts every
+dependent younger than the filer as a child, or on a joint return younger than
+the older spouse. If neither filer's age is given, it counts only dependents
+under 19. The form doesn't count a younger brother or sister, for example, but
+the input can't show who the dependents are.
+
 Use individual ages when a state cutoff falls inside a count band.
 Alabama's 2021 federal deduction uses 2020 credit rules, but the 2021
-`dep17` count cannot distinguish age 17 from age 16. New Mexico's
+`dep17` count cannot distinguish age 17 from age 16. Arizona's 2021
+dependent credit counts everyone in `dep17` as under 17, so give ages
+for a child of 17 there. New Mexico's
 under-15 care credit uses the children identified by `dep13` or `dep6`
 on count headers. Give ages to include 13- and 14-year-olds there.
 For 2024 federal and Minnesota care credits TAXSIM uses children under
@@ -203,7 +252,8 @@ by `mtr`. The increase defaults to $0.01. A nonzero option 52 sets it in
 dollars. CSV uses this increase for all three rates. The verbose report
 (`idtl=5`) uses it for `ficar` and uses $1 for `frate`, `srate` and the
 side-by-side calculations. Option 30 skips the increase and leaves all
-three rates at zero.
+three rates at zero. If a large increase changes which deduction is better,
+the rates include the effect of that switch on both taxes.
 
 For example, `mtr=86` selects the spouse's wages, `17` selects the taxpayer's
 self-employment income and `70` selects long-term capital gains. With `mtr=11`,
@@ -225,10 +275,31 @@ count maintenance received. For 2021–25 Michigan credits, TAXSIM treats
 positive `nonprop` as taxable alimony and leaves negative values out.
 [MI-1040CR, pp. 27 and 32](https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2021/MI1040CR-Instructions.pdf?hash=EDEF68E62473B152C7ED3198F9D026EE&rev=6b79251ae121408d957e78b5a43086a8#page=7)
 includes taxable alimony on line 20 and allows specified adjustments on
-line 30. The 1981–82 [Montana elderly credit](src/27mt.for) does the same,
-because its household income counts alimony "without regard to loss" (Laws of
-Montana 1981, ch. 584, sec. 1). The input cannot distinguish state tax refunds from alimony or
-deductible IRA contributions from excluded net operating losses.
+line 30. The [Montana elderly credit](src/27mt.for) does the same from 1981,
+because its household income counts alimony "without regard to loss" (now
+[MCA 15-30-2337(9)](https://mca.legmt.gov/bills/mca/TITLE_0150/CHAPTER_0300/part_0230/section_0370/0150-0300-0230-0370.html)). From 1989, Georgia's
+[retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
+counts positive `nonprop` too, since its worksheet has lines for alimony and
+other income. The input doesn't say which spouse owns it, so a joint return
+counts it only if the exclusion is the same whichever spouse owns the pensions,
+investments, other income and losses. From 2011, a return with `scorp`
+doesn't count it either. Georgia limits `scorp` there as earned income if
+the filer or spouse takes a material part in the business. TAXSIM applies only
+the limit of the whole exclusion to it, and leaving out `nonprop` can offset
+part of that. The input cannot distinguish state tax refunds from alimony or deductible IRA
+contributions from excluded net operating losses.
+
+`gssi` holds a couple's Social Security in one amount. For Montana couples who
+file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
+older, or to the only spouse of 62 or older if both ages are given, and to each
+spouse by half otherwise. An age of 40 counts as not given.
+
+`pensions` also holds a couple's pensions in one amount. Where a state treats
+each spouse's pension separately, TAXSIM usually gives all of it to the only
+spouse of 55 or older, and half to each spouse otherwise. If a joint return
+gives only one of the two ages, the pension is that spouse's. If one spouse
+in fact has the whole pension, an even split can give the state return two
+exclusions where the law allows one.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
@@ -256,7 +327,11 @@ standard returns and a deduction on itemized returns. From
 through 1986 both returns use the credit.
 
 By default, TAXSIM compares two calculations and keeps the lower
-combined federal and state income tax. One requests itemization. The
+combined federal and state income tax. A state credit alone can decide. In
+2006–2020 and 2022–2024, and most often from 2018, itemizing a small sales tax
+can raise New York's child credit for low-wage families while federal tax stays
+the same. Option 51
+set to 1 keeps the standard deduction. One calculation requests itemization. The
 other starts with the standard deduction and can switch to itemization
 as state tax feeds back into federal deductions. The refunds Oregon paid
 apart from the return, in 1979 to 2007, don't count in the comparison
@@ -314,6 +389,11 @@ Set option 91 to a positive integer for a fixed number of passes without
 early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
+
+Option 88 follows some printed steps where TAXSIM otherwise draws a line, such
+as New York's tax table. It doesn't read every table. Federal tax, for example,
+is still worked out at each income, and so is Idaho's. South Carolina's tables
+are read only for 2009–2013 and 2015–2019.
 
 ## Investment interest
 
@@ -439,7 +519,11 @@ fragments give.
 
 ## Versions
 
-TAXSIM will use semantic versions on its CSV interface, starting at 1.0.0.
+TAXSIM uses semantic versions on its input and results files. Version 1.0.0 is
+the program of June 9, 2009, the first complete one NBER archived on its ftp
+server. The version of December 3, 2026, the date of the program that main's
+source comes from, is 74.0.1, and the next release will be 75.0.0.
+[doc/PAST-VERSIONS.md](doc/PAST-VERSIONS.md) gives every past version's number.
 The two releases from before versioning, `v2026.12.06` and `v2026.12.08`, carry
 date tags, and CI now rejects a new date tag. To see which build you have, send
 `version` to the executable:

@@ -1,0 +1,1 @@
+Montana 2005–2023: when a couple files in two columns, each spouse's half of the capital gains credit now stops at that spouse's tax, and TAXSIM chooses between the joint and the separate return after the credit. One spouse's unused credit lowered the other's tax. A couple of 2022 with $30,000 from one job and $18,000 of gains pays about $73 more.

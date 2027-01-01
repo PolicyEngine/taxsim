@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ui,pui,sui,ssemp,idtl
+# In 1977 neither column includes unemployment pay.
+# MO: 60446 - 2400 - 3200 - 19753 = 35093. Prorate by wages.
+# 315 + .06(30179.6549 - 9000) + 90 + .035(4913.3451 - 4000)
+# gives 1707.75 whether the file names the recipient or not.
+1,1977,26,2,40,40,51983,8463,15613,0,0,0,2
+2,1977,26,2,40,40,51983,8463,0,15613,0,0,2
+# MT: take 650 and half of 27894.42 federal tax off each wage.
+# 1.10 times (2850 + .11(38821.79 - 35000) + 350
+# + .07(9619.79 - 8000)) gives 4107.16.
+3,1977,27,2,40,40,53419,24217,27981,0,0,0,2
+4,1977,27,2,40,40,53419,24217,0,27981,0,0,2

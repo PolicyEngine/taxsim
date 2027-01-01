@@ -1,0 +1,1 @@
+Missouri and Montana couples, in a file with a `sui` column and more unemployment pay in `ui` than in `pui` and `sui` together: the state tax could be too high or too low for federal years before 1987, and before 1990 if a spouse was self-employed. It is now what the couple owes with the rest of the pay in `pui`.

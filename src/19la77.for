@@ -55,6 +55,7 @@ c Apply the new tax limit to the clean tentative Schedule R.
       subroutine latax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)            
       parameter(last=2024)           
+      common/oneage/lone
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -129,9 +130,7 @@ c Louisiana combines standard deduction and exemptions
 c IT-540 boxes 2 and 5 share the joint table and allowance.
       if(law.ge.2003.and.mst.eq.4) mst=mstsurv(mst)
 c From 2005 a claimed filer has no dependents (IRC 152(b)(1)).
-c With option 49 at 105 the federal return is not a claimed filer's.
-      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0.or.
-     &    int(extnd(49)).eq.105
+      own=d(105).le.0d0.or.iyr.lt.2005.or.d(8).le.0d0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -139,15 +138,12 @@ c Outside 2003-08, subtr already removes taxable benefits.
       agi=c(2)-agimill(iyr)/stflate(d)
 c Annual retirement income exemption for taxpayers 65 and over.                 
       penexc = 0.                                                               
-      if(law.ge.1981)penexc = twn(d(20)+d(72),0.0d0,6000.*d(9))        
+      pencap=6000d0*d(9)
+      if(lone.gt.0) pencap=min(pencap,6000d0)
+      if(law.ge.1981) penexc=twn(d(20)+d(72),0d0,pencap)
 c Taxable social security benefits                                              
       ssi = 0                                                                   
       if(law.ge.1985) ssi = c(79)                                          
-c Option 49 restores the omitted pension after federal tax.
-      if(law.ge.2003) then
-         if(int(extnd(49)).eq.20) penexc=twn(d(72),0d0,6000*d(9))
-         if(int(extnd(49)).eq.72) penexc=twn(d(20),0d0,6000*d(9))
-      endif
       if(period) then
          agi=cleanfagi(d,c)
          if(ssi.gt.0d0)
@@ -316,7 +312,7 @@ c Credits
 c credit for child education                                                    
       edcr=0.                                                                   
       if(((law.ge.1979.and.law.le.1985).or.                                     
-     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1) then                 
+     &    (law.ge.1996.and.law.le.1999)).and.d(8).ge.1.and.own) then
        edcr=25*d(8)                                                          
       endif                                                                     
 c R.S. 47:297(D), 2006-14, school for at least part of the year.

@@ -23,7 +23,5 @@ taxsimid,year,state,mstat,page,sage,pwages,nonprop,rentpaid,proptax,mtr,opt1,opt
 # 1984 Schedule R and table give about $102.23 and $972.28. Keep main continuous amounts $103.67 and $972.13 (#331).
 14,1984,50,1,70,0,9583,0,1200,0,0,0,0,2
 15,1984,50,1,70,0,13277,0,3100,0,0,0,0,2
-# 1981 Table, $6,000. With alimony suppressed, law gives $599. Main grants age 40 a $375 credit (#264), leaving $219.48 continuous.
-16,1981,50,1,40,0,7000,1000,0,1000,0,49,21,2
 # 1981 Table and Schedule R. $599 less $337.50 gives $261.50. Preserve main's continuous $256.98 and $533.60 WI credit ($600 by law).
 17,1981,50,1,70,0,8000,0,0,2000,0,0,0,2

@@ -575,6 +575,7 @@ c To qualify for pcred you can't be claimed as a dependent by another taxpayer
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
       parameter (last=2024,lamn=2024,las=1)           
+      common/oneage/lone
 c zbrack and exem are the federal functions in misc.for (a common
 c block /fed/ with these names, never filled, used to hide them)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -648,10 +649,14 @@ c year's Schedule SE line 13, as the federal deduction does
         endif
         seih = d(211) + d(212) + d(17) - d(216) - sdh
         seis = d(214) + d(215) + d(216) - sds
-c TAXSIM has no owner for pensions or Social Security.
-c Split both equally only from the 2000 expansion (290.0675).
+c M1MA lines 3-4. Only unassigned income belongs in share.
         share = 0d0
         if(law.ge.2000) share = 0.5d0*(d(20) + c(79))
+        if(law.ge.2000.and.lone.gt.0) then
+           share=c(79)/2
+           if(lone.eq.1) seih=seih+d(20)+d(72)
+           if(lone.eq.2) seis=seis+d(20)+d(72)
+        endif
         earnh = d(85) + share + seih
         earns = d(86) + share + seis
         earn = min(earnh, earns)
@@ -981,34 +986,30 @@ c at $82,500 in 1988 and $127,500 in 1989-90 (1989 ch. 28).
 
 c M1SA starts with gross items before the federal limitation.
 c Option 79 shifts only Minnesota's year. Use the federal year
-c and option 49 omission to identify the amounts on Schedule A.
-      subroutine mnitems(data,c,law,iskip,other,salt,prop,excluded,
+c to identify the amounts on Schedule A.
+      subroutine mnitems(d,c,law,other,salt,prop,excluded,
      &                   amtitems,subgift,giftadd)
       implicit double precision(a-h,o-z)
-      dimension data(255),c(255),d(255)
+      dimension d(255),c(255)
       double precision medical
-      d = data
-      if(iskip.gt.0) d(iskip) = 0d0
-      ifed = int(data(101))
-c From 2018 Minnesota allows original property tax on M1SA.
+      ifed = int(d(101))
+c From 2018 Minnesota allows the full property tax on M1SA.
 c Through 1986 Schedule A includes both income and sales tax.
 c From 1987 c(215) holds the tax deducted, including property
 c from 2018, when c(217) gives the total before the SALT cap.
-      prop = data(51)+data(54)
-      fedprop = d(51)+d(54)
-      if(law.le.2017) prop = fedprop
+      prop = d(51)+d(54)
       tax = c(215)
       if(ifed.le.1986) tax = d(50)+d(52)
       if(ifed.lt.2018) then
-         other = c(30)-tax-fedprop
+         other = c(30)-tax-prop
          salt = tax+prop
       else
          other = c(30)-tax
          if(law.le.2017) then
             salt = tax
-            prop = min(fedprop,tax)
+            prop = min(prop,tax)
          else
-            salt = c(217)+(prop-fedprop)
+            salt = c(217)
          endif
       endif
 c M1NC line 6 restores only the 2020 Form 1040 line 10b amount.
@@ -1273,7 +1274,7 @@ c only the simplified method's AGI thresholds are indexed.
 c Federal AGI already removes Schedule 1 adjustments. Restore
 c 2020 Form 1040 line 10b, which is outside Schedule 1. TAXSIM
 c has no exempt interest or student loan interest input. d(41)
-c holds transfers. c(84) is gross Social Security after option 49.
+c holds transfers. c(84) is gross Social Security.
       fedagi=c(2)
       provisional=fedagi+c(235)-c(79)+.5d0*c(84)
       excess=max(0d0,provisional-alt(1,m,iy))
@@ -1314,7 +1315,7 @@ c block /fed/ with these names, never filled, used to hide them)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 
-      dimension d(255),c(255),e(255)
+      dimension d(255),c(255)
       dimension exem18(2018:lamn)                                           
       dimension dedlima(2018:lamn),dedrnga(2023:last),dedb(2023:last)
       dimension stdpo23(2,2023:last)
@@ -1679,9 +1680,7 @@ c Same order as eld94: both joint, one joint, single/HOH, separate.
 
 c indexing covers brackets,standard deduction and general credit.               
 c Option 79 pairs state year law with federal year ifed.
-c Option 49 leaves out input i49.
       ifed = int(d(101))
-      i49 = int(extnd(49))
       rt = 0.
       amt = 0d0
       mst = min(2,int(d(2)))
@@ -1744,21 +1743,20 @@ c Restore the federal section 68 cut before applying the new one.
       endif
 c 290.01 subd. 19a(17) counts only IRC 85(c). Federal 2009
 c excludes up to $2,400 per recipient and federal 2020 up to
-c $10,200. Option 49 restores d(82) after the federal calculation,
-c but no exclusion was taken.
+c $10,200.
       uiadd=0d0
-      if((ifed.eq.2009.or.ifed.eq.2020).and.in(law,2009,2012).and.
-     &   i49.ne.82) uiadd=max(0d0,d(82)-c(78))
+      if((ifed.eq.2009.or.ifed.eq.2020).and.in(law,2009,2012))
+     &   uiadd=max(0d0,d(82)-c(78))
       agi=fedbase-d(22)+uiadd
       if(law.eq.2020) agi = agi+d(82)-c(78)
       giftadd = 0d0
       capgift = .false.
       if(law.ge.2013) then
-         call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
+         call mnitems(d,c,law,other,salt,prop,
      &                excluded,amtitems,subgift,giftadd)
 c When the new limit cuts current gifts, keep the dividend
 c marker out of the income taxed on M1 and M1MT as well.
-         if(law.le.2017.and.giftadd.gt.0d0.and.i49.ne.59) then
+         if(law.le.2017.and.giftadd.gt.0d0) then
             capgift=subgift.lt..5d0*max(0d0,
      &         min(c(23),d(58)+d(59))-500d0)
             if(capgift) fedbase=cleanfagi(d,c)
@@ -2063,11 +2061,7 @@ c 290.0122 subd. 2(c) halves both bands, leaving dedb unchanged.
 c A Schedule A filer has no standard deduction. On the itemized
 c trial c(3) can still hold option 75's amount (federal law of
 c 1987-2023) or the full standard deduction (from 2024).
-c Nor has one whose option 49 leaves out state tax, or 2009
-c unemployment pay.
-      if((exact.or.(i49.eq.50.and.in(law,1988,2012)).or.
-     &   (law.eq.2009.and.i49.eq.82)).and.ifed.ge.1987.and.
-     &   c(26).gt.0d0) deduc=xitded
+      if(exact.and.ifed.ge.1987.and.c(26).gt.0d0) deduc=xitded
 c 290.0131 subds. 3 and 12: the combined additions cannot
 c exceed the positive excess of Schedule A over the standard.
       if(in(law,2013,2017).and.c(26).gt.0d0) then
@@ -2107,32 +2101,22 @@ c floor, including each age or blindness box (290.01 subd. 19a).
 c IRC 63(c)(5) limits a dependent's basic amount to depmin, or
 c earned income plus $250 ($300 from 2006) if more. Take earned
 c income as the federal return does, with its year's
-c self-employment deduction and without option 49's input. The
+c self-employment deduction. The
 c texts before 1998 weren't read: those years keep the full amount.
-           if(law.ge.1998.and.d(105).gt.0d0.and.i49.ne.105) then
-              e=d
-              if(i49.gt.0) e(i49)=0d0
+           if(law.ge.1998.and.d(105).gt.0d0) then
               seded=0d0
               if(ifed.ge.1990) seded=.5d0*c(175)
               if(in(ifed,2011,2012)) seded=c(214)
-              earned=e(11)+e(17)+e(211)+e(212)+e(214)+e(215)
-              earned=max(0d0,earned+max(0d0,e(21))-seded)
+              earned=d(11)+d(17)+d(211)+d(212)+d(214)+d(215)
+              earned=max(0d0,earned+max(0d0,d(21))-seded)
               depadd=250d0
               if(law.ge.2006) depadd=300d0
               stdmn=min(stdmn,max(depmin(law),earned+depadd))
            endif
            stdmn=stdmn+oldd
-c Option 49 restored state tax that Schedule A never deducted. From
-c 2018 Schedule A takes sales tax then, and since 2004 Minnesota adds
-c that back (290.01 subd. 19a(2); 2005 1st Special Session ch. 3).
 c Add back no more state tax than Schedule A allows under its cap.
            addtax=d(50)
            if(law.ge.1998.and.ifed.ge.2018) addtax=min(addtax,c(215))
-           if(i49.eq.50) then
-              addtax=0d0
-              if(law.ge.2004.and.ifed.ge.2018)
-     &           addtax=max(0d0,min(c(215),c(217)-d(51)-d(54)))
-           endif
            add=min(max(c(24)-stdmn,0d0),addtax)
          else if(law.lt.1988) then                                              
            add = d(50)                                                       
@@ -2164,7 +2148,6 @@ c Apply both limits before rounding. Federal c(22) can include
 c 30 percent of the dividend marker.
          giftbase=max(0d0,fedbase)
          current = min(c(22),d(59),.3d0*giftbase)
-         if(i49.eq.59) current = 0d0
 c Both IRC 170(b)(1) limits use AGI after the 2020 cash gift.
          gifts = min(c(21)+current,.5d0*giftbase)
          giftsub = .5d0*max(0d0,gifts-500d0)
@@ -2343,7 +2326,6 @@ c (290.091, clause 5). Keep the old result for those returns.
 c Minnesota allows its own tax in the federal 20% calculation.
 c d(50) includes the add-on from the preceding pass.
             paid=max(0d0,d(50))
-            if(i49.eq.50) paid=0d0
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
 c Keep the old result where the recipient of a gift or the
@@ -2354,15 +2336,14 @@ c treatment of 1985-86 interest would decide the deduction.
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then
-c Form 6251 preferences already reflect net losses and option 49.
+c Form 6251 preferences already reflect net losses.
 c A preference item can't be negative.
             altbase=altbase+max(0d0,c(36))
          else if(in(ifed,1977,1982)) then
             altbase=altbase+c(7)
          else if(ifed.ge.1987) then
-            if(law.ge.1987.and.i49.ne.22) altbase=altbase-d(22)
-            if(i49.ne.81) altbase=altbase+d(81)
-            if(i49.ne.116) altbase=altbase+d(116)
+            if(law.ge.1987) altbase=altbase-d(22)
+            altbase=altbase+d(81)+d(116)
          endif
 c Restore itemized deductions except allowed medical expenses
 c and, in 1998, casualty losses. Use the federal year's floor.
@@ -2372,7 +2353,7 @@ c and, in 1998, casualty losses. Use the federal year's floor.
      &         (ifed.lt.2013.or.d(9).gt.0d0))
      &         amed=max(0d0,amed-.025d0*max(0d0,fagi))
             altbase=altbase-amed
-            if(law.eq.1998.and.i49.ne.61)
+            if(law.eq.1998)
      &         altbase=altbase-max(0d0,d(61)-100d0-
      &                            .1d0*max(0d0,fagi))
          endif
@@ -2676,14 +2657,13 @@ c Use active d(79) so MTR perturbations on otherprop update losses.
             if(mngift) cdcy=fedbase
             if(law.le.1990) cdcy=max(0d0,cdcy)
             cdcy=cdcy+c(12)+c(14)
-c What option 49 left out of AGI isn't added back.
-            if(i49.ne.91) cdcy=cdcy+max(0d0,d(91)-c(79))
-            if(i49.ne.82) cdcy=cdcy+max(0d0,d(82)-c(78))
-            if(i49.ne.41) cdcy=cdcy+d(41)
+            cdcy=cdcy+max(0d0,d(91)-c(79))
+            cdcy=cdcy+max(0d0,d(82)-c(78))
+            cdcy=cdcy+d(41)
 c Negative d(21) can be an IRA contribution or a carried loss, which
 c count, or alimony, which doesn't. The default leaves it out.
-            if(.not.stepped.and.i49.ne.21) cdcy=cdcy+max(0d0,-d(21))
-            if(extnd(86).eq.0.and.i49.ne.79) then
+            if(.not.stepped) cdcy=cdcy+max(0d0,-d(21))
+            if(extnd(86).eq.0) then
                ploss=d(79)
                if(extnd(89).gt.0d0) ploss=ploss-d(211)-d(212)
                cdcy=cdcy+max(0d0,-ploss)
@@ -3110,7 +3090,7 @@ c 32(c). Without student or disability data, count ages under 19.
       if(mst.eq.3.or.mst.eq.6) sep = 2
       txp = int(d(7))                                                        
 c  AGI                                                                          
-      call mnitems(d,c,law,int(extnd(49)),other,salt,prop,
+      call mnitems(d,c,law,other,salt,prop,
      &             excluded,amtitems,subgift,giftadd)
       agi = c(2)-d(22)+giftadd
       okssexc=0.                                                              
@@ -3356,7 +3336,7 @@ c to have lived together.
 *********************************************************************************
 c 290.067 and IRC 21(e): d(3) retains separate filing status.
       divadj=0d0
-      if(.not.ispuf.and.int(extnd(49)).ne.12.and.
+      if(.not.ispuf.and.
      &   int(d(101)).ge.1987.and.int(d(101)).ne.2001.and.
      &   int(d(101)).ne.2002) divadj=.001d0
       nqual=nfedcare(d)
@@ -3407,7 +3387,8 @@ c Renter's Tax Credit
             rntage=0
          endif
          rntdep=rntdepa(min(5,int(d(8))),law)
-         step2=max(0d0,c(2))-rntdep-rntage
+c M1RENT line 10 floors household income after both subtractions.
+         step2=max(0d0,c(2)-rntdep-rntage)
          do ii=1,23
             rnta(1,ii)=rntcra(1,ii,law)
             rnta(2,ii)=rntcra(2,ii,law)

@@ -229,11 +229,8 @@ C  AGI
       addit=0
       subtra=0                                        
       if(law.le.1981) then                                                      
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c The exclusion to add back is the federal year's.
         iexyr=int(d(101))
-        if(int(extnd(49)).eq.14) iexyr=law
         addit=divexc(d,c,iexyr)+c(12)+c(14)+d(30)
         subtra=c(78)+d(22)+d(26)                                     
         agi=c(2)+addit-subtra                                              
@@ -246,9 +243,15 @@ c (TaxSim does not use this exclusion if a pension is
 c  specifically from government)                                                
 c     if(law.ge.1986) agi = agi - min(3000.*d(9),d(72)+d(20))          
       endif                                                                     
-c For 2021+ unemployment provided by the federal government/DC/any other state, 
-c are excluded in the computation of District gross income.                     
-      if(law.ge.2021) agi = agi - c(78)
+c D-40 Schedule I, Calculation A, line 6 (2014 onward).
+c Only from 2021 does D.C. also exclude unemployment pay.
+      if(law.ge.2021) agi=agi-c(78)
+      sedis=0d0
+      if(law.ge.2014) then
+         call dcloss(d,c,v,addh,addw)
+         sedis=addh+addw
+         agi=agi+sedis
+      endif
 c  Standard Deduction                                                           
       if(law.le.1981) then                                                      
         stded = twn(.1d0*agi,0.0d0,1000.d0/sep)                                 
@@ -310,19 +313,16 @@ c Before then use allowable expenses before the federal election,
 c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
-        xitded=c(30)
-        if(int(extnd(49)).ne.50) xitded=xitded-d(50)
+        xitded=c(30)-d(50)
         if(law.le.1981) then
 c The 15% limit applies to the full eligible gift, including
 c cash and property on a separate D.C. itemized return.
 c Exclude disallowed d(60) from gift before applying the 15% cap.
-           d60=0d0
-           if(int(extnd(49)).ne.60) d60=d(60)
            gift=c(23)
            if(d(101).le.1986) gift=max(c(23),c(231))
            if(in(int(d(101)),1982,1986)) gift=c(21)+c(22)
-           gift=max(0d0,gift-d60)
-           xitded=xitded-d60-c(25)
+           gift=max(0d0,gift-d(60))
+           xitded=xitded-d(60)-c(25)
      &        -max(gift-.15d0*max(agi,0d0),0d0)
         endif
        else if (law.le.2017) then
@@ -331,49 +331,32 @@ c Exclude disallowed d(60) from gift before applying the 15% cap.
 c From 2018 Schedule A caps income or sales tax together with
 c property taxes. Give property taxes first use of the cap.
           if(d(101).ge.2018) then
-            proptx=0d0
-            if(int(extnd(49)).ne.51) proptx=d(51)
-            if(int(extnd(49)).ne.54) proptx=proptx+d(54)
+            proptx=d(51)+d(54)
             xitded=max(0d0,c(24)-max(0d0,c(215)-proptx))
-          else if(int(extnd(49)).eq.50) then
-            xitded=c(24)
           endif
         endif
        else if (law.ge.2018) then                                               
-        if(d(101).ge.2018.and.
-     &     any(int(extnd(49)).eq.[50,51,54])) then
-c Option 49 leaves a tax out of c(30), and at 50 sales tax can take
-c its place. c(215) is the line that is left.
-          proptx=0d0
-          if(int(extnd(49)).ne.51) proptx=d(51)
-          if(int(extnd(49)).ne.54) proptx=proptx+d(54)
-          xitded=c(30)-(c(215)-proptx)
-        else if(int(extnd(49)).eq.50) then
-c An earlier federal year: c(30) has no state income tax to take off.
-          xitded=c(30)
+c Calculation F starts after the federal itemized deduction limit.
+c Restore property tax after removing Schedule A's capped total.
+        if(d(101).ge.2018) then
+          proptx=d(51)+d(54)
+c In 2025 the cap depends on income.
+          if(d(101).eq.2025) then
+            xitded=c(30)-(c(215)-proptx)
+          else
+            sttax=min(10000.d0/sep,d(50)+proptx)
+            xitded=c(30)-min(d(50),sttax-proptx)
+          endif
         else
-          proptx=0d0
-          if(int(extnd(49)).ne.51) proptx=d(51)
-          if(int(extnd(49)).ne.54) proptx=proptx+d(54)
-          sttax = min(10000.d0/sep,d(50)+proptx)
-          xitded = c(30) - min(d(50),sttax - proptx)
+c Before the federal cap, Schedule A listed property separately.
+          xitded=c(24)-d(50)
+          if(d(101).ge.1987) xitded=c(24)-c(215)
+          xitded=max(0d0,xitded)
         endif
        endif                                                                    
        if(law.ge.2011) then
           fullit=xitded
-          call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
-c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
-c 2004 and 2007 keep it with the older split.
-       else if(agi.gt.200000.d0/sep.and.law.ne.2004.and.
-     &         law.ne.2007) then
-          excess = agi-200000.d0/sep
-          d61=d(61)
-          if(int(extnd(49)).eq.61) d61=0d0
-          casu = max(0.0d0,d61-100.)
-          casu = max(0.0d0,casu-.1*max(0d0,agi))
-          exempt = min(max(0d0,xitded),c(20)+casu)
-          xitded = exempt+
-     &    max(0.d0,xitded-exempt-.05*excess)
+          call dcitemlim(d,c,agi,sep,xitded)
        endif                                                                    
        tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
      &    abs(c(25))+abs(agi)+abs(stded))
@@ -396,11 +379,15 @@ c 2015-2017 Exemption phaseout
       if(law.ge.2015.and.law.le.2017) then                                      
          exmphl = 150000.                                                       
          ratio = 0.                                                             
-         if(agi.gt.275000.d0) ratio = 1.                                        
-         if(agi.gt.exmphl.and.agi.le.275000.d0)                                 
-     &      ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500.d0/sep))          
+c The 2017 booklet, line 18, asks for federal income here.
+         phagi=agi
+         if(law.eq.2017) phagi=cleanfagi(d,c)
+         if(phagi.gt.275000.d0) ratio = 1.
+         if(phagi.gt.exmphl.and.phagi.le.275000.d0)
+     &      ratio = min(1.0d0,.02*max(0.0d0,phagi-exmphl)/(2500.d0/sep))
          amphs =  ratio * exemp                                                 
          exemp = exemp - amphs                                                  
+         amnt=amnt*(1d0-ratio)
       endif                    
 c  Taxable Income                                                               
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -430,29 +417,17 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.ge.2021) then 
-            pui=d(82)-d(180)
-            sui=d(180)                                            
-         else
-            pui=0
-            sui=0
-         endif
-         v=d
+         if(law.lt.2014) v=d
          cc=c
          ownh=0d0
          ownw=0d0
-         if(law.eq.2004.or.law.eq.2007) then
-c D-40 Schedule S, Calculation J. Other years keep the older split.
+         if(law.ge.1982.and.law.le.2020) then
+c D-40 Schedule S, Calculation J.
 c Line d: agi already leaves out taxable benefits, so splitagi must
 c not add them to the older spouse's column.
-            cc(79)=0d0
+            if(law.ge.1984) cc(79)=0d0
 c Federal AGI had no self-employment tax deduction before 1990.
             if(int(d(101)).lt.1990) cc(209:210)=0d0
-c nlaw restored option 49's input. agi doesn't have it.
-            i49=int(extnd(49))
-            if(any(i49.eq.[17,20,72,211,212,214,215])) v(i49)=0d0
-            if(i49.eq.11) v(85:86)=0d0
-            if(i49.eq.17) v(216)=0d0
 c With option 79 the federal year can exclude some unemployment.
 c Give each spouse the taxable part.
 c Through 1986 the federal exclusion applies to the household.
@@ -467,6 +442,11 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+c Total only, even if the file has both individual columns.
+            if(in(law,1982,1989).and.xa(21).gt.0d0.and.
+     &         xa(35).eq.0d0.and.xa(36).eq.0d0) v(180)=c(78)/2d0
+         endif
+         if(in(law,1982,2017).and.exemp.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.
@@ -478,15 +458,18 @@ c the deduction, which line f lets the couple share as they like.
 c Through 1981 and from 2021 agi leaves out all unemployment pay: it
 c doesn't matter who got it. Before 1990 federal income had no
 c deduction for self-employment tax either.
-         if(law.le.1981.or.(law.ge.2021.and.d(101).lt.1990d0)) then
+         if(law.le.1981.or.law.ge.2021) then
+c Schedule S, Calculation J. Neither column includes benefits.
+            if(law.ge.2021) cc(79)=0d0
             v(82)=0d0
             v(180)=0d0
             if(d(101).lt.1990d0) cc(209:210)=0d0
-            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
-         else
-            if(law.le.2020.and.law.ne.2004.and.law.ne.2007)
-     &         call uiowned(d,c,v)
-            call splitagi(agi+v(82)-c(78),pui,sui,v,cc,agih,agiw)
+         endif
+c Calculation J assigns the addition to the spouse with the loss.
+         call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
+         if(law.ge.2014) then
+            agih=agih+addh
+            agiw=agiw+addw
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
@@ -542,8 +525,8 @@ c  if(law.le.1981) chcr = .06*c(76)
 
 c  Credit for Keep Child Care Affordable
       if(law.ge.2018) then
-         if(dcelc(taxinc,deduc,fullit,0d0,chcrklim(:,law),d,c,law,
-     &            int(extnd(49)))) then
+         if(dcelc(taxinc,deduc,fullit,sedis,chcrklim(:,law),d,c,
+     &            law)) then
             chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
          else
             chcrkca=0d0
@@ -574,6 +557,10 @@ c the minimum filing requirement under DC Code 47-1806.04(e)(2).
           if(sep.eq.2) ceiling=exem(law)
         endif
         testagi=agi-agimill(int(d(101)))
+c From 2015 the Code tests net federal income, which leaves out
+c D.C.'s own addition of business losses. The 2014 chart starts
+c from D.C. income.
+        if(law.ge.2015) testagi=testagi-sedis
         lowok=dnint(100d0*testagi).le.100d0*ceiling
      &        .and.c(70).eq.0d0
       endif
@@ -640,7 +627,9 @@ c Test the federal filing limit without the dividend marker.
        if(wcent(cleanfagi(d,c),d).gt.
      &    wcent(c(3)+exem(law)*d(7),d)) ycr=0d0
       endif 
-      credit = credit + chcr + polcr                                            
+c D.C. Code 47-1806.15(b)(3): only regular care stops at tax.
+      credit = credit + chcr + polcr
+      if(law.ge.2021) credit=credit-chcrkca
       statax=max(0.0d0,statax-credit)
       stat1 =max(0.0d0,statax-ycr)
 c New in 2000 + earned income credit                                            
@@ -663,7 +652,11 @@ c Taxpayer may not claim both the Low Income Credit and the EITC.
          credit=credit+earncr+pcred
       endif                        
 c  Property tax credit is a refund
-      statax = statax - pcred   
+      statax = statax - pcred
+      if(law.ge.2021) then
+         statax=statax-chcrkca
+         credit=credit+chcrkca
+      endif
       return                                                                    
       end                                                                       
       subroutine dcchildless(d,c,law,sep,earncr)
@@ -770,15 +763,14 @@ c credit to that amount (#361).
       tax=taxh+taxw
       return                                                                    
       end                                                                       
-      logical function dcelc(taxinc,deduc,fullit,added,elc,d,c,law,
-     & i49)
+      logical function dcelc(taxinc,deduc,fullit,added,elc,d,c,law)
 c DC Code 47-1806.15(d)(5) excludes income above the limit.
 c Schedule ELC prints a separate limit for separate returns.
 c Spouses on one D-40 keep the full limit even with split tax.
 c fullit is an itemizer's deduction before the 5% reduction, and
 c added is what D.C. adds to federal income.
       implicit none
-      integer law,i49,iyr,iyear,lawf,sep
+      integer law,iyr,iyear,lawf,sep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders
@@ -787,11 +779,12 @@ c added is what D.C. adds to federal income.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
-      double precision wdollar,cleanfagi,fagi,ss,agi,used,low,basic,own
+      double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
+      double precision fagiround,fedlines
       double precision start,taxinc,age,senior,childtol
-      logical prior,oldyear
+      logical oldyear
       integer mstsurv
-c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+c PUF or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
       lawf=0
       iyear=int(d(101))+int(extnd(79))
@@ -802,38 +795,33 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       endif
       iyr=int(d(101))
       divoff=0d0
-      if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
+      if(.not.ispuf.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
 c Itemized deductions of a federal year before 2018 can hold the
-c state income tax. Keep the older test for them, unless option 49
-c excludes that tax. Separate returns have their own limit, and
-c D.C. has announced the limits for 2026.
-      oldyear=iyr.lt.2018.and.i49.ne.50.and.fullit.gt.0d0.and.
+c state income tax. Keep the older test for them. Separate returns
+c have their own limit, and D.C. has announced the limits for 2026.
+      oldyear=iyr.lt.2018.and.fullit.gt.0d0.and.
      &   lawf.ne.2026.and.int(d(3)).ne.2
-      prior=.false.
-      if(oldyear.or.
-     &   (added.gt.0d0.and.(lawf.eq.2026.or.int(d(3)).eq.2))) then
-         prior=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
+      if(oldyear) then
+         dcelc=taxinc-divoff.le.elc(2)+childtol(d,c,law,.false.,
      &      deduc+added)
-         if(int(d(3)).eq.2) prior=taxinc.lt.elc(2)
-c For 2026 go on: the separate limit has to hold without the loss.
-         if(lawf.ne.2026) then
-            dcelc=prior
-            return
-         endif
+         return
       endif
 c The D-40 rounds each line to whole dollars before it adds or
 c subtracts: federal income, additions, subtractions, deduction.
 c Leave out TAXSIM's dividend and the benefits it makes taxable.
       fagi=cleanfagi(d,c)
       ss=c(79)+(fagi-(c(2)-divoff))
-      agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
-     &   -wdollar(ss,d)
-      if(law.ge.2021) agi=agi-wdollar(c(78),d)
+      if(law.ge.2021) then
+c Use fagiround's clean outputs for unscaled federal lines.
+         if(factor.eq.1d0) agi=fagiround(d,c,fagi,ss)
+         agi=fedlines(d,c,fagi,ss,divoff)-wdollar(c(78),d)
+      else
+         agi=wdollar(fagi,d)
+      endif
+      agi=agi+wdollar(added,d)-wdollar(d(22),d)-wdollar(ss,d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
-c own is the deduction at the income without the loss added back.
       used=deduc
-      own=deduc
       if(fullit.gt.0d0) then
          sep=1
          if(int(d(2)).eq.3.or.int(d(2)).eq.6) sep=2
@@ -841,19 +829,15 @@ c The 5% starts at $200,000 in dollars of 2026 as well.
          start=divoff
          if(lawf.eq.2026) start=start+200000d0/sep*(1d0-1d0/factor)
          used=fullit
-         call dcitemlim(d,c,agi+start,sep,used,i49)
-         own=fullit
-         call dcitemlim(d,c,agi-wdollar(added,d)+start,sep,own,i49)
+         call dcitemlim(d,c,agi+start,sep,used)
       endif
       limit=elc(2)
-      low=limit
-      if(int(d(3)).eq.2) low=elc(3)
+      if(int(d(3)).eq.2) limit=elc(3)
 c For 2026 D.C. has announced the limits, and the basic standard
 c deductions of 2025 again.
       if(lawf.eq.2026) then
          limit=184300d0/factor
-         low=limit
-         if(int(d(3)).eq.2) low=92100d0/factor
+         if(int(d(3)).eq.2) limit=92100d0/factor
          basic=15000d0
          if(int(d(2)).eq.4.or.int(d(2)).eq.7) basic=22500d0
          if(int(d(2)).eq.2.or.mstsurv(int(d(2))).eq.5) basic=30000d0
@@ -864,7 +848,6 @@ c unmarried people (Rev. Proc. 2025-32), $50 more than for 2025.
             if(basic.eq.22500d0.or.(basic.eq.15000d0.and.
      &         int(d(3)).ne.2)) age=2000d0
             used=basic/factor+(deduc-basic)*(age+50d0)/(age*factor)
-            own=used
          endif
 c From 2026, 47-1803.04 allows the federal senior deduction.
 c A loss can put federal income below the phaseout even when
@@ -881,21 +864,15 @@ c D.C. adds the loss back. Round this line on its own.
          endif
          agi=agi-wdollar(senior,d)
       endif
-      dcelc=agi-wdollar(used,d).le.limit+1d-6.and.
-     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6
-c The input does not say whether the business files a D-30.
-c Preserve a credit allowed by the earlier test in that case.
-c The earlier test helps only a family that is within the limit
-c without the loss that D.C. adds back.
-      dcelc=dcelc.or.(prior.and.
-     &   agi-wdollar(added,d)-wdollar(own,d).le.low+1d-6)
+c Schedule ELC uses D-40 taxable income including the addition.
+      dcelc=agi-wdollar(used,d).le.limit+1d-6
       end
 
 c DC Law 19-21 sec. 8012, effective 2011. D-40 Calculation F
 c protects section 163(d) interest after the other limits.
-      subroutine dcitemlim(d,c,agi,sep,xitded,i49)
+      subroutine dcitemlim(d,c,agi,sep,xitded)
       implicit none
-      integer sep,i49,iyr,iyear,lawf
+      integer sep,iyr,iyear,lawf
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       double precision xndx,amtpi,almnpx,egtrra,almzbr,almst,enders
@@ -903,8 +880,8 @@ c protects section 163(d) interest after the other limits.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       double precision d(255),c(255),agi,xitded,testagi,excess
-      double precision d61,fagi,casu,exempt,factor,divoff,xndxa
-c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
+      double precision fagi,casu,exempt,factor,divoff,xndxa
+c PUF or <=1986/2001-02 federal law already stripped .001.
       factor=1d0
       iyear=int(d(101))+int(extnd(79))
       if(iyear.gt.2025) then
@@ -914,18 +891,49 @@ c Option 49, PUF, or <=1986/2001-02 federal law already stripped .001.
       endif
       iyr=int(d(101))
       divoff=0d0
-      if(.not.ispuf.and.i49.ne.12.and.iyr.gt.1986.and.
+      if(.not.ispuf.and.iyr.gt.1986.and.
      &   iyr.ne.2001.and.iyr.ne.2002) divoff=.001d0/factor
       testagi=agi-divoff
       fagi=c(2)-divoff
       excess=testagi-200000d0/sep
       if(excess.le.0d0) return
 c Form 4684 applies the 10% floor to federal AGI.
-      d61=d(61)
-      if(i49.eq.61) d61=0d0
-      casu=max(0d0,d61-100d0-.1d0*max(0d0,fagi))
+      casu=max(0d0,d(61)-100d0-.1d0*max(0d0,fagi))
       exempt=min(max(0d0,xitded),c(20)+c(236)+casu)
       xitded=exempt+max(0d0,xitded-exempt-.05d0*excess)
+      end
+
+      subroutine dcloss(d,c,v,addh,addw)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      mst=int(d(2))
+c Schedule I, Calculation A, line 6. Start with each spouse's
+c loss in federal AGI (47-1803.02(b)(1)). As in form461, spread
+c the federal disallowance across the loss activities.
+      v=d
+      if(mst.ne.2) v(216)=0d0
+      hloss=max(0d0,v(216)-v(17))+max(0d0,-v(211))
+      wloss=max(0d0,-v(216))+max(0d0,-v(214))
+      if(d(101).ge.2021d0.and.c(226).gt.0d0.and.
+     &   (hloss+wloss.gt.0d0.or.v(212).lt.0d0.or.
+     &    v(215).lt.0d0)) then
+         other=sum(max(0d0,-v(74:79)))+max(0d0,-v(213))
+         if(extnd(86).gt.0d0) other=max(0d0,-v(142))
+         other=other+max(0d0,-v(212))+max(0d0,-v(215))
+         share=min(1d0,c(226)/(hloss+wloss+other))
+c Give splitagi the allowed amounts so it won't divide the
+c disallowance equally between spouses as unassigned income.
+         v(17)=v(17)+share*(hloss+wloss)
+         v(216)=v(216)+share*wloss
+         v(212)=v(212)+share*max(0d0,-v(212))
+         v(215)=v(215)+share*max(0d0,-v(215))
+         hloss=hloss-share*hloss
+         wloss=wloss-share*wloss
+      endif
+      addh=max(0d0,hloss-12000d0)
+      addw=max(0d0,wloss-12000d0)
       end
 
       subroutine dctax(d,c,statax,law)
@@ -1036,13 +1044,8 @@ c income plus $450. 2025 has no dependent worksheet.
       nfile = int(filing(mstd,1.,2.,3.,2.))
       blind = d(09)+d(10)                                                 
 C  AGI                                  
-c Option 49 at 17 leaves the loss out of federal income, so none
-c of it comes back.
-      if(d(17).lt.-12000d0.and.int(extnd(49)).ne.17) then
-         sedis= (-d(17)-12000d0)
-      else
-         sedis=0d0
-      endif
+      call dcloss(d,c,v,addh,addw)
+      sedis=addh+addw
       agi=c(2)-d(22)-c(79)-c(78)+sedis                                                  
 
 c  Standard Deduction                                                           
@@ -1079,15 +1082,11 @@ c  Itemized Deductions
 c Calculation F line d takes real estate tax from Schedule A
 c line 5b. Before 2018 it is already outside the income tax line.
          xitded=c(24)-c(215)
-         if(d(101).ge.2018.and.int(extnd(49)).ne.51)
-     &      xitded=xitded+d(51)
-         if(d(101).lt.1987) then
-            xitded=c(24)
-            if(int(extnd(49)).ne.50) xitded=xitded-d(50)
-         endif
+         if(d(101).ge.2018) xitded=xitded+d(51)
+         if(d(101).lt.1987) xitded=c(24)-d(50)
          xitded=max(0d0,xitded)
          fullit=xitded
-         call dcitemlim(d,c,agi,sep,xitded,int(extnd(49)))
+         call dcitemlim(d,c,agi,sep,xitded)
          deduc = xitded                                                           
       endif                                                                     
 
@@ -1100,32 +1099,16 @@ c  Taxable Income
       call look(tab22,taxinc,7,n,taxbcreg,1.0d0,0.0d0,rt,d)
       taxbcmb=1d20
       if(mst.eq.2.and.agi.gt.0) then                                            
-         pui=d(82)-d(180)
-         sui=d(180)
-c nlaw restored the business income that option 49 left out of c(2).
-         v=d
-         if(int(extnd(49)).eq.17) then
-            v(17)=0d0
-            v(216)=0d0
-         endif
-         if(d(101).lt.1990d0) then
-c Federal income can lack part of the pay. D.C. has none of it.
-            v(82)=0d0
-            v(180)=0d0
-            cui=c
-            cui(209:210)=0d0
-            call splitagi(c(2)-c(78),0d0,0d0,v,cui,agih,agiw)
-         else
-            call splitagi(c(2),0d0,0d0,v,c,agih,agiw)
-            agih=agih-xa(35)
-            agiw=agiw-xa(36)
-         endif
-         if(d(205).ge.62.and.d(206).lt.62) agih=agih-c(79)
-         if(d(206).ge.62.and.d(205).lt.62) agiw=agiw-c(79)
-         if(d(205).ge.62.and.d(206).ge.62) then 
-             agih=agih-c(79)/2
-             agiw=agiw-c(79)/2
-         endif
+c Schedule S, Calculation J. Split only D.C. income. Neither
+c unemployment nor Social Security belongs in either column.
+         v(82)=0d0
+         v(180)=0d0
+         cui=c
+         cui(79)=0d0
+         if(d(101).lt.1990d0) cui(209:210)=0d0
+         call splitagi(agi-sedis,0d0,0d0,v,cui,agih,agiw)
+         agih=agih+addh
+         agiw=agiw+addw
          dedex=deduc+exemp
          dedexh=min(agih,.5*dedex)
          dedexw=min(agiw,.5*dedex)
@@ -1151,8 +1134,7 @@ c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
  
 c  Credit for child care expenses and Keep Child Care Affordable             
       chcrreg=c(176)*.32
-      if(dcelc(taxinc,deduc,fullit,sedis,chcrklim(:,law),d,c,law,
-     &         int(extnd(49)))) then
+      if(dcelc(taxinc,deduc,fullit,sedis,chcrklim(:,law),d,c,law)) then
          chcrkca=min(chcrklim(1,law)*ndeplt(4,d),d(64))
       else
          chcrkca=0d0
@@ -1285,7 +1267,7 @@ c rounding to cents for the Schedule H brackets and ceilings.
 c Federal law <=1986 and 2001-02 already stripped .001 from c(2).
          iyr=int(d(101))
          dmark=0d0
-         if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+         if(.not.ispuf.and.iyr.gt.1986.and.
      &      iyr.ne.2001.and.iyr.ne.2002)
      &      dmark=min(.001d0/factor,max(0d0,c(4)))
          slope=1d0

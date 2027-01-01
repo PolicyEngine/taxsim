@@ -22,11 +22,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,pui,sui,ltcg,o
 13,1977,21,3,40,0,1,8,20000,0,0,0,0,0,0,2,0,0,0,0,0,0
 # 14: head, 1987, keeps the higher limit.
 14,1987,21,3,40,0,1,8,20000,0,0,0,0,0,0,2,0,0,0,0,0,0
-# 15-16: federal 1983 and 1978 (which count the gain in the preferences), Maryland 1980, option 49 at 14 without any interest. The gain counts once:
-# 26000 + 20000 + (30000 - 10000)/2 - 1500 - 800 = 53700: 90 + 5% x 50700 = 2625. 17: federal 1980 and Maryland 1983: the same 2625. 18-19: federal 1977, Maryland 1979, a gain of 200000: 120000 + 45000 - 2300 = 162700, with and without the option: 8075.
-15,1983,21,1,35,0,0,0,26000,0,0,0,0,50000,0,2,79,-3,49,14,0,0
+# 16: federal 1983 (which counts the gain in the preferences), Maryland 1980. The gain counts once:
+# 26000 + 20000 + (30000 - 10000)/2 - 1500 - 800 = 53700: 90 + 5% x 50700 = 2625. 17: federal 1980 and Maryland 1983: the same 2625.
+# 19: federal 1977, Maryland 1979, a gain of 200000: 120000 + 45000 - 2300 = 162700: 8075.
 16,1983,21,1,35,0,0,0,26000,0,0,0,0,50000,0,2,79,-3,0,0,0,0
-18,1977,21,1,0,0,0,0,20000,0,0,0,0,200000,0,2,79,2,49,14,0,0
 19,1977,21,1,0,0,0,0,20000,0,0,0,0,200000,0,2,79,2,0,0,0,0
 # 20-21: federal 1976 leaves out all unemployment pay, Maryland 2020 and 2021 too. 41000 - 1000 (the lower income) - 6400 - 4650 = 28950: 90 + 4.75% x 25950 = 1322.625; with 4700: 1320.25.
 20,1976,21,2,40,40,0,0,40000,1000,0,2000,0,0,0,2,79,44,0,0,0,0

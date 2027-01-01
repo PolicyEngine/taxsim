@@ -10,6 +10,5 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 4,2013,34,1,42,0,60000,0,40000,0,-15000,0,0,0,0,2,0,0,17
 # 5. Alimony isn't business income.
 5,2012,34,1,42,0,60000,0,0,0,0,0,0,10000,0,2,0,0,21
-# 6-7. Option 49 leaves the profit out, so there is no deduction for it.
-6,2012,34,1,42,0,60000,0,40000,0,0,0,0,0,0,2,49,17,17
+# 7. No profit, so no deduction.
 7,2012,34,1,42,0,60000,0,0,0,0,0,0,0,0,2,0,0,85

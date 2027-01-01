@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,opt1,opt1v,idtl
+# 2023 PIT-1 rounds once. PIT-RC Table 4 includes each upper limit.
+# 1-2: 25000 gives 2 x 600 = 1200. -3392.50 - 400 = -3792.50.
+# 3: 25001 gives 2 x 400 = 800. Tax stays -3392.50.
+# 4: default interpolation stays at -3795.92.
+# 5: 50000 gives 2 x 400 instead of 2 x 200. -798.34 - 400 = -1198.34.
+# 6: 2024 already uses 2 x floor(600 x 1.037) = 1244.
+1,2023,32,1,40,2,5,8,25000.10,88,1,2
+2,2023,32,1,40,2,5,8,25000,88,1,2
+3,2023,32,1,40,2,5,8,25000.50,88,1,2
+4,2023,32,1,40,2,5,8,25000.10,0,0,2
+5,2023,32,1,40,2,5,8,50000.10,88,1,2
+6,2024,32,1,40,2,5,8,25000.10,88,1,2

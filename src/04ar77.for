@@ -422,6 +422,11 @@ c A loss is a deduction too, as in argross.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
+c Federal Schedule A caps property plus income or sales tax.
+c Replace that line with Arkansas property taxes before taking
+c out federal gifts.
+      if(in(law,1979,2017).and.in(int(d(101)),2018,2025))
+     &   xitded=max(0d0,c(30)-c(215)+d(51)+d(54))
 c Keep the old nonitemizer adjustment outside the replacement.
       if(.not.early.and.d(254).eq.1d0.and.
      &   c(26).eq.0d0.and.law.lt.1998.and.
@@ -432,11 +437,6 @@ c the full gift in c(30) but moves it to c(231) on cancellation
 c and for ordinary nonitemizers from 1982. AR3 lines 1 and 16
 c (2016) use Arkansas AGI, excluding unemployment pay.
       if(early.or.in(law,1998,2017)) then
-c Federal Schedule A caps property plus income or sales tax.
-c Replace that line with Arkansas property taxes before taking
-c out federal gifts.
-         if(early.and.in(int(d(101)),2018,2025))
-     &      xitded=c(30)-c(215)+d(51)+d(54)
          fedgift=c(23)
          if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
      &      fedgift=c(231)

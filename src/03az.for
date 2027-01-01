@@ -2,7 +2,7 @@
 c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf                                  
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
-      integer sep                                                              
+      integer sep,trial
       logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
       double precision items
       common/comexe/isexe,agevars,depvars,ispuf
@@ -122,11 +122,8 @@ c indexing covers everything.
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c AGI                                                                           
       agi=c(2)-d(22)                                                
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c The exclusion to add back is the federal year's.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
       if(law.le.1980)agi=agi+divexc(d,c,iexyr)
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)  
 c     federal tax deduction is only for withholding and estimated               
@@ -199,8 +196,14 @@ c Form 140 uses the federal basic HOH amount (A.R.S. 43-1041).
       ag=max(0.0d0,c(2))                                                   
 c what is the difference here between this & medical expenses--see 1992?        
       health = d(47)+d(48)+d(49)                                       
+c A.R.S. 43-102(B): don't deduct Form 1040 line 10b twice.
+c Option 79 can pair federal 2020 with another Arizona year.
+      fedchr=0d0
+      if(int(d(101)).eq.2020) fedchr=c(235)
+      gift20=max(0d0,c(23)-fedchr)
+      azitems=c(30)-min(c(23),fedchr)
       if(law.le.1990) then                                                      
-        xitded = c(30)+health-d(50)-c(20)                          
+        xitded = azitems+health-d(50)-c(20)
      &    +min(d(63),.02*ag)+d(54)+d(55)                               
         if(law.ge.1980)xitded = xitded+min(100.*d(7),d(65))               
 c Child Care Deduction--                                                        
@@ -213,7 +216,7 @@ c ----------------------
         if(law.le.1981)xitded = xitded-max(charity-(.2*ag),0.0d0)                  
 c itemized deduction=federal itemized deduct                                    
       else                                                                      
-        xitded=c(30)                                                       
+        xitded=azitems
 c Under option 79 a pre-1977 federal return has no c(230).
 c Its c(30) contains medical expenses only if it itemizes.
         fedmed=c(230)
@@ -255,12 +258,8 @@ c state income tax is an allowable deduction after 1980
       if(law.le.2018) then                                                      
         deduc=max(stded,xitded)                                                 
       else
-c Only federal 2020 deducted cash gifts in AGI (Form 1040, 10b).
-        fedchr=0d0
-        if(int(d(101)).eq.2020) fedchr=c(235)
-        gift20=max(0d0,c(23)-fedchr)
-        charity=merge(gift20,c(23),law.eq.2020)
-        deduc=max(stded+.25d0*charity,xitded)
+        charity=gift20
+        deduc=max(stded+azgiftrate(law)*charity,xitded)
       endif
       taxinc=max(agi-deduc,0d0)
       filed=int(extnd(88)).eq.1.and.law.ge.2018
@@ -347,7 +346,9 @@ c after 1989 no longer indexes
       rcred=0.                                                                  
       more=0                                                                    
       pens=d(72)+d(20)+d(91)                                           
-      if(mst.ne.1.or.d(8).gt.0.)more=1                                       
+c As on Form 140PTC from 2024, assume a sole filer with no
+c dependents lives alone. The input has no co-residence field.
+      if(d(7).eq.2.or.d(8).gt.0) more=1
       if(d(9).gt.0d0) then                                       
           do 20 i=1,21                                                          
              ptab(1,i)=proptb(1,i)
@@ -361,10 +362,15 @@ c after 1989 no longer indexes
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
 c Alimony is in AGI, where household income starts (A.R.S.
-c 43-1072(H)(6)(a)).
-          other=max(0d0,d(21))
-          if(int(extnd(49)).eq.21) other=0d0
-          hy=max(0d0,d(159)-d(91)+other)
+c 43-1072(H)(6)(a)). azptc counts it from 2021.
+          if(law.ge.2021) then
+             hy=azptc(d,law)
+          else
+             other=max(0d0,d(21))
+c A.R.S. 43-1072(I) excludes Arizona unemployment benefits.
+c Assume Arizona paid all UI (82 includes spouse UI, 180).
+             hy=max(0d0,d(159)-d(91)-d(82)+other)
+          endif
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
           pcred=min(prtax,tablki(ptab,22,band,d))
@@ -400,7 +406,7 @@ c Family income Credit since 1995 --  non-refundable
       endif
 c A.R.S. 43-1073 tests gross income through 1997, then adjusted
 c income before exemptions. Clean the dividend marker for all
-c three credit thresholds, including option 49 and PUF records.
+c three credit thresholds, including PUF records.
       famagi=fedagi
       if(law.ge.1998) famagi=agi+exemp-bump
       if(law.ge.2019) then
@@ -450,13 +456,15 @@ c Without a dependent this parent had another filing status.
 c Undo only known seniors who had not turned 65 yet.
             newer=count(d(205:206).ge.65d0.and.
      &                  d(205:206).lt.65d0+lag)
+c Only line 10b can change Arizona's result between elections.
+            trial=0
 c Each earlier year has its own federal law (A.R.S. 43-105), below.
 c The return itself stands for its own state year.
-            shift=0d0
+   30       shift=0d0
             ssmore=0d0
             gifts=c(23)
             items=xitded
-            off10b=0d0
+            off10b=fedchr
             if(iy.ne.law) call lookback(iy)
             agiiy=agi-bump+shift+2100d0*min(senior,dble(newer))
             dediy=max(stdiy+.25d0*max(0d0,gifts-off10b),items)
@@ -480,10 +488,20 @@ c Count up to three dependents of 2021, youngest group first.
             exciy=0d0
             if(fediy.le.12500*numb)
      &         exciy=min(25d0*(d(7)+nchild),100d0)
-c A.R.S. 43-1072 gives no property credit before 65.
+c A.R.S. 43-1072 also covers SSI recipients. TAXSIM has no
+c SSI column, so it goes by age.
             pciy=merge(pcred,0d0,newer.lt.d(9))
-            due=max(due,max(0d0,taxiy-solcrd-famiy-ctciy)
-     &                  -pciy-rcred-exciy)
+            aziy=max(0d0,taxiy-solcrd-famiy-ctciy)
+     &           -pciy-rcred-exciy
+            if(trial.eq.1) then
+               azstd=aziy
+               totalstd=federal20()+azstd
+               trial=2
+               go to 30
+            else if(trial.eq.2) then
+               if(totalstd.le.federal20()+aziy) aziy=azstd
+            endif
+            due=max(due,aziy)
          enddo
          if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif
@@ -506,24 +524,67 @@ c Round taxable income once, including for the prior-year test.
       endif
       end function azti
 
+c Price both elections with refundable credits. Use the sales
+c tax estimate as in yearitems. Restore the caller's worksheets.
+      double precision function federal20()
+      implicit none
+      double precision q(255),fed(255),saved(255),old(12)
+      double precision fica(2),amt(3),cg(2),ct,earn,add,od
+      logical idyears
+      common/newshr/fed
+      common/cficachg/fica
+      common/alm/amt
+      common/cgrt/cg
+      common/fedctc/ct
+      common/idworksheet/earn,idyears
+      common/amtsepa/add
+      common/alodc/od
+      saved=fed
+      old=[xndx,fica,amt,cg,ct,earn,add,od]
+      q=d
+      q(101)=2020
+      q(4)=merge(-2d0,-1d0,trial.eq.1)
+      q(50)=0d0
+      q(9)=max(0d0,senior-newer)
+      q(8)=nchild
+      q(208)=nyoung
+c Counts use the next wider band. They cannot identify later
+c births or split a band at the earlier year's age cutoff.
+      if(agevars.or.depvars) then
+         q(207)=ndeplt(13+lag,d)-newborn
+         q(225)=ndeplt(19+lag,d)-newborn
+         q(203)=q(225)
+         q(209)=q(8)-q(203)
+      endif
+      call nlaw(q,2020)
+      federal20=fed(1)
+      fed=saved
+      xndx=old(1)
+      fica=old(2:3)
+      amt=old(4:6)
+      cg=old(7:8)
+      ct=old(9)
+      earn=old(10)
+      add=old(11)
+      od=old(12)
+      end function federal20
+
 c An earlier year of the rebate test: what that year's federal law
 c changes in AGI (shift, and ssmore for taxable social security,
 c which Arizona leaves out), gifts, Schedule A (items) and line 10b.
       subroutine lookback(iy)
       implicit none
-      integer iy,k,i49
+      integer iy,k
       logical itemize
       double precision q(255),v(255),old(2),ui,sui,uiex,exc,excstd,
      &base,cash,asset,fedstd,fedit,eblf,zbrack,rest,ssless
       double precision foasdi,femtx
       logical taxedss
       common/cficachg/foasdi,femtx
-      i49=int(extnd(49))
 c Undo what federal 2020 left out: line 10b and unemployment.
       ui=c(78)
-      if(int(d(101)).eq.2020.and.i49.ne.82) ui=d(82)
+      if(int(d(101)).eq.2020) ui=d(82)
       sui=min(d(180),ui)
-      if(i49.eq.180) sui=0d0
       shift=fedchr+ui-c(78)
 c The Social Security base limits the self-employment tax.
       if(c(175).gt.0d0.and.extnd(87).le.0d0) then
@@ -537,11 +598,17 @@ c The Social Security base limits the self-employment tax.
 c Form 461 limits business losses from 2021. c(239) is the net.
       shift=shift+max(0d0,eblf(iy,d)-c(239))-c(226)
 c The taxable part of social security moves with other income.
-      taxedss=d(91).gt.0d0.and.i49.ne.91
+      taxedss=d(91).gt.0d0
       rest=c(2)-bump-c(79)+shift
       if(taxedss.and.abs(shift-(fedchr+ui-c(78))).gt.1d-9)
      &   ssmore=sstaxed(iy,rest)-c(79)
       base=c(2)-bump+shift+ssmore
+c Undo the benefit reduction too when rebuilding from a
+c federal standard return of 2020. Use marker-free AGI.
+      if(taxedss.and.fedchr.gt.0d0) then
+         base=rest+sstaxed(iy,rest)
+         ssmore=base-cleanfagi(d,c)-shift
+      endif
 
 c 2020 excluded up to $10,200 of each spouse's unemployment if the
 c rest of AGI, less line 10b, was below $150,000.
@@ -579,7 +646,11 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
       case(3:4)
          itemize=fedit.gt.fedstd
       case default
-         itemize=fedit+exc.gt.fedstd+off10b+excstd+ssless
+         if(off10b.gt.0d0.and.int(d(101)).ne.2020.and.
+     &      payout.gt.0d0.and.wcent(due,d).lt.1d0) then
+            if(trial.eq.0) trial=1
+         endif
+         itemize=trial.eq.2
       end select
       if(int(d(101)).eq.2020) itemize=c(26).gt.0d0
       if(itemize) then
@@ -589,6 +660,7 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
 c The limit on gifts keeps the income of an itemizer.
          shift=shift-excstd-off10b
          call yearitems(iy,base-excstd)
+         items=items-min(gifts,off10b)
          ssmore=ssmore-ssless
       endif
       end subroutine lookback
@@ -628,10 +700,11 @@ c the limit of 2018 to 2024.
          cnew(2)=base+bump-ssmore
          salt=saletx(q,iy)
          cnew(2)=agi2
-         if(int(extnd(49)).ne.51) salt=salt+d(51)
+         salt=salt+d(51)
          salt=min(10000d0/sep,salt)
       endif
-      items=xitded-c(23)-c(215)+gifts+salt
+c Replace only gifts still in the current Arizona deduction.
+      items=xitded-gift20-c(215)+gifts+salt
       end subroutine yearitems
       end subroutine aztax77
 
@@ -695,16 +768,11 @@ c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
       subroutine azctc(d,law,fedagi,tol,ctc,nyoung,share)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
-      common/comexe/isexe,agevars,depvars,ispuf
-      common/depcols/has6,has13,has17,has18
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c 2021 dep17 includes age 17. Use the narrower count when given.
-c Individual ages distinguish ages 13-16 from 17.
+c In 2021 dep17 includes age 17. Estimate the whole band as
+c under 17 for the credit and rebate. Supply ages for age 17.
       nyoung=ndeplt(17,d)
-      if(int(d(101)).eq.2021.and.depvars.and.has17)
-     &   nyoung=numlt(13,d)
       young=merge(125d0,100d0,law.ge.2026)
       amount=young*nyoung+25d0*(d(8)-nyoung)
       excess=fedagi-200000d0*max(1d0,d(7))
@@ -721,6 +789,25 @@ c counted in whole cents.
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
       end
 
+c Form 140PTC, 2021-25. ITR 12-1 counts current business losses
+c in full. Include rents and S corporations once, with their signs.
+c Only line D limits losses. Split the combined gain or loss equally
+c on joint returns since the input does not identify the owner.
+      double precision function azptc(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      cap=1500d0*max(1d0,d(7))
+      sales=max(-cap,d(68)+d(70))
+      business=d(17)+d(79)+sum(d(211:215))
+c Keep other receipts as before, with alimony received (21).
+c Exclude Social Security (91) and presumed Arizona UI (82).
+      other=d(72)
+      if(law.le.2023) other=d(19)+d(23)+d(41)
+      azptc=max(0d0,d(11)+d(12)+d(14)+d(20)+other
+     &          +max(0d0,d(21))
+     &          +business+sales)
+      end
+
 c Household income for the property credit lookups. A.R.S. 43-1072
 c gives the last band to income of "less than" $3,751 or $5,501, and
 c the others start at a whole dollar too. Form 140PTC has no cents.
@@ -730,11 +817,21 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       azband=bandtop(hy,hy-eicdiv()/stflate(d),top,0d0,d)
       end
 
+c Share of the gifts added to the standard deduction: Form 140,
+c page 3, line 7C of each year. A.R.S. 43-1041(I) has another rule
+c from 2026, not done here: option 79 keeps the 25% there.
+      double precision function azgiftrate(law)
+      implicit double precision(a-h,o-z)
+      azgiftrate=.25d0
+      if(law.eq.2022) azgiftrate=.27d0
+      if(law.eq.2023) azgiftrate=.31d0
+      if(law.eq.2024) azgiftrate=.33d0
+      if(law.eq.2025) azgiftrate=.34d0
+      end
+
       subroutine aztax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c A.R.S. 43-1022(22). Assume assets acquired after 2011.
 c Form 140 excludes short-term gains and losses from the worksheet.
       cgfrac=0d0
@@ -742,7 +839,6 @@ c Form 140 excludes short-term gains and losses from the worksheet.
       if(law.eq.2014) cgfrac=.20d0
       if(law.ge.2015) cgfrac=.25d0
       cgded=cgfrac*max(0d0,d(70))
-      if(int(extnd(49)).eq.70) cgded=0d0
 c Remove the CSV mill before rounding. Under option 79 the federal
 c year can predate the marker or already exclude it from AGI.
       bump=agimill(int(d(101)))
@@ -768,6 +864,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),tab(2,7)        
       dimension ptabs(2,22),ptabm(2,22)
+      double precision azgiftrate
 
       data ptabm /                                                             
      & 2500,502, 2650,479, 2800,457, 2950,435, 3100,412,
@@ -837,9 +934,13 @@ c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
       xitded = c(30)+max(0d0,health-c(230))
+      fedchr=0d0
+      if(int(d(101)).eq.2020) fedchr=min(c(23),c(235))
+      xitded=xitded-fedchr
 
-c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+.25*c(23),xitded) 
+c Exclude federal line 10b from the standard increase too.
+      gift20=c(23)-fedchr
+      deduc=max(stded+azgiftrate(lawst)*gift20,xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else
@@ -869,8 +970,12 @@ c refundable property tax credit
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
-     &       d(211)+d(212)+d(20)+d(72)+d(82)
+          if(lawst.le.2025) then
+             hy=azptc(d,law)
+          else
+             hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
+     &          d(211)+d(212)+d(20)+d(72)
+          endif
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)
              pcred=min(prtax,tablki(ptabm,22,band,d))

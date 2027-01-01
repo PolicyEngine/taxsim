@@ -1,7 +1,7 @@
       subroutine iltax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      if(law.le.2020) then 
+      if(law.le.2020) then
          call iltax77(d,c,statax,law)
       else
          call iltax21(d,c,statax,law)
@@ -34,10 +34,6 @@ c guessed eirt
       logical eligible
       double precision ileic
       common/data51/d51
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -53,14 +49,12 @@ c guessed eirt
       rt=rate(law)                                                              
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Use the federal year for the exclusion added back.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
       agi=c(2)+divexc(d,c,iexyr)+c(7)
 c Illinois does not tax retirement plans                                        
-      penson=d(20)+d(72)                                                  
+c Only subtract retirement income included in federal AGI.
+      penson=d(20)+d(72)
 c     if(law.ge.1982)agi=agi-penson                                             
       agi=agi-penson                                                            
       if(law.ge.1986)agi=agi-d(22)                                           
@@ -72,8 +66,7 @@ c basic amount above that year's threshold.
 c https://www.ilga.gov/legislation/ilcs/fulltext?DocName=003500050K204
       exemp=c(68)*xmp(law)
       if(d(105).gt.0.d0) then                                                
-c Illinois restores dividends even with 49=12. PUF has no marker.
-         if(law.ge.1992.and..not.ispuf) agi=agi-.001d0/stflate(d)
+         if(law.ge.1992) agi=agi-eicdiv()/stflate(d)
          exemp=0d0
          if(law.lt.1992.or.wcent(agi,d).le.wcent(xmp(law),d))
      &      exemp=xmp(law)
@@ -96,7 +89,7 @@ c subtraction to which you would normally be entitled.
       endif                                                                     
       taxinc=max(0.0d0,agi-exemp-ptax)                                          
       statax=taxinc*rate(law)
-      taxbc=statax                                                   
+      taxbc=statax
 c Since 1991 Tax credit for Illinois property tax paid                          
       pcred=0.                                                                  
 c IITA 208 credits 5% of tax paid on the principal residence.
@@ -144,10 +137,6 @@ c guessed eirt
       logical eligible
       double precision ileic
       common/data51/d51
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -162,22 +151,20 @@ c guessed eirt
 
 c AGI                                                                           
 c Illinois agi does not include federal div or cap gns exclusions               
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Use the federal year for the exclusion added back.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
       agi=c(2)+divexc(d,c,iexyr)+c(7)
 
 c Illinois does not tax retirement plans                                        
-      pension=d(20)+d(72)                                                  
+c Only subtract retirement income included in federal AGI.
+      pension=d(20)+d(72)
       agi=agi-pension-d(22)-c(79)                                           
 
 c Exemptions                                                                    
 c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
       exemp=xmp(law)*c(68)
       if(d(105).gt.0.d0) then                                                
-         if(.not.ispuf) agi=agi-.001d0/stflate(d)
+         agi=agi-eicdiv()/stflate(d)
          exemp=0d0
          if(wcent(agi,d).le.wcent(xmp(law),d)) exemp=xmp(law)
       endif 
@@ -190,7 +177,7 @@ c IL-1040 lines 10a-c and Schedule ICR, as in iltax77.
       taxinc=max(0.0d0,agi-exemp)                                          
 
       statax=taxinc*rt
-      taxbc=statax              
+      taxbc=statax
                                      
 c Since 1991 Tax credit for Illinois property tax paid                          
       if(eligible) then

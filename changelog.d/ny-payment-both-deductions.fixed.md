@@ -1,0 +1,1 @@
+New York families could get too little of the 2024 child credit payment when the larger federal deduction reduced their 2023 credit. TAXSIM now uses the deduction that minimizes combined 2023 federal and state tax by default.

@@ -22,5 +22,5 @@ taxsimid,year,state,mstat,page,pwages,gssi,rentpaid,opt1,opt1v,idtl
 15,1984,12,1,67,20000,61072.05,2000,0,0,2
 17,1987,12,1,67,19999.9995,61072.05,2000,0,0,2
 23,1987,12,1,67,19999.99,61072.05,2000,0,0,2
-# Federal years without the mill, including shifts to later Hawaii law.
+# A federal year without the mill.
 19,2001,12,1,67,30000,60000.52,2000,0,0,2

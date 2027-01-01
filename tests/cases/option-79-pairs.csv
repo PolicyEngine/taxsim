@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,proptax,mortgage,charcash,idtl,opt1,opt1v
-# #834. Original Missouri rows, then income tax, sales tax, Pease and standard deduction.
+# #834. Missouri.
 3,2022,26,1,40,100000,3000,20000,0,2,0,0
-# #837. For each state year, single, joint and separate with small and large gifts.
+# #837. Single with large gifts.
 6,2020,25,1,40,60000,0,0,8000,2,0,0

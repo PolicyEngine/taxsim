@@ -7,8 +7,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,scorp,rentpaid,
 # No self-employment either. No credit on either side of 2022.
 3,2021,22,8,67,0,0,0,40000,0,0,0,18000,0,0,0,2,0,0
 4,2024,22,8,67,0,0,0,40000,0,0,0,18000,0,0,0,2,0,0
-# 2001: 4100 - 3930 = 170. In 2011 and 2012 restore the full
-# Schedule SE deduction, so 4500 - 3930 = 570 even with a shifted year.
+# 2001: 4100 - 3930 = 170. In 2011 restore the full Schedule SE
+# deduction, so 4500 - 3930 = 570.
 5,2001,22,1,67,0,0,0,0,40000,0,0,16400,0,0,0,2,0,0
 6,2011,22,1,67,0,0,0,0,40000,0,0,18000,0,0,0,2,0,0
 # 2022: (1495 - 570) less 14.0312% = 795.21.

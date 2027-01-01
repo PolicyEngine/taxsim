@@ -18,7 +18,7 @@ All six issue CSVs ran on `origin/main` at `09c3c7c6`. Item 9 already passed aft
 
 ## Existing snapshot audit
 
-All 140 changed rows in 17 files are Arizona returns. In the table, **G** removes the phantom $2.25 subtraction in 2021–23 (77 rows), **R** sets `v41` to 2.50 (87 rows), and **W** applies whole dollars. The resulting tax changes also affect rates and state tax paid in `v35`. IDs are `taxsimid`.
+All 140 changed rows in 17 files are Arizona returns. In the table, **G** removes the phantom $2.25 subtraction in 2021–23 (77 rows), **R** sets `v41` to 2.50 (87 rows), and **W** applies whole dollars. The resulting tax changes also affect rates and state tax paid in `v35`. IDs are `taxsimid`. IDs and counts are those of the time of issue 364: some cases went with option 79, and only 324–326 are left in `state-medical-floor.csv`.
 
 | Existing CSV | Changed IDs and cause |
 |---|---|
@@ -33,7 +33,7 @@ All 140 changed rows in 17 files are Arizona returns. In the table, **G** remove
 | standard-trial-expenses | G 321–323, 4003. R 323, 3241, 3251, 4003. |
 | standard-trial-r2 | G and R 4360. |
 | state-dependent-ages | G 4. R 4, 5. |
-| state-medical-floor | G 2021–2023, 12000. R 307–309, 324–326, 2023, 3010, 12000. |
+| state-medical-floor | G 2021–2023, 12000. R 307–309, 324–326, 2023, 3010, 3791, 12000. |
 | state-property-credits-standard-pass | R 301, 302. |
 
 The state deduction changes federal tax by −$0.01 on az-hoh-standard-review 9 and 31, salt-rebates 1 and 2, and standard-trial-expenses 4003. On az-hoh-standard-review 35 the federal standard deduction wins and federal tax rises $0.12.

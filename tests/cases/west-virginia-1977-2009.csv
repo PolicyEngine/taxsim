@@ -12,7 +12,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 26,1983,49,2,45,45,0,0,30000,0,8000,0,0,2,0,0,0,0
 27,1980,49,2,45,45,1,10,30000,0,2500,0,0,2,0,0,0,0
 42,1980,49,1,45,0,0,0,30000,0,0,0,0,2,0,0,0,0
-# Row 21 under option 88. Then 1982 state law with federal 1983 and 1987.
+# Row 51 repeats row 21 under option 88.
 51,1980,49,5,45,0,1,10,30000,0,8000,0,0,2,88,1,0,0
 # 11-21-15(a): no West Virginia itemizing without federal itemizing.
 # These deductions and the state tax stay under $3,540 or $3,670.
@@ -24,7 +24,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 13,1985,49,5,45,0,1,10,20000,0,4000,0,0,2,0,0,0,0
 14,1986,49,1,45,0,1,10,20000,0,3000,0,0,2,0,0,0,0
 17,1986,49,2,45,45,1,10,20000,0,3000,0,0,2,0,0,0,0
-# Row 11 under option 88 and 1985 state law. Row 12 under 1986 state law.
+# Row 61 repeats row 11 under option 88.
 61,1986,49,5,45,0,1,10,20000,0,3000,0,0,2,88,1,0,0
 # 1983 SB 310, 11-21-3(a)(3): 25% floor before credits.
 # A business loss leaves no income but a minimum tax on the gain.

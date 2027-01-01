@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,ui,childcare,idtl
+# Arizona 43-1073(B): $40 for the filer alone. (10000 - 5009 - 2100) x
+# 2.59% = 74.88, less 40 = 34.88.
+1,2014,3,8,30,1,5,0,10000,0,0,2
+2,2014,3,8,30,0,0,0,10000,0,0,2
+# Idaho 63-3022D needs a dependent under IRC 21, so no care deduction.
+3,2024,13,8,30,2,5,7,60000,0,12000,2
+4,2024,13,8,30,0,0,0,60000,0,12000,2
+5,2018,13,8,30,2,5,7,60000,0,12000,2
+6,2018,13,8,30,0,0,0,60000,0,12000,2
+# Massachusetts 2021 Schedule Y line 9c: a household of one. Income of
+# 32000 is above 25520, so the unemployment pay is taxed: 1280.
+7,2021,22,8,30,2,5,7,28000,4000,0,2
+8,2021,22,8,30,0,0,0,28000,4000,0,2

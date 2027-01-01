@@ -7,8 +7,8 @@ taxsimid,year,state,mstat,page,sage,pwages,gssi,proptax,opt1,opt1v,idtl
 2,1992,28,2,70,60,34999.99,14000,35400.01,0,0,2
 # Single benefits = (27000+4000-25000)/2 = 3000.0000.
 # AMTI = 30000.0000. Same marker, same zero tax and zero rate
-# one cent below. A cent above gives 940.005 x .0237 plus
-# .015 x .24 x .259 = 22.2791, still taxable.
+# one cent below. A cent above gives 940.005 x .0237 = 22.2781.
+# Regular tax on 940.005 exceeds tentative tax of .015 x .24.
 3,1992,28,1,70,0,27000,8000,27700.01,0,0,2
 4,1992,28,1,70,0,26999.99,8000,27700.01,0,0,2
 5,1992,28,1,70,0,27000.01,8000,27700.01,0,0,2

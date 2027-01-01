@@ -20,10 +20,13 @@ c IRC 164(f) first reduced federal AGI in 1990. West Virginia keeps
 c the older split: what a senior takes off turns on who owns the
 c income that the couple shares, and the input doesn't say.
 c In early Iowa and Montana, UI without a sui column is split in
-c half, and no business income moves between the spouses.
+c half, and no business income moves between the spouses. Delaware
+c and Iowa give pay without an owner to the first spouse.
           law=int(d(101))+int(extnd(79))
           if(d(101).lt.1990.and.abs(d(6)).ne.49d0.and.
-     &       (.not.uiopen(d).or..not.uisplit.and.
+     &       (.not.uiopen(d).or.uisplit.and.
+     &        (abs(d(6)).eq.8.or.abs(d(6)).eq.16).or.
+     &        .not.uisplit.and.
      &        ((abs(d(6)).eq.16.and.law.le.1986).or.
      &         (abs(d(6)).eq.27.and.law.ge.1984)))) then
              secah = 0d0

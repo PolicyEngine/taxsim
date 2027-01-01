@@ -1,1 +1,1 @@
-Vermont: Correct three 2024 bracket limits that overstated tax for heads of household and understated it for couples, including separate filers and surviving spouses. Use the printed tables for these filers with option 88 and retain half cents in the 2023–2025 bracket calculations.
+Vermont, 2024: three bracket limits were off by $50. Heads of household above $64,200 of taxable income paid up to $1.62 too much, and couples above $193,300 up to 73 cents too little. The brackets of 2023 to 2025 also keep half cents now, which can move a tax by a cent.

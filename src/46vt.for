@@ -15,13 +15,13 @@ c Each pair gives the lower limit and the printed base tax.
       implicit none
       integer law,mst,col,i
       double precision d(255),c(255),taxinc,tax,rt,filing
-      double precision sched(2,5,4,2021:2024),rate(5)
+      double precision sched(2,5,4,2021:2025),rate(5)
       double precision x,limit,wcent,wdollar,cleanfagi,rndup
       double precision dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
       logical form
       data rate/.0335d0,.066d0,.066d0,.076d0,.0875d0/
-      data sched(:,:,:,2021:2022)/
+      data sched/
      & 0,0,40950,1372,75000,3619, 99200,5216,206950,13405,
      & 0,0,68400,2291,75000,2727,165350,8690,251950,15272,
      & 0,0,34200,1146,75000,3839, 82675,4345,125975, 7636,
@@ -29,13 +29,19 @@ c Each pair gives the lower limit and the printed base tax.
      & 0,0,42150,1412,75000,3580,102200,5375,213150,13808,
      & 0,0,70450,2360,75000,2660,170300,8950,259500,15729,
      & 0,0,35225,1180,75000,3805, 85150,4475,129750, 7865,
-     & 0,0,56500,1893,75000,3114,145950,7796,236350,14667/
-c 2024 booklet p. 45, Y-1, Y-2 and Z. Y-1 stays at 3.35%
-c through $79,950, including the first row above the tax table.
-      data sched(:,:,2:4,2024)/
+     & 0,0,56500,1893,75000,3114,145950,7796,236350,14667,
+     & 0,0,45400,1521,75000,3475,110050,5788,229550,14870,
+     & 0,0,75000,2513,75850,2541,183400,9639,279450,16939,
+     & 0,0,37925,1270,75000,3717, 91700,4820,139725, 8470,
+     & 0,0,60850,2038,75000,2972,157150,8394,254500,15793,
+     & 0,0,47900,1605,75000,3393,116000,6099,242000,15675,
      & 0,0,75000,2513,79950,2678,193300,10159,294600,17858,
-     & 0,0,39975,1339,75000,3651, 96650, 5080,147300, 8929,
-     & 0,0,64200,2151,75000,2864,165700, 8850,268300,16647/
+     & 0,0,39975,1339,75000,3651, 96650,5080,147300, 8929,
+     & 0,0,64200,2151,75000,2864,165700,8850,268300,16647,
+     & 0,0,49400,1655,75000,3345,119700,6295,249700,16175,
+     & 0,0,75000,2513,82500,2764,199450,10482,304000,18428,
+     & 0,0,41250,1382,75000,3609, 99725,5241,152000, 9214,
+     & 0,0,66200,2218,75000,2799,171000,9135,276850,17179/
 
       col=int(filing(mst,1.,2.,4.,3.))
       form=int(extnd(88)).eq.1
@@ -53,10 +59,11 @@ c except that the first band owes zero.
 c "Over" excludes equality except where the tables end.
       do i=5,2,-1
          if(limit.gt.sched(1,i,col,law)) exit
-         if(sched(1,i,col,law).eq.75000.and.limit.eq.75000) exit
+         if(limit.eq.75000d0.and.sched(1,i,col,law).eq.limit) exit
       enddo
       rt=rate(i)
-      if(law.eq.2024.and.col.eq.2.and.i.eq.2) rt=rate(1)
+c From 2023 Schedule Y-1 keeps the first rate past $75,000.
+      if(law.ge.2023.and.col.eq.2.and.i.eq.2) rt=rate(1)
       tax=sched(2,i,col,law)+rt*(x-sched(1,i,col,law))
       if(form) tax=anint(rndup(tax))
       end
@@ -393,7 +400,9 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
           call look(tab10m,taxy,5,n,statx,aif10(law),0.0d0,rt,d)             
           statax = statx/sep                                                    
         endif                                                                   
-      else if(law.eq.2021) then
+      else if(law.eq.2021.or.(in(law,2023,2025).and.
+     &   int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79))
+     &   .le.2025)) then
          call vtrates(d,c,law,mst,taxinc,statax,rt)
       else if(in(law,2018,2020)) then
         if(mst.eq.1) then                                                       
@@ -830,8 +839,9 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
       agi = agi - d(22) - cgded - ssbded
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
-      if(law.eq.2022.or.(law.eq.2024.and.mst.ne.1
-     &   .and.int(extnd(88)).eq.1)) then
+      if(law.eq.2022.or.(in(law,2023,2025).and.
+     &   int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79))
+     &   .le.2025)) then
          call vtrates(d,c,law,mst,taxinc,statax,rt)
       elseif(law.eq.2023) then
         if(mst.eq.1) then 

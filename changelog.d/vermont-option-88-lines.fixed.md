@@ -1,0 +1,1 @@
+Vermont filers in 2021–2025 using option 88 or 30 now carry rounded federal lines into state income. Tax can rise or fall by a table row, the 3% minimum rounds to whole dollars, and the 2021 care credit can change at its income limits.

@@ -2,7 +2,7 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile,near88,dep87,oldfed
+      logical in,idmustfile,near88,dep87,oldfed,fedstd
       logical idyears
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
@@ -30,7 +30,8 @@ c guessed at gr,dstdadd,dstded
       dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:last)             
       data suba/4489d0,4673d0,las*4811d0/
 c Standard deduction worksheet for Dependents
-      data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
+      data dstdadd/11*0d0,8*250d0,2*300d0,14*350d0,
+     &             3*400d0,las*450d0/
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
      &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
@@ -164,6 +165,9 @@ c They differ only with option 79.
       iyr=int(d(101))
       near88=law.eq.1988.and.in(iyr,1987,1990)
       oldfed=in(law,1987,1988).and.iyr.lt.1987
+c Law87 saves the deduction before the federal election.
+      fedstd=(law.eq.1987.and.iyr.eq.law).or.
+     &       (in(law,1989,1992).and.in(iyr,1989,1992))
 c Before 1979 the federal exemption includes a claimed filer
 c and age. Neither counts under Idaho's 1987 law.
       dep87=law.eq.1987.and.iyr.le.1978.and.
@@ -275,6 +279,10 @@ c Use law87 earnings before the federal basic deduction cap.
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          stded=max(0d0,stded+extnd(75))
+      elseif(fedstd) then
+c Idaho Code 63-3022(l). The separate amount already includes
+c the married age allowance and half the joint basic amount.
+         stded=max(0d0,c(244)+extnd(75))
       elseif(in(law,1978,1992)) then
          stded=c(3)
          if(in(law,1982,1986)) stded=stded+c(23)                   
@@ -334,7 +342,19 @@ c (option 51 at 2). The filing chart keeps the amount.
       if(in(law,2011,2024).and.sep.eq.2.and.
      &   int(extnd(51)).eq.2) stded=0d0
 c nblage- number of age and blind exemptions                                    
-      if(nblage.ge.1.and.law.eq.1987.and..not.oldfed) then
+c IRC 63(c)(5). Limit the basic amount before adding age.
+      if(in(law,1993,2007).and.d(105).gt.0d0) then
+         earned=depearn
+         if(iyr.ge.2024) earned=merge(c(37),c(255),d(21).gt.0d0)
+         if(int(extnd(88)).eq.1) then
+            earned=wdollar(earned,d)
+         else
+            earned=wcent(earned,d)
+         endif
+         stded=min(stded,max(dstded(law),earned+dstdadd(law)))
+      endif
+      if(nblage.ge.1.and.law.eq.1987.and..not.oldfed.and.
+     &   .not.fedstd) then
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
            else if(mstd.eq.2.or.mstd.eq.5) then
@@ -355,17 +375,22 @@ c federal exemption rules differ.
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(dep87) then
+      if(dep87.or.(law.eq.1987.and.iyr.gt.1987.and.
+     &   d(105).gt.0d0)) then
 c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
          basic=zbrack(1,1987)
          if(nblage.gt.0) basic=zbrack(1,1988)
 c Nonprop counts as earnings, as in
 c doc/fed-dependent-fellowship.md.
-         stded=min(basic,max(500d0,depearn))+750d0*nblage
-      elseif(d(105).gt.0.and.in(law,1987,2007).and.
-     &       .not.(near88.or.oldfed)) then
-         stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
+         earned=depearn
+         if(iyr.ge.2024) earned=merge(c(37),c(255),d(21).gt.0d0)
+         stded=min(basic,max(500d0,earned))+750d0*nblage
+      elseif(d(105).gt.0.and.in(law,1987,1992).and.
+     &       .not.(near88.or.oldfed.or.fedstd)) then
+         stded=min(stded,max(dstded(law),c(37)+350d0))
       endif                                                                     
+      if((fedstd.or.in(law,1993,2007)).and.sep.eq.2.and.
+     &   int(extnd(51)).eq.2) stded=0d0
 
 c Enhanced deduction for seniors probably a mistake
       if(.false.) then

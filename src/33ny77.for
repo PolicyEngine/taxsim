@@ -1694,10 +1694,12 @@ c down to 1.00 at $40,000, 1.00 to $50,000, down to .20 at $65,000.
                frac=.2d0+.8d0*twn(65000d0-agi,0d0,15000d0)/15000d0
             endif
          else
-c IT-216 line 13: NYS child and dependent care credit limitation table
-            frac=pnycdc(agi)
-c The table jumps at multiples of $5,000, which end their bands.
-            if(mod(agix,5000d0).eq.0d0) frac=pnycdc(agix-1d-6)
+c IT-216 line 13 uses IT-201 income, rounded by line on the form.
+            if(tablemode) then
+               frac=care216(tabagi)
+            else
+               frac=pnycdc(cagi,agix)
+            endif
          endif
          chcr=min(chcrmax,chcrmin)*frac*chr
          if(sep.eq.2) chcr=0
@@ -1956,6 +1958,7 @@ c        Worksheet C for NY Form IT-213, Line 7, by clin? variables
 c        Worksheet A lines 4-6: round the whole-dollar excess up
 c        to a multiple of $1,000 before applying the 5% reduction.
          alin2 = anint(alin2)
+         if(tablemode) alin2=agi215
          alin4 = 1000d0*ceiling(max(0d0,alin2-cphase)/1000d0)
          alin5 = .05d0*alin4
          alin6 = max(0d0,alin1-alin5)
@@ -2113,12 +2116,11 @@ c payment. Keep the original 2021 income comparison.
       double precision ny215round
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255)
-      if(law.eq.2021) then
+      if(int(extnd(88)).eq.1) then
+c Use the same rounded IT-201 income lines as IT-213.
+         call ny215(d,c,extnd,unused,rbagi,law,tabagi,.false.)
+      elseif(law.eq.2021) then
          rbagi=cleanfagi(d,c)+childtol(d,c,law,.false.,0d0)
-         if(int(extnd(88)).eq.1) rbagi=anint(rbagi)
-      elseif(int(extnd(88)).eq.1) then
-c Round once without the dividend marker, to dollars or cents.
-         rbagi=wdollar(cleanfagi(d,c),d)
       else
          rbagi=wcent(cleanfagi(d,c),d)
       endif

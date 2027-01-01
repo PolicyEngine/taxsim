@@ -237,6 +237,8 @@ c      endif
        stded=c(3)
 c Federal itemization trials clear c(3) after saving c(177).
        if(law.ge.1993.or.c(26).gt.0d0) stded=c(177)
+       if(law.ge.1988.and.int(extnd(79)).ne.0)
+     &    stded=stdmo(d,c,law,sep)
 c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
 c (option 51 set to 2) must itemize and has no standard deduction.
        mustitem=law.ge.1990.and.sep.eq.2.and.int(extnd(51)).eq.2
@@ -392,13 +394,9 @@ c TAXSIM's own dividend of a tenth of a cent.
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
          call uiowned(d,c,vui)
          call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
-c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
-         dedt = dedtot * agit / (agit + agis)
-         deds = dedtot * agis / (agit + agis)
-c        calculate taxinc for each spouse
-         taxyt = max(0.d0, agit - dedt)
-         taxys = max(0.d0, agis - deds)
+         call moalloc(d,agit,agis,divown,dedtot,taxinc,
+     &                dedt,deds,taxyt,taxys,pct)
 c        calculate MO income tax for each spouse
          if(law.le.2018) then
             call look2(motab,taxyt,10,n,taxt,aif,0.0d0,rth,d)
@@ -423,7 +421,11 @@ c        calculate MO income tax for each spouse
             if(taxyt.le.ztax(law)) taxt = 0.d0
             if(taxys.le.ztax(law)) taxs = 0.d0
          endif
-         if(law.le.2016) then
+         if(law.le.2016.and.int(extnd(88)).eq.1) then
+            base=max(0d0,taxinc-divown)
+            if(wcent(base*pct/100,d).lt.100d0) taxt=0d0
+            if(wcent(base*(100-pct)/100,d).lt.100d0) taxs=0d0
+         else if(law.le.2016) then
 c Share out the income without the dividend, as the form would.
             part=0d0
             if(agit+agis.gt.divown) part=max(0d0,taxinc-divown)
@@ -506,6 +508,33 @@ c The dividend marker can lift taxable benefits over a half dollar.
       else
          ptsinc=wcent(max(0d0,fagi)-biz-gain+c(84)-c(79)+aid
      &      +max(0d0,closs-below),d)
+      endif
+      end
+
+      subroutine moalloc(d,agit,agis,divown,dedtot,taxinc,
+     &                   dedt,deds,taxyt,taxys,pct)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      if(int(extnd(88)).eq.1) then
+c MO-1040 lines 5-7. Remove the shared dummy dividend before
+c rounding each income to dollars. Round 7Y up at half a point
+c (97.5 becomes 98) and use the balance for 7S. A loss gets 0%.
+         y=max(0d0,wdollar(agit-divown/2,d))
+         s=max(0d0,wdollar(agis-divown/2,d))
+         pct=0d0
+         if(y+s.gt.0d0) pct=anint(100*y/(y+s))
+         dedt=dedtot*pct/100
+         deds=dedtot*(100-pct)/100
+c Line 25 (2021), line 27 (2025): split the subtotal itself.
+         taxyt=taxinc*pct/100
+         taxys=taxinc*(100-pct)/100
+      else
+         dedt = dedtot * agit / (agit + agis)
+         deds = dedtot * agis / (agit + agis)
+         taxyt = max(0.d0, agit - dedt)
+         taxys = max(0.d0, agis - deds)
       endif
       end
 
@@ -656,6 +685,49 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       return
       end
 
+c RSMo 143.131, IRC 63(c) and (f). Option 79 changes the
+c worksheet year, leaving the federal election in place.
+      double precision function stdmo(d,c,law,sep)
+      implicit double precision (a-h,o-z)
+      integer sep
+      logical in,idyears
+      common/idworksheet/depearn,idyears
+      common/data51/d51
+      dimension d(255),c(255),aged(2,1988:2025)
+      dimension depmin(1988:2025),extra(1988:2025)
+c Single or head, then married or surviving spouse.
+      data aged/
+     &  750,600, 750,600, 800,650, 850,650, 900,700, 900,700,
+     &  950,750, 950,750,1000,800,1000,800,1050,850,1050,850,
+     & 1100,850,1100,900,1150,900,1150,950,1200,950,
+     & 1250,1000,1250,1000,1300,1050,1350,1050,1400,1100,
+     & 1400,1100,1450,1150,1450,1150,1500,1200,1550,1200,
+     & 1550,1250,1550,1250,1550,1250,1600,1300,1650,1300,
+     & 1650,1300,1700,1350,1750,1400,1850,1500,1950,1550,
+     & 2000,1600/
+      data depmin/3*500,550,3*600,3*650,3*700,3*750,2*800,
+     & 2*850,900,4*950,2*1000,4*1050,3*1100,1150,1250,1300,1350/
+      data extra/10*0,8*250,7*300,9*350,2*400,2*450/
+      nf=int(filing(mstsurv(int(d(2))),1.,2.,3.,2.))
+      basic=zbrack(nf,law)/sep
+      if(d(105).gt.0d0) then
+c Federal earnings. From 2024 use the saved
+c earnings including positive fellowship income only.
+         if(d(101).ge.2024) then
+            earned=merge(c(37),c(255),d(21).gt.0d0)
+         else
+            earned=depearn
+         endif
+         basic=min(basic,max(depmin(law),earned+extra(law)))
+      endif
+      boxes=d(9)+d(10)
+      stdmo=basic+aged(merge(2,1,nf.eq.2),law)*boxes
+c IRC 63(c)(1)(C) and (7): in 2008 and 2009 the deduction included
+c real property tax of up to $500, or $1,000 on a joint return.
+      if(in(law,2008,2009)) stdmo=stdmo
+     &   +min(max(0d0,d51),max(1d0,d(7))*500d0)
+      end
+
       subroutine motax22(d,c,statax,law,bizp,bizs)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -792,6 +864,10 @@ c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
       stded=c(177)
+c Leave projections beyond the last Missouri tax chart alone.
+      if(int(extnd(79)).ne.0.and.
+     &   int(d(101))+int(extnd(79)).le.last)
+     &   stded=stdmo(d,c,law,sep)
 c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
 c (option 51 set to 2) must itemize and has no standard deduction.
       mustitem=sep.eq.2.and.int(extnd(51)).eq.2
@@ -897,13 +973,10 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
          call uiowned(d,c,vui)
          call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
-c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
-         dedt = dedtot * agit / (agit + agis)
-         deds = dedtot * agis / (agit + agis)
-c        calculate taxinc for each spouse
-         taxyt = max(0.d0, agit - dedt)
-         taxys = max(0.d0, agis - deds)
+         divown=c(2)-cleanfagi(d,c)
+         call moalloc(d,agit,agis,divown,dedtot,taxinc,
+     &                dedt,deds,taxyt,taxys,pct)
          if(int(extnd(30)).eq.126) then 
          write(*,*)'xd1',int(agis),int(agit)
          write(*,*)'xd6',int(agis+agit)

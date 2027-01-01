@@ -354,6 +354,11 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
 c                                                                               
       deducp = deduc                                                            
       if(int(abs(d(6))).eq.12) deducp=hided
+c Through 1986 Kentucky adds its own care amount. Remove any
+c federal care already in the elected Schedule A total.
+      if(int(abs(d(6))).eq.18.and.lawyr.le.1975.and.
+     &   lawyr+int(extnd(79)).le.1986.and.careded.gt.0d0)
+     &   deducp=max(0d0,deduc-careded)
 c Kentucky elects independently even on the federal standard
 c trial. It handles care separately, deducts alimony in AGI
 c and disallows political gifts.

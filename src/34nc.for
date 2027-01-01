@@ -39,7 +39,10 @@ c other values unchanged
       dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
-      logical itemize
+      logical, save :: itemize(3)=.false.
+      integer trial,election
+      logical useitem,won
+      double precision itemdue
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       common/oneage/lone
@@ -148,6 +151,11 @@ c Through 2015 subtract benefits and the direct marker once.
       if(law.le.2015) then
          bump=agimill(int(d(101)))/stflate(d)
          fedagi=fedagi-bump
+c Option 79. Before 1989 neither earner deducts SE tax. The code
+c of 1 January 1989 that S.L. 1989-728 takes over has it.
+c Restore the federal deduction before splitting the residual.
+c Slots 17 and 216 already carry each business at gross income.
+         if(law.lt.1989) fedagi=fedagi+fedsed(d,c)
          exss=fedagi-c(79)
       endif
       agi=fedagi
@@ -281,26 +289,6 @@ c leaves, and the other spouse the rest.
             sth=min(.1*yh,550.0d0)                                              
             stw=min(.1*yw,550.0d0)                                              
           endif                                                                 
-c  husband and wife required to deduct the same way                             
-c Compare totals once. A tie keeps both standard deductions.
-          if(int(extnd(88)).gt.0) then
-             itemize=wdollar(xitded,d).gt.wdollar(sth+stw,d)
-          else
-             itemize=overcent(xitded,sth+stw)
-          endif
-          if(itemize)then
-            dedh=xh                                                             
-            dedw=xw                                                             
-          else                                                                  
-            dedh=sth                                                            
-            dedw=stw                                                            
-          endif                                                                 
-          taxyh=max(0.0d0,yh-dedh-eh)                                           
-          taxyw=max(0.0d0,yw-dedw-ew)                                           
-          call look(tab77,taxyh,5,n,staxh,1.0d00,0.0d0,hrt,d)                
-          call look(tab77,taxyw,5,n,staxw,1.0d00,0.0d0,wrt,d)                
-          taxinc = taxyh+taxyw                                                  
-          statax = staxh + staxw                                                
        else                                                                     
           if(law.ge.1980.and.law.le.1982)
      &       agi=max(0.0d0,agi-savint)
@@ -634,6 +622,27 @@ c $.001 dividend. D-400 line 13 is in whole dollars.
           statax = 1.02*statax
         endif
       endif
+c G.S. 105-147(22). Both spouses elect the same method.
+c Try itemized, then standard. Marginal runs keep the election.
+c A step over 2 dollars (option 52) chooses again.
+      trial=0
+      if(fdiff.eq.0d0.or.abs(fdiff).gt.2d0) trial=1
+  120 if(law.le.1988.and.mst.eq.2) then
+c The federal standard trial can omit expenses. Keep it apart
+c from federal itemization and the state-only Schedule A trial.
+        election=1
+        if(d(4).eq.-1d0) election=2
+        if(d(254).eq.1d0) election=3
+        if(trial.eq.0) won=itemize(election)
+        if(trial.eq.3) won=.true.
+        useitem=trial.eq.1.or.(mod(trial,3).eq.0.and.won)
+        taxyh=max(0d0,yh-merge(xh,sth,useitem)-eh)
+        taxyw=max(0d0,yw-merge(xw,stw,useitem)-ew)
+        call look(tab77,taxyh,5,n,staxh,1d0,0d0,hrt,d)
+        call look(tab77,taxyw,5,n,staxw,1d0,0d0,wrt,d)
+        taxinc=taxyh+taxyw
+        statax=staxh+staxw
+      endif
       taxbc = statax
 c Credits                                                                       
       credit = 0.                                                               
@@ -757,6 +766,20 @@ c Apply the household care credit once to the larger balance.
         statax = max(0.0d0,statax-ecred)                                        
         credit = credit + ecred                                                 
       endif                                                                     
+c Compare balances after credits. Repeat only if itemizing wins,
+c so the reported income, tax and credits follow the election.
+      if(law.le.1988.and.mst.eq.2) then
+        if(trial.eq.1) then
+          itemdue=statax
+          trial=2
+          goto 120
+        else if(trial.eq.2) then
+          won=itemdue.lt.statax-64d0*spacing(statax)
+          if(fdiff.eq.0d0) itemize(election)=won
+          trial=3
+          if(won) goto 120
+        endif
+      endif
 c  Tax Credit for children 1995-2017 repealed in 2018                           
       chld = 0.                                                                 
       if(law.ge.1995.and.law.le.2017) then                                      

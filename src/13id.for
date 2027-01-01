@@ -12,7 +12,7 @@ c guessed at gr,dstdadd,dstded
       common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      double precision idbasic
+      double precision idbasic,idearned
       common/idround/resid(0:4,0:1)
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -277,14 +277,9 @@ c separate filer's spouse itemizes, so 63(c)(6) allows none.
 c In 1987 age or blindness brings the 1988 basic amount too.
          stded=zbrack(nsd,merge(1988,law,
      &      law.eq.1987.and.nblage.gt.0))/sep
-c Use law87 earnings before the federal basic deduction cap.
-c From 2024 the federal routine doesn't set depearn. Take the
-c saved earnings, as stdmo does for Missouri.
-         if(d(105).gt.0d0) then
-            earned=depearn
-            if(iyr.ge.2024) earned=merge(c(37),c(255),d(21).gt.0d0)
-            stded=min(stded,max(dstded(law),earned))
-         endif
+c Use the earnings by Idaho's year before the basic deduction cap.
+         if(d(105).gt.0d0)
+     &      stded=min(stded,max(dstded(law),idearned(d,law)))
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          stded=max(0d0,stded+extnd(75))
@@ -548,7 +543,7 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
-      double precision idbasic
+      double precision idbasic,idearned
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -649,12 +644,8 @@ c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
 c Keep federal treatment for same-year and projected returns.
-c For 2025 beside another federal year take the federal worksheet
-c of 2025, whose earnings include a taxable fellowship.
-      if(law.eq.2025.and.int(d(101)).ne.law.and.
-     &   int(d(101))+int(extnd(79)).eq.law) then
-         stded=stdmo(d,c,law,sep)
-      elseif(law.le.2024) then
+      if(law.le.2024.or.(int(d(101)).ne.law.and.
+     &   int(d(101))+int(extnd(79)).eq.law)) then
          if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
@@ -735,6 +726,9 @@ c extra 2025 senior deduction changes taxable income.
       double precision function idbasic(d,c,law,stda)
 c Form 40 standard deduction worksheet before age and blindness.
       implicit double precision(a-h,o-z)
+      logical in
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision idearned
       dimension d(255),c(255),stda(7)
       if(d(2).eq.4d0) then
          idbasic=stda(2)
@@ -758,11 +752,30 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
             earned=c(211)-.5d0*c(175)
             if(d(2).eq.1d0) earned=earned+d(86)
          endif
+c Option 79 pairs this year with another federal year.
+         if((in(law,2008,2010).or.law.eq.2025).and.
+     &      int(d(101)).ne.law.and.
+     &      int(d(101))+int(extnd(79)).eq.law) earned=idearned(d,law)
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)
       endif
       return
+      end
+
+c Earnings of a claimed filer on the federal worksheet of Idaho's
+c year, for a return of another federal year. A positive nonprop is
+c a taxable fellowship. From 1990 half of the self-employment tax
+c comes off. The cap of Social Security tax doesn't matter: such
+c earnings are far over the basic deduction.
+      double precision function idearned(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      half=0d0
+      if(law.ge.1990.and..9235d0*semp.ge.400d0)
+     &   half=.5d0*.153d0*.9235d0*semp
+      idearned=max(0d0,d(11)+semp+max(0d0,d(21))-half)
       end
 
       logical function idmustfile(d,c,law,threshold,gy)

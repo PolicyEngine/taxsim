@@ -410,7 +410,8 @@ c Form 1 lines 16a and 16b share a $300 limit, $150 if separate.
 c Credit for Child and Dependent Care Expenses
       if(in(law,2022,2023)) then 
         chcr=.5*c(176)
-      elseif(law.ge.2024.and.d(2).ne.6) then
+      elseif(law.ge.2024.and.d(2).ne.6.and.
+     &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
          chcrexpmax=10000d0*min(2,numlt(13,d))
 c Schedule WI-2441 lines 7-9 use the federal earnings test.
          child=min(c(254),chcrexpmax)
@@ -507,6 +508,9 @@ c Include maintenance and taxable adjustments as in 2022.
 c Neither maintenance nor stockholder income is pay for work.
       is62=d(205).ge.62d0.or.(d(2).eq.2d0.and.d(206).ge.62d0)
       iselig=wihage(d).and.(is62.or.earnh.gt.ptol.or.earns.gt.stol)
+c 71.52(5): a dependent as defined in IRC 152. A claimed filer has none.
+      deps=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
       hcrd=0d0
       if(iselig) then
          propmax=1460d0
@@ -514,12 +518,12 @@ c Neither maintenance nor stockholder income is pay for work.
          htol=errfac*(abs(hy)+abs(hse))
          if(extnd(88).gt.0d0) then
             hy=wihdollar(hy,htol)+extra9
-            hcrd=wihtable(law,hy-500*d(8),0d0,d51,d(160),
+            hcrd=wihtable(law,hy-500*deps,0d0,d51,d(160),
      &                    pos,.08785d0,propmax,errfac)
          else
 c Schedule H lines 12-19. Keep the smooth amount through
 c the minimum and allow for roundoff at zero (71.54(3)).
-            hymod=hy-500*d(8)
+            hymod=hy-500*deps
             ptax=min(propmax,d51+.2d0*d(160))
             tablea=.08785d0*max(0d0,hymod-pos)
             tableb=ptax-tablea

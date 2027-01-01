@@ -1,0 +1,1 @@
+Delaware, 2006–2020: couples filing separately on one return could pay too little because the nonrefundable earned income credit reduced both spouses’ taxes. It now reduces only the tax of the spouse with higher taxable income, and TAXSIM compares joint and separate filing after the credit.

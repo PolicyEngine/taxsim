@@ -1,1 +1,1 @@
-Federal itemizers from 2021 can deduct more or less sales tax depending on state, income and family size. TAXSIM now estimates it from each year's IRS tables through 2025 and projects from 2025 instead of 2015.
+Federal itemizers of 2021 to 2025: the estimate of general sales tax now has its own numbers for each year, fitted to that year's IRS tables, in place of the 2015 numbers with inflation. The deduction rises or falls with state, income and family size. Federal years through 2020 stay as they are.

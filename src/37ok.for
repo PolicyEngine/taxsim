@@ -1045,7 +1045,9 @@ c Credits
       crednon=min(taxbc,chcr+ecred+ctc)
       taxbref=max(0d0,taxbc-crednon)
       if(nofile.and.int(extnd(51)).eq.2) then
-c Form 538-S alone omits the state EIC from household income.
+c Form 538-S line 9 counts EIC received in the year, including
+c Oklahoma EIC. TAXSIM uses current credits to estimate receipts.
+c For Form 538-S alone we assume only the federal EIC was received.
 c Check again if that could restore sales tax relief.
          relief=gcred
          if(gcred.eq.0d0.and.earncr.gt.0d0.and.d(105).eq.0d0)

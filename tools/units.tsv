@@ -96,6 +96,7 @@ cttax77	07ct77.for
 deage	08de.for
 deageamt	08de.for
 delook	08de.for
+dersa	08de.for
 desep	08de.for
 detax	08de.for
 detax24	08de.for
@@ -368,6 +369,7 @@ uttax77	45ut.for
 utexempt	45ut.for
 vtbase	46vt.for
 vtdeductions	46vt.for
+vtrates	46vt.for
 vttax	46vt.for
 vttax22	46vt.for
 vttax77	46vt.for
@@ -644,3 +646,4 @@ tminus	tminus.for
 trunc	twn.for
 twn	twn.for
 bldver	bldver.for
+cprofits	misc.for

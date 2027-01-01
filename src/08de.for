@@ -8,7 +8,6 @@
 c Option 79 shifts state law only. The federal year determines
 c the dividend in AGI and the limits on Schedule A deductions.
       iy=int(d(101))
-      i49=int(extnd(49))
       form=law.ge.2000.and.int(extnd(88)).eq.1.and.
      &     iy+int(extnd(79)).eq.law
       off=0d0
@@ -38,11 +37,11 @@ c line 10b, c(235), off AGI.
          gifts=cash+asset
       endif
       adjust=max(0d0,gifts-c(235))-max(0d0,c(23)-c(235))
-c Schedule A medical floor (law87). Option 49 restores the input.
+c Schedule A medical floor (law87).
       if(mrh.eq.1.and.law.ge.2019.and.law.le.2023) goto 10
       expenses=0d0
       do i=47,49
-         if(i.ne.i49) expenses=expenses+d(i)
+         expenses=expenses+d(i)
       enddo
       floorpct=.075d0
       if(iy.ge.2013.and.iy.le.2016.and.d(9).lt.1d0)
@@ -50,7 +49,7 @@ c Schedule A medical floor (law87). Option 49 restores the input.
       adjust=adjust+max(0d0,expenses-floorpct*base)
      &   -max(0d0,expenses-floorpct*fedold)
 c Through 2018 the federal total also supplies casualty losses.
-      if(law.le.2018.and.i49.ne.61) then
+      if(law.le.2018) then
          amount=d(61)-100d0
          if(iy.eq.2009) then
             adjust=adjust+max(0d0,d(61)-max(500d0,.1d0*base))
@@ -128,7 +127,7 @@ c Social Security Benefits
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
       agi=c(2)
-      if(int(extnd(49)).ne.22) agi=agi-d(22)
+      agi=agi-d(22)
       call uiowned(d,c,vui)
       call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent
@@ -190,6 +189,14 @@ c PIT-RES lines 31-33. Limit care to tax left after line 27.
       taxbc=sjntbc
       statax=taxbc-gcred-chcr
 
+c Line 34 compares refundable and nonrefundable EITC.
+      eicref=.045d0*c(59)
+      eicnon=.20d0*c(59)
+      if(form) then
+         eicref=dnint(rndup(eicref))
+         eicnon=dnint(rndup(eicnon))
+      endif
+
 c Combined separate filing. Line 13 apportions joint expenses
 c by each spouse's share of positive Delaware income.
       agih=max(0d0,agit-.5d0*off)
@@ -216,8 +223,13 @@ c by each spouse's share of positive Delaware income.
          call delook(d,law,form,yh,stath,rth)
          call delook(d,law,form,yw,statw,rtw)
          call desep(yh,yw,stath,statw,numt*pcr,nums*pcr,
-     &              numd,pcr,care,sepcaft,sepcare)
-         if(sepcaft.lt.statax) then
+     &              numd,pcr,care,sepcaft,sepcare,eicnon,eicref,
+     &              sepcap)
+         due=statax-max(eicref,min(statax,eicnon))
+         separate=sepcaft-max(eicref,sepcap)
+         if(separate.lt.due.or.
+     &      (separate.eq.due.and.sepcaft.lt.statax)) then
+            eicnon=sepcap
             agi=agit+agis
             taxinc=taxinh+taxinw
             taxbc=stath+statw
@@ -227,13 +239,6 @@ c by each spouse's share of positive Delaware income.
 c Report the higher of the two elected brackets in either order.
             rt=max(rth,rtw)
          endif
-      endif
-c Line 34 compares refundable and nonrefundable EITC.
-      eicref=.045d0*c(59)
-      eicnon=.20d0*c(59)
-      if(form) then
-         eicref=dnint(rndup(eicref))
-         eicnon=dnint(rndup(eicnon))
       endif
       eicnon=min(statax,eicnon)
       stataxnon=max(0d0,statax-eicnon)
@@ -317,10 +322,13 @@ c PIT-RES p. 4. Round the tax from the table and the schedule.
 c Combined separate PIT-RES, lines 27 and 31-33. Try each whole
 c dependent split. Care can offset only the lower-income spouse's
 c remaining tax. On equal incomes either column can take it.
-      subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used)
+      subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used,
+     &                 eicnon,eicref,sepcap)
       implicit double precision(a-h,o-z)
       double precision net
       net=t1+t2
+      sepcap=0d0
+      best=net
       used=0d0
       do i=0,ndep
          a=max(0d0,t1-p1-i*pcr)
@@ -329,7 +337,26 @@ c remaining tax. On equal incomes either column can take it.
          if(y1.lt.y2) avail=a
          if(y2.lt.y1) avail=b
          take=min(care,avail)
-         if(a+b-take.lt.net) then
+c Section 1117(b). After care, only the larger balance can
+c absorb the nonrefundable EITC. Compare splits after line 34.
+         if(avail.eq.a) then
+            cap=min(eicnon,max(a-take,b))
+         else
+            cap=min(eicnon,max(a,b-take))
+         endif
+c With equal incomes try care against the smaller balance too.
+         if(y1.eq.y2.and.eicnon.gt.0d0) then
+            other=min(care,a,b)
+            altcap=min(eicnon,max(a,b))
+            if(other+altcap.gt.take+max(eicref,cap)) then
+               take=other
+               cap=altcap
+            endif
+         endif
+         due=a+b-take-max(eicref,cap)
+         if(due.lt.best.or.(due.eq.best.and.a+b-take.lt.net)) then
+            best=due
+            sepcap=cap
             net=a+b-take
             used=take
          endif

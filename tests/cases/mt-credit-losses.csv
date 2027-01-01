@@ -13,7 +13,8 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,dividends,otherprop,pensions,gs
 7,2003,27,2,69,69,0,0,4091.86,-5480,3414.69,19504.52,0,7524.95,2,0,0,0,0,0,0,0,0,0,0
 8,2024,27,1,70,0,36000,-2000,0,0,0,0,2200,0,2,0,0,0,0,0,0,0,0,0,0
 # At 36000 subtract 1600 through 1996 (cap 400 through 1994),
-# 1485 through 2021 (1998 ineligible, then .40*715), then 1170.
+# 1485 through 2020 (1998 ineligible, then .40*715), 1170 from 2022.
+# 16: 2021 adds 1400. (2200 - .05 * (37400 - 6300)) * .40 = 258.
 # In 2026, 36000/f < 35000 for f = 3.10173/3.01137. Full
 # credit = 2200 - .05*(36000 - 12600*f), about 1048.90.
 9,1983,27,1,70,0,36000,-2000,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,0,0,0
@@ -43,14 +44,13 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,dividends,otherprop,pensions,gs
 # 31-32: opposite spouses. In 31 half of the 847.77 of SE tax on the
 # 6000 comes off, 35576.11, so .40*1051.19 = 420.48. The law is the
 # same in 2024. 33: negative nonprop keeps the income of before.
-# 34: positive alimony. 35: keep Social Security under option 49.
+# 34: positive alimony.
 # 36-37: a dollar less loss leaves 432 intact, a dollar more wages
 # takes the full 1080.05 down to 432 at the threshold.
 31,2022,27,2,70,68,30000,-50000,0,0,0,0,2200,0,2,88,1,6000,0,0,0,0,0,0,0
 32,2024,27,2,70,68,30000,6000,0,0,0,0,2200,0,2,88,1,-50000,0,0,0,0,0,0,0
 33,2025,27,2,70,68,30000,0,0,0,0,0,2200,0,2,88,1,0,-2000,-7000,6000,-5000,0,0,0
 34,2022,27,1,70,0,30000,0,0,0,0,0,2200,0,2,88,1,0,6000,0,0,0,0,0,0
-35,2022,27,1,70,0,30000,-2000,0,0,0,6000,2200,0,2,49,91,0,0,0,0,0,0,88,1
 36,2022,27,1,70,0,35000,-2000,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,17,52,1
 37,2022,27,1,70,0,34999,-2000,0,0,0,0,2200,0,2,88,1,0,0,0,0,0,85,52,1
 # 38-41: from 2024 too, income is after half of the self-employment tax, as the law has it, though the schedule has no line for it.

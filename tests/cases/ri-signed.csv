@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,pwages,pbusinc,nonprop,proptax,opt1,opt1v,idtl
+# 28000 - 5000 + 4000 = 27000, below 30000.
+# 2100 - 6% of 27000 = 480, capped at 300. Tax is 626.25 - 300.
+22,2008,40,1,70,28000,-5000,4000,2100,88,1,2

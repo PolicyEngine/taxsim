@@ -1,7 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,gssi,opt1,opt1v,idtl
-# 1 The $0.01 wage step crosses 17000. Main (88bc6a5d) / prior PR / law srate 5 / 5 / 999 (clipped), tax 530 / 495 / 495.
-1,1989,47,1,40,16999.991,1000000000000,49,12,2
-# 2 At 17000 the step also crosses the limit. Main (88bc6a5d) / prior PR / law srate 5 / 5 / 999 (clipped), tax 530 / 495 / 495.
-2,1989,47,1,40,17000,1000000000000,49,12,2
-# 3 Social Security is excluded in Virginia. Keep the real $0.001 excess. Main (88bc6a5d) / prior PR / law 530 / 495 / 497.
-3,1989,47,1,40,17000.001,1000000000000,49,12,2

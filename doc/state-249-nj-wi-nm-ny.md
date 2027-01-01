@@ -129,7 +129,7 @@ Cases 5001–5004 reproduce the four reports in order. Wisconsin AGIs of $10,000
 
 Option 88 (also enabled by option 30) uses Form 1's printed deduction from 2002, the first separate table verified. Earlier years retain the formula. For each table, round Wisconsin AGI to [whole dollars](https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=13), evaluate the formula at the midpoint of the printed band and round the deduction to the nearest dollar. Only the first reduced band can be shorter than $500. Regular tax still uses TAXSIM's rate schedule. Verified the first reduced bands for [2002](https://www.revenue.wi.gov/DORForms/2002i-111d.pdf), [2003](https://www.revenue.wi.gov/DORForms/2003i-111d.pdf), [2004](https://www.revenue.wi.gov/DORForms/2004i-111d.pdf), [2005](https://www.revenue.wi.gov/DORForms/2005i-111d.pdf), [2006](https://www.revenue.wi.gov/DORForms/2006i-111d.pdf), [2007](https://www.revenue.wi.gov/DORforms/2007i-111.pdf#page=41) and [2008](https://www.revenue.wi.gov/DORforms/2008i-111d.pdf). A separate bounds build matched the first and last income dollars of all 1,661 bands through the first zero in the [archived 2009–25 Form 1 instructions](https://taxsim.nber.org/historical_state_tax_forms/WI/).
 
-Cases 5029–5030 check Wisconsin income of $12,850 with and without the
+Case 5029 checks Wisconsin income of $12,850 with the
 CSV dividend marker. Subtracting the dividend marker directly (`eicdiv()`)
 preserves exact sub-cent marginal steps in default continuous mode while
 retaining the $11,170.555 result before display rounding. Under option 88
@@ -273,7 +273,7 @@ charges 6% of that same minimum taxable income. The CSV has no carryover
 input for IT-220 line 26.
 
 Cases 3301–3304 cover separate, single, joint and dependent filers.
-3305–3308 check $2,500 exactly, one more dollar of gain, omitted dividends
+3305, 3306 and 3308 check $2,500 exactly, one more dollar of gain
 and netting a short-term loss. In 3309–3310 the $45 household credit does
 not reduce the $353 offset. A $53 [IT-214](https://www.tax.ny.gov/pdf/1986/inc/it214_1986.pdf)
 credit reduces it to $300, raising minimum tax from $218.82 to $222.

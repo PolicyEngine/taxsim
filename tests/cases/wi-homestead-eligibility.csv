@@ -1,7 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,nonprop,intrec,stcg,scorp,pbusinc,sbusinc,rentpaid,opt1,opt1v,idtl
 # Wis. Stat. 71.09(7)(a)3, (r)-(s), 71.53(2)(c)-(d), 71.54(1)(g) and 2017 Act 59.
-# 1. Option 49 omits S income. No earned income, so $0.
-1,2022,50,1,40,0,0,0,0,0,30000,0,0,7300,49,213,2
 # 2. Option 86 substitutes Schedule E. No earned income, so $0.
 2,2022,50,1,40,0,0,0,0,0,30000,0,0,7300,86,1,2
 # 3. In 1977 maintenance offsets the $600 senior reduction, paying $400.

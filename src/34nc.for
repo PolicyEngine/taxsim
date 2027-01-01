@@ -151,6 +151,10 @@ c Through 2015 subtract benefits and the direct marker once.
       if(law.le.2015) then
          bump=agimill(int(d(101)))/stflate(d)
          fedagi=fedagi-bump
+c Option 79. Before 1990 neither earner deducts SE tax.
+c Restore the federal deduction before splitting the residual.
+c Slots 17 and 216 already carry each business at gross income.
+         if(law.lt.1990) fedagi=fedagi+fedsed(d,c)
          exss=fedagi-c(79)
       endif
       agi=fedagi

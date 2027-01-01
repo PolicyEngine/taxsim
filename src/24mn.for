@@ -1322,11 +1322,12 @@ c block /fed/ with these names, never filled, used to hide them)
       dimension exem18(2018:lamn)                                           
       dimension dedlima(2018:lamn),dedrnga(2023:last),dedb(2023:last)
       dimension stdpo23(2,2023:last)
-      dimension depmin(1998:2023)
+      dimension depmin(1988:2023)
       data stdpo23/220650d0,304970d0,232500d0,321350d0/
 c M1 line 4 dependent minimum, Minn. Stat. 290.0123 subds. 3, 6
 c and before 2018 the federal minimum, 26 U.S.C. 63(c)(5)(A)
-      data depmin/3*700d0,3*750d0,2*800d0,2*850d0,900d0,4*950d0,
+      data depmin/3*500d0,550d0,3*600d0,3*650d0,
+     &            3*700d0,3*750d0,2*800d0,2*850d0,900d0,4*950d0,
      &            2*1000d0,4*1050d0,3*1100d0,1150d0,1200d0/
       data dedlima/190050d0,194650d0,197850d0,199850d0,
      2 206050d0,220650d0,232500d0/
@@ -2130,11 +2131,10 @@ c blindness boxes. The others get the full 1988 amounts.
            if(nfile.eq.2) oldd=stnd(istd,5)*num
            stdmn=stnd(istd,nfile)/sep
            if(law.eq.1987.and.num.eq.0) stdmn=zbrack(nfile,law)/sep
-c IRC 63(c)(5) limits a dependent's basic amount to depmin, or
-c earned income plus $250 ($300 from 2006) if more. Take earned
-c income as the federal return does. In 1987 the minimum is
-c $500 and there is no supplement. Leave 1988-97 unchanged.
-           if((law.eq.1987.or.law.ge.1998).and.d(105).gt.0d0) then
+c IRC 63(c)(5) limits a dependent's basic deduction to the larger
+c of the annual minimum and federal earned income. Add $250 to
+c earnings from 1998 and $300 instead from 2006.
+           if(d(105).gt.0d0) then
               seded=0d0
               if(ifed.ge.1990) seded=.5d0*c(175)
               if(in(ifed,2011,2012)) seded=c(214)
@@ -2143,7 +2143,8 @@ c $500 and there is no supplement. Leave 1988-97 unchanged.
               if(law.eq.1987) then
                  stdmn=min(stdmn,max(500d0,earned))
               else
-                 depadd=250d0
+                 depadd=0d0
+                 if(law.ge.1998) depadd=250d0
                  if(law.ge.2006) depadd=300d0
                  stdmn=min(stdmn,max(depmin(law),earned+depadd))
               endif

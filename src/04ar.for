@@ -2,18 +2,17 @@
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),dd(255)
-      logical arfree,exempt,in,isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
+      common/oneage/iowner
+      logical arfree,exempt
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/first(12),taxbc,rest(12)
       common/mtrstep/fdiff,mtr
-      common/artrials/paid(4),cols(25,4),mode,itry,ntry
 c Tax by the printed tables, and whether a low income table is used.
       logical lowrow,rows
       common/arprint/printed,lowrow,rows
-      logical, save :: baserow(2,0:2)=.false.
-      double precision, save :: basetax(2,0:2)=0d0,basepr(2,0:2)=0d0
+      logical, save :: baserow(2)=.false.
+      double precision, save :: basetax(2)=0d0,basepr(2)=0d0
 c Gross income, for the low income table of 2003-06 in artax77.
       common/arincc/arinc
 c .true.   forage65 special credit
@@ -28,20 +27,7 @@ c and must beat the others by more than lost digits.
       one=1d20
       two=1d20
       lone=1
-c Option 49 takes an amount out of the Arkansas return too, as if the
-c input were 0. nlaw has put it back in d. Wages (11) go with each
-c spouse's (85 and 86), and unemployment pay (82) with the spouse's
-c (180). arcalc has done the same for 17, 85, 86, 180, 211, 212 and
-c 214 to 216, with option 49 off. The dividend increment of the CSV
-c reader stays, and so do counts and ages.
       dd=d
-      i49=int(extnd(49))
-      if(in(i49,11,99).or.any(i49.eq.[124,213])) then
-         dd(i49)=0d0
-         if(i49.eq.11) dd(85:86)=0d0
-         if(i49.eq.82) dd(180)=0d0
-         if(i49.eq.12.and..not.ispuf) dd(12)=.001d0/stflate(d)
-      endif
       arinc=argross(dd,c,law)
       exempt=arfree(dd,arinc,law)
       if(law.le.2020) then
@@ -51,7 +37,12 @@ c S corporation income from 1987 on. Option 86 supplies the total.
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
-         if(law.ge.1989.and.min(pent,pens).gt.0d0) then
+         if(law.ge.1989.and.iowner.gt.0.and.dd(9).gt.0d0
+     &      .and.pension.gt.0d0) then
+c Try the other spouse's 65 Special credit with the exemption.
+            lone=iowner
+            call artrial(dd,c,one,law,.false.,.false.,lone)
+         elseif(law.ge.1989.and.min(pent,pens).gt.0d0) then
             call artrial(dd,c,one,law,.false.,.false.,1)
             call artrial(dd,c,two,law,.false.,.false.,2)
             if(two.lt.one) lone=2
@@ -73,7 +64,12 @@ c No giveup trial is needed here. The spec65 one has no age test.
 c It gives up the exemption, and under 65 its credit is zero.
          call penalloc(dd,dd(20)+dd(72),55,pent,pens)
          prtax=1d20
-         if(min(pent,pens).gt.0d0) then
+         if(iowner.gt.0.and.dd(9).gt.0d0.and.max(pent,pens)
+     &      .gt.0d0) then
+            lone=iowner
+            call artax21(dd,c,one,law,.false.,lone)
+            prtax=min(prtax,printed)
+         elseif(min(pent,pens).gt.0d0) then
             call artax21(dd,c,one,law,.false.,1)
             prtax=min(prtax,printed)
             call artax21(dd,c,two,law,.false.,2)
@@ -96,16 +92,16 @@ c It gives up the exemption, and under 65 its credit is zero.
 c The default smooths the regular tax, but not the low income
 c tables. If the marginal pass goes from one to the other, take the
 c change from the printed amounts of both. rows is false where no
-c printed row applies. tcalc has two trials, and arcalc two runs.
+c printed row applies. Keep each trial and run separate.
          if(rows) then
             k=1
             if(d(4).eq.-1d0) k=2
             if(fdiff.eq.0d0) then
-               baserow(k,mode)=lowrow
-               basetax(k,mode)=statax
-               basepr(k,mode)=prtax
-            elseif(lowrow.neqv.baserow(k,mode)) then
-               statax=basetax(k,mode)+prtax-basepr(k,mode)
+               baserow(k)=lowrow
+               basetax(k)=statax
+               basepr(k)=prtax
+            elseif(lowrow.neqv.baserow(k)) then
+               statax=basetax(k)+prtax-basepr(k)
             endif
          endif
       endif
@@ -116,58 +112,36 @@ c printed row applies. tcalc has two trials, and arcalc two runs.
       return
       end
 
-c tcalc, but Arkansas gets a return of its own when option 49 leaves
-c out one spouse's wages (85, 86) or unemployment pay (180), business
-c income (211, 212, 214, 215) or self-employment income (17 with the
-c spouse's part, or that part, 216). The federal income, care credit
-c and itemized deductions that Arkansas starts from still count that
-c income or half of its self-employment tax then. So run the whole
-c return with the input at 0 and option 49 off first. The spouse's
-c unemployment pay (180) is part of the household's (82), which falls
-c by it, also when the file gives the household's pay in ui. The federal
-c passes that follow deduct that Arkansas tax, trial by trial
-c (statax), and the Arkansas results of the first run are put back
-c at the end.
+c Clear what aidends keeps of the last return before each new one.
       subroutine arcalc(d,lawyr)
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
-      common/newshr/c(255)
-      common/calc/st(25)
-      common/artrials/paid(4),cols(25,4),mode,itry,ntry
       common/mtrstep/fdiff,mtr
-      common/arheld/iheld(0:4,0:2)
-      dimension d(255),dd(255),stsave(25)
+      common/arheld/iheld(0:4)
+      logical uisplit,in
+      common/uisplitc/uisplit
+      logical haspui,webui,savedui
+      common/puicol/haspui,webui
+      common/xcom/x(55)
+      common/arui/uishare
+      dimension d(255)
       if(fdiff.eq.0d0) iheld=9
-      mode=0
-      i49=int(extnd(49))
-c Option 51=4 calculates no state tax.
-      if(int(abs(d(6))).ne.4.or..not.any(i49.eq.
-     &   [17,85,86,180,211,212,214,215,216]).or.
-     &   int(extnd(51)).eq.4.or.d(2).eq.0d0) then
-         call tcalc(d,lawyr)
-         return
+c Treat headerless GET as having both columns only for this rule.
+      savedui=uisplit
+      if(webui.and.d(6).eq.4.and.d(2).eq.2.and.
+     &   in(lawyr+int(extnd(79)),2022,2025)) uisplit=.true.
+c With only the spouse's pay named the primary owns ui less sui,
+c also where pui is blank, which reads as 0. Else share the excess,
+c including the marginal ui increase.
+      uishare=0d0
+      if(d(6).eq.4.and.d(2).eq.2.and.uisplit.and.haspui.and.
+     &   in(lawyr+int(extnd(79)),2022,2025).and.
+     &   x(21).gt.x(35)+x(36)+.005d0.and.
+     &   .not.(x(35).le.0d0.and.x(36).gt.0d0)) then
+         uishare=.5d0*(d(82)-x(35)-x(36))
       endif
-      dd=d
-      if(i49.eq.216) dd(17)=dd(17)-dd(216)
-      if(i49.eq.17) dd(216)=0d0
-      if(i49.eq.180) dd(82)=dd(82)-dd(180)
-      dd(i49)=0d0
-      if(i49.eq.85.or.i49.eq.86) dd(11)=dd(85)+dd(86)
-      opt49=extnd(49)
-      extnd(49)=0d0
-      mode=1
-      itry=0
-      call tcalc(dd,lawyr)
-      extnd(49)=opt49
-      stsave=st
-      tax=c(74)
-      ntry=itry
-      mode=2
-      itry=0
       call tcalc(d,lawyr)
-      mode=0
-      st=stsave
-      c(74)=tax
+      uisplit=savedui
       end
 
 c Ark. Code 26-51-301(b): "exempt from state individual income tax"
@@ -227,8 +201,7 @@ c through 2017 and in 2020 and 2021. The $6,000 exemption counts, and
 c so does all of a gain. A loss or an adjustment is a deduction. Reg.
 c 3.26-51-404(a)(1) says so for businesses that make, sell or mine
 c goods. Treat all losses alike. TAXSIM has only net amounts, so take
-c the positive part of each input, and of each spouse's wages. artax
-c has set what option 49 leaves out to 0.
+c the positive part of each input, and of each spouse's wages.
       double precision function argross(d,c,law)
       implicit double precision(a-h,o-z)
       logical in
@@ -283,7 +256,7 @@ c In earlier federal years it stands by itself.
       scorp=0d0
       if(d(101).lt.1987d0) then
          both=both+max(0d0,-d(213))
-      elseif(isexe.and.int(extnd(49)).ne.213) then
+      elseif(isexe) then
          scorp=x(28)/stflate(d)
       endif
       gains=max(0d0,scorp)+sum(max(0d0,d(list)))
@@ -495,9 +468,9 @@ c AR1000F lines 27-28. Split the standard deduction equally
 c and itemized deductions in proportion to each spouse's AGI.
 c mill is the CSV dividend increment still inside agi.
       subroutine arnet21(d,c,law,mill,agi,agih,agiw,stded,xitded,
-     &                   taxinc,taxinh,taxinw)
+     &                   taxinc,taxinh,taxinw,columns)
       implicit double precision(a-h,o-z)
-      double precision mill
+      double precision mill,columns(2)
       logical itemize
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255)
@@ -505,6 +478,7 @@ c mill is the CSV dividend increment still inside agi.
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
       xitded=edical+d(51)+d(54)+d(56)+argift(d,agi-mill,law)+tmisc
+     &      +d(66)
 c Test line 27 without the dividend in either AGI floor.
       clean=max(0d0,agi-mill)
       amount=xitded-edical-tmisc
@@ -522,6 +496,23 @@ c Only a larger deduction is prorated between the columns.
       taxinh=0d0
       taxinw=0d0
       if(d(7).ne.2) return
+c AR3 lines 30-35, 2021-25. Use the two whole-dollar AGIs,
+c without the dividend marker. Round the percentage first,
+c then the primary deduction. The spouse takes the balance.
+      if(itemize.and.extnd(88).eq.1d0.and.law.ge.2021.and.
+     &   int(d(101))+int(extnd(79)).le.2025) then
+         primary=columns(1)
+         spouse=columns(2)
+         total=primary+spouse
+         if(total.ne.0d0) then
+            pct=anint(100d0*primary/total)
+            deduc=wdollar(amount,d)
+            part=anint(deduc*pct/100d0)
+            taxinh=max(0d0,primary-part)
+            taxinw=max(0d0,spouse-(deduc-part))
+            return
+         endif
+      endif
       share=.5d0
       if(itemize.and.agih+agiw.ne.0d0)
      &   share=agih/(agih+agiw)
@@ -613,7 +604,8 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves,uiopen,later,lowrow,rows
+      logical uisplit,halves,uiopen,later,lowrow,rows,needtol
+      common/arui/uishare
       common/arprint/printed,lowrow,rows
       common/arincc/arinc
       common/uisplitc/uisplit
@@ -621,6 +613,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
+      double precision shared(8),adjust(5),columns(2)
       dimension pcra(2021:last)
       dimension tab(3,52,2021:last)
       integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
@@ -720,9 +713,6 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
      & 97600,3.90,119.30,  97700,3.90,109.30,  97800,3.90, 99.30,
      & 1d20, 3.90, 89.30/      
 
-c nlaw restores the input that option 49 omitted federally.
-      fedabs(i)=merge(0d0,abs(d(i)),i.eq.int(extnd(49)))
-
       statax=1e20
       atcqi=0d0
       m=max(1,int(d(7)))
@@ -735,12 +725,14 @@ c nlaw restores the input that option 49 omitted federally.
       later=int(d(101))+int(extnd(79)).gt.last
 c Without a sui column splitagi halves taxed unemployment pay, and
 c whether it is the primary's is open (#518), as it is for the
-c household's ui above pui plus sui. Those couples keep the
-c columns as they were, and after 2025 the open low income table.
+c household's ui above pui plus sui when both columns exist.
+c For 2022-25 arcalc shares only that unnamed remainder.
+c Keep the older columns and low income table treatment for
+c projections beyond 2025.
 c The CSV's own amount leaves out the cent that mtr=82 adds.
       unemp=d(82)
-      if(isexe.and.int(extnd(49)).ne.82) unemp=max(x(21),x(35)+x(36))
-      halves=mst.eq.2.and.law.ge.2022.and.unemp.gt.0d0.and.
+      if(isexe) unemp=max(x(21),x(35)+x(36))
+      halves=later.and.mst.eq.2.and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
 c No printed tax here, and none left from the call before.
       if(lone.gt.0.and.halves) then
@@ -817,42 +809,41 @@ c adjustments) and agi doesn't take it, so put it back.
          agiw=agiw-back
 c splitagi puts federally taxable Social Security in a column too.
 c Arkansas doesn't tax it and agi leaves it out, so take that back.
-         call penalloc(d,c(79),55,sst,sss)
+         call benalloc(d,c(79),55,sst,sss)
          agih=agih-.5d0*(sst-sss)
          agiw=agiw+.5d0*(sst-sss)
 c The same for unemployment pay, exempt in 2021 (Act 154 of 2021).
          if(law.eq.2021.and.uisplit) then
             agih=agih-.5d0*(d(82)-2d0*d(180))
             agiw=agiw+.5d0*(d(82)-2d0*d(180))
+         elseif(law.ge.2022.and.uisplit) then
+c splitagi assigned the entire remainder to the primary.
+            agih=agih-uishare
+            agiw=agiw+uishare
          endif
       endif
-      call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
-     &             taxinc,taxinh,taxinw)
-
 c Tax
 c The low table uses AGI. Only the regular table uses the
-c selected deduction. State inputs have been restored by nlaw.
+c selected deduction.
       tol=0d0
       taxtol=0d0
-      if(usetab.or.relief.or..not.later.or.
-     &   (d(105).gt.0.and.law.ge.2022)) then
+      needtol=usetab.or.relief.or..not.later.or.
+     &   (d(105).gt.0.and.law.ge.2022)
+      if(needtol) then
          scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
      &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
      &        +abs(d(62))+abs(d(24))+abs(d(20))+abs(d(72))
      &        +abs(penexc)+abs(c(14))+abs(d(211))+abs(d(212))
      &        +abs(d(214))+abs(d(215))+abs(d(82))+abs(scorp)
-c Only Schedule E, Keogh and the federal loss use federal inputs.
          if(extnd(86).gt.0) then
             scale=scale+abs(c(8))
          else
-            scale=scale+abs(c(151))+fedabs(74)+fedabs(75)
-     &           +fedabs(76)+fedabs(77)+fedabs(78)+fedabs(213)
-            if(int(extnd(49)).ne.79) then
-               other=d(79)
-               if(extnd(89).gt.0) other=other-d(211)-d(212)
-               scale=scale+abs(other)
-            endif
+            scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
+     &           +abs(d(76))+abs(d(77))+abs(d(78))+abs(d(213))
+            other=d(79)
+            if(extnd(89).gt.0) other=other-d(211)-d(212)
+            scale=scale+abs(other)
          endif
 c Keep offsetting gains separate unless a ceiling or floor binds.
          gains=abs(capgn)
@@ -860,10 +851,9 @@ c Keep offsetting gains separate unless a ceiling or floor binds.
             if(d(70)+min(0d0,d(68)).le.m*10d6)
      &         gains=abs(d(68))+abs(d(70))
          elseif(c(5).ge.c(6)) then
-            gains=fedabs(68)+fedabs(70)+fedabs(18)
+            gains=abs(d(68))+abs(d(70))+abs(d(18))
          endif
          if(d(105).gt.0) tol=64d0*epsilon(1d0)*(scale+gains)
-         taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       endif
 c Remove the CSV dividend marker before allocating deductions.
 c splitagi shares it equally. The dependent already removed $.001.
@@ -878,8 +868,51 @@ c splitagi shares it equally. The dependent already removed $.001.
          endif
       endif
       if(d(105).gt.0) bump=bump-.001d0
+c AR1000F status 4. Split shared lines before rounding. Test
+c total income before exemptions and adjustments, then use
+c those same lines for AR3. Keep unassigned UI as in splitagi.
+      columns=0d0
+      if(mst.eq.2.and.usetab) then
+         columns=[wdollar(agih-bump/2,d),wdollar(agiw-bump/2,d)]
+         if(.not.halves) then
+            shared=[div-bump,d(14),d(19),max(0d0,d(21)),
+     &         d(23),d(24),capgn,c(8)+scorp]
+            both=sum([(wdollar(shared(k)/2,d),k=1,8)])
+            own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
+     &         +wdollar(d(211),d)+wdollar(d(212),d)
+     &         +wdollar(pent,d)
+            spouse=wdollar(d(86),d)+wdollar(d(216),d)
+     &         +wdollar(d(214),d)+wdollar(d(215),d)
+     &         +wdollar(pens,d)
+c Act 154 exempts unemployment pay in 2021.
+            if(law.ne.2021) then
+c Half each without a sui column, and for what nobody is named for.
+               uisp=d(180)+uishare
+               if(.not.uisplit) uisp=.5d0*d(82)
+               own=own+wdollar(d(82)-uisp,d)
+               spouse=spouse+wdollar(uisp,d)
+            endif
+            smaller=both+min(own,spouse)
+c Preserve whole-dollar returns when only the assumed split
+c creates cents (e.g. a $1 adjustment). Use the CSV amounts
+c so the marginal pass makes the same choice.
+            if(.not.isexe.or.any(x(11:21).ne.anint(x(11:21))).or.
+     &         any(x(28:32).ne.anint(x(28:32))).or.
+     &         any(x(35:36).ne.anint(x(35:36))).or.
+     &         any(x(53:54).ne.anint(x(53:54)))) then
+               adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
+               off=sum([(wdollar(adjust(k)/2,d),k=1,5)])
+               columns=both-off+[own-wdollar(penexh,d),
+     &                           spouse-wdollar(penexs,d)]
+            endif
+         endif
+      endif
+      call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
+     &             taxinc,taxinh,taxinw,columns)
+      if(needtol)
+     &   taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
-     &                stded,critems,basej,baseh,basew)
+     &                stded,critems,basej,baseh,basew,columns)
       atcqi=atcqif(taxinc,basej,law,.false.)*m
 
 c Keep the schedule rate on actual income for v41.
@@ -942,9 +975,13 @@ c A couple must file a joint return if one spouse's total income is
 c negative (booklets, status 4). That is before the exemption and
 c the adjustments, which splitagi halves. A negative nonprop may be
 c a loss or an adjustment, so it closes no columns.
-          back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
-          if(.not.halves.and.min(wcent(agih+back+penexh,d),
-     &       wcent(agiw+back+penexs,d)).lt.0d0) taxcmb=1d20
+          if(.not.usetab.or.halves) then
+             back=.5d0*(d(26)+d(124)+d(62)+c(14)
+     &            +max(0d0,-d(21)))-bump/2
+             smaller=min(agih+back+penexh,agiw+back+penexs)
+             smaller=wcent(smaller,d)
+          endif
+          if(.not.halves.and.smaller.lt.0d0) taxcmb=1d20
           atcqih=atcqif(taxinh,baseh,law,.false.)
           atcqiw=atcqif(taxinw,basew,law,.false.)
       else
@@ -963,7 +1000,7 @@ c Child and Dependent Care Credit
          else
            earnmin=min(c(205),c(206))
          endif
-c c(205:206) are each spouse's earnings before option 49.
+c c(205:206) are each spouse's earnings.
          earnmin=min(earnmin,max(0d0,d(85))+
      &      .9235d0*max(0d0,d(17)-d(216)+d(211)+d(212)))
          if(d(7).eq.2) earnmin=min(earnmin,max(0d0,d(86))+
@@ -1096,14 +1133,11 @@ c marginal pass agree.
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255)
       logical in
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mtrstep/fdiff,mtr
-      i49=int(extnd(49))
       p=c(82)
-      if((mtr.eq.20.or.mtr.eq.72).and.i49.ne.mtr) p=p-fdiff
-      if(i49.ne.20) p=p+d(20)
-      if(i49.ne.72) p=p+d(72)
+      if(mtr.eq.20.or.mtr.eq.72) p=p-fdiff
+      p=p+d(20)
+      p=p+d(72)
       arkeep=in(law,1987,1997).and.d(2).eq.2d0.and.wcent(p,d).gt.6000d0
      &   .and.((d(205).ge.55d0).eqv.(d(206).ge.55d0))
       end

@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pensions,nonprop,proptax,pwages,ltcg,otherprop,opt1,opt1v,idtl
+# 2003: 27% of 5% of 2960.06 = 39.96081 beats 2% of 1998.04
+# by .00001. Both rows owe 39.96, with a 1.35% wage rate at .05.
+2,2003,20,1,35,0,0,33862.02,35710.06,3000,0,0,0,2
+3,2003,20,1,35,0,0,33862.02,35710.05,3000,0,0,0,2
+# 2960 x .0135 = 1998 x .02 = 39.96. At a tie the credit applies.
+4,2003,20,1,35,0,0,33862,35710,3000,0,0,0,2

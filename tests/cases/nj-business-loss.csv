@@ -14,5 +14,3 @@ taxsimid,year,state,mstat,page,pensions,pwages,psemp,scorp,otherprop,proptax,opt
 9,2025,31,1,40,0,31000,-14000,10000,0,1600,0,0,17,2
 # 6,000 business against 12,000 S loss: deduct half of 6,000. Tax on 47,000 = 1,104.25. If otherprop is rent, 5,000 would come off: 993.75.
 10,2025,31,1,40,0,41000,6000,-12000,4000,0,0,0,79,2
-# Option 49 removes the S loss. Tax on 50,000 = 1,270.
-11,2025,31,1,40,0,41000,6000,-12000,4000,0,49,213,17,2

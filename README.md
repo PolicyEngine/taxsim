@@ -40,6 +40,9 @@ Past TAXSIM source is on five branches, one commit for each file date, so
 | [`history/web`](https://github.com/PolicyEngine/taxsim/tree/history/web) | The same kinds of files from NBER's web server, January 2009 to February 2026 |
 | [`history/ishapiro`](https://github.com/PolicyEngine/taxsim/tree/history/ishapiro) | Federal and state files from Inna Shapiro's directory at NBER, May 1999 to February 2023 |
 
+[What changed in past TAXSIM versions](doc/history/README.md) describes the changes
+in 200 of the complete programs, one page a year.
+
 ## Layout
 
 | Path | Contents |
@@ -168,6 +171,11 @@ Enter nonnegative amounts for the current year. TAXSIM does not track
 carryovers between returns. Exclude those same gifts from `otheritem`,
 which bypasses the percentage limits.
 
+`page` is the taxpayer's age and `sage` the spouse's; 0 means that no age is
+given. If a joint return gives only one of the two, TAXSIM takes the same age
+for the other spouse, and counts the couple's pension as that of the spouse
+whose age is given. Give both ages when you know them.
+
 Alongside `depx`, give either individual ages (`age1`, `age2`, ...) or
 counts by age. Use `dep6` for children under 6 and `dep13` for children
 under 13. For `dep17`, count children under 17 except in tax year 2021,
@@ -194,9 +202,22 @@ Supply `dep17` to distinguish qualifying children from older dependents
 included in `dep18`. For example, if your only dependent was a qualifying
 17-year-old in 2021, enter `dep17=1` and `dep18=1`.
 
+An age of 0 means that no age was given, so that dependent brings no federal
+child tax credit, earned income credit or child care credit. For a child born
+during the tax year, enter an age between 0 and 1, such as 0.5. Some states,
+such as Indiana and Utah, have rules for children born in the year.
+
+From 1997, if you give ages, Pennsylvania's tax forgiveness counts every
+dependent younger than the filer as a child, or on a joint return younger than
+the older spouse. If neither filer's age is given, it counts only dependents
+under 19. The form doesn't count a younger brother or sister, for example, but
+the input can't show who the dependents are.
+
 Use individual ages when a state cutoff falls inside a count band.
 Alabama's 2021 federal deduction uses 2020 credit rules, but the 2021
-`dep17` count cannot distinguish age 17 from age 16. New Mexico's
+`dep17` count cannot distinguish age 17 from age 16. Arizona's 2021
+dependent credit counts everyone in `dep17` as under 17, so give ages
+for a child of 17 there. New Mexico's
 under-15 care credit uses the children identified by `dep13` or `dep6`
 on count headers. Give ages to include 13- and 14-year-olds there.
 For 2024 federal and Minnesota care credits TAXSIM uses children under
@@ -273,6 +294,13 @@ file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each
 spouse by half otherwise. An age of 40 counts as not given.
 
+`pensions` also holds a couple's pensions in one amount. Where a state treats
+each spouse's pension separately, TAXSIM usually gives all of it to the only
+spouse of 55 or older, and half to each spouse otherwise. If a joint return
+gives only one of the two ages, the pension is that spouse's. If one spouse
+in fact has the whole pension, an even split can give the state return two
+exclusions where the law allows one.
+
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
 income. Negative values are adjustments to AGI and leave earnings intact.
@@ -299,7 +327,11 @@ standard returns and a deduction on itemized returns. From
 through 1986 both returns use the credit.
 
 By default, TAXSIM compares two calculations and keeps the lower
-combined federal and state income tax. One requests itemization. The
+combined federal and state income tax. A state credit alone can decide. In
+2006–2020 and 2022–2024, and most often from 2018, itemizing a small sales tax
+can raise New York's child credit for low-wage families while federal tax stays
+the same. Option 51
+set to 1 keeps the standard deduction. One calculation requests itemization. The
 other starts with the standard deduction and can switch to itemization
 as state tax feeds back into federal deductions. The refunds Oregon paid
 apart from the return, in 1979 to 2007, don't count in the comparison
@@ -357,6 +389,11 @@ Set option 91 to a positive integer for a fixed number of passes without
 early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
+
+Option 88 follows some printed steps where TAXSIM otherwise draws a line, such
+as New York's tax table. It doesn't read every table. Federal tax, for example,
+is still worked out at each income, and so is Idaho's. South Carolina's tables
+are read only for 2009–2013 and 2015–2019.
 
 ## Investment interest
 

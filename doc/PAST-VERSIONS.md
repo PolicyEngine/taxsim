@@ -18,6 +18,9 @@ had to change something: anyone sending or reading **files** like the ones
 described, or only people who set the **option**. In the other versions, we
 found only additions, which raise the second number, and changes to what TAXSIM
 calculates or prints for checking, which raise the third.
+[What changed in past TAXSIM versions](history/README.md) describes the changes
+in every version after 1.0.0 except 44.0.0, which starts the second set of
+programs.
 
 ## 2026
 

@@ -55,8 +55,6 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,intrec,idtl,mtr,opt1,opt1v,o
 12038,2022,18,8,19,23590,-10000,0,0,2,17,52,1,51,3,0,0,0,0,0,0,0
 # CA 62. Even the zero-earnings YCTC path excludes a parent's qualifying child. Both credits $0.
 62,2025,5,8,18,1000,-1000,0,0,2,0,0,0,0,0,0,0,0,1,2,0,0
-# CA 63. With the dividend excluded by option 49, $14,650.50 files as $14,651, table tax $183.
-63,2025,5,8,18,20356.50,0,0,0,2,0,49,12,0,0,0,0,0,0,0,0,0
 # KY 12039. With no loss, the step to the exact same $13,590 endpoint gives 0% filed and by default.
 12039,2022,18,8,19,13589,0,0,0,2,85,52,1,51,3,0,0,0,0,0,0,0
 # NY 46. A 2021 dependent also receives no IT-214 credit at zero business income.

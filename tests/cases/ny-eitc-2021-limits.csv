@@ -26,9 +26,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,l
 18,2021,33,2,30,30,1.13,.10,-.13,-.10,-60000.01,60000.01,0,0,88,1,0,0,2
 19,2021,33,2,30,30,1.12,.10,-.13,-.10,-60000.01,60000.01,0,0,0,0,0,0,2
 20,2021,33,2,30,30,1.12,.10,-.13,-.10,-60000.01,60000.01,0,0,88,1,0,0,2
-# 21-22 Excluding the large business loss leaves $0.99. It cannot widen the $1 test.
-21,2021,33,1,30,0,.99,0,0,0,-1000000000000,0,0,0,49,211,0,0,2
-22,2021,33,1,30,0,.99,0,0,0,-1000000000000,0,0,0,49,211,88,1,2
 # 23-24 Option 79 applies NY 2021 to federal 1986. Earnings exclude both business slots.
 # Default waits for the cent trial. Option 88 rounds wages to $1 on both passes.
 23,1986,33,1,30,0,.99,0,0,0,-1000000000000,1000000000000,0,0,79,35,0,0,2

@@ -1,0 +1,1 @@
+Federal gift limits for 1987–2025 now exclude the artificial $0.001 dividend and its effect on taxable Social Security. Itemizers over a limit could deduct too much and pay a cent too little. The 2001 and 2002 limits already excluded it.

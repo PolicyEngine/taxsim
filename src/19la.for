@@ -702,8 +702,7 @@ c Charitable contributions
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
       if(lawyr.le.2025) then
-         giftagi=agix
-         if(d(12).ne.0d0) giftagi=max(0d0,agi-.001d0)
+         giftagi=max(0d0,phagi)
          call giftlimit(giftagi,cash,asset,pchar1,pchar2)
          char=cash+asset
       else

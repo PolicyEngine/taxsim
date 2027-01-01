@@ -464,7 +464,6 @@ c Remove the dividend marker before applying expense limits.
       if(abs(d(6)).eq.13) then
          if(idyears) call agiclean(d,lawyr,off,schedagi,phss)
       endif
-      agix=max(0d0,schedagi)
 c Schedule R needs both clean amounts from 1987 onward.
       call phasebase(d,lawyr,phagi,agitol,phss)
 c Itemized Deductions                                                           
@@ -474,9 +473,8 @@ c Charitable contributions
       pchar2=0.                                                                 
       cash = d(58)                                                           
       asset = d(59)+d(60)                                                 
-c Remove the CSV dividend increment from the gift base only.
-      if(lawyr.ge.2018.and.d(12).ne.0d0)
-     &   agix=max(0d0,agi-.001d0)
+c Exclude the dividend marker and its effect on taxable benefits.
+      agix=max(0d0,phagi)
       if(lawyr.eq.2020.or.lawyr.eq.2021) then
 c Pub. 526 (2020 and 2021), p. 15: elected cash is limited to
 c AGI less other deductible contributions.
@@ -494,7 +492,7 @@ c AGI less other deductible contributions.
 c Keep the historical limits and Pease indicators through 2017.
          alim50=.5*agix
          unchar=0.
-         if(schedagi.lt.0.) then
+         if(phagi.lt.0.) then
             cash=0.
             asset=0.
          else if(cash.gt.alim50) then

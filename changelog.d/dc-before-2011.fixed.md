@@ -1,0 +1,1 @@
+D.C. now keeps each spouse’s exemptions in their own column in 1977–1981 and charges 9.3% above $30,000 in 2004, raising tax for some filers. Applying the filing limit for the 1987–2013 low income credit raises tax for some filers with gains or large deductions and can lower it for those who qualify after rounding.

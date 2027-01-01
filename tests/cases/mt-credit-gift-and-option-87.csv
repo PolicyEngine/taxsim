@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pwages,psemp,charcash,proptax,idtl,opt1,opt1v,opt2,opt2v
+# 2020, separate: a cash gift of 150 comes off federal income (line
+# 10b). 34900 is under 35000: 2600 - .05 x 22300 = 1485, at most 1000.
+# Row 2, without the gift, is over it: .40 x 1000 = 400.
+1,2020,27,6,70,35050,0,150,2600,2,88,1,0,0
+2,2020,27,6,70,35050,0,0,2600,2,88,1,0,0
+# Option 87 gives a tax of 1 through 2023, so 35599.50 is income in
+# the band and in the amount: .40 x (1800 - .05 x 23000) = 260.
+3,2022,27,1,70,25600,10000,0,1800,2,88,1,87,1
+# Without it half of 1412.96 comes off: 1800 - .05 x 22293.52 = 685.32.
+# From 2024 the deduction is TAXSIM's own with option 87 too.
+4,2022,27,1,70,25600,10000,0,1800,2,88,1,0,0
+5,2024,27,1,70,25600,10000,0,1800,2,88,1,87,1

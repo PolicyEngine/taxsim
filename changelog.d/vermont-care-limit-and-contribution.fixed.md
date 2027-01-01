@@ -1,0 +1,1 @@
+Vermont now pays qualifying surviving spouses the larger refundable care credit for 2021 at federal AGI from $30,000 to under $40,000 and, with option 88, rounds each spouse’s Schedule SE earnings before computing the 2024–25 child care contribution, which can raise or lower tax by $1.

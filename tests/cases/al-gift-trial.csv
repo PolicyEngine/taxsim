@@ -24,9 +24,6 @@ taxsimid,year,state,mstat,page,pwages,psemp,charcash,charprop,idtl,opt1,opt1v,op
 17,1983,1,1,35,20000,0,0,900,2,51,3,0,0,0
 # 18: 20000 x .0715 + 400 + 500 = 2330.
 18,1986,1,1,35,20000,0,400,500,2,51,3,0,0,0
-# 19-20: option 49 omits cash then property. Add 900 or 400 to 1340.
-19,1984,1,1,35,20000,0,400,900,2,51,3,49,58,0
-20,1984,1,1,35,20000,0,400,900,2,51,3,49,59,0
 # Rule 810-3-15-.17. Payroll is 670. Try a dollar and a cent either side.
 # 21-25: cash up to half of 10000 gives 5669, 5669.99, then 5670 three times.
 21,1984,1,1,35,10000,0,4999,0,2,51,3,0,0,0

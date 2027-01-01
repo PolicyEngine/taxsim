@@ -1982,6 +1982,10 @@ c Keep the tentative Schedule R amount for state calculations.
         chcr = min(chcr,avail)                                                  
         avail = max(0.0d0,avail - chcr - elder - d(34))                      
        chcr=max(0d0,chcr)
+      else
+c 2021 Schedule 8812, Credit Limit Worksheet A, line 2.
+c Care is refundable. Reserve foreign tax and Schedule R first.
+         avail=max(0d0,avail-d(34)-elder)
       endif
       if(lawyr.ge.1998)  then                                                   
          edcred = min(avail,edcred)                                             

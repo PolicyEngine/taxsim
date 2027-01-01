@@ -1,0 +1,1 @@
+Delaware 2020: unemployment pay is no longer taxed, as in 2021 and as the law says for both years. Before, TAXSIM taxed the part that federal income holds. In 2009 and 2020, couples who compute their taxes separately had pay that is not taxed counted in the income of the spouse who received it, which made their tax too high or too low.

@@ -244,6 +244,7 @@ amsitm	25ms.for
 mstax	25ms.for
 mstax22	25ms.for
 mstax77	25ms.for
+moalloc	26mo.for
 mosplit	26mo.for
 motax	26mo.for
 motax22	26mo.for
@@ -301,6 +302,7 @@ nytable	33ny.for
 nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for
+care216	33ny.for
 pnycdc	33ny.for
 adjitemny	33ny77.for
 ny215	33ny77.for

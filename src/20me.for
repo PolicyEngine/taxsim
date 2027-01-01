@@ -452,8 +452,16 @@ c Keep the earlier worksheets' other adjustments on loss-free rows.
      &      bizme(d).lt.0d0) then
             agix=max(0d0,tis)
          else
-c Restore the SE deduction before flooring income.
-            agix=max(0d0,c(2)+d(91)-c(79)+.5d0*c(175))
+c Restore only deductions included in federal AGI before
+c flooring income.
+            agix=c(2)+d(91)-c(79)
+            agix=agix-min(0d0,d(21))
+            if(in(int(d(101)),2011,2012)) then
+               agix=agix+c(214)
+            elseif(d(101).ge.1990) then
+               agix=agix+.5d0*c(175)
+            endif
+            agix=max(0d0,agix)
          endif
          base=max(0.d0,base-ptfcp(law)*agix)
           base=base*ptfca(2,law)
@@ -868,6 +876,10 @@ c retained fraction directly for losses much larger than the cap.
       endif
       bloss=min(0d0,trade)+min(0d0,estate)
       tis=beforeSS-bloss+c(17)+d(91)-min(0d0,c(6))
+c Both credits treat negative nonprop as an AGI adjustment
+c (IRA, alimony paid). The input cannot distinguish an excluded
+c net operating loss.
+      if(law.ge.2014) tis=tis-min(0d0,other)
       scale=scale+abs(d(91))
       stol=64d0*epsilon(1d0)*scale
       if(law.le.2021) then

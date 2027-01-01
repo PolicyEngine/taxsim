@@ -2,6 +2,7 @@
       subroutine artax(d,c,statax,law)
       implicit double precision (A-H,O-Z)
       dimension d(255),c(255),dd(255)
+      common/oneage/iowner
       logical arfree,exempt
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -36,7 +37,12 @@ c S corporation income from 1987 on. Option 86 supplies the total.
          pension=dd(20)+dd(72)
          if(law.le.2017) pension=pension+c(82)
          call penalloc(dd,pension,55,pent,pens)
-         if(law.ge.1989.and.min(pent,pens).gt.0d0) then
+         if(law.ge.1989.and.iowner.gt.0.and.dd(9).gt.0d0
+     &      .and.pension.gt.0d0) then
+c Try the other spouse's 65 Special credit with the exemption.
+            lone=iowner
+            call artrial(dd,c,one,law,.false.,.false.,lone)
+         elseif(law.ge.1989.and.min(pent,pens).gt.0d0) then
             call artrial(dd,c,one,law,.false.,.false.,1)
             call artrial(dd,c,two,law,.false.,.false.,2)
             if(two.lt.one) lone=2
@@ -58,7 +64,12 @@ c No giveup trial is needed here. The spec65 one has no age test.
 c It gives up the exemption, and under 65 its credit is zero.
          call penalloc(dd,dd(20)+dd(72),55,pent,pens)
          prtax=1d20
-         if(min(pent,pens).gt.0d0) then
+         if(iowner.gt.0.and.dd(9).gt.0d0.and.max(pent,pens)
+     &      .gt.0d0) then
+            lone=iowner
+            call artax21(dd,c,one,law,.false.,lone)
+            prtax=min(prtax,printed)
+         elseif(min(pent,pens).gt.0d0) then
             call artax21(dd,c,one,law,.false.,1)
             prtax=min(prtax,printed)
             call artax21(dd,c,two,law,.false.,2)
@@ -773,7 +784,7 @@ c adjustments) and agi doesn't take it, so put it back.
          agiw=agiw-back
 c splitagi puts federally taxable Social Security in a column too.
 c Arkansas doesn't tax it and agi leaves it out, so take that back.
-         call penalloc(d,c(79),55,sst,sss)
+         call benalloc(d,c(79),55,sst,sss)
          agih=agih-.5d0*(sst-sss)
          agiw=agiw+.5d0*(sst-sss)
 c The same for unemployment pay, exempt in 2021 (Act 154 of 2021).

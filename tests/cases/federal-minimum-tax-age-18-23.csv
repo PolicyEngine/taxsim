@@ -14,7 +14,7 @@ taxsimid,year,state,mstat,page,intrec,idtl,opt1,opt1v
 # 2018: 70300 exceeds 60000 even at 17. Regular tax on 48000
 # is 952.50 + 29175 x 12% + 9300 x 22% = 6499.50.
 6,2018,0,1,17,60000,2,0,0
-# Claimed by somebody else at 23, so a student: 26% of 52500 = 13650. At
+# Claimed by somebody else at 23, taken as a student: 26% of 52500 = 13650. At
 # 24 the exemption is the ordinary one: 60000 - 1050 = 58950 taxable,
 # 932.50 + 28625 x 15% + 21000 x 25% = 10476.25.
 7,2017,0,8,23,60000,2,0,0

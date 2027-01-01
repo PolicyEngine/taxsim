@@ -1249,8 +1249,9 @@ c from the section 59(j) child exemption limit.
         else                                                                    
           nagep = amtage(lawend)                                                
         endif                                                                   
-c The input doesn't say who studies. A claimed filer of 19-23 with
-c more income than the exemption amount does (152(c)(3), (d)(1)(B)).
+c The input doesn't say who studies. Assume it of claimed filers of
+c 19-23: with more income than the exemption amount they are students
+c or disabled (152(c)(3), (d)(1)(B)).
         if(d(105).le.0d0) nagep=min(nagep,19)
         n205 = int(d(205))                                                        
         if(n205.gt.0) then                                                      

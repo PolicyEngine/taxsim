@@ -336,12 +336,15 @@ c dividend marker. Report that amount on both lines.
       contains
 
       subroutine standardtrial
-      logical items,gifts,current,independent,overcent
+      logical items,gifts,current,independent,overcent,mintrial
 c A return below leaves before the test that sets these two.
       trynow=.false.
       small=.false.
       items=.false.
       independent=.false.
+c A gain can make the federal standard deduction cheaper even
+c with expenses above the zero bracket on the state return.
+      mintrial=in(lawyr,1977,1982).and.d(70).gt.0d0
       gifts=.false.
       current=.false.
 c State law can allow expenses without a federal Schedule A.
@@ -365,6 +368,7 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
+         independent=mintrial.and.in(lawst,1977,1984)
 c The 2010-12 resident booklets allow it on line 2 too. Before
 c that keep shared expenses for both separate columns even on
 c the federal standard trial. Delaware excludes its own tax.
@@ -433,8 +437,9 @@ c federal tax, which is Montana's own itemized deduction.
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018
       case(34)
-c S.L. 1979-801 sec. 44 gives NC its own election, 1980-88.
-         independent=in(lawst,1980,1988)
+c NC S.L. 1957-1340 sec. 4(at), then 1979-801 sec. 44.
+         independent=in(lawst,1980,1988).or.
+     &      (mintrial.and.in(lawst,1977,1979))
 c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.
@@ -446,6 +451,9 @@ c Oregon ORS 316.695 allows the larger of standard or itemized.
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
          items=in(lawst,2003,2010).and.any(int(d(2)).eq.[2,3,6])
+      case(41)
+c S.C. Code 12-7-710 allows a separate election from 1982.
+         independent=mintrial.and.in(lawst,1982,1984)
       case(46)
 c VT IN-111 allows Schedule A gifts even without itemizing.
          current=lawst.ge.2018.and.any(d(58:60).ne.0d0)

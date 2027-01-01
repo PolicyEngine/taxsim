@@ -1,0 +1,1 @@
+In 1977–82, people with excluded gains could pay too much federal minimum tax when the standard deduction already erased regular tax. TAXSIM now counts itemized deductions, excludes expenses carried as losses in 1979–82 (which can raise tax), and includes the full federal minimum tax in Minnesota’s 1977 share.

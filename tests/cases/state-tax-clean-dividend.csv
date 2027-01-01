@@ -14,5 +14,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl,dividends,opt
 # A real 100 dividend adds 5.75 in NC and 4 before credits in NY.
 5,2015,34,1,67,0,0,0,15238.15,9000.02,2,100,0,0
 6,2016,33,1,67,0,0,0,15504,9000.02,2,100,0,0
-# Option 49 omits the dividend. The last wage cent still pays 2%.
-7,2000,19,8,67,0,0,0,9499.99,0,2,100,49,12

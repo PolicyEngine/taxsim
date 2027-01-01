@@ -9,8 +9,6 @@
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),eld1(2,4), eld2(2,4)                      
       dimension ptab(2,9),rate(1977:last)
       dimension  crmax(2011:2022,0:2), ymax(2011:2022,0:2)                      
@@ -58,7 +56,9 @@ c added top bracket without access to any docs
      & 5*.0323d0,.0323d0,.0315d0,.0305d0,las*.03d0/
 
       rt = rate(law)                                                            
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c The standard trial saves property tax separately from d(51).
+      paid=d51
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -72,11 +72,8 @@ c https://forms.in.gov/download.aspx?id=7505
 c 2020 fed. stded+ cash $300 contribution                                       
       if(law.eq.2020.and.c(26).lt.1.d0)                                    
      & agi = agi + c(235)
-c The exclusion to add back is the federal year's. With option 49 at
-c 14, which leaves interest out of the federal return, stay with the
-c state year's.
+c Use the federal year for the exclusion added back.
       iexyr=int(d(101))
-      if(int(extnd(49)).eq.14) iexyr=law
       if(law.eq.1981) agi=agi+divexc(d,c,iexyr)
      &   -min(d(12),100.*d(7))
 c Nontaxable portion of unemployment compensation                               
@@ -114,16 +111,16 @@ c New in 1999 Homeowner's Residential Property Tax Deduction
 c IT-40 limits the homeowner deduction to $2,500. From 2021
 c the limit is $1,250 on a separate return.
       if(law.ge.2021) then
-         dedown = min(d51,2500.d0/sep)
+         dedown = min(paid,2500.d0/sep)
       else if(law.ge.1999) then
-         dedown = min(d51,2500.d0)
+         dedown = min(paid,2500.d0)
       endif
                                          
 c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
       dedei = 0.                                                                
       if((law.eq.1997.or.law.eq.1998).and.d(8).gt.0.and.                     
      &    agi.lt.12000.and.                                                     
-     &    .8*max(0.0d0,agi).lt.d(11)+d(17))                               
+     &    .8*max(0.0d0,agi).lt.d(11)+d(17))
      &           dedei = 12000. - max(0.0d0,agi)                                
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  
@@ -173,7 +170,7 @@ c Calculation of Tax
 c Credits                                                                       
 c Credit before 1981                                                            
 c IT-40P uses property tax paid or the rent equivalent.
-      ptax=d51+.2*d(160)
+      ptax=paid+.2*d(160)
       pcred=0.                                                                  
       if(law.le.1980.and.d(9).gt.0)pcred=twn(tablki(ptab,9,                  
      &               d(159),d)*ptax,0.0d0,500.0d0)                        
@@ -299,8 +296,6 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       dimension eld2(2,4)                     
       dimension rta(2023:last)
@@ -309,7 +304,9 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
      & 40.0d0,1.e20,0.0d0/
        
       rt = rta(law)/100d0                                                            
-      mst = int(d(2))                                                        
+      mst = int(d(2))
+c The standard trial saves property tax separately from d(51).
+      paid=d51
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c AGI                                                                           
@@ -334,7 +331,7 @@ c https://forms.in.gov/Download.aspx?id=16353
 
 c Homeowner's Residential Property Tax Deduction                    
 c IT-40 Schedule 2 line 2 caps tax paid at $1,250 if separate.
-      dedown = min(d51,2500.d0/sep)
+      dedown = min(paid,2500.d0/sep)
                                          
 c Deductions                                                                    
       deduc = dedr+dedown
@@ -348,6 +345,10 @@ c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
       exemp = exemp + 1500.*nchild
+c IT-40 Schedule IN-DEP, box F, from 2023: 3,000 instead of 1,500 in
+c the first year of a child. An age between 0 and 1 is that year.
+      if(d(255).ne.0d0) exemp=exemp+1500d0*
+     &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
 c Calculation of Tax                                                            
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -382,22 +383,15 @@ c 7-10), so otherprop and scorp, both in c(8), offset each other.
 c TAXSIM has no input for the trust, royalty and personal property
 c losses that count in full (lines 13-16).
       implicit double precision (A-H,O-Z)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),dd(255)
+      dimension d(255),c(255)
       double precision modagi
-c Option 49 drops one input from the federal return and restores it
-c after, so c() excludes it but d() has it back (see eicmagi).
-      dd = d
-      i49 = int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) dd(i49) = 0d0
-      semp = dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+      semp = d(17)+d(211)+d(214)+d(212)+d(215)
       bloss=max(0d0,-semp)+max(0d0,-c(8))
       caploss=max(0d0,-c(6))
       if(law.eq.2022) then
 c Step 6 and Worksheet B use wages and net SE earnings, excluding
 c nonprop in c(37). Start Worksheet 3 without the dividend marker.
-         earny=max(0d0,dd(11)+semp-.5d0*c(175))
+         earny=max(0d0,d(11)+semp-.5d0*c(175))
          fagi=cleanfagi(d,c)
       else
          earny=c(255)

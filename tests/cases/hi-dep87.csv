@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,psemp,intrec,idtl
+# Act 239, sec. 1(6). With $3,000 total, deduct $500, $750,
+# then $1,000. Tax on $2,000 is $65 in 1987 and $61 in 1988.
+# 1987 adds 6.25% of $500 = $96.25 total.
+1,1987,12,8,19,499,0,2501,2
+# 1988 adds 4.25% of $200 and 6.25% of $50 = $72.63 total.
+# No half-SE-tax adjustment yet.
+2,1988,12,8,19,0,750,2250,2
+# Earnings above the cap leave $2,000 taxable.
+3,1988,12,8,19,1001,0,1999,2

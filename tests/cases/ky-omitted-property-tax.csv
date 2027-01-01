@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,stcg,ltcg,pui,mortgage,proptax,opt1,opt1v,opt2,opt2v,idtl,mtr
+# Kentucky law of 2017 beside federal 2018. The property tax counts in full: 100000 - 20000 of interest - 12000 = 68000.
+# 6. 5.8% x 68000 - 2 x (184 + 10) = 3556.
+6,2018,18,2,40,40,0,0,60000,40000,0,0,0,0,20000,12000,79,-1,0,0,2,85

@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,idtl,pwages,psemp,otherprop,charcash,proptax,opt1,opt1v,opt2,opt2v
+# 3: a separate return doesn't show the spouse's income. With none the credit is 1150, with 800 it is 460. The input is the same, so 460 stays, as before.
+3,2024,27,6,70,0,2,25700,10000,0,0,2400,0,0,0,0
+4,2024,27,1,70,0,2,25700,10000,0,0,2400,0,0,0,0

@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,mtr,idtl,opt1,opt1v,opt2,opt2v
+# Interest equals the standard deduction, so another cent of it lowers the federal tax: -15, and 14% of that, -2.10, where the state takes a share.
+1,1996,35,2,40,40,12000,6700,0,56,2,0,0,0,0
+2,1996,35,2,40,40,12000,6700,0,58,2,0,0,0,0

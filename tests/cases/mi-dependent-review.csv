@@ -28,9 +28,6 @@ taxsimid,year,state,mstat,page,depx,pwages,psemp,ui,mortgage,intrec,ltcg,pension
 # $100 interest also reduces Schedule R by $50, so taxable
 # income rises from $0 to $150 (6.375% before rounding).
 2418,2015,23,8,80,0,3500,0,0,0,0,0,10000,14,52,100,0,0,2
-# 2419. Option 49 removes interest federally. No investment
-# deduction is available and taxable income is $28,500.
-2419,2015,23,8,80,0,30000,0,0,0,10000,0,0,14,52,100,49,14,2
 # 2420. A $50 loss becomes a $50 gain. The $50 investment
 # offset and $50 fall in Schedule R cancel. $7,675 taxable, 4.25%.
 2420,2015,23,8,80,0,12000,0,0,0,0,-50,0,70,52,100,0,0,2

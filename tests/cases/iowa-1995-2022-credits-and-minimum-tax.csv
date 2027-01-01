@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,proptax,mo
 # dependents. A spouse can't use the other's personal credit.
 1601,2019,16,2,40,40,3,10,10,10,7000,94000,0,0,85,0,0,0,0,2
 1602,2020,16,2,40,40,3,10,10,10,7000,94000,0,0,85,0,0,0,0,2
-# Row 1603: 37.33 and 5134.34 of tax. 37.33 of one personal credit, then 40+120: 5171.68-197.33 = 4974.34.
+# Row 1603: One personal credit covers 37.33. The other spouse's 5134.34 less 40 and 120 = 4974.34.
 1603,2021,16,2,40,40,3,10,10,10,7000,94000,0,0,85,0,0,0,0,2
 1604,2022,16,2,40,40,3,10,10,10,7000,94000,0,0,85,0,0,0,0,2
 1605,2021,16,2,40,40,3,10,10,10,8000,94000,0,0,85,0,0,0,0,2

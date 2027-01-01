@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,psemp,transfers,mtr,idtl
+# Arkansas transfers: a cent more of any entry in a total at or near the limit, and a loss of one cent beside mtr.
+# 2008: 11,954 + 1,946 = 13,900 is exactly the limit. The table stays open for the marginal rate.
+1,2008,4,1,40,11954,0,1946,19,2
+2,2008,4,1,40,11954,0,1946,23,2
+3,2008,4,1,40,11954,0,1946,24,2
+4,2008,4,1,40,11954,0,1946,73,2
+5,2008,4,1,40,11954,0,1946,78,2
+# 2015: a loss of one cent. The next cent removes it.
+6,2015,4,1,40,13000,-0.01,2101,17,2
+7,2015,4,1,40,13000,-0.02,2101,17,2

@@ -8,7 +8,6 @@
 c Option 79 shifts state law only. The federal year determines
 c the dividend in AGI and the limits on Schedule A deductions.
       iy=int(d(101))
-      i49=int(extnd(49))
       form=law.ge.2000.and.int(extnd(88)).eq.1.and.
      &     iy+int(extnd(79)).eq.law
       off=0d0
@@ -38,11 +37,11 @@ c line 10b, c(235), off AGI.
          gifts=cash+asset
       endif
       adjust=max(0d0,gifts-c(235))-max(0d0,c(23)-c(235))
-c Schedule A medical floor (law87). Option 49 restores the input.
+c Schedule A medical floor (law87).
       if(mrh.eq.1.and.law.ge.2019.and.law.le.2023) goto 10
       expenses=0d0
       do i=47,49
-         if(i.ne.i49) expenses=expenses+d(i)
+         expenses=expenses+d(i)
       enddo
       floorpct=.075d0
       if(iy.ge.2013.and.iy.le.2016.and.d(9).lt.1d0)
@@ -50,7 +49,7 @@ c Schedule A medical floor (law87). Option 49 restores the input.
       adjust=adjust+max(0d0,expenses-floorpct*base)
      &   -max(0d0,expenses-floorpct*fedold)
 c Through 2018 the federal total also supplies casualty losses.
-      if(law.le.2018.and.i49.ne.61) then
+      if(law.le.2018) then
          amount=d(61)-100d0
          if(iy.eq.2009) then
             adjust=adjust+max(0d0,d(61)-max(500d0,.1d0*base))
@@ -81,14 +80,14 @@ c salt seems confused
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
-      logical form,isexe,agevars,depvars,ispuf
+      logical itemize,form,isexe,agevars,depvars,ispuf
       
        namelist/de08/agi,agih,agiw,agip,agin,agit,agis,
      & x1t,x1s,x5,x7,x8t,x8s
      & taxinc,taxbc,ssbent,ssbens,
      & xitded,deduch,deducw,taxinh,taxinw,stath,statw,
      & sepcaft,sjntbc,eicnon,eicref,stataxnon,stataxref
-      dimension d(255),c(255)
+      dimension d(255),c(255),vui(255)
 
       taxinh=0.
       taxinw=0.
@@ -106,7 +105,7 @@ c Pension exclusion
 c PIT-RES line 6 counts net gains. A loss stays in federal AGI
 c and cannot reduce the exclusion for other retirement income.
       x5=d(12)+d(14)+max(0d0,c(6))
-      if(form.and..not.ispuf) x5=x5-.001d0
+      if(form) x5=x5-eicdiv()
       x5=x5/max(1d0,d(7))
       x7=12500
       if(d(205).lt.60) then 
@@ -124,12 +123,13 @@ c and cannot reduce the exclusion for other retirement income.
       penex=x8t+x8s
 
 c Social Security Benefits
-      call penalloc(d,c(79),55,ssbent,ssbens)
+      call benalloc(d,c(79),55,ssbent,ssbens)
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
       agi=c(2)
-      if(int(extnd(49)).ne.22) agi=agi-d(22)
-      call splitagi(agi,0d0,0d0,d,c,agip,agin)
+      agi=agi-d(22)
+      call uiowned(d,c,vui)
+      call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent
       agis=agin-x8s-ssbens
 c   AGI                     
@@ -156,7 +156,8 @@ c Gifts are limited as on the federal Schedule A.
       endif
       sttax = min(saltlm/sep,d(51)+d(52)+d(54)+d(55))
       gifts=max(0d0,giftded(d,c)-c(235))
-      xitded = c(230)+sttax
+c PIT-RSA line 16 counts other deductions outside the SALT cap.
+      xitded = c(230)+sttax+d(66)
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
       xitded = xitded+d(34)
       if(form) xitded=xitded+adjust
@@ -167,12 +168,14 @@ c Taxable Income
 
 c Tax
       yj=taxinc
-      if(form) yj=wdollar(max(0d0,taxinc-off),d)
+c PIT-RES lines 12 and 13 round separately before subtraction.
+      if(form) yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
       call delook(d,law,form,yj,sjntbc,rt)
 
 c Personal Exemption Credit (part 1)
       pcr=110d0
       numd=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) numd=0
       numt=1
 c 30 Del. C. 1110(b)-(c) preserves the separate age credit.
       if(d(105).gt.0d0) numt=0
@@ -189,50 +192,92 @@ c PIT-RES lines 31-33. Limit care to tax left after line 27.
       taxbc=sjntbc
       statax=taxbc-gcred-chcr
 
-c Combined separate filing. Line 13 apportions joint expenses
-c by each spouse's share of positive Delaware income.
-      agih=max(0d0,agit-.5d0*off)
-      agiw=max(0d0,agis-.5d0*off)
-      sepcaft=0d0
-      if(mst.eq.2) then
-         if(xitded.gt.stded.and.agih+agiw.gt.0d0) then
-            deduch=xitded*agih/(agih+agiw)
-            deducw=xitded*agiw/(agih+agiw)
-         else
-            deduch=3250
-            deducw=3250
-            if(d(205).ge.65) deduch=deduch+2500
-            if(d(206).ge.65) deducw=deducw+2500
-         endif
-         taxinh=max(0d0,agit-deduch)
-         taxinw=max(0d0,agis-deducw)
-         yh=taxinh
-         yw=taxinw
-         if(form) then
-            yh=wdollar(max(0d0,taxinh-.5d0*off),d)
-            yw=wdollar(max(0d0,taxinw-.5d0*off),d)
-         endif
-         call delook(d,law,form,yh,stath,rth)
-         call delook(d,law,form,yw,statw,rtw)
-         call desep(yh,yw,stath,statw,numt*pcr,nums*pcr,
-     &              numd,pcr,care,sepcaft,sepcare)
-         if(sepcaft.lt.statax) then
-            agi=agit+agis
-            taxinc=taxinh+taxinw
-            taxbc=stath+statw
-            statax=sepcaft
-            chcr=sepcare
-            gcred=taxbc-statax-chcr
-c Report the higher of the two elected brackets in either order.
-            rt=max(rth,rtw)
-         endif
-      endif
 c Line 34 compares refundable and nonrefundable EITC.
       eicref=.045d0*c(59)
       eicnon=.20d0*c(59)
       if(form) then
          eicref=dnint(rndup(eicref))
          eicnon=dnint(rndup(eicnon))
+      endif
+
+c Combined separate filing. Line 13 apportions joint expenses
+c by each spouse's share of positive Delaware income.
+      agih=max(0d0,agit-.5d0*off)
+      agiw=max(0d0,agis-.5d0*off)
+      sepcaft=0d0
+      if(mst.eq.2) then
+c Try both common methods after credits. On ties keep the
+c previous choice. Without positive income there is no split.
+         itemize=xitded.gt.stded.and.agih+agiw.gt.0d0
+         bestsep=1d20
+         do method=1,2
+            if(method.eq.2.and.agih+agiw.le.0d0) exit
+            if(itemize) then
+               wth=agih
+               wtw=agiw
+c The form divides by its whole-dollar incomes.
+               if(form) then
+                  wth=wdollar(agih,d)
+                  wtw=wdollar(agiw,d)
+               endif
+               if(wth+wtw.le.0d0) exit
+               dh=xitded*wth/(wth+wtw)
+               dw=xitded*wtw/(wth+wtw)
+c Schedule RSA totals whole dollars, and the two columns add to it.
+               if(form) then
+                  dh=wdollar(wdollar(xitded,d)*wth/(wth+wtw),d)
+                  dw=wdollar(xitded,d)-dh
+               endif
+            else
+               dh=3250
+               dw=3250
+               if(d(205).ge.65) dh=dh+2500
+               if(d(206).ge.65) dw=dw+2500
+            endif
+            baseh=max(0d0,agit-dh)
+            basew=max(0d0,agis-dw)
+            yh=baseh
+            yw=basew
+            if(form) then
+               yh=max(0d0,wdollar(agih,d)-wdollar(dh,d))
+               yw=max(0d0,wdollar(agiw,d)-wdollar(dw,d))
+            endif
+            call delook(d,law,form,yh,dueh,rth)
+            call delook(d,law,form,yw,duew,rtw)
+            call desep(yh,yw,dueh,duew,numt*pcr,nums*pcr,
+     &                 numd,pcr,care,stats,sepcare,eicnon,
+     &                 eicref,sepcap)
+            separate=stats-max(eicref,sepcap)
+c Keep the winning columns for the detailed report.
+            if(separate.lt.bestsep.or.
+     &         (separate.eq.bestsep.and.stats.lt.sepcaft)) then
+               bestsep=separate
+               bestcap=sepcap
+               bestcare=sepcare
+               bestrt=max(rth,rtw)
+               taxinh=baseh
+               taxinw=basew
+               stath=dueh
+               statw=duew
+               deduch=dh
+               deducw=dw
+               sepcaft=stats
+            endif
+            itemize=.not.itemize
+         enddo
+         due=statax-max(eicref,min(statax,eicnon))
+         if(bestsep.lt.due.or.
+     &      (bestsep.eq.due.and.sepcaft.lt.statax)) then
+            eicnon=bestcap
+            agi=agit+agis
+            taxinc=taxinh+taxinw
+            taxbc=stath+statw
+            statax=sepcaft
+            chcr=bestcare
+            gcred=taxbc-statax-chcr
+c Report the higher of the two elected brackets in either order.
+            rt=bestrt
+         endif
       endif
       eicnon=min(statax,eicnon)
       stataxnon=max(0d0,statax-eicnon)
@@ -316,19 +361,49 @@ c PIT-RES p. 4. Round the tax from the table and the schedule.
 c Combined separate PIT-RES, lines 27 and 31-33. Try each whole
 c dependent split. Care can offset only the lower-income spouse's
 c remaining tax. On equal incomes either column can take it.
-      subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used)
+      subroutine desep(y1,y2,t1,t2,p1,p2,ndep,pcr,care,net,used,
+     &                 eicnon,eicref,sepcap)
       implicit double precision(a-h,o-z)
       double precision net
       net=t1+t2
+      sepcap=0d0
+      best=net
       used=0d0
+c The form compares whole-dollar taxable incomes.
+      whole1=dnint(rndup(y1))
+      whole2=dnint(rndup(y2))
       do i=0,ndep
          a=max(0d0,t1-p1-i*pcr)
          b=max(0d0,t2-p2-(ndep-i)*pcr)
          avail=max(a,b)
-         if(y1.lt.y2) avail=a
-         if(y2.lt.y1) avail=b
+         if(whole1.lt.whole2) avail=a
+         if(whole2.lt.whole1) avail=b
          take=min(care,avail)
-         if(a+b-take.lt.net) then
+c The nonrefundable EITC is for the spouse with the higher taxable
+c income, care for the other one. On equal incomes the larger balance
+c after care can absorb it. Compare splits after line 34.
+         if(whole1.gt.whole2) then
+            cap=min(eicnon,a)
+         elseif(whole2.gt.whole1) then
+            cap=min(eicnon,b)
+         elseif(avail.eq.a) then
+            cap=min(eicnon,max(a-take,b))
+         else
+            cap=min(eicnon,max(a,b-take))
+         endif
+c With equal incomes try care against the smaller balance too.
+         if(whole1.eq.whole2.and.eicnon.gt.0d0) then
+            other=min(care,a,b)
+            altcap=min(eicnon,max(a,b))
+            if(other+altcap.gt.take+max(eicref,cap)) then
+               take=other
+               cap=altcap
+            endif
+         endif
+         due=a+b-take-max(eicref,cap)
+         if(due.lt.best.or.(due.eq.best.and.a+b-take.lt.net)) then
+            best=due
+            sepcap=cap
             net=a+b-take
             used=take
          endif

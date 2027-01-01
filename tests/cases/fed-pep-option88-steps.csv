@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idtl,opt1,opt1v,opt2,opt2v
 # Issue 448. Form 1040 Deduction for Exemptions Worksheet, IRC 151(d)(3).
-# 2015 line 42, p. 41. Each group takes 0, 1, 1, 1, 1, 2, 49 and 50 steps.
-# A real $.001 counts. The synthetic dividend on the exact threshold does not.
+# 2015 line 42, p. 41. Each group takes 0, 0, 1, 1, 1, 2, 49 and 50 steps.
+# A real $.001 rounds down. Exclude the synthetic dividend before rounding.
 # 1-8 joint. Row 4 leaves $7,840 federally and in Maine, $289,461 taxable and $21,726.07 tax.
 1,2015,20,2,40,40,0,0,309900,0,0,0,2,88,1,0,0
 2,2015,20,2,40,40,0,0,309900.001,0,0,0,2,88,1,0,0
@@ -45,21 +45,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idt
 # 39-40 separate. At $2,500 and one cent above, v14 is $3,840 then $3,760.
 39,2015,0,6,40,0,0,0,157450,0,0,0,2,88,1,0,0
 40,2015,0,6,40,0,0,0,157450.01,0,0,0,2,88,1,0,0
-# 41-48 repeat the joint boundaries with option 49 removing the dividend and marker.
-41,2015,0,2,40,40,0,0,309900,0,0,25,2,88,1,49,12
-42,2015,0,2,40,40,0,0,309900.001,0,0,25,2,88,1,49,12
-43,2015,0,2,40,40,0,0,309900.01,0,0,25,2,88,1,49,12
-44,2015,0,2,40,40,0,0,309901,0,0,25,2,88,1,49,12
-45,2015,0,2,40,40,0,0,312400,0,0,25,2,88,1,49,12
-46,2015,0,2,40,40,0,0,312400.01,0,0,25,2,88,1,49,12
-47,2015,0,2,40,40,0,0,432400,0,0,25,2,88,1,49,12
-48,2015,0,2,40,40,0,0,432400.01,0,0,25,2,88,1,49,12
 # 49 option 30 enables 88. Row 50 turns PEP off explicitly.
 49,2015,20,2,40,40,0,0,309901,0,0,0,2,30,1,0,0
 50,2015,20,2,40,40,0,0,309901,0,0,0,2,88,1,14,2
-# 51-62 use the annual worksheet thresholds. The first 1991 step costs $43.
-51,1991,0,1,40,0,0,0,100000,0,0,0,2,88,1,49,12
-52,1991,0,1,40,0,0,0,100000.001,0,0,0,2,88,1,49,12
+# 53-62 use the annual worksheet thresholds.
 53,1992,0,2,40,40,0,0,157901,0,0,0,2,88,1,0,0
 54,1993,0,6,40,0,0,0,81351,0,0,0,2,88,1,0,0
 55,1994,0,1,40,0,1,10,139751,0,0,0,2,88,1,0,0
@@ -77,13 +66,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idt
 # slope between exemption steps. Expect 8.53% and 9.90%.
 65,1991,40,1,40,0,0,0,150001,0,0,0,2,30,1,0,0
 66,1997,40,1,40,0,0,0,150001,0,0,0,2,30,1,0,0
-# 67-75 full reductions, including 2001-02 where AGI already excludes the marker.
+# 67-71 and 73-75 full reductions, including 2001 where AGI already excludes the marker.
 67,1998,0,1,40,0,0,0,124501,0,0,0,2,88,1,0,0
 68,1999,0,1,40,0,0,0,126601,0,0,0,2,88,1,0,0
 69,2000,0,1,40,0,0,0,128951,0,0,0,2,88,1,0,0
 70,2001,0,2,40,40,0,0,199450,0,0,0,2,88,1,0,0
 71,2001,0,2,40,40,0,0,199450.01,0,0,0,2,88,1,0,0
-72,2002,0,6,40,0,0,0,104250.01,0,0,0,2,88,1,49,12
 73,2003,0,1,40,0,1,10,174401,0,0,0,2,88,1,0,0
 74,2004,0,1,40,0,1,10,178351,0,0,0,2,88,1,0,0
 75,2005,0,1,40,0,1,10,182451,0,0,0,2,88,1,0,0
@@ -110,7 +98,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idt
 92,2010,0,2,40,40,0,0,500000,0,0,0,2,88,1,0,0
 93,2011,0,2,40,40,0,0,500000,0,0,0,2,88,1,0,0
 94,2012,0,2,40,40,0,0,500000,0,0,0,2,88,1,0,0
-# 95-101 reinstated in 2013. Include a genuine dividend crossing and the last year of PEP.
+# 95-101 reinstated in 2013. Include a sub-cent dividend and the last year of PEP.
 95,2013,0,1,40,0,0,0,250000,0,0,0,2,88,1,0,0
 96,2013,0,1,40,0,0,0,250000.01,0,0,0,2,88,1,0,0
 97,2014,0,6,40,0,0,0,152526,0,0,0,2,88,1,0,0
@@ -118,20 +106,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,dividends,idt
 99,2016,0,1,40,0,1,10,287850.01,0,0,0,2,88,1,0,0
 100,2017,0,2,40,40,0,0,313800,0,0,0,2,88,1,0,0
 101,2017,0,2,40,40,0,0,313800,0,0,.001,2,88,1,0,0
-# 102-105 offsetting wages sum to $.04. Binary64 leaves a positive remainder
+# 102-103 offsetting wages sum to $.04. Binary64 leaves a positive remainder
 # at $312,400. Only the extra cent should move from $7,840 to $7,680.
 102,2015,0,2,40,40,0,0,300000000,-299999999.96,312399.96,0,2,88,1,0,0
 103,2015,0,2,40,40,0,0,300000000,-299999999.96,312399.97,0,2,88,1,0,0
-104,2015,0,2,40,40,0,0,300000000,-299999999.96,312399.96,0,2,88,1,49,12
-105,2015,0,2,40,40,0,0,300000000,-299999999.96,312399.97,0,2,88,1,49,12
-# 106-114 default interpolation. Preserve the early indexed thresholds, 2001-02
+# 106-108 and 110-113 default interpolation. Preserve the early indexed thresholds, 2001
 # clean AGI, partial reductions, and the $0.06 reported loss on the Maine example.
 106,1991,0,1,40,0,0,0,101000,0,0,0,2,88,0,0,0
 107,1997,0,2,40,40,0,0,181801,0,0,0,2,88,0,0,0
 108,2001,0,2,40,40,0,0,199451,0,0,0,2,88,0,0,0
-109,2002,0,6,40,0,0,0,103625,0,0,0,2,88,0,49,12
 110,2006,0,2,40,40,0,0,225751,0,0,0,2,88,0,0,0
 111,2008,0,2,40,40,0,0,239951,0,0,0,2,88,0,0,0
 112,2009,0,6,40,0,0,0,125100,0,0,0,2,88,0,0,0
 113,2015,20,2,40,40,0,0,309901,0,0,0,2,88,0,0,0
-114,2017,0,6,40,0,0,0,157525,0,0,0,2,88,0,49,12

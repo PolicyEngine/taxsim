@@ -173,7 +173,7 @@ c table A "for each exemption over 6" MI-1040-CR-7 Book
       call misubbase(d,c,law,flate,pension,unearned,divadj,schr,
      &               fedagi,tol,sscln,seded)
       agi=c(2)
-      if(law.ge.2007.and.int(extnd(49)).ne.22) agi=agi-d(22)
+      if(law.ge.2007) agi=agi-d(22)
       if(law.ge.1982.and.law.le.1986)agi=agi+c(32)                   
 
 c Social Security benefits are not taxable in Michigan 1984+                         
@@ -317,6 +317,11 @@ c back. A capital loss counts up to $3,000 ($1,500 separate).
       hhy=d(159)
       if(law.ge.2012) hhy=hhy+busnet(d)-min(0d0,d(79))
      &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
+c Former MCL 206.510(1), 1996-2011: federal AGI plus exempt income.
+c d(159) leaves out nonprop, a net loss of partnerships and S
+c corporations and a net capital loss.
+      if(law.ge.1996.and.law.le.2011) hhy=hhy+min(0d0,sum(d(211:215)))
+     &   +max(-3000d0/sep,min(0d0,d(68)+d(70)))+max(0d0,d(21))
       hhy=max(0d0,hhy-seded-max(0d0,d(47)))
       hy=mrh*d(159)+(1-mrh)*hhy
       all = 0.d0                                                                
@@ -324,8 +329,8 @@ c back. A capital loss counts up to $3,000 ($1,500 separate).
 c MI-1040CR ends the credit at resources of more than all+9000
 c and cuts it by 10% for each $1,000 or part of it over all.
 c Compare whole cents, or the form's whole dollars with option 88.
-c d(159) holds the CLI's $.001 dividend even if option 49 takes
-c dividends out of federal income. hq is the income for the steps.
+c d(159) holds the CLI's $.001 dividend.
+c hq is the income for the steps.
       hhmill=merge(0d0,.001d0,ispuf)/flate
 c Keep the unrounded amount for percentages and the default slide.
       hres=max(0d0,hhy-hhmill)
@@ -372,10 +377,11 @@ c income with a credit, tested above, went to $60,000 in 2018.
                 hs=min(hs,pcra(1,11)-1d-6)
                 tbl1 = tablki(pcra,12,hs,d)
                 pcred = pcred*tbl1
-c MCL 206.520(9)-(10): a senior renter's credit is the larger of
-c this one after the cuts below and rent above 40% of income.
+             endif
+c MCL 206.520(9)-(10), from 1996. Compare rent above 40% of
+c income with the regular credit after its reduction below.
+             if(law.ge.1996) then
                 if(d(160).gt.0) rentalt=d(160)-.4d0*hres
-c The same rule wasn't read for years before 2012.
              else if(d(160).gt.0) then
                 pcred=max(0d0,min(1500d0,d(160)-.4*hres))
              endif
@@ -516,19 +522,26 @@ c earned income tax credit from MI-1040 Instructions
       data pcratb/
      1 60600,63000,67300,69700,71500/
 
-      dimension hhcrda(4,2021:last)
+c MI-1040CR-7 Table A: allowance and income ceiling for 0 or 1
+c through 6 exemptions, then the increment for each above 6.
+      dimension hhcrda(2,7,2021:last)
       data hhcrda/
-     1 497,175,14186,5000,
-     2 524,182,14957,5200,
-     3 562,198,16043,5657,
-     4 581,208,16586,5943,
-     5 604,212,17243,6057/
+     1 497,14186, 672,19186, 846,24157,1021,29156,
+     & 1196,34157,1371,39157,175,5000,
+     2 524,14957, 706,20157, 888,25357,1069,30528,
+     & 1251,35729,1433,40929,182,5200,
+     3 562,16043, 760,21700, 958,27357,1156,33013,
+     & 1354,38671,1552,44329,198,5657,
+     4 581,16586, 788,22500, 995,28414,1202,34328,
+     & 1409,40243,1616,46157,208,5943,
+     5 604,17243, 815,23271,1027,29329,1239,35385,
+     & 1451,41443,1662,47471,212,6057/
 
 c Home Heating Alternate Credit MI-1040CR Book
       dimension hhalta(0:4,2021:last)
       data hhalta/
      1 3047, 15237,20504,25775,27700,
-     2 3340, 18592,25018,31449,34227,
+     2 3340, 16387,22051,27720,30364,
      3 3500, 17534,23595,29661,31818,
      4 3606, 18111,24371,30636,32782,
      5 3765, 18592,25018,31449,34227/
@@ -592,7 +605,7 @@ c Schedule 1 SE tax addition and Schedule R subtraction.
      &               fedagi,tol,sscln,seded)
       agi=c(2)+seded-schr
 c Schedule 1 line 16. Keep federal AGI for the dependent test.
-      if(int(extnd(49)).ne.22) agi=agi-d(22)
+      agi=agi-d(22)
 
 c MI-1040 line 9a is zero for a dependent. Worksheet 2 uses this
 c regular exemption, not the separate $1,500 on line 9e.
@@ -759,13 +772,27 @@ c Home Heating Credit Claim MI1040CR-7
       nexemp = 0                                                                
       amex = d(7)+d(8)+d(10)-1d0
       if(d(105).gt.0.d0) amex = 0.d0
-      nexemp=int(min(amex,6.0d0))
-c Home Heating Credit MI-1040CR-7
-c Standard Credit
-      hhmaxhy=hhcrda(3,law)+max(1,nexemp)*hhcrda(4,law)
-      if(hres.lt.hhmaxhy) then               
-         each=max(0,nexemp)
-         xhh36=hhcrda(1,law)+each*hhcrda(2,law)
+c MI-1040CR-7 Table A starts at one exemption. MCL 206.527a
+c adds a step for every exemption over six, with no cap.
+      nexemp=int(amex)
+      if(int(d(101))+int(extnd(79)).gt.last) then
+c Keep the existing first-row projection and comparison rules.
+         xhh36=hhcrda(1,1,law)+max(0,nexemp)*hhcrda(1,7,law)
+         hhmaxhy=hhcrda(2,1,law)+max(1,nexemp)*hhcrda(2,7,law)
+         hhcheck=hres
+         if(nexemp.gt.6) then
+            hhcheck=wcent(hres,d)
+            if(int(extnd(88)).gt.0) hhcheck=wdollar(hres,d)
+         endif
+      else
+         irow=min(6,max(1,nexemp+1))
+         nextra=max(0,nexemp-5)
+         xhh36=hhcrda(1,irow,law)+nextra*hhcrda(1,7,law)
+         hhmaxhy=hhcrda(2,irow,law)+nextra*hhcrda(2,7,law)
+         hhcheck=wcent(hres,d)
+         if(int(extnd(88)).gt.0) hhcheck=wdollar(hres,d)
+      endif
+      if(hhcheck.lt.hhmaxhy) then
          xhh37=.035d0*hres
          hhstd=x47a(law)*max(0d0,xhh36-xhh37)
       else
@@ -883,20 +910,17 @@ c Income in federal AGI available for Michigan subtractions.
       dimension d(255),c(255),dd(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c nlaw restores the option 49 input after computing c().
       dd=d
       if(flate.ne.1d0) then
          dd(211:216)=dd(211:216)/flate
          dd(224)=dd(224)/flate
       endif
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       iyr=int(d(101))
       pension=dd(20)+dd(72)
-c Option 49=12, PUF, law60/law79 (<=1986) and law87 (2001-02)
+c PUF, law60/law79 (<=1986) and law87 (2001-02)
 c already removed the CLI dividend offset federally.
       divadj=.001d0/flate
-      if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
+      if(ispuf.or.iyr.le.1986.or.iyr.eq.2001.or.
      &   iyr.eq.2002) divadj=0d0
 c Use post-offset dividends c(4) and interest dd(14) directly so
 c 2001-02 c(179)'s raw d(12) cannot inject a spurious .001 mill.
@@ -944,7 +968,7 @@ c SE deduction before recomputing IRC 86 taxable Social Security.
          provisional=fedagi-c(79)+.5d0*c(84)
          if(iyr.eq.2020) then
             ui=dd(82)
-            provisional=provisional+ui-c(78)+c(235)
+            provisional=provisional+ui-c(78)
          endif
          excess=max(0d0,provisional-c(203))
          if(iyr.le.1993) then
@@ -963,7 +987,7 @@ c all income and adjustment terms entering AGI, even if they cancel.
      &     +abs(dd(21))+abs(dd(22))+abs(dd(23))+abs(dd(24))
      &     +abs(dd(72))+abs(dd(224))+abs(ui)+abs(taxable)+divadj
      &     +sescale
-      if(i49.ne.11) scale=scale+(abs(x(11))+abs(x(12)))/flate
+      scale=scale+(abs(x(11))+abs(x(12)))/flate
      &     +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
       if((iyr.ge.1987.and.c(5).lt.c(6)).or.
      &   (iyr.lt.1987.and.c(6).le.-3000d0)) then
@@ -973,22 +997,17 @@ c all income and adjustment terms entering AGI, even if they cancel.
       endif
       if(iyr.ge.2021.and.c(226).gt.0d0) then
          allowed=eblf(iyr,d)/flate
-         if(i49.eq.2.and.d(2).eq.2d0) allowed=.5d0*allowed
          scale=scale+abs(allowed)
-         if(extnd(86).le.0d0.and.i49.ne.73)
+         if(extnd(86).le.0d0)
      &      scale=scale+abs(min(0d0,c(151)))
       else
-         if(i49.ne.17) scale=scale+abs(d(17)-d(216)/flate)
+         scale=scale+abs(d(17)-d(216)/flate)
      &        +abs(d(216)/flate)
          if(extnd(86).gt.0d0) then
             scale=scale+abs(c(8))
          else
             other=dd(79)
-            if(extnd(89).gt.0d0.and.i49.ne.79) then
-               other=other-(d(211)+d(212))/flate
-               dd(211)=d(211)/flate
-               dd(212)=d(212)/flate
-            endif
+            if(extnd(89).gt.0d0) other=other-(d(211)+d(212))/flate
             scale=scale+abs(c(151))+abs(dd(74))+abs(dd(75))
      &           +abs(dd(76))+abs(dd(77))+abs(dd(78))
      &           +abs(other)+abs(dd(213))

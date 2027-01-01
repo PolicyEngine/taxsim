@@ -39,8 +39,8 @@ c other values unchanged
       dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
-      logical, save :: itemize=.false.
-      integer trial
+      logical, save :: itemize(3)=.false.
+      integer trial,election
       logical useitem
       double precision itemdue
       double precision hcred,wcred,lcred                                        
@@ -626,7 +626,12 @@ c Try itemized, then standard. Marginal runs keep the election.
       trial=0
       if(fdiff.eq.0d0) trial=1
   120 if(law.le.1988.and.mst.eq.2) then
-        useitem=trial.eq.1.or.(trial.eq.0.and.itemize)
+c The federal standard trial can omit expenses. Keep it apart
+c from federal itemization and the state-only Schedule A trial.
+        election=1
+        if(d(4).eq.-1d0) election=2
+        if(d(254).eq.1d0) election=3
+        useitem=trial.eq.1.or.(trial.eq.0.and.itemize(election))
         taxyh=max(0d0,yh-merge(xh,sth,useitem)-eh)
         taxyw=max(0d0,yw-merge(xw,stw,useitem)-ew)
         call look(tab77,taxyh,5,n,staxh,1d0,0d0,hrt,d)
@@ -765,9 +770,9 @@ c so the reported income, tax and credits follow the election.
           trial=2
           goto 120
         else if(trial.eq.2) then
-          itemize=itemdue.lt.statax-64d0*spacing(statax)
+          itemize(election)=itemdue.lt.statax-64d0*spacing(statax)
           trial=0
-          if(itemize) goto 120
+          if(itemize(election)) goto 120
         endif
       endif
 c  Tax Credit for children 1995-2017 repealed in 2018                           

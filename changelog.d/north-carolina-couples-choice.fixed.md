@@ -1,0 +1,1 @@
+North Carolina couples in 1977–88 can pay less when the smaller deduction gives them a lower combined tax after credits. With option 79, all filing statuses can pay more when federal law from 1990 onward deducts self-employment tax that North Carolina law through 1989 did not allow.

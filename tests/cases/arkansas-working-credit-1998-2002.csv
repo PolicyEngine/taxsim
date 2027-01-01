@@ -105,8 +105,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pbu
 261,2002,4,2,40,40,0,0,0,50000,0,0,0,0,500.17,0,0,-200.34,0,0,0,0,0,88,1,2,0,0.01
 262,2002,4,2,40,40,0,0,0,50000,0,0,0,0,500.17,0,0,-200.34,0,0,0,0,0,0,0,2,0,0.02
 # A spouse of 62 with a loss of $50,000 and a pension of $6,000. $16,000 less the
-# exemption and $4,000 is $6,000, which pays 103.50. The other's credit is 4% on wages of
-# $40,000, $100: 103.50 - 40 - 100 is below zero. In row 265 there is no pension, and the
+# exemption and $4,000 is $6,000, which pays 103.50. Gross wages exceed $16,200.
+# 103.50 - 40 - .00125*40000 = 13.5000. In row 265 there is no pension, and the
 # older credit leaves sbusinc out: 1098 - 40 - 50 = 1008.
 263,1999,4,2,40,62,0,0,0,60000,0,0,-50000,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0
 264,1999,4,2,62,40,0,0,0,0,60000,-50000,0,0,0,0,0,0,0,0,0,6000,0,0,0,2,0,0
@@ -138,13 +138,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pbu
 # Row 271 with cents that cancel.
 276,2002,4,2,62,62,0,0,0,33000.05,0,0,-13000.05,0,0,0,0,0,0,0,0,12000,0,0,0,2,0,0
 # The older has a loss of $30,000 and a pension of $12,000, the other wages of $40,000.
-# $16,000 - $8,500 = $7,500 pays 33 + 82.50 + 31.50 = 147. With 4% the other's credit is
-# $100 when each total stands alone: 147 - 40 - 100 = 7. If the loss counted against it,
+# $16,000 - $8,500 = $7,500 pays 33 + 82.50 + 31.50 = 147. With 2% the other's credit is
+# $50 when each total stands alone. 147 - 40 - 50 = 57.0000. If the loss counted against it,
 # the credit would be smaller. No text read settles that.
 277,2002,4,2,62,40,0,0,0,0,40000,0,0,-30000,0,0,0,0,0,0,0,12000,8500,0,0,2,0,0
 # No pension. One spouse has a total of $40,000 and the other of -$23,800. $16,200 less
-# $8,900 is $7,300: 33 + 82.50 + 24.50 = 140. At 4% the first has a credit of $100, and
-# the other none: 140 - 40 - 100 = 0. Then option 88, other wages, and changed over.
+# $8,900 is $7,300. 33 + 82.50 + 24.50 = 140. At 2% the first has a credit of $50, and
+# the other none. 140 - 40 - 50 = 50.0000. Then option 88, other wages, and changed over.
 278,2002,4,2,40,40,0,0,0,40000,40000,0,-63800,0,0,0,0,0,0,0,0,0,8900,0,0,2,0,0
 279,2002,4,2,40,40,0,0,0,40000,40000,0,-63800,0,0,0,0,0,0,0,0,0,8900,88,1,2,0,0
 280,2002,4,2,40,40,0,0,0,40000,32000,0,-55800,0,0,0,0,0,0,0,0,0,8900,0,0,2,0,0

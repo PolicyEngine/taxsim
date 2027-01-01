@@ -914,8 +914,7 @@ c 4% of social security tax, not 2%, with gross income within
 c $11,400 or $16,200, the couple's together. Gross income leaves out
 c Social Security, unemployment pay and the exempt part of a pension
 c (2002 booklet, sections 8 and J).
-           gross=agi+back
-           if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
+           gross=arinc-penexc
            top=16200d0
            if(mst.eq.1) top=11400d0
            work=cap

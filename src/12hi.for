@@ -641,8 +641,11 @@ c       gencr = (gencrd(law)*(d(7)+d(8))) + child
       endif                                                                     
 c The General Income Tax Credit in 2001:fixed amount of $1 per                  
 c qualified exemption                                                           
-      if((law.ge.2001.and.law.le.2006).or.(law.ge.2008.and.law.le.2009))        
-     & gencr =  1.*(d(7)+d(8))                                            
+      if((law.ge.2001.and.law.le.2006).or.
+     &   (law.ge.2008.and.law.le.2009)) then
+         gencr = 1.*(d(7)+d(8))
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) gencr=0d0
+      endif
 c---------------------------------------------------------                      
 c Act 210 (2007), section 2. Each band cuts the credit by $10.
       if(law.eq.2007) then

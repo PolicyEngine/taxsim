@@ -316,11 +316,11 @@ c excluding income tax, if they exceed the local standard amount.
         xitded=c(30)-d(50)
         if(d(101).ge.2018) then
 c Keep property first within the federal cap before choosing.
-c Through 1981 only income tax comes out (1947 act, title III,
-c section 3(a)(3)); c(208) is a sales tax deducted in its place.
+c Through 1988 exclude income tax, keeping elected sales tax
+c (1947 act, title III, sec. 3(a)(3), D.C. Code 47-1803.3(a)(3)).
           proptx=d(51)+d(54)
           xitded=c(30)
-          if(c(208).eq.0d0.or.law.ge.1982)
+          if(c(208).eq.0d0)
      &       xitded=c(30)-max(0d0,c(215)-proptx)
         endif
         if(law.le.1981) then

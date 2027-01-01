@@ -137,6 +137,8 @@ c
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
       logical cmbsep,uisplit,uiopen,keephy,isold,paid21
+      logical holdmt,useitems
+      integer, save :: basechild(0:1)=-1,baseitems(0:1)=0
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mtrstep/fdiff,mtr
@@ -758,9 +760,19 @@ c Keep the equal split for the other deductions.
            xitdh=xitded/2d0
            xitdw=xitdh
          endif
+c HB 192 rebates each column separately. A small step must use
+c the return's columns, dependents and deduction or a switch can
+c move the rebate by dollars. Save each federal trial separately.
+c A negative allocation means the joint return won.
+         itrial=merge(1,0,ided.eq.-1)
+         holdmt=law.eq.2021.and.int(extnd(27)).eq.1.and.
+     &      int(extnd(88)).le.0.and.fdiff.ne.0d0.and.
+     &      abs(fdiff).le.2d0
+         if(fdiff.eq.0d0) basechild(itrial)=-1
 c Try every whole dependent allocation under both deductions.
          exempd=d(8)*xmp(law)
          do nh=0,int(d(8))
+            if(holdmt.and.nh.ne.basechild(itrial)) cycle
             exemph = xmp(law)
             exempw = xmp(law)
             if(d(9).gt.0.d0) then
@@ -810,7 +822,9 @@ c deductions and filing elections after applying those caps.
             items = 0
             taxh = taxhs
             taxw = taxws
-            if(altNet.lt.sepnet) then
+            useitems=altNet.lt.sepnet
+            if(holdmt) useitems=baseitems(itrial).eq.1
+            if(useitems) then
                sepnet=altNet
                items = 1
                taxh = taxhi
@@ -820,8 +834,12 @@ c On a tie prefer the more even split to preserve the largest
 c combined rebate under the per-column cap.
             if(cmbsep.and.abs(sepnet-bestnet).lt.1d-9) then
                if(max(taxh,taxw).ge.max(besth,bestw)) cycle
-            else if(sepnet.ge.bestnet) then
+            else if(.not.holdmt.and.sepnet.ge.bestnet) then
                cycle
+            endif
+            if(fdiff.eq.0d0) then
+               basechild(itrial)=nh
+               baseitems(itrial)=items
             endif
             bestnet=sepnet
             rt=max(merge(rthi,rths,items.eq.1),

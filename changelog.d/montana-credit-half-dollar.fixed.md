@@ -1,0 +1,1 @@
+Montana gave homeowners and renters aged 62 or older too much credit in the last half dollar below $35,000 from 1998 and below $45,000 from 2024. In 2021 with option 27, switching deductions or filing columns could also understate a couple’s marginal rate.

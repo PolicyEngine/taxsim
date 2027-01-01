@@ -765,8 +765,7 @@ c NM cdcc: child day care credit only since 1981
 c The older result, below, had two digits of 1997 the wrong way round.
          if(older.and.law.eq.1997) top=20137d0
          if(total.le.top+64d0*spacing(top)) then
-c nlaw restores expenses omitted by option 49 before state tax.
-            if(nmworks(d,c).and.int(extnd(49)).ne.64) then
+            if(nmworks(d,c)) then
                child = min(nmcare(d),4)
                avgexp = 0.d0
                if(child.gt.0) avgexp = d(64) / child
@@ -923,20 +922,15 @@ c Keep TAXSIM's continuous interpolation in default mode.
       common/nmolder/older
       common/mtrstep/fdiff,mtr
       common/comexe/isexe,agevars,depvars,ispuf
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c PIT-RC modified gross income, NMSA 7-2-2(L): "undiminished by
 c losses". The Bureau of Revenue used the same words in February
 c 1976, so take it for every year. Include alimony
-c received, ignoring negative adjustments. The federal calculation
-c restores d(21) after applying option 49.
+c received, ignoring negative adjustments.
 c Each kind of income counts at zero or more, each spouse's wages too.
-c nlaw restores the wages before the state calculation.
       wages=max(0d0,d(85))+max(0d0,d(86))
       other=max(0d0,d(70))+max(0d0,d(68))+max(0d0,d(24))
      &+max(0d0,d(211))+max(0d0,d(212))+max(0d0,d(213))
-     &+max(0d0,d(214))+max(0d0,d(215))
-      if(int(extnd(49)).ne.21) other=other+max(0d0,d(21))
+     &+max(0d0,d(214))+max(0d0,d(215))+max(0d0,d(21))
       modagi=max(0d0,wages)+other
      &+sum(max(0d0,d([91,82,12,14,23,20,72,19])))
 c PIT-RC line 8: a loss counts as zero. It offsets no profit of
@@ -1339,7 +1333,7 @@ c cdcc: child day care credit
       exp=0.
       chcr=0.
       if(total.le.chlim(law)+64d0*spacing(chlim(law))) then
-         if(nmworks(d,c).and.int(extnd(49)).ne.64) then
+         if(nmworks(d,c)) then
             child = min(nmcare(d),4)
             avgexp = 0.d0
 c            if(child.gt.0) avgexp = d(64) / child
@@ -1383,7 +1377,6 @@ c NMSA 7-2-18.34(A) excludes dependent filers.
       if(law.ge.2023.and.d(105).eq.0d0) then
 c The child credit uses IRC 152(c) qualifying children.
          nkid=int(d(225))
-         if(int(extnd(49)).eq.225) nkid=0
 c PIT-8453 requires whole dollars on PIT-1 for the band test.
          ctcagi=c(2)-.1
          if((law.eq.2024.or.law.eq.2025).and.int(extnd(88)).gt.0)

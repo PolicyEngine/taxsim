@@ -266,7 +266,7 @@ c https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
 c The income limits are inclusive. divexc restores the CSV
 c dividend marker even if the federal calculation excluded it.
          penagi=agi
-         if(.not.ispuf.and.int(extnd(49)).ne.12) penagi=penagi-.001d0
+         if(.not.ispuf) penagi=penagi-.001d0
          tol=childtol(d,c,law,.false.,abs(agi-c(2)))
          if(penmax.gt.0d0.and.penagi-penlim.le.tol) then
 c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
@@ -539,7 +539,7 @@ c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
-c hy includes the dividend marker even when option 49 omits it.
+c hy includes the dividend marker.
       mill=merge(0d0,.001d0,ispuf)/flate
       hhy=max(0d0,hy+c(59)-mill+hloss)
       tested=wcent(hhy,d)
@@ -591,19 +591,14 @@ c 2016-2021 earncr is non-refundable
 
 c Schedule 511-D, 2018 onward. Remove only the sales or income
 c tax included in federal Schedule A line 5e. Allocate the allowed
-c total to lines 5b and 5c first, respecting option 49 omissions.
+c total to lines 5b and 5c first.
       double precision function okitems(d,c)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       tax5a=c(215)
 c Option 79 can pair Oklahoma with a pre-2018 federal Schedule A
 c whose line 5 already excludes property tax.
-      if(d(101).ge.2018d0) then
-         if(int(extnd(49)).ne.51) tax5a=tax5a-d(51)
-         if(int(extnd(49)).ne.54) tax5a=tax5a-d(54)
-      endif
+      if(d(101).ge.2018d0) tax5a=tax5a-d(51)-d(54)
 c Lines 3-11. Medical expenses and gifts are outside the cap.
       adjusted=max(0d0,c(24)-max(0d0,tax5a))
       okitems=min(adjusted,17000d0+c(20)+c(23))
@@ -618,9 +613,6 @@ c or the other spouse's profit. Restore only losses in AGI.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-      if(i49.eq.17) v(216)=0d0
 c Before 1987 AGI includes S corporations separately from c(8).
       sched=c(8)
       if(d(101).ge.1987d0) then
@@ -645,10 +637,9 @@ c nonprop), as the filing test does.
          hhy=hhy-min(0d0,v(21))
          v(21)=max(0d0,v(21))
       endif
-c Line 8 includes excluded benefits unless option 49 omits UI.
+c Line 8 includes excluded benefits.
       ui=c(78)
-      if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
-     &   .and.i49.ne.82) then
+      if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law) then
          ui=d(82)
          hhy=hhy+(ui-c(78))
       endif
@@ -695,18 +686,14 @@ c dollars against cancellation, including in the balance.
       hhy=sum(anint(lines+sign(1d-7,lines)))/flate
       end
 
-      subroutine oktax(inputs,c,statax,law)
+      subroutine oktax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       logical nofile
-      double precision inputs(255),d(255),c(255),lines(10),mill
+      double precision d(255),c(255),lines(10),mill
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c Omit a pension locally before either year computes its exclusion.
-      d=inputs
-      i49=int(extnd(49))
-      if(i49.eq.20.or.i49.eq.72) d(i49)=0d0
 c Form 538-H counts only positive rental and business income.
 c hhincome floors the business total, so restore only losses
 c that offset profits within that group. One spouse's
@@ -726,8 +713,7 @@ c prior year's EIC, which isn't an input: keep the rounded total.
          lines(1)=max(0d0,sum(d(85:86)))             ! Wages
          lines(2)=max(0d0,d(14)+d(12)-mill)          ! Int. and div.
          lines(3)=d(91)                              ! Soc. Security
-c Like hy, count a pension that option 49 leaves out.
-         lines(4)=inputs(20)                         ! Pensions
+         lines(4)=d(20)                              ! Pensions
          lines(5)=d(82)                              ! Unemployment
          lines(6)=c(59)                              ! Federal EIC
          lines(7)=d(41)                              ! Nontaxable
@@ -795,9 +781,6 @@ c 1997: a dependent with interest has no extra $250.
 c Gross before adjustments. Like the 2008 rebate, use positive
 c profits where receipts are unavailable. Don't net losses.
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-      if(i49.eq.17) v(216)=0d0
       if(extnd(86).gt.0d0) v(213)=0d0
       profit=max(0d0,v(17)-v(216))+max(0d0,v(216))
      &      +sum(max(0d0,v([211,212,214,215])))
@@ -823,7 +806,6 @@ c Oklahoma's own charts say "exceeds", regardless of age.
          return
       endif
 c IRS Chart C: Schedule SE net earnings of either spouse, or AMT.
-c Payroll tax runs before option 49. Use the remaining businesses.
       se=.9235d0*max(0d0,v(17)-v(216)+v(211)+v(212),
      &                   v(216)+v(214)+v(215))
       setest=wcent(se,d)
@@ -1012,7 +994,7 @@ c Apply the subtraction to unrounded AGI without the CSV marker.
 
 c  Credit for property tax relief
       pcred=0.
-c hy includes the dividend marker even when option 49 omits it.
+c hy includes the dividend marker.
       mill=merge(0d0,.001d0,ispuf)/flate
       hhy=max(0d0,hy+c(59)-mill+hloss)
       tested=wcent(hhy,d)

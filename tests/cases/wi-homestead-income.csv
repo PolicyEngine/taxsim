@@ -32,11 +32,7 @@ taxsimid,year,state,mstat,page,pwages,nonprop,dividends,intrec,stcg,ltcg,rentpai
 15,1981,50,8,70,4122,2698,254,21,-911,-365,3067,0,566,66,2,0,0,0,0,0,0
 # 16. $1,208 short and half of $285 long leave $6,645.50, paying $591.45.
 16,1981,50,8,70,5453,2451,205,87,-1208,-285,3280,0,999,66,2,0,0,0,0,0,0
-# 17. With option 49 omitting business income, $12,000 pays $362.40.
-17,1983,50,1,70,12000,0,0,0,0,0,5500,0,0,85,2,49,211,1000,0,0,0
-# 18. Without the option count the $1,000 once, paying $258.88.
+# 18. Count the $1,000 of business income once, paying $258.88.
 18,1983,50,1,70,12000,0,0,0,0,0,5500,0,0,85,2,0,0,1000,0,0,0
-# 19. Omitting the long-term loss leaves a $500 short-term loss, $650.
-19,1981,50,1,70,8000,0,0,0,-500,-500,4000,0,0,85,2,49,70,0,0,0,0
 # 20. Gross benefits and transfers add $3,000 once, paying $667.87.
 20,2003,50,1,70,12000,0,0,0,0,0,7250,0,0,85,2,0,0,0,1000,1000,1000

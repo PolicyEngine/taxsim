@@ -256,8 +256,13 @@ c original mill here, since c(79) includes its effect on benefits.
       if(law.ge.2008) agi=agi-d(22)
       orui=in(law,1981,1984).and.d(82).gt.0d0
       keepui=.false.
+c Earlier Oregon law predates the federal two-earner deduction.
+c Include it in AGI once, also in the base for taxable benefits.
+      if(law.le.1986.and.in(iyr,1982,1986)) agi=agi+c(32)
+c Oregon law through 1983 predates IRC 86. Exclude taxable
+c Social Security before computing taxable unemployment.
+      if(law.le.1983.and.iyr.ge.1984) agi=agi-c(79)
       if(law.ge.1982.and.law.le.1986) then
-        agi=agi+c(32)
 c Federal 1981 used the full combined exclusion and already
 c included the benefits taxable under Oregon's 1982 rule.
         keepui=int(d(101)).eq.1981
@@ -282,8 +287,6 @@ c before the disability exclusion and before taxable benefits.
         base=cleanfagi(d,c)-c(78)+(agi-c(2))
         total=base+d(82)
         if(in(iyr,1979,1983)) total=total+c(82)
-        if(law.eq.1981.and.in(iyr,1982,1986))
-     &     total=total+c(32)
         untax=0d0
         if(wcent(total,d).gt.unex(mst))
      &     untax=min(.5d0*(total-unex(mst)),d(82))
@@ -431,6 +434,9 @@ c next line is for dctest
 c      if(agi.le.25000) xitded=0                                                
 c                                                                               
       deduc=max(stded,xitded)                                                   
+c ORS 316.068 (1977) ties the standard deduction to the
+c federal election. From 1978 Oregon allows either deduction.
+      if(law.eq.1977.and.c(26).gt.0d0) deduc=xitded
 c Compare both choices with the subtraction for unused expenses.
       if(cap.gt.0d0) then
          expenses=d(47)+d(48)+d(49)
@@ -532,12 +538,18 @@ c child and dependent care credit expired as of January 1, 2016
          if(law.eq.1987.or.law.eq.1988) then                                    
            chcr=.4*c(53)                                                   
          else                                                                   
-           if(c(53).gt.0) then                                             
+c ORS 316.078 disregards the IRC 26 tax limit. Before 1987
+c the federal calculation already leaves c(53) unrestricted.
+           if(merge(c(176),c(53),iyr.ge.1987).gt.0d0) then
 c ORS 316.078 includes $45,000. Remove only the federal marker.
               y=max(0d0,c(29)-(c(2)-cleanfagi(d,c)))
               y=max(0d0,bandtop(wcent(y,d),y,45000d0,1d0,d))
-              chcr=tablki(care,7,y,d)*                                       
-     &     min(c(37),min(d(64),min(2.0d0,d(8))*child(law)))          
+c Form 2441 limits paid expenses to each earner's income
+c before the per-child limit (IRC 21(b)-(d), ORS 316.078).
+              costs=min(c(254),child(law)*min(2,numlt(13,d)))
+              chcr=tablki(care,7,y,d)*costs
+c A credit worth zero cents cannot reduce tax.
+              if(wcent(chcr,d).eq.0d0) chcr=0d0
            endif                                                                
          endif                                                                  
       endif     
@@ -637,8 +649,11 @@ c Schedule WFC prints 200 through 250 percent to the nearest $50.
           fagi=cleanfagi(d,c)
           famagi=bandtop(wcent(fagi,d),fagi,fam(1,6),1d0,d)
         endif
+        costs=d(64)
+c ORS 315.262(3) rounds expenses before applying the rate.
+        if(law.ge.2001) costs=50d0*anint(costs/50d0)
         if(c(37).ge.wfei(law).and.invok)
-     &    famcr=d(64)*tablki(fam,7,famagi,d)
+     &    famcr=costs*tablki(fam,7,famagi,d)
       endif
 c non-refundable credits
       credit=polit+ecred+chcr+altcr+gcred+rcred

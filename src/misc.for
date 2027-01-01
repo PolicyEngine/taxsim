@@ -839,7 +839,7 @@ c unemployment before the exclusion.
 c Section 32(c)(5) restores capital losses and part of business
 c losses after the Social Security worksheet.
          pct=merge(.5d0,.75d0,iyr.le.1997)
-         total=total-min(0d0,whole(c(6)))
+         total=total-min(0d0,lines(10))
      &      +whole(pct*(max(0d0,-profits)+max(0d0,-whole(c(8)))))
       endif
       end
@@ -1148,6 +1148,19 @@ c income when a state reruns the federal calculation.
      &             checkinv,flate,federal,.false.)
       end
 
+c Investment income for the limit on the EIC, from the whole-dollar
+c lines of Form 1040. Schedule D has short and long-term gains on
+c separate lines. Losses don't reduce the other income.
+      double precision function eiclimit(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      passive=c(8)
+      if(extnd(86).le.0d0) passive=c(151)+sum(d(74:79))
+      eiclimit=anint(rndup(d(12)-eicdiv()))+anint(rndup(d(14)))
+     &   +max(0d0,wgains(d,c,1d0))+anint(rndup(max(0d0,passive)))
+      end
+
 c A state can request a federal table for its own income lines.
 c Only the original federal return uses the Form 1040 lines here.
       subroutine eicwork(d,c,law,earny,earncr,rtbs,nkids,nrate,old,
@@ -1284,10 +1297,7 @@ c its marker only for the inclusive federal limit comparison.
          if(law.ge.1996) disqy=disqy-eicdiv()/flate
          if(original.and.table.and.law.ge.1996) then
 c Investment Income Worksheet adds the separate return lines.
-            disqy=anint(rndup(d(12)-eicdiv()))
-     &           +anint(rndup(d(14)))
-     &           +anint(rndup(max(0d0,c(6))))
-     &           +anint(rndup(max(0d0,passive)))
+            disqy=eiclimit(d,c)
             overlim=disqy.gt.dylim
          else if(old) then
             overlim=disqy.gt.dylim+childtol(d,c,law,.true.,passive)

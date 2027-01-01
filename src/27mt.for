@@ -937,12 +937,12 @@ c filing separately on the same form are separate taxpayers: use
 c each column's tax as filed (taxh, taxw: standard or itemized as
 c chosen above).
          if(cmbsep) then
-c Split unassigned credits like the gains in splitagi. Each
-c line 20 stops at zero. Neither spouse can use the other's
-c excess credit, even when the rebate hits the cap.
-            halfcr=crdnon/2d0
-            afterh=max(0d0,taxh-halfcr)
-            afterw=max(0d0,taxw-halfcr)
+c Half of each credit belongs to each spouse, like the gains in
+c splitagi. Each line 20 stops at zero. Neither spouse can use the
+c other's excess credit, even when the rebate hits the cap.
+            share=halfcr+(crinv+ecred)/2d0
+            afterh=max(0d0,taxh-share)
+            afterw=max(0d0,taxw-share)
             if(rebatef(1d0,law,2021,2023).gt.0d0) then
                statax=afterh+afterw-pcred-howcrd-earncr
                rebate=min(1250d0,afterh)+min(1250d0,afterw)

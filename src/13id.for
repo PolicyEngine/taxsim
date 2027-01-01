@@ -601,6 +601,7 @@ c The federal year had another limit, or none before 2018. salt is
 c the tax to count: Form 40 line 14 leaves the income tax out.
       double precision function scheda79(d,c,law,salt)
       implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255)
       iyr=int(d(101))
       sep=1d0
@@ -610,6 +611,17 @@ c the tax to count: Form 40 line 14 leaves the income tax out.
       fagi=c(2)-agimill(iyr)/stflate(d)
       cap=saltlimf(law)
       if(law.ge.2025) cap=cap-.3d0*twn(fagi-500000d0/sep,0d0,1d5)
+c IRC 164(b)(7): 40,400 for 2026, 1 percent more each year to 2029,
+c then 10,000 again. Projected returns are in 2025 dollars.
+      iyear=iyr+int(extnd(79))
+      if(iyear.gt.2025) then
+         flate=stflate(d)
+         cap=10000d0
+         grow=1.01d0**(iyear-2026)
+         if(iyear.le.2029) cap=max(cap,40400d0*grow
+     &      -.3d0*max(0d0,fagi*flate-505000d0*grow/sep))
+         cap=cap/flate
+      endif
       scheda79=max(0d0,c(30)-used+min(cap/sep,salt))
       end
 

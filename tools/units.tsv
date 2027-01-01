@@ -552,6 +552,8 @@ eiclimits	misc.for
 eicmagi	misc.for
 eicprop	misc.for
 eictable	misc.for
+eiclimit	misc.for
+eicwork	misc.for
 eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
@@ -588,6 +590,7 @@ wdollar	misc.for
 wgains	misc.for
 vtexcl	46vt.for
 fedlines	misc.for
+formlines	misc.for
 rndup	misc.for
 rndhi	misc.for
 bandtop	misc.for

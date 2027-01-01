@@ -1,1 +1,1 @@
-Minnesota now charges minimum tax when it exceeds regular tax for property donors in 1987–1989 and cash donors in 1989. TAXSIM adds back the full deduction and assumes no appreciation beyond it because the input gives no cost basis.
+Minnesota 1987–89: the state's minimum tax, which TAXSIM now charges, adds gifts (`charcash` and `charprop`) back to income in full, like other itemized deductions. What the donor paid for given property makes no difference.

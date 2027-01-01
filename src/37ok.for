@@ -502,8 +502,11 @@ c IRS CDCC is fully refundable in 2021
 c chtax the child tax credit (CTC) allowed by the IRS
 c IRS CTC is fully refundable in 2021
       chcr=0.                                                                   
-      chtax=c(81)
       fctc=c(81)+c(93)
+c Option 79 can change the state year. In federal 2021 both
+c slots hold the refundable credit. Add only the allowed ODC.
+      if(d(101).eq.2021d0) fctc=c(93)+odused
+      chtax=fctc
       if(law.le.2007) then
          chcr=.2*perc2*min(c(53),max(0.0d0,c(52)-d(34)))
       else if(law.ge.2008.and.fagi.le.100000.and.
@@ -515,13 +518,8 @@ c IRS CTC is fully refundable in 2021
          endif
          if(law.ne.2021) then
             chcare = min(c(53),max(0.0d0,c(52)-d(34)))
-            chtax = fctc
          else
             chcare = c(53)
-            chtax = c(93)
-c Section 24(h)(4) adds the allowed nonrefundable amount.
-c Option 79 can pair Oklahoma 2021 with another federal year.
-            if(d(101).eq.2021d0) chtax = chtax + odused
          endif
          chcr = max(.2*chcare,.05*chtax)*perc
       endif
@@ -876,6 +874,7 @@ c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef
       double precision eicrow(255)
       parameter(last=2025,las=1)
       common/mrhc/mrh
+      common/alodc/odused
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -993,8 +992,10 @@ c IRS CDCC is fully refundable in 2021
 c chtax the child tax credit (CTC) allowed by the IRS
 c IRS CTC is fully refundable in 2021
       chcr=0.                                                                   
-      chtax=c(81)
       fctc=c(81)+c(93)
+c Federal 2021 repeats the refundable credit in both slots.
+c Section 24(h)(4) adds the allowed other dependent credit.
+      if(d(101).eq.2021d0) fctc=c(93)+odused
       if(fagi.le.100000.and.fagi.gt.0.and.agi.ge.0) then
          x2=.2d0*c(53)
          x3=min(fctc,max(0.0d0,c(52)-d(34)-c(53))+c(93))

@@ -1,0 +1,1 @@
+Oklahoma families using option 79 now get 5% of the federal child tax credit once when it beats the care credit. With federal 2021 and Oklahoma 2008–2020 or 2022 onward, counting the refundable amount twice could make tax too low. With Oklahoma 2021 and another federal year, omitting the nonrefundable part could make tax too high.

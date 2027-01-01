@@ -816,6 +816,7 @@ c earnings are far over the basic deduction.
       logical function idmustfile(d,c,law,threshold,gy)
 c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
+      double precision idearned
       dimension d(255),c(255)
       common/xcom/x(55)
       logical isexe,agevars,depvars,ispuf,overcent,in
@@ -859,16 +860,22 @@ c interest shares it, but a loss cannot offset dividends.
          idmustfile=wcent(gross,d).ge.xlim
 c The higher limit leaves out a claimed filer under federal
 c section 6012(a)(1)(C), who files from 1000. Federal law names
-c other income of 1000, and in 1987-88 more than the deduction.
+c other income of 1000 through 1986, and in 1987-88 income over
+c the deduction, which includes 750 for age or blindness.
 c Idaho 1989 ch. 181 writes the 1000 of other income itself.
          if(law.ge.1981.and.d(105).gt.0d0) then
             earned=max(0d0,d(85))+max(0d0,d(86))+max(0d0,d(21))
      &           +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &           +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
-            if(wcent(gross-earned,d).ge.1000d0) idmustfile=.true.
-            if(in(law,1987,1988).and.wcent(gross,d).ge.1000d0.and.
-     &         wcent(gross,d).gt.min(zbrack(1,law),max(500d0,earned)))
-     &         idmustfile=.true.
+            if(in(law,1987,1988)) then
+               chart=zbrack(1,merge(1988,law,d(9)+d(10).gt.0d0))
+               chart=min(chart,max(500d0,idearned(d,law)))
+     &            +750d0*(d(9)+d(10))
+               if(wcent(gross,d).ge.1000d0.and.
+     &            wcent(gross,d).gt.chart) idmustfile=.true.
+            elseif(wcent(gross-earned,d).ge.1000d0) then
+               idmustfile=.true.
+            endif
          endif
          return
       endif

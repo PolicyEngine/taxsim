@@ -1767,7 +1767,12 @@ c marker out of the income taxed on M1 and M1MT as well.
       if(law.le.1982)agi=agi-d(33)                                           
       if(law.le.1984)agi=agi-xjobs(d,law)                                    
 c lower capital gains deduction                                                 
-      if(law.ge.1979.and.law.le.1982)agi=agi + (.1*c(5))                   
+      if(law.ge.1979.and.law.le.1981)agi=agi + (.1*c(5))
+c Minn. Stat. 1981, 290.01 subd. 20(a)(16): add a sixth of the gain
+c deducted on the federal return. Laws 1981, 3rd special session,
+c ch. 2 ended that for sales after June 30, 1982. A net loss or a short-term gain
+c has no deduction. Without dates, treat sales as made by June 30.
+      if(law.eq.1982) agi=agi+c(7)/6d0
       if(law.ge.1979.and.law.le.1986)agi=agi-c(78)                         
       if(law.ge.1982.and.law.le.1985)agi=agi+c(32)                         
       if(law.ge.1984) then
@@ -1775,7 +1780,7 @@ c         agi=agi-c(79)
       endif
 c     pnsion exclusion                                                          
       if(law.le.1986) then                                                      
-         taxpen=d(20)+d(72)                                               
+         taxpen=d(20)+d(72)
          tlim=max(0.0d0,c(2)-pnsion(law,2))                                
          penexc=min(taxpen,max(0.0d0,pnsion(law,1) - tlim))                     
 c     true after 1987**********************                                     
@@ -1792,6 +1797,10 @@ c reader has changed status 5 with dependents to head of household.
       if(isexe.and.ms.eq.4.and.x(4).eq.5d0) ms=5
       ssbenadj=mnss(ms,c,law)
 
+c 290.01 subd. 20b(6): up to $11,000 of pensions, less federal
+c income over $17,000. The CSV doesn't say which spouse has the
+c pension, so use the couple's income.
+      if(law.eq.1982) agi=agi-penexc
 c     use old ira and keough limits for some years                              
       if(law.ge.1982.and.law.le.1984) then                                      
         agi=agi+keoles(d,c,1981)                                        
@@ -1801,11 +1810,20 @@ c federal tax deduction
       fedtax=max(0.0d0,c(1)-(c(175)*seless(law)))                     
       fedtax=max(0.0d0,fedtax-                                                  
      & max(((1.-seless(law))*c(175))-semax(law),0.0d0))                    
+c Minn. Stat. 1982, 290.10(8) and 290.18 subd. 2: a quarter of the
+c self-employment tax counts too. c(1) doesn't include that tax.
+      if(law.eq.1982) fedtax=max(0d0,c(1)+.25d0*c(175))
 c prorated by minnesota agi / federal agi                                       
       if(c(2).gt.0.and.agi.ge.0) then                                      
         fedtax=fedtax*min(1.0d0,((agi+d(22))/c(2)))                     
       endif                                                                     
-      if(law.le.1984)agi=agi-fedtax                                             
+c Minn. Stat. 1982, 290.21 subd. 3(f): gifts of cash and property
+c count up to 30% of gross income. That is income before the federal
+c tax (290.01 subds. 20 and 23). Leave out TAXSIM's $.001 dividend.
+      giftcap=0d0
+      if(law.eq.1982)
+     &   giftcap=.3d0*max(0d0,agi-(c(2)-cleanfagi(d,c)))
+      if(law.le.1984)agi=agi-fedtax
 c  Form M1R deduction for the elderly and disabled                                       
       eldded=0.                                                                 
       num=int(d(9)+d(10))
@@ -2005,8 +2023,14 @@ c c(230) is the medical deduction included in gross items.
        if(law.le.1981)xitded=max(0.d0,xitded-                                   
      &     c(20)+d(47)+d(48)+d(49))                               
        if(law.le.1982)xitded=xitded + min(d(65),100.0d0*txp)                 
-       if(law.le.1984)xitded=max(0.d0,                                          
-     &  xitded-max(c(23)-.3*ag,0.0d0))                                     
+       if(law.eq.1982.and.c(26).gt.0d0) then
+c Minnesota has no lower limit for property. Replace the federal one.
+          call stategifts(d,cash,asset)
+          xitded=max(0d0,xitded-c(23)+min(cash+asset,giftcap))
+       else if(law.le.1984) then
+          if(law.ne.1982) giftcap=.3*ag
+          xitded=max(0d0,xitded-max(c(23)-giftcap,0d0))
+       endif
       else if(law.ge.1987.and.law.le.2012) then                                 
        xitded=c(24)*c(26)                                             
       else if(law.le.2017.and.c(26).eq.0d0) then
@@ -2319,14 +2343,50 @@ c Minn. Stat. 290.091. Through 1984 add a share of federal
 c minimum tax. Leave 1978-79 and unresolved preferences alone.
       if(law.eq.1977.or.in(law,1980,1984)) then
          if(in(ifed,1977,1982)) then
-c The 1982 preference leaves out gifts over 30% of income
-c (290.091, clause 5). Keep the old result for those returns.
-c In 1977 the share includes Form 4625 line 1(a) too.
-            if((law.eq.1977.and.ifed.eq.1977).or.
-     &         (law.eq.1982.and.(c(35).eq.0d0.or.
-     &          c(23).le..3d0*max(0d0,c(2)))).or.(c(35).eq.0d0.and.
-     &          (law.eq.1977.or.c(7).eq.0d0)))
-     &         almtax=.4d0*(c(63)+c(70))
+c In 1977 the share includes Form 4625 line 1(a), without
+c Minnesota's own tax (Laws 1977, ch. 423, art. I, sec. 14).
+            if(law.eq.1977.and.ifed.eq.1977) then
+               almtax=.4d0*(c(63)+c(70))
+               if(c(35).gt.0d0) then
+                  cut=c(24)-c(20)-max(0d0,d(61)-100d0)-d(50)
+                  cut=min(c(2),cut)-.6d0*max(0d0,c(2))
+                  cut=c(35)-max(0d0,cut)
+                  almtax=.4d0*max(0d0,c(63)-.15d0*cut)
+               endif
+c Clause 5 removes only the excess gifts included in the
+c Form 6251 preference. Keep Form 4625 and federal offsets.
+            else if(law.eq.1982.and.in(ifed,1979,1982)) then
+               almtax=.4d0*(c(63)+c(70))
+               if(c(35).gt.0d0.and.overcent(c(23),giftcap)) then
+                  altbase=c(69)-min(c(35),c(23)-giftcap)
+                  full=amt79(c(69),sep,ifed)
+                  reduced=amt79(altbase,sep,ifed)
+c Apply the 1981 gain ceiling to both tentative taxes.
+                  if(ifed.eq.1981) then
+                     gain=c(7)/.6d0
+                     gain=gain+max(0d0,d(18))
+                     full=min(full,amt79(c(69)-gain,sep,ifed)
+     &                       +.2d0*min(gain,max(0d0,c(69))))
+                     reduced=min(reduced,
+     &                     amt79(altbase-gain,sep,ifed)
+     &                     +.2d0*min(gain,max(0d0,altbase)))
+                  endif
+                  almtax=.4d0*(c(63)+max(0d0,c(70)-
+     &                       (full-reduced)))
+c Protect exact half cents without shifting the federal
+c deduction on every pass.
+                  tie=(aint(100d0*almtax)+.5d0)/100d0
+                  scale=max(abs(c(69)),c(35))
+                  if(abs(almtax-tie).le.rndup(scale)-scale)
+     &               almtax=rndup(tie)
+               endif
+c Keep earlier forms unchanged.
+            else if((law.eq.1982.and.
+     &               c(23).le..3d0*max(0d0,c(2))).or.
+     &              (c(35).eq.0d0.and.(law.eq.1977.or.
+     &               law.eq.1982.or.c(7).eq.0d0))) then
+               almtax=.4d0*(c(63)+c(70))
+            endif
          else if(in(ifed,1983,1986).and.law.ge.1983) then
 c Minnesota allows its own tax in the federal 20% calculation.
 c d(50) includes the add-on from the preceding pass.
@@ -2376,6 +2436,8 @@ c The 2000 exemptions are the original federal amounts.
          tentative=pct*max(0d0,alminy-exempt)
          almtax=max(0d0,tentative-max(0d0,statax-credit))
       endif
+c Subd. 2e of 290.06 puts the 7% surtax on this tax too.
+      if(law.eq.1982) almtax=1.07d0*almtax
       if(law.le.1998.and.almtax.gt.0d0) then
 c Nonrefundable credits cannot offset the excess tax.
          credit=min(credit,statax)

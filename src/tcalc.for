@@ -23,8 +23,6 @@
       logical nogift
       common/ndgiftc/nogift
       common/scgapc/scgap
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
       common/gayear/owncap
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
@@ -75,15 +73,13 @@ c Take each unrounded total after tcalc2 settles or runs out of passes.
 c try compulsory itemize
          ds=d
          ds(4)=-1
-c Some Georgia returns have a refund for each trial (priorrebate).
-         if(bytrial) paid=paidk(1)
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
-         if(int(abs(d(6))).eq.41.and.(in(lawst,2009,2019).or.
-     &      lawst.ge.2022).and.int(extnd(88)).gt.0)
+         if(int(abs(d(6))).eq.41.and.lawst.ge.2009
+     &      .and.int(extnd(88)).gt.0)
      &      taxitm=taxitm+scgap
 c No state tax agrees with its own deduction there (tcalc2), so the
 c standard deduction holds.
@@ -109,7 +105,6 @@ c Another year in option 21 has no effect: 35nd.for, older.
             freest=c(74)
          endif
 c Try the federal standard deduction.
-         if(bytrial) paid=paidk(2)
          call standardtrial
          cstd=c
          ststd=st
@@ -428,6 +423,11 @@ c Mississippi Form 80-108 uses Schedule A as a worksheet.
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
+c MCA 15-30-121 and 122. Keep gifts and the other expenses
+c together when comparing the federal standard deduction.
+         if(in(lawyr,1977,1986).and.
+     &      in(lawyr+int(extnd(79)),1977,1986).and.
+     &      (any(d(58:60).gt.0d0).or.in(mtr,58,60))) items=.true.
 c The first trial already keeps pre-1987 zero bracket expenses, and
 c federal tax, which is Montana's own itemized deduction.
          independent=lawst.le.2017.and.(lawyr.ge.1987.or.

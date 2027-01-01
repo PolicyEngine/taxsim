@@ -942,9 +942,16 @@ c deduction on Form 502 line 5. Part III still uses the actual
 c federal reduction to apportion the income tax on line 17b.
                excess=max(0d0,base14-178150d0/sep)
                prot=c(35)
-c Federal years without Pease have no base in c(35).
-               if(mst.eq.2.and..not.in(int(d(101)),1991,2017))
-     &            prot=c(30)
+c Without federal Pease, rebuild the subject amount as in law87.
+c Apply the federal year's casualty floors before excluding losses.
+               if(mst.eq.2.and..not.in(int(d(101)),1991,2017)) then
+                  casu=d(61)
+                  if(d(101).ge.1964) casu=max(0d0,casu-100d0)
+                  if(d(101).ge.1983)
+     &               casu=max(0d0,casu-.1d0*max(0d0,c(2)))
+                  prot=max(0d0,c(30)-c(20)-c(236)-casu
+     &                     -d(53)-d(168))
+               endif
                tentative=c(30)-min(.03d0*excess,.8d0*prot)
                addback=max(0d0,feditems-tentative)
 c Worksheet 13D line 2 includes the addition. Share it equally

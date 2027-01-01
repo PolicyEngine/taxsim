@@ -694,6 +694,16 @@ c unrounded income. Half a dollar rounds away from zero.
       wdollar=anint(rndup(x*flate))/flate
       end
 
+c Restore cents lost in a projected year's division before using
+c the same Schedule C profits on Schedule SE and income lines.
+      subroutine cprofits(d,w)
+      implicit double precision(a-h,o-z)
+      dimension d(255),w(6)
+      w=stflate(d)*[d(17)-d(216),d(211:212),d(216),d(214:215)]
+      where(abs(w-anint(100d0*w)/100d0).lt.1d-8)
+     &   w=anint(100d0*w)/100d0
+      end
+
 c Federal AGI from whole-dollar lines. Keep wages, each business and
 c Schedule E separate, and round each spouse's Schedule SE as its
 c lines do. The balance holds the rest.
@@ -714,17 +724,14 @@ c adds back comes from them too. The limit is in the federal year's
 c dollars, d in those of the last law year.
       iyr=int(d(101))
       f=stflate(d)
+      call cprofits(d,w)
+      lines(13:18)=w/f
       if(iyr.ge.2021) lines(20)=max(0d0,eblf(iyr,d)/f
      &   -sum([(wdollar(lines(k),d),k=13,19)]))
 c The balance has half of each spouse's tax. seline is what the whole
 c dollars of Schedule SE add to it. 2011 and 2012 had other halves.
 c Option 87 replaces the tax through 2023; law24 deducts its own.
-c A projected year's division can lose a half dollar: put an amount
-c back to its cents if it is that close.
       if(iyr.ge.2013.and.(iyr.ge.2024.or.extnd(87).le.0d0)) then
-         w=f*lines(13:18)
-         where(abs(w-anint(100d0*w)/100d0).lt.1d-8)
-     &      w=anint(100d0*w)/100d0
          balance=balance
      &      -seline(iyr,f*c(209),f*v(85),w(1),w(2),w(3))/f
      &      -seline(iyr,f*c(210),f*v(86),w(4),w(5),w(6))/f

@@ -1,1 +1,1 @@
-With option 79, Missouri now uses its own year's federal standard deduction for 1988–2025, including age additions and dependent limits. Tax rises when the federal return supplied too large a deduction and falls when it supplied too little, unless itemized deductions or credits offset the change.
+With option 79, Missouri now uses its own year's federal standard deduction for 1988–2025, including age additions and dependent limits. Tax can rise when the federal return supplied too large a deduction and fall when it supplied too little.

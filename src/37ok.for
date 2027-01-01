@@ -507,19 +507,17 @@ c Option 79 can change the state year. In federal 2021 both
 c slots hold the refundable credit. Add only the allowed ODC.
       if(d(101).eq.2021d0) fctc=c(93)+odused
       chtax=fctc
+c Only federal 2021 pays the whole care credit, c(53).
+      chcare=c(53)
+      if(d(101).ne.2021d0) chcare=min(c(53),max(0d0,c(52)-d(34)))
       if(law.le.2007) then
-         chcr=.2*perc2*min(c(53),max(0.0d0,c(52)-d(34)))
+         chcr=.2*perc2*chcare
       else if(law.ge.2008.and.fagi.le.100000.and.
      &        fagi.gt.0.and.agi.ge.0)then
          if(whole) then
             perc=share
          else
             perc=min(1.d0,agi/c(2))
-         endif
-         if(law.ne.2021) then
-            chcare = min(c(53),max(0.0d0,c(52)-d(34)))
-         else
-            chcare = c(53)
          endif
          chcr = max(.2*chcare,.05*chtax)*perc
       endif

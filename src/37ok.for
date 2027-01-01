@@ -503,7 +503,9 @@ c IRS CTC is fully refundable in 2021
       chtax=c(81)
       fctc=c(81)+c(93)
       if(law.le.2007) then
-         chcr=.2*perc2*min(c(53),max(0.0d0,c(52)-d(34)))
+         chcare=min(c(53),max(0.0d0,c(52)-d(34)))
+         if(int(extnd(88)).gt.0) chcare=wdollar(chcare,d)
+         chcr=.2*perc2*chcare
       else if(law.ge.2008.and.fagi.le.100000.and.
      &        fagi.gt.0.and.agi.ge.0)then
          if(whole) then
@@ -519,6 +521,11 @@ c IRS CTC is fully refundable in 2021
             chtax = c(93)
 c Section 24(h)(4) adds the allowed nonrefundable amount.
             chtax = chtax + odused
+         endif
+c Form 511 takes its percentages of whole federal credits.
+         if(int(extnd(88)).gt.0) then
+            chcare=wdollar(chcare,d)
+            chtax=wdollar(chtax,d)
          endif
          chcr = max(.2*chcare,.05*chtax)*perc
       endif
@@ -991,9 +998,14 @@ c IRS CTC is fully refundable in 2021
       chtax=c(81)
       fctc=c(81)+c(93)
       if(fagi.le.100000.and.fagi.gt.0.and.agi.ge.0) then
-         x2=.2d0*c(53)
+         chcare=c(53)
          x3=min(fctc,max(0.0d0,c(52)-d(34)-c(53))+c(93))
          x3=fctc
+         if(whole) then
+            chcare=wdollar(chcare,d)
+            x3=wdollar(x3,d)
+         endif
+         x2=.2d0*chcare
          x4=.05*x3
          x5=max(x2,x4)
          if(whole) then

@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,gssi,opt1,opt1v
+# 2017 D-40 line 18. At age 65 two exemptions give 3550.
+# Each started 2500 over 150000 costs 71 of exemption, or 6.0350
+# in tax. Crossing a step by a cent gives 8.50 + 60350 percent,
+# which taxsim.for caps at 999 in the CSV.
+# With the standard deduction, tax is 3500 + .085 times wages
+# less 5650, the exemption and 60000. The first two keep 3550
+# and 3479, giving 10368.0000 and 10374.0359.
+1,2017,9,1,65,0,150000,0,0,51,1
+2,2017,9,1,65,0,150000.01,0,0,51,1
+# Filing separately also uses 2500. Keep 3479 and 3408,
+# giving 10586.5350 and 10592.5709.
+3,2017,9,6,65,0,152500,0,0,51,1
+4,2017,9,6,65,0,152500.01,0,0,51,1
+# Federal income 264000 - 20000 + 21250 = 265250 starts step 47.
+# D.C. allows 12000 of loss and excludes benefits. Itemizing leaves
+# 3500 + .085 * (252000 - 213 - 60000) = 19801.8950.
+134,2017,9,1,65,0,264000,-20000,25000,0,0

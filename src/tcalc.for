@@ -5,13 +5,12 @@
       dimension d(255),ds(255)
       dimension cstd(255),citm(255),ststd(25),stitm(25)
       common/calc/st(25)
+      common/state/baseout(25)
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/specitemc/specitem
       common/data51/d51
-      common/saltsales/sadded
-      common/msoption/saved49
       common/idearly/earlyitems
       logical specitem,preferstd,in,ndgift,ndlong,nofix
       logical, save :: mestd=.false.
@@ -34,13 +33,14 @@
 c nlaw has refreshed c even when no state calculation runs.
       st=0
       nogift=.false.
-      specitem=.false.
+c The note in the detailed report is about the return itself, not
+c about a marginal step.
+      if(fdiff.eq.0d0) specitem=.false.
       if(d(2).eq.0.) return
 
 c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) mebase=.false.
       if(fdiff.eq.0d0) resid=0d0
-      sadded=0d0
       i51=int(extnd(51))
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
@@ -55,11 +55,6 @@ c Idaho uses the year passed to statax, even with option 21.
 c Minnesota and Arkansas use the requested year even for projections.
       if(.not.any(abs(d(6)).eq.[4d0,24d0])) lawst=iybase
       call priorrebate(d,lawst,paid)
-
-c Option 49 can exclude a federal input. Slot 4 must still
-c enforce the deduction election through every pass.
-      saved49=extnd(49)
-      if(int(saved49).eq.4.and.i51.ne.3) extnd(49)=0d0
 
 c Law60 clears Schedule A on a standard trial. Compute it once
 c without state income tax for Idaho's 1987 dependent worksheet.
@@ -80,7 +75,6 @@ c try compulsory itemize
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
-         saditm=sadded
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
          if(int(abs(d(6))).eq.41.and.(in(lawst,2009,2019).or.
@@ -119,6 +113,12 @@ c it must not decide the election.
          if(int(abs(d(6))).eq.19.and.in(lawst,2003,2008)) then
             taxitm=taxitm+careoff_la(d,citm,lawyr)
             taxstd=taxstd+careoff_la(d,cstd,lawyr)
+         endif
+c Montana's rebate of 2021 tax came in 2023, after the returns were
+c filed. It can't decide the election either.
+         if(int(abs(d(6))).eq.27) then
+            taxitm=taxitm+stitm(14)
+            taxstd=taxstd+ststd(14)
          endif
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
@@ -186,12 +186,22 @@ c the choice changes. If it itemizes, the step can count an expense.
          if(preferstd) then
            c=cstd
            st=ststd
-           if(cstd(1).gt.citm(1).and.taxitm.lt.1d98) specitem=.true.
+c The note names savings, so compare the cents that the report shows.
+           if(fdiff.eq.0d0.and.cstd(26).le.0d0.and.
+     &        taxitm.lt.1d98) then
+              fedless=centshown(cstd(1),cstd(54))
+     &               -centshown(citm(1),citm(54))
+              stmore=centshown(citm(74),citm(54))
+     &              -centshown(cstd(74),cstd(54))
+c Without Montana's rebate, which doesn't count in the election.
+              if(int(abs(d(6))).eq.27) stmore=
+     &           centshown(citm(74)+stitm(14),citm(54))
+     &          -centshown(cstd(74)+ststd(14),cstd(54))
+              specitem=fedless.ge.1d0.and.stmore.gt.fedless
+           endif
          else
            c=citm
            st=stitm
-c The standard trial had no property taxes under the limit.
-           sadded=saditm
          endif
       endif
 
@@ -261,8 +271,6 @@ c Unlike -2, it leaves the expenses for the state's own election.
      &      c(235).gt.0d0) then
             ds=d
             ds(4)=-4
-c Option 49=4 would clear the mark. The first run has left out d(4).
-            if(int(saved49).eq.4) extnd(49)=0d0
             call tcalc2(ds,lawyr,paid)
          endif
          tax=c(1)+c(74)
@@ -282,6 +290,14 @@ c pass. Leave federal results alone and state tax off in mode 4.
          st(6)=stitm(6)
       endif
 
+c Montana HB 192 pays back 2021 tax. Compare each deduction
+c with its own rebate. Only after the election, hold the 2023
+c payment fixed for the marginal rate. In 2021 mode the rebate
+c follows the tax on this return.
+      if(abs(d(6)).eq.27.and.lawst.eq.2023.and.
+     &   int(extnd(27)).eq.0.and.fdiff.ne.0d0) then
+         c(74)=c(74)+st(14)-baseout(14)
+      endif
 c Oregon paid its refunds of 1978-2006 tax apart from the return.
 c Take them off after every election and pass, so they change
 c neither the choice of deductions nor the state tax deducted.
@@ -298,19 +314,6 @@ c form. A claimed dependent needs earned income.
          c(74)=c(74)-tax16
       endif
 
-      extnd(49)=saved49
-c Preserve the federal election near the standard deduction.
-c Once chosen, apply G.S. 105-134.6 to that return. Option 49
-c omitted item 50 whichever tax won the income/sales election.
-c Keep the federal itemized amount after its limits.
-      if(abs(d(6)).eq.34.and.in(lawyr+int(extnd(79)),2003,2013)
-     &   .and.int(saved49).eq.50.and.c(26).gt.0d0.and.i51.ne.4) then
-         ds=d
-         ds(50)=0d0
-c From 2018 law87 still deducts the sales tax without item 50.
-         if(lawyr.ge.2018) ds(50)=sadded
-         call statax(ds,lawyr+int(extnd(79)),c)
-      endif
 c Schedule A limits apply only to the itemized deduction taken.
       if(c(26).eq.0) c(34)=0d0
 c Minnesota reconstructed the same Schedule A without the
@@ -352,7 +355,8 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
-         items=lawst.ge.2013
+c The 2010-12 resident booklets allow it on line 2 too.
+         items=lawst.ge.2010
       case(9)
 c D.C. uses actual expenses for Schedule H and for its own
 c deduction election through 1988.
@@ -428,6 +432,9 @@ c Oregon ORS 316.695 allows the larger of standard or itemized.
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
          items=in(lawst,2003,2010).and.any(int(d(2)).eq.[2,3,6])
+      case(46)
+c VT IN-111 allows Schedule A gifts even without itemizing.
+         current=lawst.ge.2018.and.any(d(58:60).ne.0d0)
       case(50)
 c Wis. Stats. 71.05(3)(a), then 71.09(6r) and 71.07(5).
          items=in(lawst,2008,2009)
@@ -441,8 +448,7 @@ c for the federal zero bracket alone.
 c Former IRC 63(e)(2) uses the dependent's actual expenses to
 c compute any unused zero bracket even on the standard trial.
 c In mode 0 the first trial already established earned income.
-      if(in(lawyr,1977,1986).and.d(105).gt.0d0.and.
-     &   int(saved49).ne.105) then
+      if(in(lawyr,1977,1986).and.d(105).gt.0d0) then
          if(i51.eq.1.or.c(37).lt.c(3)) items=.true.
       endif
       ds=d
@@ -488,8 +494,7 @@ c Retained expenses must not trigger federal itemization.
       if(i51.eq.1.or.items.or.gifts.or.current.or.
      &   any(ds(58:60).ne.0d0).or.
      &   (lawyr.le.1976.and.ds(62).ne.0d0).or.
-     &   (lawyr.le.1978.and.ds(65).ne.0d0).or.
-     &   int(saved49).eq.4) ds(4)=-2
+     &   (lawyr.le.1978.and.ds(65).ne.0d0)) ds(4)=-2
 c In Missouri, itemizing unlocks the MO-A payroll deduction.
 c Before the SALT cap this can move state tax back below the
 c federal standard deduction. Keep the two elections separate.
@@ -528,11 +533,6 @@ c and any switch to federal itemization caused by state tax.
 c Slot 254 marks the additional state Schedule A only. Federal
 c law still sees the standard election throughout the feedback.
       if(.not.independent) return
-c With state tax omitted, the federal itemized amount is fixed.
-c Keep that election when it exceeds the standard deduction.
-      if(abs(d(6)).eq.27.and.i51.eq.0.and.int(saved49).eq.50) then
-         if(citm(24).gt.c(3)) return
-      endif
       best=c(1)+c(74)
 c A step that keeps the standard deduction keeps the state's own
 c deductions with it, though itemizing would now cost no more.

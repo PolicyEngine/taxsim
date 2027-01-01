@@ -46,10 +46,6 @@ taxsimid,year,state,mstat,page,pwages,gssi,depx,age1,idtl,mtr,opt1,opt1v,opt2,op
 209,2022,49,6,45,50000.01,12000,1,8,2,92,86,1,88,1
 210,2022,49,6,45,49999.995,12000,1,8,2,92,86,1,88,1
 211,2022,49,6,45,49999,12000,1,8,2,92,86,1,88,1
-# 301 Option 49 clears dividends. The cent still reaches equality. 0 / 0 / 0.
-301,2022,49,6,45,49999.99,12000,1,8,2,92,86,1,49,12
-# 302 Clear item 92 on a separate return above the limit. 0 / 0 / 0.
-302,2022,49,6,45,51000,12000,1,8,2,92,86,1,49,92
 # 303 Option 86 leaves $16,000 AGI. WV subtracts the cent of supplied benefits on the trial pass.
 303,2024,49,6,45,16000,48000,1,8,2,92,86,1,52,.01
 # 304 Single, 2022 Pub. 915 Worksheet 1 yields $17,250. Rate 0 / 0 / 0.

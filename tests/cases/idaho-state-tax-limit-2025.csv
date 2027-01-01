@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax
+# Form 40, line 14: take off the state income tax that the federal limit
+# leaves on Schedule A, after property taxes. The limit is 10000 through
+# 2024 and up to 40000 in 2025. What stays is mortgage and property tax.
+# (300000 - 30000 - 4811) x 5.3% = 14055.02, less 155, plus 10.
+1,2025,13,1,40,0,300000,30000,0
+# (300000 - 38000 - 4811) x 5.3% = 13631.02, less 155, plus 10.
+2,2025,13,1,40,0,300000,30000,8000
+3,2025,13,2,40,40,300000,30000,8000
+# At 560000 the federal limit is 22000. Again 38000 stay.
+4,2025,13,1,40,0,560000,30000,8000
+# 2024 stays.
+5,2024,13,1,40,0,300000,30000,8000

@@ -54,6 +54,18 @@ c child care needs a look at for 2024
       return
       end
 
+      subroutine wicouple(d,primary,spouse)
+c Schedule 2 counts each net loss in full. Payroll earnings
+c already include profits, on a different basis from 2023.
+      implicit none
+      double precision d(255),primary,spouse,pse,sse
+c d(17) includes both spouses.
+      pse=d(17)-d(216)+d(211)+d(212)
+      sse=d(216)+d(214)+d(215)
+      if(pse.lt.0d0) primary=max(0d0,d(85)+pse)
+      if(sse.lt.0d0) spouse=max(0d0,d(86)+sse)
+      end
+
       logical function wihage(d)
 c Homestead claims, Wis. Stat. 71.09(7)(r)-(s), then 71.53(2)(c)-(d).
 c Either spouse may claim. Zero means unknown. Use the original
@@ -180,6 +192,7 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67,wihage,wiretlow
+      common/oneage/lone
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
@@ -285,6 +298,9 @@ c Test AGI without TAXSIM's $.001 dividend, which also moves the
 c taxable benefits.
       agitest=fagi-(c(2)-cleanfagi(d,c))
       if(num65.gt.0.and.wiretlow(d,agitest,agimax)) then
+c Only line 17 requires each spouse's own income. Line 16
+c allows $48,000 regardless of which spouse received it.
+         if(lone.gt.0) num65=1
          retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
       endif
 c Unemployment compensation worksheet
@@ -296,7 +312,6 @@ c Unemployment compensation worksheet
       ui=d(82)
 c Schedule SB line 1 is excluded here and on Form 1.
       refund=d(22)
-      if(int(extnd(49)).eq.22) refund=0d0
       excess=max(0d0,fagi-(c(79)+phos+refund))
       excess2=.5d0*excess
       uided=ui-min(excess2,d(82))
@@ -368,9 +383,10 @@ C Tax Calculation
       taxbc=tax
 
 c Married Couple Tax Credit
-      earnw=c(205)
-      earnh=c(206)
-      if(int(d(7)).eq.2) then 
+      if(int(d(7)).eq.2) then
+         earnw=c(205)
+         earnh=c(206)
+         call wicouple(d,earnw,earnh)
          twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
       else
          twocrd=0d0
@@ -445,51 +461,78 @@ c exception with the available inputs. sep comes from d(3).
 c Schedule H, Wis. Stat. 71.52(1e),(6). As in witax77, add
 c disqualified losses back but retain the Schedule SE deduction.
       call hhprofits(d,hd,pse)
-      i49=int(extnd(49))
-      hse=.5d0*c(175)
-c Payroll precedes option 49. Recompute on signed earnings when
-c pay is omitted or the spouse's separate amount can change.
-      if(any(i49.eq.[11,17,85,86,211,212,214,215,216]).or.
-     &   hd(216).ne.0d0) then
-         pay=d
-         if(in(i49,1,255)) pay(i49)=0d0
-         pay(85:86)=hd(85:86)
+c Question 1d uses signed businesses before hhprofits' loss floors.
+      pay=d
+      hc=c
+      earnh=hd(85)+pse+pay(211)+pay(212)
+      earns=hd(86)+hd(216)+pay(214)+pay(215)
+      pscale=abs(hd(85))+abs(pse)+abs(pay(211))+abs(pay(212))
+      sscale=abs(hd(86))+abs(hd(216))+abs(pay(214))+abs(pay(215))
+c Recompute on signed earnings when the spouse's separate
+c amount can change.
+      if(hd(216).ne.0d0) then
          pay(11)=0d0
          pay(17)=0d0
          pay(216)=0d0
          pay(211)=pay(211)+pse
          pay(214)=pay(214)+hd(216)
-         hc=c
          call sstax(pay,hc,law)
-         hse=.5d0*hc(175)
       endif
+      hse=.5d0*hc(175)
+c Deduct each earner's own half of SE tax. Allow for cancellation.
+      errfac=64d0*epsilon(1d0)
+      earnh=earnh-.5d0*hc(209)
+      earns=earns-.5d0*hc(210)
+      ptol=errfac*(pscale+.5d0*abs(hc(209)))
+      stol=errfac*(sscale+.5d0*abs(hc(210)))
 c Option 86 supplies Schedule E in place of its components.
       if(extnd(86).gt.0d0) then
          hd(73:78)=0d0
          hd(79)=max(0d0,c(8))
          hd(213)=0d0
       endif
+c Round cash support and gross Social Security separately on
+c Schedule H line 9. Keep both out of the other income subtotal.
+      extra9=0d0
+      if(extnd(88).gt.0d0) then
+         extra9=wihdollar(hd(41),errfac*abs(hd(41)))
+     &         +wihdollar(hd(91),errfac*abs(hd(91)))
+         hd(41)=0d0
+         hd(91)=0d0
+      endif
 c Include maintenance and taxable adjustments as in 2022.
       hd(70)=hd(70)+hd(18)
       hy=hhincome(hd)-eicdiv()/stflate(d)+max(0d0,hd(21))
      &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
-      if(extnd(88).gt.0d0) hy=wihdollar(hy,
-     &   64d0*epsilon(1d0)*(abs(hy)+abs(hse)))
-      is62=(d(205).ge.62d0).or.(d(206).ge.62d0)
-      iselig=wihage(d).and.(is62.or.c(37).gt.0d0)
+c Neither maintenance nor stockholder income is pay for work.
+      is62=d(205).ge.62d0.or.(d(2).eq.2d0.and.d(206).ge.62d0)
+      iselig=wihage(d).and.(is62.or.earnh.gt.ptol.or.earns.gt.stol)
+      hcrd=0d0
       if(iselig) then
-         propmax=1460 
-c Schedule H line 13 uses net tax on the homestead.
-         ptax=min(propmax,d51+.2*d(160))
-         pos=(aif/aif22(2025))*8060
-         pos=8060
-         tablea=.08785*max(0d0,(hy-500*d(8)-pos))
-         hcrd=max(0d0,.8*(ptax-tablea))
-      else
-         hcrd=0d0
+         propmax=1460d0
+         pos=8060d0
+         htol=errfac*(abs(hy)+abs(hse))
+         if(extnd(88).gt.0d0) then
+            hy=wihdollar(hy,htol)+extra9
+            hcrd=wihtable(law,hy-500*d(8),0d0,d51,d(160),
+     &                    pos,.08785d0,propmax,errfac)
+         else
+c Schedule H lines 12-19. Keep the smooth amount through
+c the minimum and allow for roundoff at zero (71.54(3)).
+            hymod=hy-500*d(8)
+            ptax=min(propmax,d51+.2d0*d(160))
+            tablea=.08785d0*max(0d0,hymod-pos)
+            tableb=ptax-tablea
+            btol=errfac*abs(ptax)
+            if(tablea.gt.0d0) btol=btol+.08785d0*htol
+            if(anint(hymod*100).lt.2468000.and.tableb.gt.btol)
+     &         hcrd=max(10d0,.8d0*tableb)
+         endif
       endif
       gcred=hcrd
       if(law.ge.2025.and.spec67) then
+c Schedule SB line 16 bars the credits from the first pass.
+         credit=0d0
          statax=taxbc
       else
          credref=earncr+hcrd
@@ -609,9 +652,7 @@ c what depends on it: taxable Social Security, medical expenses,
 c gifts and the earned income credit. All are in federal dollars.
       subroutine wischedi(d,c)
       implicit double precision (a-h,o-z)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),v(255)
+      dimension d(255),c(255)
 c Keep the filed return's AGI and benefits for the care credit.
       c(232)=c(2)
       c(233)=c(79)
@@ -622,13 +663,10 @@ c reads the federal payment that was in 225.
       if(c(226).le.0d0) return
 c These are federal rules, so option 79 doesn't move their year.
       lawf=int(d(101))
-      v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
       fagi=c(2)
       c(2)=c(2)-c(226)
       if(c(84).gt.0d0.and.c(227).eq.0d0) then
-         m=int(v(2))
+         m=int(d(2))
          prov=c(2)-c(79)+.5d0*c(84)
          call ssbenefits(lawf,m,c(84),prov,c(203),over,ss,slope)
          c(218)=over
@@ -637,7 +675,7 @@ c These are federal rules, so option 79 doesn't move their year.
       endif
       if(c(69).gt.0d0) c(69)=max(0d0,c(69)+c(2)-fagi)
       base=max(0d0,c(2))
-      edical=max(0d0,sum(v(47:49))-.075d0*base)
+      edical=max(0d0,sum(d(47:49))-.075d0*base)
       c(20)=edical
       c(230)=edical
       call stategifts(d,cash,asset)
@@ -649,7 +687,7 @@ c These are federal rules, so option 79 doesn't move their year.
       endif
       c(23)=cash+asset
 c Self-employment losses count in full against earnings.
-      earny=v(11)+v(17)+v(211)+v(214)+v(212)+v(215)-.5d0*c(175)
+      earny=d(11)+d(17)+d(211)+d(214)+d(212)+d(215)-.5d0*c(175)
       nkids=int(d(225))
       call eiccalc(d,c,lawf,max(0d0,earny),earncr,rtbs,nkids,nkids,
      &             .false.,.true.,1d0,.true.)

@@ -61,7 +61,7 @@ CSV name under `tests/expected`, record IDs and resulting exemptions (`v14`).
 | [2013](https://www.irs.gov/pub/irs-prior/i1040gi--2013.pdf#page=41) | va-worksheet-rounding 2, 6 | 10 | $3,120 |
 | 2015 | me-schedule-2-feedback 11 | 20 | $2,400 |
 | [2017](https://www.irs.gov/pub/irs-prior/i1040gi--2017.pdf#page=41) | mn-itemized-addback 7 | 16 | $2,754 |
-| 2017 | va-itemizer-ties 1051, 1052 | 1 | $3,969 |
+| 2017 | va-itemizer-ties 1051 | 1 | $3,969 |
 
 Maine ID 11 changes only `srate`. Raising AGI from $308,250 to $308,250.01
 starts step 21, reducing the exemption to $2,320. The measured rate hits

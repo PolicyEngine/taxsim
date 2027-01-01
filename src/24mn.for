@@ -2426,12 +2426,16 @@ c A preference item can't be negative.
 c 290.091 subd. 2 limits all 1985-86 interest to the qualified net
 c investment income of former section 55(e)(5), which counts net
 c capital gains and dividends before the exclusion.
-         if(law.le.1986.and.c(26).gt.0d0) then
+c It asks for interest paid, not for a federal Schedule A. The
+c standard trial in tcalc keeps mortgage interest in slot 253.
+         if(law.le.1986) then
+            paid=c(31)
+            if(c(26).le.0d0) paid=max(d(56),d(253))+d(57)
             divs=d(176)+d(177)
             if(divs.le.0d0) divs=d(12)
             allowed=max(0d0,d(14)+max(0d0,divs)+portprop(d,law)
      &                 +max(0d0,d(68)+d(70)+d(18)))
-            altbase=altbase-min(c(31),allowed)
+            altbase=altbase-min(paid,allowed)
          endif
 c Treat deductible public charity gifts as qualifying from 1990.
          if(law.ge.1990.and.c(26).gt.0d0)

@@ -1,0 +1,1 @@
+Arkansas from 2021 now compares tax with standard and itemized deductions for couples filing in two columns. Choosing the larger total deduction could overstate tax because spouses split itemized deductions by income.

@@ -6,7 +6,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       parameter(last=2024,las=1)
       integer sep                                                               
       logical in,mfs,sepcmb
-      logical form,isexe,agevars,depvars,ispuf
+      logical itemize,form,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
       common/xcom/xa(55)
@@ -151,7 +151,7 @@ c Match splitagi's ownership before applying each age limit.
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
-      if(form.and..not.ispuf) cret=cret-.001d0
+      if(form) cret=cret-eicdiv()
 c 30 Del.C. 1106(b)(3): eligible retirement income (interest,
 c dividends, capital gains) counts only for a person age 60 or older;
 c under 60 only pensions, up to $2,000. Joint: 1/2 each (f.1.B).
@@ -236,7 +236,7 @@ c Section 1108(b). The age addition began in 1987 (66 ch. 93).
       if(tage.ge.65d0) stdedh=stdedh+stdx
       if(sage.ge.65d0) stdedw=stdedw+stdx
 c Before 1988, the two limits can sum to less than the joint
-c deduction. Use their sum for the separate itemization test.
+c deduction. Report their sum when separate filing wins.
       stdsep=stdedh+stdedw
 c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
@@ -256,12 +256,17 @@ c PIT-RSA line 5f caps SALT at $10,000 ($5,000 if married filing separately).
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
          if(mrh.eq.1) xitded=min(10000d0/sep,d(51))+d(54)+d(56)
      &                       +c(236)+gifts
+c PIT-RSA line 16 counts other deductions outside the SALT cap.
+         xitded=xitded+d(66)
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
       if(form) xitded=xitded+adjust
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
+c From 1982 use the full gift saved for Delaware even when the
+c federal filer took less.
+          if(in(int(d(101)),1982,1986)) char=giftded(d,c)
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    
@@ -280,7 +285,7 @@ c Section 68(c)(2) protects the investment interest in c(30).
           endif                                                                 
       endif     
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0
+      if(ided.eq.-2.and.law.eq.1999.and.mst.ne.2) xitded=0
       deduc=max(stded,xitded)
 c A taxpayer can elect to use the standard deduction even he uses               
 c itemized deductions in the Federal law.                                       
@@ -307,61 +312,21 @@ c since 1996 only personal exemption credit exists, no exemptions
       endif           
 
       taxinc = max(0.0d0,agi-deduc-exemp) 
-      if(mst.eq.2.and.agi.gt.0) then
-c Prorate itemized expenses on the same positive income basis
-c in both columns. A spouse with a loss gets no deduction.
-         agih=max(0d0,agit-.5d0*off)
-         agiw=max(0d0,agis-.5d0*off)
-         if(xitded.gt.stdsep.and.agih+agiw.gt.0d0) then
-            deduch=xitded*agih/(agih+agiw)
-            deducw=xitded*agiw/(agih+agiw)
-         else
-            deduch=stdedh
-            deducw=stdedw
-         endif
-         taxinh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
-         taxinw=max(0.d0,agis-deducw-.5d0*exemp+exgap)
-      endif
-c Taxable income in whole dollars, each column by itself
       yj=taxinc
-      yh=taxinh
-      yw=taxinw
-      if(form) then
-         yj=wdollar(max(0d0,taxinc-off),d)
-         yh=wdollar(max(0d0,taxinh-.5d0*off),d)
-         yw=wdollar(max(0d0,taxinw-.5d0*off),d)
-      endif
-      stath=1d20
-      statw=1d20
-      if(law.le.1996) then                                                      
-          call look(tab,taxinc,17,n,statax,1.0d00,0.0d0,rt,d)                
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab,taxinh,17,n,stath,1d0,0d0,rth,d)
-            call look(tab,taxinw,17,n,statw,1d0,0d0,rtw,d)
-          endif                                                                 
-      else if(law.eq.1997.or.law.eq.1998) then                                  
-          call look(tab98,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)                
-          if(mst.eq.2.and.agi.gt.0) then                                        
-            call look(tab98,taxinh,7,n,stath,1d0,0d0,rth,d)
-            call look(tab98,taxinw,7,n,statw,1d0,0d0,rtw,d)
-          endif                                                                 
-      else if(law.eq.1999) then                                                 
-           call look(tab99,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)               
-           if(mst.eq.2.and.agi.gt.0) then                                       
-             call look(tab99,taxinh,7,n,stath,1d0,0d0,rth,d)
-             call look(tab99,taxinw,7,n,statw,1d0,0d0,rtw,d)
-           endif                                                                
+      if(form) yj=wdollar(max(0d0,taxinc-off),d)
+c PIT-RES lines 12 and 13 round separately before subtraction.
+      if(form.and.law.ge.2023)
+     &   yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
+      if(law.le.1996) then
+         call look(tab,yj,17,n,statax,1d0,0d0,rt,d)
+      else if(law.le.1998) then
+         call look(tab98,yj,7,n,statax,1d0,0d0,rt,d)
+      else if(law.eq.1999) then
+         call look(tab99,yj,7,n,statax,1d0,0d0,rt,d)
       else
          call delook(d,law,form,yj,statax,rt)
-         if(mst.eq.2.and.agi.gt.0) then
-            call delook(d,law,form,yh,stath,rth)
-            call delook(d,law,form,yw,statw,rtw)
-         endif
       endif
-c combined separate (status 4) is chosen below, after the personal
-c and child care credits, which status 4 limits
       taxbc=statax
-      sepbc=stath+statw
       sepcmb=.false.
 c allocate person exemption credit
       if(law.le.1995) then
@@ -402,25 +367,96 @@ c Compare filing methods after the EITC from 2021.
             eicnon=dnint(rndup(eicnon))
          endif
       endif
-      if(sepbc.lt.1d19) then
-         call desep(yh,yw,stath,statw,gcredt,gcreds,
-     &              int(d(8)),pcrd,care,stats,chcrs,eicnon,
-     &              eicref,sepcap)
+
+      if(mst.eq.2.and.agi.gt.0) then
+c Prorate itemized expenses on the same positive income basis
+c in both columns. A spouse with a loss gets no deduction.
+         agih=max(0d0,agit-.5d0*off)
+         agiw=max(0d0,agis-.5d0*off)
+c Try both common methods after credits. On ties keep the
+c previous choice. Without positive income there is no split.
+         itemize=xitded.gt.stdsep.and.agih+agiw.gt.0d0
+         bestsep=1d20
+         sepcaft=0d0
+         do method=1,2
+            if(method.eq.2.and.agih+agiw.le.0d0) exit
+            if(itemize) then
+               wth=agih
+               wtw=agiw
+c The form divides by its whole-dollar incomes.
+               if(form.and.law.ge.2023) then
+                  wth=wdollar(agih,d)
+                  wtw=wdollar(agiw,d)
+               endif
+               if(wth+wtw.le.0d0) exit
+               deduch=xitded*wth/(wth+wtw)
+               deducw=xitded*wtw/(wth+wtw)
+c Schedule RSA totals whole dollars, and the two columns add to it.
+               if(form.and.law.ge.2023) then
+                  deduch=wdollar(wdollar(xitded,d)*wth/(wth+wtw),d)
+                  deducw=wdollar(xitded,d)-deduch
+               endif
+            else
+               deduch=stdedh
+               deducw=stdedw
+            endif
+            baseh=max(0.d0,agit-deduch-.5d0*exemp-exgap)
+            basew=max(0.d0,agis-deducw-.5d0*exemp+exgap)
+            yh=baseh
+            yw=basew
+            if(form.and.law.ge.2023) then
+               yh=max(0d0,wdollar(agih,d)-wdollar(deduch,d))
+               yw=max(0d0,wdollar(agiw,d)-wdollar(deducw,d))
+            else if(form) then
+               yh=wdollar(max(0d0,baseh-.5d0*off),d)
+               yw=wdollar(max(0d0,basew-.5d0*off),d)
+            endif
+            if(law.le.1996) then
+               call look(tab,yh,17,n,dueh,1d0,0d0,rth,d)
+               call look(tab,yw,17,n,duew,1d0,0d0,rtw,d)
+            else if(law.le.1998) then
+               call look(tab98,yh,7,n,dueh,1d0,0d0,rth,d)
+               call look(tab98,yw,7,n,duew,1d0,0d0,rtw,d)
+            else if(law.eq.1999) then
+               call look(tab99,yh,7,n,dueh,1d0,0d0,rth,d)
+               call look(tab99,yw,7,n,duew,1d0,0d0,rtw,d)
+            else
+               call delook(d,law,form,yh,dueh,rth)
+               call delook(d,law,form,yw,duew,rtw)
+            endif
+            call desep(yh,yw,dueh,duew,gcredt,gcreds,
+     &                 int(d(8)),pcrd,care,stats,chcrs,eicnon,
+     &                 eicref,sepcap)
+            separate=stats-max(eicref,sepcap)
+c Keep the winning columns for the detailed report.
+            if(separate.lt.bestsep.or.
+     &         (separate.eq.bestsep.and.stats.lt.sepcaft)) then
+               bestsep=separate
+               sepcaft=stats
+               bestcap=sepcap
+               bestcare=chcrs
+               bestrt=max(rth,rtw)
+               taxinh=baseh
+               taxinw=basew
+               stath=dueh
+               statw=duew
+            endif
+            itemize=.not.itemize
+         enddo
          due=statax-max(eicref,min(statax,eicnon))
-         separate=stats-max(eicref,sepcap)
-         if(separate.lt.due.or.
-     &      (separate.eq.due.and.stats.lt.statax)) then
-            eicnon=sepcap
+         if(bestsep.lt.due.or.
+     &      (bestsep.eq.due.and.sepcaft.lt.statax)) then
+            eicnon=bestcap
             sepcmb=.true.
             agi=agit+agis
             stded=stdsep
             taxinc=taxinh+taxinw
-            taxbc=sepbc
-            statax=stats
-            chcr=chcrs
+            taxbc=stath+statw
+            statax=sepcaft
+            chcr=bestcare
             gcred=taxbc-statax-chcr
 c Report the higher bracket only if separate filing wins.
-            rt=max(rth,rtw)
+            rt=bestrt
          endif
       endif
 

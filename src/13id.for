@@ -443,6 +443,8 @@ c The federal exemptions at Idaho's own amount in 1979 (ch. 255)
 c and 1988 (ch. 373). Under IRC 151 from 1987, age and blindness
 c no longer count as exemptions, nor does a claimed filer.
       exemp = c(83)
+c IRC 151(d)(5) follows Idaho's law year under option 79.
+      if(law.ge.2018) exemp=0d0
       if(dep87) exemp=d(8)*exem(1987)
       if(law.eq.1979.and.in(iyr,1979,1986))
      &   exemp=c(83)*xmp(1979)/max(1000d0,xmp(iyr))
@@ -694,8 +696,12 @@ c what it leaves on Schedule A after the property taxes.
 c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
-c Keep federal treatment for same-year and projected returns.
-      if(law.le.2024.or.(int(d(101)).ne.law.and.
+c Keep federal treatment for same-year returns and for federal
+c 2025 beside a projected year. law stops at 2025, so an older
+c federal year beside a projected one reaches or passes it.
+      if(law.le.2024.or.(int(d(101)).lt.law.and.
+     &   int(d(101))+int(extnd(79)).ge.law).or.
+     &   (int(d(101)).gt.law.and.
      &   int(d(101))+int(extnd(79)).eq.law)) then
          if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
@@ -716,9 +722,8 @@ c Enhanced deduction for seniors
       endif
       deduc=max(xitded,stded)
 
-c Your Idaho exemption amount should be the same as your                        
-c federal exemption amount                                                      
-      exemp = c(83)
+c All years here have zero personal exemptions (IRC 151(d)(5)).
+      exemp=0d0
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 c 2018+ Qualified business income deduction                                     
@@ -803,10 +808,13 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
             earned=c(211)-.5d0*c(175)
             if(d(2).eq.1d0) earned=earned+d(86)
          endif
-c Option 79 pairs this year with another federal year.
-         if((in(law,2008,2010).or.law.eq.2025).and.
-     &      int(d(101)).ne.law.and.
-     &      int(d(101))+int(extnd(79)).eq.law) earned=idearned(d,law)
+c Option 79 pairs this year with another federal year. A
+c projected year arrives as law 2025.
+         iyr=int(d(101))
+         iyear=iyr+int(extnd(79))
+         if((in(law,2008,2010).or.law.ge.2018).and.iyr.ne.law.and.
+     &      (iyear.eq.law.or.iyr.lt.law.and.iyear.gt.2025))
+     &      earned=idearned(d,law)
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)
@@ -818,13 +826,15 @@ c Earnings of a claimed filer on the federal worksheet of Idaho's
 c year, for a return of another federal year. A positive nonprop is
 c a taxable fellowship. From 1990 half of the self-employment tax
 c comes off. The cap of Social Security tax doesn't matter: such
-c earnings are far over the basic deduction.
+c earnings are far over the basic deduction. The $400 of IRC
+c 1402(b)(2) isn't indexed, but d is in 2025 dollars beside a
+c projected year.
       double precision function idearned(d,law)
       implicit double precision(a-h,o-z)
       dimension d(255)
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       half=0d0
-      if(law.ge.1990.and..9235d0*semp.ge.400d0)
+      if(law.ge.1990.and..9235d0*semp*stflate(d).ge.400d0)
      &   half=.5d0*.153d0*.9235d0*semp
 c P.L. 111-312 and 112-96: 59.6% of 10.4% and half of 2.9%.
       if((law.eq.2011.or.law.eq.2012).and.half.gt.0d0)

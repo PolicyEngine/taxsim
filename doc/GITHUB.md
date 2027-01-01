@@ -33,6 +33,8 @@ git switch -c fix-ny-2026-rates
 # 3. Edit the files in src/  (for example src/33ny.for)
 #    A new external routine also needs a row in tools/units.tsv.
 #    Give its name, a tab and the file it is in. CI fails without it.
+#    "Inputs and options" in README.md covers changes that need a new
+#    input column or option.
 
 # 4. Build and test
 tools/build.sh            # makes build/taxsim

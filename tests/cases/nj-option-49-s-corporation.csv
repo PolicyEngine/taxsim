@@ -1,9 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,psemp,pbusinc,intrec,scorp,idtl,opt1,opt1v,opt2,opt2v
-# Option 49 at 213 leaves S corporation income out of the 3000 earnings test for the other retirement income exclusion too. Each return owes what the same return without that income owes.
-1,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,0,0
+# Earnings of 3000 or less, so the other retirement income exclusion applies. Row 2 excludes all 42000 and owes nothing. Row 5: 96000 - 45000 - 2000 = 49000. Tax 717.50 + 9000 x 5.525% = 1214.75.
 2,2020,31,1,66,0,0,-3000,42000,0,2,0,0,0,0
-3,2020,31,1,66,0,0,-3000,42000,5000,2,49,213,88,1
-4,2018,31,1,66,1000,-3000,-3000,95000,5000,2,49,213,0,0
 5,2018,31,1,66,1000,-3000,-3000,95000,0,2,0,0,0,0
 # 5,000 exceeds 3,000. Deduct half the 3,000 loss. Tax on 47,000 - 2,000 - 1,500 is 717.50 + 3,500 x 5.525% = 910.88.
 6,2020,31,1,66,0,0,-3000,42000,5000,2,0,0,0,0

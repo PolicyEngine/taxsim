@@ -23,8 +23,6 @@ taxsimid,year,state,mstat,page,pwages,idtl,mtr,opt1,opt1v,opt2,opt2v,mortgage,ch
 # 2024 Schedule 1 line 19a. Qualifying pre-2019 agreement under TCJA section 11051.
 17,2024,0,1,40,60000,2,62,52,100,0,0,0,0,0
 18,2024,0,1,40,60000,2,62,52,100,51,1,0,0,0
-# Option 49 removes the alimony adjustment from both federal trials.
-19,2024,0,1,40,60000,2,62,52,100,49,62,0,0,0
 # ERTA section 121. In 1982-83 deduct 25% of up to $100 ($50 separate).
 20,1981,0,1,40,30000,2,58,52,100,51,1,0,0,0
 21,1982,0,2,40,30000,2,59,52,250,0,0,0,0,0

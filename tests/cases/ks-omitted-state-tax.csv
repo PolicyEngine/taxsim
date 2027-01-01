@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,gssi,pensions,idtl,opt1,opt1v
+# The state income tax in the federal deduction comes out for Kansas.
+5,2011,17,2,40,40,538263,40658,0,0,2,0,0
+# 2023 in whole dollars: federal AGI and the Social Security taken off it round apart.
+6,2023,17,2,40,40,0,0,33000.80,17500.49,2,88,1
+7,2023,17,2,40,40,0,0,0,17500.49,2,88,1

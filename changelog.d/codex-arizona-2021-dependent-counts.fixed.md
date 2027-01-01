@@ -1,0 +1,1 @@
+Arizona: With counts alone in 2021, treating ages 13–16 as 17 understated the dependent credit and could reduce the families rebate. TAXSIM now treats dep17 as under 17. Supply individual ages for a 17-year-old.

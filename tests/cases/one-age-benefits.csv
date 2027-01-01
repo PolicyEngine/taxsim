@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,idtl
+# DE PIT-RES. The 23000 of taxable benefits split equally and
+# cancel in each column. Each spouse deducts 3250 + 2500.
+# .048*(18250 + 11250) - 2*219 - 4*110 = 538.0000.
+8,2025,8,2,70,70,24000,17000,0,46000,2
+9,2025,8,2,70,0,24000,17000,0,46000,2
+# Under 60 only the owner excludes 2000. Tax on 104750 and 16750
+# is .066*104750 - 1016.50 + .048*16750 - 219 - 220 = 6262.0000.
+10,2025,8,2,50,0,40000,20000,70000,0,2
+# WI Schedule SB: federal AGI 29000 is below 30000. Subtract
+# 5000 per recipient. State AGI 24000 or 19000, both below 24490.
+11,2024,50,2,65,0,12000,5000,12000,0,2
+12,2024,50,2,65,65,12000,5000,12000,0,2

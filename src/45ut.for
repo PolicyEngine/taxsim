@@ -43,19 +43,14 @@ c option 79 selects a different year for the Utah instructions.
       double precision function utline14(d,c,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       utline14=0d0
-      i49=int(extnd(49))
-c A sales tax election or an omitted payment leaves line 14 blank.
-      if(c(208).gt.0d0.or.i49.eq.50.or.d(50).le.0d0) return
+c A sales tax election or no payment leaves line 14 blank.
+      if(c(208).gt.0d0.or.d(50).le.0d0) return
 
       if(d(101).ge.2018d0) then
-c Schedule A lines 5b and 5c after the federal option 49 omission.
+c Schedule A lines 5b and 5c.
          realty=d(51)
          personal=d(54)
-         if(i49.eq.51) realty=0d0
-         if(i49.eq.54) personal=0d0
 c The federal year can supply a higher sales tax than the state
 c pass. Check line 5d, allowing for separate scaling in statax.
          total=realty+d(50)+personal
@@ -104,12 +99,14 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
       subroutine uttax77(d,c,statax,law)                                  
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
+      common/oneage/lone
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension share(2),ssben(2)
       dimension d(255),c(255),aif92(1991:2007)                          
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
@@ -255,6 +252,10 @@ c https://le.utah.gov/~2005/bills/hbillenr/HB0102.pdf#page=23
          nold = int(d(9))                                                    
          divren = d(12)+d(14)+d(73)                                    
          retinc = d(20)+d(72)+c(79)+divren*min(1.0d0,d(9))        
+c Under 65 only the recipient has the pension. Both may have
+c taxable Social Security. The age deduction stays per person.
+         cap=pnsion(law,1)
+         own=min(cap,d(20)+d(72)+c(79)/2)+min(cap,c(79)/2)
          if(law.ge.1988) then                                                   
             if(mst.eq.1.or.mst.eq.5) then                                       
                phase = 25000.d0                                                 
@@ -268,6 +269,8 @@ c they are eligible for retirement income deduction only if they have
 c qualifying income                                                             
                quainc = min(retinc,pnsion(law,1))                               
                retded = max(0.0d0,-.5*ret + filers*quainc)
+               if(lone.gt.0.and.d(20)+d(72).gt.0d0)
+     &            retded=max(0d0,own-.5d0*ret)
             else if(nold.eq.1) then                                             
                retded = max(0.0d0,-.5*ret + pnsion(law,2))                      
             else if(nold.eq.2) then                                             
@@ -283,6 +286,7 @@ c qualifying income
      &       divren*min(1.0d0,d(9))                                          
             if(nold.eq.0) then                                                  
                retded=twn(retinc,0.0d0,filers*pnsion(law,1))
+               if(lone.gt.0.and.d(20)+d(72).gt.0d0) retded=own
             else if(nold.eq.1) then                                             
                retded=twn(retinc,0.0d0,pnsion(law,2)+(filers-1)
      &          *pnsion(law,1))                                                 
@@ -381,19 +385,45 @@ c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
          rt = .05d0                                                             
          if(law.ge.2018) rt = rate(law)                                         
          statax = rt * taxinc                                                   
+c TC-40 line 21: no Utah tax when the federal AGI isn't over the
+c federal standard deduction and, through 2017, the exemptions.
+         if(wcent(cleanfagi(d,c),d).le.
+     &      wcent(utexempt(d,c,law),d)) statax=0d0
          taxbc=statax
          credtx=utcredit(d,c,law,exemp,taxinc)
 
 c Retirement credit
-         ibyr1=99999
-         ibyr2=99999
-         if(d(205).gt.0) ibyr1=law-d(205)
-         if(d(206).gt.0) ibyr1=law-d(206)
+c Utah Code 59-10-1019, TC-40C parts 2-4. Born by 1952.
+c Split shared income between eligible filers before each cap.
+         if(law.le.2016) then
+            retinc=d(20)+d(72)
+            call penalloc(d,retinc,law-1952,share(1),share(2))
+c Retirement benefits of Social Security start at 62.
+            call benalloc(d,c(79),62,ssben(1),ssben(2))
+            do i=1,2
+               if(d(204+i).ge.62) share(i)=share(i)+ssben(i)
+            enddo
+c The input doesn't say who gets a pension or benefits. If one
+c spouse is 65 or older and the other isn't, they are the older's.
+            if(max(d(205),d(206)).ge.65d0.and.
+     &         min(d(205),d(206)).lt.65d0) then
+               do i=1,2
+                  if(d(204+i).lt.65d0) share(i)=0d0
+               enddo
+            endif
+         endif
+         crdmax=0d0
+         do i=1,merge(2,1,mst.eq.2)
+            age=d(204+i)
+            if(law-age.gt.1952) cycle
+            if(age.ge.65) then
+               crdmax=crdmax+450d0
+            else if(law.le.2016) then
+               crdmax=crdmax+min(288d0,.06d0*max(0d0,share(i)))
+            endif
+         enddo
          retcrd = 0.d0
-         if(ibyr1.le.1952.or.ibyr2.le.1952) then
-           crdmax=0
-           if(c(205).le.0) crdmax=450
-           if(c(206).le.0) crdmax=crdmax+450           
+         if(crdmax.gt.0d0) then
            if(mst.eq.1) then                                                    
               phase = 25000.d0                                                  
            else                                                                 
@@ -444,6 +474,59 @@ c Child Tax Credit
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       
+c Qualified Exempt Taxpayer Worksheet, TC-40 line 21, from 2008. A
+c filer whose federal AGI isn't over this amount owes no Utah tax.
+c https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=9
+      double precision function utexempt(d,c,law)
+      implicit double precision (a-h,o-z)
+      integer sep
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common /data51/ d51
+c The federal amount for age or blindness of an unmarried filer.
+      double precision ageadd(1987:2025)
+      data ageadd/3*750,800,850,2*900,2*950,2*1000,2*1050,2*1100,
+     &   2*1150,1200,2*1250,1300,1350,2*1400,2*1450,1500,4*1550,
+     &   1600,2*1650,1700,1750,1850,1950,2000/
+      mst=int(d(2))
+      iyr=int(d(101))
+      sep=1
+      if(mst.eq.3.or.mst.eq.6) sep=2
+c The federal standard deduction without the part for age or
+c blindness.
+      nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
+      utexempt=zbrack(nf,law)/sep
+c "If your standard deduction was limited, enter the amount
+c allowed on your federal return": IRC 63(c)(5), a filer whom
+c somebody else claims. It is the federal year's (option 79).
+c zbrack begins in 1987. Beside an earlier federal year (option 79)
+c the full amount stays, though dependents had other limits then.
+      if(d(105).gt.0d0.and.iyr.ge.1987) then
+         old=d(9)+d(10)
+         allowed=c(177)-ageadd(min(iyr,2025))*old
+c Federal 2008 and 2009 add property tax to the standard deduction.
+         if(iyr.eq.2008.or.iyr.eq.2009)
+     &      allowed=allowed-min(max(0d0,d51),max(1d0,d(7))*500d0)
+c Federal 1987 has the full amount of 1988 for the old or blind.
+         ifull=iyr
+         if(iyr.eq.1987.and.old.gt.0d0) ifull=1988
+         if(allowed.lt.zbrack(nf,ifull)/sep) utexempt=allowed
+      endif
+c Separate filer whose spouse itemizes.
+      if(sep.eq.2.and.int(extnd(51)).eq.2) utexempt=0d0
+c Line 3 from 2025: the deduction for seniors, federal Schedule
+c 1-A, line 37. Federal years before 2025 have none (option 79).
+      if(law.ge.2025) utexempt=utexempt+c(221)
+c Through 2017 the worksheet adds the federal personal exemptions.
+c A filer whom somebody else claims has none (d(7) is zero), and
+c from 2005 none for children either (IRC 152(b)(1)).
+      if(law.le.2017) then
+         ndep=int(d(8))
+         if(d(105).gt.0d0.and.iyr.ge.2005) ndep=0
+         utexempt=utexempt+(d(7)+ndep)*exem(law)
+      endif
+      end
+
       subroutine uttax21(d,c,statax,law)                                  
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
@@ -455,22 +538,12 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)
       dimension xmp(2021:last),rate(2021:last)
-      dimension msi(7),ylow(3,2021:last)
 c "social security credit worksheet" single/30000
       dimension aif21(2021:last)
       data aif21/1d0,1.24d0,1.5d0,1.5d0,1.8d0/         
-      data msi/1,2,2,3,1,2,3/
       data xmp/
      1 1750.d0,1802.d0,1941d0,2046d0,las*2111d0/                                    
       data rate/.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-
-c Qualified Exempt Taxpayer Worksheet
-      data ylow/
-     1 12500,25100,18800,
-     2 12950,25900,19400, 
-     3 13850,27700,20800,                                             
-     4 14600, 29200,21923, 
-     5 las*15750,las*31500,las*23625/
 
       rt=0.                                                                     
       retded=0.
@@ -492,12 +565,21 @@ c Algorithm mirors structure on actual tax form
 
 c Exemptions                                                                    
       exemp  = d(8)*xmp(law)                                              
+c TC-40 line 2c, from 2023: a dependent born in the year counts
+c twice. An age between 0 and 1 is a child born in the year.
+      if(law.ge.2023) exemp=exemp+xmp(law)*
+     &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
-      if(agi.lt.ylow(msi(mst),law)/sep) then 
+c Compare whole cents, without the $.001 that the CLI adds to
+c dividends.
+      if(wcent(cleanfagi(d,c),d).le.
+     &   wcent(utexempt(d,c,law),d)) then
          statax=0.d0
          return
       endif
-      taxinc = max(0.0d0,agi-d(22))                                       
+c Use unrounded income without the CLI dividend for both tax
+c and the taxpayer credit.
+      taxinc = max(0.0d0,cleanfagi(d,c)-d(22))
       rt = rate(law)                                         
       statax = rt * taxinc                                                   
       taxbc=statax
@@ -532,6 +614,8 @@ c Why does taxact not include this credit?
          x07 = c(79) * rate(law)
          x08 = aif*50000.d0 / sep
          if(mst.eq.1) x08 = aif*30000.d0
+c TC-40 for 2022, Social Security credit worksheet, line 8d.
+         if(mst.eq.1.and.law.eq.2022) x08 = 37000.d0
          x09 = max(0.d0,x06-x08)
          x10 = x09 * 0.025d0
          ssbcrd = max(0.d0,x07-x10)

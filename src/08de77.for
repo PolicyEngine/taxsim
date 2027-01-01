@@ -314,6 +314,9 @@ c since 1996 only personal exemption credit exists, no exemptions
       taxinc = max(0.0d0,agi-deduc-exemp) 
       yj=taxinc
       if(form) yj=wdollar(max(0d0,taxinc-off),d)
+c PIT-RES lines 12 and 13 round separately before subtraction.
+      if(form.and.law.ge.2023)
+     &   yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
       if(law.le.1996) then
          call look(tab,yj,17,n,statax,1d0,0d0,rt,d)
       else if(law.le.1998) then
@@ -387,6 +390,11 @@ c The form divides by its whole-dollar incomes.
                if(wth+wtw.le.0d0) exit
                deduch=xitded*wth/(wth+wtw)
                deducw=xitded*wtw/(wth+wtw)
+c Schedule RSA totals whole dollars, and the two columns add to it.
+               if(form.and.law.ge.2023) then
+                  deduch=wdollar(wdollar(xitded,d)*wth/(wth+wtw),d)
+                  deducw=wdollar(xitded,d)-deduch
+               endif
             else
                deduch=stdedh
                deducw=stdedw
@@ -396,7 +404,6 @@ c The form divides by its whole-dollar incomes.
             yh=baseh
             yw=basew
             if(form.and.law.ge.2023) then
-c PIT-RES lines 12 and 13 round separately before subtraction.
                yh=max(0d0,wdollar(agih,d)-wdollar(deduch,d))
                yw=max(0d0,wdollar(agiw,d)-wdollar(deducw,d))
             else if(form) then

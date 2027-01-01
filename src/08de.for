@@ -168,7 +168,8 @@ c Taxable Income
 
 c Tax
       yj=taxinc
-      if(form) yj=wdollar(max(0d0,taxinc-off),d)
+c PIT-RES lines 12 and 13 round separately before subtraction.
+      if(form) yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
       call delook(d,law,form,yj,sjntbc,rt)
 
 c Personal Exemption Credit (part 1)
@@ -221,6 +222,11 @@ c The form divides by its whole-dollar incomes.
                if(wth+wtw.le.0d0) exit
                dh=xitded*wth/(wth+wtw)
                dw=xitded*wtw/(wth+wtw)
+c Schedule RSA totals whole dollars, and the two columns add to it.
+               if(form) then
+                  dh=wdollar(wdollar(xitded,d)*wth/(wth+wtw),d)
+                  dw=wdollar(xitded,d)-dh
+               endif
             else
                dh=3250
                dw=3250
@@ -232,7 +238,6 @@ c The form divides by its whole-dollar incomes.
             yh=baseh
             yw=basew
             if(form) then
-c PIT-RES lines 12 and 13 round separately before subtraction.
                yh=max(0d0,wdollar(agih,d)-wdollar(dh,d))
                yw=max(0d0,wdollar(agiw,d)-wdollar(dw,d))
             endif

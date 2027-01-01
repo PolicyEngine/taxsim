@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,mortgage,proptax,gssi,pensions,opt1,opt1v,idtl
+# Federal 2018 on beside older D.C. and Maryland law. These filers deduct
+# sales tax, not income tax, so the state takes nothing out.
+# Maryland 1990: 90000 - 71123.43 - 4400 = 14476.57.
+# 90 + .05 * 11476.57 = 663.83.
+1,2023,21,2,40,40,2,90000,70000,0,0,0,79,-33,2
+2,2023,21,1,40,0,0,60000,45000,0,0,0,79,-33,2
+# The same couple with Maryland law of 1991 already kept the sales tax.
+3,2023,21,2,40,40,2,90000,70000,0,0,0,79,-32,2
+# D.C. 1980 and Maryland 1986.
+4,2022,9,2,40,45,1,82249.11,69486.45,3720.87,0,0,79,-42,2
+5,2018,21,2,45,45,7,582780.52,569347.76,2000,0,0,79,-32,2

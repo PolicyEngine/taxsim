@@ -913,9 +913,12 @@ c Itemized Deductions
       if(law.le.1990) then                                                 
          taxpaid=d(50)
          if(d(101).ge.2018) then
-c Give property tax first use of the federal Schedule A limit.
+c Give property tax first use of the federal Schedule A limit. Only
+c income tax comes out (10-218(b)(3)); c(208) is the sales tax that
+c some deduct in its place.
             proptx=d(51)+d(54)
-            taxpaid=max(0d0,c(215)-proptx)
+            taxpaid=0d0
+            if(c(208).eq.0d0) taxpaid=max(0d0,c(215)-proptx)
          endif
          xitded=max(c(30)-taxpaid,c(3))
       elseif(in(law,1991,2017)) then

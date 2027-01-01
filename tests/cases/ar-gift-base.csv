@@ -5,7 +5,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,pensions,ltcg,charcash,charprop,
 # 2: Count 4000 once. 480 + .06*(15380-15000) - 17*20 = 162.80.
 2,1979,4,2,66,40,13,19380,0,0,4000,0,2,79,14,0,0
 # 3-4: 20000 - 3451.16 = 16548.84. 480 + .06*1548.84 - 120
-# = 452.93 after federal itemizing is canceled in either year.
+# = 452.93. No federal tax is due in either year.
 3,1979,4,5,40,0,4,0,0,20000,3451.16,0,2,79,11,0,0
 4,1982,4,5,40,0,4,0,0,20000,3451.16,0,2,79,8,0,0
 # 5-9: At 11000 cash, tax is 260 as in row 1. A dollar below

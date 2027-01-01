@@ -1,0 +1,1 @@
+With option 88, Vermont (2021–2025), Missouri (2018–2025) and D.C. (from 2021) now round Social Security benefits before calculating the taxable share on whole-dollar federal income lines. Using cents could raise or lower Vermont tax near $150,000. Missouri and D.C. subtract the same taxable share they include.

@@ -1,0 +1,1 @@
+For 2013–2015 and from 2022, Oklahoma now counts the refundable state earned income credit in household income for property tax relief. Older homeowners who received it could get too much relief or qualify above the $12,000 limit.

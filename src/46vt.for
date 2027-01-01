@@ -440,8 +440,9 @@ c tests the whole dollars on IN-111 line 1.
          vtfagi=cleanfagi(d,c)
          vtagi=wcent(vtfagi,d)
       endif
-      if((in(law,2015,2017).or.law.eq.2021).and.int(extnd(88)).gt.0)
+      if(in(law,2015,2017).and.int(extnd(88)).gt.0)
      &   vtagi=wdollar(vtfagi,d)
+      if(law.eq.2021.and.int(extnd(88)).eq.1) vtagi=vtline1(d,c)
       if(vtagi.gt.150000d0) then
 c Only the test uses rounded income.
          vtmin=.03d0*c(2)
@@ -855,7 +856,7 @@ c whole dollars under option 88.
       vtfagi=cleanfagi(d,c)
       vtagi=wcent(vtfagi,d)
       if(int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79)).le.2025)
-     &   vtagi=wdollar(vtfagi,d)
+     &   vtagi=vtline1(d,c)
       if(vtagi.gt.wcent(150000d0,d)) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
@@ -965,4 +966,15 @@ c AMT is separate from tax before credits even in 2000.
       if(law.ge.1988) vtbase=c(52)
       vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
       vtbase=max(0d0,vtbase)
+      end
+
+c Form IN-111 line 1 in whole dollars. Form 1040 rounds each line
+c before it adds them, so several incomes can round apart.
+      double precision function vtline1(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      fagi=cleanfagi(d,c)
+      ss=c(79)
+      vtline1=fagiround(d,c,fagi,ss)
+      vtline1=fedlines(d,c,fagi,ss,agimill(int(d(101))))
       end

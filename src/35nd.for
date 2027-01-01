@@ -16,7 +16,6 @@
       common/times/zitem,ptax,txrate,h                                          
       dimension d(255),c(255)                                           
       dimension tab77(2,7), tab79(2,6), tab83(2,8), tab87(2,8)                  
-      dimension tab01s(2,5), tab01h(2,5), tab01m(2,5)                           
       dimension tab09(2,5)                                                      
       dimension tab09s(4), tab09h(4), tab09m(4)                                 
       dimension tab10s(4), tab10h(4), tab10m(4)                                 
@@ -28,7 +27,7 @@
       dimension tab14s(4), tab14h(4), tab14m(4)                                 
       dimension tab15(2,5),tab15t(4,3,2015:2022),tab15s(2,5)
       dimension fedby(255,-1:3),shares(-1:3)
-      dimension xmp(1977:1986), alt(1981:2000),aif(2001:2008)                   
+      dimension xmp(1977:1986), alt(1981:2000)
       dimension crmax(2007:last),earmax(2007:last),timax(2007:last),            
      &ded(2007:last)                                                            
       double precision medexp                    
@@ -55,15 +54,11 @@ c for crmax earmax timax and ded
      8   12000d0, 12200d0,  12400d0,  12550d0, 12950d0,
      3   13850d0, 14600d0,  15750d0/
 
-      data aif/                                                                 
-     &       1.0d0, 1.033d0, 1.05d0, 1.073d0, 1.098d0, 1.133d0,                 
-     &     1.177d0, 1.203d0/                                                    
-c ND-1 schedules, 2001-06 p. 30, 2007-08 p. 32. The printed
-c tables use the year's actual limits in place of aif.
+c ND-1 schedules, 2001-06 p. 30, 2007-08 p. 32.
+c NDCC 57-38-30.3(2)(h) indexes and rounds each limit.
 c First three limits for single, head and joint (halve for MFS).
       dimension tab01(2,5),br01(3,3,2001:2008)
-c The fourth head-of-household limit follows the federal
-c schedule in bloc01.for through bloc08.for.
+c The fourth limit is common except for separate returns.
       dimension top01(2001:2008)
       data top01/297350,307050,311950,319100,
      &           326450,336550,349700,357700/
@@ -93,15 +88,8 @@ c schedule in bloc01.for through bloc08.for.
      &    3000.0d0, 2.67d0 ,  5000.0d0,  4.0d0,  8000.0d0, 5.33d0,              
      &   15000.0d0, 6.67d0 , 25000.0d0,  8.0d0, 35000.0d0, 9.33d0,              
      &   50000.0d0,10.67d0 ,     1.e20, 12.0d0/                                 
-      data tab01s/                                                              
-     &   27050.0d0, 2.1d0  ,  65550.0d0, 3.92d0, 136750.0d0, 4.34d0,            
-     &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
-      data tab01h/                                                              
-     &   36250.0d0, 2.1d0  ,  93650.0d0, 3.92d0, 151650.0d0, 4.34d0,            
-     &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
-      data tab01m/                                                              
-     &   45200.0d0, 2.1d0  , 109250.0d0, 3.92d0, 166500.0d0, 4.34d0,            
-     &  297350.0d0, 5.04d0 ,      1.e20, 5.54d0/                                
+      data tab01/0d0,2.1d0,0d0,3.92d0,0d0,4.34d0,0d0,5.04d0,
+     &           1d20,5.54d0/
 c 2009-2010                                                                     
       data tab09/0.d0,1.84d0,0.d0,3.44d0,0.d0,3.81d0,0.d0,4.42d0,               
      & 1.e20, 4.86d0/                                                           
@@ -364,30 +352,14 @@ c income as it is.
            usetab=y.lt.100000d0
            if(usetab.or.printhead) taxinc=y
         endif
-        if(law.le.2008.and.(usetab.or.printhead)) then
+        if(law.le.2008) then
            m=3
            if(mst.eq.1) m=1
            if(mst.eq.4.or.mst.eq.7) m=2
-           tab01=tab01s
            tab01(1,1:3)=br01(:,m,law)/sep
-           if(printhead) tab01(1,4)=top01(law)
+           tab01(1,4)=top01(law)/sep
            call look(tab01,taxinc,5,n,statax,1d0,0d0,rt,d)
            if(usetab) tabletax=ndtable(tab01,taxinc,law,mst)
-        else if(law.le.2008) then
-c 2001-8                                                                        
-         if(mst.eq.1) then                                                      
-           call look(tab01s,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
-         else if(mst.eq.4.or.mst.eq.7) then                                     
-           call look(tab01h,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
-         else                                                                   
-         if(mst.eq.2.or.mst.eq.5)
-     &     call look(tab01m,taxinc,5,n,statax,aif(law),0.0d0,rt,d)           
-          if(mst.eq.3.or.mst.eq.6) then                                         
-            taxy = taxinc*2                                                            
-            call look(tab01m,taxy,5,n,stax,aif(law),0.0d0,rt,d)              
-            statax = stax/2                                                            
-          endif                                                                        
-         endif                                                                  
         else if(law.ge.2009.and.law.le.2010) then                               
 c 2009-10                                                                       
          if(law.eq.2009) then                                                   
@@ -583,8 +555,11 @@ c sstax floors at zero, leaving positive earnings unchanged.
           emin=min(tqual,squal)
           if(testti.gt.timax(law).and.testq.gt.earmax(law)) then
              taxin3=max(0d0,emin-ded(law))
-             if(law.le.2008)                                                    
-     &  call look(tab01s,taxin3,5,n,tax3,aif(law),0.0d0,rt3,d)               
+             if(law.le.2008) then
+c Both single schedules share the joint schedule's fourth limit.
+                tab01(1,1:3)=br01(:,1,law)
+                call look(tab01,taxin3,5,n,tax3,1d0,0d0,rt3,d)
+             endif
              if(law.eq.2009.or.law.eq.2010)                                     
      &  call look(tab09,taxin3,5,n,tax3,1.0d0,0.0d0,rt3,d)                   
              if(law.eq.2011.or.law.eq.2012)                                     
@@ -600,7 +575,7 @@ c ND-1 marriage penalty credit lines 7 and 9 both use single rates.
              endif
              taxin4 = max(taxinc-taxin3,0.0d0) 
              if(law.le.2008)                                                    
-     &  call look(tab01s,taxin4,5,n,tax4,aif(law),0.0d0,rt4,d)               
+     &  call look(tab01,taxin4,5,n,tax4,1d0,0d0,rt4,d)
              if(law.eq.2009.or.law.eq.2010)                                     
      &  call look(tab09,taxin4,5,n,tax4,1.0d0,0.0d0,rt4,d)                   
              if(law.eq.2011.or.law.eq.2012)                                     

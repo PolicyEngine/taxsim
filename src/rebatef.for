@@ -31,6 +31,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical replay
       common/gareplay/band,replay
+      logical screplay
+      common/screbate/screplay
       common/mtrstep/fdiff,mtr
       logical keepstd
       logical, save :: basestd=.false.
@@ -43,6 +45,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/comexe/isexe,agevars,depvars,ispuf
 
       paid=0d0
+      screplay=.false.
       replay=.false.
       bytrial=.false.
       asmain=.false.
@@ -165,7 +168,9 @@ c The state year shift has already selected the payment year.
          extnd(21)=0d0
          extnd(27)=1d0
          extnd(79)=0d0
+         screplay=.true.
          call tcalc2(q,2021,0d0)
+         screplay=.false.
          paid=s(14)
          extnd=saved
          return

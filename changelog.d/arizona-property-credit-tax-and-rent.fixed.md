@@ -1,0 +1,1 @@
+From 1977 onward, eligible Arizona seniors who paid both property tax and rent in the same year can receive a larger property tax credit. TAXSIM now adds property tax and 15% of rent before applying the income-based limit. It previously counted only the larger amount.

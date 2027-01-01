@@ -40,7 +40,6 @@ c other values unchanged
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
       logical itemize
-      logical, save :: sole=.false.
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       common/oneage/lone
@@ -164,9 +163,9 @@ c Remove the marker from both gross and taxable dividends.
         restored=divexc(d,c,int(d(101)))-grossmill+bump
         agi=agi+max(0.0d0,c(5)-c(6))+
      &   max(0.0d0,restored)+(d(82)-c(78))
-c Separate incomes have no federal two-earner deduction.
-        agi=agi+c(32)
       endif                                                                     
+c Separate incomes have no federal two-earner deduction.
+      if(law.le.1988) agi=agi+c(32)
       if(law.ge.1989) then                                                      
         agi=agi-d(22)                                                        
 c        agi=max(0.0d0,agi-min(d(20)+d(72),0.0d0,d(9)*2000.))          
@@ -216,7 +215,7 @@ c in slot 17 includes the spouse's share in 216.
          spouse=d(86)+d(216)+d(214)+d(215)
 c Exclude both interest shares before a loss limits income.
          if(law.eq.1980.or.law.eq.1981) agi=ag
-c Split only the balance with no identified owner.
+c Split the rest in half.
          yh=min(agi,max(own,spouse)+(agi-own-spouse)/2d0)
          yw = agi - yh                                                          
 c  interest exclusion                                                           
@@ -225,14 +224,6 @@ c  interest exclusion
             yw=max(0.0d0,yw-savint)
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
-          xh=.5*xitded                                                          
-          xw=.5*xitded                                                          
-c A marginal wage probe does not change who paid the expenses.
-          if(fdiff.eq.0d0) sole=.not.overcent(yw,0d0)
-          if(sole) then
-             xh=xitded
-             xw=0d0
-          endif
           eh=xmp2(law)                                                          
           ew=xmp(law)                                                           
           if(d(9).gt.1) then                                                 
@@ -260,6 +251,10 @@ c  also divided dependent exemptions
           cw=d(8)-ch                                                         
           eh=eh+((oh+bh)*xmp(law))+(ch*xmpc(law))                               
           ew=ew+((ow+bw)*xmp(law))+(cw*xmpc(law))                               
+c Each spouse pays half of the expenses, but no more than the
+c income that the exemption leaves. The other pays the rest.
+          xw=min(.5d0*xitded,max(0d0,yw-ew))
+          xh=xitded-xw
           if(law.le.1979) then                                                  
             sth=min(.1*yh,500.0d0)                                              
             stw=min(.1*yw,500.0d0)                                              

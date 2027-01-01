@@ -18,3 +18,19 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,intrec,otherprop,m
 # 7. Forcing the federal standard deduction also leaves the
 # $3000 state deduction intact in 1978. Same $900 as row 6.
 7,1978,34,2,40,40,0,20000,0,0,0,0,3000,51,1,85,2
+# 8-10. Half of the expenses each, but no more than the exemption
+# leaves of the spouse's income. 30000-12000-1100 leaves 16900, and
+# 480 + 7% of 6900 = 963, also if the spouse has a cent of wages or
+# of interest.
+8,1985,34,2,40,40,30000,0,0,0,0,0,12000,0,0,85,2
+9,1985,34,2,40,40,30000,0.01,0,0,0,0,12000,0,0,85,2
+10,1985,34,2,40,40,30000,0,0,0,0.01,0,12000,0,0,85,2
+# 11. $200 of interest, half of it hers: 30100-12000-1100 = 17000,
+# and 480 + 490 = 970.
+11,1985,34,2,40,40,0,0,30000,0,200,0,12000,0,0,85,2
+# 12. She earns 10000: half each, 6000. 30000-6000-1100 = 22900 pays
+# 1383, and 10000-6000-2100 = 1900 pays 57.
+12,1985,34,2,40,40,30000,10000,0,0,0,0,12000,0,0,85,2
+# 13. North Carolina 1988 beside federal 1985 adds the two-earner
+# deduction back: 28350 pays 1764.50 and 17350 pays 994.50.
+13,1985,34,2,40,40,30000,20000,0,0,0,0,0,79,3,85,2

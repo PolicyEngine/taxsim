@@ -1,0 +1,1 @@
+Delaware with option 79 now counts only unemployment pay included in federal income. Under 2021 law, nonjoint filers could subtract excluded pay twice and pay too little tax. Under 2009 law, assigning excluded pay to one spouse could make a couple's tax too high or too low.

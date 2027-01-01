@@ -1843,7 +1843,26 @@ c years before 1987 (option 79) don't set c(255).
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income.
           nkids=int(eicrow(225))
-          if(law.eq.2020) then
+          if(tablemode.and.law.eq.2020.and.d(101).eq.2020d0
+     &       .and.extnd(79).eq.0d0.and.c(226).eq.0d0
+     &       .and.fedagi.eq.c(2)) then
+c IT-215 copies the federal credit when line 19a is unchanged.
+            eitc=c(59)
+          else if(tablemode) then
+c Use Worksheet B earnings and whole-dollar AGI. In 2020
+c IT-201 line 19a includes UI, gift and Form 461 adjustments.
+            off=agimill(int(d(101)))
+            base=fagibase(d,c,1d0)
+            benefit=c(79)+(base-(c(2)-off))
+            call formlines(d,c,base,benefit,off,1d0,adj,ein,.true.)
+            if(law.eq.2020) adj=agi215
+            eicdata=c
+c eiccalc removes the dividend marker from its AGI input.
+            eicdata(2)=adj+off
+            call eiccalc(eicrow,eicdata,law,ein,eitc,rtbs,nkids,
+     &                   nkids,.false.,.false.,1d0,.true.)
+            if(law.eq.2020.and.eiclimit(d,c).gt.3650d0) eitc=0d0
+          else if(law.eq.2020) then
 c Line 19a may differ from federal AGI, which eiccount reads.
 c Give eiccount's worker a private copy of the credit inputs.
             eicdata=c
@@ -1915,6 +1934,7 @@ c federal amount for a capped loss or earlier option 79 law.
      &       gain=ny215sum(dbasis([68,70,18]),3)
           disqy=dbasis(12)-eicdiv()+dbasis(14)+max(0d0,gain)
      &         +max(0d0,passive)
+          if(tablemode) disqy=eiclimit(dbasis,c)
           if(disqy-3650d0.gt.64d0*spacing(3650d0)) eitc=0d0
         endif
         earncr = max(0.0d0,earate(law)*eitc-min(hcred,max(0d0,taxbc)))

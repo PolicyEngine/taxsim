@@ -1,0 +1,1 @@
+New York 2020–2021 with option 88 now uses whole-dollar income lines for the earned income credit. Filers near a table boundary could get too much or too little, and cents above the investment income limit could cost them the entire credit.

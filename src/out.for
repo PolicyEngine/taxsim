@@ -355,10 +355,10 @@ c Law79 also reports the difference from its analytical total.
             write(*,*) 'Credit limits can make components overlap.'
          endif
          if(specitem) then 
-            write(*,*)' This taxpayer benefits from itemizing'
-            write(*,*)' on the Federal return even though they'
-            write(*,*)' have little to itemize. It saves them '
-            write(*,*)' state tax.' 
+            write(*,*)' This taxpayer takes the standard deduction'
+            write(*,*)' on the Federal return, although itemizing'
+            write(*,*)' would lower Federal tax. It saves them'
+            write(*,*)' more state tax.'
          endif
       elseif(idtl.eq.6) then 
          if(data(6).eq.1d0) write(*,'(18a8)') lab3

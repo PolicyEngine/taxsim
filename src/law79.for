@@ -71,7 +71,6 @@ c
       div = d(176)+d(177)
       if(div.le.0.d0) div = d(12)
 c Remove the CLI offset before the exclusion on every pass.
-c Option 49 can already have removed dividends entirely.
       if(.not.ispuf.and.div.gt.0.d0) div = div-.001d0
       if(lawyr.eq.1981) then
          divexc = 200.d0
@@ -225,7 +224,6 @@ c
       endif                                                                     
 c Dollar scale of federal AGI, shared with the state cutoffs.
 c nlaw starts c(166) with the components of retained totals.
-c Use effective amounts after option 49 for the other inputs.
 c Keep offsetting gains separate unless the loss limit binds.
 c Only the allowed loss then reaches AGI and the share midpoint.
       cgscale = abs(d(68))+abs(d(70))
@@ -244,11 +242,10 @@ c Exclude 1981 interest/dividends eliminated by the zero floor.
      &   +abs(d(26))+abs(d(27))+abs(d(30))+abs(d(62))
      &   +sum(abs(d(72:78)))+sum(abs(d(213:215)))+abs(d(224))
       if (ispuf.and.lawyr.eq.1979) c166=c166+abs(d(13))
-      if (extnd(89).le.0.d0.or.int(extnd(49)).eq.79)
+      if (extnd(89).le.0.d0)
      &   c166=c166+abs(d(79))+abs(d(211))+abs(d(212))
       if (lawyr.ge.1979) c166=c166+abs(d(82))
       if (lawyr.ge.1984) c166=c166+abs(ssa)
-      if (int(extnd(49)).eq.11) c166=c166+abs(twoded)
 c Itemized deductions                                                           
       agix = max(0.0d0,agi)                                                     
 c Medical                                                                       
@@ -391,7 +388,7 @@ c Keep compulsory elections even if no regular tax is due.
          excess=0.                                                              
       endif                                                                     
 c As in pre-2018 law87, property is separate. The payment in
-c slots 215 and 217 is uncapped and net of option 49.
+c slots 215 and 217 is uncapped.
       sttax=0d0
       if(cded.gt.0d0) sttax=d(50)
       salt=sttax
@@ -569,7 +566,7 @@ c New York adjusts the excluded taxes before applying this floor.
             exded = max(0.d0,prfded-.6d0*prfddy)
          endif
 c Oregon includes Form 6251 line 4b. Only short-term losses
-c can reduce the gain. Use inputs before nlaw restores option 49.
+c can reduce the gain.
          cgscale=max(0.d0,d(18))
          if (capded.gt.0.d0) cgscale=cgscale+d(70)+max(0.d0,-d(68))
 c Form 4726 line 8 excludes gains even for a reported total.
@@ -1158,10 +1155,7 @@ c Estimate the relationship: 19 to 24 and at least 15 years
 c younger than either reported filer. TAXSIM chose the limit of 25,
 c so older sons and daughters are missed. Use x to avoid the default
 c spouse age 40. Status 66 is a separate return too, with d(3) = 2.
-c Option 49 at 3 clears d(3), so ask the CSV's status as well.
-c Option 49 at 225 takes out the children, so none of 19 counts.
-           if(agevars.and.lawyr.ge.1979.and.d(3).ne.2d0.and.
-     &        x(4).ne.66d0.and.int(extnd(49)).ne.225) then
+           if(agevars.and.lawyr.ge.1979.and.d(3).ne.2d0) then
               filerage=x(5)
               if(mstat.eq.2) filerage=max(filerage,x(6))
               filerage=min(filerage-15d0,25d0-1d-6)
@@ -1198,8 +1192,7 @@ c At a tie follow the limit on the next dollar. Allow for
 c roundoff in comparisons only, never in the amount of credit.
               eictol=8d0*epsilon(amax)*amax
               if(earncr.lt.eiccap-eictol) then
-                 if(d(11)+d17.ge.0d0.and.int(extnd(49)).ne.11)
-     &              reic=-rtbase
+                 if(d(11)+d17.ge.0d0) reic=-rtbase
               else if(earncr.gt.eictol.and.
      &                highinc.ge.ymax-eictol) then
 c The larger income controls. At equality use the larger slope.
@@ -1310,7 +1303,6 @@ c in tcalc moves it to slot 253. Keep the PUF amount separate.
          prfded = d(56)
          if(isexe.and.d(56).eq.0d0) prfded = d(253)
          if(ispuf) prfded = d(116)
-         if(int(extnd(49)).eq.56) prfded = 0d0
 c Form 6251 line 2(e), former section 55(e)(3),(5). Limit
 c Schedule A nonhousing interest to qualified investment
 c income. Include excluded dividends and net portfolio gains.

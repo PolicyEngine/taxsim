@@ -1,7 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,ssemp,pbusinc,sbusinc,scorp,childcare,idtl,opt1,opt1v
-# Exclude scorp. Form 461 leaves 615000 of spouse loss. DC allows 12000.
-# 210000 + 5000 - 66.95 SE deduction - 12000 - 29200 = 173733.05. Tax 13167.31 less 3480 = 9687.31.
-1,2024,9,2,35,35,3,1,2,3,210000,0,5000,-620000,0,0,-2000000,5000,2,49,213
 # One 12000 cap on both losses. Federal itemization leaves no DC deduction. Tax on 388000 = 19650 + .0925 x 138000 = 32415.
 2,2025,9,1,35,0,0,0,0,0,400000,0,-290000,0,-350000,0,0,0,2,0,0
 # Each keeps 12000 of loss. Twice the tax on 73000 = 2 x (3500 + .085 x 13000) = 9210.

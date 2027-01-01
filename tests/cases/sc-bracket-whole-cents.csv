@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,pwages,psemp,ltcg,mtr,idtl
 # Whole cents choose the bracket from 2022. Half of self-employment tax comes off 1189, so 1104.99982525 is left.
-# 1. 29425 + 1104.99982525 - 13850 = 16679.99982525, in cents 16680.00: 6.4% less 667 = 400.52, rate 6.4.
+# 1. 29425 + 1104.99982525 - 13850 = 16679.99982525, in cents 16680.00: 3% less 99.90 = 400.50, rate 3.
+# In 2023 6.4% less 670 takes over at 16767.65.
 1,2023,41,1,40,29425,1189,0,85,2
 # 2. 17329.99982525: 6.2% less 659 = 415.46. 3. 17829.99982525: 6% less 641.70 = 428.10.
 2,2024,41,1,40,30825,1189,0,85,2

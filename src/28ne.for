@@ -109,9 +109,9 @@ c Social Security Income in agi for 2015-2020
       endif
 c 77-2716.01(4), 1040N line 8. All the state income tax in federal
 c deductions comes off, even the part over the federal limit. An
-c elected sales tax stays. Option 49 can keep the tax out.
+c elected sales tax stays.
       sttax=d(50)
-      if(c(208).gt.0d0.or.int(extnd(49)).eq.50) sttax=0d0
+      if(c(208).gt.0d0) sttax=0d0
       xitded=max(0d0,c(24)-sttax)*c(26)
 c 1040N uses the joint deduction and rates after the SS test.
       if(mst.eq.4.and.mstsurv(mst).eq.5) mst=2

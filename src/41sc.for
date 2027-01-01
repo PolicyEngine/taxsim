@@ -454,13 +454,13 @@ c the form. Round straight from income without the dividend.
         sclose=.false.
         scgap=0d0
 c Use the same printed tax when replaying 2021 for the 2022 rebate.
-        if(in(law,2009,2021).and.law.ne.2014) then
-           scform=int(extnd(88)).gt.0
+        if(in(law,1991,2021).and.int(extnd(88)).gt.0) then
+           scform=law.ge.2009
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.
            if(c(26).gt.0d0.and.tx.eq.0d0.and.c(24).lt.c(177)
      &        .and.int(extnd(51)).ne.2) then
-              sclose=scform
+              sclose=.true.
               scform=.false.
            endif
            if(scform) roundsc=.true.
@@ -468,7 +468,7 @@ c deduction. Otherwise a table step can cycle with that deduction.
 c By default keep parts of a cent, with either deduction: with the
 c step of one cent, rounding would spoil the marginal rates. So would
 c leaving out the dividend only with a gain or itemized deductions.
-        nodiv=.not.sclose
+        nodiv=.not.sclose.or.law.lt.2009
         own=scown(d,c,law)
         if(nodiv) then
            taxinc=max(0d0,taxinc-own)
@@ -510,7 +510,7 @@ c Report the bracket of the income itself, not of the midpoint.
               if(taxinc.ge.100000d0)
      &           statax=.07d0*taxinc-scsub(law)
               statax=wdollar(statax,d)
-           elseif(sclose) then
+           elseif(sclose.and.law.ge.2009) then
 c The other trial has the printed tax. scgap is what it would add
 c to this one: tcalc.for counts it when it compares the two.
               whole=wdollar(max(0d0,taxinc-own),d)
@@ -528,6 +528,23 @@ c to this one: tcalc.for counts it when it compares the two.
         else if(law.ge.2022) then                                               
            call sclook(tab22(1,1,law),taxinc,d,statax,rt)
         endif        
+c Before 2009 option 88 rounds income only. Price that income
+c for the election without feeding the step back into Schedule A.
+        if(sclose.and.law.lt.2009) then
+           whole=wdollar(taxinc,d)
+           if(law.le.2000) then
+              call look(tab95,whole,6,n,printed,aif(law),0d0,unused,d)
+           elseif(law.eq.2001) then
+              call look(tab01,whole,10,n,printed,1d0,0d0,unused,d)
+           elseif(law.le.2006) then
+              call look(tab03,whole,6,n,printed,aif02(law),0d0,
+     &                  unused,d)
+           else
+              call look(tab0721(1,1,law),whole,6,n,printed,
+     &                  1d0,0d0,unused,d)
+           endif
+           scgap=printed-statax
+        endif
 c Nudge only half-cent ties to avoid changing the federal trial.
         if(nodiv) then
            half=(aint(statax*100d0)+.5d0)/100d0

@@ -394,7 +394,7 @@ when set to 1 or higher.
 Option 88 follows some printed steps where TAXSIM otherwise draws a line, such
 as New York's tax table. It doesn't read every table. Federal tax, for example,
 is still worked out at each income, and so is Idaho's. South Carolina's tables
-are read only for 2009–2013 and 2015–2019.
+are read only for 2009–2021.
 
 ## Investment interest
 

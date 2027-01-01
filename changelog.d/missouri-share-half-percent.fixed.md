@@ -1,0 +1,1 @@
+Missouri joint returns with option 88 (including option 30) could pay too much or too little at half a percentage point. From federal year 1987, the calculation now removes the extra taxable Social Security from its recipient. For state years after 2025 it uses whole dollars before adjusting for prices.

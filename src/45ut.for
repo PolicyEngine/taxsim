@@ -657,7 +657,13 @@ c Only individual ages identify babies. Keep the dep6 estimate.
      &      count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
          if(nkids.ge.1) then
 c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
-            if(mst.eq.2) then 
+c TC-40 child credit worksheet: surviving spouses use 43000
+c in 2024 (8e) and 54000 in 2025 (8f).
+            if(law.eq.2025.and.mstsurv(mst).eq.5) then
+               exc=0d0
+               if(wcent(cleanfagi(d,c),d).gt.54000d0)
+     &            exc=cleanfagi(d,c)-54000d0
+            elseif(mst.eq.2) then
                exc=max(0d0,agi-54000d0)
             elseif(mst.eq.3.or.mst.eq.6) then
                exc=max(0d0,agi-27000d0)

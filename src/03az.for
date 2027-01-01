@@ -805,7 +805,8 @@ c on joint returns since the input does not identify the owner.
 c Keep other receipts as before, with alimony received (21).
 c Exclude Social Security (91) and presumed Arizona UI (82).
       other=d(72)
-      if(law.le.2023) other=d(19)+d(23)+d(41)
+c Form 140PTC excludes government relief, including transfers (41).
+      if(law.le.2023) other=d(19)+d(23)
       azptc=max(0d0,d(11)+d(12)+d(14)+d(20)+other
      &          +max(0d0,d(21))
      &          +business+sales)
@@ -974,12 +975,7 @@ c refundable property tax credit
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          if(lawst.le.2025) then
-             hy=azptc(d,law)
-          else
-             hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
-     &          d(211)+d(212)+d(20)+d(72)
-          endif
+          hy=azptc(d,law)
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)
              pcred=min(prtax,tablki(ptabm,22,band,d))

@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pensions,stcg,ltcg,gssi,proptax,idtl,opt1,opt1v,depx,age1,pwages
+# 26 CFR 1.1211-1(b)(2). Before exemptions, 4000 - 2480 allows
+# 1520 of loss. Income 2480 + 3000 gives 400 - 30 - .04*980 = 330.80.
+1,1986,17,1,62,4000,-3000,0,3000,400,2,0,0,0,0,0
+# Half of 1000 reduces 7000 to 6500. Pay 400 - 110 = 290.
+2,1981,17,1,62,4000,0,-1000,3000,400,2,0,0,0,0,0
+# Itemizing 6500 leaves 1500 of 8000 for losses. With benefits,
+# income is 9500. Pay 400 - 130 - .045*2500 = 157.50.
+3,1986,17,1,62,8000,-3000,0,3000,6500,2,51,2,0,0,0
+# Joint zero bracket 3540 leaves a deduction of 5 + .02*40 = 5.80.
+4,1985,17,2,62,5000,-3000,0,0,400,2,0,0,0,0,0
+# With EIC, income rises by 1.263 or 1.14 per wage dollar.
+# 7578 gives 600 - 130 - .045*578 = 443.99, rate 5.68%.
+# 5700 gives 500 - 30 - .04*1200 = 422, rate 4.56%.
+5,1994,17,1,57,0,0,0,0,1000,2,0,0,1,5,6000
+6,1990,17,1,57,0,0,0,0,1000,2,0,0,1,5,5000

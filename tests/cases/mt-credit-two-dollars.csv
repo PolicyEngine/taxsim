@@ -11,7 +11,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,otherprop,scorp,proptax,idtl,mtr,opt
 # 7-8. The same in older years.
 7,2005,27,1,70,36502.56,1020,0,0,2200,2,85,88,1,0,0
 8,1998,27,1,70,33502.56,1020,0,0,2200,2,85,88,1,0,0
-# 9-10. At a limit: 34999.499. The older income, 35071.56, is in the band of one of the two readings and decides.
+# 9-10. Income 34999.50 rounds to 35000. Credit .40 * (2200 - .05 * 22399.50) = 432.01.
 9,2024,27,1,70,34051.56,1020,0,0,2200,2,85,88,1,0,0
 10,2022,27,1,70,34051.56,1020,0,0,2200,2,85,88,1,0,0
 # 11. A separate return keeps its credit: 34999.499 rounds once.

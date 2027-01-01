@@ -6,10 +6,13 @@ c guessed at gr,dstdadd,dstded
       logical idyears
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
+      common/data51/d51
+      double precision ageadd(2,1988:1992)
+      data ageadd/750,600,750,600,800,650,850,650,900,700/
       common/mtrstep/fdiff,mtr
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      double precision idbasic
+      double precision idbasic,idearned
       common/idround/resid(0:4,0:1)
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -93,8 +96,10 @@ c 2023-5 values guessed
      &    2*11400.0d0, 11600.0d0, 11900.0d0, 12200.0d0, 12400.0d0,              
      &    2*12600.0d0, 12700.0d0, 24000.0d0, 24400.0d0, 24800.0d0,              
      1      25500.0d0, 25900.d0,  27700d0,29296d0,30099.0d0/ 
-      dimension stda(7,2010:last)
+      dimension stda(7,2008:last)
       data stda/
+     8  5450, 8000,600,300, 900,1050,1350,
+     9  5700, 8350,650,300, 950,1100,1400,
      &  5700, 8400,650,300, 950,1100,1400,
      1  5800, 8500,650,300, 950,1150,1450,
      2  5950, 8700,650,300, 950,1150,1450,
@@ -257,7 +262,8 @@ c limits offset that, so they stay.
 c Use the 1979 zero bracket, before federal indexing. A
 c surviving spouse has the joint amount, IRC 63(d)(1)(B).
          stded=filing(mstd,2300d0,3400d0,2300d0,1700d0)
-      elseif(near88.or.oldfed) then
+      elseif(oldfed.or.near88.or.
+     &       (in(law,1988,1992).and.iyr.ne.law)) then
 c IRC 63(c), (f) and (h). Idaho Code 63-3022(l) lets a
 c taxpayer choose this deduction even after itemizing on the
 c federal return, where c(3) can be zero. Option 51=2 says a
@@ -267,11 +273,13 @@ c separate filer's spouse itemizes, so 63(c)(6) allows none.
          if(mstd.eq.1) nsd=1
          if(mstd.eq.4.or.mstd.eq.7) nsd=3
          if(nsd.ne.2) add=750d0
+         if(law.ge.1988) add=ageadd(merge(2,1,nsd.eq.2),law)
 c In 1987 age or blindness brings the 1988 basic amount too.
-         stded=zbrack(nsd,merge(1988,law,nblage.gt.0))/sep
-c Use law87 earnings before the federal basic deduction cap.
+         stded=zbrack(nsd,merge(1988,law,
+     &      law.eq.1987.and.nblage.gt.0))/sep
+c Use the earnings by Idaho's year before the basic deduction cap.
          if(d(105).gt.0d0)
-     &      stded=min(stded,max(500d0,depearn))
+     &      stded=min(stded,max(dstded(law),idearned(d,law)))
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          stded=max(0d0,stded+extnd(75))
@@ -306,11 +314,11 @@ c 63-3022N adds to a joint return only, not a surviving spouse.
          else                                                                    
             stded=dedw(law)/sep                                                  
          endif                                                                   
-      elseif(in(law,2008,2010)) then
+      elseif(in(law,2008,2010).and.iyr.eq.law) then
 c Idaho Form 40 allows the federal standard deduction including
 c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
-      elseif(in(law,2011,2024)) then
+      elseif(in(law,2008,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
 c A separate filer adds the married amount, 1,350 in 2021.
          if(mst.eq.2.or.mstd.ne.mst.or.sep.eq.2) then
@@ -318,6 +326,13 @@ c A separate filer adds the married amount, 1,350 in 2021.
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
          endif
+c IRC 63(c)(7) and Schedule L use the state year. The federal
+c standard trial may have cleared the property tax in d(51).
+         if(in(law,2008,2009)) stded=stded+
+     &      min(max(0d0,d51),merge(1000d0,500d0,mst.eq.2))
+         if(in(law,2009,2010)) stded=stded+max(0d0,d(55))
+         if(law.le.2010.and.sep.eq.2.and.int(extnd(51)).eq.2)
+     &      stded=0d0
       else
          stded=c(3)
       endif
@@ -363,6 +378,7 @@ c Nonprop counts as earnings, as in
 c doc/fed-dependent-fellowship.md.
          stded=min(basic,max(500d0,depearn))+750d0*nblage
       elseif(d(105).gt.0.and.in(law,1987,2007).and.
+     &       .not.(in(law,1988,1992).and.iyr.ne.law).and.
      &       .not.(near88.or.oldfed)) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
@@ -527,7 +543,7 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile
-      double precision idbasic
+      double precision idbasic,idearned
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -574,7 +590,7 @@ c 2023-5 values guessed
      2 12950,19400,750,400,1150,1400,1750,
      3 13850,20800,850,400,1250,1500,1850,
      4 14600,21900,850,450,1300,1550,1950,
-     5 15750,22500,900,450,1350,1600,2000/
+     5 15750,23625,900,450,1350,1600,2000/
 
 c  XYZ rate tables                                                              
 c use single rate rate schedule from The TaxBook
@@ -627,7 +643,9 @@ c what it leaves on Schedule A after the property taxes.
 c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
-      if(law.le.2024) then
+c Keep federal treatment for same-year and projected returns.
+      if(law.le.2024.or.(int(d(101)).ne.law.and.
+     &   int(d(101))+int(extnd(79)).eq.law)) then
          if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
@@ -708,6 +726,9 @@ c extra 2025 senior deduction changes taxable income.
       double precision function idbasic(d,c,law,stda)
 c Form 40 standard deduction worksheet before age and blindness.
       implicit double precision(a-h,o-z)
+      logical in
+      common /psubr/ dummy(13),extnd(0:100)
+      double precision idearned
       dimension d(255),c(255),stda(7)
       if(d(2).eq.4d0) then
          idbasic=stda(2)
@@ -731,11 +752,30 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
             earned=c(211)-.5d0*c(175)
             if(d(2).eq.1d0) earned=earned+d(86)
          endif
+c Option 79 pairs this year with another federal year.
+         if((in(law,2008,2010).or.law.eq.2025).and.
+     &      int(d(101)).ne.law.and.
+     &      int(d(101))+int(extnd(79)).eq.law) earned=idearned(d,law)
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)
       endif
       return
+      end
+
+c Earnings of a claimed filer on the federal worksheet of Idaho's
+c year, for a return of another federal year. A positive nonprop is
+c a taxable fellowship. From 1990 half of the self-employment tax
+c comes off. The cap of Social Security tax doesn't matter: such
+c earnings are far over the basic deduction.
+      double precision function idearned(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      half=0d0
+      if(law.ge.1990.and..9235d0*semp.ge.400d0)
+     &   half=.5d0*.153d0*.9235d0*semp
+      idearned=max(0d0,d(11)+semp+max(0d0,d(21))-half)
       end
 
       logical function idmustfile(d,c,law,threshold,gy)

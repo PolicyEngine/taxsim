@@ -433,8 +433,8 @@ c Vermont also pays its own percentage of the federal EIC.
          rt=twn(rt,-.99d0,9.99d0)
       endif
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
-c without the $.001 dividend. The 2015-2017 IN-111 is in whole
-c dollars, so option 88 compares those.
+c without the $.001 dividend. For 2015-17 and 2021, option 88
+c tests the whole dollars on IN-111 line 1.
       vtagi=0d0
       if(law.ge.2015) then
          vtfagi=cleanfagi(d,c)
@@ -442,8 +442,9 @@ c dollars, so option 88 compares those.
       endif
       if(in(law,2015,2017).and.int(extnd(88)).gt.0)
      &   vtagi=wdollar(vtfagi,d)
+      if(law.eq.2021.and.int(extnd(88)).eq.1) vtagi=vtline1(d,c)
       if(vtagi.gt.150000d0) then
-c Only the test uses rounded income. Keep 2018 onward unchanged.
+c Only the test uses rounded income.
          vtmin=.03d0*c(2)
          if(law.le.2017) vtmin=rndup(.03d0*vtfagi)
          amt=max(0d0,vtmin-statax)
@@ -850,8 +851,13 @@ c If c2>$150k, enter the amount that is higher:
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
-c without the $.001 dividend.
-      if(wcent(cleanfagi(d,c),d).gt.wcent(150000d0,d)) then
+c without the $.001 dividend. IN-111 line 8 tests line 1 in
+c whole dollars under option 88.
+      vtfagi=cleanfagi(d,c)
+      vtagi=wcent(vtfagi,d)
+      if(int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79)).le.2025)
+     &   vtagi=vtline1(d,c)
+      if(vtagi.gt.wcent(150000d0,d)) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               
@@ -960,4 +966,15 @@ c AMT is separate from tax before credits even in 2000.
       if(law.ge.1988) vtbase=c(52)
       vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
       vtbase=max(0d0,vtbase)
+      end
+
+c Form IN-111 line 1 in whole dollars. Form 1040 rounds each line
+c before it adds them, so several incomes can round apart.
+      double precision function vtline1(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      fagi=cleanfagi(d,c)
+      ss=c(79)
+      vtline1=fagiround(d,c,fagi,ss)
+      vtline1=fedlines(d,c,fagi,ss,agimill(int(d(101))))
       end

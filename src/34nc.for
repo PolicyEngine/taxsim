@@ -214,12 +214,16 @@ c in slot 17 includes the spouse's share in 216.
          own=d(85)+d(17)-d(216)+d(211)+d(212)
          spouse=d(86)+d(216)+d(214)+d(215)
 c Exclude both interest shares before a loss limits income.
-         if(law.eq.1980.or.law.eq.1981) agi=ag
+         both=agi
+         if(law.eq.1980.or.law.eq.1981) then
+            both=agi-filers*savint
+            agi=ag
+         endif
 c Split the rest in half. Each spouse is taxed alone, so one's
 c business loss doesn't lower the other's income.
-         yh=min(agi-min(0d0,own,spouse),
-     &      max(own,spouse)+(agi-own-spouse)/2d0)
-         yw=max(0d0,agi-yh)
+         yh=min(both-min(0d0,own,spouse),
+     &      max(own,spouse)+(both-own-spouse)/2d0)
+         yw=max(0d0,both-yh)
 c  interest exclusion                                                           
           if(law.eq.1982) then
             yh=max(0.0d0,yh-savint)

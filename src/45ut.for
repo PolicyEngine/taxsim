@@ -76,19 +76,61 @@ c for all filers in 2018-24, even when federal line 5e is smaller.
       endif
       end
 
+c IRC 63(c), in Utah's year under option 79. Only the credit
+c includes the additional deduction for age or blindness.
+      double precision function utstd(d,law,extra)
+      implicit double precision (a-h,o-z)
+      logical extra
+      dimension d(255),flooramt(2021:2025),plus(2021:2025),
+     &   married(2021:2025),single(2021:2025)
+      double precision idearned,married
+      data flooramt/1100,1150,1250,1300,1350/
+      data plus/350,400,400,450,450/
+      data married/1350,1400,1500,1550,1600/
+      data single/1700,1750,1850,1950,2000/
+      mst=mstsurv(int(d(2)))
+      nf=int(filing(mst,1.,2.,3.,1.))
+      utstd=zbrack(nf,law)
+      if(d(105).gt.0d0) utstd=min(zbrack(1,law),
+     &   max(flooramt(law),idearned(d,law)+plus(law)))
+      if(extra) then
+         add=filing(mst,single(law),married(law),
+     &      single(law),married(law))
+         utstd=utstd+add*(d(9)+d(10))
+      endif
+      end
+
 c TC-40 lines 11-20. Phase out against Utah taxable income.
       double precision function utcredit(d,c,law,exemp,taxinc)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
       common/xcom/x(55)
+      common /psubr/ dummy(13),extnd(0:100)
       if(c(26).gt.0d0) then
          xl13=exemp+c(24)
          xl14=utline14(d,c,law)
       else
          xl13=exemp+c(3)
+         if(law.ge.2021.and.int(extnd(79)).ne.0)
+     &      xl13=exemp+utstd(d,law,.true.)
          xl14=0d0
       endif
       xl15=xl13-xl14
+c Before 1987 an unused zero bracket amount can mark a claimed
+c filer as itemizing. Compare actual items net of state tax with
+c Utah's limited deduction, even on that federal trial.
+      if(law.ge.2021.and.d(101).lt.1987d0.and.d(105).gt.0d0
+     &   .and.c(26).gt.0d0) then
+         allowed=exemp+utstd(d,law,.true.)
+         if(xl15.gt.allowed) then
+c Schedule A line 5a. The old federal return has no sales tax
+c estimate for a filer with zero personal exemptions.
+            sales=salefit(d,law,law,law)/stflate(d)
+            if(sales.gt.d(50)) xl15=xl15+sales
+         else
+            xl15=allowed
+         endif
+      endif
       mst=int(d(2))
       if(mst.eq.4.and.x(4).eq.5d0) mst=2
       xl17=utphase(law,mst)
@@ -505,10 +547,11 @@ c blindness.
       utexempt=zbrack(nf,law)/sep
 c "If your standard deduction was limited, enter the amount
 c allowed on your federal return": IRC 63(c)(5), a filer whom
-c somebody else claims. It is the federal year's (option 79).
-c zbrack begins in 1987. Beside an earlier federal year (option 79)
-c the full amount stays, though dependents had other limits then.
-      if(d(105).gt.0d0.and.iyr.ge.1987) then
+c somebody else claims. From 2021 use the credit's basic amount
+c even beside a federal year before zbrack begins.
+      if(law.ge.2021.and.int(extnd(79)).ne.0) then
+         utexempt=utstd(d,law,.false.)
+      elseif(d(105).gt.0d0.and.iyr.ge.1987) then
          old=d(9)+d(10)
          allowed=c(177)-ageadd(min(iyr,2025))*old
 c Federal 2008 and 2009 add property tax to the standard deduction.

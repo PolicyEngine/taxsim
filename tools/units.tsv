@@ -362,6 +362,7 @@ sctax	41sc.for
 sctax22	41sc.for
 sctax77	41sc.for
 tntax	43tn.for
+utstd	45ut.for
 utcredit	45ut.for
 utline14	45ut.for
 utphase	45ut.for
@@ -612,6 +613,7 @@ rebatef	rebatef.for
 rin	rin.for
 rtax77	rtax77.for
 rtax79	rtax79.for
+salefit	saletx.for
 saletx	saletx.for
 splitagi	splitagi.for
 uiopen	splitagi.for

@@ -1221,9 +1221,11 @@ c The payroll amount counts half of self-employment tax.
             endif
             ctc=x22*ctcpc
          endif
+c Both DR 0104CN credits require a child the filer can claim.
+c A filer claimed as a dependent cannot claim anyone else.
+      elseif(d(105).le.0d0) then
 c DR 0104CN lines 3, 6 and 9. Include each upper endpoint in
 c tablk3's strict lookup. Option 88 steps the declining tables.
-      else
          id7=max(1,int(d(7)))
          regagi=nearest(max(1d0,fedagi),-1d0)
          agictc=regagi

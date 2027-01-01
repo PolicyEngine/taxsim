@@ -6,9 +6,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,pensions,gssi,idtl
 # 7: 873.67 - (450 - 125) = 548.67.
 # 8: 1158.34 - (900 - 450) = 708.34.
 # 9-10: 842.80 less 6% of 4000 or zero = 602.80 or 842.80.
-# 11-12: 1113 and 1033.75 less 700 = 413 and 333.75.
+# 11: 1113 less 700 = 413. 12: born 1954, no such credit in 2022:
+# 1940 - 1606.25 = 333.75.
 # 13: 1307.59 - (2 x 288 - 250) = 981.59.
-# 14: Only 1000 of 8000 benefits taxable. 842.80 - 60 = 782.80.
+# 14: At 60 nobody draws retirement benefits yet: 842.80.
 # 15: 989.59 - (450 + 6% of 3000 - 150) = 509.59.
 # 16-17: Born 1952 or 1953. 771.48 less 288 or zero.
 1,2016,45,2,68,68,20000,20000,0,0,0,2
@@ -28,3 +29,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,pensions,gssi,idtl
 15,2010,45,2,68,60,32000,0,0,6000,0,2
 16,2016,45,1,64,0,19000,0,0,5000,0,2
 17,2016,45,1,63,0,19000,0,0,5000,0,2
+# 18-19: 75 and 59, or 59 and 74. All benefits belong to the older spouse,
+# whose credit is the 450 of people of 65.
+18,2010,45,2,75,59,30000,0,0,0,24000,2
+19,2010,45,2,59,74,26348,0,0,0,45000,2
+# 20: 75 and 50, taxable benefits 32350: 488.12 - (450 - .025 * 350) = 46.87.
+20,2015,45,2,75,50,0,0,0,0,150000,2

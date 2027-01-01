@@ -105,7 +105,7 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
-      dimension share(2)
+      dimension share(2),ssben(2)
       dimension d(255),c(255),aif92(1991:2007)                          
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
@@ -385,7 +385,12 @@ c Utah Code 59-10-1019, TC-40C parts 2-4. Born by 1952.
 c Split shared income between eligible filers before each cap.
          if(law.le.2016) then
             retinc=d(20)+d(72)
-            call penalloc(d,retinc+c(79),law-1952,share(1),share(2))
+            call penalloc(d,retinc,law-1952,share(1),share(2))
+c Retirement benefits of Social Security start at 62.
+            call penalloc(d,c(79),62,ssben(1),ssben(2))
+            do i=1,2
+               if(d(204+i).ge.62) share(i)=share(i)+ssben(i)
+            enddo
          endif
          crdmax=0d0
          do i=1,merge(2,1,mst.eq.2)

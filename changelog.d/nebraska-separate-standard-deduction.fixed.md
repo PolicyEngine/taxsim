@@ -1,0 +1,1 @@
+Nebraska, 1988–2017: Married separate filers who itemize federally no longer get a standard deduction that could lower their state tax. For 2003–2017, option 79 uses Nebraska’s year for the federal standard deduction before applying the state cap. An earlier federal year could raise tax and a later one could lower it.

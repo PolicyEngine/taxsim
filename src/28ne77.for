@@ -676,7 +676,7 @@ c aged and dependent filers. Follow law87 for surviving spouses.
                if(x(4).eq.5d0) mst=2
             endif
             stded=filing(mst,2530.,3740.,2530.,1870.)
-         elseif(law.le.2002.and.int(extnd(79)).ne.0) then
+         elseif(law.le.2017.and.int(extnd(79)).ne.0) then
 c 77-2716.01 and IRC 63. Use the Nebraska year's federal
 c worksheet even when the federal return itemizes.
             stded=stdmo(d,c,law,sep)
@@ -690,14 +690,14 @@ c without it leave c(3) whole.
             stded=c(3)-c(242)-c(243)
             if((c(26).gt.0d0.or.c(3).le.0d0).and.c(244).gt.0d0)
      &         stded=c(244)
+         endif
 c From 2003 the law allows the smaller of the federal amount and
 c the state's own. From 2018 only a dependent's federal amount is
 c smaller, except with option 79.
-            if(law.ge.2003) then
-               own=st(nfile,law)/sep+addst(nfile,law)*nblind
-               stded=min(stded,own)
-               if(law.ge.2018.and.d(105).le.0d0) stded=own
-            endif
+         if(law.ge.2003) then
+            own=st(nfile,law)/sep+addst(nfile,law)*nblind
+            stded=min(stded,own)
+            if(law.ge.2018.and.d(105).le.0d0) stded=own
          endif
 c IRC 63(c)(6)(A). Either spouse itemizing bars a separate
 c filer's federal standard deduction, including the age amount.

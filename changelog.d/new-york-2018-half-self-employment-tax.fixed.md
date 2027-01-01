@@ -1,0 +1,1 @@
+New York 2018–2020 with option 88 (or option 30, which turns it on) could put a self-employed filer's income a dollar too high when half the self-employment tax rounded down at 50 cents. That changed the child care credit, the tax table and the income-tested credits. The income lines now use each spouse's Schedule SE deduction in cents before rounding the total to whole dollars.

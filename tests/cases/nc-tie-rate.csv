@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,mtr,idtl
+# 1. Standard leaves 5000 and 1150 taxable. After credits,
+# 190 - 25 + 34.50 - 25 = 174.5000. Itemizing leaves 5050
+# and 900, so 192.50 - 20 + 27 - 25 = 174.5000 too.
+# One more cent costs 0.0005 itemized. Standard loses $5
+# of credit. Take the lower tax, 174.5005, for a 5% rate.
+1,1986,34,2,40,40,7750,2500,1000,85,2
+# 2. An extra dollar split equally saves .025 + .015.
+# Itemizing wins at 174.4600 and the wage rate stays 5%.
+2,1986,34,2,40,40,7750,2500,1001,85,2
+# 3. Itemizing leaves 27200 and 6300. The next dollar of
+# interest saves half of 7% plus half of 6%, or 0.0650.
+3,1985,34,2,40,40,30000,8000,1200,56,2

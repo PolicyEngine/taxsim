@@ -392,13 +392,9 @@ c TAXSIM's own dividend of a tenth of a cent.
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
          call uiowned(d,c,vui)
          call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
-c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
-         dedt = dedtot * agit / (agit + agis)
-         deds = dedtot * agis / (agit + agis)
-c        calculate taxinc for each spouse
-         taxyt = max(0.d0, agit - dedt)
-         taxys = max(0.d0, agis - deds)
+         call moalloc(d,agit,agis,divown,dedtot,taxinc,
+     &                dedt,deds,taxyt,taxys,pct)
 c        calculate MO income tax for each spouse
          if(law.le.2018) then
             call look2(motab,taxyt,10,n,taxt,aif,0.0d0,rth,d)
@@ -423,7 +419,11 @@ c        calculate MO income tax for each spouse
             if(taxyt.le.ztax(law)) taxt = 0.d0
             if(taxys.le.ztax(law)) taxs = 0.d0
          endif
-         if(law.le.2016) then
+         if(law.le.2016.and.int(extnd(88)).eq.1) then
+            base=max(0d0,taxinc-divown)
+            if(wcent(base*pct/100,d).lt.100d0) taxt=0d0
+            if(wcent(base*(100-pct)/100,d).lt.100d0) taxs=0d0
+         else if(law.le.2016) then
 c Share out the income without the dividend, as the form would.
             part=0d0
             if(agit+agis.gt.divown) part=max(0d0,taxinc-divown)
@@ -500,6 +500,33 @@ c The dividend marker can lift taxable benefits over a half dollar.
       else
          ptsinc=wcent(max(0d0,fagi)-biz-gain+c(84)-c(79)+aid
      &      +max(0d0,closs-below),d)
+      endif
+      end
+
+      subroutine moalloc(d,agit,agis,divown,dedtot,taxinc,
+     &                   dedt,deds,taxyt,taxys,pct)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      if(int(extnd(88)).eq.1) then
+c MO-1040 lines 5-7. Remove the shared dummy dividend before
+c rounding each income to dollars. Round 7Y up at half a point
+c (97.5 becomes 98) and use the balance for 7S. A loss gets 0%.
+         y=max(0d0,wdollar(agit-divown/2,d))
+         s=max(0d0,wdollar(agis-divown/2,d))
+         pct=0d0
+         if(y+s.gt.0d0) pct=anint(100*y/(y+s))
+         dedt=dedtot*pct/100
+         deds=dedtot*(100-pct)/100
+c Line 25 (2021), line 27 (2025): split the subtotal itself.
+         taxyt=taxinc*pct/100
+         taxys=taxinc*(100-pct)/100
+      else
+         dedt = dedtot * agit / (agit + agis)
+         deds = dedtot * agis / (agit + agis)
+         taxyt = max(0.d0, agit - dedt)
+         taxys = max(0.d0, agis - deds)
       endif
       end
 
@@ -877,13 +904,10 @@ c https://revisor.mo.gov/main/OneSection.aspx?section=143.171
       if(mst.eq.2.and.agi.gt.0.d0) then                                                         
          call uiowned(d,c,vui)
          call mosplit(agi,bizp,bizs,law,vui,c,agit,agis)
-c        allocate MO deductions among spouses
          dedtot = max(0.d0, agi - taxinc)
-         dedt = dedtot * agit / (agit + agis)
-         deds = dedtot * agis / (agit + agis)
-c        calculate taxinc for each spouse
-         taxyt = max(0.d0, agit - dedt)
-         taxys = max(0.d0, agis - deds)
+         divown=c(2)-cleanfagi(d,c)
+         call moalloc(d,agit,agis,divown,dedtot,taxinc,
+     &                dedt,deds,taxyt,taxys,pct)
          if(int(extnd(30)).eq.126) then 
          write(*,*)'xd1',int(agis),int(agit)
          write(*,*)'xd6',int(agis+agit)

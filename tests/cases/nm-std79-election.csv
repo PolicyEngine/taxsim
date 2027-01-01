@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax,ltcg,opt1,opt1v,idtl
+# 1-2: itemized on the federal return of 1986, so New Mexico of 2020 and 2019
+# takes those deductions and not its standard deduction.
+1,1986,32,2,40,40,120000,7000,0,0,79,34,2
+2,1986,32,1,40,0,60000,8000,0,0,79,33,2
+# 2008 and 2009: up to 500 (1000 joint) of property tax counted in the
+# standard deduction: 10900 + 1000 = 11900, and 5450 + 300 = 5750.
+3,2009,32,2,40,40,60000,0,3000,0,79,-1,2
+4,2014,32,1,40,0,60000,0,300,0,79,-6,2
+# The same filer with no property tax.
+5,2009,32,2,40,40,60000,0,0,0,79,-1,2

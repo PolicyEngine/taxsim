@@ -1,1 +1,1 @@
-New Mexico in 1977–1985 and 1991–2021 now uses the state year's federal standard deduction with option 79. Using a larger federal-year amount understated tax, and using a smaller one overstated it.
+With option 79, New Mexico in 1977–1985 and 1991–2021 now uses the state year's federal standard deduction. For filers who take the standard deduction, a larger federal-year amount understated tax, and a smaller one overstated it.

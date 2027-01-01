@@ -513,6 +513,9 @@ c fellowship, less its federal self-employment tax deduction.
             extra=unmar(law)
             if(nf.eq.2) extra=wed(law)
             statebasic=statebasic+(d(9)+d(10))*extra
+c In 2008 and 2009 property tax counted in the federal amount.
+            if(in(law,2008,2009)) statebasic=statebasic+
+     &         min(max(0d0,d51),max(1d0,d(7))*500d0)
          endif
       endif
 c PIT-1 (1996), line 11 takes the federal amount. SB 10 (2010 special
@@ -564,7 +567,13 @@ c Standard Deduction
         stded=std90(mst)
       elseif(in(law,1991,2024)) then 
         stded=c(3)
-        if(law.ne.int(d(101)).and.stded.gt.0d0) stded=statebasic
+c PIT-1 line 12 follows the federal election: an itemizer, or the
+c separate filer whose spouse itemizes, has no standard deduction.
+        if(law.ne.int(d(101))) then
+           stded=statebasic
+           if(c(26).gt.0d0.or.(sep.eq.2.and.int(extnd(51)).eq.2))
+     &        stded=0d0
+        endif
       elseif(law.ge.2025) then 
         stded=c(177) 
       endif                                                                     

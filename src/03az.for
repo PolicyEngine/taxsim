@@ -805,7 +805,8 @@ c on joint returns since the input does not identify the owner.
 c Keep other receipts as before, with alimony received (21).
 c Exclude Social Security (91) and presumed Arizona UI (82).
       other=d(72)
-      if(law.le.2023) other=d(19)+d(23)+d(41)
+c Form 140PTC excludes government relief, including transfers (41).
+      if(law.le.2023) other=d(19)+d(23)
       azptc=max(0d0,d(11)+d(12)+d(14)+d(20)+other
      &          +max(0d0,d(21))
      &          +business+sales)
@@ -977,7 +978,8 @@ c A.R.S. 43-1072 limits the credit to property tax paid.
           if(lawst.le.2025) then
              hy=azptc(d,law)
           else
-             hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
+c Project lines F and G with signed rents and S corporation income.
+             hy=d(11)+d(12)+d(14)+d(79)+d(213)+d(17)+
      &          d(211)+d(212)+d(20)+d(72)
           endif
           if(d(7).eq.2.or.d(8).gt.0) then 

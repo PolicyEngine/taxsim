@@ -826,8 +826,10 @@ c AGI. Keep the full marginal increment even in projected years.
       eic=c(59)
 c K-40 instructions: a resident files if required federally or
 c if Kansas AGI exceeds the standard deduction plus exemptions.
+c Without option 88 that holds for the years to 2020: later the
+c credit assumed in line 4 can be more than a claimant received.
       nofile=.false.
-      if(detail.and.
+      if(detail.and.(whole.or.law.le.2020).and.
      &   dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
      &   nofile=la_base_nonfiler(d,c,law)
       if(nofile) then
@@ -837,6 +839,9 @@ c nonprop stays with interest, dividends and other taxable income.
          wages=d(11)
          pension=d(20)+d(72)
          other=base+c(17)-min(0d0,d(21))-wages-pension
+c The cash gift of 2020, Form 1040 line 10b, is no adjustment in
+c c(17). Without a K-40 it stays in, too.
+         if(iyr.eq.2020.and.d(4).eq.-2d0) other=other+c(235)
          if(.not.whole) base=max(0d0,wages)+max(0d0,pension)
      &                      +max(0d0,other)
       endif

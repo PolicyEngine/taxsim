@@ -23,8 +23,6 @@
       logical nogift
       common/ndgiftc/nogift
       common/scgapc/scgap
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
       common/gayear/owncap
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
@@ -75,15 +73,13 @@ c Take each unrounded total after tcalc2 settles or runs out of passes.
 c try compulsory itemize
          ds=d
          ds(4)=-1
-c Some Georgia returns have a refund for each trial (priorrebate).
-         if(bytrial) paid=paidk(1)
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
-         if(int(abs(d(6))).eq.41.and.(in(lawst,2009,2019).or.
-     &      lawst.ge.2022).and.int(extnd(88)).gt.0)
+         if(int(abs(d(6))).eq.41.and.lawst.ge.2009
+     &      .and.int(extnd(88)).gt.0)
      &      taxitm=taxitm+scgap
 c No state tax agrees with its own deduction there (tcalc2), so the
 c standard deduction holds.
@@ -109,7 +105,6 @@ c Another year in option 21 has no effect: 35nd.for, older.
             freest=c(74)
          endif
 c Try the federal standard deduction.
-         if(bytrial) paid=paidk(2)
          call standardtrial
          cstd=c
          ststd=st
@@ -336,12 +331,15 @@ c dividend marker. Report that amount on both lines.
       contains
 
       subroutine standardtrial
-      logical items,gifts,current,independent,overcent
+      logical items,gifts,current,independent,overcent,mintrial
 c A return below leaves before the test that sets these two.
       trynow=.false.
       small=.false.
       items=.false.
       independent=.false.
+c A gain can make the federal standard deduction cheaper even
+c with expenses above the zero bracket on the state return.
+      mintrial=in(lawyr,1977,1982).and.d(70).gt.0d0
       gifts=.false.
       current=.false.
 c State law can allow expenses without a federal Schedule A.
@@ -365,6 +363,7 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
+         independent=mintrial.and.in(lawst,1977,1984)
 c The 2010-12 resident booklets allow it on line 2 too. Before
 c that keep shared expenses for both separate columns even on
 c the federal standard trial. Delaware excludes its own tax.
@@ -424,6 +423,11 @@ c Mississippi Form 80-108 uses Schedule A as a worksheet.
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
+c MCA 15-30-121 and 122. Keep gifts and the other expenses
+c together when comparing the federal standard deduction.
+         if(in(lawyr,1977,1986).and.
+     &      in(lawyr+int(extnd(79)),1977,1986).and.
+     &      (any(d(58:60).gt.0d0).or.in(mtr,58,60))) items=.true.
 c The first trial already keeps pre-1987 zero bracket expenses, and
 c federal tax, which is Montana's own itemized deduction.
          independent=lawst.le.2017.and.(lawyr.ge.1987.or.
@@ -433,8 +437,9 @@ c federal tax, which is Montana's own itemized deduction.
 c New York IT-196 permits a separate election from 2018.
          items=lawst.ge.2018
       case(34)
-c S.L. 1979-801 sec. 44 gives NC its own election, 1980-88.
-         independent=in(lawst,1980,1988)
+c NC S.L. 1957-1340 sec. 4(at), then 1979-801 sec. 44.
+         independent=in(lawst,1980,1988).or.
+     &      (mintrial.and.in(lawst,1977,1979))
 c North Carolina 105-151.26 credits current gifts.
          current=in(lawst,1997,2013)
 c North Carolina D-400 Schedule A allows a separate election.
@@ -446,6 +451,9 @@ c Oregon ORS 316.695 allows the larger of standard or itemized.
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
          items=in(lawst,2003,2010).and.any(int(d(2)).eq.[2,3,6])
+      case(41)
+c S.C. Code 12-7-710 allows a separate election from 1982.
+         independent=mintrial.and.in(lawst,1982,1984)
       case(46)
 c VT IN-111 allows Schedule A gifts even without itemizing.
          current=lawst.ge.2018.and.any(d(58:60).ne.0d0)

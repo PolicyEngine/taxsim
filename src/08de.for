@@ -16,7 +16,7 @@ c the dividend in AGI and the limits on Schedule A deductions.
       if(.not.form) goto 10
       off=agimill(iy)
       fedagi=cleanfagi(d,c)
-      if(fedagi.eq.c(2)) goto 10
+      if(fedagi.eq.c(2).and.law.lt.2023) goto 10
 
 c Both the federal total and PIT-RSA include gifts. Reapply the
 c caps without the dividend or its effect on taxable benefits.
@@ -35,6 +35,17 @@ c line 10b, c(235), off AGI.
             call giftlimit(base,cash,asset,pc1,pc2)
          endif
          gifts=cash+asset
+      endif
+c From 2023 pass PIT-RSA line 14 instead of a federal adjustment.
+c Lines 11 and 12 round separately after applying the gift limits.
+      if(law.ge.2023) then
+         if(iy.le.2017) then
+            cash=min(cash,gifts)
+            asset=gifts-cash
+         endif
+         adjust=wdollar(max(0d0,cash-c(235)),d)
+     &         +wdollar(asset,d)
+         goto 10
       endif
       adjust=max(0d0,gifts-c(235))-max(0d0,c(23)-c(235))
 c Schedule A medical floor (law87).
@@ -67,7 +78,29 @@ c Through 2018 the federal total also supplies casualty losses.
       endif
       end
 
-      subroutine detax24(d,c,statax,law,form,off,fedagi,adjust)
+c PIT-RSA lines 1-17. Add whole-dollar entries, including the
+c separate taxes before line 5f. Keep option 30's 2023 inputs.
+      double precision function dersa(d,c,agi,cap,gifts,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common/mrhc/mrh
+      taxes=wdollar(d(51),d)
+      if(law.eq.2023.and.mrh.eq.1) then
+         expenses=min(taxes,cap)+wdollar(d(54),d)
+      else
+         paid=wdollar(sum(d(47:49)),d)
+         flooramt=wdollar(.075d0*wdollar(agi,d),d)
+         taxes=taxes+wdollar(d(52),d)+wdollar(d(54),d)
+     &              +wdollar(d(55),d)
+         expenses=max(0d0,paid-flooramt)+wdollar(min(cap,taxes),d)
+     &           +wdollar(d(53),d)
+     &           +wdollar(max(0d0,d(61)-.1d0*agi),d)
+      endif
+      dersa=expenses+wdollar(d(56),d)+wdollar(c(236),d)+gifts
+     &     +wdollar(d(66),d)+wdollar(d(34),d)
+      end
+
+      subroutine detax24(d,c,statax,law,form,off,fedagi,rsa14)
 c energy efficiency rebate (d(38)) should probably be ignored.
 c salt seems confused
       implicit double precision (A-H,O-Z)                                       
@@ -160,7 +193,7 @@ c PIT-RSA line 16 counts other deductions outside the SALT cap.
       xitded = c(230)+sttax+d(66)
      & +d(56)+c(236)+d(53)+gifts+max(0d0,d(61)-.1d0*fedagi)
       xitded = xitded+d(34)
-      if(form) xitded=xitded+adjust
+      if(form) xitded=dersa(d,c,fedagi,saltlm/sep,rsa14,law)
       deduc = max(stded,xitded)
 
 c Taxable Income
@@ -170,6 +203,7 @@ c Tax
       yj=taxinc
 c PIT-RES lines 12 and 13 round separately before subtraction.
       if(form) yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
+      taxinc=yj
       call delook(d,law,form,yj,sjntbc,rt)
 
 c Personal Exemption Credit (part 1)
@@ -255,8 +289,8 @@ c Keep the winning columns for the detailed report.
                bestcap=sepcap
                bestcare=sepcare
                bestrt=max(rth,rtw)
-               taxinh=baseh
-               taxinw=basew
+               taxinh=yh
+               taxinw=yw
                stath=dueh
                statw=duew
                deduch=dh

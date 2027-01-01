@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,depx,pwages,opt1,opt1v,mtr
+# IT-540 single column 1. Line 10 is 40000 - 3095 = 36905.
+# At 36875, 8000 x .02 + 24375 x .04 = 1135.
+1,2021,19,1,0,40000,88,1,85
+# Joint column 2. 16000 x .0185 + 15125 x .035 = 825.3750 -> 825.
+2,2022,19,2,0,40000,88,1,85
+# Head column 5. (40125 - 13000) x .035 = 949.3750 -> 949.
+# Less 3541 x .05 = 177.0500 leaves 771.9500.
+3,2023,19,1,4,40000,88,1,85
+# Separate column 8. Round to 39999 and 40000. At 39875 and 40125,
+# 18.50 + .035 x (27375 or 27625) = 976.6250 or 985.3750.
+# The $8 step on the next cent prints at the 999 percent cap.
+4,2024,19,6,7,39999.49,88,1,85
+5,2024,19,6,7,39999.50,88,1,85
+# Default tax is 18.50 + .035 x 27500 = 981.0000.
+# A cent of mortgage interest has no effect on this standard filer.
+6,2024,19,6,7,40000,0,0,56
+# Option 30 selects option 88, the same 40125 midpoint as row 5.
+7,2024,19,6,7,40000,30,1,85

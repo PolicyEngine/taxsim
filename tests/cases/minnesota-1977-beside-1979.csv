@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ltcg,proptax,mortgage,charcash,idtl,opt1,opt1v
+# Minnesota 1977 beside Form 6251 takes 40% of the whole minimum tax.
+# Minnesota's tax lowers it by 25%: S = .4(F - .25S). The same at one
+# cent more: 32045.45 and 12818.18.
+1,1979,24,2,35,35,0,-140000,350000,15000,0,6400,2,79,-2
+2,1979,24,2,35,35,0.01,-140000,350000,15000,0,6400,2,79,-2
+# .4 x 38675 / 1.1 = 14063.64, and 38675 - 14063.64/4 = 35159.09.
+3,1979,24,2,35,35,0,-140000,350000,1300,7800,6400,2,79,-2
+4,1981,24,2,35,35,0,-140000,350000,1300,7800,6400,2,79,-4

@@ -1,0 +1,6 @@
+taxsimid,dep13,year,state,mstat,page,depx,pwages
+# Put the only age count before depx. One child under 13 and
+# three through 18 give Indiana (100000 - 4000 - 4500) * .0305
+# = 2790.7500. Federal HOH tax on 78100 = 1655 + 5586 + 3300
+# less 3 * 2000 = 4541.0000. Payroll = 100000 * .153.
+1,1,2024,15,1,40,3,100000

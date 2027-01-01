@@ -1,0 +1,1 @@
+Delaware and Iowa couples using option 79 with federal 2009 or 2020 could pay too much or too little when one spouse's column counted excluded unemployment pay. Delaware now uses each spouse's taxable amount across state years, and Iowa does so before 2018 except in 2009, when it taxed the full amount.

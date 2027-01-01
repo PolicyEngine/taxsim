@@ -200,8 +200,8 @@ c Section 1106(b)(10) leaves neither spouse any taxable UI.
          if(law.eq.2020.or.law.eq.2021) then
             vui(82)=0d0
             vui(180)=0d0
-         else if(law.eq.2009.and.c(78).lt.d(82)) then
-c Option 79 can pair 2009 with another federal year's exclusion.
+         else if(d(101).ge.2009d0.and.c(78).lt.d(82)) then
+c Option 79 keeps the federal year's exclusion per recipient.
             call uitaxed(d,c,vui(82),vui(180))
          endif
          call splitagi(agi-retded,retdedt+ssbent-shift,

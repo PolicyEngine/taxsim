@@ -327,18 +327,20 @@ c In 2009 the add-back belongs to the recipient too.
             v=d
          else
             call uiowned(d,c,v)
+c Option 79 keeps the federal exclusion with each recipient.
+            if((law.ge.2018.or.d(101).ge.2009d0).and.
+     &         c(78).lt.d(82)) then
+               call uitaxed(d,c,v(82),v(180))
+            endif
          endif
          cc=c
 c With option 79, keep later federal benefits out of both shares.
          if(law.lt.1984) cc(79)=0d0
          if(law.ge.2018) then
-c Iowa's income leaves out Social Security, part of a pension and the
-c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them
-c out of the spouses' own incomes too.
+c Keep Social Security and exempt pensions out of both shares.
             cc(79)=0d0
             v(20)=pension-penexc
             v(72)=0d0
-            if(c(78).lt.d(82)) call uitaxed(d,c,v(82),v(180))
          elseif(lone.gt.0) then
 c The joint exclusion reduces the recipient's column only.
             v(20)=pension-penexc

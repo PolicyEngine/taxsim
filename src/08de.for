@@ -162,6 +162,10 @@ c joint income for the two separate columns.
       agi=c(2)
       agi=agi-d(22)
       call uiowned(d,c,vui)
+c Option 79 keeps the federal year's exclusion per recipient.
+      if(d(101).ge.2009d0.and.c(78).lt.d(82)) then
+         call uitaxed(d,c,vui(82),vui(180))
+      endif
       call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent
       agis=agin-x8s-ssbens

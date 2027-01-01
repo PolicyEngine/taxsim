@@ -23,7 +23,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,mortgage,idtl,opt
 11,2024,45,8,30,2,5,7,60000,0,0,2,0,0
 # No $590 exemption per child under the 2020 worksheet either.
 12,2020,45,8,30,2,5,7,60000,0,0,2,0,0
-# VT 5811. Zero exemptions. Keep 5830f for age five, $1,914.85 - $1,000.
+# VT 5811. Zero exemptions, and no 5830f credit for age five: $1,914.85.
 13,2024,46,8,30,2,5,7,60000,0,0,2,0,0
 # VA 58.1-322.03. $720 + 5.75% of ($51,500 - $17,000) = $2,703.75.
 14,2024,47,8,30,2,5,7,60000,0,0,2,0,0

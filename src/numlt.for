@@ -94,17 +94,14 @@ c The original ages are in d. /xcom/ holds the federal ages.
       integer function ndep18(d)
 c Preserve the inclusive age-18 cutoff and the handling of any
 c dependents without an age in the old depx minus over-18 count.
-c From dep6 to dep18 numlt takes the next wider count in the header.
       implicit none
-      integer numlt
-      external numlt
       double precision d(255)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       if(agevars) then
          ndep18=int(d(8))-count(d(243:252).ge.19d0)
       else
-         ndep18=numlt(19,d)
+         ndep18=int(d(8)-d(209))
       endif
       end
 

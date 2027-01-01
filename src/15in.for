@@ -121,14 +121,16 @@ c $12,000, a child under 19 and more than 80% of income earned from
 c wages or a business. Worksheet for Schedule 1, line 18 or 17:
 c https://forms.in.gov/Download.aspx?id=2958 (1997)
 c https://forms.in.gov/Download.aspx?id=2959 (1998)
+c It starts from IT-40 line 5, before Indiana's deductions for
+c unemployment pay, state refunds and Social Security.
       dedei = 0.
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
+      aline5=max(0d0,c(2))
       if((law.eq.1997.or.law.eq.1998).and.nchild.gt.0.and.
-     &    agi.lt.12000.and.
-     &    .8*max(0.0d0,agi).lt.
+     &    aline5.lt.12000d0.and..8d0*aline5.lt.
      &    d(11)+d(17)+d(211)+d(212)+d(214)+d(215))
-     &           dedei = 12000. - max(0.0d0,agi)
+     &           dedei = 12000d0 - aline5
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  
 c Exemptions                                                                    

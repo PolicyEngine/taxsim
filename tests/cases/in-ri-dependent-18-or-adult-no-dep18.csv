@@ -1,7 +1,0 @@
-taxsimid,year,state,mstat,page,sage,depx,dep17,pwages,idtl
-# The same rows without a dep18 column. The adult and the child of 18
-# now have the same entries. README: the next wider count is depx, so
-# TAXSIM takes the dependent for a child, as the federal credits do.
-# dep18=0 settles it for an adult.
-1,2024,15,1,40,0,1,0,75000,2
-2,2022,40,1,40,0,3,0,50000,2

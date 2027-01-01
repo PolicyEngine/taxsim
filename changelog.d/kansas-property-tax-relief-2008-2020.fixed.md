@@ -1,1 +1,1 @@
-Kansas 2008–2020: low-income homeowners aged 65 all year now get the senior property tax refund when it exceeds the homestead refund. Paying only homestead left them short.
+Kansas 2008–2020: low-income homeowners aged 65 all year now get the senior property tax refund when it exceeds the homestead refund. Paying only homestead left them short. For 2013–2016 the household income behind both refunds now counts half of the self-employment tax, as Kansas income does, so some homestead refunds fall.

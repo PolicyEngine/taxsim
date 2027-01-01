@@ -803,9 +803,13 @@ c royalties and other gains. Form 461 already restored c(226).
          endif
       endif
       base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
+c Kansas income of 2013-16 has no deduction for half of the
+c self-employment tax, K.S.A. 79-32,117(b)(xx).
+      iyr=int(d(101))
+      if(law.ge.2013.and.law.le.2016.and.iyr.ge.1990)
+     &   base=base+merge(c(214),.5d0*c(175),iyr.eq.2011.or.iyr.eq.2012)
 c Remove the .001 CSV dividend in the same dollars as federal
 c AGI. Keep the full marginal increment even in projected years.
-      iyr=int(d(101))
       if(.not.ispuf.and.c(4).ne.0d0.and.iyr.ge.1987.and.
      &   iyr.ne.2001.and.iyr.ne.2002) then
          offset=.001d0

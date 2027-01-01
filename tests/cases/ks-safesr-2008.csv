@@ -13,3 +13,9 @@ taxsimid,year,state,mstat,page,pensions,gssi,proptax,idtl,psemp,otherprop,stcg,o
 6,2014,17,1,66,2000,16901,3000,0,-2000,0,-500,88,1
 # At 18900 exactly K-40PT wins: 75% x 3000 = 2250.
 7,2014,17,1,66,0,16900,3000,0,-2000,2000,-500,88,1
+# Kansas income of 2013-16 keeps half of the self-employment tax in.
+# 8000 + 11100 = 19100 is over 18600, so K-40H: 8000 + 5550 = 13550,
+# 100% - 4 * 7.55% = 69.8% of 700 = 488.60.
+8,2013,17,1,70,0,11100,3000,0,8000,0,0,0,0
+# 8000 + 10600 = 18600, the limit: 75% of 3000 = 2250.
+9,2013,17,1,70,0,10600,3000,0,8000,0,0,0,0

@@ -938,6 +938,29 @@ c (arinc). Only the booklets of those years pick it by AGI.
       rowinc=agi-armill(d)
       if(in(law,2003,2006)) rowinc=arinc
       agi=wcent(rowinc,d)
+c Test the last row on the same whole dollar as the printed
+c table. Keep the smooth approximations inside the later tables.
+      isize=1
+      if(mst.eq.4.or.mst.eq.7) isize=2
+      if(mst.eq.2.or.mst.eq.5) isize=3
+      iend=2*isize-1
+      if(isize.gt.1.and.d(8).le.1) iend=iend-1
+      if(extnd(88).ge.1d0.and..not.older) then
+         if(in(law,1998,2006)) then
+c Keep the pre-2003 allowance for interior row boundaries.
+            if(law.lt.2003.and.
+     &         rowinc.lt.merge(11400d0,16200d0,isize.eq.1)) then
+               agi=anint(rowinc+1d-7)
+            else
+               agi=wdollar(rowinc,d)
+            endif
+         endif
+         if(in(law,2007,2020)) then
+            if(agi.gt.tabend(iend,law).and.
+     &         wdollar(rowinc,d).le.tabend(iend,law))
+     &         agi=tabend(iend,law)
+         endif
+      endif
 c low income tax table before 1991                                              
       if(law.le.1990)then                                                       
           if(mst.eq.1.and.agi.le.3100.) then                                    
@@ -1180,7 +1203,7 @@ c 2013 married
      &          rowagi=wdollar(rawagi-armill(d),d)
              if(rowagi.le.23159) then
                 statax = 0.
-             else if(agi.le.29900) then
+             else if(rowagi.le.29900) then
 c Printed rows rise by $11.50 per $100 up to $24,700 (a half dollar
 c is dropped) and by $13 after it. The default follows both slopes.
                 if(mst.eq.2.and.extnd(88).ge.1d0) then
@@ -1570,18 +1593,9 @@ c Low Income Tax Tables (writes over standard results)
            statax=max(0.d0,(taxinc-y1)*((c2-c1)/(y2-y1)))
          endif
       endif
-c Table columns: 1 single, 2 head of household, 3 joint.
-      isize=1
-      if(mst.eq.4.or.mst.eq.7) isize=2
-      if(mst.eq.2.or.mst.eq.5) isize=3
-c With option 88 round to a whole dollar to pick the printed row.
-c The end of the table is tested in cents above: 1d20 is over it.
+c Use the same dollar that passed the end test above.
       if(sep.eq.1.and.in(law,1998,2006).and.extnd(88).ge.1d0.and.
      &   statax.lt.1d19.and..not.older) then
-c Through 2002 adjusted income still picks the row, with the old
-c allowance.
-         agi=anint(rawagi-armill(d)+1d-7)
-         if(law.ge.2003) agi=wdollar(rowinc,d)
          irow=ceiling(min(42d0,max(0d0,(agi-top98(isize))/100d0)))
          statax=tax98(irow,isize)
       endif
@@ -1604,9 +1618,11 @@ c the table is tested on gross income, in the rows above.
          total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
          if(.not.in(law,2018,2019)) total=total+d(82)
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
-         total=wcent(total-armill(d),d)
-         iend=2*isize-1
-         if(isize.gt.1.and.d(8).le.1) iend=iend-1
+         rawtot=total-armill(d)
+         total=wcent(rawtot,d)
+c Keep cents for the separate transfer test.
+         endinc=total
+         if(extnd(88).ge.1d0) endinc=wdollar(rawtot,d)
 c The booklets end the table at its last printed row. The act's own
 c limit is often higher, and between the two it isn't settled which
 c one counts. So transfers end the table only above both.
@@ -1621,7 +1637,7 @@ c The act's limit for 2007 is "less than", the booklet's isn't.
          rowend=tabend(iend,law)
          if(law.eq.2007) rowend=rowend-.01d0
          if(aidends(d,total,edge,rowend,ntrial).or.
-     &      total.gt.tabend(iend,law))
+     &      endinc.gt.tabend(iend,law))
      &      statax=1d20
       endif
 c Ark. Code 26-51-301 through 2006 opens the table to single people,

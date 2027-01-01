@@ -12,7 +12,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,intrec,dividends,ltcg,mt
 7,1983,38,1,40,0,14999.99,0,0,0,1100,10000,12,2,91,1,52,.01,0
 # Interest trial. staxbc 1487.09 / 1487.09 / regular.
 8,1983,38,1,40,0,14999.99,0,0,0,1100,10000,14,2,91,1,52,.01,0
-# Enter dividend step. staxbc 1487.09 / 1522.09 / regular + 35.
+# Enter dividend step. The $6100 preference adds $36.50 to $1487.09.
 9,1983,38,1,40,0,14999.99,0,0,0,1100.01,10000,12,2,91,1,52,.01,0
 # 1982 no adjusted preference supplied. staxbc 156.88 / 156.88 / regular + 10.
 10,1982,38,1,40,0,20000,0,0,0,0,0,85,2,91,1,0,0,16000

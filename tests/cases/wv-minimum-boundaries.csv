@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,psemp,ltcg,idtl,opt1,opt1v
+# 1984 joint, no regular tax. Section 11-21-3 takes 25% of
+# 20% x max(0, gain + business income - 40000). At +$1 WV gets
+# $0.05. At +$0.01 the $0.0005 rounds to zero, as do rows 1-3.
+1,1984,49,2,45,45,-160001,200000,2,0,0
+2,1984,49,2,45,45,-160000.01,200000,2,0,0
+3,1984,49,2,45,45,-160000,200000,2,0,0
+4,1984,49,2,45,45,-159999.99,200000,2,0,0
+5,1984,49,2,45,45,-159999,200000,2,0,0
+# Same floor under option 88 and with 1986 law.
+6,1984,49,2,45,45,-159999,200000,2,88,1
+7,1984,49,2,45,45,-159999,200000,2,79,2

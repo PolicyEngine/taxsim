@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,proptax,ltcg,idtl
+# 31-33 and 36: even a quarter of total federal tax (8000 or
+# 3500) would exceed regular WV tax. Only the AMT counts:
+# 9272, 10133.10 or 4867.90 divided by four leaves WV unchanged.
+31,1984,49,5,45,0,1,10,0,60000,200000,2
+32,1986,49,2,45,45,0,0,0,60000,200000,2
+33,1985,49,1,45,0,0,0,0,30000,100000,2
+# 1995: .25 x 136500 = 34125, adding 3010 to 31115.
+# 2009: no AMT, 31115 - 1000 = 30115.
+34,1995,49,2,45,45,0,0,500000,480000,0,2
+35,2009,49,2,45,45,0,0,500000,480000,0,2
+36,1984,49,5,45,0,1,10,0,0,200000,2
+# 2010: the minimum has expired, leaving 31115.
+37,2010,49,2,45,45,0,0,500000,480000,0,2

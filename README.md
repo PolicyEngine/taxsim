@@ -280,9 +280,8 @@ because its household income counts alimony "without regard to loss" (now
 [MCA 15-30-2337(9)](https://mca.legmt.gov/bills/mca/TITLE_0150/CHAPTER_0300/part_0230/section_0370/0150-0300-0230-0370.html)). From 1989, Georgia's
 [retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
 counts positive `nonprop` too, since its worksheet has lines for alimony and
-other income. The input doesn't say which spouse owns it, so a joint return
-counts it only if the exclusion is the same whichever spouse owns the pensions,
-investments, other income and losses. From 2011, `scorp`
+other income. The input doesn't say which spouse owns it, so each
+spouse of a couple counts half. From 2011, `scorp`
 counts there as earned income, half of a couple's for each spouse, because the
 worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
@@ -503,7 +502,9 @@ adds to every return. Where a form rounds to whole dollars first, option 88
 follows the form. This rule covers the comparison only, not how to work out the
 tax or credit. In default mode the
 [1997–2023 Connecticut property tax credit](src/07ct77.for) is an example. So
-is the [2020 Vermont renter rebate](src/46vt.for).
+is the [2020 Vermont renter rebate](src/46vt.for). One exception is
+[Montana's credit for people of 62 or older](src/27mt.for): at $35,000 from 1998
+and $45,000 from 2024 it compares whole dollars in default mode too.
 
 Comparisons can run together. An update needs exclusive access to the snapshot
 set, so a conflicting run exits immediately. `--update` refuses symbolic links

@@ -153,7 +153,7 @@ c Through 2015 subtract benefits and the direct marker once.
       agi=fedagi
       if(law.le.1988)agi=agi+d(62)+c(235)
 c Social Security Benefits are not taxable in NC                                
-      if(law.ge.1984)agi=agi-c(79)                                         
+      agi=agi-c(79)
       if(law.le.1986) then                                                      
 c Federal 1981 pooled interest and dividends, even under option 79.
 c Remove the marker from both gross and taxable dividends.
@@ -163,8 +163,9 @@ c Remove the marker from both gross and taxable dividends.
         restored=divexc(d,c,int(d(101)))-grossmill+bump
         agi=agi+max(0.0d0,c(5)-c(6))+
      &   max(0.0d0,restored)+(d(82)-c(78))
-        if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
       endif                                                                     
+c Separate incomes have no federal two-earner deduction.
+      if(law.le.1988) agi=agi+c(32)
       if(law.ge.1989) then                                                      
         agi=agi-d(22)                                                        
 c        agi=max(0.0d0,agi-min(d(20)+d(72),0.0d0,d(9)*2000.))          
@@ -208,21 +209,27 @@ c Former G.S. 105-147(5) allows all interest on taxable assets.
         xitded=xitded+min(d(64),ch*2000.d0)                                  
        endif                                                                    
        if(mst.eq.2) then                                                        
-c  calculate proportion of income for husbands and wives first                  
-c  with the figures given for certain credits; if there is no                   
-c  information in these, assign arbitrary fraction.                             
-         yh = min(agi,max(d(85),d(86)) + (agi-d(11))/2.)               
-         yw = agi - yh                                                          
+c G.S. 105-147(22). Keep earnings with their owner. The total
+c in slot 17 includes the spouse's share in 216.
+         own=d(85)+d(17)-d(216)+d(211)+d(212)
+         spouse=d(86)+d(216)+d(214)+d(215)
+c Exclude both interest shares before a loss limits income.
+         both=agi
+         if(law.eq.1980.or.law.eq.1981) then
+            both=agi-filers*savint
+            agi=ag
+         endif
+c Split the rest in half. Each spouse is taxed alone, so one's
+c business loss doesn't lower the other's income.
+         yh=min(both-min(0d0,own,spouse),
+     &      max(own,spouse)+(both-own-spouse)/2d0)
+         yw=max(0d0,both-yh)
 c  interest exclusion                                                           
-          if(law.ge.1980.and.law.le.1982) then                                  
+          if(law.eq.1982) then
             yh=max(0.0d0,yh-savint)
             yw=max(0.0d0,yw-savint)
-c Report the same net income used for the gift limit.
-            if(law.le.1981) agi=ag
           endif                                                                 
 c  have to figure deductions and exemptions separately                          
-          xh=.5*xitded                                                          
-          xw=.5*xitded                                                          
           eh=xmp2(law)                                                          
           ew=xmp(law)                                                           
           if(d(9).gt.1) then                                                 
@@ -250,6 +257,11 @@ c  also divided dependent exemptions
           cw=d(8)-ch                                                         
           eh=eh+((oh+bh)*xmp(law))+(ch*xmpc(law))                               
           ew=ew+((ow+bw)*xmp(law))+(cw*xmpc(law))                               
+c Nobody enters who paid the expenses. Give the spouse with less
+c income half, but no more than the income that the exemption
+c leaves, and the other spouse the rest.
+          xw=min(.5d0*xitded,max(0d0,yw-ew))
+          xh=xitded-xw
           if(law.le.1979) then                                                  
             sth=min(.1*yh,500.0d0)                                              
             stw=min(.1*yw,500.0d0)                                              

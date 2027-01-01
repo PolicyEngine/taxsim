@@ -42,7 +42,7 @@
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt,uiopen,uisplit
+      logical in,dependent,exempt,uiopen,uisplit,lowtest
       common/uisplitc/uisplit
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
@@ -511,6 +511,29 @@ c Whole cents, rounded once, without the .001 dividend.
         endif
         statax = min(statax,altax)
       endif
+c Iowa Code 422.5. Separate and claimed filers need information
+c from another return. From 2018 use the later worksheets.
+      lowtest=in(law,2005,2017).and.d(105).eq.0d0.and.
+     &   (mst.eq.1.or.mst.eq.2.or.mst.eq.4.or.mst.eq.5)
+      if(lowtest) then
+c Count pensions before exclusion and replace federal taxable
+c benefits with the reportable share before Iowa's phase-out.
+         exinc=c(2)-c(79)-d(22)-agimill(int(d(101)))
+         if(law.eq.2009) exinc=exinc+d(82)-c(78)
+         if(d(91).gt.0d0) exinc=exinc+
+     &      .5d0*min(d(91),max(0d0,exinc+.5d0*d(91)-pha))
+         if(mst.eq.1) then
+            threshold=exy(law,1)
+            if(d(205).ge.65d0.and.law.ge.2007) then
+               threshold=18000d0
+               if(law.ge.2009) threshold=24000d0
+            endif
+         else
+            threshold=subtr
+         endif
+         exempt=wcent(exinc,d).le.threshold
+         exlimit=max(0d0,exinc-threshold)
+      endif
 c Iowa AMT (Alternative Minimum Tax)
       alty=0d0
       if(law.eq.1982) then
@@ -519,14 +542,13 @@ c Iowa AMT (Alternative Minimum Tax)
       else if(law.eq.1983.or.law.eq.1984) then
          alty = c(70)*.7
          statax = statax + alty
-      else if(law.ge.1985.and.law.le.2017) then
+      else if(in(law,1985,2017).and..not.exempt) then
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf=d(51)+c(97)+d(81)
-c Reverse the worksheet cut only for Iowa itemizers.
-         if(xitded.gt.stded) addprf=addprf-cut
-         addprf = addprf+c(20)
+         addprf=d(81)
+c Only Iowa itemizers add back Schedule A items, less the cut.
+         if(xitded.gt.stded) addprf=addprf+d(51)+c(97)+c(20)-cut
          alminy = taxinc+addprf
          exclnt = alt1(mst)
          if(alminy.gt.alt2(mst)) then
@@ -742,8 +764,10 @@ c can't find evidence for following code
       if(law.ge.2021) earncr=eitc
       credit = gcred+chcr+earncr                                            
       if(law.le.1989) statax = max(0.0d0, statax-chcr-earncr)
-      if(law.ge.1990.and.law.le.2006)                                           
-     &  statax = max(0.0d0,statax-earncr)-chcr
+      if(in(law,1990,2006)) then
+         statax=max(0d0,statax-earncr)
+         if(.not.lowtest) statax=statax-chcr
+      endif
 c Tax reducing income for single taxpayers                                      
 c      if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)
 c Iowa single-filer tax reduction worksheet
@@ -751,7 +775,11 @@ c IA 1040 instructions (2018 p. 42, 2019 and 2022 p. 37, 2021
 c p. 38). Dependents test net income and cannot use the single
 c tax reduction.
       dependent=d(105).gt.0.and.law.ge.2018
-      if(dependent) then
+      if(lowtest) then
+c Include minimum tax. Only refundable credits follow the cap.
+         statax=min(statax,exlimit)
+         if(law.le.2006) statax=statax-chcr
+      else if(dependent) then
          if(agi.lt.5000d0) statax=0d0
       else if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
          repssb = 0.d0
@@ -775,7 +803,7 @@ c benefits already cancels their share of the dividend marker.
       endif
 c Test Iowa income in cents before refundable credits. Leave out
 c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
-      if(statax.gt.0.and.law.ge.1992) then
+      if(.not.lowtest.and.statax.gt.0.and.law.ge.1992) then
          fedinc=cleanfagi(d,c)
          if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
          fedinc=wcent(fedinc,d)
@@ -787,9 +815,10 @@ c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
 c Claimed dependents before 2018 keep the older test for now.
       if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
      &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
-c So do people of 2009 whom the added pay puts over the limit. The
-c limits at 65 and the cap on tax just above the limit are missing.
-      if(statax.gt.0.and.law.eq.2009.and.d(82)-c(78).gt..005d0) then
+c So do separate and claimed filers whose added unemployment
+c pay puts them over the limit in 2009.
+      if(.not.lowtest.and.law.eq.2009.and.statax.gt.0.and.
+     &   d(82)-c(78).gt..005d0) then
          if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
          if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
       endif

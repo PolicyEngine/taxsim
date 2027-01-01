@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8,pwages,swages,dividends,ltcg,gssi,opt1,opt1v
+# Vermont IN-111 line 1. Both couples reach the worksheet cap.
+# 20622 x .85 = 17528.70 -> 17529. Wages 105215 + 14117 + 13140
+# + 17529 = 150001. Minimum on cents: .03 x 150000.8565 = 4500.0257.
+1,2024,46,2,55,55,8,10,10,10,10,10,10,10,10,91647.48,13567.52,14117.38,13140.04,20621.69,88,1
+# 11658 x .85 = 9909.30 -> 9909. 140091 + 9909 = 150000.
+# No minimum. (150000.1740 - 14850 - 10 x 5100) x .066
+# - 2598.38 = 2955.5315. Another cent leaves both tests unchanged.
+2,2024,46,2,55,55,8,10,10,10,10,10,10,10,10,140090.67,0,0,0,11658.24,88,1

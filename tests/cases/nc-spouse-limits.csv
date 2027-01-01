@@ -34,3 +34,12 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,intrec,otherprop,m
 # 13. North Carolina 1988 beside federal 1985 adds the two-earner
 # deduction back: 28350 pays 1764.50 and 17350 pays 994.50.
 13,1985,34,2,40,40,30000,20000,0,0,0,0,0,79,3,85,2
+# 14-15. A spouse's business loss of 8000 stays out of the other's
+# 70000. Nothing is left for expenses, so the earner takes 12000:
+# 480+.07*(70000-12000-1100-10000) = 3763.00. Interest of 2000 adds
+# 70 for the half of 1000.
+14,1985,34,2,40,40,70000,0,0,-8000,0,0,12000,0,0,85,2
+15,1985,34,2,40,40,70000,0,0,-8000,2000,0,12000,0,0,85,2
+# 16. Each has earnings: 30000 alone pays 480+.07*(30000-550-1100-
+# 10000) = 1764.50, whatever the other one loses.
+16,1985,34,2,40,40,0,30000,-5000,0,0,0,0,0,0,85,2

@@ -9,6 +9,12 @@ c for years past LASTYR, use LASTYR and deflate data
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension data(255)                                                       
+      dimension top(2021:2025)
+c Schedule A optional tables, $300,000 or more. At these incomes
+c the mean fit matches the mean last row across 46 jurisdictions
+c and six family columns (use six for over five), to the dollar
+c of income. Keep the curve continuous at the cap.
+      data top/455136d0,453357d0,457541d0,453277d0,453274d0/
       dimension x(1:3,1:51,2004:LASTYR)                                         
       data x(:,:,2004:2015)/
      &  1.912,.3941,.2443,  0.000,.0000,.0000,  1.698,.4311,.1692,              
@@ -379,6 +385,8 @@ c Option 79 can shift lawyr here, so use the federal return year.
          if(data(101).ge.2005d0) family=1d0
       endif
       if(hy.gt.0.and.family.gt.0.) then
+        if(lawyr.ge.2021.and.lawyr.le.2025.and.iy.ge.2021)
+     &     dhy=min(dhy,top(iy))
         saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+                            
      &                x(3,is,iy)*log(family))
         saletx = saletx*xndxa(lawyr)/xndxa(iy)                                  

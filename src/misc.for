@@ -738,6 +738,35 @@ c Option 87 replaces the tax through 2023; law24 deducts its own.
       endif
       fedlines=wdollar(balance,d)
      &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
+c Form 1040 Social Security Benefits Worksheet. Replace the federal
+c amount only here. MO and DC subtract the same line we add.
+c Keep supplied separate-return benefits under option 86.
+      if(int(extnd(88)).ne.1.or.iyr.lt.1984.or.c(84).le.0d0
+     &   .or.c(227).ne.0d0) return
+      fedlines=fedlines-wdollar(ss,d)
+      gross=anint(rndup(f*c(84)))
+      half=anint(.5d0*gross)
+      other=anint(f*fedlines)
+c Add back the two-earner deduction through 1986. In 2020 count
+c unemployment before the exclusion.
+      if(iyr.le.1986) other=other+anint(rndup(f*c(32)))
+      if(iyr.eq.2020) other=other+anint(rndup(f*d(82)))
+     &   -anint(rndup(f*c(78)))
+      mst=jstat(int(d(2)))
+      base=filing(mst,25000.,32000.,25000.,0.)
+      if(iyr.le.2023.and.extnd(17).ne.0d0)
+     &   base=anint(base*xndxa(iyr)/xndxa(1984))
+      over=max(0d0,other+half-base)
+      if(iyr.lt.1994) then
+         ss=min(half,anint(.5d0*over))
+      else
+         span=filing(mst,9000.,12000.,9000.,0.)
+         first=min(half,anint(.5d0*min(over,span)))
+         ss=min(anint(.85d0*gross),
+     &      first+anint(.85d0*max(0d0,over-span)))
+      endif
+      ss=ss/f
+      fedlines=fedlines+ss
       end
 
 c Restore a half cent or dollar on the magnitude before ANINT.

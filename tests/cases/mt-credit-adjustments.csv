@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,otherprop,nonprop,charcash,proptax,idtl,opt1,opt1v,opt2,opt2v
+# 2 and 5: 35050 - 300 = 34750. Tax 2600 less 1422.50 caps at 1000.
+# 3-4: omit the gift. Smooth share .40 - .10 * 50 / 2500 = .398, form .40.
+5,2020,27,1,70,0,35050,0,0,-100,-1,300,2600,2,0,0,0,0
+# 1000 - .05 * (24599.50 - 12600) = 400.025, displayed as 400.02.
+6,2022,27,1,70,0,24599.50,0,0,0,0,0,1000,2,0,0,0,0
+# 35071.56 - 72.06 = 34999.50 rounds to 35000, ending the 1998 credit.
+7,1998,27,1,70,0,34051.56,0,1020,0,0,0,3000,2,88,1,0,0
+# Negative nonprop leaves Schedule W intact, as in row 1.
+11,1984,27,2,70,68,15000,15000,0,-1500,-1,0,1600,2,0,0,0,0

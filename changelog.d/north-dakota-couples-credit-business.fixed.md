@@ -1,0 +1,1 @@
+North Dakota, 2007–2025: married couples filing jointly now count business profit less the federal self-employment tax deduction for the marriage penalty credit. Counting only 92.35% of profit could make the credit too small. Ignoring business losses through 2020 could make it too large.

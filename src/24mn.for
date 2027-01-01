@@ -1303,7 +1303,6 @@ c so TAXSIM's .001 dividend cannot start a new step.
       logical in,is1964,mnwfca,stepped,isexe,agevars,depvars,ispuf
       logical exact,overcent,mngift,capgift
 
-      common/dindiv/given(255)
       common/xcom/x(55)
       common/comexe/isexe,agevars,depvars,ispuf
       common/mrhc/mrh
@@ -2416,11 +2415,9 @@ c d(50) includes the add-on from the preceding pass.
             paid=max(0d0,d(50))
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
-c Leave 1989 gifts and 1987-88 property gifts unresolved.
-      else if(in(law,1985,1998).and.
-     &        (law.ne.1989.or.all(given(58:60).le.0d0)).and.
-     &        (.not.in(law,1987,1988).or.
-     &         all(given(59:60).le.0d0))) then
+      else if(in(law,1985,1998)) then
+c In 1987-89 AGI already restores the full gift deduction.
+c Do not count appreciation again under IRC 57(a)(6).
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then

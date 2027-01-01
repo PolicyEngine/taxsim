@@ -157,7 +157,8 @@ c The state year shift has already selected the payment year.
          if(law.ne.2022.or.int(extnd(27)).ne.0) return
          i51=int(extnd(51))
          if(i51.eq.4) return
-         q=d
+c Option 79 can pair 2022 with different federal EIC age rules.
+         call stateeicdata(d,2021,q)
          q(101)=2021d0
          q(103)=2021d0
          if(i51.eq.1) q(4)=-2d0

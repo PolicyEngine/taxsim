@@ -22,6 +22,7 @@
       dimension aif92(1992:2016),pcr(1987:2022),pcrcg(1999:last)                
       integer sep
       logical spec65,giveup,widow,older,nonp,early,keep
+      logical aritems
       double precision lossh,lossw,lossb
       dimension pay(2),tot(2)
       logical isexe,agevars,depvars,ispuf
@@ -419,8 +420,9 @@ c A loss is a deduction too, as in argross.
       else                                                                      
           stded=twn(.1d0*agi,0.0d0,4000.d0*m/sep)
       endif                                                                     
-c non-itemizer charitable contribution                                          
-      if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
+c Federal nonitemizer gifts. From 1998 c(81) holds a credit.
+      if(in(law,1983,1986).and.in(int(d(101)),1982,1986))
+     &   stded=stded+c(81)
       xitded = max(0.0d0,c(30)-d(50))                                   
 c Federal Schedule A caps property plus income or sales tax.
 c Replace that line with Arkansas property taxes before taking
@@ -463,7 +465,15 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
+c Subtracting federal Schedule A state tax can leave a roundoff
+c error at a tie and switch the rate table on successive passes.
+      if(in(law,1983,1986).and.d(101).ge.1998d0.and.
+     &   abs(xitded-stded).lt.1d-8) xitded=stded
       deduc = max(stded,xitded)
+c The separate state trial compares taxes in tcalc. The standard
+c table uses AGI, so its saving need not equal tax on stded.
+      aritems=in(law,1983,1986).and.d(254).eq.1d0
+      if(aritems) deduc=xitded
       taxinc=max(0.0d0,agi-deduc)                                               
       if(mst.eq.2.and.agi.gt.0) then
          earnh = d(85)+d(211)+d(212)
@@ -482,7 +492,7 @@ c each spouse's pension less exemption.
          share=agi-earnh-earnw
          agih = earnh+.5d0*share
          agiw = earnw+.5d0*share
-         if(xitded.gt.stded) then
+         if(aritems.or.xitded.gt.stded) then
             frac=agih/agi
       if(mrh.eq.1)frac=anint(100d0*agih/agi)/100d0                                                         
             dedh = xitded*frac
@@ -560,7 +570,7 @@ c income. The table comes later.
           endif
         enddo
       else if(law.le.1986.or.keep) then
-        if(stded.ge.xitded.and.ided.ne.-1) then
+        if(.not.aritems.and.stded.ge.xitded.and.ided.ne.-1) then
 c For taxpayers who take standard deductions before 1987
           if(sep.eq.1) then                                                     
             call look(tabst1,agi,10,n,statax,1.0d00,-d(2),rt,d)           

@@ -824,20 +824,24 @@ c AGI. Keep the full marginal increment even in projected years.
       ss=d(91)
       aid=d(41)
       eic=c(59)
-      if(whole) then
 c K-40 instructions: a resident files if required federally or
 c if Kansas AGI exceeds the standard deduction plus exemptions.
-         nofile=.false.
-         if(detail.and.
-     &      dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
-     &      nofile=la_base_nonfiler(d,c,law)
-         if(nofile) then
+      nofile=.false.
+      if(detail.and.
+     &   dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
+     &   nofile=la_base_nonfiler(d,c,law)
+      if(nofile) then
 c K-40H and K-40PT lines 4, 5 and 7 without a K-40. Restore
 c adjustments before splitting off wages and pensions. Positive
 c nonprop stays with interest, dividends and other taxable income.
-            wages=d(11)
-            pension=d(20)+d(72)
-            other=base+c(17)-min(0d0,d(21))-wages-pension
+         wages=d(11)
+         pension=d(20)+d(72)
+         other=base+c(17)-min(0d0,d(21))-wages-pension
+         if(.not.whole) base=max(0d0,wages)+max(0d0,pension)
+     &                      +max(0d0,other)
+      endif
+      if(whole) then
+         if(nofile) then
             base=dnint(max(0d0,rndup(wages)))+dnint(max(0d0,pension))
      &          +dnint(max(0d0,dnint(100d0*other)/100d0))
          else

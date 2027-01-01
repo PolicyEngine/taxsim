@@ -1,9 +1,6 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,psemp,pensions,otherprop,gssi,intrec,childcare,idtl,opt1,opt1v,opt2,opt2v
 # Income of 23238.50 rounds to 23239, over 90% of the poverty line for three, so the credit is 75% of 22304.44 = 16728.33.
-# Half a cent of interest left out by option 49 at 14 doesn't change the band, with option 88 or without.
-1,2024,38,1,35,2,2,5,23999.98,934.06,0,0,.005,24000,2,88,1,49,14
+# Half a cent of interest is part of that income, with option 88 or without.
 2,2024,38,1,35,2,2,5,23999.98,934.06,0,0,.005,24000,2,88,1,0,0
-3,2024,38,1,35,2,2,5,23999.98,934.06,0,0,.005,24000,2,49,14,0,0
 4,2024,38,1,35,2,2,5,23999.98,934.06,0,0,.005,24000,2,0,0,0,0
-5,2024,38,1,70,2,2,5,23999.98,0,854.56,4000,.005,24000,2,88,1,49,14
 6,2024,38,1,70,2,2,5,23999.98,0,854.56,4000,.005,24000,2,88,1,0,0

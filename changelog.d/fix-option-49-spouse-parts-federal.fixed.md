@@ -1,1 +1,1 @@
-On joint returns, option 49 now excludes both spouses' shares of omitted wages or business income when figuring the federal child care credit, the two-earner deduction and Kentucky's child care deduction.
+Federal, joint returns: a correction that only option 49 needed is gone with the option.

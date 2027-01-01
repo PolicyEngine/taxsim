@@ -1,0 +1,1 @@
+For self-employed filers, option 87 could reduce New York’s 2024 child credit payment or increase Georgia’s 2025 surplus refund. TAXSIM now ignores the option when calculating the earlier year's tax or credit for federal returns from 2024 onward.

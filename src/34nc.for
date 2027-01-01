@@ -40,6 +40,7 @@ c other values unchanged
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
       logical, save :: itemize(3)=.false.
+      logical, save :: tied(3)=.false.
       integer trial,election
       logical useitem,won
       double precision itemdue
@@ -623,9 +624,9 @@ c $.001 dividend. D-400 line 13 is in whole dollars.
         endif
       endif
 c G.S. 105-147(22). Both spouses elect the same method.
-c Try itemized, then standard. Marginal runs keep the election.
-c A step over 2 dollars (option 52) chooses again.
+c Compare again on a tie or a step over $2 (option 52).
       trial=0
+      won=.false.
       if(fdiff.eq.0d0.or.abs(fdiff).gt.2d0) trial=1
   120 if(law.le.1988.and.mst.eq.2) then
 c The federal standard trial can omit expenses. Keep it apart
@@ -633,6 +634,7 @@ c from federal itemization and the state-only Schedule A trial.
         election=1
         if(d(4).eq.-1d0) election=2
         if(d(254).eq.1d0) election=3
+        if(trial.eq.0.and.tied(election)) trial=1
         if(trial.eq.0) won=itemize(election)
         if(trial.eq.3) won=.true.
         useitem=trial.eq.1.or.(mod(trial,3).eq.0.and.won)
@@ -775,7 +777,10 @@ c so the reported income, tax and credits follow the election.
           goto 120
         else if(trial.eq.2) then
           won=itemdue.lt.statax-64d0*spacing(statax)
-          if(fdiff.eq.0d0) itemize(election)=won
+          if(fdiff.eq.0d0) then
+            itemize(election)=won
+            tied(election)=abs(itemdue-statax).le.64d0*spacing(statax)
+          endif
           trial=3
           if(won) goto 120
         endif

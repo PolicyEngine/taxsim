@@ -111,8 +111,8 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
          xl14=utline14(d,c,law)
       else
          xl13=exemp+c(3)
-         if(law.ge.2021.and.int(extnd(79)).ne.0)
-     &      xl13=exemp+utstd(d,law,.true.)
+         if(law.ge.2021.and.int(extnd(79)).ne.0.and.
+     &      int(extnd(51)).ne.2) xl13=exemp+utstd(d,law,.true.)
          xl14=0d0
       endif
       xl15=xl13-xl14
@@ -120,7 +120,7 @@ c Before 1987 an unused zero bracket amount can mark a claimed
 c filer as itemizing. Compare actual items net of state tax with
 c Utah's limited deduction, even on that federal trial.
       if(law.ge.2021.and.d(101).lt.1987d0.and.d(105).gt.0d0
-     &   .and.c(26).gt.0d0) then
+     &   .and.c(26).gt.0d0.and.int(extnd(51)).ne.2) then
          allowed=exemp+utstd(d,law,.true.)
          if(xl15.gt.allowed) then
 c Schedule A line 5a. The old federal return has no sales tax

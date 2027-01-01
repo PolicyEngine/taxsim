@@ -347,7 +347,9 @@ c after 1989 no longer indexes
       rcred=0.                                                                  
       more=0                                                                    
       pens=d(72)+d(20)+d(91)                                           
-      if(mst.ne.1.or.d(8).gt.0.)more=1                                       
+c As on Form 140PTC from 2024, assume a sole filer with no
+c dependents lives alone. The input has no co-residence field.
+      if(d(7).eq.2.or.d(8).gt.0) more=1
       if(d(9).gt.0d0) then                                       
           do 20 i=1,21                                                          
              ptab(1,i)=proptb(1,i)
@@ -361,9 +363,15 @@ c after 1989 no longer indexes
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
 c Alimony is in AGI, where household income starts (A.R.S.
-c 43-1072(H)(6)(a)).
-          other=max(0d0,d(21))
-          hy=max(0d0,d(159)-d(91)+other)
+c 43-1072(H)(6)(a)). azptc counts it from 2021.
+          if(law.ge.2021) then
+             hy=azptc(d,law)
+          else
+             other=max(0d0,d(21))
+c A.R.S. 43-1072(I) excludes Arizona unemployment benefits.
+c Assume Arizona paid all UI (82 includes spouse UI, 180).
+             hy=max(0d0,d(159)-d(91)-d(82)+other)
+          endif
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
           pcred=min(prtax,tablki(ptab,22,band,d))
@@ -784,6 +792,25 @@ c counted in whole cents.
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
       end
 
+c Form 140PTC, 2021-25. ITR 12-1 counts current business losses
+c in full. Include rents and S corporations once, with their signs.
+c Only line D limits losses. Split the combined gain or loss equally
+c on joint returns since the input does not identify the owner.
+      double precision function azptc(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      cap=1500d0*max(1d0,d(7))
+      sales=max(-cap,d(68)+d(70))
+      business=d(17)+d(79)+sum(d(211:215))
+c Keep other receipts as before, with alimony received (21).
+c Exclude Social Security (91) and presumed Arizona UI (82).
+      other=d(72)
+      if(law.le.2023) other=d(19)+d(23)+d(41)
+      azptc=max(0d0,d(11)+d(12)+d(14)+d(20)+other
+     &          +max(0d0,d(21))
+     &          +business+sales)
+      end
+
 c Household income for the property credit lookups. A.R.S. 43-1072
 c gives the last band to income of "less than" $3,751 or $5,501, and
 c the others start at a whole dollar too. Form 140PTC has no cents.
@@ -947,8 +974,12 @@ c refundable property tax credit
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
-     &       d(211)+d(212)+d(20)+d(72)+d(82)
+          if(lawst.le.2025) then
+             hy=azptc(d,law)
+          else
+             hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
+     &          d(211)+d(212)+d(20)+d(72)
+          endif
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)
              pcred=min(prtax,tablki(ptabm,22,band,d))

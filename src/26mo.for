@@ -503,7 +503,7 @@ c The dividend marker can lift taxable benefits over a half dollar.
             fagi=fedlines(d,c,fagi,benefit,off)
             below=max(0d0,-fagi)
          endif
-         ptsinc=wdollar(max(0d0,fagi),d)-wdollar(biz,d)
+         ptsinc=wdollar(max(0d0,fagi),d)-biz
      &      -wdollar(gain,d)
      &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
      &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
@@ -628,17 +628,20 @@ c part II. Split unassigned scorp like splitagi, never count rents.
             bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
          endif
 c Only the claim takes business income from whole-dollar lines.
-c Allocate the rounded Schedule C total by giving the spouse
-c the balance. Only the S corporation part of E qualifies.
+c Each business has a Schedule C. Only the S corporation part of E
+c qualifies.
          claim=bizp+bizs
          if(law.ge.2018.and.int(extnd(88)).eq.1) then
-            cs=wdollar(cp+cs,d)-wdollar(cp,d)
-            cp=wdollar(cp,d)
+            cs=wdollar(work(216),d)+wdollar(work(214),d)
+     &         +wdollar(work(215),d)
+            cp=wdollar(work(17)-work(216),d)+wdollar(work(211),d)
+     &         +wdollar(work(212),d)
             corp=wdollar(work(213),d)
             pass=corp
             if(d(2).eq.2) pass=corp/2
-            claim=share(law)*(max(0d0,max(0d0,cp)+pass)
-     &         +max(0d0,max(0d0,cs)+corp-pass))
+c MO-A line 17 rounds the deduction in each spouse's column.
+            claim=wdollar(share(law)*max(0d0,max(0d0,cp)+pass),d)
+     &         +wdollar(share(law)*max(0d0,max(0d0,cs)+corp-pass),d)
          endif
          hy1=ptsinc(d,c,law,claim)
       endif

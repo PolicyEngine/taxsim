@@ -106,6 +106,7 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      dimension share(2),ssben(2)
       dimension d(255),c(255),aif92(1991:2007)                          
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
@@ -295,7 +296,13 @@ c qualifying income
          endif                                                                  
 c State Tax Declaration Phaseout                                                
          tx=0                                                                   
-         if(xitded.gt.stded) then                                               
+c TC-40 line 5 adds back only the state tax actually deducted.
+c Use the federal proration once on the 2001 worksheet return.
+         if(law.eq.2001.and.d(101).eq.2001d0.and.
+     &      d(105).gt.0d0) then
+            xitded=max(0d0,c(24)*c(26)-utline14(d,c,law))
+            deduc=max(xitded,stded)
+         elseif(xitded.gt.stded) then
             if(law.ge.1993) then                                                
                ag=max(0.0d0,c(2))                                          
                xlin4=max(0.0d0,d(49)-.075*ag)                                
@@ -384,19 +391,45 @@ c  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
          rt = .05d0                                                             
          if(law.ge.2018) rt = rate(law)                                         
          statax = rt * taxinc                                                   
+c TC-40 line 21: no Utah tax when the federal AGI isn't over the
+c federal standard deduction and, through 2017, the exemptions.
+         if(wcent(cleanfagi(d,c),d).le.
+     &      wcent(utexempt(d,c,law),d)) statax=0d0
          taxbc=statax
          credtx=utcredit(d,c,law,exemp,taxinc)
 
 c Retirement credit
-         ibyr1=99999
-         ibyr2=99999
-         if(d(205).gt.0) ibyr1=law-d(205)
-         if(d(206).gt.0) ibyr1=law-d(206)
+c Utah Code 59-10-1019, TC-40C parts 2-4. Born by 1952.
+c Split shared income between eligible filers before each cap.
+         if(law.le.2016) then
+            retinc=d(20)+d(72)
+            call penalloc(d,retinc,law-1952,share(1),share(2))
+c Retirement benefits of Social Security start at 62.
+            call benalloc(d,c(79),62,ssben(1),ssben(2))
+            do i=1,2
+               if(d(204+i).ge.62) share(i)=share(i)+ssben(i)
+            enddo
+c The input doesn't say who gets a pension or benefits. If one
+c spouse is 65 or older and the other isn't, they are the older's.
+            if(max(d(205),d(206)).ge.65d0.and.
+     &         min(d(205),d(206)).lt.65d0) then
+               do i=1,2
+                  if(d(204+i).lt.65d0) share(i)=0d0
+               enddo
+            endif
+         endif
+         crdmax=0d0
+         do i=1,merge(2,1,mst.eq.2)
+            age=d(204+i)
+            if(law-age.gt.1952) cycle
+            if(age.ge.65) then
+               crdmax=crdmax+450d0
+            else if(law.le.2016) then
+               crdmax=crdmax+min(288d0,.06d0*max(0d0,share(i)))
+            endif
+         enddo
          retcrd = 0.d0
-         if(ibyr1.le.1952.or.ibyr2.le.1952) then
-           crdmax=0
-           if(c(205).le.0) crdmax=450
-           if(c(206).le.0) crdmax=crdmax+450           
+         if(crdmax.gt.0d0) then
            if(mst.eq.1) then                                                    
               phase = 25000.d0                                                  
            else                                                                 
@@ -447,7 +480,7 @@ c Child Tax Credit
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       
-c Qualified Exempt Taxpayer Worksheet, TC-40 line 21, 2021-2025. A
+c Qualified Exempt Taxpayer Worksheet, TC-40 line 21, from 2008. A
 c filer whose federal AGI isn't over this amount owes no Utah tax.
 c https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=9
       double precision function utexempt(d,c,law)
@@ -490,6 +523,14 @@ c Separate filer whose spouse itemizes.
 c Line 3 from 2025: the deduction for seniors, federal Schedule
 c 1-A, line 37. Federal years before 2025 have none (option 79).
       if(law.ge.2025) utexempt=utexempt+c(221)
+c Through 2017 the worksheet adds the federal personal exemptions.
+c A filer whom somebody else claims has none (d(7) is zero), and
+c from 2005 none for children either (IRC 152(b)(1)).
+      if(law.le.2017) then
+         ndep=int(d(8))
+         if(d(105).gt.0d0.and.iyr.ge.2005) ndep=0
+         utexempt=utexempt+(d(7)+ndep)*exem(law)
+      endif
       end
 
       subroutine uttax21(d,c,statax,law)                                  

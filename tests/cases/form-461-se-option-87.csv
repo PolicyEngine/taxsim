@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,childcare,proptax,idtl,opt1,opt1v,opt2,opt2v
+# D.C. 2025 with option 87, which changes no deduction from 2024:
+# 198255 + 5065 + 7681 - 358 - 543 - 30000 = 180100: $2,400.
+1,2025,9,2,40,40,2,1,2,90000,108255,5064.99,7680.50,3000,0,2,87,1,0,0
+# Missouri 2025: 27299 + 6666 + 2522 - 471 - 179 - 1333 - 504 - 4000
+# = 30000, so the credit is 95.
+2,2025,26,2,68,68,0,0,0,27299,0,6665.75,2521.51,0,1100,2,88,1,87,1
+# D.C. law of 2026: 685.50 is $686, half the tax $49 and $1,589.
+# 192762 + 686 + 22490 - 1638 - 30000 = 184300, the limit then.
+3,2025,9,2,40,40,2,1,2,90000,102762,685.50,22489.95,3000,0,2,79,1,0,0

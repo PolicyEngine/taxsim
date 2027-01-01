@@ -1,1 +1,1 @@
-Georgia from 1989: joint filers aged 62 or older could pay too much tax when the retirement exclusion omitted positive alimony or other income. Each spouse now counts half. The 2022, 2023, 2025 and 2026 surplus refunds could be too large because the earlier return split a pension even when only one spouse qualified. That spouse now counts the full pension.
+Georgia from 1989: joint filers aged 62 or older could pay too much tax because the retirement exclusion left out alimony and other income (positive `nonprop`). Each spouse now counts half.

@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
+# IRC 152(c)(3): only age 10 qualifies from 2009. FTB 3514,
+# smooth credit 615*(32900-14000)/(32900-(2*2016-615)/.289)
+# = 551.4918 before the internal dividend offset. No net tax before EIC.
+1,2008,5,1,18,2,10,18,14000,2,79,17
+# IN-EIC 2011: min(.0306*14000,279) = 279.0000. 272-279 = -7.0000.
+2,2008,15,1,18,2,10,18,14000,2,79,3
+# IN-EIC 2002: age 18 qualifies. 153-.034*(12000-8000) = 17.0000.
+3,2025,15,1,18,1,18,0,8000,2,79,-23
+# WFTC 2022: one child, full refund 600.0000, no capital gains.
+4,2008,48,1,18,2,10,18,14000,2,79,14
+# PIT-RC 2023: one child at 600.0000. -2449.4600-600 = -3049.4600.
+5,2008,32,1,18,2,10,18,14000,2,79,15
+# WFTC: no qualifying child, filer under 25. Refund 0.0000.
+6,2008,48,1,18,1,18,0,14000,2,79,14

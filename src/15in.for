@@ -2,6 +2,7 @@
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       integer sep                                                               
+      double precision q(255)
       logical in
       double precision modagi                                                   
       common/data51/d51
@@ -217,7 +218,8 @@ c Older federal years omit capital gains from c(65).
             earned=c(37)
          endif
          call dolsum(d,c,law,etol,atol)
-         if(d(225).gt.0d0.and.earned.gt.0d0.and.total.lt.12000d0
+         call stateeicdata(d,law,q)
+         if(q(225).gt.0d0.and.earned.gt.0d0.and.total.lt.12000d0
      &      .and.earned-.8d0*total.ge.-(etol+.8d0*atol))
      &      earncr=.034d0*(12000d0-total)
       else if(law.ge.2003.and.law.le.2008) then           
@@ -227,7 +229,8 @@ c Older federal years omit capital gains from c(65).
       elseif(in(law,2011,2022)) then
 c Schedule IN-EIC uses federal qualifying children. Indiana's
 c separate table stops at two (IC 6-3.1-21-6).
-         ieic=min(2,int(d(225)))
+         call stateeicdata(d,law,q)
+         ieic=min(2,int(q(225)))
          elig=1d0
          if(c(59).le.0d0) elig=0d0
          if(ieic.eq.0.and.d(205)+d(206).gt.0d0.and.

@@ -1122,6 +1122,7 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
       logical in,in1825,nmworks,older,idyears
+      double precision q(255)
       common/idworksheet/depearn,idyears
       common/nmolder/older
       common/data51/d51
@@ -1507,7 +1508,8 @@ c As in nmtax77, d(3) includes legacy separate returns.
 c NMSA 7-2-18.34(A) excludes dependent filers.
       if(law.ge.2023.and.d(105).eq.0d0) then
 c The child credit uses IRC 152(c) qualifying children.
-         nkid=int(d(225))
+         call stateeicdata(d,law,q)
+         nkid=int(q(225))
 c PIT-8453 requires whole dollars on PIT-1 for the band test.
          ctcagi=c(2)-.1
          if((law.eq.2024.or.law.eq.2025).and.int(extnd(88)).gt.0)

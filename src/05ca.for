@@ -5,6 +5,7 @@ c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025)
+      double precision q(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255),aif(1977:last)                            
@@ -704,7 +705,8 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
       base2=0d0
       if(law.ge.2015) then
           call caeicbase(d,c,law,earned,disqy)
-          ieic=min(3,int(d(225)))
+          call stateeicdata(d,law,q)
+          ieic=min(3,int(q(225)))
           am = amax(law,ieic)
           cr = crmax(law,ieic)
           posagi = max(0.0d0,c(2))
@@ -733,7 +735,7 @@ c em1 - amount of EIC based on ym1 earned income
           overlim=disqy.gt.dylim(law)
 c Return the tests other than earnings and AGI for GSS I.
 c The 2020 table still pays $1 where the formula reaches zero.
-          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(d,c,law)
+          eicok=.not.overlim.and.sep.ne.2.and.caeicfiler(q,c,law)
           if(.not.eicok) earncr=0d0
       endif
 c Young Child Tax Credit 2019+; d210=number of children under 6 y.o.            
@@ -1480,6 +1482,7 @@ c guessed 2024 values for amax,amax17,crmax,em,ym,apc others from
 c str 11sep2024 Note eic params 2021+ are in subroutine
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
+      double precision q(255)
       dimension d(255),c(255)
       dimension aif(2021:last)                            
       dimension xmpaif(2021:last)            
@@ -1918,7 +1921,8 @@ c 2015+ refundable California Earned Income Tax Credit(EITC)
       base2=0d0
 
       call caeicbase(d,c,law,earned,disqy)
-      ieic=min(3,int(d(225)))
+      call stateeicdata(d,law,q)
+      ieic=min(3,int(q(225)))
       am = amax(ieic,law)
       cr = crmax(ieic,law)
       posagi = max(0.0d0,c(2))
@@ -1943,8 +1947,8 @@ c em1 - amount of EIC based on ym1 earned income
       if(int(extnd(88)).eq.1) then
          call caeictab(law,ieic,earned,c(2),earncr)
       else
-         call caeic2(d,c(2),law,eicagi)
-         call caeic2(d,earned,law,eicearn)
+         call caeic2(q,c(2),law,eicagi)
+         call caeic2(q,earned,law,eicearn)
          earncr=min(eicagi,eicearn)
 c CalEITC worksheet Part II: federal AGI (line 3) below the threshold,
 c leave line 5 blank and take the earned income credit (line 2)
@@ -1953,7 +1957,7 @@ c leave line 5 blank and take the earned income credit (line 2)
       if(disqy.gt.dylim(law)) earncr=0d0
 c FTB 3514 Step 1. The exception requires a qualifying child
 c and separation facts that TAXSIM cannot establish.
-      eicok=sep.ne.2.and.caeicfiler(d,c,law)
+      eicok=sep.ne.2.and.caeicfiler(q,c,law)
       if(.not.eicok) earncr=0d0
 c FTB 3514 steps 1, 2 and 8. Compare inclusive limits in cents.
       if(eicok.and.ieic.gt.0.and.d(210).gt.0d0.and.

@@ -271,7 +271,7 @@ c the top rate only on income above its upper edge.
             itab=1
             if(units.eq.2d0) itab=2
             if(mst.eq.4) itab=3
-            nex=int(units+d(8)+d(9)+d(10))
+            nex=int(units+ndep+d(9)+d(10))
             tableinc=wdollar(taxinc,d)-1000d0*max(0,nex-8)
             edge=50000d0*units+1000d0
             if(tableinc.ge.edge-250d0) then

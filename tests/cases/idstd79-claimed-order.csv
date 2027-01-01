@@ -3,7 +3,8 @@ taxsimid,year,state,mstat,page,pwages,nonprop,intrec,idtl,opt1,opt1v
 # the file or behind another return. 11 comes first on purpose.
 11,2017,13,8,40,50000,0,0,2,79,0
 # Federal 2025 beside Idaho 1991: max(550, 2558) = 2558 of earnings,
-# which leaves nothing to tax, and the $10 building fund tax.
+# which leaves nothing to tax. Income under 3300 needn't file, so
+# there is no $10 building fund tax either.
 12,2025,13,8,40,2558,0,0,2,79,-34
 # The same behind a return with little income.
 13,2017,13,8,40,100,0,0,2,79,0

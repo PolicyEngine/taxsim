@@ -890,6 +890,7 @@ c     AGI
      &   -min(100.*d(7),d(65))-c(79)                         
 
 c Private Pension/Retirement exclusion                                          
+      pended=0d0
       pension=d(20)+d(72)
       if(pension.gt.0) then 
          penmax=10000
@@ -989,14 +990,19 @@ c including the age test for filers without an EIC child.
      &                .false.,.true.,flate,.true.)
 c Schedule 511-G limits the credit to Oklahoma's share of AGI.
          share=0d0
-c Remove the CSV marker before rounding either Form 511 line.
+c Option 88 subtracts the whole-dollar lines of Schedule 511-A
+c from whole-dollar federal income. Without it, leave the CSV
+c marker out of the exact amounts.
          okinc=base-(c(2)-agi)
+         taken=c(2)-agi
          if(int(extnd(88)).gt.0) then
-            okinc=wdollar(okinc,d)
             base=fagi
+            taken=wdollar(c(79),d)+wdollar(pended,d)+wdollar(d(22),d)
+     &           +wdollar(min(100d0*d(7),d(65)),d)
+            okinc=base-taken
          endif
 c No subtraction leaves the credit intact even at zero AGI.
-         if(agi.eq.c(2)) share=1d0
+         if(taken.eq.0d0) share=1d0
          if(base.gt.0d0) share=max(0d0,min(1d0,okinc/base))
          earncr=.05d0*earncr*share
       endif

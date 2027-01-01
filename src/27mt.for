@@ -1241,8 +1241,8 @@ c Leave out TAXSIM's $.001 dividend.
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
-c Round once at the two limits. Keep the other bands in cents
-c unless option 88 requests the printed table.
+c Round once for all credit percentage bands. Keep the household
+c income reduction table in cents unless option 88 is set.
       hylimit=hyc
       if(iyr.ge.1990) hylimit=hylimit+mtseadj(d,c,iyr)
       hylimit=wdollar(hylimit,d)
@@ -1255,7 +1255,7 @@ c unless option 88 requests the printed table.
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))
-         cm=tablk(exact,6,max(35000d0,hyform),d)
+         cm=tablk(exact,6,max(35000d0,hylimit),d)
          if(hylimit.lt.35000d0) cm=1d0
          pcred=precrd*cm
       endif

@@ -562,7 +562,8 @@ c marker. Only adjust display values after both tax passes.
      &         (istate.eq.33.and.lawst.ge.1983.and.
      &          (lawst.lt.2022.or.data(105).le.0d0)).or.
      &         (istate.eq.34.and.lawst.ge.1989.and.
-     &          lawst.le.2015))) then
+     &          lawst.le.2015).or.
+     &         (istate.eq.45.and.lawst.ge.2021))) then
               t(7)=orprint(t(7))
               t(13)=orprint(t(13))
               if(sold.gt.0d0) sold=rndup(sold)

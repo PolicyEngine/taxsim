@@ -15,6 +15,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,pensions,gssi,charcash,charprop,
 10,2023,46,1,70,0,0,0,46530,10000,0,0,0,0,2,0,0,0,0
 11,2023,46,1,70,0,0,0,46530,10000,0,0,0,0,2,88,1,0,0
 # Round 55049.50 once to 55050. The exempt share of 49.5% rounds to 50%,
-# as just below: 55049.50 - 4250 = 50799.50.
+# as just below. Subtract 4250 from 55050 and 55049, then 13700.
+# At 3.35%, 37100 gives 1242.8500 and 37099 gives 1242.8165.
 14,2024,46,1,70,0,0,0,46549.50,10000,0,0,0,0,2,88,1,0,0
 15,2024,46,1,70,0,0,0,46549.49,10000,0,0,0,0,2,88,1,0,0

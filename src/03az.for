@@ -360,8 +360,8 @@ c dependents lives alone. The input has no co-residence field.
                 ptab(2,i)=pr90tb(2,i)                                           
              endif                                                              
 20        continue
-c A.R.S. 43-1072 limits the credit to property tax paid.
-          prtax=max(d51,.15*d(160))
+c Form 140PTC line 14 adds property tax and the rent share.
+          prtax=d51+.15*d(160)
 c Alimony is in AGI, where household income starts (A.R.S.
 c 43-1072(H)(6)(a)). azptc counts it from 2021.
           if(law.ge.2021) then
@@ -973,8 +973,8 @@ c refundable property tax credit
       more=0                                                                    
       pens=d(72)+d(20)+d(91)                                           
       if(d(9).gt.0d0) then                                       
-c A.R.S. 43-1072 limits the credit to property tax paid.
-          prtax=max(d51,.15*d(160))
+c Form 140PTC line 14 adds property tax and the rent share.
+          prtax=d51+.15*d(160)
           hy=azptc(d,law)
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)

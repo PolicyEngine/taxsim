@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,nonprop,proptax,mtr,idtl
+# Maine 2018, 36 MRSA 5219-KK. Household income restores deductions.
+# Property credit = min(2400,2050) - 6% of 24000 = 610.0000.
+# Tax = (18000 - 12000 - 4150) * .058 - 610 - 52 = -554.7000.
+# Alimony lowers taxable income alone, so srate = -5.8000.
+# Wages cost 5.8 + 6 property + 2 sales = 13.8000 percentage points.
+# Reducing the negative adjustment raises only taxable income, 5.8000.
+1,2018,20,1,45,24000,-6000,2400,62,2
+2,2018,20,1,45,24000,-6000,2400,85,2
+3,2018,20,1,45,24000,-6000,2400,21,2

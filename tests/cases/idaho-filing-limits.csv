@@ -251,7 +251,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v,stcg,ltcg,o
 # 2023 joint, both 65: 27700 + 3000 = 30700. A cent below, then at it.
 182,2023,13,2,66,66,0,0,30699.99,2,88,1,0,0,0,0,0,0,0,0,0
 183,2023,13,2,66,66,0,0,30700,2,88,1,0,0,0,0,0,0,0,0,0
-# Before 1996 the old test stays: 2300 does not pay, a cent more does.
+# Both 1995 incomes are below 3300. No fund tax or grocery credit.
 184,1995,13,1,45,0,0,0,2300,2,88,1,0,0,0,0,0,0,0,0,0
 185,1995,13,1,45,0,0,0,2300.01,2,88,1,0,0,0,0,0,0,0,0,0
 # 2018 joint, limit 24000. One spouse's negative wages don't lower the other's 26000. The $10 is due.

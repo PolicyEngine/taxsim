@@ -10,3 +10,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,pensions,otherprop,opt
 # Federal income is 0 and the 5000 pension comes off, so there is no
 # share of the earned income credit. Only the 160 remains.
 4,2024,37,1,60,3,4,9,12,15000,5000,-20000,88,1,2
+# Federal income .40 and the 0.01 pension are 0 on the form: no
+# subtraction, so the whole credit. 160 + 333 = 493.
+5,2023,37,1,60,3,4,9,12,16554,0.01,-16553.61,88,1,2
+# Lines: 7 less a pension of 1 leaves 6. 160 + 333 x 6/7 = 445.43.
+6,2025,37,1,60,3,4,9,12,16150,0.76,-16143.31,88,1,2

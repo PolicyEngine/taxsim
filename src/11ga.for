@@ -9,6 +9,9 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       logical unsure,bytrial,asmain,before
+      common /psubr/ dummy(13),extnd(0:100)
+      logical replay
+      common/gareplay/band,replay
       common/gaown/paidk(2),unsure,bytrial,asmain,before
       dimension d(255),c(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:last)              
@@ -97,6 +100,13 @@ c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
          rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
          agi=agi-rtexc
       endif
+c 2021 IT-511 adjustment 27 takes Form 1040 line 12b.
+c Match law87's cas for standard filers. In 2020 c(235)
+c already reduced federal AGI on line 10b. A later return's
+c cash gift is not evidence of a gift in the refund base year.
+      if(law.eq.2021.and.int(d(101)).eq.2021.and..not.replay.and.
+     &   c(26).eq.0d0)
+     &   agi=agi-min(300d0*max(1d0,d(7)),d(58))
 c  Social Security Benefits (taxable portion)                                   
       if(law.ge.1988)agi = agi - c(79)                 
       
@@ -246,7 +256,8 @@ c smooth mode. Its credit affects Schedule A on the next pass.
       dimension d(255),c(255)
       logical replay
       common/gareplay/band,replay
-      if(replay) then
+      common /psubr/ dummy(13),extnd(0:100)
+      if(replay.and.int(extnd(88)).le.0) then
          agi=fagiround(d,c,clean,benefit)
          income_band=1+count(lic(1,1:5).le.agi)
          band=lic(2,income_band)

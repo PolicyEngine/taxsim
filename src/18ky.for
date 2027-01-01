@@ -413,12 +413,10 @@ c Kentucky deducted the expenses. c(254) is their amount up to
 c earned income. Count children under 15 through 1988 (Public Law
 c 92-178, section 210), then under 13 in 1989. Option 79 can
 c put either age test beside a different federal cutoff.
-c Keep the credit fallback for 1977-78 and the earlier
-c mismatched pairs through 1986.
+c The Kentucky replay supplies expenses even when the federal
+c year has a different credit or no credit at all.
           child=0
-          ytest=agi+fedtax
-          if(law.ge.1987.or.(samecode.and.law.ge.1979))
-     &       ytest=wcent(ytest,d)
+          ytest=wcent(agi+fedtax,d)
           if(ytest.le.44600d0) then
             nkids=nfedcare(d)
             if(law.eq.1989) nkids=ndeplt(13,d)
@@ -430,10 +428,6 @@ c Use each earner's income before the federal SE deduction,
 c including the special 2011-12 amounts.
             if(nohalf) child=max(0d0,min(dd(64),careearn(dd)))
             if(mst.eq.3.or.mst.eq.6) child=0
-            if(law.le.1978.or.(law.le.1986.and..not.samecode)) then
-              nkids=min(3,int(d(8)))
-              child=c(53)
-            endif
             if(nkids.le.0) child=0
             child=min(1200d0*(nkids+1),child)
             if(ytest.gt.35000d0)

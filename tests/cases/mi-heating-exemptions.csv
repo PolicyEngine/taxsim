@@ -1,18 +1,16 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8,pwages,swages,idtl,opt1,opt1v
 # MI-1040CR-7 Table A, 2021. Subtract 3.5% of $22,580.61 ($790.32135).
-# Ten exemptions give $497 + 9 x $175 = $2,072, hence $1,281.68.
-# With $403.68 earned income credit and no tax due, siitax is -$1,685.36.
+# Ten exemptions give $1,371 + 4 x $175 = $2,071, hence $1,280.68.
+# With $403.68 earned income credit and no tax due, siitax is -$1,684.36.
 1,2021,23,2,49,53,8,17,16,14,12,10,9,7,7,3595.01,18985.60,2,0,0
-# Five through eight exemptions give $1,197, $1,372, $1,547, $1,722.
-# Heating credits are $406.68, $581.68, $756.68 and $931.68.
+# Five through eight exemptions give $1,196, $1,371, $1,546, $1,721.
+# Heating credits are $405.68, $580.68, $755.68 and $930.68.
 2,2021,23,2,49,53,3,17,16,14,0,0,0,0,0,3595.01,18985.60,2,0,0
 3,2021,23,2,49,53,4,17,16,14,12,0,0,0,0,3595.01,18985.60,2,0,0
 4,2021,23,2,49,53,5,17,16,14,12,10,0,0,0,3595.01,18985.60,2,0,0
 5,2021,23,2,49,53,6,17,16,14,12,10,9,0,0,3595.01,18985.60,2,0,0
-# Eight exemptions give a ceiling of $14,186 + 7 x $5,000 = $49,186.
-# $1,722 less 3.5% gives $0.525 at $49,185 and $0.49035 a cent
-# below the ceiling. At and above it the credit is zero. Option 88
-# rounds $49,185.99 to $49,186 for the comparison, so also zero.
+# Eight exemptions give a ceiling of $39,157 + 2 x $5,000 = $49,157.
+# All six incomes exceed it, so the credit is zero in both modes.
 6,2021,23,2,49,53,6,17,16,14,12,10,9,0,0,49185,0,2,0,0
 7,2021,23,2,49,53,6,17,16,14,12,10,9,0,0,49185.99,0,2,0,0
 8,2021,23,2,49,53,6,17,16,14,12,10,9,0,0,49186,0,2,0,0
@@ -20,10 +18,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8
 10,2021,23,2,49,53,6,17,16,14,12,10,9,0,0,49187,0,2,0,0
 11,2021,23,2,49,53,6,17,16,14,12,10,9,0,0,49185.99,0,2,88,1
 # At 65 the couple still has eight exemptions. Subtract $700.
-# 2022: (524 + 7 x 182 - 700) x .90 = 988.20
+# 2022: (1433 + 2 x 182 - 700) x .90 = 987.30
 # 2023: (562 + 7 x 198 - 700) x .56 = 698.88
-# 2024: (581 + 7 x 208 - 700) x .52 = 695.24
-# 2025: (604 + 7 x 212 - 700) x .60 = 832.80
+# 2024: (1616 + 2 x 208 - 700) x .52 = 692.64
+# 2025: (1662 + 2 x 212 - 700) x .60 = 831.60
 12,2022,23,2,65,53,6,17,16,14,12,10,9,0,0,20000,0,2,0,0
 13,2023,23,2,65,53,6,17,16,14,12,10,9,0,0,20000,0,2,0,0
 14,2024,23,2,65,53,6,17,16,14,12,10,9,0,0,20000,0,2,0,0

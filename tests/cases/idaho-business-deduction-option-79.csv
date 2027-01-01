@@ -18,6 +18,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,pbusinc,psemp,idtl,opt1,opt1v,pp
 # Professional income: 158435.63 + 39464.37 - 12200 = 185700,
 # halfway from 160700 to 210700. (185700 - .1 * 39464.37)
 # * .06925 - 1541 * .1725 - 90 = 12230.6117.
+# TAXSIM assumes that a business pays enough wages for the limit of
+# section 199A(b)(2); there is no input for them.
 7,2016,13,1,40,0,0,158435.63,0,0,2,79,3,40000,0,0,0,0
 # Itemizer. Form 8995 takes off the federal deduction, with Idaho's
 # tax on Schedule A. The same amounts as year 2021 in row 9.

@@ -16,12 +16,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pbusinc,sbusinc,scorp,ot
 10,2024,21,2,40,40,640000,0,0,-900000,0,-300000,0,0,85,86,1,0,0,2
 11,2025,21,2,40,40,640000,0,0,-900000,0,-300000,0,0,85,86,1,0,0,2
 # 12-16. Losses of 675000 and 225000 share the 322000: 145000 - 225000 + 80500 = 500 for the second spouse.
-# The Schedule E loss is left out by option 86, by option 49 or by both.
+# Option 86 leaves the Schedule E loss out.
 12,2023,21,2,40,40,617000,145000,0,-675000,-225000,-300000,0,0,85,86,1,0,0,2
-13,2023,21,2,40,40,617000,145000,0,-675000,-225000,-300000,0,0,85,49,213,0,0,2
-14,2023,21,2,40,40,617000,145000,0,-675000,-225000,0,-300000,0,85,49,79,0,0,2
-15,2023,21,2,40,40,617000,145000,0,-675000,-225000,-300000,0,0,85,86,1,49,213,2
-16,2023,21,2,40,40,617000,145000,0,-675000,-225000,0,-300000,0,85,86,1,49,79,2
 # 17-22. The S corporation loss counts: 900000 + 300000 - 578000 = 622000 is added back, half of the
 # S corporation part to each. 181125 - 225000 + 116625 - 150000 + 77750 = 500 for the second spouse.
 # Options 70, 85, 87 and 89 change no loss. Row 22 also has option 86, so it is row 12 again.

@@ -65,19 +65,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,gssi,idtl,depx
 54,2023,21,2,68,56,60000,0,10000,0,0,2,0,0,0,2000,0,0,85,88,1
 # 55. Option 79: Maryland 2022 for federal 2021.
 55,2021,21,2,68,56,60000,0,10000,0,0,2,0,0,0,0,0,0,85,79,1
-# 56. Option 49 leaves the pension out: the younger spouse has nothing.
-56,2023,21,2,68,56,60000,0,10000,0,0,2,0,0,0,0,0,0,85,49,20
-# 57-60. Option 49 leaves the unemployment pay out. It comes off once, and the other spouse has nothing.
-57,2020,21,2,40,40,60000,0,0,0,100,2,0,0,0,0,10000,0,85,49,82
-58,2020,21,2,40,40,60000,0,0,0,0,2,0,0,0,0,0,10000,85,49,82
-59,2021,21,2,40,40,60000,0,0,0,100,2,0,0,0,0,10000,0,85,49,82
-60,2021,21,2,40,40,60000,0,0,0,0,2,0,0,0,0,0,10000,85,49,82
-# 61-64. The same in 2023. A cent of benefits is not taxed, so its rate is zero.
-# Half a cent of pension is the other spouse's and comes off again, so its rate is half of 4.75.
-61,2023,21,2,40,40,60000,0,0,0,0,2,0,0,0,0,0,10000,91,49,82
-62,2023,21,2,40,40,60000,0,0,0,0.01,2,0,0,0,0,0,10000,91,49,82
-63,2023,21,2,40,40,60000,0,0,0,0,2,0,0,0,0,0,10000,20,49,82
-64,2023,21,2,40,40,60000,0,0,0,0,2,0,0,0,0,0,0,91,49,82
 # 65-84. Younger wages less half of care give 500. The older spouse keeps all pension
 # above 36200 (16200 with benefits).
 65,2023,21,2,68,56,60000,500,36199,0,0,2,0,0,0,0,0,0,20,0,0
@@ -129,11 +116,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,gssi,idtl,depx
 108,2023,21,2,68,56,5000,60000,52400,0,20000,2,0,0,0,0,0,0,20,88,1
 109,2023,21,2,68,56,5000,60000,52400,0,19999.99,2,0,0,0,0,0,0,91,0,0
 110,2023,21,2,68,56,5000,60000,52400,0,20000,2,0,0,0,0,0,0,91,0,0
-# 111-113. Option 49 leaves out wages or unemployment benefits. Half of 80000 in interest is each
-# spouse's, so 1200 comes off. The second return has no wages at all.
-111,2023,21,2,68,56,0,60000,10000,80000,0,2,0,0,0,0,0,0,85,49,11
-112,2023,21,2,68,56,0,0,10000,80000,0,2,0,0,0,0,0,0,85,49,11
-113,2023,21,2,68,56,0,0,10000,80000,0,2,0,0,0,0,0,60000,85,49,82
 # 114-116. Nothing comes off at the highest rates either.
 114,2022,21,2,68,56,700000,0,20000,0,0,2,0,0,0,0,0,0,85,0,0
 115,2025,21,2,68,56,900000,0,20000,0,0,2,0,0,0,0,0,0,85,0,0

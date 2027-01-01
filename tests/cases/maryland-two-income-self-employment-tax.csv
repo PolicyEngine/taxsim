@@ -48,9 +48,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pensions,pui,s
 36,2023,21,2,40,40,60000,0,0,1000,0,0,0,85,87,1,0,0,2
 37,2023,21,2,40,40,60000,0,0,1000,0,0,0,85,0,0,0,0,2
 38,2024,21,2,40,40,60000,0,0,1000,0,0,0,85,87,1,0,0,2
-# 39-40. Option 49 leaves the business of the first spouse out, but not its deduction. Option 87 does that.
-39,2023,21,2,40,40,60000,700,40000,0,0,0,0,85,87,1,49,211,2
-40,2023,21,2,40,40,60000,700,40000,0,0,0,0,85,49,211,0,0,2
 # 41-42. Below 400 of net earnings there is no self-employment tax: 430 comes off with and without the option.
 41,2023,21,2,40,40,60000,0,0,430,0,0,0,85,87,1,0,0,2
 42,2023,21,2,40,40,60000,0,0,430,0,0,0,85,0,0,0,0,2

@@ -5,13 +5,15 @@ import math
 import re
 from decimal import Decimal, InvalidOperation
 
-# src/out.for appends a compile-date column to either of these headers.
+# src/out.for appends a column named after the build or release to either of
+# these headers.
 BASIC = "taxsimid year state fiitax siitax fica frate srate ficar tfica".split()
 DETAIL = BASIC + [f"v{i}" for i in range(10, 42)] + (
     "staxbc srebate senergy sctc sptcr samt qbid niit addmed cares actc".split()
 )
 # SOI state codes follow FIPS order, omitting the gaps (src/staten.for).
 FIPS = [i for i in range(57) if i not in (3, 7, 14, 43, 52)]
+LAST = re.compile(r"cd20[0-9]{8}|taxsim(?:_(?:0|[1-9][0-9]*)){3}(?:_[0-9a-z]+)*")
 DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
@@ -123,7 +125,7 @@ def rows(text, columns=None):
     if duplicate_columns(header):
         raise ValueError(f"duplicate TAXSIM header columns: {header}")
     if (header[:-1] not in (BASIC, DETAIL)
-            or not re.fullmatch(r"cd20[0-9]{8}", header[-1])
+            or not LAST.fullmatch(header[-1])
             or (columns and header[:-1] != columns)):
         raise ValueError(f"missing or unexpected TAXSIM header: {header}")
     # The header varies by build. The corresponding data field is a literal 0.

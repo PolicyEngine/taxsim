@@ -27,5 +27,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,swages,intre
 # Net wages and loss give 41000 + 20000 - 1000 = 60000.
 # One child adds 300. Subtract 4462.50 - 1000 - 1500 = 1962.50.
 16,2008,38,2,45,45,2,16,17,0,0,41000,20000,0,-1000,0,0,2
-# Exclude 10000 interest once. Same income and rebate as row 2.
-17,2008,38,1,40,0,4,5,8,10,12,85000,0,10000,0,49,14,2

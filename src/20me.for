@@ -463,6 +463,8 @@ c Restore only deductions included in federal AGI before
 c flooring income.
             agix=c(2)+d(91)-c(79)
             agix=agix-min(0d0,d(21))
+c Through 1976 alimony was an itemized deduction under federal law.
+            if(d(101).ge.1977) agix=agix+d(62)
             if(in(int(d(101)),2011,2012)) then
                agix=agix+c(214)
             elseif(d(101).ge.1990) then

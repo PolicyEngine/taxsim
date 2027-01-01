@@ -1,0 +1,1 @@
+Iowa 2005–2017: count reportable Social Security once for families using the alternate tax. Counting taxable benefits twice could raise tax, while leaving half the benefits out of the worksheet could lower it.

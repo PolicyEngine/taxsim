@@ -528,8 +528,10 @@ c session), sections 7 and 14, starts the exclusion in 2010.
       elseif(c(26).gt.0) then
 c        calculate federal standard deduction amount
          fsded = 0.d0
-c The line 10 worksheet is in the booklets since 2010.
-         if(in(law,2010,2020)) fsded=couldstd
+c The worksheet is in the booklets since 2011. In 2010, line 8
+c takes all of Schedule A line 5 back.
+         if(in(law,2011,2020)) fsded=couldstd
+         if(in(law,2011,2017)) fsded=max(0d0,couldstd+extnd(75))
          if(law.eq.2021) then
             m = int(d(2))
 c PIT-1 line 10 uses the standard deduction before itemizing.
@@ -544,6 +546,8 @@ c The federal worksheet caps the basic amount before adding age.
                fsded = 25100.d0 + nold * 1350.d0
             else if(m.eq.4) then
                fsded = 18800.d0 + nold * 1700.d0
+            else if(sep.eq.2) then
+               fsded = 12550.d0 + nold * 1350.d0
             else
                fsded = 12550.d0 + nold * 1700.d0
             endif
@@ -557,6 +561,16 @@ c        follow NM Line 10 Worksheet
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
          xline4 = min(xline2, 10.d3/sep)
+c SB 10 (2010) takes out the state tax of Schedule A line 5. IRC
+c 164(b)(6) first caps it in federal 2018, whatever the state law.
+         if(in(law,2010,2017).and.int(d(101)).lt.2018) then
+c c(215) is that line.
+            xline4 = max(0.d0,c(215))
+c Worksheet lines 3-5: scale it as IRC 68 cut Schedule A.
+            xline3 = 1.d0
+            if(law.ge.2013.and.c(30).gt.0.d0)
+     &         xline3 = min(1.d0,c(24)/c(30))
+         endif
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)
          xline7 = fsded

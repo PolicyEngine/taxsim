@@ -1,0 +1,1 @@
+Vermont with option 88 now adds whole-dollar income lines for the 2022–2025 child credit and rounds income and the Social Security exemption separately in 2018–2025. Rounding the total could raise or lower the credit by $20 per child. Keeping cents could put benefit recipients in the wrong tax band and raise or lower tax.

@@ -110,11 +110,17 @@ c    adjustment for poor and elderly/can't calculate for disabled
 
 c Social Security Benefits and State Tax refund are not taxable                 
       refund=d(22)
-      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
       agi=c(2)-c(79)-refund
 
 c unemployment compensation is not taxable in 2021                              
-      if(law.eq.2021) agi = agi - d(82) 
+      if(law.eq.2021) then
+         if(mst.eq.2) then
+c Option 79 can pair 2021 with a federal exclusion.
+            agi=agi-c(78)
+         else
+            agi=agi-d(82)
+         endif
+      endif
       bexp=d(9)+d(10)                                                     
       pension=d(20)+d(72)
       penexc = 0.                                                               
@@ -134,7 +140,12 @@ c 60 or over pension exclusion (line 34 in 2006)
 c retirement exclusion for those 60 and over  (line 39 in 2006)                            
       eldexc = 0.d0
       pension=d(20)+d(72)
-      call penalloc(d,pension,60,pent,pens)
+c Match splitagi's ownership before applying each age limit.
+      if(law.ge.2021) then
+         call penalloc(d,pension,55,pent,pens)
+      else
+         call penalloc(d,pension,60,pent,pens)
+      endif
 c Line 6 includes positive net gains only. Keep capital losses
 c in AGI without reducing the exclusion for pensions or interest.
       cret=d(12)+d(14)+max(0d0,c(6))
@@ -172,6 +183,11 @@ c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
+c Section 1106(b)(10) leaves neither spouse any taxable UI.
+         if(law.eq.2021) then
+            vui(82)=0d0
+            vui(180)=0d0
+         endif
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
      &                 vui,c,agit,agis)
          cinc=agi-(agit+agis)
@@ -220,11 +236,8 @@ c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
 c Schedule A lines 5d and 5e use the paired federal year's cap.
 c Take out only the state income tax that the cap let in.
-      iy=int(d(101))
       if(law.le.2018) then
          own=d(50)
-         if(int(extnd(49)).eq.50.and.
-     &      (iy.ge.2018.or.law.eq.2018)) own=0d0
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
          if(law.le.2017) xitded=max(0d0,xitded)
@@ -371,10 +384,26 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
+c Compare filing methods after the EITC from 2021.
+      eicnon=0d0
+      eicref=0d0
+      if(law.ge.2021) then
+         eicref =.045d0*c(59)
+         eicnon =.2d0*c(59)
+         if(form) then
+            eicref=dnint(rndup(eicref))
+            eicnon=dnint(rndup(eicnon))
+         endif
+      endif
       if(sepbc.lt.1d19) then
          call desep(yh,yw,stath,statw,gcredt,gcreds,
-     &              int(d(8)),pcrd,care,stats,chcrs)
-         if(stats.lt.statax) then
+     &              int(d(8)),pcrd,care,stats,chcrs,eicnon,
+     &              eicref,sepcap)
+         due=statax-max(eicref,min(statax,eicnon))
+         separate=stats-max(eicref,sepcap)
+         if(separate.lt.due.or.
+     &      (separate.eq.due.and.stats.lt.statax)) then
+            eicnon=sepcap
             sepcmb=.true.
             agi=agit+agis
             stded=stdsep
@@ -397,12 +426,6 @@ c since 2006, EITC - non-refundable
          credit = earncr
       else if(law.ge.2021) then                                                 
 c ref crdt of 4.5% of the fed eic or a nonref crdt of 20% of the fed eic        
-         eicref =.045d0*c(59)
-         eicnon =.2d0*c(59)
-         if(form) then
-            eicref=dnint(rndup(eicref))
-            eicnon=dnint(rndup(eicnon))
-         endif
          statax1=statax-eicref
          statax2=max(0d0,statax-eicnon)
          if(statax1.lt.statax2) then 

@@ -51,7 +51,7 @@ c Preserve the actual trial increment separately from the sum.
       data lastrec,iend/2*.false./
 c A few lost bits can hide a half cent in the CSV. Limit the
 c allowance when large gains and losses cancel in the return.
-      orprint(y)=min(rndup(y),y+2d0*epsilon(y)*abs(y))
+      orprint(y)=min(rndhi(y),y+2d0*epsilon(y)*abs(y))
 c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
 c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
 
@@ -82,7 +82,7 @@ c2     continue
       if(isexe) then
          call begin(line,list,nuse,nx,vars,dnames)
 c Use the parsed CSV header for the whole run, including rows with
-c explicit zeros. HTTP GET leaves dnames blank and depvars false.
+c explicit zeros. HTTP GET names only the counts of dependents.
          has6  = any(dnames(:nuse).eq.'dep6')
          has13 = any(dnames(:nuse).eq.'dep13')
          has17 = any(dnames(:nuse).eq.'dep17')
@@ -253,6 +253,8 @@ c drf april 2024
          data(207) = x(8)
          data(208) = x(9)
          data(203) = x(10) 
+c Without dep18 the next wider count is depx, as in numlt.
+         if(.not.has18) data(203) = data(8)
          data(209) = data(8)-data(203)
          data(210) = x(37)
       else
@@ -529,9 +531,9 @@ c Subtracting two nearly equal taxes loses digits in the rate.
                  srate=sign(abs(srate)+min(1d-6,
      &              400d0*tol/abs(fdiff)),srate)
               endif
-              sold=rndup(sold)
-              t(13)=rndup(t(13))
-              d(24)=rndup(d(24))
+              sold=rndhi(sold)
+              t(13)=rndhi(t(13))
+              d(24)=rndhi(d(24))
            endif
 c Preserve half-cent ties exposed by removing the dividend
 c marker. Only adjust display values after both tax passes.
@@ -562,6 +564,8 @@ c           return
       endif
       if(lastrec) goto 999
       if(idtl.eq.5) goto 999
+c A web request holds one return.
+      if(isexe.and.list(1).le.0) goto 999
       goto 100
 998   continue
       if(nrec.gt.0) then

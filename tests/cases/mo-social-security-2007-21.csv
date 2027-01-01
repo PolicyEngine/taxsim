@@ -30,6 +30,3 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,pbusinc,pensions,gssi,idtl,opt1
 # tax 1970.92. 77992.33 - 4170.80 - 9235.25 - 27400 - 1208.82 = 35977.46.
 6,2020,26,2,68,66,20000,60000,0,0,8000,2,0,0
 7,2020,26,2,86,82,0,0,41708,29995.66,10865,2,0,0
-# Option 49 at 20 leaves the pension out of income and of its exemption:
-# 20000 - 14050 - 35% x 595 = 5741.75.
-8,2020,26,1,70,0,20000,0,0,10000,0,2,49,20

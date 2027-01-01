@@ -1,0 +1,1 @@
+Vermont, from 2018: the credit of 5% of gifts now also goes to people who take the federal standard deduction, for cash and property. TAXSIM's default calculation left it out for them, apart from cash gifts in 2020 and 2021. The share of Social Security that Vermont exempts is exact by default now; option 88 rounds it to a whole percent, as the worksheet does.

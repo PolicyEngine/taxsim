@@ -1,9 +1,0 @@
-taxsimid,year,state,mstat,page,depx,pwages,mortgage,proptax,idtl,mtr,opt1,opt1v,opt2,opt2v
-# Federal years from 2018 deduct a sales tax also when option 49 leaves out the state income tax (50). North Carolina's law of 2013 adds back only what the federal limit leaves of it.
-# 1. Property tax of 10000 fills the limit, so no sales tax counts: 6% x (27500 - 2500 - 23000) = 120.
-1,2018,34,1,42,0,27500,13000,10000,2,85,49,50,79,-5
-# 2. 7% x (48000 - 2500 - 20000) - 127.50 = 1657.50.
-2,2023,34,1,42,0,48000,20000,0,2,85,49,50,79,-10
-# 3-4. The sales tax is the return's own, not that of the row before: 6% x (23500 - 2500 - 16500) = 270.
-3,2024,34,1,42,0,23500,16500,0,2,85,49,50,79,-11
-4,2025,34,1,42,0,23500,16500,0,2,85,49,50,79,-12

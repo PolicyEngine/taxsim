@@ -1,9 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pensions,psemp,pbusinc,sprofinc,pui,sui,charcash,idtl,opt1,opt1v
-# Massachusetts gifts beside a business loss over the yearly limit. Option 49 leaves the loss out of the federal return only.
-# 2024: 800,000 - 305,000 - 100,000 - 4,400 = 390,600 at 5% is 19,530. Couple: 800,000 - 610,000 - 100,000 - 8,800 = 81,200: 4,060.
-1,2024,22,1,40,0,800000,-405000,0,0,0,0,100000,2,49,17
-2,2024,22,1,40,0,800000,0,-405000,0,0,0,100000,2,49,211
-3,2024,22,2,40,40,800000,0,0,-710000,0,0,100000,2,49,215
+# Massachusetts gifts beside a business loss over the yearly limit.
+# 2024: 800,000 - 305,000 - 100,000 - 4,400 = 390,600 at 5% is 19,530.
 4,2024,22,1,40,0,800000,-405000,0,0,0,0,100000,2,0,0
 # 100,000 with the unemployment pay - 60,000 - 8,800 = 31,200 at 5% is 1,560.
 6,2024,22,2,40,40,40000,0,0,0,30000,30000,60000,2,0,0

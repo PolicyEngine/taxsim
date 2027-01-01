@@ -370,9 +370,17 @@ c sales tax. Their coefficients are zero, and exp(0) would be $1.
       if(x(1,is,iy).eq.0d0.and.x(2,is,iy).eq.0d0) return
       hy = comnew(2)+data(91)-comnew(79)+data(41)                               
       dhy = (xndxa(iy)/xndxa(lawyr))*hy                                         
-      if(hy.gt.0.and.data(7)+data(8).gt.0.) then                                
+      family=data(7)+data(8)
+c Schedule A sales tax worksheet, line 1: use at least column one.
+c IRC 152(b)(1) bars a claimed filer's own dependents from 2005.
+c Option 79 can shift lawyr here, so use the federal return year.
+      if(data(105).gt.0d0.and.data(101).ge.2004d0) then
+         family=max(1d0,data(8))
+         if(data(101).ge.2005d0) family=1d0
+      endif
+      if(hy.gt.0.and.family.gt.0.) then
         saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+                            
-     &                x(3,is,iy)*log(data(8)+data(7)))                          
+     &                x(3,is,iy)*log(family))
         saletx = saletx*xndxa(lawyr)/xndxa(iy)                                  
        else                                                                     
         saletx = 0.                                                             

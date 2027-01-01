@@ -33,7 +33,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,char
 18,1978,34,1,45,0,0,0,10000,0,0,2000,0,0,2,88,1,0,0
 19,1980,8,1,45,0,0,0,10000,0,0,2000,0,0,2,88,1,0,0
 20,1982,41,1,45,0,0,0,10000,0,0,2000,0,0,2,88,1,0,0
-# 21: Delaware 1982, separate. The income is below the federal exemptions.
+# 21: Delaware 1982, separate. The income is below the federal exemptions and zero bracket amount.
 # Gifts count once and up to 20% of income: 3310 - 629 - 662 - 1200 = 819,
 # at 1.4%.
 21,1982,8,6,45,0,1,10,3310,0,629,0,1375,0,2,0,0,0,0

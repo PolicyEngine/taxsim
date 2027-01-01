@@ -40,7 +40,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,psemp,pbusinc,pprofinc,
 705,1986,33,1,40,0,100000,0,500000,0,0,0,-300000,-200000,79,35,86,1,2
 706,1987,12,1,40,0,100000,0,500000,0,0,0,-500000,0,79,37,86,1,2
 # Georgia allocates 19% of each loss back to the activity.
-# 707: the S corporation loss counts as earned. 100000 - 321000 + 0.19 x 321000 is below 0: no exclusion.
-# 708: option 86 leaves it out. Earned retirement exclusion = 100000 - 121000 + 0.19 x 121000 = 1990.
+# Earned retirement exclusion = 100000 - 121000 + 0.19 x 121000 = 1990.
 707,1986,11,1,65,0,100000,0,0,-121000,0,0,-179000,-200000,79,38,0,0,2
 708,1986,11,1,65,0,100000,0,0,-121000,0,0,-179000,-200000,79,38,86,1,2

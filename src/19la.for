@@ -260,12 +260,10 @@ c IT-540 line 6C uses federal dependents. Keep the age allowance.
          if(int(extnd(88)).gt.0) then
             extra=1000d0*max(0,nex-8)
             tableinc=wdollar(taxinc,d)-extra
-c IT-540 column eight prices each $250 row at its midpoint.
+c IT-540 prices each $250 row at its midpoint in every column.
 c Keep the full allowance and original income for reporting.
-            if(nex.gt.8) then
-               bottom=exemp-extra
-               taxable=250d0*aint(max(0d0,tableinc)/250d0)+125d0
-            endif
+            bottom=exemp-extra
+            taxable=250d0*aint(max(0d0,tableinc)/250d0)+125d0
          endif
          taxbc=0d0
          do i=1,3
@@ -289,7 +287,7 @@ c the top rate only on income above its upper edge.
                above=max(0d0,tableinc-edge)
 c IT-540 instructions, item 4. Round the tax to whole dollars.
                taxbc=ibase+anint(above*tab21(2,3,law)/100d0)
-            elseif(nex.gt.8) then
+            else
                taxbc=anint(taxbc)
             endif
          endif

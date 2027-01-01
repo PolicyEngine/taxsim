@@ -260,7 +260,12 @@ c PIT-RSA line 16 counts other deductions outside the SALT cap.
          xitded=xitded+d(66)
       endif                                                                     
       if(law.ge.1981) xitded = xitded+d(34)                                  
-      if(form) xitded=xitded+adjust
+      if(form.and.law.ge.2023) then
+c For the whole-dollar schedule adjust holds line 14.
+         xitded=dersa(d,c,fedagi,10000d0/sep,adjust,law)
+      else if(form) then
+         xitded=xitded+adjust
+      endif
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
@@ -315,8 +320,10 @@ c since 1996 only personal exemption credit exists, no exemptions
       yj=taxinc
       if(form) yj=wdollar(max(0d0,taxinc-off),d)
 c PIT-RES lines 12 and 13 round separately before subtraction.
-      if(form.and.law.ge.2023)
-     &   yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
+      if(form.and.law.ge.2023) then
+         yj=max(0d0,wdollar(agi-off,d)-wdollar(deduc,d))
+         taxinc=yj
+      endif
       if(law.le.1996) then
          call look(tab,yj,17,n,statax,1d0,0d0,rt,d)
       else if(law.le.1998) then
@@ -438,6 +445,10 @@ c Keep the winning columns for the detailed report.
                bestrt=max(rth,rtw)
                taxinh=baseh
                taxinw=basew
+               if(form.and.law.ge.2023) then
+                  taxinh=yh
+                  taxinw=yw
+               endif
                stath=dueh
                statw=duew
             endif

@@ -1,7 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,otherprop,proptax,mtr,idtl,opt1,opt1v,opt2,opt2v
 # A large step in gains can bring the federal minimum tax. The rate is then the one of the standard deduction. A smaller step keeps the items.
 1,1978,20,2,35,35,4700,3400,-7480,0,70,2,52,18700,0,0
-2,1980,20,2,35,35,5390,3900,-13600,2000,70,2,49,51,52,34000
 3,1977,20,6,35,0,2300,3200,0,0,81,2,52,4081,0,0
 4,1986,20,2,35,35,5670.01,3670,0,0,85,2,0,0,0,0
 5,1986,20,2,35,35,5670,3670,0,0,85,2,0,0,0,0

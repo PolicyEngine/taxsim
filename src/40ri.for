@@ -144,11 +144,12 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
       data tabm88/                                                              
      &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
      &             12500.0d0, .06d0,     1.e20, .0d0/                           
+c P.L. 1997, ch. 30, art. 30, sec. 1.
       data tabs97/                                                              
-     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,
      &             18000.0d0, .06d0,     1.e20, .0d0/                           
       data tabm97/                                                              
-     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,
      &             18000.0d0, .06d0,     1.e20, .0d0/                           
       data tabs98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,        
@@ -455,9 +456,10 @@ c RI non-refundable credit for child and dependent care expenses
          statax=max(0d0,statax-chcr)
       endif
 
-c property tax relief credit  
-      hy=max(0d0,d(159))
-      if(d(9).gt.0.) then                                                    
+c RI-1040H line 31, R.I. Gen. Laws 44-33-3(7).
+      hy=rihouse(d,c,law)
+c Art. 30, secs. 3-4 exclude dependents from July 1998.
+      if(d(9).gt.0d0.and.(law.lt.1998.or.d(105).eq.0d0)) then
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
         if(d(7)+d(8).gt.1) then
@@ -500,7 +502,8 @@ c     changed 2/13/91; property tax accounting
 c RI Earned Income Credit  2001-2002 - nonrefundable                            
       if(law.eq.2001) earncr=.255*c(59)                                    
       if(law.eq.2002) earncr=.25*c(59)                                     
-      if(law.le.2002) statax = max(0.0d0,statax-pcred-earncr)
+c 44-33-5 refunds any relief left after offsetting tax.
+      if(law.le.2002) statax = max(0.0d0,statax-earncr)-pcred
 c 2003-2014, non-ref + refundable part of earncr                                
       if(law.ge.2003) then                                                      
         if(law.le.2014) then                                                    
@@ -539,7 +542,9 @@ c for joint returns. Count claimed dependents through age 18.
       double precision function riband(bands,nb)
       dimension bands(2,nb)
       clean=max(0d0,hy-eicdiv()/stflate(d))
-      y=bandtop(wcent(clean,d),clean,bands(1,nb-1),1d0,d)
+c Smooth on cents but test the last limit in whole dollars.
+      y=bandtop(wcent(clean,d),wdollar(clean,d),
+     &          bands(1,nb-1),1d0,d)
       riband=tablki(bands,nb,y,d)
       end function
       end                                                                       
@@ -731,9 +736,9 @@ c RI non-refundable credit for child and dependent care expenses
       chcr = .25d0*fcdcc
       statax=max(0d0,statax-chcr)
 
-c property tax relief credit  
-      hy=max(0d0,d(159))
-      if(d(9).gt.0.) then                                                    
+c RI-1040H line 31.
+      hy=rihouse(d,c,law)
+      if(d(9).gt.0d0.and.d(105).eq.0d0) then
 c RI-1040H uses real estate tax on the homestead.
          ptax = d51+d(160)*.2
          bands(1,1:5)=tops(:,law)
@@ -747,7 +752,8 @@ c Larger households combine the middle two bands at five percent.
             nb=5
          endif
          clean=max(0d0,hy-eicdiv()/stflate(d))
-         y=bandtop(wcent(clean,d),clean,tops(5,law),1d0,d)
+         y=bandtop(wcent(clean,d),wdollar(clean,d),
+     &             tops(5,law),1d0,d)
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
             pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                
@@ -774,6 +780,72 @@ c reporting the 2021 rebate in its payment year (2022).
       if(int(extnd(30)).eq.140) write(*,ri40)
       return                                                                    
       end                                                                       
+
+c RI-1040H, 44-33-3(7). The shared income omits alimony
+c received and the federal deduction for self-employment tax.
+      double precision function rihouse(d,c,law)
+      implicit double precision(a-h,o-z)
+      logical in
+      dimension d(255),c(255),hd(255),pay(255),hc(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/cficachg/foasdi,femtx
+      call hhprofits(d,hd,pse)
+      pay=d
+      pay(11)=hd(11)
+      pay(17)=pse+pay(216)
+c Assume the 2010 amendment first excludes losses in 2011.
+c Before then retain signed amounts.
+      if(law.lt.2011) hd=pay
+c From 1987 option 86 replaces the Schedule E components with
+c one total. Before, the S corporation income stays beside it.
+      if(d(101).ge.1987d0.and.extnd(86).gt.0d0) then
+c If the original signed inputs explain the total, keep only
+c the profits left by hhprofits.
+         parts=sum(d(73:79))+d(213)
+         if(law.lt.2011.or.
+     &      abs(parts-c(8))*stflate(d).gt..0100001d0) then
+            hd(73:78)=0d0
+            hd(79)=c(8)
+            if(law.ge.2011) hd(79)=max(0d0,hd(79))
+            hd(213)=0d0
+         endif
+      endif
+      gross=hhincome(hd)
+c Restore business losses and the Schedule D loss actually
+c deducted in federal AGI.
+      if(law.lt.2011) then
+         gross=gross+min(0d0,sum(hd(211:215)))+min(0d0,c(6))
+      endif
+      hse=0d0
+      if(d(101).ge.1990d0) then
+c Schedule SE line 13 deducts more than half in 2011 and 2012.
+         hse=.5d0*c(175)
+         if(in(int(d(101)),2011,2012)) hse=c(214)
+c Keep signed earnings by spouse for Schedule SE even when
+c household income ignores losses.
+         if(hd(216).ne.0d0) then
+            pay(11)=0d0
+            pay(17)=0d0
+            pay(216)=0d0
+            pay(211)=pay(211)+pse
+            pay(214)=pay(214)+hd(216)
+            hc=c
+            oldoas=foasdi
+            oldmed=femtx
+c Apply the SE threshold and wage base in federal-year dollars.
+            flate=stflate(d)
+            pay(85:86)=pay(85:86)*flate
+            pay(211:215)=pay(211:215)*flate
+            call sstax(pay,hc,int(d(101)))
+            foasdi=oldoas
+            femtx=oldmed
+            hse=.5d0*hc(175)
+            if(in(int(d(101)),2011,2012)) hse=hc(214)
+            hse=hse/flate
+         endif
+      endif
+      rihouse=max(0d0,gross+max(0d0,hd(21))-hse)
+      end
 
 c Rhode Island tentative minimum tax, 44-30-2.6(c)(2)(F)(2) and (5):
 c 6.5 percent of the taxable excess and 7 percent above $175,000

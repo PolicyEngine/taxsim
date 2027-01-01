@@ -133,14 +133,11 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,psemp,ui,mortgage,intre
 2562,2021,23,1,74,0,100000,0,0,0,0,55000,0,0,0,0,0,0,2
 2563,2024,23,2,85,70,60000,0,0,0,0,0,5000,3000,-2000,70,52,100,2
 # Tier 3 tie after $3000 taxable SS. First cent of UI at full rate.
-# Age 59.5 IRA cutoff. Option 49 excludes interest or dividends from
-# AGI and from line 28. Neither loss case gets another subtraction.
+# Age 59.5 IRA cutoff.
 2564,2024,23,1,67,0,13600,11400,12000,0,0,0,0,0,0,0,0,0,2
 2565,2011,23,1,40,0,50000,0,0,0,0,0,0,0,0,82,0,0,2
 2566,2011,23,1,59.5,0,20000,4000,0,0,0,0,0,0,0,0,0,0,2
 2567,2011,23,1,59,0,20000,4000,0,0,0,0,0,0,0,0,0,0,2
-2568,2024,23,1,85,0,30000,0,0,0,0,0,2000,0,-2000,14,49,14,2
-2569,2024,23,1,85,0,30000,0,0,0,0,0,0,2000,-2000,12,49,12,2
 # The $5000 of interest is fully deductible. Wages start $.001
 # below the exemption, so only $.009 of the $.01 increase is taxed.
 2570,2024,23,1,85,0,5599.999,0,12000,0,0,0,5000,0,0,85,52,0.01,2

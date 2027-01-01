@@ -49,12 +49,7 @@ c Pub. 501 Table 3. AMT or $400 net SE per spouse requires filing.
 
 c Sum taxable gross income before adjustments and losses. Use
 c positive profits where TAXSIM lacks gross business receipts.
-c nlaw restores the input omitted under option 49.
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-c The combined SE amount in slot 17 includes the spouse's share.
-      if(i49.eq.17) v(216)=0d0
       if(.not.ispuf) v(12)=v(12)-.001d0
       gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
      &     +sum(max(0d0,v(18:24)))+max(0d0,v(68))+max(0d0,v(70))
@@ -64,7 +59,7 @@ c law87 saves the excess over the IRC 86 base in c(218).
 c From 2024 reconstruct it from AGI before taxable benefits.
       taxable=c(79)
       if(taxable.gt.0d0.and.c(227).eq.0d0.and..not.ispuf
-     &   .and.i49.ne.12.and.iyr.ne.2001.and.iyr.ne.2002) then
+     &   .and.iyr.ne.2001.and.iyr.ne.2002) then
          over=c(218)
          if(iyr.ge.2024) over=c(2)-taxable+.5d0*c(84)-c(203)
          over=max(0d0,over-.001d0)
@@ -315,7 +310,7 @@ c Step the rate on the form and keep default smoothing.
                excess=max(0d0,agip-15000d0)
                frac=.35d0-.05d0*excess/10000d0
             endif
-            chcref=.5d0*frac*expense
+            chcref=.5d0*frac*expense*max(0d0,1d0-extnd(57))
          endif
       endif
       chcr=chcref+chcrnoref
@@ -341,7 +336,6 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
-      common/saltsales/sadded
 c North Carolina asks whether a child credit is left (34nc).
       common/fedctc/ctcred
       save /fedctc/
@@ -740,9 +734,6 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
             stxlim=stxcap/sepret
          endif
       if(extnd(8).eq.-1) stxlim=0
-c Sales tax that the limit leaves after the property taxes.
-      sadded=0d0
-      if(d52.gt.d(50)) sadded=min(d52,max(0d0,stxlim-d(51)-d(54)))
       sttax=min(stxlim,sttax)
       deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)

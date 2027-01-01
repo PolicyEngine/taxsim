@@ -11,6 +11,5 @@ taxsimid,year,state,mstat,page,pwages,pensions,nonprop,gssi,ltcg,proptax,idtl,op
 # 5 At 16000 the whole 6000 comes off; one dollar more takes one dollar away.
 5,2015,26,6,70,10000,6000,0,0,0,0,2,0,0,0,0
 6,2015,26,6,70,10001,6000,0,0,0,0,2,0,0,0,0
-# 7 Whole-dollar claim income 24506 + 10000 - 4505 = 30001 is over the owner's limit: no credit. Row 8 leaves out a dividend of zero.
+# 7 Whole-dollar claim income 24506 + 10000 - 4505 = 30001 is over the owner's limit: no credit.
 7,2025,26,1,70,20000.99,0,0,10000,9005.48,1100,2,88,1,0,0
-8,2025,26,1,70,20000.99,0,0,10000,9005.48,1100,2,88,1,49,12

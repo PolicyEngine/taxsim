@@ -1,0 +1,1 @@
+Arkansas couples filing in two columns from 2021 could pay too much or too little when options 88 or 30 used cents for standard deductions and whole-dollar income lines for itemizing. Both choices now use whole-dollar lines. In 2025 the regular calculation also removes up to $3.40 of excess tax by applying the booklet formula above $100,000 to each spouse.

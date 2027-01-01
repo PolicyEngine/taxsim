@@ -1,1 +1,1 @@
-Arizona 2024 and 2025: when option 79 pairs these years with federal 2020, a cash gift already deducted on Form 1040, line 10b, no longer raises the standard deduction as well. Arizona tax was up to $3 too low.
+Arizona 2024 and 2025: when option 79 pairs these years with federal 2020, a cash gift already deducted on Form 1040, line 10b, no longer raises the standard deduction as well. That deduction was too large, which made Arizona's tax up to $3 too low.

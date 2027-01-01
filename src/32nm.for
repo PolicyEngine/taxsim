@@ -7,7 +7,7 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
 c cgded from20mar2024 guessed at exlow,eicr,chlim
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825,nmworks,older
+      logical in,in1825,nmworks,older,pepsteps
       dimension depmin(1991:2021),unmar(1991:2021),wed(1991:2021)
       common/nmolder/older
       common/data51/d51
@@ -611,12 +611,28 @@ c A later federal return can carry a child credit in c(81).
       deduc = max(xitded,stded)                                                 
 
 c Exemptions                                                                    
+c NMSA 7-2-2 and 7-2-5.8 count people. Before 1987 c(68)
+c also counts age and blindness, which PIT-ADJ handles below.
+      people=c(68)
+      if(law.ne.int(d(101))) people=d(7)+d(8)
 c IRC 151(d)(5) suspends personal exemptions even when option 79
 c pairs New Mexico law with a federal return from before 2018.
       if(law.ge.2018) then
         exemp=0.d0
       else if(law.eq.1984.or.law.eq.1985.or.law.ge.1991) then
-        exemp=c(83)                                                        
+        if(law.eq.int(d(101))) then
+          exemp=c(83)
+        elseif(law.le.1985) then
+c Form 1040 through 1985 predates the table in exem().
+          exemp=1000d0*people
+          if(law.eq.1985) exemp=1040d0*people
+        else
+          perex=exem(law)
+          exemp=people*perex
+          base=cleanfagi(d,c)
+          call applypep(law,mstsurv(mst),sep,base,base,
+     &         stepcent(base),0d0,perex,exemp,pepsteps,threshold)
+        endif
       else                                                                      
         exemp=xmp(law)*c(68)                                               
       endif                                                                     
@@ -657,7 +673,7 @@ c is $20,333, not half of $40,667. PIT-1 rounds to whole dollars.
          if(law.ge.2007)phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
          exemp = exemp +                                                        
-     &   c(68)*max(0.0d0,2500. - perc*max(0.0d0,clean-phase))
+     &   people*max(0.0d0,2500. - perc*max(0.0d0,clean-phase))
         endif                                                                   
       endif
 c A dependent keeps only the 1987+ PIT-ADJ exemption (7-2-5.2 C).
@@ -1390,7 +1406,9 @@ c Form PIT-1 instructions page 25 in 2022
       if(c(2).le.agilow.and.d(105).eq.0d0) then
          phase = filing(mst,20000.,30000.,30000.,15000.)         
          perc  = filing(mst,.15,.1,.1,.2)                                       
-         exemp = exemp+c(68)*max(0d0,2500.d0-perc*max(0d0,c(2)-phase))          
+         people=c(68)
+         if(law.ne.int(d(101))) people=d(7)+d(8)
+         exemp=exemp+people*max(0d0,2500d0-perc*max(0d0,c(2)-phase))
       endif                                                                   
 
 c Medical Care Expenses - New in 2000                                           

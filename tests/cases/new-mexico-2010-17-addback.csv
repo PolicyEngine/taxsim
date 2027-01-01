@@ -65,7 +65,7 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax,idtl,swages,depx,age
 # Federal 2018 cap still applies. Same 10000*T/(T+8000) as row 15.
 45,2018,32,2,40,40,180000,20000,8000,2,0,0,0,0,0,0,0,79,-1
 46,2018,32,2,40,40,180000,20000,8000,2,0,0,0,0,0,88,1,79,-1
-# Federal 2015 exemptions 8000. NM 2017 tax on 144000 = 6648.
+# NM 2017 exemptions 8100. Tax on 143900 = 6643.10.
 47,2015,32,2,40,40,180000,20000,8000,2,0,0,0,0,0,0,0,79,2
 48,2015,32,2,40,40,180000,20000,8000,2,0,0,0,0,0,88,1,79,2
 # 2012 joint items net of income tax 11000 < 11900. Tax on
@@ -127,7 +127,7 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax,idtl,swages,depx,age
 87,2016,32,1,66,0,170000,0,2000,2,0,0,0,0,0,0,0,0,0
 88,2016,32,1,66,0,170000,0,2000,2,0,0,0,0,0,88,1,0,0
 # Federal 2012, NM 2015, whose standard deduction is 6300.
-# 504.50 + .049 * 143900 = 7555.60.
+# 504.50 + .049 * 143700 = 7545.80.
 89,2012,32,1,40,0,170000,0,2300,2,0,0,0,0,0,0,0,79,3
 90,2012,32,1,40,0,170000,0,2300,2,0,0,0,0,0,88,1,79,3
 # 2010 has no floor. Itemizing is cheaper in all, so the 500 counts and

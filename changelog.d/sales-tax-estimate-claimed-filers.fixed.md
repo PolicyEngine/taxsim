@@ -1,0 +1,1 @@
+From 2004, the sales tax estimate counts a federal itemizer whom somebody else claims as a family of one. Without children such filers got no estimate, so their tax falls. From 2005, two or more own children no longer count, so the tax of those filers rises.

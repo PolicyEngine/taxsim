@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,ui,pui,sui,idtl,opt1,opt1v
-# D.C. removes all $800 of taxable UI. Deduct $1,000 + 2 x $750
-# from $23,650. Tax on $21,150 and $1,400 is $1,565 + $32 = $1,597.
+# D.C. removes all $800 of taxable UI. Each spouse claims $750.
+# Tax on $21,900 and $650 is $1,640 + $13 = $1,653.
 1,1980,9,2,40,40,23650,1400,0,0,0,1550,2,0,0
 2,1980,9,2,40,40,23650,1400,0,0,0,0,2,0,0
 3,1980,9,2,40,40,23650,1400,0,0,1550,0,2,0,0

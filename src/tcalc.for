@@ -23,8 +23,6 @@
       logical nogift
       common/ndgiftc/nogift
       common/scgapc/scgap
-      logical unsure,bytrial,asmain,before
-      common/gaown/paidk(2),unsure,bytrial,asmain,before
       common/gayear/owncap
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
@@ -75,8 +73,6 @@ c Take each unrounded total after tcalc2 settles or runs out of passes.
 c try compulsory itemize
          ds=d
          ds(4)=-1
-c Some Georgia returns have a refund for each trial (priorrebate).
-         if(bytrial) paid=paidk(1)
          call tcalc2(ds,lawyr,paid)
          citm=c
          stitm=st
@@ -109,7 +105,6 @@ c Another year in option 21 has no effect: 35nd.for, older.
             freest=c(74)
          endif
 c Try the federal standard deduction.
-         if(bytrial) paid=paidk(2)
          call standardtrial
          cstd=c
          ststd=st

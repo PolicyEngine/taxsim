@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,intrec,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 4-5: taxable 2000, long (2000 - 300 - 300) x .0267 = 37.38.
+# One more cent reaches 5000 or 7350. With state tax added back,
+# S = -.0267(1 + F), F = -.15(1 + S), giving -14.66%, -2.28%.
+4,1988,35,2,40,40,0,10900,4962.61,0,2,56,51,3,0,0
+5,2000,35,2,40,40,0,14950,7312.61,0,2,56,51,3,0,0

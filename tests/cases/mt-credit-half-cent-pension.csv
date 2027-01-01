@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,psemp,pensions,proptax,mtr,opt1,opt1v,idtl
+# Option 88: half of a pension of 9000.01 ends in half a cent. The rate on profit is the same as with 9000.
+1,1996,27,1,70,9000,5000,9000.01,1100,17,88,1,2
+2,1996,27,1,70,9000,5000,9000,1100,17,88,1,2
+3,1996,27,1,70,9000,5000,9000.03,1100,17,88,1,2

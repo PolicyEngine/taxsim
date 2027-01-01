@@ -1,0 +1,1 @@
+Hawaii returns for 2008 through 2012 can now count itemized expenses even when the federal return takes the standard deduction. With option 79, Hawaii also leaves out the federal two-earner deduction from 1982 through 1986.

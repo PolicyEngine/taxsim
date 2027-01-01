@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,pensions,idtl,opt1,opt1v,proptax
+# Without age columns a dependent counts as a child, as for the homestead refund. 2012: 3 x 94 = 282. 2022: 583.125 - 2 x 125 = 333.125.
+117,2012,17,1,40,1,6000,2,0,0,0
+118,2022,17,1,40,1,30000,2,0,0,0
+119,2012,17,1,40,1,6000,2,88,1,0
+120,2022,17,1,40,1,30000,2,88,1,0
+# The same at age 60.
+121,2022,17,1,60,1,30000,2,0,0,0
+# No age columns. 282 of food refund, and the homestead refund of 500.
+132,2012,17,1,40,1,0,2,0,0,500

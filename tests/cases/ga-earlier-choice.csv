@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,pwages,proptax,mortgage,idtl,opt1,opt1v
+# In 2023 the $10,000 SALT cap fixes Schedule A. Standard costs
+# 142.50 + 5% of 567.47 - 8 = 162.8735 in Georgia after credit.
+# Itemizing wipes out Georgia tax and costs 10% of (3850 - mortgage)
+# federally. At 2221.26 that is 162.874, at 2221.27 it is 162.873.
+# Standard refunds 170.87, itemizing zero. Use unrounded amounts:
+# 1917.47 x .0519 - 9.299 = 90.218, less 170.874 gives -80.66.
+# A penny of wages keeps the election for rates: 5.31 - 5 or 5.31.
+1,2025,11,1,40,13917.47,10000,2221.26,2,0,0
+2,2025,11,1,40,13917.47,10000,2221.27,2,0,0
+# With 2225 the federal cost falls to 162.50. The printed $8
+# still favors itemizing. Option 88 also takes $8 off 99.52 today.
+3,2025,11,1,40,13917.47,10000,2225,2,0,0
+4,2025,11,1,40,13917.47,10000,2225,2,88,1

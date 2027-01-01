@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,mortgage,proptax,idtl,opt1,opt1v
+# D.C. 2022, an itemizer. D.C. takes the federal deductions less the state income tax in them.
+# Tax over $60,000: 3500 + 8.5%. 100000 - 23000 = 77000: 4945.
+2,2022,9,1,35,0,0,0,100000,0,20000,3000,2,0,0

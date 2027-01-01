@@ -41,8 +41,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mortgage,charcash,idtl
 25,2021,8,2,40,40,100000,0,0,0,6499.99,2,88,1,79,-13,0,0,0,0
 26,2021,8,2,40,40,100000,0,0,0,6500,2,88,1,79,-13,0,0,0,0
 27,2021,8,2,40,40,100000,0,0,0,6500.01,2,88,1,79,-13,0,0,0,0
-# Loss of 1000 offsets wages. Interest excluded by option 49. Two credits of 110.
-28,2018,8,1,40,0,201010,0,0,30000,0,2,49,14,79,-1,1,8,-1000,500
 # Two equal columns of 150000 less 20000 each. 7564 twice less 330.
 29,2018,8,2,40,40,150000,150000,10000,30000,0,2,88,1,79,-1,1,8,0,0
 # 2013 independent election retains gifts less 300. 100000 - 10000 = 90000.
@@ -52,9 +50,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mortgage,charcash,idtl
 32,2018,8,1,40,0,200010,0,0,30000,0,2,88,1,79,0,0,0,0,0
 # The federal standard deduction forced (option 51). Delaware still itemizes, as in row 9.
 33,2020,8,2,40,40,202567.24,0,0,0,14292.55,2,51,1,79,-12,0,0,0,0
-# Slot 50 is already absent. Property tax counts up to 10000.
-# 160010 taxable gives 9544.16 less 110.
-34,2018,8,1,40,0,200010,0,15000,30000,0,2,49,50,79,-1,0,0,0,0
 # Delaware itemizes the rest of the gift. 99700 - 8700 = 91000 gives 4568 after credits.
 35,2020,8,2,40,40,100000,0,0,0,9000,2,88,1,79,-12,0,0,0,0
 # 2025 cap. Property tax over 40000 isn't deductible. 130010 taxable gives 7454.

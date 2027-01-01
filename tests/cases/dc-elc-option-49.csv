@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,childcare,mortgage,proptax,pui,idtl,opt1,opt1v
+# D.C. credit for children under 4, standard deduction of 19,400 for a head of household.
+# 176,600.49 - 19,400 is 157,200 in whole dollars, the full limit of 2022. A cent more is over it.
+9,2022,9,1,35,2,2,3,176600.49,0,3000,0,0,0,2,0,0
+10,2022,9,1,35,2,2,3,176600.50,0,3000,0,0,0,2,0,0

@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,psemp,dividends,ltcg,gssi,transfers,proptax,idtl
+# Schedule CB stops only the 5% income at zero. Dividends and gains count in full beside a business loss.
+# 1-2: 20000 + 30000 + 30000 - 700 = 79300, over 75000: no credit. 3: 69300, 7750 - 6930 = 820. 4: 49300, 5000 - 4930 = 70.
+1,2025,22,1,67,-30000,20000,0,30000,30000,8750,2
+2,2025,22,1,67,-30000,0,20000,30000,30000,8750,2
+3,2025,22,1,67,-30000,20000,0,30000,20000,7750,2
+4,2025,22,1,67,-30000,20000,0,30000,0,5000,2

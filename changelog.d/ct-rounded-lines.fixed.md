@@ -1,0 +1,1 @@
+Fixed Connecticut tax for 2024 and 2025 near the personal exemption and credit limits. Rounding capped business losses could raise or lower tax incorrectly. Self-employed filers using option 79 could pay too little when wages had already reached the federal Social Security limit.

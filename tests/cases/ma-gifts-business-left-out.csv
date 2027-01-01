@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pensions,psemp,charprop,idtl,opt1,opt1v
+# Massachusetts gifts of property beside a business loss (2) and a business profit (8).
+2,2025,22,2,65,66,940000,-626000,300000,2,0,0
+8,2024,22,1,40,0,60000,20000,40000,2,0,0

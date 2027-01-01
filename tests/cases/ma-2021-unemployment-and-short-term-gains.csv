@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pui,sui,stcg,nonprop,idtl
+# Couple with 10200 of unemployment pay each. 16580 + 20400 = 36980 is over the limit of 34480, so all of the pay is taxed:
+# 5% x (20400 - 8800) + 12% x 16580 = 2569.60. TAXSIM has no entry for 2500 of student loan interest. Entered in nonprop (row 2)
+# the income is 34480, the pay is left out, and the limited income credit leaves 10% x (16580 - 16400) = 18.
+1,2021,22,2,40,40,10200,10200,16580,0,2
+2,2021,22,2,40,40,10200,10200,16580,-2500,2

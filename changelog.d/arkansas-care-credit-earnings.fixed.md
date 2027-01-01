@@ -1,0 +1,1 @@
+Arkansas families could get too little child care credit for self-employment profits or too much for losses under 2021 law. Rounding wages and profits together could move the credit either way with options 30 and 88. Option 79 could also give families too much credit by carrying the expanded 2021 federal limits and rates into other Arkansas years.

@@ -1687,6 +1687,13 @@ c Non-refundable Child Care Credit AR2441
 c general cases
       if(in(law,0,1975)) then
          chcr=0d0
+      elseif(d(101).eq.2021) then
+c Option 79 must not import the temporary federal expansion.
+         base=arcare(d,c,extnd(88).ge.1d0)
+         if(extnd(88).ge.1d0) base=wdollar(base,d)
+         chcr=merge(.1d0,.2d0,law.le.1997)*base
+         if(extnd(88).ge.1d0) chcr=wdollar(chcr,d)
+         chcr=chcr*max(0d0,1d0-extnd(57))
       elseif(in(law,1976,1997)) then
          chcr=max(0d0,.1d0*c(53))
 c Act 787 of 2011 sections 33 and 36 update section 21 in 2011.

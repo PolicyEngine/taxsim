@@ -146,6 +146,49 @@ c including the marginal ui increase.
       uisplit=savedui
       end
 
+c AR2441 uses the ordinary limits even with a 2021 federal return.
+      double precision function arcare(d,c,form)
+      implicit double precision(a-h,o-z)
+      logical form
+      dimension d(255),c(255),profit(6)
+      arcare=0d0
+      if(d(2).eq.6.or.d(105).gt.0d0) return
+      cost=min(2,numlt(13,d))*3000d0
+      if(cost.le.0d0.or.d(64).le.0d0) return
+c Lines 4-5 include losses and deduct Schedule SE line 13.
+      iyr=int(d(101))
+      if(form) then
+         cost=min(cost,wdollar(d(64),d))
+         call cprofits(d,profit)
+         f=stflate(d)
+         do k=1,int(d(7))
+            j=3*k-2
+            wage=f*d(84+k)
+            tax=f*c(208+k)
+            half=0d0
+            if(iyr.ge.1990) half=anint(.5d0*tax)
+            if(iyr.eq.2011.or.iyr.eq.2012)
+     &         half=anint(f*c(250+k))
+            if(iyr.ge.2013) half=.5d0*tax+
+     &         seline(iyr,tax,wage,profit(j),profit(j+1),profit(j+2))
+            earn=anint(rndup(wage))-half
+            do i=j,j+2
+               earn=earn+anint(rndup(profit(i)))
+            enddo
+            cost=min(cost,earn/f)
+         enddo
+         agi=vtline1(d,c,ssline)
+         rate=cdccrate(2020,agi,0d0)
+      else
+         call carejoint(d,iyr,primary,spouse)
+         cost=min(cost,d(64),primary)
+         if(d(7).eq.2) cost=min(cost,spouse)
+         steps=max(0d0,(cleanfagi(d,c)-15000d0)/2000d0)
+         rate=.01d0*max(20d0,35d0-steps)
+      endif
+      arcare=max(0d0,cost)*rate
+      end
+
 c Ark. Code 26-51-301(b): "exempt from state individual income tax"
 c below a gross income set by filing status. (g) and (h) bar people
 c with other income, with the $6,000 exemption and with itemized
@@ -1073,31 +1116,8 @@ c a loss or an adjustment, so it closes no columns.
 c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
-      if(law.eq.2021.and.d(2).ne.6) then
-c AR2441 lines 7-8 use federal AGI and the pre-2021 rate table.
-         careagi=cleanfagi(d,c)
-         if(form) then
-c Form 1040 line 11 adds lines that are in whole dollars.
-            careagi=vtline1(d,c,ssline)
-            chr=cdccrate(2020,careagi,0d0)
-         else
-            steps=max(0d0,(careagi-15000d0)/2000d0)
-            chr=.01d0*max(20d0,35d0-steps)
-         endif
-         chrmax=min(2,numlt(13,d))*3000d0
-         if(d(7).eq.1) then 
-           earnmin=c(205)
-         else
-           earnmin=min(c(205),c(206))
-         endif
-c c(205:206) are each spouse's earnings.
-         earnmin=min(earnmin,max(0d0,d(85))+
-     &      .9235d0*max(0d0,d(17)-d(216)+d(211)+d(212)))
-         if(d(7).eq.2) earnmin=min(earnmin,max(0d0,d(86))+
-     &      .9235d0*max(0d0,d(216)+d(214)+d(215)))
-         child=min(d(64),chrmax,earnmin)
-         if(form) child=min(wdollar(d(64),d),chrmax,wdollar(earnmin,d))
-         carebase=child*chr
+      if(law.eq.2021.or.d(101).eq.2021) then
+         carebase=arcare(d,c,form)
       else
          carebase=c(197)
       endif

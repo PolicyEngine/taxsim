@@ -1,0 +1,1 @@
+Minnesota now charges minimum tax when it exceeds regular tax for property donors in 1987–1989 and cash donors in 1989. TAXSIM adds back the full deduction and assumes no appreciation beyond it because the input gives no cost basis.

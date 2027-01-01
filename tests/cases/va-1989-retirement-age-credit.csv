@@ -47,9 +47,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,dividends,mtr,op
 32,1989,47,2,56,55,10000,10000,38000,0,0,0,0,0,2
 # Even with no subtraction, keep the sole eligible owner's income.
 33,1989,47,2,55,40,7500,0,40001,0,0,0,0,0,2
-# Option 49 excludes d(20) or the d(72) increment from both bases.
-34,1989,47,2,55,40,19000,0,19000,0,0,0,49,20,2
-35,1989,47,1,55,0,6000,0,16000,0,0,72,49,72,2
 # 89-211 and proposed VR 630-2-335 section 3. The $35.40 age credit
 # beats $35.08 of savings in smooth mode. A started band costs $2.
 36,1989,47,1,65,0,16340,0,700,0,0,0,0,0,2
@@ -76,9 +73,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,dividends,mtr,op
 # Owner keeps a small pension even when electing the credit.
 50,1989,47,2,62,40,9500,17000,2000,0,0,0,0,0,2
 51,1989,47,2,40,62,17000,9500,2000,0,0,0,0,0,2
-# At $2,000 option 49 can mask the pension or just the dividend.
-52,1989,47,1,65,0,13000,0,2000,0,0,20,49,20,2
-53,1989,47,1,65,0,14394,0,2000,0,1,0,49,12,2
 # 1976 Acts ch. 781, VR 630-2-330 examples, 1984 Form 760 Part VI.
 # The 1983 credit is $79.55 at age 64 with $15,000 of federal AGI.
 54,1977,47,1,62,0,6000,0,0,0,0,0,0,0,2

@@ -5,6 +5,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision(a-h,o-z)
       parameter(last=2025,las=2)
       logical in,okage
+      common/oneage/lone
       common/xcom/x(55)
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -17,8 +18,8 @@ c so far only eitcr has been updated per str. drf 28sep2024
       dimension r93mid(4),r93exc(4),r93top(4),r93pay(2,4)
       dimension phout(2,2011:2021)
       dimension tabs77(2,6),tabm77(2,5),tabs84(2,6),tabm84(2,5)                 
-      dimension tabs88(2,5),tabm88(2,5),tabs99(2,6),tabm99(2,5)
-      dimension tabs98(2,5),tabm98(2,5),tabs97(2,5),tabm97(2,5)                 
+      dimension tabs88(2,6),tabm88(2,5),tabs99(2,6),tabm99(2,5)
+      dimension tabs98(2,6),tabm98(2,5),tabs97(2,6),tabm97(2,5)
       dimension tab01s(2,5),tab01h(2,5),tab01m(2,5)                             
       dimension tops(4,4,2002:2010),schedule(2,5)
       dimension tab(2,3),b1(2011:2021),b2(2011:2021)
@@ -107,9 +108,9 @@ c separate amount stayed at $4,750 when the joint amount rose.
      &   2*1400.0d0/                                                            
       data oldm /                                                               
      &    2*950.0d0,2*1000.0d0,2*1050.0d0,2*1100.0d0/
-c Largest property tax relief credit.
+c Largest property tax relief credit, 44-33-9(2).
       data ptr/
-     &    2*150.d0, 5*175.d0, 13*200.d0,  9*250.d0, 8*300.d0,                    
+     &    55d0,150d0,175d0,17*200d0,9*250d0,8*300d0,
      &      305.d0,   320.d0,    335.d0,    350.d0,   365.d0,                    
      &      385.d0,   400.d0,    415.d0,    600.d0,   675.d0,
      5  las*700.d0/                                        
@@ -138,21 +139,23 @@ c 44-30-2(a)(1)(v): 1993 Schedules X, Y-1, Y-2 and Z
       data tabm84/                                                              
      &              2000.0d0, .03d0,  2500.0d0, .04d0,  3000.0d0, .05d0,        
      &             12500.0d0, .06d0,     1.e20, .0d0/                           
-      data tabs88/                                                              
+c Finish the single person's slide before the income cutoff.
+      data tabs88/
      &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
-     &             12500.0d0, .06d0,     1.e20, .0d0/                           
+     &             11000d0,.06d0,12500d0,.06d0,1d20,0d0/
       data tabm88/                                                              
      &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
      &             12500.0d0, .06d0,     1.e20, .0d0/                           
+c P.L. 1997, ch. 30, art. 30, sec. 1.
       data tabs97/                                                              
-     &              4000.0d0, .03d0,  6000.0d0, .04d0,  8000.0d0, .05d0,        
-     &             18000.0d0, .06d0,     1.e20, .0d0/                           
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,
+     &             15000d0,.06d0,18000d0,.06d0,1d20,0d0/
       data tabm97/                                                              
-     &              4000.0d0, .03d0,  6000.0d0, .04d0, 11000.0d0, .05d0,        
+     &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,
      &             18000.0d0, .06d0,     1.e20, .0d0/                           
       data tabs98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 12000.0d0, .05d0,        
-     &             25000.0d0, .06d0,     1.e20, .0d0/                           
+     &             15000d0,.06d0,25000d0,.06d0,1d20,0d0/
       data tabm98/                                                              
      &              6000.0d0, .03d0,  9000.0d0, .04d0, 15000.0d0, .05d0,        
      &             25000.0d0, .06d0,     1.e20, .0d0/                           
@@ -204,6 +207,7 @@ c Section 44-30-2.6. Single, joint, head, separate.
       agi=c(2)
       agitol=childtol(d,c,law,.false.,0d0)
       fagi=cleanfagi(d,c)
+      divoff=c(2)-fagi
 c Social Security worksheet lines 5-13. For one eligible spouse
 c attribute the combined benefits to that spouse (full share).
       if(law.ge.2016.and.c(79).gt.0d0) then
@@ -216,7 +220,10 @@ c since ten of the twelve birth months qualify. Option 30 takes 66.
      &      okage=.true.
          iss=int(filing(mst,1.,2.,1.,3.))
          if(okage) then
-            if(fagi-tssi(iss,law).lt.-agitol) agi=agi-c(79)
+            if(fagi-tssi(iss,law).lt.-agitol) then
+               agi=agi-c(79)
+               divoff=agimill(int(d(101)))
+            endif
          endif
       endif
 c Schedule M pension modification. See doc/ri-pension-age.md.
@@ -233,6 +240,8 @@ c One $15,000 cap for each eligible spouse.
             if(d(205).ge.penage.or.d(205).eq.66d0) nqual=1
             if(mst.eq.2.and.(d(206).ge.penage.or.d(206).eq.66d0))
      &         nqual=nqual+1
+c If only one age was given, the pension is that spouse's.
+            if(lone.gt.0) nqual=min(nqual,1)
             if(nqual.gt.0) agi=agi-min(d(20)+d(72),nqual*retlim(law))
          endif
       endif
@@ -293,16 +302,20 @@ c 44-30-2(a)(1)(v): 1993 schedules by federal income tax liability
           taxinc = c(29)                                                   
         else
           if(mst.eq.1) then                                                     
-             stded = stnds(law) + (d(9)+d(10))*olds(law)                  
+             stded = stnds(law)
+c RI-1040 Schedule B limits only the basic deduction.
+             if(d(105).gt.0d0) then
+                extra=250d0
+                if(law.ge.2006) extra=300d0
+                stded=min(stded,max(stndd(law),c(37)+extra))
+             endif
+             stded=stded+(d(9)+d(10))*olds(law)
           elseif(mst.eq.4.or.mst.eq.7) then                                     
              stded = stndh(law) + (d(9)+d(10))*olds(law)                  
           elseif(sep.eq.2) then
              stded = stndsep(law) + (d(9)+d(10))*oldm(law)
           else                                                                  
              stded = stndm(law) + (d(9)+d(10))*oldm(law)                  
-          endif                                                                 
-          if(d(105).gt.0.0d0) then                                           
-              stded=min(stded,max(stndd(law),c(37)+250.))                  
           endif                                                                 
           xitded = max(0.d0,c(30)-c(34))                              
           if(c(26).eq.0d0.and.mst.ne.2.and.sep.eq.1) xitded=0d0
@@ -376,6 +389,8 @@ c separate returns. Half the joint amount is $25 too high in 2014.
         tab(1,3)=1.d20
         tab(2,3)=5.99d0
         call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
+        if(int(extnd(88)).eq.1)
+     &     call ritable(law,taxinc-divoff,b1(law),statax)
       endif
 c Rhode Island Alternative Minimum tax starts in 2001;                          
 c 2011 -- the elimination of AMT                                                
@@ -445,12 +460,14 @@ c RI non-refundable credit for child and dependent care expenses
          statax=max(0d0,statax-chcr)
       endif
 
-c property tax relief credit  
-      hy=max(0d0,d(159))
-      if(d(9).gt.0.) then                                                    
+c RI-1040H line 31, R.I. Gen. Laws 44-33-3(7).
+      hy=rihouse(d,c,law)
+c Art. 30, secs. 3-4 exclude dependents from July 1998.
+      if(d(9).gt.0d0.and.(law.lt.1998.or.d(105).eq.0d0)) then
 c RI-1040H uses real estate tax on the homestead.
         ptax = d51+d(160)*.2
-        if(d(7)+d(8).gt.1) then
+c A claimed filer still counts as a person through 1997.
+        if(max(1d0,d(7))+d(8).gt.1) then
            if(law.le.1983) then
               frac=riband(tabm77,5)
            elseif(law.le.1987) then
@@ -470,11 +487,11 @@ c RI-1040H uses real estate tax on the homestead.
            elseif(law.le.1987) then
               frac=riband(tabs84,6)
            elseif(law.le.1996) then
-              frac=riband(tabs88,5)
+              frac=riband(tabs88,6)
            elseif(law.eq.1997) then
-              frac=riband(tabs97,5)
+              frac=riband(tabs97,6)
            elseif(law.eq.1998) then
-              frac=riband(tabs98,5)
+              frac=riband(tabs98,6)
            else
               frac=riband(tabs99,6)
            endif
@@ -490,7 +507,8 @@ c     changed 2/13/91; property tax accounting
 c RI Earned Income Credit  2001-2002 - nonrefundable                            
       if(law.eq.2001) earncr=.255*c(59)                                    
       if(law.eq.2002) earncr=.25*c(59)                                     
-      if(law.le.2002) statax = max(0.0d0,statax-pcred-earncr)
+c 44-33-5 refunds any relief left after offsetting tax.
+      if(law.le.2002) statax = max(0.0d0,statax-earncr)-pcred
 c 2003-2014, non-ref + refundable part of earncr                                
       if(law.ge.2003) then                                                      
         if(law.le.2014) then                                                    
@@ -529,7 +547,9 @@ c for joint returns. Count claimed dependents through age 18.
       double precision function riband(bands,nb)
       dimension bands(2,nb)
       clean=max(0d0,hy-eicdiv()/stflate(d))
-      y=bandtop(wcent(clean,d),clean,bands(1,nb-1),1d0,d)
+c Smooth on cents but test the last limit in whole dollars.
+      y=bandtop(wcent(clean,d),wdollar(clean,d),
+     &          bands(1,nb-1),1d0,d)
       riband=tablki(bands,nb,y,d)
       end function
       end                                                                       
@@ -550,6 +570,7 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,isold,oldt,olds
+      common/oneage/lone
       common/xcom/x(55)
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -658,9 +679,9 @@ c Apply the pension limit per qualifying recipient.
       if((oldt.or.olds).and.fagi-penagilim.lt.-agitol) then
          pension=d(20)+d(72)
          if(mst.eq.2) then
-            if(oldt.and..not.olds) then
+            if(oldt.and.(.not.olds.or.lone.eq.1)) then
                pent=pension
-            elseif(olds.and..not.oldt) then
+            elseif(olds.and.(.not.oldt.or.lone.eq.2)) then
                pens=pension
             else
                pent=pension/2d0
@@ -700,6 +721,12 @@ c Report the deduction actually used on a separate return.
       tab(1,3)=1.d20
       tab(2,3)=5.99d0
       call look(tab,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)
+      if(int(extnd(88)).eq.1.and.
+     &   int(d(101))+int(extnd(79)).le.2025) then
+         divoff=c(2)-fagi
+         if(sssub.gt.0d0) divoff=agimill(int(d(101)))
+         call ritable(law,taxinc-divoff,b1(law),statax)
+      endif
       taxbc=statax
 
 c Credits                                                                       
@@ -715,9 +742,9 @@ c RI non-refundable credit for child and dependent care expenses
       chcr = .25d0*fcdcc
       statax=max(0d0,statax-chcr)
 
-c property tax relief credit  
-      hy=max(0d0,d(159))
-      if(d(9).gt.0.) then                                                    
+c RI-1040H line 31.
+      hy=rihouse(d,c,law)
+      if(d(9).gt.0d0.and.d(105).eq.0d0) then
 c RI-1040H uses real estate tax on the homestead.
          ptax = d51+d(160)*.2
          bands(1,1:5)=tops(:,law)
@@ -731,7 +758,13 @@ c Larger households combine the middle two bands at five percent.
             nb=5
          endif
          clean=max(0d0,hy-eicdiv()/stflate(d))
-         y=bandtop(wcent(clean,d),clean,tops(5,law),1d0,d)
+         top=tops(5,law)
+         y=bandtop(wcent(clean,d),wdollar(clean,d),top,1d0,d)
+c A projected limit can round up too. Keep the slide in cents
+c but use option 88's whole-dollar test at the cutoff.
+         flate=stflate(d)
+         if(y.ge.top.and.anint(rndup(clean*flate)).le.
+     &      anint(top*flate)) y=top-1d-6
          frac=tablki(bands,nb,y,d)
          if(frac.gt.0.0d0) then
             pcred=twn(ptax-frac*hy,0.0d0,ptr(law))                
@@ -758,6 +791,72 @@ c reporting the 2021 rebate in its payment year (2022).
       if(int(extnd(30)).eq.140) write(*,ri40)
       return                                                                    
       end                                                                       
+
+c RI-1040H, 44-33-3(7). The shared income omits alimony
+c received and the federal deduction for self-employment tax.
+      double precision function rihouse(d,c,law)
+      implicit double precision(a-h,o-z)
+      logical in
+      dimension d(255),c(255),hd(255),pay(255),hc(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/cficachg/foasdi,femtx
+      call hhprofits(d,hd,pse)
+      pay=d
+      pay(11)=hd(11)
+      pay(17)=pse+pay(216)
+c Assume the 2010 amendment first excludes losses in 2011.
+c Before then retain signed amounts.
+      if(law.lt.2011) hd=pay
+c From 1987 option 86 replaces the Schedule E components with
+c one total. Before, the S corporation income stays beside it.
+      if(d(101).ge.1987d0.and.extnd(86).gt.0d0) then
+c If the original signed inputs explain the total, keep only
+c the profits left by hhprofits.
+         parts=sum(d(73:79))+d(213)
+         if(law.lt.2011.or.
+     &      abs(parts-c(8))*stflate(d).gt..0100001d0) then
+            hd(73:78)=0d0
+            hd(79)=c(8)
+            if(law.ge.2011) hd(79)=max(0d0,hd(79))
+            hd(213)=0d0
+         endif
+      endif
+      gross=hhincome(hd)
+c Restore business losses and the Schedule D loss actually
+c deducted in federal AGI.
+      if(law.lt.2011) then
+         gross=gross+min(0d0,sum(hd(211:215)))+min(0d0,c(6))
+      endif
+      hse=0d0
+      if(d(101).ge.1990d0) then
+c Schedule SE line 13 deducts more than half in 2011 and 2012.
+         hse=.5d0*c(175)
+         if(in(int(d(101)),2011,2012)) hse=c(214)
+c Keep signed earnings by spouse for Schedule SE even when
+c household income ignores losses.
+         if(hd(216).ne.0d0) then
+            pay(11)=0d0
+            pay(17)=0d0
+            pay(216)=0d0
+            pay(211)=pay(211)+pse
+            pay(214)=pay(214)+hd(216)
+            hc=c
+            oldoas=foasdi
+            oldmed=femtx
+c Apply the SE threshold and wage base in federal-year dollars.
+            flate=stflate(d)
+            pay(85:86)=pay(85:86)*flate
+            pay(211:215)=pay(211:215)*flate
+            call sstax(pay,hc,int(d(101)))
+            foasdi=oldoas
+            femtx=oldmed
+            hse=.5d0*hc(175)
+            if(in(int(d(101)),2011,2012)) hse=hc(214)
+            hse=hse/flate
+         endif
+      endif
+      rihouse=max(0d0,gross+max(0d0,hd(21))-hse)
+      end
 
 c Rhode Island tentative minimum tax, 44-30-2.6(c)(2)(F)(2) and (5):
 c 6.5 percent of the taxable excess and 7 percent above $175,000
@@ -786,6 +885,27 @@ c under one in floating point. The default stays smooth.
          width=step*flate
       endif
       risteps=ceil(max(0d0,exc)/width)
+      end
+
+c RI full tax tables, 2011-25. Keep LOOK's bracket rate and
+c worksheet tax from $100,000. Round once without the dividend.
+      subroutine ritable(law,income,top,tax)
+      implicit none
+      integer law
+      double precision income,top,tax,rndup,dollars,mid,base
+      dollars=anint(rndup(income))
+      if(dollars.ge.100000d0) return
+      if(dollars.lt.50d0) then
+         tax=0d0
+         return
+      endif
+      mid=50*int(dollars/50d0)+25
+      base=.0375d0*min(mid,top)
+      if(law.eq.2011.and.mid.gt.top) base=2063d0
+      tax=anint(base+.0475d0*max(0d0,mid-top))
+c Two printed entries differ from the midpoint calculation.
+      if(law.eq.2013.and.mid.eq.85075d0) tax=3453d0
+      if(law.eq.2016.and.mid.eq.72175d0) tax=2822d0
       end
 
       double precision function ribase(law,d,c)

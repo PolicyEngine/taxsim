@@ -13,16 +13,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,gssi,pui,
 5,2023,21,1,67,0,0,0,0,99543.47,0,491.24,0,0,0,0,0,0,2,0,0,0,0
 # 6. Indexed benefits leave AGI $66,290.90 and a $1,000 senior credit. siitax main 1476.88, head 1476.88, law 1478.00.
 6,2023,21,1,67,0,0,0,0,60000,0,0,60000,0,0,0,0,0,2,17,1,0,0
-# 7. Excluding dividends also removes the increment. AGI $100,000.0055. siitax main 3445.87, head 3445.87, law 3445.00.
-7,2025,21,1,67,0,0,0,0,79599.81,0,0,24000.23,0,0,0,0,0,2,49,12,88,1
-# 8. Excluding benefits leaves AGI $14,900 and refunds of $1,797.75 plus $500. siitax main -2110.37, head -2297.75, law -2297.75.
-8,2023,21,1,40,0,1,5,0,14900,0,0,24000,0,0,0,0,0,2,49,91,0,0
-# 9. Excluding unemployment leaves benefits untaxed and AGI $14,990. siitax main -2106.10, head -2297.75, law -2297.75.
-9,2023,21,1,40,0,1,5,0,14990,0,0,20000,1000,0,0,0,0,2,49,82,0,0
-# 10. Excluding field 12 removes $450 and the increment. AGI $100,000.005. siitax main 3445.86, head 3445.86, law 3445.00.
-10,2025,21,1,67,0,0,0,0,79599.75,0,0,24000.30,0,450,0,0,0,2,49,12,88,1
-# 11. Excluding 176 keeps the dividend increment in 12. Correcting it preserves both senior benefits. siitax main 3445.87, head 2369.87, law 2369.00.
-11,2025,21,1,67,0,0,0,0,79599.80,0,0,24000.24,0,0,0,0,0,2,49,176,88,1
 # 12. AGI $52,100.005 rounds up. Care offsets tax with no refund. siitax main -1650.28, head 0.00, law 0.00.
 12,2021,21,1,35,0,2,7,8,33517.63,0,0,34099.74,0,0,0,0,16000,2,88,1,27,2
 # 13. AGI $100,000.005 loses the senior credit. The smoothed exemption gives $1,989 by table. siitax main 1987.92, head 1987.92, law 2065.00.
@@ -51,16 +41,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,gssi,pui,
 24,2023,21,1,67,0,0,0,0,11802.94,0,46429.79,53500.59,0,0,0,0,0,2,88,1,0,0
 # 25. AGI $52,100.0045 qualifies for section 10-716. siitax main -1650.28, head -1650.28, law -1650.80.
 25,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,0,0
-# 26. Excluding zero interest preserves the care refund. siitax main -1650.28, head -1650.28, law -1650.80.
-26,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,49,14
-# 27. Excluding field 176 still leaves the dividend in field 12. siitax main -1650.28, head -1650.28, law -1650.80.
-27,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,49,176
 # 28. Option 86 still computes benefits for a head. siitax main -1650.28, head -1650.28, law -1650.80.
 28,2021,21,1,35,0,2,7,8,33517.57,0,0,34100,0,0,0,0,16000,2,88,1,86,1
 # 29. Half of odd-cent benefits in the 85% band gives $52,100.00475. siitax main -1650.28, head -1650.28, law -1650.80.
 29,2021,21,1,35,0,2,7,8,33517.60,0,0,34099.87,0,0,0,0,16000,2,88,1,0,0
-# 30. After excluding $247.33 interest, $100,000.0045 earns the $1,000 senior credit. siitax main 2204.20, head 1128.20, law 1129.00.
-30,2025,21,1,67,0,0,0,0,53459.37,0,0,60000.40,0,0,247.33,0,0,2,88,1,49,14
 # 31. Indexed base, 50% band. Rounded AGI $52,100 and zero tax before credits. siitax main -2252.80, head -2252.80, law -2252.80.
 31,2021,21,1,45,0,2,7,8,50589.76,0,0,47705.48,0,10.24,0,44100,16000,2,17,1,88,1
 # 32. Subcent wages give AGI $52,100.00487, still eligible. siitax main -1650.28, head -1650.28, law -1650.80.

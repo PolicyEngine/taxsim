@@ -8,14 +8,27 @@ c agi is what agi[ts] should sum to before exclusion
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/uisplitc/uisplit
-      logical uisplit
+      common/oneage/lone
+      logical uisplit,uiopen
       if(int(d(2)).eq.2) then
           seih = d(212)+d(211)+d(17)-d(216)
           seis = d(215)+d(214)+d(216)
           seitot = seih+seis
 c Use the federal year even when option 79 shifts the state year.
 c Keep each spouse's full Schedule SE deduction out of shared AGI.
-          if(d(101).eq.2011.or.d(101).eq.2012) then
+c IRC 164(f) first reduced federal AGI in 1990. West Virginia keeps
+c the older split: what a senior takes off turns on who owns the
+c income that the couple shares, and the input doesn't say.
+c In early Iowa and Montana, UI without a sui column is split in
+c half, and no business income moves between the spouses.
+          law=int(d(101))+int(extnd(79))
+          if(d(101).lt.1990.and.abs(d(6)).ne.49d0.and.
+     &       (.not.uiopen(d).or..not.uisplit.and.
+     &        ((abs(d(6)).eq.16.and.law.le.1986).or.
+     &         (abs(d(6)).eq.27.and.law.ge.1984)))) then
+             secah = 0d0
+             secas = 0d0
+          elseif(d(101).eq.2011.or.d(101).eq.2012) then
              secah = c(251)
              secas = c(252)
           else
@@ -32,7 +45,12 @@ c Keep each spouse's full Schedule SE deduction out of shared AGI.
              sui=ui/2d0
           endif
           pension=d(20)+d(72)+c(79)
-          if(d(205).ge.55.and.d(206).lt.55) then 
+          if(lone.gt.0) then
+c Only the pension has a known owner. Share taxable benefits.
+             call penalloc(d,d(20)+d(72),55,pent,pens)
+             pent=pent+c(79)/2
+             pens=pens+c(79)/2
+          elseif(d(205).ge.55.and.d(206).lt.55) then
              pent=pension
              pens=0
           elseif(d(205).lt.55.and.d(206).ge.55) then 
@@ -68,4 +86,35 @@ c assignable income tinc,sinc
           agis=0d0
       endif
       return
+      end
+
+c d as v, with the unemployment pay that federal income has. Before
+c 1987 it left out part or all of it, and a state that starts from
+c federal income mustn't count that part as a spouse's own.
+      subroutine uiowned(d,c,v)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),v(255)
+      logical uiopen
+      v=d
+      if(int(d(2)).ne.2.or.d(101).ge.1990.or.uiopen(d)) return
+      if(d(82).le.0d0.or.c(78).ge.d(82)) return
+      call uitaxed(d,c,v(82),v(180))
+      end
+
+c Federal years before 1990, a couple with unemployment pay when the
+c input doesn't say which spouse got it. Use the CSV's own amount
+c to leave out the cent that mtr=82 adds.
+      logical function uiopen(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/xcom/x(55)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/uisplitc/uisplit
+      logical uisplit,isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      unemp=d(82)
+      if(isexe) unemp=max(x(21),x(35)+x(36))
+      uiopen=int(d(2)).eq.2.and.d(101).lt.1990.and.unemp.gt.0d0.and.
+     &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)
       end

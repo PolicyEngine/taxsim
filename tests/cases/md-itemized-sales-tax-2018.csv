@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,opt1,opt1v
+# Maryland Tax-General 10-218(b)(3) removes income tax only.
+# 1. Keep estimated sales tax 408.4918. Tax = 90 + .0475 * (30000.001 - 3200 - 20408.4918 - 3000) = 251.0967.
+1,2021,21,1,40,30000,20000,0,0,0
+# 2. Separate: 4800 of property leaves 200 of sales tax. Tax = 20 + .03 * (1800.001 - 1000) = 44.0000.
+2,2021,21,6,40,30000,20000,4800,0,0

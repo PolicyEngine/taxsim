@@ -72,8 +72,7 @@ property taxes excluded by the federal cap.
   dividend for the numerator and denominator at the current payment.
   The payment in slot 50 can still reflect the dividend from an earlier
   pass. For example, on [row 1051](../tests/cases/va-itemizer-ties.csv)
-  this moves the 2017 ratio below .0015. Clearing slot 12 before the
-  first pass on row 1052 restores the .002 result.
+  this moves the 2017 ratio below .0015.
   The 1991–94 worksheet precision is unverified, so the fraction remains
   continuous. The income tax exclusion cannot create a deduction.
   [IRC § 68(f)–(g), 2011 edition](https://www.govinfo.gov/content/pkg/USCODE-2011-title26/html/USCODE-2011-title26-subtitleA-chap1-subchapB-partI-sec68.htm)
@@ -112,10 +111,10 @@ cover one-cent and one-dollar wage changes across a rounding boundary.
 
 Under option 88 both worksheets round half up. Compare the reduction
 with the midpoint times the eligible base, in dollars. For example,
-on [row 1984](../tests/cases/va-itemizer-boundaries.csv), $787.71
-divided by $15,004 is exactly .0525. The adjustment uses .053 and
+$787.71 divided by $15,004 is exactly .0525. The adjustment uses .053 and
 the allowed amount is $5,004 − $787.71 + $530 = $4,746.29. The
-unrounded reduction still appears in the calculation. On 1985 the
+unrounded reduction still appears in the calculation. On
+[row 1985](../tests/cases/va-itemizer-boundaries.csv) the
 fraction $29.85 / $19,900.01 is just below .0015 and rounds to .001.
 
 ### Combined returns, age and filing
@@ -201,7 +200,20 @@ effect on income-tested age relief. If taxable unemployment or Social
 Security would be subtracted again, use the federal components before
 both additions to avoid losing precision.
 
-Filing thresholds, Schedule A midpoints and zero-bracket elections use
+Compare income with the filing threshold, and from 2000 with the poverty
+guideline of the low-income credit, as the return shows it: in whole cents,
+or with option 88 in whole dollars from 2006 (`vaform`). The
+[2006 Form 760](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2006/760-2006.pdf)
+is the earliest one read that has whole dollars. The separate 1989
+calculation (`va89tax`) still compares unrounded income with the threshold.
+
+With option 88 a filer who gives up the age deduction for the earned income
+credit gets Virginia's share of the federal credit for income in whole dollars
+(`vaeic`). TAXSIM's federal credit reads the $50 table on income in cents, and
+Virginia's credit for other filers follows it. So does this one with federal
+years before 2002 (option 79) and with earnings under one dollar.
+
+Schedule A midpoints and zero-bracket elections use
 64 times double precision epsilon times the sum of absolute amounts
 entering the comparison. Count each spouse’s wages and business income
 before they offset. When the federal loss limit binds, count only

@@ -16,6 +16,11 @@ c other values unchanged
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical isexe,agevars,depvars,ispuf
+      common/fedctc/ctcred
+      common/mtrstep/fdiff,mtr
+      logical gone,none
+      logical, save :: ended=.false.,formno=.false.
+      save /fedctc/
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -37,6 +42,7 @@ c other values unchanged
       logical itemize
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
+      common/oneage/lone
       dimension caretab(2,3),ch95(4),chlow(4),chhigh(4),rt14(2014:last)
       integer ch,sep,ifile(7)
       data ifile/1,2,1,3,1,1,3/                                                            
@@ -135,13 +141,14 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
       exss=c(2)-c(79)
       tol=0d0
       if(law.ge.2016) then
-         call kyncagi(d,c,fedagi,exss,scale,ui)
+         call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
          tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       endif
-c Before 1989 NC omits benefits, including any marker effect.
-      if(law.le.1988) then
+c Through 2015 subtract benefits and the direct marker once.
+      if(law.le.2015) then
          bump=agimill(int(d(101)))/stflate(d)
          fedagi=fedagi-bump
+         exss=fedagi-c(79)
       endif
       agi=fedagi
       if(law.le.1988)agi=agi+d(62)+c(235)
@@ -149,15 +156,11 @@ c Social Security Benefits are not taxable in NC
       if(law.ge.1984)agi=agi-c(79)                                         
       if(law.le.1986) then                                                      
 c Federal 1981 pooled interest and dividends, even under option 79.
-c With option 49 at 14, interest stays out of NC income: 1980's rule
-c restores dividends alone.
-        iexyr=int(d(101))
-        if(int(extnd(49)).eq.14) iexyr=1980
 c Remove the marker from both gross and taxable dividends.
         grossmill=0d0
         if(.not.ispuf.and.d(12).ne.0d0)
      &     grossmill=.001d0/stflate(d)
-        restored=divexc(d,c,iexyr)-grossmill+bump
+        restored=divexc(d,c,int(d(101)))-grossmill+bump
         agi=agi+max(0.0d0,c(5)-c(6))+
      &   max(0.0d0,restored)+(d(82)-c(78))
         if(law.ge.1983.and.law.le.1986)agi=agi+c(32)                       
@@ -178,13 +181,13 @@ c      must divide up income, deductions, etc
 c      before 1989, no joint filing allowed                                     
 c      itemized deductions somewhat different from federal deductions           
       if(law.le.1988) then                                                      
-c G.S. 105-141(b)(28): $200 per person in 1980-81, none if option 49
-c left the interest out. 1982 keeps $100, as its law wasn't read.
+c G.S. 105-141(b)(28): $200 per person in 1980-81.
+c 1982 keeps $100, as its law wasn't read.
         filers=1d0
         if(mst.eq.2) filers=2d0
         savint=0d0
         if(law.eq.1982) savint=min(100d0,d(14)/filers)
-        if((law.eq.1980.or.law.eq.1981).and.int(extnd(49)).ne.14)
+        if(law.eq.1980.or.law.eq.1981)
      &     savint=min(200d0,d(14)/filers)
 c G.S. 105-147(11),(15) use income after the exclusion.
         ag=max(0d0,agi)
@@ -197,8 +200,7 @@ c no carryover contributions allowed
         casu = d(61)                                                         
         if(law.ge.1983) casu = max(0.0d0,d(61)-.1*ag)                        
 c Former G.S. 105-147(5) allows all interest on taxable assets.
-        paidint=merge(0d0,d(57),int(extnd(49)).eq.57)
-        xitded=char+proper+paidint+casu+
+        xitded=char+proper+d(57)+casu+
      &          d(62)+d(63)+max(health-.05*ag,0.0d0)                      
        if(law.le.1978) then                                                     
         xitded=xitded+min(d(64),4800.0d0)                                    
@@ -321,6 +323,7 @@ c Standard deduction for dependents through 2013
          endif                                                                  
         endif                                                                   
 c Itemized Deductions                                                           
+c Both branches use the limited c(24).
         if(law.le.2011) then                                                    
           if(c(26).gt.0.) then                                             
            deduc = min(d(50),max(c(24) - stded,0.0d0))                  
@@ -441,9 +444,9 @@ c next line is for taxsim exemption amount
 c  if federal taxable income is less than zero, a taxpayer                      
 c  is required to enter negative amount                                         
         if(c(26).gt.0.) then                                               
-          fedinc = c(2)-c(24)-c(83)                              
+          fedinc = fedagi-c(24)-c(83)
         else                                                                    
-          fedinc = c(2)-c(3)-c(83)                               
+          fedinc = fedagi-c(3)-c(83)
 c         if(law.eq.2008.and.d(51).gt.0)                                     
 c    &fedinc=c(2)-(c(3)-min(d(51),500*d(7)))-c(83)         
         endif                                                                   
@@ -457,6 +460,7 @@ c There are no longer deductions for retirement benefits in 2014+
         if(d(20)+d(72).gt.0.and.law.le.2013) then                         
           pens = filers
           if(d(9).gt.0) pens = d(9)                                       
+          if(lone.gt.0) pens=1d0
         endif                                                                   
         taxinc = max(0.0d0,fedinc + deduc - d(22)-c(79)                 
      &   - min(d(20)+d(72),pens*2000.)) 
@@ -468,9 +472,29 @@ c included in AGI that is not considered passive under the Internal Revenue Code
 c In the case of a married couple filing a joint return where both spouses repor
 c the maximum dollar amount applies separately to each spouse's net business inc
 c not to exceed a total of $100,000.                                            
-        adjbus = 0                                                              
-        if (law.eq.2012.or.law.eq.2013) adjbus =                                
-     &  min(filers*50000,max(0.0d0,d(17))+max(0.0d0,d(21)))
+c Add up each spouse's own businesses. Slot 17 holds the profits of
+c both, slot 216 the spouse's part of it. Alimony and other nonprop
+c isn't business income. Nobody can use the part of the other's
+c limit that the other doesn't need.
+        adjbus = 0
+        if (law.eq.2012.or.law.eq.2013) then
+           busown=d(17)-d(216)+d(211)+d(212)
+           busspo=d(216)+d(214)+d(215)
+c Active S corporation income counts too. The input doesn't say
+c which spouse has it, so take the one for whom it deducts more.
+           scorp=0d0
+c From federal year 1987 option 86 replaces it in income, so there
+c is nothing to deduct.
+           if(d(101).lt.1987d0.or.extnd(86).le.0d0) scorp=d(213)
+           if(int(d(2)).eq.2) then
+              adjbus=max(min(5d4,max(0d0,busown+scorp))
+     &           +min(5d4,max(0d0,busspo)),
+     &           min(5d4,max(0d0,busown))
+     &           +min(5d4,max(0d0,busspo+scorp)))
+           else
+              adjbus=min(5d4,max(0d0,busown+busspo+scorp))
+           endif
+        endif
         agi = exss-d(22)-
      &  min(d(20)+d(72),pens*2000.)
 c 2020 CARES Act                                                                
@@ -492,6 +516,13 @@ c on the age route so age and count routes agree.
            nkid=nfedctc(d)
         endif
         if(law.ge.2018.and.law.le.2021) then
+c Recalculate only the child chart income, leaving Schedule A
+c alone. Round once after including taxable benefits.
+          if(law.eq.2020.and.int(d(101)).eq.2020.and.
+     &       c(235).gt.0d0.and.c(79).gt.0d0.and.nkid.gt.0) then
+             call kyncagi(d,c,fedagi,exss,scale,ui,.true.)
+             fedagi=wcent(fedagi,d)
+          endif
           chded=childnc(chd18(1,1,mri),6,fedagi,tol,d)*nkid
         elseif(law.ge.2022) then
           chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
@@ -560,7 +591,7 @@ c Income tax surtax, 2009-2010. G.S. 105-134.2A (S.L. 2009-451,
 c 27A.1(b)) starts each rate over its limit. Leave out TAXSIM's
 c $.001 dividend. D-400 line 13 is in whole dollars.
       if(law.ge.2009.and.law.le.2010) then
-        tested = taxinc-agimill(int(d(101)))
+        tested = taxinc
         if(int(extnd(88)).gt.0) then
           tested = wdollar(tested,d)
         else
@@ -627,7 +658,7 @@ c spouse to head of household. Use the joint band in that case.
             caretab(1,3)=1d20
 c Remove the synthetic dividend before testing federal AGI.
 c childnc keeps the inclusive endpoints and option 88 steps.
-            call kyncagi(d,c,fedagi,exss,scale,ui)
+            call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
             tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
             caretab(2,:)=(/.09d0,.08d0,.07d0/)
             oldrate=childnc(caretab,3,fedagi,tol,d)
@@ -683,6 +714,25 @@ c is unknown. S.L. 2003-284 switched to the federal CTC.
           else if(fedagi-chhigh(ind).le.tol) then
              chld=nfedctc(d)*ctc95(law)
           endif
+        endif
+c S.L. 2003-284 requires a federal credit after phaseout,
+c before the tax limit. Option 79 can shift the state year.
+c No federal CTC before 1998, and 2021 uses chcr1 instead.
+        if(law.ge.2003.and.d(101).ge.1998.and.d(101).ne.2021) then
+c Income of exactly the last dollar can be a sum of several inputs
+c and leave a trace of credit. A cent below, half a mill is left.
+c The federal credit runs to zero in a straight line, but by the
+c form it ends $1,000 earlier, where the line still has $50. So if
+c the form gives none at either end of a marginal step, the step
+c keeps the state credit as the return has it. Option 88 follows the
+c form.
+           gone=ctcred.lt.1d-6
+           none=ctcred.lt.50d0-1d-6
+           if(int(extnd(88)).ne.1.and.fdiff.ne.0d0.and.
+     &        none.and.formno) gone=ended
+           if(fdiff.eq.0d0) ended=gone
+           if(fdiff.eq.0d0) formno=none
+           if(gone) chld=0d0
         endif
 c The child tax credit is nonrefundable.
         chld=min(statax,chld)
@@ -767,7 +817,7 @@ c D-401 uses joint standard and child deductions for survivors.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
 c D-400 line 6 and Schedule S. Mortgage interest belongs on A.
-      call kyncagi(d,c,fedagi,exss,scale,ui)
+      call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
       tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       agi=exss-d(22)+c(235)
       ch = min(int(d(8)),2)                                                                    
@@ -835,26 +885,24 @@ c Keep its ordinary interpolation and option 88 everywhere.
       childnc=tablki(table,n,y,d)
       end
 
-      subroutine kyncagi(d,c,fedagi,exss,scale,ui)
+      subroutine kyncagi(d,c,fedagi,exss,scale,ui,giftlookup)
 c Federal AGI with and without taxable Social Security for the
 c KY and NC income tests. Leave the federal return untouched.
       implicit double precision (a-h,o-z)
+      logical giftlookup
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      dimension d(255),c(255),v(255)
+      dimension d(255),c(255)
       double precision income,loss
       integer year
       year=int(d(101))
-      v=d
-      i49=int(extnd(49))
-      if(i49.gt.0) v(i49)=0d0
-c law60/law79 (<=1986), law87 (2001-02), PUF and option 49=12
+c law60/law79 (<=1986), law87 (2001-02) and PUF
 c already remove TAXSIM's .001 dividend offset federally.
       extra=0d0
-      if(.not.ispuf.and.i49.ne.12.and.c(4).ne.0d0.and.
+      if(.not.ispuf.and.c(4).ne.0d0.and.
      &   year.gt.1986.and.year.ne.2001.and.year.ne.2002)
      &   extra=.001d0
       ui=c(78)
@@ -876,13 +924,12 @@ c against that income and the taxable part of unemployment.
                if(d(2).eq.2d0) base=18000d0
             endif
             if(d(2).eq.6d0) base=0d0
-            ui=min(v(82),.5d0*max(0d0,v(82)+exss-base))
+            ui=min(d(82),.5d0*max(0d0,d(82)+exss-base))
          endif
          exss=exss+ui
          fedagi=exss+c(79)
       endif
-c In 2020 the federal worksheet precedes the cash deduction
-c for standard filers and uses gross UI even under ARPA.
+c Rebuild income before benefits with the actual line 10b gift.
       gift=0d0
       if(year.eq.2020.and.c(26).eq.0d0) gift=c(235)
 c c(2) includes benefits. When they are large, subtracting
@@ -893,10 +940,10 @@ c gains, Schedule E, UI and adjustments from this federal pass.
          if(year.ge.2021.and.c(226).gt.0d0) then
             business=eblf(year,d)/stflate(d)
          else
-            business=v(17)+v(211)+v(214)+v(212)+v(215)+c(8)
+            business=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
          endif
-         exss=v(11)+(c(4)-extra)+v(14)+v(20)+v(22)+v(23)+v(72)
-     &       +gain+v(21)+v(24)+v(19)+v(224)+business+ui
+         exss=d(11)+(c(4)-extra)+d(14)+d(20)+d(22)+d(23)+d(72)
+     &       +gain+d(21)+d(24)+d(19)+d(224)+business+ui
      &       -c(17)-gift
       endif
 c law87 can take the separate filer's benefits directly instead.
@@ -906,7 +953,12 @@ c law87 can take the separate filer's benefits directly instead.
 c IRC 86. tax01 reuses c(152), so recover provisional income
 c from AGI. Keep the federal base (option 17) and .85 precision.
          provisional=exss+.5d0*c(84)
-         if(year.eq.2020) provisional=provisional+gift+v(82)-ui
+c 2020 Benefits Worksheet line 6 deducts Form 1040 line 10b.
+c Apply it to the 2020 child and family lookups. Keep gross UI.
+         if(year.eq.2020) then
+            if(.not.giftlookup) provisional=provisional+gift
+            provisional=provisional+d(82)-ui
+         endif
          if(year.le.1986) then
 c In 1984-86 add back the two-earner deduction. law79 keeps
 c the worksheet base local, including option 17's indexation.
@@ -927,56 +979,54 @@ c the worksheet base local, including option 17's indexation.
       endif
 
 c Absolute AGI terms before netting, excluding taxable benefits.
-c nlaw masks one slot after computing payroll. Masking a component
-c does not clear an already combined d(11) or d(17).
-      scale=abs(v(20))+abs(v(72))
-     &     +abs(v(21))+abs(v(22))+abs(v(23))+abs(v(24))
-     &     +abs(v(19))+abs(v(224))+abs(ui)+abs(c(17))+gift
-      if(year.eq.1981.and.c(4).gt.0d0.and.v(14).lt.0d0) then
-         div=v(176)+v(177)
-         if(div.le.0d0) div=v(12)
-         scale=scale+abs(div-merge(0d0,.001d0,ispuf))+abs(v(14))
+      scale=abs(d(20))+abs(d(72))
+     &     +abs(d(21))+abs(d(22))+abs(d(23))+abs(d(24))
+     &     +abs(d(19))+abs(d(224))+abs(ui)+abs(c(17))+gift
+      if(year.eq.1981.and.c(4).gt.0d0.and.d(14).lt.0d0) then
+         div=d(176)+d(177)
+         if(div.le.0d0) div=d(12)
+         scale=scale+abs(div-merge(0d0,.001d0,ispuf))+abs(d(14))
       else
          scale=scale+abs(c(4)-extra)
-         if(year.ne.1981) scale=scale+abs(v(14))
+         if(year.ne.1981) scale=scale+abs(d(14))
       endif
-      if(i49.ne.11) scale=scale+abs(x(11))+abs(x(12))
+      scale=scale+abs(x(11))+abs(x(12))
      &     +abs(d(85)-x(11))+abs(d(86)-x(12))
 c Test the loss after law79's long-term fraction, before the
 c dollar and income limits. A fraction alone leaves both sides
 c of an offsetting pair in the calculation.
       loss=c(5)
       if(year.le.1986) then
-         if(loss.lt.0d0.and.v(70).lt.0d0)
-     &      loss=loss-.5d0*max(loss,v(70))
+         if(loss.lt.0d0.and.d(70).lt.0d0)
+     &      loss=loss-.5d0*max(loss,d(70))
          fraction=.4d0
          if(year.eq.1977) fraction=.5d0
-         scale=scale+fraction*abs(v(18))
+         scale=scale+fraction*abs(d(18))
       endif
       if(loss.lt.gain.or.(year.le.1986.and.
-     &   v(68)*v(70).ge.0d0)) then
+     &   d(68)*d(70).ge.0d0)) then
          scale=scale+abs(gain)
       else
-         scale=scale+abs(v(68))+abs(v(70))
-         if(year.ge.1997) scale=scale+abs(v(18))
+         scale=scale+abs(d(68))+abs(d(70))
+         if(year.ge.1997) scale=scale+abs(d(18))
       endif
 c Use the same state dollars for the Form 461 loss and scale.
       if(year.ge.2021.and.c(226).gt.0d0) then
          scale=scale+abs(eblf(year,d)/stflate(d))
       else
-         schedc=abs(v(211))+abs(v(212))+abs(v(214))+abs(v(215))
+         schedc=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
          scale=scale+schedc
-         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         scale=scale+abs(d(17)-d(216))+abs(d(216))
          if(year.le.1986) then
 c law79 adds S corporations separately from Schedule E even with 86.
-            scale=scale+abs(c(8))+abs(v(213))
+            scale=scale+abs(c(8))+abs(d(213))
          else if(extnd(86).gt.0d0) then
             scale=scale+abs(c(8))
-         else if(extnd(89).gt.0d0.and.i49.ne.79) then
+         else if(extnd(89).gt.0d0) then
             scale=scale+abs(d(79)-x(17)-x(3)-x(23))
-     &           +abs(x(17))+abs(x(3))+abs(x(23))+abs(v(213))
+     &           +abs(x(17))+abs(x(3))+abs(x(23))+abs(d(213))
          else
-            scale=scale+abs(v(79))+abs(v(213))
+            scale=scale+abs(d(79))+abs(d(213))
          endif
       endif
       end

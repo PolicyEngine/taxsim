@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,sbusinc,sprofinc,intrec,idtl,opt1,opt1v,opt2,opt2v
+# Kentucky 1988 control. Keep the existing half of 4850 per spouse.
+# Taxable 46925 and 3925: .06*46925-200 + 60+.03*925 -40 = 2663.25.
+3,2011,18,2,40,40,50000,7000,0,0,0,0,0,0,0,2,79,-23,0,0
+# Matching years. Joint: .06*(40000-9866-650)-240 = 1529.04.
+# Equal columns: .06*(40000-6904-1300)-440 = 1467.76.
+# Unequal, joint: .06*(40000-4620-650)-240 = 1843.80 (also row 8).
+4,1977,18,2,40,40,40000,0,0,0,0,0,0,0,0,2,0,0,0,0
+5,1983,18,2,40,40,20000,20000,0,0,0,0,0,0,0,2,0,0,0,0
+6,1989,18,2,40,40,39000,1000,0,0,0,0,0,0,0,2,0,0,0,0
+8,1989,18,2,40,40,39000,1000,0,0,0,0,0,0,0,2,88,1,0,0

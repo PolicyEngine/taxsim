@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,sbusinc,scorp,mortgage,idtl,mtr
+# 2012 couples whose S corporation income meets a business loss. The deduction is each spouse's own net income, up to 50000.
+# 1. Both lose 50000 and the corporation earns 50000: nobody has net income. 130000 - 34000 = 96000. 1275 + 7% x 74750 = 6507.50.
+1,2012,34,2,35,36,180000,-50000,-50000,0,50000,30000,2,85
+# 2. The same with 100000: 255000 - 34000 = 221000. 6787.50 + 7.75% x 121000 = 16165.00.
+2,2012,34,2,35,36,355000,-100000,-100000,0,100000,30000,2,85
+# 3. One spouse earns 50000, the other loses 50000, and the corporation loses a cent: the 50000 stays deductible.
+3,2012,34,2,35,36,180000,50000,0,-50000,-0.01,30000,2,85
+# 4. The corporation earns 50000 instead: either way one spouse has 50000 to deduct and the other nothing.
+4,2012,34,2,35,36,180000,50000,0,-50000,50000,30000,2,85

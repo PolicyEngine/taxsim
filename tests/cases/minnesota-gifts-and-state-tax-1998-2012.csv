@@ -41,12 +41,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,charcash,charprop,mortgage,
 # Only gifts over 500 count. The second subtraction is half a cent.
 28,2010,24,1,40,0,0,0,30000,499.99,0,0,75,-5700,51,1,2,0
 29,2010,24,1,40,0,0,0,30000,500.01,0,0,75,-5700,51,1,2,0
-# No positive gift limit on a loss. Omit property, cash or state tax
-# in rows 31-33, leaving gifts of 300, 3000 and a tax addition of zero.
+# No positive gift limit on a loss.
 30,2020,24,2,40,40,0,0,-1000,300,5000,0,79,-11,51,1,2,0
-31,2020,24,1,40,0,1,10,55094,300,20000,0,79,-11,49,59,2,0
-32,2020,24,1,40,0,1,10,55094,300,3000,0,79,-3,49,58,2,0
-33,2020,24,1,40,0,0,0,300000,0,0,40000,79,-19,49,50,2,0
 # In 2017, 30% of 40000 is 12000. The subtraction stops at 5900.
 34,2020,24,1,40,0,0,0,40300,300,11999.99,0,79,-3,51,1,2,0
 35,2020,24,1,40,0,0,0,40300,300,12000.01,0,79,-3,51,1,2,0

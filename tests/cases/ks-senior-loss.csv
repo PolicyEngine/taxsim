@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pensions,otherprop,psemp,pprofinc,scorp,stcg,proptax,idtl,opt1,opt1v
+# K-40PT pays 75% of $2,000 = $1,500 through $25,380.
+# At $25,480 ($23,480 + $2,000), K-40H pays 10% of $700 = $70
+# on the form, or (60 - 5 * 9.48)% of $700 = $88.2000 smoothed.
+1,2025,17,1,70,23480,2000,-2000,0,0,0,2000,2,88,1
+2,2025,17,1,70,23480,2000,0,-3000,0,0,2000,2,0,0
+# At $25,380.01 the smooth refund is $91.6997 ($91.70 printed).
+# Whole dollars give $25,380 even with the separate capital loss.
+3,2025,17,1,70,23380.01,2000,0,0,-1000,-3000,2000,2,0,0
+4,2025,17,1,70,23380.01,2000,0,0,-1000,-3000,2000,2,88,1
+# Form 461 disallows part of the loss. Restore only the rest.
+# $18,901 + $2,000 exceeds $20,900. K-40H pays 35% of $700 = $245.
+5,2021,17,1,70,18901,2000,-400000,0,0,0,2000,2,88,1

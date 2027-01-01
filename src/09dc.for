@@ -389,9 +389,12 @@ c 2015-2017 Exemption phaseout
       if(law.ge.2015.and.law.le.2017) then                                      
          exmphl = 150000.                                                       
          ratio = 0.                                                             
-         if(agi.gt.275000.d0) ratio = 1.                                        
-         if(agi.gt.exmphl.and.agi.le.275000.d0)                                 
-     &      ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500.d0/sep))          
+c The 2017 booklet, line 18, asks for federal income here.
+         phagi=agi
+         if(law.eq.2017) phagi=agi-sedis
+         if(phagi.gt.275000.d0) ratio = 1.
+         if(phagi.gt.exmphl.and.phagi.le.275000.d0)
+     &      ratio = min(1.0d0,.02*max(0.0d0,phagi-exmphl)/(2500.d0/sep))
          amphs =  ratio * exemp                                                 
          exemp = exemp - amphs                                                  
       endif                    
@@ -560,6 +563,10 @@ c the minimum filing requirement under DC Code 47-1806.04(e)(2).
           if(sep.eq.2) ceiling=exem(law)
         endif
         testagi=agi-agimill(int(d(101)))
+c From 2015 the Code tests net federal income, which leaves out
+c D.C.'s own addition of business losses. The 2014 chart starts
+c from D.C. income.
+        if(law.ge.2015) testagi=testagi-sedis
         lowok=dnint(100d0*testagi).le.100d0*ceiling
      &        .and.c(70).eq.0d0
       endif

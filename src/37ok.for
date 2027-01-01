@@ -567,14 +567,17 @@ c hy includes the dividend marker.
       hhy=max(0d0,hy+eic-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
-c If the two credits together reach a dollar after rounding,
-c keep any denial by the existing test.
       if(whole) then
          tested=rounded
          hhy=rounded
       elseif(rounded.ge.0d0) then
-         if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
-         tested=max(rounded,tested)
+c In 2013-15 the line sum includes both refundable credits.
+         if(in(law,2013,2015)) then
+            tested=rounded
+         else
+            if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
+            tested=max(rounded,tested)
+         endif
 c The line sum already counts other income. Use it for line 16.
          if(law.ge.1997.and.d(21).gt.0d0) hhy=rounded
          if(in(law,2013,2015).and.earncr.gt.0d0) hhy=rounded

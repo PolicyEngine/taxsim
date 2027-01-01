@@ -14,3 +14,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,pbusinc,opt1,opt1v,idtl
 # 2012 credit (35293.67026 - 9750 + 35350 - 59100) x .0131 = 23.50.
 7,2011,35,2,40,40,26000,75000,0,10000,0,0,2
 8,2012,35,2,40,40,26000,75000,0,10000,0,0,2
+# North Dakota 2025. Federal 1989 has no deduction for self-employment
+# tax, so the spouse counts all of 54356.13. Federal 1990 has one.
+9,1989,35,2,40,40,80000,0,54356.13,42557,79,36,2
+10,1990,35,2,40,40,80000,0,54356.13,42557,79,35,2

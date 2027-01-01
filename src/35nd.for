@@ -550,6 +550,11 @@ c Schedule SE line 13 during the payroll tax holiday.
              thalf=c(251)
              shalf=c(252)
           endif
+c Before 1990 federal law allowed no deduction for the tax.
+          if(d(101).lt.1990d0) then
+             thalf=0d0
+             shalf=0d0
+          endif
           tqual=max(0d0,d(85))+pent+tnet-thalf
           squal=max(0d0,d(86))+pens+snet-shalf
           emin=min(tqual,squal)

@@ -7,7 +7,8 @@ taxsimid,year,state,mstat,page,pwages,swages,dividends,intrec,pensions,stcg,ltcg
 7302,2022,49,8,20,42800.005,0,0,0,0,-1000000000000,0,0,0,12000,0,0,0,0,0,0,0,0,0,2,85,0,0,0,0
 # 7303 Option 86 replaces other property and S corp. WV $2,145.00 / 6.00%.
 7303,2022,49,8,20,39800.005,0,0,0,0,0,0,1000000000000,0,12000,0,0,0,0,0,0,1000000000000,0,0,2,85,86,1,0,0
-# 7304 2020 non-itemizer $300 cash gift (c(235)) must not lower SS provisional income. WV $1,315.80 / -4.50%.
+# 7304 A $300 gift lowers taxable benefits by $255. WV exempts 35%
+# of benefits, so the rate is -.045 x (300 + .65 x 255) / 300 = -6.99%.
 7304,2020,49,1,40,30000,0,0,0,0,0,0,0,0,20000,0,0,0,0,0,0,0,0,0,2,58,52,300,0,0
 # 7305 2022 joint mtr=11 opposite $50M wages at $100k SS cliff tie. WV $4,452.00 / 6.50%.
 7305,2022,49,2,40,-50000000.37,50000000.36,0,89800,0,0,0,0,0,12000,0,0,0,0,0,0,0,0,0,2,11,0,0,0,0

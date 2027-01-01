@@ -535,6 +535,12 @@ c blindness and age exemptions apply to all years
         call look(tabt,taxinc,7,n,statax,1.0d0,0.0d0,rt,d) 
         call mtform(law,tabt,taxinc,statax)
       endif  
+c Form 2 page 9 line 1. Like splitagi, share the gain equally.
+      cgcred=0d0
+      if(law.ge.2005) cgcred=.01d0*max(0d0,c(6))
+      if(law.ge.2007) cgcred=.02d0*max(0d0,c(6))
+      halfcr=cgcred/2d0
+      bestnet=max(0d0,statax-cgcred)
       if(mst.eq.2.and.law.le.2023) then                                                         
 c for separate returns , filed combined - code due to MRH
          yh = d(85)+d(211)+d(212)                        
@@ -758,22 +764,27 @@ c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
                endif
             endif
-c        make itemization decision when filing separately
+c Form 2 lines 18-20 cap the credit in each column. Compare
+c deductions and filing elections after applying those caps.
+            sepnet=max(0d0,taxhs-halfcr)+max(0d0,taxws-halfcr)
+            altNet=max(0d0,taxhi-halfcr)+max(0d0,taxwi-halfcr)
             items = 0
             taxh = taxhs
             taxw = taxws
-            if((taxhi+taxwi).lt.(taxhs+taxws)) then
+            if(altNet.lt.sepnet) then
+               sepnet=altNet
                items = 1
                taxh = taxhi
                taxw = taxwi
             endif
 c On a tie prefer the more even split to preserve the largest
 c combined rebate under the per-column cap.
-            if(cmbsep.and.abs(taxh+taxw-statax).lt.1d-9) then
+            if(cmbsep.and.abs(sepnet-bestnet).lt.1d-9) then
                if(max(taxh,taxw).ge.max(besth,bestw)) cycle
-            else if(taxh+taxw.ge.statax) then
+            else if(sepnet.ge.bestnet) then
                cycle
             endif
+            bestnet=sepnet
             rt=max(merge(rthi,rths,items.eq.1),
      &          merge(rtwi,rtws,items.eq.1))
 c Report both columns after their own subtractions.
@@ -898,9 +909,7 @@ c investment credit recapture
 c energy credit                                                                 
       ecred=d(38)                                                            
 c 2005+ - Capital Gains Credit non-refundable                                   
-      cgcred = 0.                                                               
-      if(law.ge.2005.and.law.le.2006) cgcred = .01*max(0.0d0,c(6))         
-      if(law.ge.2007) cgcred = .02*max(0.0d0,c(6))                         
+      if(cmbsep) cgcred=min(taxh,halfcr)+min(taxw,halfcr)
 c total non refundable credits                                                  
       crdnon=crinv+ecred+cgcred
       credit=crdnon
@@ -928,18 +937,22 @@ c filing separately on the same form are separate taxpayers: use
 c each column's tax as filed (taxh, taxw: standard or itemized as
 c chosen above).
          if(cmbsep) then
-            rebatet=min(1250d0,taxh)
-            rebatet=rebatef(rebatet,law,2021,2023)
-            rebates=min(1250d0,taxw)
-            rebates=rebatef(rebates,law,2021,2023)
-            rebate=rebatet+rebates
-            statax=statax-rebate
+c Half of each credit belongs to each spouse, like the gains in
+c splitagi. Each line 20 stops at zero. Neither spouse can use the
+c other's excess credit, even when the rebate hits the cap.
+            share=halfcr+(crinv+ecred)/2d0
+            afterh=max(0d0,taxh-share)
+            afterw=max(0d0,taxw-share)
+            if(rebatef(1d0,law,2021,2023).gt.0d0) then
+               statax=afterh+afterw-pcred-howcrd-earncr
+               rebate=min(1250d0,afterh)+min(1250d0,afterw)
+            endif
          else
 c Form 2 line 20 cannot go below zero (HB 816 sec. 4).
             rebate=min(1250d0*d(7),max(0d0,taxbc-crdnon))
             rebate=rebatef(rebate,law,2021,2023)
-            statax=statax-rebate
          endif
+         statax=statax-rebate
       endif
       if(int(extnd(30)).eq.127) write(*,mt27)
       return                                                                    

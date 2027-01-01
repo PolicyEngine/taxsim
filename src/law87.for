@@ -55,7 +55,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,qomitp,qomits,c200,
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
@@ -144,10 +144,8 @@ c phout is unused
      &       242450.d0,   246250.d0,   247450.d0,   249450.d0,                  
      &       718800.d0,   733700.d0,   745200.d0,   752800.d0,
      &       776100.d0,   831150.d0,   87603.d0 /                               
-c      data amtage /16*14,2*18,14*24/                                           
-c Section 59(j) follows section 1(g). At 18-23 we lack support
-c and student details, so do not assume the child test is met.
-      data amtage /16*14,12*18,7*0/
+c Section 59(j) follows section 1(g): at 19-23 only students.
+      data amtage /16*14,2*18,10*24,7*0/
       data uithrs /22*0.d0,2400.d0,10*0.d0,10200.d0,4*0.d0/                     
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
 c that would have applied in 2019 (and retroactively in 2018) to certain children
@@ -254,7 +252,7 @@ c The primary gets the balance of d(82), including any mtr=82 step.
      &        +max(0d0,sui-uithrs(lawyr))
       endif
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
-     &             eblnii,ptbus,ptsst)
+     &             eblnii,ptbus,ptsst,eblshare)
       busraw = d17+schede
       ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
@@ -408,7 +406,13 @@ c SSB in agi
 c d(41) holds nontaxable transfers. They do not count as income
 c for the Social Security benefits worksheet under section 86.
          ymod = agi+.5*ssa
-         if(lawyr.eq.2020) ymod = ymod + d(82)                               
+         if(lawyr.eq.2020) then
+c 2020 Social Security Benefits Worksheet line 6 includes
+c Form 1040 line 10b. Count UI before its exclusion.
+            ymod=ymod+d(82)
+            if(d(4).eq.-2.or.d(4).eq.-4.or.d(4).eq.-5)
+     &         ymod=ymod-min(300d0/sepret,max(0d0,d(58)))
+         endif
          ssexcl = filing(jstat(mstat),25000.,32000.,25000.,0.)
          if(extnd(17).ne.0.0d0) ssexcl = ssexcl*xndxa(lawyr)/xndxa(1984)
          call ssbenefits(lawyr,mstat,ssa,ymod,ssexcl,xlin9,
@@ -836,10 +840,24 @@ c each spouse's SE tax by SE income between SSTB and other QBI,
 c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
-        sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
-        sesst=sesst/2d0
+        sessth=0d0
+        sesstw=0d0
+        if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
+        sesst=(sessth+sesstw)/2d0
+c Iowa subtracts these exclusions from each owner's net income.
+c Restore losses disallowed on Form 461, but only the qualifying
+c fraction for a profession. Each spouse owns half the S corp.
+        qomitp=perc*(d(212)-sessth/2d0)
+        qomits=perc*(d(215)-sesstw/2d0)
+        if(eblshare.gt.0d0) then
+           sloss=0d0
+           if(extnd(86).le.0d0) sloss=max(0d0,-d(213))/2d0
+           qomitp=qomitp-eblshare*(sloss+max(0d0,d(216)-d(17))
+     &          +max(0d0,-d(211))+(1d0-perc)*max(0d0,-d(212)))
+           qomits=qomits-eblshare*(sloss+max(0d0,-d(216))
+     &          +max(0d0,-d(214))+(1d0-perc)*max(0d0,-d(215)))
+        endif
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
 c Past the limit each dollar of taxable income adds 20 cents.
@@ -1231,6 +1249,9 @@ c from the section 59(j) child exemption limit.
         else                                                                    
           nagep = amtage(lawend)                                                
         endif                                                                   
+c The input doesn't say who studies. A claimed filer of 19-23 with
+c more income than the exemption amount does (152(c)(3), (d)(1)(B)).
+        if(d(105).le.0d0) nagep=min(nagep,19)
         n205 = int(d(205))                                                        
         if(n205.gt.0) then                                                      
 c reported older taxpayer age                                                   
@@ -1978,6 +1999,10 @@ c Keep the tentative Schedule R amount for state calculations.
         chcr = min(chcr,avail)                                                  
         avail = max(0.0d0,avail - chcr - elder - d(34))                      
        chcr=max(0d0,chcr)
+      else
+c 2021 Schedule 8812, Credit Limit Worksheet A, line 2.
+c Care is refundable. Reserve foreign tax and Schedule R first.
+         avail=max(0d0,avail-d(34)-elder)
       endif
       if(lawyr.ge.1998)  then                                                   
          edcred = min(avail,edcred)                                             

@@ -2459,8 +2459,9 @@ c The 2000 exemptions are the original federal amounts.
          tentative=pct*max(0d0,alminy-exempt)
          almtax=max(0d0,tentative-max(0d0,statax-credit))
       endif
-c Subd. 2e of 290.06 puts the 7% surtax on this tax too.
+c Section 290.06 subd. 2e applies both surtaxes to 290.091.
       if(law.eq.1982) almtax=1.07d0*almtax
+      if(law.eq.1983) almtax=1.10d0*almtax
       if(law.le.1998.and.almtax.gt.0d0) then
 c Nonrefundable credits cannot offset the excess tax.
          credit=min(credit,statax)

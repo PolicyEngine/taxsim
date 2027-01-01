@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,nonprop,pbusinc,idtl,opt1,opt1v
+# A claimed filer's deduction is earned income plus 450, in an
+# Idaho year after 2025 times the growth g (1.0300 in 2026).
+# nonprop is a taxable fellowship and counts as earned:
+# 12696 + 450g = 13159.50. (29536.50 - 4811g) * .053 + 10g = 1313.10.
+1,2023,13,8,19,0,0,0,30000,12696,0,2,79,3
+# A business loss counts against wages. Idaho 2028, g = 1.0927:
+# 3021 + 450g = 3512.73. (29508.27 - 4811g) * .053 + 10g = 1296.24.
+2,2024,13,8,19,0,0,12000,30000,0,-8979,2,79,4
+# Half of Idaho's own year's self-employment tax comes off:
+# 9000 - .5 * .153 * .9235 * 9000 + 450g = 8827.67 in Idaho 2026.
+3,1987,13,8,19,0,0,0,20000,0,9000,2,79,39
+# Idaho 2025 had this rule before.
+4,2024,13,8,19,0,0,0,30000,12696,0,2,79,1

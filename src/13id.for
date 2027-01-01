@@ -808,10 +808,14 @@ c Include synthetic mtr=86 spouse-wage steps on single dependents.
             earned=c(211)-.5d0*c(175)
             if(d(2).eq.1d0) earned=earned+d(86)
          endif
-c Option 79 pairs this year with another federal year.
-         if((in(law,2008,2010).or.law.eq.2025).and.
-     &      int(d(101)).ne.law.and.
-     &      int(d(101))+int(extnd(79)).eq.law) earned=idearned(d,law)
+c Option 79 pairs this year with another federal year. A
+c projected year arrives as law 2025.
+         iyr=int(d(101))
+         iyear=iyr+int(extnd(79))
+         if(in(law,2008,2010).and.iyr.ne.law.and.iyear.eq.law)
+     &      earned=idearned(d,law)
+         if(law.eq.2025.and.iyr.ne.law.and.(iyear.eq.law.or.
+     &      iyr.lt.law.and.iyear.gt.law)) earned=idearned(d,law)
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)

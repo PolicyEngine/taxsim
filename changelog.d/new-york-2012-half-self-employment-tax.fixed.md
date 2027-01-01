@@ -1,0 +1,1 @@
+New York in 2012–2017 with option 88 or 30 could round a self-employed filer's deduction down at 50 cents, raising taxable income and cutting credits. The calculation now uses each spouse's Schedule SE deduction in cents and applies the child care credit steps to whole-dollar income for all filers.

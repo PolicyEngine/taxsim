@@ -308,12 +308,12 @@ c common decimal precision. Otherwise keep the original values.
       end
 
       double precision function ny215se(d,profit,step)
-c 2018-2021 Schedule SE. Work in cents through
+c 2012-2021 Schedule SE. Work in cents through
 c each spouse's deduction.
       implicit none
       double precision d(255),profit(3,2),step(0:99),x(55)
       double precision ny215round,ssmax,base,pay(2),total,net
-      double precision ny215sum,room,tax,trial
+      double precision ny215sum,room,tax,trial,oasdi
       integer k
       common/xcom/x
       ny215se=0d0
@@ -334,6 +334,27 @@ c At zero original wages retain TAXSIM's equal split.
          net=ny215round(92.35d0*net,92.35d0*net)
          if(net.lt.40000d0) cycle
          room=100d0*max(0d0,base-max(0d0,pay(k)))
+         if(int(d(101)).eq.2012) then
+c Short Schedule SE lines 5-6. Wages that put the combined
+c earnings above the base require long Schedule SE lines 10-13.
+            if(room.lt.net.and.pay(k).gt.0d0) then
+               oasdi=ny215round(.104d0*room,100d0*base)
+               tax=anint(29d0*net/1000d0)
+               ny215se=ny215se+anint(596d0*oasdi/1000d0)
+     &                        +anint(tax/2d0)
+               cycle
+            endif
+c Line 6 tests line 5 tax, including the cents rounding.
+            tax=anint(133d0*net/1000d0)
+            if(net.gt.100d0*base)
+     &         tax=anint(29d0*net/1000d0)+1145040d0
+            if(tax.le.1464330d0) then
+               ny215se=ny215se+anint(5751d0*tax/10000d0)
+            else
+               ny215se=ny215se+anint(tax/2d0)+110100d0
+            endif
+            cycle
+         endif
          tax=anint(29d0*net/1000d0)
          if(room.lt.net) then
             tax=tax+ny215round(.124d0*room,100d0*base)
@@ -371,7 +392,7 @@ c may pair this worksheet with a different federal year's rules.
       if(iyr.ge.1990) fedded=.5d0*c(175)
       if(iyr.eq.2011.or.iyr.eq.2012) fedded=c(214)
       seded=fedded
-      if(iyr.ge.2018.and.iyr.le.2021.and.extnd(87).le.0d0)
+      if(iyr.ge.2012.and.iyr.le.2021.and.extnd(87).le.0d0)
      &   seded=ny215se(d,profit,step)
 
 c A combined wage trial changes line 1 by exactly fdiff,
@@ -1666,9 +1687,9 @@ c federal year through 1986 has that in c(53), later years in c(176).
          chcr = care*percen
       elseif(law.ge.2006) then
 c IT-216 line 9 takes whole-dollar IT-201 federal income from
-c 2018 here. Keep the earlier cents rule and the default slope.
+c 2012. Keep the earlier cents rule and the default slope.
          fcagi=fedagi
-         if(tablemode.and.law.ge.2018) then
+         if(tablemode.and.law.ge.2012) then
             fcagi=agi215
          elseif(extnd(88).gt.0d0) then
             fcagi=wcent(fedagi,d)

@@ -175,7 +175,8 @@ c reduces the addback or leaves it unchanged.
       ctlines=ctlines+lineup(c(78))
       if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
      &   -lineup(e(12))-lineup(e(79))
-      if(extnd(87).le.0d0) then
+c From federal 2024, law24 computes the deduction even with 87.
+      if(ifed.ge.2024.or.extnd(87).le.0d0) then
          se=seline(ifed,c(209),d(85),p1,e(211),e(212))
      &     +seline(ifed,c(210),d(86),p2,e(214),e(215))
          ctlines=ctlines-se

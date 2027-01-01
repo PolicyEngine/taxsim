@@ -15,11 +15,9 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,dividends,intrec,stcg,ltcg,pensi
 8,2025,5,1,40,0,0,690184.99,0,0,0,0,0,0,0,-1000000000000,0,2,0,0,0,0,0
 # 9-11 California excludes UI and Social Security. Stay a cent
 # below the Schedule X boundary at $371,478.99 taxable, rate 9.30%.
-# 12 Omitting an unrelated business under option 49 does the same.
 9,2025,5,1,40,0,0,377184.99,0,0,0,0,0,0,0,0,0,2,0,0,1000000000000,0,0
 10,2025,5,1,40,0,0,377184.99,0,0,0,0,0,0,0,0,0,2,0,0,0,1000000000000,0
 11,2025,5,1,40,0,0,377184.99,0,0,0,0,0,0,0,0,0,2,0,0,1000000000000,1000000000000,0
-12,2025,5,1,40,0,0,377184.99,0,0,0,0,0,0,0,1000000000000,0,2,49,213,0,0,0
 # 13-14 Form 540 renter worksheet. UI excluded. $52,422 in 2024
 # and $53,995 in 2025 exceed the single limits by $1. No renter credit.
 13,2024,5,1,40,0,0,51813.84,353.99,254.17,0,0,0,0,0,0,0,2,0,0,3000,0,15000

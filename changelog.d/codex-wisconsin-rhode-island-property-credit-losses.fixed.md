@@ -1,0 +1,1 @@
+Wisconsin from 2023 and Rhode Island from 2021: business and rental losses no longer lower the household income of the property tax credits, as both laws say. In Wisconsin, half of the self-employment tax comes off that income again, and alimony received counts.

@@ -10,3 +10,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,opt1,opt1v,opt2,opt2v
 # Table band [5000,5050) pays 10% x 40% x 5025 = 201.0000.
 # Another cent stays in that band but crosses the 1985 federal step.
 4,1985,22,2,35,2,7,8,5000,79,13,88,1
+# Federal 1960 counted every dependent with an age as a child. Two
+# parents of 70 and 72 give no credit on 11000, as in 1998 itself.
+5,1960,22,2,45,2,70,72,11000,79,38,0,0
+# A child of 4 beside a parent counts once: 10% of 2271 = 227.10.
+6,1960,22,2,45,2,4,70,11000,79,38,0,0

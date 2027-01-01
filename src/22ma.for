@@ -1125,7 +1125,9 @@ c can even predate the credit. Rebuild AGI and earnings as well
 c as the section 32 credit, then restore the federal worksheets.
       subroutine maeic(d,law,amount)
       implicit none
-      integer law
+      integer law,numlt,kids
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       double precision d(255),amount,q(255),fed(255),saved(255)
       double precision params(13),extnd(0:100),old(13)
       double precision fica(2),amt(3),cg(2),ct,earn,add,od
@@ -1144,6 +1146,13 @@ c as the section 32 credit, then restore the federal worksheets.
       old=[params(1),fica,amt,cg,ct,earn,add,od,extnd(79)]
       q=d
       q(101)=law
+c Before 1975 every dependent with an age counts as a child for
+c the credit. Count those under 19, as TAXSIM does from 1975 on.
+      if(agevars.and.int(d(101)).lt.1975) then
+         kids=numlt(19,d)
+         q(203)=min(q(203),dble(kids))
+         q(225)=min(q(225),dble(kids))
+      endif
       extnd(79)=0d0
       call nlaw(q,law)
       amount=fed(59)

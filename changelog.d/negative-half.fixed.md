@@ -1,0 +1,1 @@
+A negative income that ends in exactly 50 cents, or half a cent, now rounds away from zero, as on the forms: a loss of $13,000.50 is $13,001. Mostly that moves a reported income by a cent. In D.C. from 2021 it can decide about the early learning credit, up to $2,400 for two children in 2025.

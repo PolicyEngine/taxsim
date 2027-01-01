@@ -266,7 +266,7 @@ c https://oksenate.gov/sites/default/files/2019-12/sb881_enr.pdf#page=28
 c The income limits are inclusive. divexc restores the CSV
 c dividend marker even if the federal calculation excluded it.
          penagi=agi
-         if(.not.ispuf.and.int(extnd(49)).ne.12) penagi=penagi-.001d0
+         if(.not.ispuf) penagi=penagi-.001d0
          tol=childtol(d,c,law,.false.,abs(agi-c(2)))
          if(penmax.gt.0d0.and.penagi-penlim.le.tol) then
 c 68 O.S. 2358(E)(14)(a): before 2005 the exclusion is for an
@@ -539,7 +539,7 @@ c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
 c OK total gross household income includes federal EIC                          
-c hy includes the dividend marker even when option 49 omits it.
+c hy includes the dividend marker.
       mill=merge(0d0,.001d0,ispuf)/flate
       hhy=max(0d0,hy+c(59)-mill+hloss)
       tested=wcent(hhy,d)
@@ -591,19 +591,14 @@ c 2016-2021 earncr is non-refundable
 
 c Schedule 511-D, 2018 onward. Remove only the sales or income
 c tax included in federal Schedule A line 5e. Allocate the allowed
-c total to lines 5b and 5c first, respecting option 49 omissions.
+c total to lines 5b and 5c first.
       double precision function okitems(d,c)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       tax5a=c(215)
 c Option 79 can pair Oklahoma with a pre-2018 federal Schedule A
 c whose line 5 already excludes property tax.
-      if(d(101).ge.2018d0) then
-         if(int(extnd(49)).ne.51) tax5a=tax5a-d(51)
-         if(int(extnd(49)).ne.54) tax5a=tax5a-d(54)
-      endif
+      if(d(101).ge.2018d0) tax5a=tax5a-d(51)-d(54)
 c Lines 3-11. Medical expenses and gifts are outside the cap.
       adjusted=max(0d0,c(24)-max(0d0,tax5a))
       okitems=min(adjusted,17000d0+c(20)+c(23))
@@ -618,9 +613,6 @@ c or the other spouse's profit. Restore only losses in AGI.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-      if(i49.eq.17) v(216)=0d0
 c Before 1987 AGI includes S corporations separately from c(8).
       sched=c(8)
       if(d(101).ge.1987d0) then
@@ -645,10 +637,9 @@ c nonprop), as the filing test does.
          hhy=hhy-min(0d0,v(21))
          v(21)=max(0d0,v(21))
       endif
-c Line 8 includes excluded benefits unless option 49 omits UI.
+c Line 8 includes excluded benefits.
       ui=c(78)
-      if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law
-     &   .and.i49.ne.82) then
+      if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law) then
          ui=d(82)
          hhy=hhy+(ui-c(78))
       endif
@@ -704,7 +695,6 @@ c dollars against cancellation, including in the balance.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c Form 538-H counts only positive rental and business income.
-c Like hy, use the inputs before option 49 omissions.
 c hhincome floors the business total, so restore only losses
 c that offset profits within that group. One spouse's
 c self-employment loss can't offset the other's profit.
@@ -791,9 +781,6 @@ c 1997: a dependent with interest has no extra $250.
 c Gross before adjustments. Like the 2008 rebate, use positive
 c profits where receipts are unavailable. Don't net losses.
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-      if(i49.eq.17) v(216)=0d0
       if(extnd(86).gt.0d0) v(213)=0d0
       profit=max(0d0,v(17)-v(216))+max(0d0,v(216))
      &      +sum(max(0d0,v([211,212,214,215])))
@@ -819,7 +806,6 @@ c Oklahoma's own charts say "exceeds", regardless of age.
          return
       endif
 c IRS Chart C: Schedule SE net earnings of either spouse, or AMT.
-c Payroll tax runs before option 49. Use the remaining businesses.
       se=.9235d0*max(0d0,v(17)-v(216)+v(211)+v(212),
      &                   v(216)+v(214)+v(215))
       setest=wcent(se,d)
@@ -827,13 +813,17 @@ c Payroll tax runs before option 49. Use the remaining businesses.
       if(setest.ge.400d0.or.c(70).gt.0d0) return
       associate(a=>chart(:,j))
       if(d(105).gt.0d0) then
-c Chart B. Positive nonprop is fellowship income. Below $400
-c net there is no SE deduction.
-         earned=v(11)+max(0d0,v(21))+profit
+c Chart B and the 1040 dependent worksheet count business losses
+c in earned income, unlike gross income. Below $400 net there is
+c no SE deduction. Positive nonprop is fellowship income.
+         earned=v(11)+max(0d0,v(21))+v(17)
+     &         +sum(v([211,212,214,215]))
          wages=wcent(earned,d)
          if(whole) wages=wdollar(earned,d)
          cut=max(a(7),min(a(1)-a(4),wages+a(8)))
-         belowlimit=total.le.cut+(d(9)+d(10))*a(5)
+c Round the sum too: at the same cent no return is due.
+         cut=anint(100d0*(cut+(d(9)+d(10))*a(5)))/100d0
+         belowlimit=total.le.cut
       else
          cut=filing(ms,a(1),a(2),a(3),a(4))
          if(ms.eq.5) cut=cut-a(4)
@@ -940,7 +930,8 @@ c Form 511, line 10: dependents get the full single deduction.
       endif
       taxinc = 0.                                                              
       if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
-      if(nofile) taxinc=0d0
+c With forced itemization, filing for the EIC can cost tax.
+      if(nofile.and.int(extnd(51)).ne.2) taxinc=0d0
       if(law.le.2023) then
          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
             call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)
@@ -996,12 +987,19 @@ c including the age test for filers without an EIC child.
          nkids=int(d(225))
          call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
      &                .false.,.true.,flate,.true.)
-         earncr=.05d0*earncr
+c Schedule 511-G limits the credit to Oklahoma's share of AGI.
+         share=0d0
+c No subtraction leaves the credit intact even at zero AGI.
+c Apply the subtraction to unrounded AGI without the CSV marker.
+         if(agi.eq.c(2)) share=1d0
+         if(base.gt.0d0)
+     &      share=max(0d0,min(1d0,(base-(c(2)-agi))/base))
+         earncr=.05d0*earncr*share
       endif
 
 c  Credit for property tax relief
       pcred=0.
-c hy includes the dividend marker even when option 49 omits it.
+c hy includes the dividend marker.
       mill=merge(0d0,.001d0,ispuf)/flate
       hhy=max(0d0,hy+c(59)-mill+hloss)
       tested=wcent(hhy,d)
@@ -1044,9 +1042,29 @@ c Form 538-S sales tax relief.
       endif
       if(d(105).gt.0.d0) gcred = 0.d0                                        
 c Credits        
-      credref=pcred+gcred+earncr
       crednon=min(taxbc,chcr+ecred+ctc)
       taxbref=max(0d0,taxbc-crednon)
+      if(nofile.and.int(extnd(51)).eq.2) then
+c Form 538-S alone omits the state EIC from household income.
+c Check again if that could restore sales tax relief.
+         relief=gcred
+         if(gcred.eq.0d0.and.earncr.gt.0d0.and.d(105).eq.0d0)
+     &      then
+            call okincome(d,c,law,flate,mill,0d0,bloss,alone)
+            if(alone.le.merge(20000d0,50000d0,num.eq.1))
+     &         relief=40d0*(d(7)+d(8))
+         endif
+         if(taxbref-earncr-gcred.ge.-relief) then
+            taxinc=0d0
+            taxbc=0d0
+            rt=tss(2,1)/100d0
+            crednon=0d0
+            taxbref=0d0
+            earncr=0d0
+            gcred=relief
+         endif
+      endif
+      credref=pcred+gcred+earncr
       credit = crednon+credref                             
       statax=taxbc-credit
       if(int(extnd(30)).eq.137) write(0,ok37)

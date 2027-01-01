@@ -362,7 +362,7 @@ c who owns a couple's pensions, investments and other income. Two
 c owners can give exclusions that differ by no more than the losses
 c (or the gains, if less) and what one spouse alone would have over
 c the limit. The limit is 0 for a spouse under 62. If that is over a
-c cent, the return is unsure: nonprop stays out of current tax.
+c cent, the return is unsure for the earlier line 16.
 c A cent more or less, or TAXSIM's $.001 of dividends, doesn't
 c matter.
       unsure=.false.
@@ -419,8 +419,7 @@ c A pension stays with the only spouse whose age is given.
             endif
             return
          endif
-         if(unsure.or.(d(2).eq.2.and.min(d(205),d(206)).lt.62))
-     &      other=0d0
+c Split positive alimony and other income like investments.
          shared=shared+merge(other/2d0,other,d(2).eq.2)
       endif
       if(d(205).ge.62) x14t=max(0d0,pent+shared)

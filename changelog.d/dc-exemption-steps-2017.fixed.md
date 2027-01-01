@@ -1,0 +1,1 @@
+D.C. 2017 now cuts personal exemptions by 2% for each started $2,500 of federal income above $150,000. Prorating the cut understated tax between steps, and using $1,250 for separate filers could overstate their tax.

@@ -1307,8 +1307,7 @@ c (152(d)). Before 2005 parents could claim a student under 24 at
 c any income, also one with a home of his own, who can get the EIC
 c (32(c)(3)(A)(ii)). We can't see student status or the home, so
 c ages 19-23 pass then. Below the limit we lack student and
-c disability information. State routines share this test. Flate
-c turns their projected dollars into those of the return.
+c disability information. State routines share this test.
 c Two rare cases are missed: a claim that a divorced parent released
 c (152(e)) for a filer who lives with neither parent, and wages from
 c a sheltered workshop (152(d)(4)) of nobody's qualifying child.

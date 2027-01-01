@@ -43,7 +43,6 @@ c           if(exist.and.uparms.eq." ") write(*,'(a)')
 c     & 'were read from taxsim.nml.'
 c        endif
         write(*,*)'State law coded through 2025.'
-        write(*,*)'Later state laws extrapolated from that year.'
          iext1 = int(x(4))
         if(mtr.eq.85) then
           write(*,*) 'Marginal tax rate wrt taxpayer earnings.'

@@ -349,17 +349,9 @@ c in both the regular and minimum tax calculations.
          charni=0d0
       else
          if(lawyr.ge.1982) then
-c Retain full gifts for Delaware, D.C., Kentucky, Virginia,
-c Montana through 1986, Hawaii through 2017 and Arkansas 1987-2017.
-c Arkansas replaces the full gift even if itemization is canceled.
-            istate=int(abs(d(6)))
-            if(istate.ne.8.and.istate.ne.18.and.istate.ne.47.and.
-     &         (istate.ne.27.or..not.in(lawyr,1977,
-     &                            1986)).and.
-     &         (istate.ne.4.or..not.in(lawyr,1987,
-     &                            2017)).and.
-     &         (istate.ne.12.or.lawyr.ge.2018).and.
-     &         (istate.ne.9.or.lawyr.ge.1989))
+c Retain full gifts for Delaware, D.C., Hawaii, Kentucky,
+c Montana and Virginia.
+            if(.not.any(int(abs(d(6))).eq.[8,9,12,18,27,47]))
      &         deducp=deduc
             ungift=char
             char=charni

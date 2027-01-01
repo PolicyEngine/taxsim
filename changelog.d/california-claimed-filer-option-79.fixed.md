@@ -1,1 +1,1 @@
-With option 79, California from 2015 and Maryland from 2017 now use the state year's qualifying relative limit for claimed filers with children. Using the federal year could pay too much or too little earned income credit and California young child credit.
+California from 2015 and Maryland from 2017: a correction that only option 79 needed is gone with the option.

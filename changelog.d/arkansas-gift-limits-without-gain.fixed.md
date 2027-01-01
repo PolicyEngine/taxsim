@@ -1,1 +1,1 @@
-Arkansas laws of 1987-97 with option 79 and a federal year before 1987: gifts to charity follow Arkansas's own limits with or without a long-term gain. Before, the earlier federal limit counted unless there was a gain. That raised tax where the federal limit was lower and reduced it where income that Arkansas exempts, such as a pension, raised the federal limit.
+Arkansas 1987–97, gifts to charity: a correction that only option 79 needed is gone with the option.

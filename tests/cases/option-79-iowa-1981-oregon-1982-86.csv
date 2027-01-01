@@ -6,3 +6,7 @@ taxsimid,year,state,mstat,page,sage,pwages,intrec,opt1,opt1v,idtl,dividends,opt2
 # Option 88 repeats rows 4 and 8. Iowa restores the federal exclusion: 30800 + 200 = 31000.
 9,1981,16,1,40,0,30000,1000,88,1,2,0,0,0,0,0
 10,1982,38,1,40,0,30000,1000,88,1,2,0,0,0,0,0
+# ORS 316.695(6) and 316.068(7): single, federal excludes 100, Oregon excludes 150 - 100 + 20 = 70.
+24,1983,38,1,40,0,30000,20,0,0,2,150,0,0,0,0
+# ORS 316.695(6) and 316.068(7): joint, federal excludes all 150 of dividends, Oregon excludes 0 + 20 = 20.
+29,1983,38,2,40,40,30000,20,0,0,2,150,0,0,0,0

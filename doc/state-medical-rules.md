@@ -2,7 +2,7 @@
 
 [The 203 regression cases](../tests/cases/state-medical-rules.csv) include
 all nine examples, adjacent years, threshold cases, and controls for
-state year shifts (79) and rounding (88).
+rounding (88).
 The rates below are percentage points from the marginal pass.
 
 ## Federal inputs

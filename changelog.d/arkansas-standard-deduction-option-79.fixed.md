@@ -1,1 +1,1 @@
-Arkansas 1983–86: With option 79 and federal years from 1998, counting child and other dependent credits as gifts could raise or lower state tax. Federal standard filers could also miss Arkansas itemized deductions and pay too much.
+Arkansas 1983–86: a correction that only option 79 needed is gone with the option.

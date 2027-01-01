@@ -84,8 +84,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,childcare,pwages,swages,intrec,ui,
 708,2025,7,1,67,0,0,0,0,60000,0,0,0,0,20000,0,25000,2000,47,52,11000,68,160000,2
 # Whole-dollar CT-6251, shifted year.
 709,2025,7,1,40,0,0,0,0,80000,0,0,0,0,0,0,25000,0,47,88,1,68,120000,2
-# 2020 benefits worksheet includes all UI once. Projected state
-# dollars and a federal standard filer keep the federal AMT base.
+# 2020 benefits worksheet includes all UI once.
+# A federal standard filer keeps the federal AMT base.
 712,2020,7,1,67,0,0,0,0,20000,0,0,25000,0,100000,0,25000,0,47,52,11000,68,160000,2
 714,2025,7,1,40,0,0,0,0,80000,0,0,0,0,0,0,0,0,47,51,1,68,120000,2
 # KY Schedule M subtracts 70% of premiums in 1999 and 100% in

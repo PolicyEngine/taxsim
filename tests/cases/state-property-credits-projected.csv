@@ -1,4 +1,4 @@
 taxsimid,year,state,mstat,page,pwages,proptax,rentpaid,mortgage,idtl,opt1,opt1v,opt2,opt2v,mtr
 # Illinois allows 5% on each trial, including the marginal
-# calculation. The next return has its own unprojected payment.
+# calculation. The next return has its own payment.
 8,2025,14,1,40,40000,600,0,0,2,0,0,0,0,51

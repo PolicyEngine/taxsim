@@ -1,1 +1,1 @@
-With option 79, Delaware law through 2018 now takes out of itemized deductions only the state income tax that the paired federal return let in.
+Delaware through 2018: a correction that only option 79 needed is gone with the option.

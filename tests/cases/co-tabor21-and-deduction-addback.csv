@@ -23,7 +23,7 @@ taxsimid,year,state,mstat,page,sage,pwages,scorp,gssi,mortgage,proptax,otheritem
 127,2023,6,1,40,0,400000,0,0,0,0,3000000,0,2,0,0,0,0
 128,2023,6,1,40,0,450000.004,50000,0,0,0,40000,0,2,0,0,0,0
 129,2023,6,1,40,0,450000.004,50000,0,0,0,40000,0,2,88,1,0,0
-# #236: Line 2 SALT cap allocation (property tax fills cap -> $0 Line 2 add-back), elected sales tax, and negative opt79 guard.
+# #236: Line 2 SALT cap allocation (property tax fills cap -> $0 Line 2 add-back), and elected sales tax.
 236,2023,6,1,40,0,100000,0,0,25000,10000,0,0,2,0,0,0,0
 237,2024,6,1,40,0,100000,0,0,25000,10000,0,0,2,0,0,0,0
 238,2025,6,1,40,0,100000,0,0,25000,10000,0,0,2,0,0,0,0

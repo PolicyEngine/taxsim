@@ -1,1 +1,1 @@
-New York 2018–2021 with option 88: parents near a child care credit threshold could receive too little or too much. IT-216 now uses whole-dollar federal income for line 10 and adds rounded income lines for line 13 even when option 79 changes the year.
+New York 2018–2021 with option 88: parents near a child care credit threshold could receive too little or too much. IT-216 now uses whole-dollar federal income for line 10 and adds rounded income lines for line 13.

@@ -1,1 +1,1 @@
-Massachusetts already gave no earned income credit in 1996. For 1997 and 1998, use 10% of the federal credit for the state year when option 79 separates the years. Using an earlier federal credit often charged families with children too much tax. A larger federal credit could also leave filers paying too little.
+Massachusetts 1997 and 1998: a correction that only option 79 needed is gone with the option.

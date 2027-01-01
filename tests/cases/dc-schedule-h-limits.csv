@@ -10,6 +10,8 @@ taxsimid,year,state,mstat,page,pwages,pensions,gssi,rentpaid,proptax,mortgage,in
 # Form 4684 line 17 uses $434,000 of federal AGI.
 13,2024,9,1,68,400000,0,40000,0,5000,0,0,0,0,0,2,61,51,2,52,42000
 14,2025,9,1,68,400000,0,40000,0,5000,0,0,0,0,0,2,61,51,2,52,42000
+# The 1981 D.C. gift limit applies to the full $1,500 gift.
+16,1981,9,1,40,8000,0,0,0,0,0,0,0,0,0,2,58,0,0,52,1500
 # Short-term gains support investment interest after the long-term loss.
 17,2025,9,1,60,390000,0,0,0,9800,0,0,0,-100,10100,2,57,51,2,91,1
 # A $48,500 loss leaves $5,000 above the casualty floors.

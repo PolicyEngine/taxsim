@@ -1,1 +1,1 @@
-With option 79, filers using Idaho’s 1987–1992 rules with a different federal year can now itemize in Idaho while taking the federal standard deduction. This lowers Idaho tax when TAXSIM previously missed expenses above Idaho’s standard deduction.
+Idaho 1987–92: a correction that only option 79 needed is gone with the option.

@@ -218,8 +218,7 @@ c $1,000 per child to $150,000. povertf counts additional persons.
       if(extnd(30).lt.1) chcr46=0
       if(refund) then
 c Form 2441N uses federal qualifying expenses before the tax
-c limit. Keep the option 49 omissions in c(204).
-c Law24 applies option 57.
+c limit, saved in c(204). Law24 applies option 57.
          iyr=int(d(101))
          frac1=cdccrate(iyr,careagi,tol)
          fedcare=frac1*c(204)

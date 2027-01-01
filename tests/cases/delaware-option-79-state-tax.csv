@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,mortgage,charcash,idtl,opt1,opt1v,opt2,opt2v,depx,age1,ltcg,intrec
+# Same-year controls. 170010 taxable in either mode.
+31,2018,8,1,40,0,200010,0,0,30000,0,2,0,0,0,0,0,0,0,0
+32,2018,8,1,40,0,200010,0,0,30000,0,2,88,1,0,0,0,0,0,0

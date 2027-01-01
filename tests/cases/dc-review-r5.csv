@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,psemp,dividends,intrec,ltcg,gssi,proptax,rentpaid,mortgage,otheritem,idtl,mtr,opt1,opt1v,opt2,opt2v
-# P1 #1: Schedule H cent-denominated Social Security, projections, and SE tax fractional AGI
+# P1 #1: Schedule H cent-denominated Social Security and SE tax fractional AGI
 101,2024,9,1,68,0,55399.97,0,0,0,0,10000.04,0,24000,0,0,2,0,0,0,0,0
 102,2025,9,1,68,0,57499.97,0,0,0,0,10000.04,0,24000,0,0,2,0,0,0,0,0
 105,2024,9,1,68,0,43499.96,0,0,0,0,10000.04,0,15000,0,0,2,0,0,0,0,0

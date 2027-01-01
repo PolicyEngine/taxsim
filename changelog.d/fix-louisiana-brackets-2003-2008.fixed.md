@@ -1,1 +1,1 @@
-Louisiana 2003-08: correct the single and head of household brackets, count the fourth dependent, and give surviving spouses the joint brackets. With option 79, 2007-20 use the standard deduction of the federal year. That doesn't apply when option 79 pairs Louisiana law of 2009-20 with a different federal year of 2005 or later, for a filer claimed by someone else who reports dependents.
+Louisiana 2003-08: correct the single and head of household brackets, count the fourth dependent, and give surviving spouses the joint brackets.

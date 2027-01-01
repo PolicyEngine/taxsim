@@ -73,6 +73,8 @@ amounts for the federal calculation.
 
 ## Regression cases
 
+In `ga-surplus-salt.csv` rows 3–4 the separate $750 Colorado payment
+leaves the deduction at $28,324.35 and federal tax at $11,517.14.
 In `salt-rebates.csv` each odd row is active and each following row
 suppresses the rebate. Rows 1–38 use eligibility mode. Rows 39–44 use
 payment mode, including Idaho at the SALT cap. Oregon pairs 29–30 and

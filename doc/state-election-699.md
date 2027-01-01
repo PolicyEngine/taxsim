@@ -9,8 +9,6 @@ expenses to the states and skip this comparison.
 
 ## Years covered
 
-The comparison continues in projected years after 2025.
-
 * **Alabama from 1982.** [Rule 810-3-15-.19(1), (3), (5), p. 3](https://file.admincode.legislature.state.al.us/JCARR/JCARR-JUN-22/REV%20810-3-15-.19.pdf#page=3)
   allows the standard deduction “instead of itemizing” and separately
   allows federal income tax. Form 40 instructions, p. 8, say to “figure

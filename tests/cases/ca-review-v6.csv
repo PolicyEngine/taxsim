@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,pbusinc,psemp,intrec,ui,proptax,mortgage,idtl,opt1,opt1v,opt2,opt2v
-# Review v6 regressions: catax21 standard-deduction AMTI (-reduce inside itemized branch), priorrebate opt 79>=6, projected 2026 cabusiness deflation.
+# Review v6 regressions: catax21 standard-deduction AMTI (-reduce inside itemized branch).
 # P1.1: 2025 dependent taking CA standard deduction (xitded < stded); law siitax 2817.50 / 0.00% srate on row 602.
 601,2025,5,8,17,0,0,0,50000,300000,0,5000,2,0,0,0,0
 602,2025,5,8,17,100,0,0,50000,220000,0,2200,2,0,0,0,0

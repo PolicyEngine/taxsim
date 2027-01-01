@@ -256,7 +256,7 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,proptax,otheritem,mortga
 638,2025,50,1,40,100000,,30000,,,,,,,,,2
 639,2025,50,1,40,100000,,30000.01,,,,,,,,,2
 640,2025,50,1,40,100000,,70000,,,,,,,,,2
-# Joint, separate, federal standard and projected year.
+# Joint, separate and federal standard.
 641,2022,50,2,40,100000,40000,30000,,,,,,,40,,2
 642,2022,50,6,40,100000,40000,30000,,,,,,,,,2
 643,2022,50,1,40,40000,7000,3000,,,,,,,,,2
@@ -312,7 +312,7 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,proptax,otheritem,mortga
 693,2025,38,1,40,100000,,30000,,,,,,,,,2
 694,2025,38,1,40,100000,,30000.01,,,,,,,,,2
 695,2025,38,1,40,100000,,70000,,,,,,,,,2
-# Joint, separate, federal standard and projected year.
+# Joint, separate and federal standard.
 696,2022,38,2,40,100000,40000,30000,,,,,,,40,,2
 697,2022,38,6,40,100000,40000,30000,,,,,,,,,2
 698,2022,38,1,40,40000,7000,3000,,,,,,,,,2
@@ -368,7 +368,7 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,proptax,otheritem,mortga
 748,2025,34,1,40,100000,,30000,,,,,,,,,2
 749,2025,34,1,40,100000,,30000.01,,,,,,,,,2
 750,2025,34,1,40,100000,,70000,,,,,,,,,2
-# Joint, separate, federal standard and projected year.
+# Joint, separate and federal standard.
 751,2022,34,2,40,100000,40000,30000,,,,,,,40,,2
 752,2022,34,6,40,100000,40000,30000,,,,,,,,,2
 753,2022,34,1,40,40000,7000,3000,,,,,,,,,2
@@ -406,7 +406,7 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,proptax,otheritem,mortga
 785,2025,25,1,40,100000,,30000,,,,,,,,,2
 786,2025,25,1,40,100000,,30000.01,,,,,,,,,2
 787,2025,25,1,40,100000,,70000,,,,,,,,,2
-# Joint, separate, federal standard and projected year.
+# Joint, separate and federal standard.
 788,2022,25,2,40,100000,40000,30000,,,,,,,40,,2
 789,2022,25,6,40,100000,40000,30000,,,,,,,,,2
 790,2022,25,1,40,40000,7000,3000,,,,,,,,,2

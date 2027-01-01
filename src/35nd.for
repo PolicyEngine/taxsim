@@ -156,8 +156,7 @@ c 2025 booklet p. 27. Single, joint, separate, head of household.
      h 55900.d0,144400.d0,233750.d0,458350.d0,
      m 69700.d0,168450.d0,256650.d0,458350.d0/                       
 c                                                                               
-c statax resets option 21 to the year passed by the caller.
-c Use the 1987 schedules when requested, leaving other years alone.
+c Option 21 at 1987 asks for the schedules of 1987.
       law=lawyr
       surtax=law.eq.1987
       if(int(extnd(21)).gt.1) surtax=int(extnd(21)).eq.1987

@@ -361,7 +361,7 @@ c Keep the old federal tie choice if no expenses would be lost.
          items=.not.in(lawyr,2008,2012)
          if(in(lawyr,2008,2012)) items=items.or.
      &      any(d(51:61).ne.0d0).or.d(63).ne.0d0.or.
-     &      d(66).ne.0d0.or.(lawyr.le.1975.and.d(64).ne.0d0)
+     &      d(66).ne.0d0
       case(13)
 c Compare Idaho expenses even on the federal standard trial.
          independent=idyears

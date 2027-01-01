@@ -1,1 +1,1 @@
-Option 79 now counts children for the year of the earned income credit calculation in Massachusetts from 1997, New York in 2020–21, Alabama’s 2021 federal deduction and Oklahoma from 2022. Using the return year could overstate credit under rules from 2009 or understate it under earlier rules when a child was at least as old as every filer. In New York and Oklahoma, dependents of 19 or older also no longer count as children when the federal year is 1960 to 1974.
+Massachusetts, New York, Alabama and Oklahoma: a correction that only option 79 needed is gone with the option.

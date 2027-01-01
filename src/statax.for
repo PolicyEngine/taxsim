@@ -2,10 +2,7 @@
       subroutine statax(d,lawyr,c)
 c subroutine calls appropirate state routine based on d(6)                                      
       implicit double precision (A-H,O-Z)                                       
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
-      common/data51/d51
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 
@@ -27,7 +24,6 @@ c subroutine calls appropirate state routine based on d(6)
       ds=d
       coms=c
       if(id.eq.50) call wischedi(d,coms)
-c change law to lawyr for updated states
       select case(id)
       case(1)                                                                                
       call altax(ds,coms,stax,law)                                              

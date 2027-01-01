@@ -1084,8 +1084,8 @@ c Option 88 steps both percentages. Otherwise interpolate.
          units=phaseunits(careagi,22000d0,1000d0,tol)
          frac2=(100d0-10d0*units)/100d0
          if(refund) then
-c c(204) keeps federal eligibility and expenses under option
-c 49. Apply option 57 before the federal tax limit.
+c c(204) has the federal qualifying expenses. Apply option 57
+c before the federal tax limit.
             fedyr=int(d(101))
             frac1=cdccrate(fedyr,careagi,tol)
             fedcare=frac1*c(204)

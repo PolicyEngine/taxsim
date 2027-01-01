@@ -317,8 +317,6 @@ c  tax rate calculations if the value is -1 or -2
 c Use actual Schedule A expenses on the itemized trial, even
 c when a separate filer has less than the standard deduction.
 c Alimony through 1976 belongs on Schedule A only.
-c Hawaii elects on its own expenses, and had a credit for care.
-      hided=deduc-careded
       if(d(4).eq.-2d0) deduc=0d0
       taxy=0.                                                                   
       pzbr=0                                                                    
@@ -353,12 +351,6 @@ c subtract ira so that when ira is limited by earnings, tax be smooth
       endif                                                                     
 c                                                                               
       deducp = deduc                                                            
-      if(int(abs(d(6))).eq.12) deducp=hided
-c Through 1986 Kentucky adds its own care amount. Remove any
-c federal care already in the elected Schedule A total.
-      if(int(abs(d(6))).eq.18.and.lawyr.le.1975.and.
-     &   careded.gt.0d0)
-     &   deducp=max(0d0,deduc-careded)
       dedphs = 0.                                                               
       if(lawyr.le.1970.and.sepret.eq.2) then                                    
          nfile1 = 1                                                             
@@ -733,8 +725,6 @@ c  Child care credit   chr = 20% for 1976-1979
       chwage = 0.                                                               
       chmax = 0.                                                                
       ncccr=min(2,ncccr)
-      if(lawyr.le.1975.and.int(abs(d(6))).eq.12)
-     &   call savecare(d(64),careearn(d))
       if (lawyr.ge.1976) then                                                   
           if (ncccr.eq.1) chmax = 2000.                                         
           if (ncccr.eq.2) chmax = 4000.                                         

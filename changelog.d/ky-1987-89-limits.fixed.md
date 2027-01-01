@@ -1,1 +1,1 @@
-Kentucky 1987–89 with option 79 could overcharge federal standard filers before 1977 by dropping state items and self-employed parents from federal 1990 onward by limiting care expenses to earnings after the federal self-employment tax deduction.
+Kentucky 1987–89: a correction that only option 79 needed is gone with the option.

@@ -780,7 +780,11 @@ c form's share. Use this year's federal EIC for the amount received.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
-      logical whole,isexe,agevars,depvars,ispuf
+      logical whole,isexe,agevars,depvars,ispuf,la_base_nonfiler
+      logical nofile
+      common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
+     &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
+     &rcred,refcrd,taxinh,taxinw,stath,statw
       common/comexe/isexe,agevars,depvars,ispuf
       whole=int(extnd(88)).eq.1
       business=c(239)+c(226)+min(0d0,c(151))
@@ -811,13 +815,29 @@ c AGI. Keep the full marginal increment even in projected years.
          endif
          base=base-offset
       endif
-      base=max(0d0,base)
       exemptui=d(82)-c(78)
       ss=d(91)
       aid=d(41)
       eic=c(59)
       if(whole) then
-         base=dnint(dnint(100d0*base)/100d0)
+c K-40 instructions: a resident files if required federally or
+c if Kansas AGI exceeds the standard deduction plus exemptions.
+         nofile=.false.
+         if(law.ge.2021.and.law.le.2025.and.
+     &      dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
+     &      nofile=la_base_nonfiler(d,c,law)
+         if(nofile) then
+c K-40H and K-40PT lines 4, 5 and 7 without a K-40. Restore
+c adjustments before splitting off wages and pensions. Positive
+c nonprop stays with interest, dividends and other taxable income.
+            wages=d(11)
+            pension=d(20)+d(72)
+            other=base+c(17)-min(0d0,d(21))-wages-pension
+            base=dnint(max(0d0,rndup(wages)))+dnint(max(0d0,pension))
+     &          +dnint(max(0d0,dnint(100d0*other)/100d0))
+         else
+            base=dnint(dnint(100d0*base)/100d0)
+         endif
 c The dividend offset can also depress a half-dollar EIC.
          eic=dnint(dnint(100d0*eic)/100d0)
          exemptui=dnint(exemptui)
@@ -826,7 +846,7 @@ c The dividend offset can also depress a half-dollar EIC.
       endif
       ss=share*ss
       if(whole) ss=dnint(ss)
-      kshinc=base+eic+exemptui+ss+aid
+      kshinc=max(0d0,base)+eic+exemptui+ss+aid
       end
 
       subroutine kshome(d,c,law,refund)

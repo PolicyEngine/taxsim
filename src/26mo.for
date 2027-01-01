@@ -643,8 +643,9 @@ c worksheet year, leaving the federal election in place.
       double precision function stdmo(d,c,law,sep)
       implicit double precision (a-h,o-z)
       integer sep
-      logical idyears
+      logical in,idyears
       common/idworksheet/depearn,idyears
+      common/data51/d51
       dimension d(255),c(255),aged(2,1988:2025)
       dimension depmin(1988:2025),extra(1988:2025)
 c Single or head, then married or surviving spouse.
@@ -674,6 +675,10 @@ c earnings including positive fellowship income only.
       endif
       boxes=d(9)+d(10)
       stdmo=basic+aged(merge(2,1,nf.eq.2),law)*boxes
+c IRC 63(c)(1)(C) and (7): in 2008 and 2009 the deduction included
+c real property tax of up to $500, or $1,000 on a joint return.
+      if(in(law,2008,2009)) stdmo=stdmo
+     &   +min(max(0d0,d51),max(1d0,d(7))*500d0)
       end
 
       subroutine motax22(d,c,statax,law,bizp,bizs)

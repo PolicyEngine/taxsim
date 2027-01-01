@@ -39,7 +39,10 @@ c other values unchanged
       dimension ctc95(1995:2017),eicr(2008:2013),
      &chd18(2,6,3),chd22(2,7,3)                                       
       logical overcent,overlim,in
-      logical itemize
+      logical, save :: itemize=.false.
+      integer trial
+      logical useitem
+      double precision itemdue
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
       common/oneage/lone
@@ -281,26 +284,6 @@ c leaves, and the other spouse the rest.
             sth=min(.1*yh,550.0d0)                                              
             stw=min(.1*yw,550.0d0)                                              
           endif                                                                 
-c  husband and wife required to deduct the same way                             
-c Compare totals once. A tie keeps both standard deductions.
-          if(int(extnd(88)).gt.0) then
-             itemize=wdollar(xitded,d).gt.wdollar(sth+stw,d)
-          else
-             itemize=overcent(xitded,sth+stw)
-          endif
-          if(itemize)then
-            dedh=xh                                                             
-            dedw=xw                                                             
-          else                                                                  
-            dedh=sth                                                            
-            dedw=stw                                                            
-          endif                                                                 
-          taxyh=max(0.0d0,yh-dedh-eh)                                           
-          taxyw=max(0.0d0,yw-dedw-ew)                                           
-          call look(tab77,taxyh,5,n,staxh,1.0d00,0.0d0,hrt,d)                
-          call look(tab77,taxyw,5,n,staxw,1.0d00,0.0d0,wrt,d)                
-          taxinc = taxyh+taxyw                                                  
-          statax = staxh + staxw                                                
        else                                                                     
           if(law.ge.1980.and.law.le.1982)
      &       agi=max(0.0d0,agi-savint)
@@ -634,6 +617,19 @@ c $.001 dividend. D-400 line 13 is in whole dollars.
           statax = 1.02*statax
         endif
       endif
+c G.S. 105-147(22). Both spouses elect the same method.
+c Try itemized, then standard. Marginal runs keep the election.
+      trial=0
+      if(fdiff.eq.0d0) trial=1
+  120 if(law.le.1988.and.mst.eq.2) then
+        useitem=trial.eq.1.or.(trial.eq.0.and.itemize)
+        taxyh=max(0d0,yh-merge(xh,sth,useitem)-eh)
+        taxyw=max(0d0,yw-merge(xw,stw,useitem)-ew)
+        call look(tab77,taxyh,5,n,staxh,1d0,0d0,hrt,d)
+        call look(tab77,taxyw,5,n,staxw,1d0,0d0,wrt,d)
+        taxinc=taxyh+taxyw
+        statax=staxh+staxw
+      endif
       taxbc = statax
 c Credits                                                                       
       credit = 0.                                                               
@@ -757,6 +753,19 @@ c Apply the household care credit once to the larger balance.
         statax = max(0.0d0,statax-ecred)                                        
         credit = credit + ecred                                                 
       endif                                                                     
+c Compare balances after credits. Repeat only if itemizing wins,
+c so the reported income, tax and credits follow the election.
+      if(law.le.1988.and.mst.eq.2) then
+        if(trial.eq.1) then
+          itemdue=statax
+          trial=2
+          goto 120
+        else if(trial.eq.2) then
+          itemize=itemdue.lt.statax-64d0*spacing(statax)
+          trial=0
+          if(itemize) goto 120
+        endif
+      endif
 c  Tax Credit for children 1995-2017 repealed in 2018                           
       chld = 0.                                                                 
       if(law.ge.1995.and.law.le.2017) then                                      

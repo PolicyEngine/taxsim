@@ -28,7 +28,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,pbusinc,scorp,nonprop,ltcg,other
 # Option 79 applies the 2022 rate to the 2021 return:
 # 21500 + 10000 - 1500 = 30000.
 23,2021,26,1,70,0,0,21500,0,10000,0,0,0,1100,2,0,0,0,0,0,0,0,79,1
-# 26000.49 + 5000.02 - 1000.004 = 30000.506 rounds to
-# 30001 once on line 1. With 26000.48 it rounds to 30000 (95).
+# Both wages round to 26000. Add 5000 and subtract 20% of 5000
+# to get 30000, a credit of 95. Only row 24 crosses at +.01.
 24,2025,26,1,70,0,0,26000.49,0,5000.02,0,0,0,1100,2,0,0,0,0,0,0,0,88,1
 25,2025,26,1,70,0,0,26000.48,0,5000.02,0,0,0,1100,2,0,0,0,0,0,0,0,88,1

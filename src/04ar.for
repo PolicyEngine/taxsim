@@ -474,6 +474,23 @@ c Only a larger deduction is prorated between the columns.
       taxinh=0d0
       taxinw=0d0
       if(d(7).ne.2) return
+c AR3 lines 30-35, 2021-25. Use the two whole-dollar AGIs,
+c without the dividend marker. Round the percentage first,
+c then the primary deduction. The spouse takes the balance.
+      if(itemize.and.extnd(88).eq.1d0.and.law.ge.2021.and.
+     &   int(d(101))+int(extnd(79)).le.2025) then
+         primary=wdollar(agih-mill/2,d)
+         spouse=wdollar(agiw-mill/2,d)
+         total=primary+spouse
+         if(total.ne.0d0) then
+            pct=anint(100d0*primary/total)
+            deduc=wdollar(amount,d)
+            part=anint(deduc*pct/100d0)
+            taxinh=max(0d0,primary-part)
+            taxinw=max(0d0,spouse-(deduc-part))
+            return
+         endif
+      endif
       share=.5d0
       if(itemize.and.agih+agiw.ne.0d0)
      &   share=agih/(agih+agiw)
@@ -573,6 +590,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
+      double precision shared(8)
       dimension pcra(2021:last)
       dimension tab(3,52,2021:last)
       integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
@@ -889,8 +907,30 @@ c negative (booklets, status 4). That is before the exemption and
 c the adjustments, which splitagi halves. A negative nonprop may be
 c a loss or an adjustment, so it closes no columns.
           back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
-          if(.not.halves.and.min(wcent(agih+back+penexh,d),
-     &       wcent(agiw+back+penexs,d)).lt.0d0) taxcmb=1d20
+          smaller=min(agih+back+penexh,agiw+back+penexs)
+          if(usetab.and..not.halves) then
+c AR1000F status 4. Split joint lines before rounding. Keep
+c business, professional and mixed self-employment inputs
+c on separate lines in the owner's column, like wages.
+             shared=[div-bump,d(14),d(19),max(0d0,d(21)),
+     &          d(23),d(24),capgn,c(8)+scorp]
+             both=sum([(wdollar(shared(k)/2,d),k=1,8)])
+             own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
+     &          +wdollar(d(211),d)+wdollar(d(212),d)
+     &          +wdollar(pent,d)
+             spouse=wdollar(d(86),d)+wdollar(d(216),d)
+     &          +wdollar(d(214),d)+wdollar(d(215),d)
+     &          +wdollar(pens,d)
+c Act 154 exempts unemployment pay in 2021.
+             if(law.ne.2021) then
+                own=own+wdollar(d(82)-d(180),d)
+                spouse=spouse+wdollar(d(180),d)
+             endif
+             smaller=both+min(own,spouse)
+          else
+             smaller=wcent(smaller,d)
+          endif
+          if(.not.halves.and.smaller.lt.0d0) taxcmb=1d20
           atcqih=atcqif(taxinh,baseh,law,.false.)
           atcqiw=atcqif(taxinw,basew,law,.false.)
       else

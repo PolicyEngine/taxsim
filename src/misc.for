@@ -454,7 +454,7 @@ c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
       end
 
       subroutine form461(d,lawyr,schede,etotal,d17,busdis,
-     &                   eblnii,ptbus,ptsst)
+     &                   eblnii,ptbus,ptsst,share)
       implicit none
       integer lawyr
       logical etotal
@@ -471,6 +471,7 @@ c income. Option 86 supplies a total with no separate S corporation.
       ptbus=d(211)+d(214)+scorp+d(17)
       ptsst=d(212)+d(215)
       busdis=0d0
+      share=0d0
       eblnii=0d0
       if(lawyr.lt.2021) return
 c Line 16 goes on Schedule 1 as a positive adjustment.
@@ -691,6 +692,23 @@ c unrounded income. Half a dollar rounds away from zero.
       dimension d(255)
       flate=stflate(d)
       wdollar=anint(rndup(x*flate))/flate
+      end
+
+c Federal AGI from whole-dollar lines. Keep wages, Schedule C
+c and Schedule E separate. The balance holds other adjustments.
+c The caller supplies AGI and taxable benefits without the mill.
+      double precision function fedlines(d,c,fagi,ss,divoff)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255),v(255)
+      double precision lines(18)
+      v=d
+      lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
+     &   v(17)+sum(v(211:212))+sum(v(214:215)),
+     &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
+     &   c(226),-c(14),-v(62),-v(124)]
+      fedlines=wdollar(fagi-sum(lines),d)
+     &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
       end
 
 c Restore a half cent or dollar on the magnitude before ANINT.

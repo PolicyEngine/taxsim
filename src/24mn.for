@@ -2424,6 +2424,15 @@ c takes its share of the whole minimum tax.
 c Minnesota allows its own tax in the federal 20% calculation.
 c d(50) includes the add-on from the preceding pass.
             paid=max(0d0,d(50))
+            if(int(extnd(30)).ge.1) then
+c One pass: solve T = regular + share * (federal AMT - .2T).
+c Use the same credit cap and surtax as on the add-on below.
+               share=.4d0
+               if(law.eq.1983) share=share*1.10d0
+               regular=statax-min(credit,statax+polcr+encred)
+               paid=max(0d0,(regular+share*c(70))/
+     &                      (1d0+.2d0*share))
+            endif
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
       else if(in(law,1985,1998)) then

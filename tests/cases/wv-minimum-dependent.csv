@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,proptax,ltcg,idtl,opt1,opt1v
+# A dependent who files and owes no regular federal tax. Form 6251:
+# 200000-80000-10000-1000 = 109000. 10% from 20000 to 60000 and 20%
+# of 49000 make 13800, less 20% of the state tax, which is a quarter
+# of the result: 13800/1.05 = 13142.86, and a quarter is 3285.71.
+1,1982,49,8,17,0,0,-80000,10000,200000,2,79,2

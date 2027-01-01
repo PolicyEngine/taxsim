@@ -1,0 +1,1 @@
+Arkansas 1998–2020 with option 88 (also set by option 30) now keeps eligible filers in the low income table when cents above its last dollar round down, lowering tax where the table saves money. With option 79, Arkansas itemizers in 1979–1986 and 1998–2017 paired with federal years 2018–2025 now deduct property tax without the federal cap, generally lowering their state tax.

@@ -216,6 +216,7 @@ maroom	22ma.for
 macbcr	22ma.for
 macbinc	22ma.for
 macbline	22ma.for
+maeic	22ma.for
 matax	22ma.for
 magifts	22ma.for
 matax22	22ma.for
@@ -257,6 +258,7 @@ motax22	26mo.for
 motax77	26mo.for
 precapmo	26mo.for
 hhmont	27mt.for
+mtseadj	27mt.for
 hypick	27mt.for
 ptsinc	26mo.for
 mtalloc	27mt.for
@@ -648,3 +650,4 @@ twn	twn.for
 bldver	bldver.for
 cprofits	misc.for
 vtline1	46vt.for
+idearned	13id.for

@@ -731,6 +731,15 @@ c https://tax.vermont.gov/business/child-care-contribution
           ccsecon=max(0d0,.0011d0*d(17))
       endif
 
+c IN-111, IN-112 and IN-119 take each credit in whole dollars, and
+c so the federal credit or the gift that they multiply.
+      if(form21) then
+         care=wdollar(c(53),d)
+         if(chcr.gt.0d0) chcr=wdollar(.24d0*care,d)
+         if(chcref.gt.0d0) chcref=wdollar(.5d0*care,d)
+         earncr=wdollar(earncr,d)
+         contr=wdollar(.05d0*min(20000d0,wdollar(c(23),d)),d)
+      endif
       statax=statax+ccsecon
       credit=lowcr+studcr+chcr+contr
       statax = max(statax-credit,0.0d0)
@@ -960,6 +969,13 @@ c (32 VSA 10552(5)), which excludes net earnings under $400.
           ccsecon=max(0d0,.0011d0*(secc1+secc2))
       endif
 
+c Round each IN-111 and IN-112 entry before combining them.
+      if(form) then
+         chcref=wdollar(.72d0*wdollar(c(53),d),d)
+         earncr=wdollar(earncr,d)
+         contr=wdollar(.05d0*min(20000d0,wdollar(c(23),d)),d)
+         ccsecon=wdollar(ccsecon,d)
+      endif
       credit=contr
 c IN-111 line 20 = line 16 - credits, not below 0; line 21 (child
 c care contribution) is added after, so credits do not offset it.
@@ -1022,7 +1038,7 @@ c business income deduction on a line of its own.
       double precision function vtexcl(d,c,fed)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
+      gain=max(0d0,min(wgains(d,c,stflate(d)),wdollar(d(70)+d(18),d)))
       taxed=0d0
       if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
      &   -wdollar(c(2)-c(29)-c(181),d))

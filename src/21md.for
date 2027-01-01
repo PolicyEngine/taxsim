@@ -150,7 +150,6 @@ c omits it; before 1996 there is no federal investment-income test.
       ebump=0d0
       if(.not.ispuf.and.int(d(101)).ge.1996) ebump=.001d0/mdflate(d)
       prop=centmd(c(179)-ebump,propscale(d,c,.true.))
-      if(prop.gt.dy(law)) return
       nkids=min(3,int(d(225)))
 c 10-704(c) gives a share of the credit allowable under IRC 32.
       if(d(105).gt.0d0.and.nkids.eq.0) return
@@ -159,6 +158,15 @@ c 10-704(c) gives a share of the credit allowable under IRC 32.
       if(eicf.eq.0d0) then
          if(law.lt.2018.or..not.eicunder25(d,1)) return
       endif
+
+c With option 88 the federal worksheet has made the tests below in
+c whole dollars. Share its credit, also when it is zero.
+      if(int(extnd(88)).eq.1.and.int(extnd(79)).eq.0.and.
+     &   eicf.ne.0d0.and.earned.eq.c(37)) then
+         eicmd19=c(59)
+         return
+      endif
+      if(prop.gt.dy(law)) return
 
       m=max(1,int(d(7)))
 c Pub. 596: test both limits (strictly) before computing the credit.

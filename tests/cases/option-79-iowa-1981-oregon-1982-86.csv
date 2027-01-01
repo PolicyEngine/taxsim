@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,intrec,opt1,opt1v,idtl,dividends,opt2,opt2v,ui,pui
-# 730 IAC 40.10 counts interest once. Row 1 taxable = 31000 - 7962 - 1200 = 21838.
+# 730 IAC 40.10 counts interest once.
 4,1981,16,1,40,0,30000,1000,0,0,2,0,0,0,0,0
 # Oregon 1982 control: 31000 - 100 of interest = 30900.
 8,1982,38,1,40,0,30000,1000,0,0,2,0,0,0,0,0

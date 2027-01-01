@@ -1,6 +1,4 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,childcare,mortgage,proptax,idtl,opt1,opt1v
-# 1 and 3: .06 * (32000 - 4000 - 4800) - 200 - 80 = 1112.
-# 2: without the extra deduction, add .06 * 4800 = 288.
 # 4 and 5: federal F = .15 * (32000 - 7800 - 4000 - KY) less
 # 960 with care, zero credit without. KY = 1112 or 1400 less
 # .06 * F, giving 996.77 and 1229.26 after solving together.

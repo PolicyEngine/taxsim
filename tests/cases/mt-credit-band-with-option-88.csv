@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,pwages,psemp,otherprop,proptax,idtl,opt1,opt1v,opt2,opt2v
 # Deduct 72.06. Wages of 34051.55 give 34999.49, the next cent gives 34999.50.
-# The share falls to 40% there. In row 4, 51398.50 rounds to 51399.
+# The share falls to 40% there.
 1,2025,27,1,70,34051.55,1020,-72.07,2900,2,88,1,0,0
 2,2025,27,1,70,34051.56,1020,-72.07,2900,2,88,1,0,0
 3,2025,27,1,70,34051.57,1020,-72.07,2900,2,88,1,0,0

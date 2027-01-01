@@ -1,4 +1,3 @@
 taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,idtl
-# 4-6: the credit stays for other filers and for federal years
-# before 2005.
+# 5: the credit stays for federal years before 2005.
 5,1999,19,8,20,1,2,30000,0,0,2

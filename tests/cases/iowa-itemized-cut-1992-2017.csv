@@ -64,7 +64,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,proptax,mortgage,mtr
 49,2015,16,1,45,0,1,10,284075,0,20000,0,0,2,51,1,0,0,0,0,0
 50,2015,16,1,45,0,1,10,284075.01,0,20000,0,0,2,51,1,0,0,0,0,0
 # Exclude 5000 of interest once. 303000-3000 = 300000, as in 1.
-# Row 52 uses federal 2015 even with Iowa 2016. Row 53: .03*(200000-105250) = 2842.50.
+# Row 53: .03*(200000-105250) = 2842.50.
 53,1992,16,1,45,0,0,0,200000,0,30000,0,0,2,51,1,0,0,0,0,0
 # Self-employment: the marginal rate needs unrounded federal income.
 59,2015,16,1,45,0,0,0,0,0,0,60000,0,2,0,0,0,0,0,0,400028.04

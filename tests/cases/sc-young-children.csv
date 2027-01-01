@@ -6,7 +6,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,idtl,opt1,opt
 # 5 and 6. No extra deduction at six or in 1993. Bases 22550 and 19850.
 # 8. Two times 75% of 2550 leaves 31825. 7% less 326.25 = 1901.50.
 # 9. 31250 - 2650 = 28600. 7% less 330.60 = 1671.40.
-# 10. State year 2017 gives 22000 - 4050. 7% less 498.70 = 757.80.
 1,2017,41,1,40,0,1,3,0,40000,0,2,0,0
 2,2012,41,2,40,40,2,5,9,70000,0,2,0,0
 3,1995,41,1,40,0,1,3,0,30000,0,2,0,0

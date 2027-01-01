@@ -28,6 +28,5 @@ taxsimid,year,state,mstat,page,sage,depx,dep13,dep17,dep18,pwages,ltcg,idtl,char
 # 10-11: 1988 couple of row 3 with a gift of 100, by default and with option 51 at 3: no credit, 37.38
 10,1988,35,2,40,40,0,0,0,0,10900,0,2,100,0,0
 11,1988,35,2,40,40,0,0,0,0,10900,0,2,100,51,3
-# 12: federal 1978 with the add-on minimum tax, North Dakota 1990: 57457.80 - 31524.17 - 300 = 25633.63. 1586.90 + 9.33% of 633.63 = 1646.02.
 # 13: option 21 at the return's own year changes nothing: 1327 - 186.75 - 300 = 840.25 at 2.67% = 22.43.
 13,1998,35,2,40,30,0,0,0,0,13581,246,2,0,21,1998

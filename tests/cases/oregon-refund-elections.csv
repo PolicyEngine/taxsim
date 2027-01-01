@@ -12,8 +12,8 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,idtl,opt1,opt1v,opt2,opt2v
 # A tie: the credits use up the Oregon tax either way. The standard
 # deduction wins a tie. 286.75 x 18.6% = 53.34.
 7,2007,38,2,40,40,9375,8425,2,0,0,0,0
-# No refund. Rows 8 and 9 are rows 1 and 2 with option 27=2, and must
-# give the same federal tax and staxbc. None was paid in 2003.
+# No refund. Row 9 has option 27=2 and must
+# give the same federal tax and staxbc as without. None was paid in 2003.
 9,2007,38,6,40,0,5100,3500,2,27,2,0,0
 10,2003,38,6,40,0,5100,3500,2,0,0,0,0
 # The refund of 1996 tax is a share of tax after credits. None is left.

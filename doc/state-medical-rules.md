@@ -1,6 +1,6 @@
 # State medical expenses in issue 356
 
-[The 203 regression cases](../tests/cases/state-medical-rules.csv) include
+[The regression cases](../tests/cases/state-medical-rules.csv) include
 all nine examples, adjacent years, threshold cases, and controls for
 rounding (88).
 The rates below are percentage points from the marginal pass.

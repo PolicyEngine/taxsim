@@ -13,16 +13,14 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,dividends,intrec,charc
 # Head of household at 88400 - 4400 - 4000 = 80000, tax 5430. Separate at 55000 - 3000 - 2000 = 50000, tax 3393.75.
 55,2010,34,1,40,0,1,10,0,88400,0,0,0,0,0,0,0,2
 56,2010,34,6,40,0,0,0,0,55000,0,0,0,0,0,0,0,2
-# Option 14=1 takes the exemption off the federal return, so North Carolina has nothing to add back. Row 57, joint, state
-# 1995: 40000 - 5000 = 35000, 1275 + .07*13750 = 2237.50. Row 58, 2005: 50000 - 3000 = 47000, 765 + .07*34250 = 3162.50.
-# Row 59, 2010 above the income limit: 80000 - 3000 = 77000, 1.02*(4072.50 + .0775*17000) = 5497.80. Row 60, 2011: 5390.
+# Option 14=1 takes the exemption off the federal return, so North Carolina has nothing to add back.
+# Row 58, 2005: 50000 - 3000 = 47000, 765 + .07*34250 = 3162.50.
+# Row 59, 2010 above the income limit: 80000 - 3000 = 77000, 1.02*(4072.50 + .0775*17000) = 5497.80.
 58,2005,34,1,40,0,0,0,0,50000,0,0,0,14,1,0,0,2
 59,2010,34,1,40,0,0,0,0,80000,0,0,0,14,1,0,0,2
-# Alabama 2010, option 88: $1,000 for each dependent up to an income of $20,000, $500 above it, in whole dollars. The
-# federal exclusion now comes back, so federal 1981 returns reach the limit: 19000 + 800 + 200 = 20000. Row 67: both 2010.
+# Row 67, Alabama 2010, option 88: $1,000 for each dependent up to an income of $20,000, $500 above it, in whole dollars.
 67,2010,1,1,40,0,1,10,0,20000,0,0,0,88,1,0,0,2
-# South Carolina to 1983: no tax at 65 or older with income up to $2,800, or $4,000 with a dependent. Row 69, federal
-# 1981 with state 1982: 2000 + 800 + 200 - 200 = 2800. Row 70 is a cent over: 2% of (2800.01 - 280 - 1600) = 18.40.
+# South Carolina to 1983: no tax at 65 or older with income up to $2,800, or $4,000 with a dependent.
 71,1981,41,1,66,0,0,0,0,2800,0,0,0,0,0,0,0,2
 # At 2800 the age cutoff applies. Tax and rate are zero.
 78,1981,41,2,66,66,0,0,0,2800,0,0,0,0,0,0,0,2

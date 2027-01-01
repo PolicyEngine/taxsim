@@ -1,14 +1,13 @@
 taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl,intrec,proptax,psemp
 # Form 1040N, line 6: a separate filer keeps the amount of the filing
-# status, also if the spouse itemizes. 1995: 6550/2 = 3275. Nebraska
-# 1995 beside federal 1996 gives the same as 1995 alone.
+# status, also if the spouse itemizes. 1995: 6550/2 = 3275.
 1,1995,28,6,45,50000,1000,51,2,0,0,2,0,0,0
 # A claimed filer of 2008 deducts 3000 + 300 without the federal
-# property tax, beside federal 2012 as in 2008 alone.
+# property tax.
 5,2008,28,8,20,3000,0,0,0,0,0,2,12000,1200,0
 # Claimed filer, profit 2300. From 1990 half the self-employment tax
 # comes off: 2300 x .9235 x .0765 = 162.49. 2300 - 162.49 + 300 =
-# 2437.51, beside federal 1989 as in Nebraska 2010 alone.
+# 2437.51.
 8,2010,28,8,20,0,0,0,0,0,0,2,12000,0,2300
 # Missouri 2010 and Montana 2025 share the worksheet. 2025 adds 450:
 # 2587.51.

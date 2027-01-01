@@ -1,1 +1,1 @@
-Ohio: TAXSIM adds a dividend of a tenth of a cent to every return, and some income limits took it off twice. A return right at a limit could land on the wrong side of it.
+Ohio: income limits leave out the dividend of a tenth of a cent that TAXSIM adds to every return. It could push a return exactly at a limit over it and cost part of the joint filing credit, for example.

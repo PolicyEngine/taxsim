@@ -42,8 +42,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 42,1977,25,6,40,0,0,0,17500,0,0,0,0,5000,0,0,0,0,0,0,2,70,0,0,0,0,0
 43,1977,25,6,40,0,0,0,17500,0,0,0,0,4999.99,0,0,0,0,0,0,2,70,0,0,0,0,0
 44,1977,25,6,40,0,0,0,17500,0,0,0,0,5000.01,0,0,0,0,0,0,2,70,0,0,0,0,0
-# Rows 45-50: the same for benefits (mtr 91) and gifts (mtr 58).
-# Rows 46, 48 and 50 have $1 and keep main's amount.
+# Rows 45-46: the same for benefits (mtr 91).
+# Row 46 has $1 and keeps main's amount.
 45,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,0,0,0,2,91,0,0,0,0,0
 46,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,1,0,0,0,0,2,91,0,0,0,0,0
 # Rows 51-53: gifts of exactly 20% of income, and a cent either side.
@@ -51,21 +51,13 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 51,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,3999.99,0,6000,2,58,0,0,0,0,0
 52,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000,0,6000,2,58,0,0,0,0,0
 53,1978,25,1,40,0,0,0,20000,0,0,0,0,0,0,0,0,4000.01,0,6000,2,58,0,0,0,0,0
-# Rows 61-65: TAXSIM counts half of the self-employment tax as income
+# Rows 61-62: TAXSIM counts half of the self-employment tax as income
 # in federal years before 1990, which never deducted it. The
 # correction makes up for it first. Rows 61 and 62 match row 3.
-# Row 63: 20500 - 8300 = 12200, tax = 150 + .04*7200 = 438.
-# Row 64: .5*.093*2260.44 = 105.11. AGI = 20500, tax = 438.
-# Row 65 deducts it under 2025 law: 28394.89 - 18300 = 10094.89,
-# at 4.4%.
 61,1978,25,1,40,0,0,0,0,0,20000,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 62,1977,25,1,40,0,0,0,17739.56,0,2260.44,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
-# 66: the law of 1981 doesn't use the federal two-earner deduction
-# (2000) of 1984. Rows 67-69 stay as they were. 67: property gifts over
-# 20% of income, hidden by the federal standard deduction. 68: mortgage
-# interest above income, with the 1979 minimum tax. 69: a dependent.
-# 70: early unemployment law remains unresolved. Keep the federal
-# share and the old interest treatment. 150 + .04*(20650 - 8300 - 5000) = 444.
+# 67: property gifts over
+# 20% of income, hidden by the federal standard deduction.
 67,1978,25,1,40,0,0,0,7000,0,0,0,0,0,0,0,0,0,7000,0,2,0,0,0,0,0,0
 # 71-72: 150 + .04*(12000-5000) = 430, one earner.
 71,1978,25,2,40,40,0,0,0,0,20000,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0

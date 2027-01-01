@@ -53,10 +53,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 36,1984,49,5,45,0,1,10,0,0,0,0,200000,2,0,0,0,0
 # Control: no minimum tax for 1983, when it began on April 1.
 41,1983,49,1,45,0,0,0,0,0,0,30000,100000,2,0,0,0,0
-# Row 135 under option 88, federal 2010 with state 2009, federal 2009 with
-# state 2010, federal 1983 with state 1984, and federal 1978 (add-on tax
-# of 15% x (104800 - (S - 3200))) with state 1984. State tax S
-# exceeds the zero bracket, so S = .0375 x 108000 / 1.0375 = 3903.61.
+# Row 135 under option 88.
 43,2009,49,2,45,45,0,0,500000,0,0,480000,0,2,88,1,51,2
 # Option 21 leaves the state law year alone through 2025. Rows 71, 72, 73
 # and 74 are 1986 returns with federal AMT income of 94000 + 306000. The
@@ -67,7 +64,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,mortgage,proptax,ltcg
 72,1986,49,1,45,0,0,0,0,-110000,0,1700,510000,2,21,2010,51,1
 73,1986,49,1,45,0,0,0,0,-110000,0,1700,510000,2,21,2010,51,2
 74,1986,49,1,45,0,0,0,0,-110000,0,1700,510000,2,0,0,0,0
-# Row 35 with option 21. Row 78 has federal 2010 and state 2009.
+# Row 35 with option 21.
 75,2009,49,2,45,45,0,0,500000,0,0,480000,0,2,21,2010,0,0
 # 2010, forced federal election. Total = 51331.25 + (12395 - 1000) = 62726.25.
 92,2010,49,1,45,0,0,0,210000,0,0,100000,0,2,21,2009,51,1

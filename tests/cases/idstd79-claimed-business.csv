@@ -5,5 +5,5 @@ taxsimid,year,state,mstat,page,pbusinc,intrec,idtl,opt1,opt1v
 3,1992,13,8,19,3600,20000,2,0,0
 # Through 1989 nothing came off: 2800 and 2800.
 5,1989,13,8,19,2800,20000,2,0,0
-# Idaho 2025 beside 1987: 9000 x (1 - .9235 x .0765) + 450 = 8814.17.
+# Idaho 2025: 9000 x (1 - .9235 x .0765) + 450 = 8814.17.
 7,2025,13,8,19,9000,20000,2,0,0

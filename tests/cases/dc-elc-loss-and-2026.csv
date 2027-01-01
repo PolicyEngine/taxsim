@@ -1,5 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,mortgage,childcare,idtl,opt1,opt1v
-# 5-10: D.C.'s announced limits for 2026.
 # 11-13: a separate return with a business loss keeps the older test, because the input doesn't say whether the business files a D-30.
 11,2025,9,6,35,0,1,2,0,118000,-14000,0,3000,2,0,0
 12,2025,9,6,35,0,1,2,0,119400,-14000,0,3000,2,0,0

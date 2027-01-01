@@ -3,8 +3,6 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,intrec,nonprop,rentpaid,idtl,opt
 1,2017,12,8,20,0,0,800,3000,800,0,2,0,0
 # 800.496 rounds directly to $800 on the worksheet. Tax on 3000.496 is 52.82.
 5,2018,12,8,20,0,0,0,3000,800.496,0,2,88,1
-# Hawaii 2010 beside federal 2024: 4000 less the cap of 2000, at 1.4%.
-# 28.00, first and also after another return's wages.
 7,2000,12,1,20,0,0,30000,0,0,0,2,0,0
 # 1987: a fellowship of 3000 is earned. 272.50 on 6000 less 1000.
 9,1987,12,8,20,0,0,0,3000,3000,0,2,0,0

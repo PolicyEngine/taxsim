@@ -26,8 +26,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,dividends,pensions,p
 8,1993,4,1,40,0,0,0,33000,0,0,0,1000.01,0,2,51,1
 9,1993,4,1,40,0,0,0,33000,0,0,0,1001,0,2,51,1
 # 10: A dependent. 1080 + .07*(36500 - 25000) - 20 = 1865.
-# 11-12: Shift state law to 1997, then force federal standard in
-# 1997. Both use row 1's state calculation.
+# 12: 1997, as row 1's state calculation.
 10,1989,4,8,40,0,0,0,37500,0,0,0,1000,0,2,0,0
 12,1997,4,1,40,0,0,0,33000,0,0,0,1950,0,2,51,1
 # 13-15: Items under $1,000 change nothing: 1550 on all three (Act 124 of

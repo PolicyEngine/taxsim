@@ -16,8 +16,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,gssi,pensions,mortgage,idtl
 # 11-12: itemizers and a couple with pensions from 62.
 11,2021,11,2,45,45,0,0,120000,0,0,40000,2,27,1,0,0
 12,2023,11,2,66,64,0,0,20000,20000,70000,0,2,27,1,0,0
-# 13-14: Georgia 2021 beside federal 2019: this return's own tax
-# limits the refund. 15: option 30 selects 27 at 1.
+# 15: option 30 selects 27 at 1.
 15,2020,11,1,40,0,0,0,50000,0,0,0,2,30,1,0,0
 # 16-18: by default the refunds stay in 2022, 2023 and 2025.
 16,2022,11,1,40,0,0,0,50000,0,0,0,2,0,0,0,0

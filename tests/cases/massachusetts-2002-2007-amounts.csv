@@ -112,7 +112,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,stcg,mtr,idtl,opt1,opt1v,ui
 98,2007,22,8,20,0,0,0,30025,0,85,2,88,1,0,0,0,0
 99,2007,22,1,40,0,0,0,0,20000,85,2,0,0,0,0,0,0
 100,2007,22,1,40,0,0,0,0,20000,85,2,88,1,0,0,0,0
-# Row 109 has 1000 of unemployment pay: 12% of (27206.25 - 7375) = 2379.75, the same as the 2007 return in row 110.
+# Row 110 has 1000 of unemployment pay: 12% of (27206.25 - 7375) = 2379.75.
 110,2007,22,1,40,0,1,17,0,26206.25,85,2,0,0,1000,0,0,0
 # Section 3(B)(a): the 3600 for a dependent under 12 comes off all income taxed at 5.3%, unemployment pay and rental income too.
 # Row 111 is 5.3% of (22000 - 3600 - 7600) = 572.40, under 10% of (22000 - 15200) = 680. Row 113 is 5.3% of (30000 - 3600 - 6950) = 1030.85.

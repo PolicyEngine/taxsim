@@ -4,8 +4,8 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,intrec,mortgage,mtr,id
 1,1977,13,6,40,0,0,0,0,3543.92,3543.92,0,14,2,0,0,0,0
 # The same for wages.
 2,1977,13,6,40,0,0,0,0,3543.92,3543.92,0,11,2,0,0,0,0
-# Idaho law of 1977 with another federal year keeps the older result: 954.93 (939.93 by law),
+# Idaho law of 1977 with another federal year keeps the older result: 944.93 (939.93 by law),
 # because TAXSIM drops the expenses of 1972 to 1976 there.
 3,1973,13,6,80,0,0,0,0,19165.70,0,3000,0,2,79,4,51,1
-# 976.71 (961.71 by law): the exemptions of 1989 are the federal ones.
+# 966.71 (961.71 by law): the exemptions of 1989 are the federal ones.
 4,1989,13,6,40,3,8,8,16,26489.50,0,8000,0,2,79,-12,51,1

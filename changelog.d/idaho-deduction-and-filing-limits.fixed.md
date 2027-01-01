@@ -1,0 +1,1 @@
+Idaho now lets federal itemizers use the standard deduction in 1987 and 1989–92, corrects separate filers’ deductions and applies the 1993–2007 dependent limit before age relief. It removes the $10 building fund tax in 1977, corrects filing limits through 1995 and reduces grocery refunds for households below the filing limit through 1996.

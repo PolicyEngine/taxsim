@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v
+# 72 P.S. 7301(c.2): no forgiveness for a dependent, even on a step.
+# 1250, 2250 and 2500 times .0307 give 38.3750, 69.0750 and 76.7500.
+# Row 4 also owes 38.3750. Row 5 qualifies for full forgiveness:
+# 6500 x .0307 - 199.5500 = 0.0000.
+1,2025,39,8,20,0,0,1250,2,0,0
+2,2025,39,8,20,0,0,2250,2,0,0
+3,2025,39,8,20,0,0,2500,2,0,0
+4,2024,39,8,20,2,5,1250,2,0,0
+5,2025,39,1,20,0,0,6500,2,0,0
+6,2025,39,8,20,0,0,2250,2,88,1
+# 1977: 1250 x .02 = 25.0000. Option 79 uses 1997 law on row 8:
+# 1250 x .028 = 35.0000. Neither gets the old allowance.
+7,1977,39,8,20,0,0,1250,2,0,0
+8,1998,39,8,20,1,5,1250,2,79,-1

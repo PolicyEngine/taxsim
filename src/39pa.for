@@ -189,6 +189,9 @@ c Before 2008 the steps test whole cents, without the $.001 mill.
       endif                                                                     
       porate=min(1.d0,.1d0*steps)
       perc=statax*(1.d0-porate)
+c 72 P.S. 7301(c.2) excludes dependents. The input cannot show
+c whether the parents qualify for the PA-40 exception.
+      if(d(105).gt.0d0) perc=0d0
 
 c Section 1603-W(a) requires a federal credit (2441 line 11).
 c Schedule DC, Section III uses line 9a for the amount even

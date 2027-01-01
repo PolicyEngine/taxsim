@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,intrec,stcg,ltcg,idtl,opt1,opt1v
+# Schedule D has short and long-term gains on lines 7 and 15, each in
+# whole dollars. Row 1: 11949 + 1 + 1 = 11951 is over the 2025 limit
+# of 11950. Row 2: 10999 + 1 + 1 = 11001 is over the 2023 limit of
+# 11000. Row 3: 11000 + 0 + 0 isn't, and the income is 29000:
+# 6604 - .2106 * (29025 - 21560) = 5032.
+1,2025,0,2,35,35,2,5,5,20000,0,11949,.6,.6,2,88,1
+2,2023,0,1,35,0,2,5,5,18000,0,10999,.6,.6,2,88,1
+3,2023,0,1,35,0,2,5,5,18000,0,10999.51,.49,.49,2,88,1
+# 1996-2001: the limit on income leaves out a capital loss. Losses of
+# 2 and 2 come off and go back on, so 20000 is looked up.
+# 1996: 3556 - .2106 * (20025 - 11610) = 1784.
+# 2001: 4008 - .2106 * (20025 - 13090) = 2547.
+4,1996,0,1,35,0,2,5,5,19500,500,0,-1.6,-1.6,2,88,1
+5,2001,0,1,35,0,2,5,5,19500,500,0,-1.6,-1.6,2,88,1
+# Maryland pays 45% of the federal credit and has no other test of
+# investment income. 11000.25 is 11000 on the form, 11950.25 is 11950.
+# 2023: .45 * 5032 = 2264.40. 2025: .45 * 5757 = 2590.65.
+6,2023,21,1,35,0,2,5,5,18000,0,11000.25,0,0,2,88,1
+7,2025,21,1,35,0,2,5,5,18000,0,11950.25,0,0,2,88,1
+# One dollar over.
+8,2023,21,1,35,0,2,5,5,18000,0,11000.5,0,0,2,88,1
+# Without option 88 the limit is tested in cents.
+9,2023,21,1,35,0,2,5,5,18000,0,11000.25,0,0,2,0,0

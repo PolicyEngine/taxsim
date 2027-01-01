@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,nonprop,idtl
+# Form 40 line 16 counts taxable fellowships as earned income.
+# 5141 + 8000 + 400 = 13541 exceeds 13141. No tax or fund payment.
+1,2023,13,8,19,0,0,5141,0,8000,2
+# 13141 + 350 capped at 12550. 591 * .01 + 10 - 50 = -34.09.
+2,2021,13,8,19,0,0,5141,0,8000,2
+# 5141 + 4289 + 350 = 9780. 52026 - 9780 = 42246.
+# 42246 * .06925 - 1541 * .1725 + 10 = 2669.71.
+3,2019,13,8,19,0,0,5141,42596,4289,2
+# 13141 + 450 = 13591 in both years. No tax or fund payment.
+4,2024,13,8,19,0,0,5141,0,8000,2
+5,2025,13,8,19,0,0,5141,0,8000,2
+# Wages alone give 13141 + 400 = 13541. No tax.
+6,2023,13,8,19,0,0,13141,0,0,2
+# An adjustment leaves 5141 + 400 = 5541 against 4341. No tax.
+7,2023,13,8,19,0,0,5141,0,-800,2

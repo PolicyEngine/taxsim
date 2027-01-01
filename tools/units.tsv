@@ -244,6 +244,7 @@ mstax22	25ms.for
 mstax77	25ms.for
 moalloc	26mo.for
 mosplit	26mo.for
+stdmo	26mo.for
 motax	26mo.for
 motax22	26mo.for
 motax77	26mo.for
@@ -568,6 +569,7 @@ wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
+fedlines	misc.for
 rndup	misc.for
 rndhi	misc.for
 bandtop	misc.for

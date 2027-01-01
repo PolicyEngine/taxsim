@@ -1,11 +1,11 @@
 taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,childcare,idtl,opt1,opt1v
 # 2025 D-40 and Schedule ELC, separate return. Add back 130000.90
 # less 12000, rounded to 118001. Subtract the 15000 deduction.
-# -13000.50 rounds to -13001. At 90000 the credit is min(3000,
+# 117000 - 130001 = -13001. At 90000 the credit is min(3000,
 # 2 * 1200). Tax is 3500 + .085 * 30000.40 - 2400 = 3650.03.
 1,2025,9,6,35,2,2,3,117000.40,-130000.90,3000,2,0,0
-# One cent less still qualifies. One cent more gives -13000,
-# hence 90001, no credit and 6050.03. The rate jumps on row 1.
+# A cent either way still gives wages of 117000. Both keep
+# the credit and row 1 stays at the ordinary 8.5% rate.
 2,2025,9,6,35,2,2,3,117000.39,-130000.90,3000,2,0,0
 3,2025,9,6,35,2,2,3,117000.41,-130000.90,3000,2,0,0
 # Option 88 uses the same D-40 lines and gives 3650.03.

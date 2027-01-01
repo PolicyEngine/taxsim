@@ -12,8 +12,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,nonprop,mortgage,opt1,opt
 # 2002 dependent, negative adjustment leaves wages intact.
 # min(4700, max(750, 2000 + 250)) = 2250.0000.
 6,2025,28,8,20,0,0,2000,8000,-100,0,79,-23,0,0,2
-# 1995 separate, 6550 / 2 + 750 = 4025.0000, or 0.0000
-# if spouse itemizes. Single itemizer keeps max(2000,3900).
+# 1995 separate, 6550 / 2 + 750 = 4025.0000, also if the
+# spouse itemizes. Single itemizer keeps max(2000,3900).
 7,2017,28,6,65,0,0,30000,0,0,0,79,-22,51,1,2
 8,2017,28,6,65,0,0,30000,0,0,2000,79,-22,51,2,2
 9,2017,28,1,64,0,0,30000,0,0,2000,79,-22,51,2,2

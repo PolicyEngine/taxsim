@@ -810,6 +810,9 @@ c earnings are far over the basic deduction.
       half=0d0
       if(law.ge.1990.and..9235d0*semp.ge.400d0)
      &   half=.5d0*.153d0*.9235d0*semp
+c P.L. 111-312 and 112-96: 59.6% of 10.4% and half of 2.9%.
+      if((law.eq.2011.or.law.eq.2012).and.half.gt.0d0)
+     &   half=(.596d0*.104d0+.5d0*.029d0)*.9235d0*semp
       idearned=max(0d0,d(11)+semp+max(0d0,d(21))-half)
       end
 

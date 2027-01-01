@@ -500,10 +500,12 @@ c   Alternative computation of tax (for capital gains)
       garb2=0.
 c 1981 Schedule D lines 29-35. Assume all sales after June 9.
 c Keep the unreduced schedule tax for Form 4726 line 26.
-      if(lawyr.eq.1981.and.cgnet.gt.0.d0) then
-         cg1 = max(0.d0,taxy-.4d0*cgnet)
+c A distribution is a long-term gain here, too, after losses.
+      cgsale=cgnet+max(0d0,min(d(18),d(18)+d(70)+min(0d0,d(68))))
+      if(lawyr.eq.1981.and.cgsale.gt.0.d0) then
+         cg1 = max(0.d0,taxy-.4d0*cgsale)
          call tax79(cg1,sepret,nfile,garb,cgtx1)
-         cgtx2 = .2d0*cgnet
+         cgtx2 = .2d0*cgsale
          acgtax = .9875d0*cgtx1+cgtx2
       endif
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part

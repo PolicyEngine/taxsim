@@ -112,8 +112,6 @@ c xmp and earmax need updating for 2024
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
       logical roundsc,overcent,scform,sclose,nodiv
-      logical screplay
-      common/screbate/screplay
       common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
@@ -455,8 +453,8 @@ c the form. Round straight from income without the dividend.
         scform=.false.
         sclose=.false.
         scgap=0d0
-c Preserve the 2022 rebate estimate on its separate 2021 pass.
-        if(in(law,2009,2021).and.law.ne.2014.and..not.screplay) then
+c Use the same printed tax when replaying 2021 for the 2022 rebate.
+        if(in(law,2009,2021).and.law.ne.2014) then
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.

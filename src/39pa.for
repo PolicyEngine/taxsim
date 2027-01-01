@@ -52,10 +52,9 @@ c PA allows a full pension income exclusion
 c PA-40 line 4, 61 Pa. Code 121.15(d). Net by owner first.
        if(law.ge.2021) then
 c Federal Schedule E includes scorp from 1987 unless replaced
-c by option 86. Option 49 can omit scorp from Schedule E.
+c by option 86.
           scorp=0d0
-          if(int(extnd(49)).ne.213.and.
-     &       (d(101).lt.1987d0.or.extnd(86).le.0d0)) then
+          if(d(101).lt.1987d0.or.extnd(86).le.0d0) then
              scorp=d(213)
              if(d(101).ge.1987d0) proper=proper-scorp
           endif

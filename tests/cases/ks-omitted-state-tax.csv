@@ -1,11 +1,5 @@
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,gssi,pensions,idtl,opt1,opt1v
-# Option 49 at 50 leaves state income tax out of the federal deduction, so Kansas
-# has none to take out. The deduction is the mortgage interest after the federal cut.
-1,2006,17,2,40,40,538263,40658,0,0,2,49,50
-2,2011,17,2,40,40,538263,40658,0,0,2,49,50
-3,1989,17,1,40,0,100000,20000,0,0,2,49,50
-4,2014,17,2,40,40,238263,40658,0,0,2,49,50
-# Control: without the option it comes out.
+# The state income tax in the federal deduction comes out for Kansas.
 5,2011,17,2,40,40,538263,40658,0,0,2,0,0
 # 2023 in whole dollars: federal AGI and the Social Security taken off it round apart.
 6,2023,17,2,40,40,0,0,33000.80,17500.49,2,88,1

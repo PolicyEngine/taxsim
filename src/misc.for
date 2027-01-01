@@ -738,7 +738,7 @@ c Federal EIC uses nominal dollars even with a projected state.
       dimension d(255),c(255),v(255)
       double precision lines(23),seline,w(6)
       common/himaxc/himax(1960:2026)
-      logical eic
+      logical eic,in
       whole(x)=anint(rndup(x*f))/f
       v=d
       lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
@@ -770,8 +770,11 @@ c Worksheet B uses the same profits and deduction as Form 1040.
          profits=sum([(whole(w(k)),k=1,6)])
          raw=.5d0*c(175)
          if(iyr.eq.2011.or.iyr.eq.2012) raw=c(214)
+c There was no such deduction before 1990.
+         if(iyr.lt.1990) raw=0d0
          ded=whole(raw+firstse+secondse)
-         if(iyr.le.2012.and.(iyr.ge.2011.or.extnd(87).le.0d0)) then
+         if(in(iyr,1990,2012).and.
+     &      (iyr.ge.2011.or.extnd(87).le.0d0)) then
 c Short Schedule SE for earnings below the wage base.
             ded=0d0
             do k=1,6,3

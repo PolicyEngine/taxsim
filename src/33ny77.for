@@ -1854,7 +1854,8 @@ c IT-201 line 19a includes UI, gift and Form 461 adjustments.
             off=agimill(int(d(101)))
             base=fagibase(d,c,1d0)
             benefit=c(79)+(base-(c(2)-off))
-            call formlines(d,c,base,benefit,off,1d0,adj,ein,.true.)
+            call formlines(d,c,base,benefit,off,1d0,adj,ein,
+     &                     .true.,.true.)
             if(law.eq.2020.and.d(101).eq.2020d0) then
                adj=adj+anint(rndup(d(82)))-anint(rndup(c(78)))
      &            +anint(rndup(c(235)))

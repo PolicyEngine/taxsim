@@ -1,0 +1,1 @@
+With option 88 (also enabled by option 30), federal child care credits from 1987, child tax credits from 1998 and personal exemption phaseouts in 1991–2009 and 2013–2017 now use whole-dollar income lines. Cents near a step could reduce a family's credit or exemption too soon or too late. State taxes tied to those amounts can also change.

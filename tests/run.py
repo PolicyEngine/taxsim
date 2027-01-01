@@ -960,7 +960,9 @@ def check_la_or_actc_ia(exe, case, results):
 
     for tid, fields in {
         1: dict(v32=103602.07), 2: dict(v32=103602.10, srate=1.65),
-        3: dict(v32=103602.07), 5: dict(v32=103720.80), 6: dict(v32=103727.58),
+        # ID 6 keeps the $1,500 credit at $120,000 on Form 1040.
+        # Schedule E adds 13.59% of $300 to $103,680.01.
+        3: dict(v32=103602.07), 5: dict(v32=103720.80), 6: dict(v32=103720.78),
         15: dict(srate=1.65), 16: dict(srate=-2.76),
         60: dict(v22=450, actc=0), 61: dict(v22=750, actc=0), 62: dict(v22=750, actc=0),
         63: dict(v25=1068, actc=921), 64: dict(v25=1170, actc=819),

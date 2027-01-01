@@ -205,7 +205,7 @@ c Use the whole-dollar lines of the federal worksheet here, too.
             fagi=cleanfagi(d,c)
             off=agimill(int(d(101)))
             ss=c(79)+(fagi-(c(2)-off))
-            call formlines(d,c,fagi,ss,off,1d0,agi,ein,.true.)
+            call formlines(d,c,fagi,ss,off,1d0,agi,ein,.true.,.true.)
          endif
          call eictable(law,nkids,m,ein,agi,eicmd19,eicpo)
          return

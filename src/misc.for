@@ -728,17 +728,18 @@ c The caller supplies AGI and taxable benefits without the mill.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       call formlines(d,c,fagi,ss,divoff,stflate(d),fedlines,
-     &               unused,.false.)
+     &               unused,.false.,.false.)
       end
 
-c Federal EIC uses nominal dollars even with a projected state.
-      subroutine formlines(d,c,fagi,ss,divoff,f,total,ein,eic)
+c Federal worksheets use nominal dollars even with a projected
+c state. The EIC worksheets add losses back in eiclosses.
+      subroutine formlines(d,c,fagi,ss,divoff,f,total,ein,fed,eic)
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255),v(255)
       double precision lines(23),seline,w(6)
       common/himaxc/himax(1960:2026)
-      logical eic,in
+      logical fed,eic,in
       whole(x)=anint(rndup(x*f))/f
       v=d
       lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
@@ -752,7 +753,7 @@ c adds back comes from them too. The limit is in the federal year's
 c dollars, d in those of the last law year.
       iyr=int(d(101))
       w=lines(13:18)
-      if(.not.eic) call cprofits(d,w)
+      if(.not.fed) call cprofits(d,w)
       lines(13:18)=w/f
       if(iyr.ge.2021) lines(20)=max(0d0,eblf(iyr,d)/f
      &   -sum([(whole(lines(k)),k=13,19)]))
@@ -765,7 +766,7 @@ c Option 87 replaces the tax through 2023; law24 deducts its own.
          firstse=seline(iyr,f*c(209),f*v(85),w(1),w(2),w(3))/f
          secondse=seline(iyr,f*c(210),f*v(86),w(4),w(5),w(6))/f
       endif
-      if(eic) then
+      if(eic.or.(fed.and.iyr.ge.1990)) then
 c Worksheet B uses the same profits and deduction as Form 1040.
          profits=sum([(whole(w(k)),k=1,6)])
          raw=.5d0*c(175)
@@ -1250,7 +1251,7 @@ c Worksheets A and B use these lines for both limits and bands.
             off=agimill(law)
             fagi=fagibase(d,c,flate)
             ss=c(79)+(fagi-(c(2)-off))
-            call formlines(d,c,fagi,ss,off,1d0,adj,ein,.true.)
+            call formlines(d,c,fagi,ss,off,1d0,adj,ein,.true.,.true.)
             call eiclosses(d,c,adj)
          else
             call dolsum(d,c,law,etol,atol)

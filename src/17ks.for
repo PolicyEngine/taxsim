@@ -280,7 +280,8 @@ c the gifts without the Kansas percentage reduction.
         endif                                                                   
       endif                                                                     
       if(law.ge.2021) then                                                      
-        edical = max(0.d0,d(47)+d(48)+d(49)-.075*ag)                   
+c Kansas Schedule A, line 2: federal AGI, not Kansas's.
+        edical = max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
         own=d(51)+d(54)+d(56)
         xitded = edical + own+c(23)
         if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
@@ -434,7 +435,7 @@ c K-40 line 7. Round each Schedule S entry before adding it.
                taxed=taxed+wdollar(seded,d)-wdollar(sched,d)
      &              -wdollar(business-sched,d)
             endif
-            taxed=taxed-ksded(d,c,law,stded,aifit(law),taxed)
+            taxed=taxed-ksded(d,c,law,stded,aifit(law),fedinc)
      &                 -exemp
          endif
          if(taxed.le.limit) statax=0d0
@@ -840,16 +841,16 @@ c changed from 12 points to 4 in 2006 (2006 ch. 205, sec. 13).
 
 c K-40 line 4 for the whole-dollar limit only. Schedule A (or
 c Schedule S through 2017) totals the printed expense lines.
-      double precision function ksded(d,c,law,stded,share,kagi)
+      double precision function ksded(d,c,law,stded,share,fagi)
       implicit double precision(a-h,o-z)
-      double precision kagi,ksitems
+      double precision fagi,ksitems
       dimension d(255),c(255)
       ksded=wdollar(stded,d)
       if(law.le.2020.and.c(26).le.0d0) return
       ksitems=0d0
       if(law.ge.2021) then
          bills=wdollar(sum(d(47:49)),d)
-         flooramt=wdollar(.075d0*max(0d0,kagi),d)
+         flooramt=wdollar(.075d0*max(0d0,wdollar(fagi,d)),d)
          ksitems=max(0d0,bills-flooramt)
       else if(law.ge.2018) then
          ksitems=wdollar(c(20),d)
@@ -921,8 +922,8 @@ c Standard Deduction
 c Itemized Deductions                                                           
 c if you did not itemize your deductions on your federal return,                
 c you must take the stded on your Kansas return(through 2020)                   
-      agix = max(0.0d0,agi)                                                       
-      edical = max(0.d0,d(47)+d(48)+d(49)-.075*agix)                   
+c Kansas Schedule A, line 2: federal AGI, not Kansas's.
+      edical = max(0.d0,d(47)+d(48)+d(49)-.075d0*max(0d0,c(2)))
       own=d(51)+d(54)+d(56)
       xitded = edical + own+c(23)
       if(c(235).gt.0d0) xitded=max(0d0,xitded-c(235))
@@ -958,7 +959,7 @@ c Keep the continuous tax base. Only line 7 tests whole dollars.
                ssline=c(79)+(fedinc-(c(2)-agimill(int(d(101)))))
                taxed=taxed-wdollar(ssline,d)
             endif
-            taxed=taxed-ksded(d,c,law,stded,1d0,taxed)-exemp
+            taxed=taxed-ksded(d,c,law,stded,1d0,fedinc)-exemp
          endif
          if(taxed.le.2500d0*txp) statax=0d0
       elseif(law.ge.2024) then 

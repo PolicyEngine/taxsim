@@ -443,6 +443,8 @@ c The federal exemptions at Idaho's own amount in 1979 (ch. 255)
 c and 1988 (ch. 373). Under IRC 151 from 1987, age and blindness
 c no longer count as exemptions, nor does a claimed filer.
       exemp = c(83)
+c IRC 151(d)(5) follows Idaho's law year under option 79.
+      if(law.ge.2018) exemp=0d0
       if(dep87) exemp=d(8)*exem(1987)
       if(law.eq.1979.and.in(iyr,1979,1986))
      &   exemp=c(83)*xmp(1979)/max(1000d0,xmp(iyr))
@@ -716,9 +718,8 @@ c Enhanced deduction for seniors
       endif
       deduc=max(xitded,stded)
 
-c Your Idaho exemption amount should be the same as your                        
-c federal exemption amount                                                      
-      exemp = c(83)
+c All years here have zero personal exemptions (IRC 151(d)(5)).
+      exemp=0d0
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 c 2018+ Qualified business income deduction                                     

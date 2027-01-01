@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,idtl,opt1,opt1v,opt2,opt2v
+# 2020 standard: 90000 - 300 - 12400 = 77300. Tax 4617.50 +
+# .22(77300 - 40125) less recovery rebate 450 + .05(300) = 12331.
+# Itemizing saves 22% of mortgage above 12400 but loses $15 rebate.
+# At 12200 items cost 44 + 15 more. At 12500 save 22 - 15.
+# Option 30 overrides 51 in either order. Rows 5 and 6 therefore
+# match rows 4 (12324 itemized) and 3 (12331 standard).
+1,2020,0,1,40,90000,12100,300,2,30,1,0,0
+2,2020,0,1,40,90000,12101,300,2,30,1,0,0
+3,2020,0,1,40,90000,12200,300,2,30,1,0,0
+4,2020,0,1,40,90000,12500,300,2,30,1,0,0
+5,2020,0,1,40,90000,12500,300,2,30,1,51,1
+6,2020,0,1,40,90000,12200,300,2,51,2,30,1
+# At 37%, standard saves .37(12700 - 12410) = 107.30.
+7,2020,0,1,40,700000,12110,300,2,30,1,0,0
+# 2021 standard: 90000 - 12550 - 300 = 77150, tax 4664 +
+# .22(77150 - 40525) = 12721.50. AGI stays 90000.
+8,2021,0,1,40,90000,12350,300,2,30,1,0,0
+# Michigan follows AGI: (89700 - 4750) x .0425 = 3610.375.
+9,2020,23,1,40,90000,12200,300,2,30,1,0,0
+# The $15 rebate advantage offsets .22 x 68.18 but not .22 x
+# 68.19. Both taxes print as 12331.00, with different AGI.
+10,2020,0,1,40,90000,12468.18,300,2,30,1,0,0
+11,2020,0,1,40,90000,12468.19,300,2,30,1,0,0

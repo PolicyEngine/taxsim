@@ -7,7 +7,10 @@ compilation date 2026120313
       parameter(nx=57)
       dimension cccage(1960:last),eicage(1960:last),ctcage(1960:last)
       logical lastrec,isexe,agevars,depvars,iend,dchouse
-      logical qbiout
+      logical qbiout,mecared,forced
+      common/meelect/xfull,xneed,melect,forced
+      dimension basein(255),probe(255),stprobe(25)
+      double precision itemin(255)
       logical cut
       common/linecut/cut
       integer nrow
@@ -27,6 +30,9 @@ cftp  character(len=64) arg
       common/cficachg/foasdi,femtx
 c Preserve the actual trial increment separately from the sum.
       common/mtrstep/fdiff,mtr
+      logical claimedqc,qcbase,qcheld,qcans
+      common/qcheldc/qcheld,qcans
+      common/qcbasec/qcbase
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -37,6 +43,7 @@ c Preserve the actual trial increment separately from the sum.
       common/dindiv/data(255)
       common/data51/d51
       common/xcom/x(55)
+      common/oneage/lone
       double precision csvrow(nx+1)
       double precision childage(43:52),filerage
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -45,7 +52,7 @@ c Preserve the actual trial increment separately from the sum.
       data lastrec,iend/2*.false./
 c A few lost bits can hide a half cent in the CSV. Limit the
 c allowance when large gains and losses cancel in the return.
-      orprint(y)=min(rndup(y),y+2d0*epsilon(y)*abs(y))
+      orprint(y)=min(rndhi(y),y+2d0*epsilon(y)*abs(y))
 c 5 page 9 dep17 13 dividends 17 otherprop 21 ui 25 otheritem
 c 29 pbusinc 33 idtl 37 dep6 41 opt2 45 age2 49 age7 53 psemp
 
@@ -76,7 +83,7 @@ c2     continue
       if(isexe) then
          call begin(line,list,nuse,nx,vars,dnames)
 c Use the parsed CSV header for the whole run, including rows with
-c explicit zeros. HTTP GET leaves dnames blank and depvars false.
+c explicit zeros. HTTP GET names only the counts of dependents.
          has6  = any(dnames(:nuse).eq.'dep6')
          has13 = any(dnames(:nuse).eq.'dep13')
          has17 = any(dnames(:nuse).eq.'dep17')
@@ -153,6 +160,15 @@ c Head of Household is determined way below.
          write(*,*) 'Bad mstat',x(4),"x=",x
          stop 4
       endif
+c If a joint return gives one age, both spouses count as that old.
+c The couple's pension stays with the spouse whose age is given.
+      lone=0
+      if(x(4).eq.2) then
+         if(x(5).gt.0.and.x(6).le.0) lone=1
+         if(x(6).gt.0.and.x(5).le.0) lone=2
+         if(x(5).le.0) x(5)=x(6)
+         if(x(6).le.0) x(6)=x(5)
+      endif
       data(9) = 0.
       if(x(5).ge.65) data(9) = 1.d0
       if(x(6).ge.65) data(9) = data(9) + 1.d0
@@ -216,8 +232,8 @@ c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          childage=x(43:52)
 c IRC 152(c)(3) from 2009: younger than either joint filer.
-c Skip the test if either required age is missing (d(206) may
-c already contain a default for the spouse).
+c Skip the test if either required age is missing. On a joint return
+c with one age the other was filled in above.
          if(lawyr.ge.2009.and.x(5).gt.0.and.
      &      (x(4).ne.2.or.x(6).gt.0)) then
             filerage=x(5)
@@ -247,6 +263,8 @@ c drf april 2024
          data(207) = x(8)
          data(208) = x(9)
          data(203) = x(10) 
+c Without dep18 the next wider count is depx, as in numlt.
+         if(.not.has18) data(203) = data(8)
          data(209) = data(8)-data(203)
          data(210) = x(37)
       else
@@ -262,6 +280,8 @@ c         data(210)=x(37)
 c drf nov 2025
           data(210)=0
 c Only age1 through age10 have slots, even when depx is larger.
+c Clear them first, or a larger family's children stay for later rows.
+          data(243:252)=0d0
           do ii=43,42+int(min(data(8),10d0))
              data(200+ii)=10
           enddo
@@ -291,7 +311,14 @@ c uncomment this for production, include for mrh testing
       mrh=0
 c set up for comparison to PSL or TaxAct
       if(int(extnd(30)).ge.1) then 
-         extnd(51)=3d0
+c In 2020 Form 1040 line 10b lowers AGI only on the standard
+c return. Option 30 overrides option 51 to compare both taxes.
+c In 2021 law87 already counts line 12b with the standard amount.
+         if(lawyr.eq.2020.and.data(58).gt.0d0) then
+            extnd(51)=0d0
+         else
+            extnd(51)=3d0
+         endif
          extnd(53)=3d0
          extnd(54)=0
          extnd(88)=1d0
@@ -334,6 +361,8 @@ c      do 111 i=1,31
 c        ficavars(i)=0.
 c111   continue
       ficavars=0
+c The return before this one ended on a marginal pass. Start afresh.
+      fdiff=0d0
       call sstax(data,comnew,lawyr)
       call nlaw(data,lawyr)
       call sstax(data,comnew,lawyr)
@@ -377,7 +406,11 @@ c Option 30 leaves only the base pass.
          data(159) = dat159
          data(6) = istate
          fdiff = 0.d0
-         call tcalc (data,lawyr)
+         if(istate.eq.20) basein=data
+         call arcalc(data,lawyr)
+c Marginal passes keep this answer (see claimedqc).
+         qcheld=.false.
+         qcbase=claimedqc(data,comnew,1d0)
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)
@@ -434,7 +467,7 @@ c Apply the same income floors as on the base return, after
 c updating wages. Expenses do not raise household income.
             data(159) = hhincome(data)
 
-            call tcalc(data,lawyr)
+            call arcalc(data,lawyr)
             if(data(100).lt.-1) then
                write(*,*) 'isgn=',isgn, ' data='
                write(*,'(21(10f12.3/)//)') (data(i),i=1,220)
@@ -453,8 +486,44 @@ c d holds the base pass. Compare unrounded payroll components.
      &              /fdiff
             endif
             if(isgn.eq.npass.and.fdiff.ne.0d0) then
-               frate =100.d0*(fnew - fold)/fdiff
-               srate =100.d0*(snew - sold)/fdiff
+               fbase=fold
+               sbase=sold
+c A change of election uses a payment in cents. Reprice only
+c the itemizing endpoint with its own Schedule A payment, even
+c when it is the base return. Leave the reported taxes alone.
+               if(mecared(data,lawyr).and.extnd(91).le.0d0.and.
+     &            d(26).ne.comnew(26).and.
+     &            max(d(215),comnew(215)).gt.0d0) then
+                  probe=comnew
+                  stprobe=s
+                  step=fdiff
+                  itemin=data
+                  if(d(26).gt.0d0) then
+                     itemin=basein
+                     fdiff=0d0
+                  endif
+                  itemin(4)=-1d0
+                  pay=max(d(215),probe(215))
+                  itemin(50)=anint(100d0*pay+1d-6)/100d0
+c Preserve the election found by mechoice. Feedback from the
+c care credit can put the unrounded tax just below half a cent.
+                  melect=1
+                  call nlaw(itemin,lawyr)
+                  melect=0
+                  call statax(itemin,lawyr+int(extnd(79)),comnew)
+                  if(d(26).gt.0d0) then
+                     fbase=comnew(1)
+                     if(.not.qbiout) sbase=comnew(74)
+                  else
+                     fnew=comnew(1)
+                     if(.not.qbiout) snew=comnew(74)
+                  endif
+                  fdiff=step
+                  comnew=probe
+                  s=stprobe
+               endif
+               frate =100.d0*(fnew - fbase)/fdiff
+               srate =100.d0*(snew - sbase)/fdiff
             endif
             ftan  = comnew(72)
          endif
@@ -479,9 +548,24 @@ c Subtracting two nearly equal taxes loses digits in the rate.
                  srate=sign(abs(srate)+min(1d-6,
      &              400d0*tol/abs(fdiff)),srate)
               endif
-              sold=rndup(sold)
-              t(13)=rndup(t(13))
-              d(24)=rndup(d(24))
+              sold=rndhi(sold)
+              t(13)=rndhi(t(13))
+              d(24)=rndhi(d(24))
+           endif
+c Preserve half-cent ties exposed by removing the dividend
+c marker. Only adjust display values after both tax passes.
+           lawst=lawyr+int(extnd(79))
+           if(agimill(lawyr).gt.0d0.and..not.qbiout.and.
+     &        ((istate.eq.19.and.(lawst.lt.2003.or.
+     &          (lawst.gt.2008.and.lawst.le.2021).or.
+     &          lawst.ge.2025)).or.
+     &         (istate.eq.33.and.lawst.ge.1983.and.
+     &          (lawst.lt.2022.or.data(105).le.0d0)).or.
+     &         (istate.eq.34.and.lawst.ge.1989.and.
+     &          lawst.le.2015))) then
+              t(7)=orprint(t(7))
+              t(13)=orprint(t(13))
+              if(sold.gt.0d0) sold=rndup(sold)
            endif
            call out
      &   (mtr,idtl,x,size(x),fold,sold,fica,frate,srate,ficar,data)
@@ -497,6 +581,8 @@ c           return
       endif
       if(lastrec) goto 999
       if(idtl.eq.5) goto 999
+c A web request holds one return.
+      if(isexe.and.list(1).le.0) goto 999
       goto 100
 998   continue
       if(nrec.gt.0) then

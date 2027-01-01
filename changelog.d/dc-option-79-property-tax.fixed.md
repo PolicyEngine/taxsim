@@ -1,0 +1,1 @@
+With option 79 pairing D.C. law from 1982 through 2017 with federal law from 2018, itemizers could lose property tax deductions and pay too much D.C. tax when the federal limit applied. D.C. now counts property tax first within the limit, as it already did for 2004 and 2007.

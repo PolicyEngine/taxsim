@@ -1,0 +1,30 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
+# Article 81 sec. 281(a-1). Two age exemptions plus two
+# personal exemptions. 7990 - 3200 - 3670 = 1120. Tax 23.60.
+1,1986,21,2,66,66,7990,3670,0,2,85,0,0
+# Forced federal standard. Maryland compares 13% of 3500
+# (455) with items up to 2480. At the floor 2245 is taxable,
+# tax 59.80. One dollar more interest saves four cents.
+2,1986,21,1,35,0,3500,454,0,2,56,51,1
+3,1986,21,1,35,0,3500,454.99,0,2,56,51,1
+4,1986,21,1,35,0,3500,455,0,2,56,51,1
+5,1986,21,1,35,0,3500,455.01,0,2,56,51,1
+6,1986,21,1,35,0,3500,456,0,2,56,51,1
+# At the ceiling 3500 - 2480 - 800 = 220, tax 4.40.
+# The last dollar saves two cents, the next saves nothing.
+7,1986,21,1,35,0,3500,2479,0,2,56,51,1
+8,1986,21,1,35,0,3500,2479.99,0,2,56,51,1
+9,1986,21,1,35,0,3500,2480,0,2,56,51,1
+10,1986,21,1,35,0,3500,2480.01,0,2,56,51,1
+11,1986,21,1,35,0,3500,2481,0,2,56,51,1
+# Across the federal gift threshold the Maryland cap stays
+# 2480. Tax is 2% of 379.99 to 380.01, or 7.60.
+13,1986,21,1,35,0,3659.99,2400,100,2,85,51,3
+14,1986,21,1,35,0,3660.01,2400,100,2,85,51,3
+# Same cap. 90 + 5% of (7120 - 2480 - 800 - 3000) = 132.
+15,1986,21,1,35,0,7119.99,2400,3560,2,85,30,1
+16,1986,21,1,35,0,7120.01,2400,3560,2,85,30,1
+# State tax puts federal items over 3670 on the next cent of
+# wages. Only 3669 counts both times. Tax on 1121 is 23.63.
+17,1986,21,2,66,66,7990,3669,0,2,85,51,3
+18,1986,21,2,66,66,7990.01,3669,0,2,85,51,3

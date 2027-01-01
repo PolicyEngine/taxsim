@@ -9,6 +9,51 @@
       return
       end
 
+c Vermont IN-111 line 8, Tax Rate Schedules X, Y-1, Y-2 and Z.
+c Each pair gives the lower limit and the printed base tax.
+      subroutine vtrates(d,c,law,mst,taxinc,tax,rt)
+      implicit none
+      integer law,mst,col,i
+      double precision d(255),c(255),taxinc,tax,rt,filing
+      double precision sched(2,5,4,2021:2022),rate(5)
+      double precision x,limit,wcent,wdollar,cleanfagi,rndup
+      double precision dummy(13),extnd(0:100)
+      common /psubr/ dummy,extnd
+      logical form
+      data rate/.0335d0,.066d0,.066d0,.076d0,.0875d0/
+      data sched/
+     & 0,0,40950,1372,75000,3619, 99200,5216,206950,13405,
+     & 0,0,68400,2291,75000,2727,165350,8690,251950,15272,
+     & 0,0,34200,1146,75000,3839, 82675,4345,125975, 7636,
+     & 0,0,54850,1837,75000,3167,141700,7570,229450,14239,
+     & 0,0,42150,1412,75000,3580,102200,5375,213150,13808,
+     & 0,0,70450,2360,75000,2660,170300,8950,259500,15729,
+     & 0,0,35225,1180,75000,3805, 85150,4475,129750, 7865,
+     & 0,0,56500,1893,75000,3114,145950,7796,236350,14667/
+
+      col=int(filing(mst,1.,2.,4.,3.))
+      form=int(extnd(88)).eq.1
+      x=max(0d0,taxinc+(cleanfagi(d,c)-c(2)))
+      if(form) then
+         x=wdollar(x,d)
+c Below $75,000 the tax tables use $100 band midpoints,
+c except that the first band owes zero.
+         if(x.lt.75000d0) x=100*int(x/100)+50
+         if(x.eq.50) x=0
+         limit=x
+      else
+         limit=wcent(x,d)
+      endif
+c "Over" excludes equality except where the tables end.
+      do i=5,2,-1
+         if(limit.gt.sched(1,i,col,law)) exit
+         if(i.eq.3.and.limit.eq.75000d0) exit
+      enddo
+      rt=rate(i)
+      tax=sched(2,i,col,law)+rt*(x-sched(1,i,col,law))
+      if(form) tax=anint(rndup(tax))
+      end
+
 c Form IN-111 lines 4-6 also set the IN-112 medical threshold.
       subroutine vtdeductions(d,c,law,agi,exemp,stded)
       implicit none
@@ -64,7 +109,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
      &,tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
      &,erate(1988:last),ssbx(3,2018:last)
       dimension aif10(2010:2017)                                                
-      dimension tab06(2,3),aif18(2018:2022)
+      dimension tab06(2,3),aif18(2018:2020)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -76,9 +121,9 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
+      data aif18/1.0d0,1.024d0,1.043d0/
 c erate from "earned income tax credit" on schedult in-112
-      data erate/.23d0,5*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
+      data erate/.23d0,.25d0,4*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
      3 las*.38d0/                        
       data aif10/1.0d0,1.015d0, 1.04d0, 1.066d0, 1.085d0, 1.1015d0,             
      &  1.107d0,1.115d0/                                                        
@@ -194,7 +239,7 @@ c rates:    3.55%,7%,8.25%,8.9%,9.4%
 c brackets:  0.,33950.,82250.,171550.,372950.                                   
       data rate/                                                                
      &   2*.25d0,3*.23d0,  .24d0, 2*.26d0, 2*.265d0, .258d0, .23d0,             
-     &   2*.25d0,3*.28d0,6*.25d0,   .24d0 /                                     
+     &   .25d0,4*.28d0,6*.25d0,   .24d0 /
       data ntab/ 8*7, 9, 5, 19*4,19*3,las*3/                                     
       data phone/72.d0,2*86.4d0,9*108.d0,4*126.d0,156.d0,4*162.d0,              
      &        5*156.d0,10*111.d0,las*111.d0/                                               
@@ -227,7 +272,13 @@ c Joint rates for surviving spouses, but joint-only limits stay put.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.                                                                   
       taxinc=c(29)
-      if(law.le.2000) then                                                      
+c IN-153 uses the smaller of Schedule D lines 15 and 16.
+c Count distributions.
+      vtgain=max(0d0,min(c(6),d(70)+d(18)))
+c 32 V.S.A. 5811(21)(B)(ii), federal income cap in 2008-09 and
+c from 2011 (2010 Act 160, secs. 60 and 62(18)), not in 2010.
+      vtcap=.4d0*max(0d0,c(29))
+      if(law.le.2000) then
           taxinc=vtbase(law,d,c)
 c Change in that base for another cent of wages
           call wagestep(d,fedby)
@@ -238,17 +289,17 @@ c Change in that base for another cent of wages
       else if(in(law,2001,2017)) then                                 
           taxinc=c(29)                                                        
           if(in(law,2002,2007)) then 
-              taxinc = max(0.0d0,taxinc-.4*max(0.0d0,c(6)))
+              taxinc=max(0d0,taxinc-.4d0*vtgain)
           elseif(in(law,2008,2009)) then                     
 c 2009 Special Session Act 1 sec. H.47b(a) adds back the federal
 c motor vehicle tax standard deduction in 2009 only.
              if(law.eq.2009.and.c(243).gt.0d0)
      &          taxinc=max(0.0d0,c(222)+c(243))
-             taxinc= max(0.0d0,taxinc-.4*min(max(0.0d0,c(6)),taxinc))
+             taxinc=max(0d0,taxinc-min(.4d0*vtgain,vtcap))
           elseif(law.eq.2010) then
-             taxinc=max(0.0d0,taxinc-min(2500.d0,max(0.0d0,c(6))))                
+             taxinc=max(0d0,taxinc-min(2500d0,vtgain))
           elseif(in(law,2011,2017)) then                                                     
-             taxinc=max(0.0d0,taxinc-min(5000.d0,max(0.0d0,c(6))))               
+             taxinc=max(0d0,taxinc-min(5000d0,vtgain,vtcap))
           endif
           if(c(26).gt.0.d0.and.law.ge.2015) then                              
              addd50 = min(c(24) - c(3),d(50))                          
@@ -259,7 +310,6 @@ c motor vehicle tax standard deduction in 2009 only.
           endif       
           if(law.eq.2017) taxinc = max(0.d0,taxinc - d(22))                     
       else if(law.ge.2018) then                                                 
-          taxinc=taxinc-min(5000.0d0,max(0.0d0,c(6)))                
 
 c Social Security Exemption Worksheet                                                      
          ssbded = 0.d0                                                             
@@ -269,11 +319,16 @@ c Social Security Exemption Worksheet
             else                                                                   
                phb = ssbx(1,law)                                                       
             endif
-            ratio=twn((phb-agi)/1d4,0d0,1d0)
-            ratio=ceil(ratio*100d0-.5d0)/100.
+c The worksheet rounds the exempt share from whole-dollar AGI.
+            ssagi=cleanfagi(d,c)
+            ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+            if(int(extnd(88)).eq.1) then
+               ssleft=phb-wdollar(ssagi,d)
+               ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
+            endif
             ssbded=ratio*c(79)
          endif                
-         cgded=max(0d0,min(c(6),5000d0))
+         cgded=min(vtgain,5000d0,vtcap)
          agi = c(2) - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
@@ -326,7 +381,9 @@ c Social Security Exemption Worksheet
           call look(tab10m,taxy,5,n,statx,aif10(law),0.0d0,rt,d)             
           statax = statx/sep                                                    
         endif                                                                   
-      else if(in(law,2018,2022)) then                                                 
+      else if(law.eq.2021) then
+         call vtrates(d,c,law,mst,taxinc,statax,rt)
+      else if(in(law,2018,2020)) then
         if(mst.eq.1) then                                                       
           call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
         else if(mst.eq.4.or.mst.eq.7) then                                      
@@ -376,8 +433,8 @@ c Vermont also pays its own percentage of the federal EIC.
          rt=twn(rt,-.99d0,9.99d0)
       endif
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
-c without the $.001 dividend. The 2015-2017 IN-111 is in whole
-c dollars, so option 88 compares those.
+c without the $.001 dividend. For 2015-17 and 2021, option 88
+c tests the whole dollars on IN-111 line 1.
       vtagi=0d0
       if(law.ge.2015) then
          vtfagi=cleanfagi(d,c)
@@ -385,8 +442,9 @@ c dollars, so option 88 compares those.
       endif
       if(in(law,2015,2017).and.int(extnd(88)).gt.0)
      &   vtagi=wdollar(vtfagi,d)
+      if(law.eq.2021.and.int(extnd(88)).eq.1) vtagi=vtline1(d,c)
       if(vtagi.gt.150000d0) then
-c Only the test uses rounded income. Keep 2018 onward unchanged.
+c Only the test uses rounded income.
          vtmin=.03d0*c(2)
          if(law.le.2017) vtmin=rndup(.03d0*vtfagi)
          amt=max(0d0,vtmin-statax)
@@ -647,9 +705,8 @@ c https://tax.vermont.gov/business/child-care-contribution
       statax = max(statax-credit,0.0d0)
       ctcrd=0.d0
       if(law.ge.2022) then 
-        excess=max(0.d0,agi-125000.d0)
         numkid=numlt(6,d)
-        ctcrd=max(0.d0,1000.d0-(.02*excess))*numkid
+        ctcrd=vtctc(d,c)*numkid
       endif
       refcrd=pcred+chcref+ctcrd+earncr
       statax = statax-refcrd    
@@ -664,8 +721,6 @@ c only for Child care credit comparasing to have the amount in /calc/
       parameter(last=2025)
       logical in
       dimension d(255),c(255)              
-      dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
-      dimension aif18(2022:2022)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -683,19 +738,11 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/vt46/ ratio,bhb,ssbded,
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
-      data aif18/1.0906/                                
 
 c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
 c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
 c "social security exemption worksheet"  form IN111 instructions
 c This is confusing 
-
-      data tab18s/ 38700.d0, 3.35d0, 93700.d0,6.6d0 ,195450.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18m/ 64600.d0, 3.35d0,156150.d0,6.6d0 ,237950.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18h/ 51850.d0, 3.35d0,133850.d0,6.6d0 ,216700.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
@@ -736,18 +783,15 @@ c This is confusing
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt = 0.
 c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
-      x2=min(c(6),d(70))
+c Schedule D includes distributions but excludes dividends.
+      x2=min(c(6),d(70)+d(18))
       x4=x2
-      x8=max(0d0,d(70))
+      x8=max(0d0,x4)
       x9=min(x8,5000d0)
-      cgded=max(0d0,x9)
+c Lines 20-21 use federal taxable income after deductions.
+      ftaxinc=max(0d0,c(29))
+      cgded=min(x9,.4d0*ftaxinc)
       dedf=0d0
-c see issue #573
-      if(c(24).gt.0d0) then
-         ftaxinc=c(29)
-      else
-         ftaxinc=c(67)-c(83)-c(177)
-      endif     
 
 c Social Security Exemption Worksheet                                                      
       ssbded = 0.d0                                                             
@@ -757,26 +801,20 @@ c Social Security Exemption Worksheet
          else                                                                   
             phb = sse(1,law)                                                       
          endif
-         ratio=twn((phb-agi)/1d4,0d0,1d0)
-         ratio=ceil(ratio*100d0-.5d0)/100.
-         ratio=anint(ratio*100d0)/100d0
+c The worksheet rounds the exempt share from whole-dollar AGI.
+         ssagi=cleanfagi(d,c)
+         ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+         if(int(extnd(88)).eq.1) then
+            ssleft=phb-wdollar(ssagi,d)
+            ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
+         endif
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded
-c The IN-112 child credit precedes the medical adjustment.
-      creditagi=agi
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
-         if(mst.eq.1) then                                                       
-            call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
-         else if(mst.eq.4.or.mst.eq.7) then                                      
-            call look(tab18h,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
-         else                                                                    
-            taxy = taxinc*sep                                                     
-            call look(tab18m,taxy,4,n,statx,aif18(law),0.0d0,rt,d)             
-            statax = statx/sep                                                    
-         endif                                                                   
+         call vtrates(d,c,law,mst,taxinc,statax,rt)
       elseif(law.eq.2023) then
         if(mst.eq.1) then 
            call tminus(tab23s(1,1),4,taxinc,statax,rt)
@@ -813,8 +851,13 @@ c If c2>$150k, enter the amount that is higher:
 c 1) 3% of c(2) or                        
 c 2) tax calculated on Vermont Taxable Income applicable rate sch       
 c 32 V.S.A. 5822(a)(6): "exceeds $150,000.00". Compare whole cents
-c without the $.001 dividend.
-      if(wcent(cleanfagi(d,c),d).gt.wcent(150000d0,d)) then
+c without the $.001 dividend. IN-111 line 8 tests line 1 in
+c whole dollars under option 88.
+      vtfagi=cleanfagi(d,c)
+      vtagi=wcent(vtfagi,d)
+      if(int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79)).le.2025)
+     &   vtagi=vtline1(d,c)
+      if(vtagi.gt.wcent(150000d0,d)) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
       endif               
@@ -876,13 +919,12 @@ c care contribution) is added after, so credits do not offset it.
       statax = max(statax-credit,0.0d0)
       statax=statax+ccsecon
       ctc=0.d0
-      excess=max(0.d0,creditagi-125000.d0)
       if(law.le.2024) then
          numkid=numlt(6,d)
       else
          numkid=numlt(7,d)
       endif
-      ctc=max(0.d0,1000.d0-(.02*excess))*numkid
+      ctc=vtctc(d,c)*numkid
       refcrd=pcred+chcref+ctc+earncr
       statax = statax-refcrd    
       credit=credit+refcrd                
@@ -891,6 +933,27 @@ c only for Child care credit comparasing to have the amount in /calc/
       if(int(extnd(30)).eq.146) write(*,vt46)
       return                                                                    
       end                                                                       
+
+c 32 V.S.A. 5830f(b): each child's $1,000 falls by $20 for each $1,000
+c "or fraction thereof" of AGI over $125,000. The IN-112 table uses
+c federal AGI (IN-111 line 1), before Vermont's subtractions, in whole
+c dollars. Option 88 follows the table. The default interpolates.
+      double precision function vtctc(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
+      if(d(101).ge.2005d0.and.d(105).gt.0d0) then
+         vtctc=0d0
+         return
+      endif
+      steps=max(0d0,c(2)-125000d0)/1000d0
+c The credit is gone after 50 steps.
+      if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,
+     &   max(0d0,wdollar(cleanfagi(d,c),d)-125000d0)/1000d0)))
+      vtctc=max(0d0,1000d0-20d0*steps)
+      end
 
       double precision function vtbase(law,d,c)
 c Federal tax that Vermont took a share of through 2000. IN-111
@@ -903,4 +966,15 @@ c AMT is separate from tax before credits even in 2000.
       if(law.ge.1988) vtbase=c(52)
       vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
       vtbase=max(0d0,vtbase)
+      end
+
+c Form IN-111 line 1 in whole dollars. Form 1040 rounds each line
+c before it adds them, so several incomes can round apart.
+      double precision function vtline1(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      fagi=cleanfagi(d,c)
+      ss=c(79)
+      vtline1=fagiround(d,c,fagi,ss)
+      vtline1=fedlines(d,c,fagi,ss,agimill(int(d(101))))
       end

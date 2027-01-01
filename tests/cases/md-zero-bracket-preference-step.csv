@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,stcg,ltcg,otherprop,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1-2: a step down in other preferences leaves the itemized deductions. 1: 2950 - 2250 - 800 is below zero. 2: 3300 - 2400 - 800 = 100, tax 2.00. The rate is 0.
+# 4: a step of 18200 in gains (option 52), without a short-term loss.
+1,1977,21,1,35,0,2950,2250,0,0,0,2,81,52,-0.01,0,0
+2,1980,21,1,35,0,3300,2400,0,0,0,2,81,52,-0.01,0,0
+4,1978,21,2,35,35,4500,3600,0,0,-7280,2,70,0,0,52,18200

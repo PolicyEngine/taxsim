@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,scorp,nonprop
+# IT-511 lines 5, 14 and 17. Only the older spouse qualifies.
+# (90000 - 5000 - 10000 - 24000) x .0539 = 2748.9000.
+1,2024,11,2,66,60,40000,0,30000,20000
+# Each excludes 5000 + 30000.01, below 65000.
+# (160000.02 - 70000.02 - 24000) x .0539 = 3557.4000.
+2,2024,11,2,70,70,50000,50000,0,60000.02

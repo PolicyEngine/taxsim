@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pensions,psemp,gssi,charprop,charcash,pui,otherprop,scorp,stcg,sbusinc,pprofinc,idtl,mtr,opt1,opt1v
+# 2: 66000 - 50000 + 2000 of benefits = 18000, and 30% is 5400: 5% x (16000 - 4400 - 5400) = 310.
+# 5: the gifts cover the next cent of wages: rate 0. 6: the first cent of interest keeps the rate without the gift, 5.
+2,2024,22,1,50,0,66000,-50000,26000,30000,0,0,0,0,0,0,0,2,85,0,0
+5,2025,22,2,60,24,9348.31,0,0,15263.81,16906.08,0,700,3100,27627.67,0,0,2,85,0,0
+6,2024,22,2,65,30,0,39400,0,23600,0,0,0,0,56686.94,-16602.80,-3100,2,14,0,0

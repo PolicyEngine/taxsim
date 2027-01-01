@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,stcg,ltcg,otherprop,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1-2: a step down in other preferences leaves the itemized deductions. 4: a step of 17400 in gains (option 52), without a
+# short-term loss.
+1,1977,20,1,35,0,2900,2251,0,0,0,2,81,52,-0.01,0,0
+2,1980,20,1,35,0,3300,2400,0,0,0,2,81,52,-0.01,0,0
+4,1978,20,2,35,35,4700,3920,0,0,-6960,2,70,0,0,52,17400

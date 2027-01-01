@@ -3,7 +3,9 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok,joint,hidep86
+      logical in,hirentok,joint,hidep86,hicap
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -219,10 +221,8 @@ c The gains worksheet follows the joint rates from 2002.
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       reduce = 0.                                                               
-c Net the gains included in AGI before nlaw restored option 49.
-      altcg=d(70)
-      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
-      if(int(extnd(49)).eq.70) altcg=0d0
+c Net the gains included in AGI.
+      altcg=d(70)+min(0d0,d(68))
 c     AGI                                                                       
 c Hawaii does not tax Social Security Benefits and                              
 c some kinds of pensions taxed federally                                        
@@ -239,11 +239,10 @@ c CLI adds to federal years from 1987.
       if(law.le.2007) agi=agi+(c(7)-cgded)
       if(law.le.1986) agi=agi-agimill(int(d(101)))
 c Act 25 (1982) sec. 1 leaves out the deduction for two-earner
-c couples (IRC 221), which federal law had only in 1982-86. For
-c 2008-12 leave it until Hawaii's own expenses count there (#1014).
+c couples (IRC 221), which federal law had only in 1982-86.
       iyr=int(d(101))
       earn2=0d0
-      if(in(iyr,1982,1986).and..not.in(law,2008,2012)) earn2=c(32)
+      if(in(iyr,1982,1986)) earn2=c(32)
       agi=agi+earn2
 c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
@@ -289,7 +288,11 @@ c disability exemption is exclusive of other exemptions
         if(n10.eq.1.and.n9.eq.2)exemp=9080.                                     
         if(n10.eq.1.and.n9.eq.1)exemp=8040.                                     
       endif                                                                     
-      if(d(105).gt.0.d0.and..not.hidep86) exemp = 0.d0
+c Before P.L. 108-311 a claimed filer could still claim a child.
+      if(d(105).gt.0d0.and..not.hidep86) then
+         exemp=0d0
+         if(law.le.2004) exemp=d(8)*xmp(law)
+      endif
 c DEDUCTIONS                                                                    
       stded=std(law,mrate)
 c HRS 235-2.3(d) kept the federal 10% of AGI of June 7, 1957.
@@ -303,10 +306,11 @@ c Gifts within Hawaii's limits of half of income, and 30% for
 c property. Income is Hawaii's: HRS 235-2.3(b) leaves out section
 c 86, so no benefits are in it. Leave out the $.001 as well.
       gifts=0d0
-      if(law.le.2007) then
+      if(law.le.2017) then
          base=max(0d0,agi)
          if(law.ge.1987) base=max(0d0,agi-agimill(iyr)/stflate(d))
          call stategifts(d,cash,asset)
+         if(law.ge.2008) cash=max(0d0,cash-c(235))
          gifts=min(.5d0*base,cash+min(asset,.3d0*base))
       endif
 c Former IRC 170(i) gives nonitemizers a share of those gifts. It
@@ -316,7 +320,9 @@ c separate return (P.L. 97-34, section 121).
       if(law.eq.1984) stded=stded+.25d0*min(gifts,300d0/sep)
       if(law.eq.1985) stded=stded+.5d0*gifts
       if(law.eq.1986) stded=stded+gifts
-      if(law.ge.2018.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
+c Act 239 (1987), sections 1(6) and 3, adopts IRC 63(c)(5).
+      if(law.ge.1987.and.d(105).gt.0d0)
+     &   stded=hidepstd(d,c,stded,law)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -324,23 +330,27 @@ c has been replaced by the standard deduction
 c Option 79 can bring the federal cap on state taxes (from 2018)
 c or a sales tax in their place. Hawaii then had neither.
       if(law.le.2007.and.iyr.ge.2018) xitded=xitded-c(215)+
-     &   sum(d([50,51,54]),mask=[50,51,54].ne.int(extnd(49)))
-c c(30) holds the gifts that the federal year allows. Those limits
-c can differ under option 79: 30% of income for all gifts to 1969,
-c 60% or more for cash from 2018, and the federal share of a gain
-c or of benefits.
-      if(law.le.2007) then
-         held=c(23)
-c law79 moves a nonitemizer's gifts from c(23) to c(231).
-         if(in(iyr,1977,1986)) held=max(c(23),c(231))
-         xitded=xitded+(gifts-held)
-      endif
+     &   sum(d([50,51,54]))
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
          phfagi=filing(mform,100000.,200000.,150000.,100000.)
-         xitded=hiitems(d,c,fedagi.ge.phfagi)
+         hicap=fedagi.ge.phfagi
+         if(law.le.2012) hicap=wcent(fedagi,d).ge.phfagi
+         xitded=hiitems(d,c,hicap)
          if(law.ge.2018) xitded=max(0d0,xitded+higift(d,c,law,agi))
+      endif
+c Option 79 can bring a federal SALT cap before Act 97.
+      if(in(law,2008,2010).and.iyr.ge.2018)
+     &   xitded=hiitems(d,c,.false.)
+c Replace federal gifts after hiitems removes any cash already
+c deducted in federal AGI. law79 keeps the full Schedule A gift
+c in c(231) on a nonitemizing trial.
+      if(law.le.2017) then
+         held=c(23)
+         if(in(iyr,1977,1986)) held=max(held,c(231))
+         if(law.ge.2008) held=held-c(235)
+         xitded=xitded+(gifts-held)
       endif
 c N-11 Worksheet A-1 uses 7.5% of Hawaii AGI for all ages
 c from 2017 (Acts 27 of 2018, 13 of 2020 and 89 of 2021).
@@ -362,13 +372,16 @@ c hiphas($166,800) -- limitation for the HI AGI
          xitded = xitded-reduce
       endif       
       if(law.ge.2011.and.law.le.2015) then                                      
-c Act 97 (2011) sec. 3 and Act 256 (2013) sec. 1.
+c Act 97 (2011) sec. 3. From 2013 the cap leaves gifts out (Act
+c 256 of 2013): the lesser of the section 68 limit above and the
+c cap plus the gifts that Hawaii allows.
 c https://files.hawaii.gov/tax/news/announce/ann11-20.pdf
 c https://files.hawaii.gov/tax/news/announce/ann13-22.pdf
 c N-11 Total Itemized Deductions Worksheet, p. 38, lines 12-21.
 c https://taxsim.nber.org/historical_state_tax_forms/HI/2015/n11ins.pdf
          cap=filing(mform,25000.,50000.,37500.,25000.)
-         if(fedagi.ge.phfagi) xitded=min(cap,xitded)
+         if(law.ge.2013) cap=cap+gifts
+         if(hicap) xitded=min(cap,xitded)
       endif
 c Act 22 (1982) shifts the old tables by the zero bracket
 c amount. Deduct only the excess here, then shift the lookup
@@ -425,15 +438,15 @@ c prints $5,767.
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(htab02,taxinc,9,n,statax,1.0d00,0.0d0,rt,d)          
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(htab07,taxinc,9,n,statax,1.0d00,0.0d0,rt,d)          
+              call hilook(htab07,taxinc,9,statax,rt,d,law,joint,.true.)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(htab09,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
+              call hilook(htab09,taxinc,12,statax,rt,d,law,joint,.true.)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(htab16,taxinc,9,n,statax,1.0d00,0.0d0,rt,d)          
+              call hilook(htab16,taxinc,9,statax,rt,d,law,joint,.true.)
              elseif(in(law,2018,2024)) then                                           
-              call look(htab18,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxinc,12,statax,rt,d,law,joint,.true.)
              elseif(law.ge.2025) then                                                               
-              call look(htab25,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(htab25,taxinc,12,statax,rt,d,law,joint,.true.)
              endif         
       elseif(mrate.ne.4.and.mrate.ne.7) then
              if(joint)taxy=taxy/2
@@ -452,15 +465,15 @@ c prints $5,767.
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(stab02,taxy,9,n,statax,1.0d00,0.0d0,rt,d)            
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(stab07,taxy,9,n,statax,1.0d00,0.0d0,rt,d)            
+              call hilook(stab07,taxy,9,statax,rt,d,law,joint,.false.)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(stab09,taxy,12,n,statax,1.0d00,0.0d0,rt,d)           
+              call hilook(stab09,taxy,12,statax,rt,d,law,joint,.false.)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(stab16,taxy,9,n,statax,1.0d00,0.0d0,rt,d)            
+              call hilook(stab16,taxy,9,statax,rt,d,law,joint,.false.)
              elseif(in(law,2018,2024)) then                                           
-              call look(stab18,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(stab18,taxy,12,statax,rt,d,law,joint,.false.)
              elseif(law.ge.2025) then            
-              call look(stab25,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(stab25,taxy,12,statax,rt,d,law,joint,.false.)
              endif                                                              
              if(joint)statax=statax*2.
       endif     
@@ -522,15 +535,15 @@ c The Hawaii capital gains tax on real estate is 7.25%
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(htab02,taxyng,9,n,statng,1.0d00,0.0d0,rt,d)          
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(htab07,taxyng,9,n,statng,1.0d00,0.0d0,rt,d)          
+              call hilook(htab07,taxyng,9,statng,rt,d,law,joint,.true.)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(htab09,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab09,taxyng,12,statng,rt,d,law,joint,.true.)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(htab16,taxyng,9,n,statng,1.0d00,0.0d0,rt,d)          
+              call hilook(htab16,taxyng,9,statng,rt,d,law,joint,.true.)
              elseif(in(law,2018,2024)) then                                           
-              call look(htab18,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxyng,12,statng,rt,d,law,joint,.true.)
              elseif(law.ge.2025) then 
-              call look(htab25,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab25,taxyng,12,statng,rt,d,law,joint,.true.)
              endif                                                              
            elseif(mrate.ne.4.and.mrate.ne.7) then
              if(joint)taxy=taxy/2
@@ -549,15 +562,15 @@ c The Hawaii capital gains tax on real estate is 7.25%
              elseif(law.ge.2002.and.law.le.2006) then                           
               call look(stab02,taxy,9,n,statng,1.0d00,0.0d0,rt,d)            
              elseif(law.ge.2007.and.law.le.2008) then                           
-              call look(stab07,taxy,9,n,statng,1.0d00,0.0d0,rt,d)            
+              call hilook(stab07,taxy,9,statng,rt,d,law,joint,.false.)
              elseif(law.ge.2009.and.law.le.2015) then                           
-              call look(stab09,taxy,12,n,statng,1.0d00,0.0d0,rt,d)           
+              call hilook(stab09,taxy,12,statng,rt,d,law,joint,.false.)
              elseif(law.eq.2016.or.law.eq.2017) then                            
-              call look(stab16,taxy,9,n,statng,1.0d00,0.0d0,rt,d)            
+              call hilook(stab16,taxy,9,statng,rt,d,law,joint,.false.)
              elseif(in(law,2018,2024)) then                                           
-              call look(stab18,taxy,12,n,statng,1.0d00,0.0d0,rt,d)
+              call hilook(stab18,taxy,12,statng,rt,d,law,joint,.false.)
              elseif(law.ge.2025) then            
-              call look(stab25,taxy,12,n,statng,1.0d00,0.0d0,rt,d)           
+              call hilook(stab25,taxy,12,statng,rt,d,law,joint,.false.)
              endif                                                              
              if(joint)statng=statng*2.
            endif                                                                
@@ -569,11 +582,17 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c   CREDITS                                                                     
 c Income without the $.001 of dividends that the CLI adds, which
 c agi already leaves out through 1986, and the same in whole cents.
-      clean=agi
-      if(law.ge.1987) clean=agi-agimill(int(d(101)))
+c The gift of 2021 is on N-11 line 23, after the income of line 20.
+      clean=agi+cashded
+      if(law.ge.1987) clean=clean-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
-      cexp=min(c(254),2400d0*min(2,ndepcare(d)))
+c Acts 25 (1982) and 13 (1989). Use Hawaii's year for ages.
+c Counts alone cannot distinguish ages 13-14 from 15-16.
+      limit=13
+      if(agevars.and.law.le.1988) limit=15
+      ncare=min(2,ndeplt(limit,d))
+      cexp=min(c(254),2400d0*ncare)
       if(in(law,1982,2007)) then
 c HRS 235-55.6(a)(2): one point less for each $2,000 "(or
 c fraction thereof)" of income over $10,000 (Act 25 of 1982) or,
@@ -589,10 +608,12 @@ c 25% to 15% (Act 322). Option 88 takes whole points.
       else if(in(law,2008,2015)) then
          crate=.01*max(15.0d0,25.-max((agi-22000.)/2000.,0.0d0))
       else if(law.ge.2016) then
-         if(agi.le.25.d3) then
+c HRS 235-55.6(a)(2): each step ends "not over" its limit. Compare
+c whole cents, without the $.001 that the CLI adds to dividends.
+         if(cents.le.25.d3) then
             crate = 0.25d0
-         else if(agi.le.50.d3) then
-            steps = ceiling((agi-25.d3)/5.d3)
+         else if(cents.le.50.d3) then
+            steps = ceiling((cents-25.d3)/5.d3)
             crate = 0.25d0 - steps*0.01d0
          else
             crate = 0.15d0
@@ -603,7 +624,7 @@ c Act 234 (1981) made it 10%.
       if(law.le.1981) then
          crate=.05d0
          if(law.eq.1981) crate=.1d0
-         cexp=min(cexp,2000d0*min(2,ndepcare(d)))
+         cexp=min(cexp,2000d0*ncare)
       endif
       chcr = crate*cexp
 c HRS 235-55.6(a)(1) excludes dependent filers since 1977.
@@ -623,18 +644,32 @@ c qualified exemption
       if((law.ge.2001.and.law.le.2006).or.(law.ge.2008.and.law.le.2009))        
      & gencr =  1.*(d(7)+d(8))                                            
 c---------------------------------------------------------                      
-c A General Income Tax Credit for 2007 based on                                 
-c the taxpayer's filing status and amount of federal agi                        
-      if(law.eq.2007) then                                                      
-        if(mst.eq.4.or.mst.eq.7)  then                                          
-c inna made linear function for the table in instructions                       
-           if(c(2).lt.60000) gencr = 140.-70.*c(2)/60000.             
-        else if(mst.eq.2.or.mst.eq.5) then                                      
-           if(c(2).lt.60000) gencr = 160.-90.*c(2)/60000.             
-        else                                                                    
-           if(c(2).lt.30000) gencr = 65.-25.*c(2)/30000.              
-        endif                                                                   
-      endif                      
+c Act 210 (2007), section 2. Each band cuts the credit by $10.
+      if(law.eq.2007) then
+        if(mst.eq.4.and.mrate.eq.5) then
+c The act does not place surviving spouses. Keep their old line.
+           if(c(2).lt.60000) gencr = 140.-70.*c(2)/60000.
+        else
+           fedagi=max(0d0,wcent(cleanfagi(d,c),d))
+           top=filing(mst,30000.,60000.,60000.,30000.)
+           if(fedagi.lt.top) then
+              if(int(extnd(88)).eq.1) then
+                 steps=int(fedagi/5000d0)
+                 if(fedagi.ge.20000d0)
+     &              steps=4+int((fedagi-20000d0)/10000d0)
+              else
+c Join band centers, holding the first and last amounts flat.
+                 steps=max(0d0,(fedagi-2500d0)/5000d0)
+                 if(fedagi.gt.17500d0)
+     &              steps=3d0+(fedagi-17500d0)/7500d0
+                 if(fedagi.gt.25000d0)
+     &              steps=4d0+(fedagi-25000d0)/10000d0
+                 steps=min(steps,merge(4d0,7d0,top.eq.30000d0))
+              endif
+              gencr=filing(mst,65.,160.,140.,65.)-10d0*steps
+           endif
+        endif
+      endif
 c----------------------------------------------------------                     
 c not able to calc energy conservation credit (1990):not in PC Tax files        
 c not able to calc new employee credit(1990):not in PC Tax files                
@@ -667,7 +702,7 @@ c The Food Tax Credit is no longer available since 1999
       if(law.le.1998) foodcr=food(law)*(d(7)+d(8))                        
 c HRS 235-55.85 pays only below $20,000.
       lowcr = 0.                                                                
-      if(law.ge.1999.and.law.le.2007) then                                      
+      if(in(law,1999,2007).and.d(105).eq.0d0) then
          if(cents.lt.10000) lowcr = (d(7)+d(8))*35
          if(cents.ge.10000.and.cents.lt.15000) lowcr = (d(7)+d(8))*25
          if(cents.ge.15000.and.cents.lt.20000) lowcr = (d(7)+d(8))*10
@@ -737,14 +772,75 @@ c Every credit left here is paid out.
       return
       end
 
-      double precision function hidepstd(d,c,full)
+c Act 110 (2006) and N-11. Each column starts with the printed
+c tax for single, joint or head. Joint amounts round separately.
+      subroutine hilook(tab,y,nt,tax,rt,d,law,joint,head)
+      implicit double precision (a-h,o-z)
+      logical joint,head
+      dimension tab(2,nt),d(255)
+      integer base(12,3),newbase(12,3)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      data base/
+     & 0,34,110,374,682,1008,1354,2266,3214,11629,13879,16379,
+     & 0,67,221,749,1363,2016,2707,4531,6427,23257,27757,32757,
+     & 0,50,166,562,1022,1512,2030,3398,4820,17443,20818,24568/
+      data newbase/
+     & 0,134,288,552,859,1675,2539,8391,12341,16466,20966,25966,
+     & 0,269,576,1104,1718,3350,5078,16782,24682,32932,41932,51932,
+     & 0,202,432,828,1289,2513,3809,12587,18512,24699,31449,38949/
+
+      call look(tab,y,nt,n,tax,1d0,0d0,rt,d)
+      if(int(extnd(88)).ne.1) return
+c Callers halve joint income and double the returned tax.
+      scale=merge(2d0,1d0,joint)
+      k=1
+      if(joint) k=2
+      if(head) k=3
+      clean=scale*y-agimill(int(d(101)))/stflate(d)
+      amount=max(0d0,clean)
+      if(law.ge.2018) then
+         amount=wdollar(amount,d)
+c N-11 directs lower incomes to the Tax Table.
+         if(amount.lt.wdollar(100000d0,d)) return
+      endif
+c "Over ... but not over": the top stays in its bracket.
+      edge=0d0
+      do i=1,nt-1
+         top=scale*tab(1,i)
+         if(law.ge.2018) top=wdollar(top,d)
+         if(wcent(amount,d).le.wcent(top,d)) exit
+         edge=top
+      enddo
+c The temporary upper brackets have no confirmed printed bases.
+      if(law.le.2015.and.i.gt.9) return
+      fixed=base(i,k)
+      if(law.ge.2025) fixed=newbase(i,k)
+      rt=tab(2,i)/100d0
+c Round only for comparison. The tax can enter its own deduction.
+      tax=(fixed+rt*(scale*y-edge))/scale
+      end
+
+      double precision function hidepstd(d,c,full,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-c HRS 235-2.4(a)(3), N-11 line 23 (2018-2025). Count wages and
-c signed business income less half the SE tax. Before 2021 c(37)
-c includes nonprop, which can be a deductible IRA contribution.
+      logical in
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c HRS 235-2.4(a), Acts 239 (1987) and 13 (1989). Earned income
+c counts taxable fellowships, and the federal year decides if
+c half the SE tax comes off.
+c Keep half the SE tax during the payroll tax holiday.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=d(11)+semp-.5d0*c(175)
+      earned=d(11)+semp+max(0d0,d(21))
+      if(d(101).ge.1990d0) earned=earned-.5d0*c(175)
+      if(in(law,1989,2017).or.d(21).gt.0d0) then
+         if(int(extnd(88)).eq.1) then
+            earned=wdollar(earned,d)
+         else
+            earned=wcent(earned,d)
+         endif
+      endif
       hidepstd=min(full,max(500d0,earned))
       return
       end
@@ -768,27 +864,20 @@ c in state-year dollars. Snap only roundoff at whole-dollar edges.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       logical disallow
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c N-11 Worksheet A-2. Remove only income or sales tax included
 c on Schedule A. Option 79 leaves the federal year in d(101).
-      i49=int(extnd(49))
       amount=c(30)
       if(d(101).ge.2018) then
 c Replace capped SALT with uncapped taxes or just property taxes.
          allowed=c(217)
-         if(disallow) then
-            allowed=0d0
-            if(i49.ne.51) allowed=allowed+d(51)
-            if(i49.ne.54) allowed=allowed+d(54)
-         endif
+         if(disallow) allowed=d(51)+d(54)
          amount=amount-c(215)+allowed
       elseif(disallow) then
          if(d(101).ge.1987) then
             amount=amount-c(215)
          else
-            if(i49.ne.50) amount=amount-d(50)
-            if(i49.ne.52) amount=amount-d(52)
+            amount=amount-d(50)
+            amount=amount-d(52)
          endif
       endif
       hiitems=max(0d0,amount-c(235))
@@ -818,20 +907,14 @@ c Line 21d first subtracts cash deducted without itemizing, c(235).
       logical function hirentok(d,c,law,agi,flate,cashded)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c HRS 235-55.7(b)-(c) excludes dependents and requires rent
-c over $1,000. Keep the earlier inclusive rent test.
+c over $1,000 since Act 15 (1977 special session).
       hirentok=.false.
-      if(law.ge.2018) then
-         if(d(105).ne.0d0.or.d(160).le.1000d0) return
-      else
-         if(d(160).lt.1000d0) return
-      endif
+      if(d(105).ne.0d0.or.wcent(d(160),d).le.1000d0) return
 
 c Subtracting c(79) already cancels the SS phase-in shift.
 c Only the dividend marker remains, in state-year dollars.
-c eicdiv returns zero for PUF data and option 49 = 12.
+c eicdiv returns zero for PUF data.
 c Use the federal year even when option 79 shifts Hawaii law.
       iyear=int(d(101))
       hagi=agi
@@ -842,17 +925,10 @@ c Include the 2021 cash deduction. For Hawaii's Form 461, add
 c the disallowed loss to the allowed loss counted by childtol.
       extra=abs(cashded)
       if(law.ge.2018) extra=extra+abs(c(226))
-c Option 49 masks federal inputs that Hawaii uses after nlaw
-c restores them. Unmasked pensions and UI are already counted.
-      i49=int(extnd(49))
-      if(extnd(30).eq.1d0.and.(i49.eq.20.or.i49.eq.72))
-     &   extra=extra+abs(d(i49))
-      if((law.eq.2020.or.law.eq.2021).and.i49.eq.82)
-     &   extra=extra+abs(d(82))
       if(iyear.le.1986) then
 c The law79 scale omits UI before 1979. A shifted state year
 c can still use it on Form 461 or directly in Hawaii AGI.
-         if(iyear.lt.1979.and.law.ge.2018.and.i49.ne.82)
+         if(iyear.lt.1979.and.law.ge.2018)
      &      extra=extra+abs(d(82))
          agitol=64d0*epsilon(1d0)*(c(166)+extra)
       else
@@ -969,7 +1045,7 @@ c disability exemption is exclusive of other exemptions
 
 c DEDUCTIONS                                                                    
       stded=std(mrate,law)
-      if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(d(105).gt.0d0) stded=hidepstd(d,c,stded,law)
 
       fedagi=hifagi(d,c,law)
       phfagi=filing(mrate,100000.,200000.,150000.,100000.)
@@ -992,24 +1068,22 @@ c Schedule A medical amount in c(30) before adding Hawaii's.
       taxinc=max(0.0d0,agi - exemp - deduc)
       if(mrate.eq.4.or.mrate.eq.7) then
          if(law.le.2024) then  
-            call look(htab18,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxinc,12,statax,rt,d,law,joint,.true.)
          elseif(law.ge.2025) then                                                               
-            call look(htab25,taxinc,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(htab25,taxinc,12,statax,rt,d,law,joint,.true.)
          endif         
       elseif(mrate.ne.4.and.mrate.ne.7) then
          taxy = taxinc                                                      
          if(joint)taxy=taxinc/2
          if(law.le.2024)then                                                
-            call look(stab18,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(stab18,taxy,12,statax,rt,d,law,joint,.false.)
          elseif(law.ge.2025) then            
-            call look(stab25,taxy,12,n,statax,1.0d00,0.0d0,rt,d)
+              call hilook(stab25,taxy,12,statax,rt,d,law,joint,.false.)
          endif                                                              
          if(joint)statax=statax*2.
       endif     
-c Net the gains included in AGI before nlaw restored option 49.
-      altcg=d(70)
-      if(int(extnd(49)).ne.68) altcg=altcg+min(0d0,d(68))
-      if(int(extnd(49)).eq.70) altcg=0d0
+c Net the gains included in AGI.
+      altcg=d(70)+min(0d0,d(68))
 c N-11 capital gains worksheet uses status even with no exemption.
       brack=filing(mrate,24000.,48000.,36000.,24000.)
       if(altcg.gt.0d0.and.taxinc.gt.brack) then
@@ -1021,17 +1095,17 @@ c non-gain taxable income
 c The Hawaii capital gains tax on real estate is 7.25%                          
            if (mrate.eq.4.or.mrate.eq.7) then
              if(law.le.2024)then                                                
-              call look(htab18,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab18,taxyng,12,statng,rt,d,law,joint,.true.)
              elseif(law.ge.2025) then 
-              call look(htab25,taxyng,12,n,statng,1.0d00,0.0d0,rt,d)         
+              call hilook(htab25,taxyng,12,statng,rt,d,law,joint,.true.)
              endif                                                              
            elseif(mrate.ne.4.and.mrate.ne.7) then
              taxy = taxyng                                                      
              if(joint)taxy=taxyng/2
              if(law.le.2024) then                                           
-                call look(stab18,taxy,12,n,statng,1d0,0d0,rt,d)
+              call hilook(stab18,taxy,12,statng,rt,d,law,joint,.false.)
              else            
-                call look(stab25,taxy,12,n,statng,1d0,0d0,rt,d)           
+              call hilook(stab25,taxy,12,statng,rt,d,law,joint,.false.)
              endif                                                              
              if(joint)statng=statng*2.
            endif                                                                
@@ -1044,10 +1118,13 @@ c The Hawaii capital gains tax on real estate is 7.25%
 c CREDITS                                                                     
 c Schedule X lines 22-25 use Hawaii's higher expense limit.
       cexp=min(c(254),10000d0*min(2,ndeplt(13,d)))
-      if(agi.le.25.d3+.1) then
+c HRS 235-55.6(a)(2): each step ends "not over" its limit. Compare
+c whole cents, without the $.001 that the CLI adds to dividends.
+      cents=wcent(agi-agimill(int(d(101))),d)
+      if(cents.le.25.d3) then
          crate = 0.25d0
-      else if(agi.le.50.d3) then
-         steps = ceiling((agi-25.d3)/5.d3)
+      else if(cents.le.50.d3) then
+         steps = ceiling((cents-25.d3)/5.d3)
          crate = 0.25d0 - steps*0.01d0
       else
          crate = 0.15d0

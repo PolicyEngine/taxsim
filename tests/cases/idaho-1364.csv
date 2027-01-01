@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,idtl,opt1,opt1v,opt2,opt2v
+# Idaho 1987 and 1988, federal standard election. Count the full gift once.
+# 30000 - (4000 + 2000) - 1900 = 22100. 1387.50 + .082*2100 + 10 - 15 = 1554.70.
+1,1984,13,1,40,30000,4000,2000,2,79,3,51,1
+2,1986,13,1,40,30000,4000,2000,2,79,2,51,1
+# A claimed filer gets no exemption or grocery credit, even at 65.
+# 30000 - 6000 = 24000. 1387.50 + .082*4000 + 10 = 1725.50.
+3,1984,13,8,65,30000,4000,2000,2,79,3,51,1
+4,1984,13,8,65,30000,4000,2000,2,79,4,51,1
+# 1987 separate: 30000 - 1880 - 1900 = 26220. 1387.50 + .082*6220 - 5 = 1892.54.
+5,1986,13,6,40,30000,0,0,2,79,1,88,1
+# The 1973 standard trial drops all expenses. Idaho still uses the same 6000 as row 1.
+6,1973,13,1,40,30000,4000,2000,2,79,15,51,1

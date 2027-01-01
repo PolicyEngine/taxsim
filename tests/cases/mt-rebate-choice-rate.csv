@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,idtl,opt1,opt1v
+# 2021 Form 2, two columns. Standard 2 * 4830 ties 5030 + 4630.
+# Tax on 32590 and 19590 at .069 less 599.20 is 1649.51 and 752.51.
+# HB 192 refunds 1250 + 752.51. The next cent costs 6.90% on
+# the standard return. The spouse's increase is refunded in full.
+1,2021,27,2,62,62,40000,27000,5030,2,27,1
+# With another cent of wages the return itemizes. Deduct half the
+# interest and the primary share of federal tax. Rate to two places:
+# 6.9 * (1 - .12 * 40/67 - 4630 * 27000/67000**2) = 6.21.
+2,2021,27,2,62,62,40000.01,27000,5030,2,27,1

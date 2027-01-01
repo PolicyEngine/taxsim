@@ -1,0 +1,1 @@
+Georgia: the surplus refunds are limited by line 16 (the tax before credits) of the earlier return that each law names, not this year's, and no longer make a return itemize. In 2023, separate filers without dependents get their $3,700 exemption. The earlier return is worked out from this year's income and household, with the filers' ages of the earlier year.

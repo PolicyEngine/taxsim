@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,otherprop,intrec,ltcg,mortgage,proptax,idtl
+# Laws of Minnesota 1977, ch. 423, art. I, sec. 14: 40% of the
+# federal minimum tax, without Minnesota's own tax in Form 4625.
+# 1: 60% of 20000 is 12000, and deductions are 8000, so only the
+# gain counts: .4 * .15 * (150000 - 10000) = 8400.
+1,1977,24,2,45,55,0,-150000,20000,300000,8000,0,2
+2,1977,24,2,45,45,400000,0,0,0,186616,79978,2
+3,1977,24,2,45,55,0,0,0,500000,0,200000,2

@@ -95,11 +95,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,dividends,intrec,charc
 58,2005,34,1,40,0,0,0,0,50000,0,0,0,14,1,0,0,2
 59,2010,34,1,40,0,0,0,0,80000,0,0,0,14,1,0,0,2
 60,2017,34,1,40,0,0,0,0,80000,0,0,0,79,-6,14,1,2
-# Option 49 takes an input off the federal return. Rows 61 and 62 take off interest (14): the state year still decides,
-# as before. Row 63 takes off dividends (12): 2.5% of (30000 + 1000 + 500 - 1000) = 762.50.
-61,1981,14,1,40,0,0,0,0,30000,0,1000,0,79,1,49,14,2
-62,1980,14,1,40,0,0,0,0,30000,0,1000,0,79,1,49,14,2
-63,1981,14,1,40,0,0,0,0,30000,500,1000,0,79,1,49,12,2
 # Alabama 2010, option 88: $1,000 for each dependent up to an income of $20,000, $500 above it, in whole dollars. The
 # federal exclusion now comes back, so federal 1981 returns reach the limit: 19000 + 800 + 200 = 20000. Row 67: both 2010.
 64,1981,1,1,40,0,1,10,0,19000,0,1000,0,79,29,88,1,2

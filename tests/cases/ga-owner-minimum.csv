@@ -1,0 +1,30 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,scorp,nonprop,stcg,idtl,pensions,intrec
+# 2024 IT-511. Both earn 5000 of exclusion, leaving 60000 each.
+# 1: (200000 - 10000 - 60000 - 24000) x .0539 = 5713.40.
+1,2024,11,2,70,70,40000,40000,60000,60000,0,2,0,0
+# 2-3: other income fits either owner after assigning scorp.
+# (110000 - 10000 - 24000) x .0539 = 4096.40.
+2,2024,11,2,70,70,40000,40000,30000,30000.02,0,2,0,0
+3,2024,11,2,70,70,40000,40000,30000,30000.01,0,2,0,0
+# 4: half the two-cent loss reduces each exclusion. Tax stays 4096.40.
+4,2024,11,2,70,70,40000,40000,30000,30000,-0.02,2,0,0
+# 5: 15000.50 fits each spouse's remaining room. Tax stays 4096.40.
+5,2024,11,2,70,64,40000,40000,30000,30001,0,2,0,0
+# 6: split the loss. Both still earn 5000. Tax on 36000 = 1940.40.
+6,2024,11,2,70,70,40000,40000,-10000,30000,0,2,0,0
+# One dollar of nonprop leaves pension and interest allocations intact.
+# 7-8: 50000 each fits. At most 1 remains before the 24000 deduction.
+7,2024,11,2,70,70,0,0,0,0,0,2,100000,0
+8,2024,11,2,70,70,0,0,0,1,0,2,100000,0
+# 9-10: 150001 - 2 x 65000 = 20001 at most. Tax is zero.
+9,2024,11,2,70,70,0,0,0,0,0,2,120000,30000
+10,2024,11,2,70,70,0,0,0,1,0,2,120000,30000
+# 11-12: 60000 fits the only eligible spouse's 65000. Tax is zero.
+11,2024,11,2,70,55,0,0,0,0,0,2,60000,0
+12,2024,11,2,70,55,0,0,0,1,0,2,60000,0
+# 13-14: 30000 each fits under 35000. Tax is zero.
+13,2024,11,2,64,63,0,0,0,0,0,2,60000,0
+14,2024,11,2,64,63,0,0,0,1,0,2,60000,0
+# 15-16: 30000 pension + 30000 interest each fits under 65000. Tax is zero.
+15,2024,11,2,70,70,0,0,0,0,0,2,60000,60000
+16,2024,11,2,70,70,0,0,0,1,0,2,60000,60000

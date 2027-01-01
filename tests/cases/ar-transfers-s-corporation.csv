@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,scorp,transfers,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 1-4: each line is rounded, S corporation income too: $25,650 + $100 + $7,242 is the act's limit, so the table stays.
+1,2020,4,2,35,36,2,5,10,25650.48,0,100.49,7242,2,85,0,0,0,0
+2,2020,4,2,35,36,2,5,10,25650.48,0,100.49,7242,2,85,88,1,0,0
+3,2020,4,2,35,36,2,5,10,25650,0,100,7242,2,85,0,0,0,0
+4,2020,4,2,35,36,2,5,10,25650,0,102,7242,2,85,0,0,0,0

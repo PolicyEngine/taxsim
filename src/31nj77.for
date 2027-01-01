@@ -5,7 +5,9 @@ c 2025 guessed at retmaxa
       integer sep
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      logical in,notax,senior,separate,njeicwaiver,njsepnotax
+      logical replay
+      logical in,notax,senior,separate,njeicwaiver,njsepnotax,split,
+     &   whole,pair
       dimension d(255),c(255)
       dimension penex99(7,1999:2003),penex17(7,2017:2020)
       dimension taxnoa(1993:2001)
@@ -156,13 +158,15 @@ c Property Tax Deduction on Worksheet H on NJ-1040 instructions
 c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
-c Option 49 restores the state dividend, including the mill.
+c The state dividend includes the mill.
       fdiv=.001d0
       if(ispuf) fdiv=0d0
+      replay=.false.
       go to 1
 c The qualifying return already removed the mill before nlaw.
       entry njreplay77(d,c,statax,law,divmark)
       fdiv=divmark
+      replay=.true.
 1     continue
       sep=1
       child=0d0
@@ -200,12 +204,10 @@ c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
 c From 1987 federal Schedule E, c(8), nets S corporation income
 c with rents and royalties. Before that it leaves S corporations
 c out. Only from 1987 does option 86 replace Schedule E.
-c Option 49 at 213 leaves S corporation income out.
       scorp=0d0
       proper=c(8)
 c NJ treated S corporations as C corporations through 1993.
-      if(int(extnd(49)).ne.213.and.
-     &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
+      if(int(d(101)).lt.1987.or.extnd(86).le.0d0) then
          if(law.ge.1994) scorp=d(213)
          if(int(d(101)).ge.1987) proper=c(8)-d(213)
       endif
@@ -226,9 +228,17 @@ c Cap by year and filing status, N.J.S.A. 54A:6-10(b)(1)
       if(in(law,2004,2016)) penmax=penex99(mst,2003)
       if(in(law,2017,last)) penmax=penex17(mst,min(law,2020))
 c 2005-2020: none if gross income is over $100,000, 54A:6-10(b)(2).
-c Compare whole cents without TAXSIM's $.001 dividend.
+c Compare whole cents without TAXSIM's $.001 dividend. A couple
+c with a split pension rounds all lines or none (2017 instructions,
+c p. 13; 2018-20, p. 4). From 2017 only the pension of the spouse
+c who is 62 or older counts.
 c The 2021 partial bands (P.L.2021, c.129) are in njtax21.
-      gross=wcent(agi-fdiv,d)
+      pair=law.ge.2017.and.mst.eq.2.and.
+     &   max(d(205),d(206)).ge.62d0.and.
+     &   min(d(205),d(206)).ge.55d0.and.min(d(205),d(206)).lt.62d0
+      split=pair.and.ownpension(d).gt.0d0
+      whole=split.and.int(extnd(88)).gt.0
+      gross=merge(wdollar(agi-fdiv,d),wcent(agi-fdiv,d),whole)
       if(law.ge.2005.and.gross.gt.100000d0) penmax=0d0
 
 c Retirement Income Exclusion
@@ -236,31 +246,39 @@ c Other income up to the unused cap, 54A:6-15(a); NJ-1040 Worksheet D
       if(max(d(205),d(206)).ge.62d0) then
          pension=d(20)+d(72)
          eligible=pension
-c From 2017 only the qualifying spouse's pension counts.
-         if(law.ge.2017.and.mst.eq.2.and.pension.gt.0d0.and.
-     &      min(d(205),d(206)).ge.55d0.and.
-     &      min(d(205),d(206)).lt.62d0) then
+         if(split.or.(pair.and.pension.gt.0d0)) then
             call penalloc(d,pension,55,pent,pens)
             eligible=pent
             if(d(205).lt.62d0) eligible=pens
          endif
          penex=min(penmax,eligible)
-c Rates need full precision. Round only for the filing limit.
-         if(eligible.lt.pension) then
+         unused=max(0d0,penmax-penex)
+c Worksheet D counts the same S share as gross income.
+         earned=wages+max(0d0,d17)+max(0d0,scorp)
+c With option 88 it adds lines that are already in dollars.
+         if(whole) earned=wdollar(wages,d)+
+     &      wdollar(max(0d0,d17),d)+wdollar(max(0d0,scorp),d)
+         earned=merge(wdollar(earned,d),wcent(earned,d),whole)
+c Only income not already excluded; NJ-1040 line 29 is not negative
+         agip=max(0d0,agi-penex)
+c Line 28b leaves out the younger spouse's pension and earnings. It
+c leaves out the mill too, which comes off before the tax below.
+         if(split) then
+            agip=max(0d0,agi-fdiv-pension-younger(d))
+         elseif(eligible.lt.pension) then
+c Only the marginal pass gives this couple a pension. Its younger
+c half stays taxed. The limits stay in cents, except the filing
+c limit with option 88.
+            agip=max(0d0,agi-pension)
             tie=wcent(penex,d)-penex
             if(int(extnd(88)).gt.0) tie=(agi-fdiv-penex)-
      &         (wdollar(agi-fdiv,d)-wdollar(penex,d))
          endif
-         unused=max(0d0,penmax-penex)
-c Worksheet D counts the same S share as gross income.
-         earned=wcent(wages+max(0d0,d17)+max(0d0,scorp),d)
-c Only income not already excluded; NJ-1040 line 29 is not negative
-         agip=max(0d0,agi-penex)
-c Keep the younger spouse's pension out of Worksheet D.
-         if(eligible.lt.pension) agip=max(0d0,agi-pension)
-         if(earned.le.3000d0) then
-           retoth=min(unused,agip)
-         endif
+         if(earned.gt.3000d0) agip=0d0
+         retoth=min(unused,agip)
+c Rates need full precision. Round only for the filing limit and
+c the bands of the care credit.
+         if(split) form=formnj29(agi-fdiv,penex,agip,penmax,d)
       endif
 c Special Exclusion for those never eligible for SS Bens
 c We guess that if no SS by age 72, they are not eligible.
@@ -284,8 +302,11 @@ c      endif
       agip=max(0d0,agi) 
 
 c Exemptions
-      exemp=1000d0*(max(1d0,d(7))+d(8)+d(9)+d(10))
-      if(law.ge.1991) exemp=exemp+d(8)*500d0
+c NJ-1040 lines 10 and 11 require federal dependents.
+      deps=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      exemp=1000d0*(max(1d0,d(7))+deps+d(9)+d(10))
+      if(law.ge.1991) exemp=exemp+deps*500d0
 
 c Itemized deductions
       edical=d(47)+d(48)+d(49)
@@ -293,7 +314,8 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      taxic=agi-exemp-edical
+      abld=busloss(law,d17,scorp)
+      taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
 c Keep the continuous tax and rate calculation. For the form,
 c remove the mill before computing the medical deduction.
@@ -302,13 +324,19 @@ c remove the mill before computing the medical deduction.
 c The unused exclusion cannot take income below zero.
       if(retoth.gt.0d0) agi=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.02d0*max(0d0,agi))
-      taxinc=max(0d0,agi-exemp-edical)
-c Option 88 taxes the form income without the mill.
-      if(int(extnd(88)).eq.1) taxic=taxinc
+      taxinc=max(0d0,agi-exemp-edical-abld)
+c Option 88 taxes the form income without the mill. So does a
+c couple with a split pension, for the tax and for Worksheet H.
+c The care credit goes by the same income.
+      if(int(extnd(88)).eq.1.or.split) then
+         taxic=taxinc
+         smooth=taxinc
+      endif
 
 c N.J.S.A. 54A:2-4. Compare gross income in cents so the
 c dividend adjustment cannot put a nonfiler above the threshold.
       gross=wcent(agi-tie,d)
+      if(split) gross=form
       notax=.false.
       if(sep.eq.2) then
          notax=njsepnotax(law,gross)
@@ -495,6 +523,12 @@ c requests its printed steps, inclusive of the last cent.
 c N.J.S.A. 54A:3A-17 to -20. The homestead rebate is separate
 c from the choice between a deduction and a refundable credit.
 c Only elderly, blind or disabled nonfilers can claim the credit.
+      separate=sep.eq.2.or.d(3).eq.2d0
+      tibase=taxinc
+c Whole dollars: round each category, then the share of the loss.
+      abldw=0d0
+      if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
+     &   wdollar(d17,d),wdollar(scorp,d)),d)
       if(law.ge.1996.and.ptax.gt.0d0.and.
      &   (.not.notax.or.senior)) then
          pded=min(dedmin(law)/sep,procen(law)*ptax)
@@ -523,7 +557,27 @@ c and taxable income from the column with the lower net tax.
          elseif(law.ge.2015) then
             call look(tab15(1,1,law,m),taxid,8,n,taxd,1d0,0d0,rtd,d)
          endif
-         if(statax-taxd.ge.propmin(law)/sep) then
+c The care credit of 2018 to 2020 follows taxable income. Compare
+c what is owed after it.
+c The replay for the 2021 rebate keeps the choice of Worksheet H,
+c which leaves that credit out and takes both taxes from the printed
+c table. The rebate then gives the tax back.
+         if(replay) then
+            care=0d0
+            if(int(extnd(88)).gt.0) then
+c A split pension already has its form income (see njcare).
+               form=wdollar(taxic,d)
+               if(whole) form=max(0d0,gross-wdollar(exemp+edical,d)
+     &                                -abldw)
+               saved=njrow(form)-njrow(max(0d0,form-wdollar(pded,d)))
+            else
+               saved=njrow(taxic)-njrow(taxid)
+            endif
+         else
+            care=njcare(taxic,statax)-njcare(taxid,taxd)
+            saved=statax-taxd
+         endif
+         if(saved.ge.propmin(law)/sep+care) then
             smooth=taxid
             taxinc=max(0d0,taxinc-pded)
             taxbc=taxd
@@ -534,29 +588,10 @@ c and taxable income from the column with the lower net tax.
       endif
 
 c Child and dependent care credit
-      chcrnref=0.d0
-      chcrref=0.d0
 c NJ-1040 line 45. Assume spouses filing separately live together.
-      separate=sep.eq.2.or.d(3).eq.2d0
-      if(law.eq.2020.and..not.separate) then
-c Worksheet J and Form 2441 use discrete rates. tablk tests
-c strictly below the bracket end, so include its final cent.
-         y=wcent(taxinc,d)
-         pct=tablk(chcr18,6,y-.01d0,d)
-         yf=c(2)
-         if(fdiv.gt.0d0) yf=cleanfagi(d,c)
-         yf=wcent(yf,d)
-         fpct=.01d0*max(20,35-ceiling(
-     &        max(0d0,yf-15000d0)/2000d0))
-         fcare=min(c(53),fpct*c(204))
-         chcrnref=min(taxbc,pct*fcare,500d0*min(2,numlt(13,d)))
-      elseif(in(law,2018,2019).and..not.separate) then
-c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
-c stops at $500 for one child, $1,000 for more, and at the tax.
-         band=bandtop(smooth,taxinc,chcr18(1,5),.01d0,d)
-         chcrnref=min(taxbc,c(53)*tablki(chcr18,6,band,d),
-     &      500d0*min(2,nfedcare(d)))
-      elseif(law.ge.2021.and..not.separate) then
+      chcrnref=njcare(smooth,taxbc)
+      chcrref=0.d0
+      if(law.ge.2021.and..not.separate) then
          chcrref=c(53)*tablki(chcr21,6,taxinc,d)
       endif
       chcr=chcrref+chcrnref
@@ -603,4 +638,53 @@ c Report the same cents used by the income tests.
       agi=gross
       taxinc=wcent(taxinc,d)
       return
+
+      contains
+
+c The care credit of 2018 to 2020 at taxable income t and tax tx.
+c Tax by the printed table of 2015-20: below $100,000 the tax on
+c the middle of each $50 row, in whole dollars.
+      double precision function njrow(t)
+      double precision t,x,r
+      integer k
+      x=wcent(t,d)
+      if(x.lt.100000d0) x=50d0*aint(x/50d0+1d-9)+25d0
+      call look(tab15(1,1,law,m),x,8,k,njrow,1d0,0d0,r,d)
+      if(x.lt.100000d0) njrow=anint(njrow)
+      end function njrow
+
+      double precision function njcare(t,tx)
+      double precision, intent(in) :: t,tx
+      njcare=0d0
+c Taxable income to look up in the credits' bands
+      y=max(0d0,tibase-(taxic-t))
+      if(whole) y=gross-wdollar(exemp+edical,d)-abldw
+     &                 -wdollar(taxic-t,d)
+      if(law.eq.2020.and..not.separate) then
+c Worksheet J and Form 2441 use discrete rates. tablk tests
+c strictly below the bracket end, so include its final cent.
+c With option 88 the replay takes the column of Worksheet H: income
+c and deduction in whole dollars, each rounded once.
+         if(replay.and.int(extnd(88)).gt.0) then
+            if(.not.whole) y=max(0d0,wdollar(tibase,d)
+     &                              -wdollar(taxic-t,d))
+         else
+            y=wcent(y,d)
+         endif
+         pct=tablk(chcr18,6,y-.01d0,d)
+         yf=c(2)
+         if(fdiv.gt.0d0) yf=cleanfagi(d,c)
+         yf=wcent(yf,d)
+         fpct=.01d0*max(20,35-ceiling(
+     &        max(0d0,yf-15000d0)/2000d0))
+         fcare=min(c(53),fpct*c(204))
+         njcare=min(tx,pct*fcare,500d0*min(2,numlt(13,d)))
+      elseif(in(law,2018,2019).and..not.separate) then
+c P.L.2018, c.45, sec. 5. Each band includes its top. The credit
+c stops at $500 for one child, $1,000 for more, and at the tax.
+         band=bandtop(t,y,chcr18(1,5),.01d0,d)
+         njcare=min(tx,c(53)*tablki(chcr18,6,band,d),
+     &      500d0*min(2,nfedcare(d)))
+      endif
+      end function njcare
       end

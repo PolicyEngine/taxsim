@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,intrec,otherprop,stcg,ltcg,gssi,childcare,idtl,mtr,opt1,opt1v
+# An amount of less than a cent counts in the care credit's band: 20904.497 + 0.004 of interest = 20904.501.
+2,2021,38,1,40,1,4,0,20904.497,0,0.004,0,0,0,0,12000,2,14,0,0
+# 85% of 0.004 of benefits is income too: 47012.5004.
+6,2024,38,1,70,1,4,0,47012.497,0,0,0,0,0,0.004,12000,2,91,0,0

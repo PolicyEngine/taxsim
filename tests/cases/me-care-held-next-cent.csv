@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,childcare,mortgage,mtr,idtl,opt1,opt1v
+# Neither deduction holds with the Maine tax it brings, so the standard one stays: 3,182.34 + 217.66 is just 3,400.00. With one more cent
+# of interest itemizing holds. Maine's tax falls from 242.42 to 217.66, and -99 is the lowest rate that TAXSIM shows. 2: a cent less, no change yet.
+1,1981,20,5,24,1,5,17310,1000,3182.34,56,2,0,0
+2,1981,20,5,24,1,5,17310,1000,3182.33,56,2,0,0
+3,1981,20,5,24,1,5,17310,1000,3182.35,56,2,0,0

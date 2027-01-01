@@ -8,6 +8,9 @@ c 2024 xyz rate from 8may2024 str guessed rtmax,xmp,stold,std,perch
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
+      common /psubr/ dummy(13),extnd(0:100)
+      logical replay
+      common/gareplay/band,replay
       dimension d(255),c(255)                                           
       dimension tabs(2,6),tabm(2,6),gmp(7),fmp(7),rtmax(1977:last)              
       dimension xmp(1977:2022),stold(1987:last),std(1987:last,2),               
@@ -84,17 +87,24 @@ c for years 1982-1986 (inclusive) Georgia used 1981 federal law
 c IT-511 retirement worksheet, lines 15-17. Before 2012 one
 c cap applies at every age from 62. O.C.G.A. 48-7-27(a)(5)(A).
       if(law.ge.1989) then
-         call ga_retirement(d,c,agi,law,1d0,4000d0,
-     &                      x5t,x5s,x14t,x14s)
          rtmaxt=rtmax(law)
          rtmaxs=rtmax(law)
          if(law.ge.2012) then
             if(d(205).lt.65) rtmaxt=35000d0
             if(d(206).lt.65) rtmaxs=35000d0
          endif
+         call ga_retirement(d,c,agi,law,1d0,4000d0,
+     &                      x5t,x5s,x14t,x14s)
          rtexc=min(x5t+x14t,rtmaxt)+min(x5s+x14s,rtmaxs)
          agi=agi-rtexc
       endif
+c 2021 IT-511 adjustment 27 takes Form 1040 line 12b.
+c Match law87's cas for standard filers. In 2020 c(235)
+c already reduced federal AGI on line 10b. A later return's
+c cash gift is not evidence of a gift in the refund base year.
+      if(law.eq.2021.and.int(d(101)).eq.2021.and..not.replay.and.
+     &   c(26).eq.0d0)
+     &   agi=agi-min(300d0*max(1d0,d(7)),d(58))
 c  Social Security Benefits (taxable portion)                                   
       if(law.ge.1988)agi = agi - c(79)                 
       
@@ -128,7 +138,7 @@ c 91A-3606 and O.C.G.A. 48-7-26. See 2022 IT-511, page 13.
            exemp=2*xmp23(2,law)+d(8)*xmp23(3,law)
         elseif(mst.eq.4) then
            exemp=1*xmp23(1,law)+d(8)*xmp23(3,law)
-        elseif(sep.eq.2.and.d(8).gt.0) then
+        elseif(sep.eq.2) then
            exemp=xmp23(2,law)+d(8)*xmp23(3,law)
         endif
       elseif(law.ge.2024) then
@@ -219,7 +229,7 @@ c Low-Income Credit does not exist 1987-1991
        endif                                                                    
        ycred=max(0.0d0,min((15.*txp),(15.*txp-(c(2)-(3000.*txp)))))        
       else if(law.ge.1992) then                                                 
-        ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
+        ycred = ga_band(lic,d,c)*(d(7)+d(8)+old)
       endif     
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
@@ -231,12 +241,27 @@ c Low-Income Credit does not exist 1987-1991
         statax=max(0.0d0,statax-chcr-solar-ycred)
       endif                                                                     
       credit = chcr + solar + ycred
-      if(law.ge.2021.and.taxbc.gt.0d0) then
-         rebate=gasurplus(d,c,nfile,taxbc,law,1d0)
-         statax=statax-rebate
-      endif
       return                                                                    
       end                                                                       
+
+c Only the replay of the earlier Form 500 uses printed bands in
+c smooth mode. Its credit affects Schedule A on the next pass.
+      double precision function ga_band(lic,d,c)
+      implicit double precision(a-h,o-z)
+      double precision lic(2,6)
+      dimension d(255),c(255)
+      logical replay
+      common/gareplay/band,replay
+      common /psubr/ dummy(13),extnd(0:100)
+      if(replay.and.int(extnd(88)).le.0) then
+         agi=fagiround(d,c,clean,benefit)
+         income_band=1+count(lic(1,1:5).le.agi)
+         band=lic(2,income_band)
+         ga_band=band
+      else
+         ga_band=tablki(lic,6,c(2)+.001,d)
+      endif
+      end
 
       subroutine ga_retirement(input,c,agi,law,flate,rtmxern,
      &                         x5t,x5s,x14t,x14s)
@@ -250,19 +275,6 @@ c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
       d=input
       d(211:216)=d(211:216)/flate
-c Match option 49's federal income without changing eligibility.
-c AGI uses the totals in d(11) and d(17). Omitting an ownership
-c share alone leaves the corresponding total intact.
-      i=int(extnd(49))
-      select case(i)
-      case(11)
-         d(85:86)=0d0
-      case(17)
-         d(17)=0d0
-         d(216)=0d0
-      case(12,14,20,21,23,72,74:79,211:215)
-         d(i)=0d0
-      end select
 c Net each person's wages and business income before the earned
 c limit. As in sstax, d(17) includes the spouse's d(216).
       selft=d(17)-d(216)
@@ -274,7 +286,12 @@ c limit. As in sstax, d(17) includes the spouse's d(216).
 c Line 9 includes Schedule D losses up to the line 21 limit.
 c Floor the sum only on line 14. Schedule E c(8) already reflects
 c Form 8582, but Form 461 line 16 is a separate AGI adjustment.
+c Lines 8 and 10 are alimony and other income: count positive
+c nonprop. A negative one can be an adjustment, not a loss.
+      other=max(0d0,d(21))
       shared=d(12)+d(14)+d(23)+c(6)+c(8)
+      scorp=d(213)
+      if(extnd(86).gt.0d0) scorp=0d0
 c IT-511 Schedule 1 retains section 461(l) before CARES.
 c The low-income credit still uses federal AGI.
       excess=c(226)
@@ -297,10 +314,26 @@ c when option 86 replaces the individual Schedule E amounts.
             earnedt=earnedt+share*losst
             earneds=earneds+share*losss
             shared=shared+share*losse
+            scorp=scorp+share*max(0d0,-scorp)
          endif
       endif
-c Split unallocated investments only on joint returns. A dependent
-c filing a return owns the full amount even though d(7) is zero.
+c From 2011 IT-511 puts active S corporation income on line 2.
+      if(law.ge.2011) then
+c With option 79 the federal year can precede 1987, when
+c d(213) entered AGI directly instead of through c(8).
+         if(d(101).lt.1987.and.extnd(86).le.0d0)
+     &      shared=shared+d(213)
+         shared=shared-scorp
+         if(d(2).eq.2) then
+            earnedt=earnedt+scorp/2d0
+            earneds=earneds+scorp/2d0
+         else
+            earnedt=earnedt+scorp
+         endif
+      endif
+c Split investments and positive other income on joint returns.
+c Use the same pension rule here and on the earlier Form 500.
+      shared=shared+other
       if(d(2).eq.2) shared=shared/2d0
       call penalloc(d,d(20)+d(72),62,pent,pens)
       x5t=0d0
@@ -309,24 +342,26 @@ c filing a return owns the full amount even though d(7) is zero.
       x14s=0d0
 c IT-511 also allows permanent and total disability at any age.
 c TAXSIM has no disability input, so only age can qualify a filer.
-      if(d(205).ge.62) then
-         x5t=max(0d0,min(earnedt,rtmxern))
-         x14t=max(0d0,pent+shared)
-      endif
-      if(d(2).eq.2.and.d(206).ge.62) then
-         x5s=max(0d0,min(earneds,rtmxern))
-         x14s=max(0d0,pens+shared)
-      endif
+      if(d(205).ge.62) x5t=max(0d0,min(earnedt,rtmxern))
+      if(d(2).eq.2.and.d(206).ge.62)
+     &   x5s=max(0d0,min(earneds,rtmxern))
+c Line 14 floors each spouse's income separately.
+      if(d(205).ge.62) x14t=max(0d0,pent+shared)
+      if(d(2).eq.2.and.d(206).ge.62) x14s=max(0d0,pens+shared)
       return
       end
 
       subroutine gatax(d,c,statax,law,lawyr,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      dimension v(255)
+c IT-511 line 7 uses federal dependent eligibility.
+      v=d
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) v(8)=0d0
       if(law.le.2023) then
-         call gatax77(d,c,statax,law)
+         call gatax77(v,c,statax,law)
       else
-         call gatax24(d,c,statax,law,lawyr,flate)
+         call gatax24(v,c,statax,law,lawyr,flate)
       endif
       return
       end
@@ -363,14 +398,14 @@ c AGI
       agi=c(2)                                                             
 c IT-511 raised the earned portion to $5,000 in 2024.
       rtmxern=rtmxerna(law)
-      call ga_retirement(d,c,agi,law,flate,rtmxern,
-     &                   x5t,x5s,x14t,x14s)
-      x15t=x5t+x14t
-      x15s=x5s+x14s
       x16t=35000d0
       x16s=35000d0
       if(d(205).ge.65) x16t=65000d0
       if(d(206).ge.65) x16s=65000d0
+      call ga_retirement(d,c,agi,law,flate,rtmxern,
+     &                   x5t,x5s,x14t,x14s)
+      x15t=x5t+x14t
+      x15s=x5s+x14s
       x17t=min(x15t,x16t)
       x17s=min(x15s,x16s)
       rtexc=x17t+x17s
@@ -416,7 +451,7 @@ c Child Care Credit is not allowable in 1987-2005
 
 c Low-Income Credit does not exist 1987-1991       
       old=d(9)+d(10)
-      ycred = tablki(lic,6,c(2)+.001,d)*(d(7)+d(8)+old)
+      ycred = ga_band(lic,d,c)*(d(7)+d(8)+old)
       if(d(105).gt.0.d0) ycred = 0.d0                                        
       solar=0.                                                                  
       solar=min(d(38),1000.0d0)                                              
@@ -429,34 +464,6 @@ c Georgia Resident Itemizer Tax Credit, O.C.G.A. 48-7-27.1.
 c Form 500 lines 22-23 limit credits used to line 16 tax.
       credit=min(taxbc,chcr+solar+ycred+gritc)
       statax=taxbc-credit
-      if(taxbc.gt.0d0) then
-         rebate=gasurplus(d,c,nfile,taxbc,lawyr,flate)
-         statax=statax-rebate
-      endif
       if(int(extnd(30)).eq.111) write(*,ga11)
       return                                                                    
-      end                                                                       
-
-      double precision function gasurplus(d,c,nfile,taxbc,law,flate)
-      implicit double precision (a-h,o-z)
-      dimension d(255),c(255)
-c Georgia Code 48-7-20.1 through 20.4. A single return approximates
-c the liability year's Form 500 line 16 (before credits), filing
-c status and earnings with those of the modeled year. Divide the
-c caps by flate because statax scales projected dollars back up.
-      cap=250d0*d(7)
-c Separate filers retain d(3)=2 even when recoded as heads.
-      if(nfile.eq.3.and.d(3).ne.2d0) cap=375d0
-c HB 1302 excludes all claimed dependents (d(7)=0). HB 162,
-c HB 112 and HB 1000 allow dependents with earned income.
-      hb1302=twn(taxbc,0d0,cap/flate)
-      if(d(105).gt.0d0.and.c(205).gt.0d0) cap=250d0
-      base=twn(taxbc,0d0,cap/flate)
-c Book in the payment year by default. Option 27=1 uses the second
-c required return year. Liability years are 2020, 2021, 2023, 2024.
-      gasurplus=rebatef(hb1302,law,2021,2022)
-     &         +rebatef(base,law,2022,2023)
-     &         +rebatef(base,law,2024,2025)
-     &         +rebatef(base,law,2025,2026)
-      return
       end

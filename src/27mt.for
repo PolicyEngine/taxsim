@@ -1,13 +1,117 @@
-      subroutine mttax77(raw,cin,statax,law)
+c MCA 15-30-2337(9), formerly 15-30-171(9). Count income
+c without letting one loss offset a profit.
+c Positive nonprop represents alimony. Social Security enters in
+c 1983 (Laws of Montana 1981, ch. 584, sec. 1 excludes it).
+c This is income before the adjustments that federal AGI is after.
+c "Without regard to loss" holds for a negative wage and any other
+c entry below zero as well.
+      double precision function hhmont(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      hhmont=max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
+     &      +sum(max(0d0,d([12,14,19,20,23,41,82])))
+     &      +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &      +max(0d0,d(211))+max(0d0,d(212))
+     &      +max(0d0,d(214))+max(0d0,d(215))
+     &      +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
+     &      +max(0d0,d(68))+max(0d0,d(70))
+      if(law.ge.1983) hhmont=hhmont+d(91)
+      end
+
+c Replace the AGI deduction only for choosing a band.
+c Schedule SE lines 4a, 9-13 are in nominal cents for each spouse.
+c sstax saves net earnings before the $400 test in c(219:220).
+c Through federal 2023 option 87 replaces the deduction of federal
+c income, but not in 2011 and 2012. Keep the replaced one.
+      double precision function mtseadj(d,c,iyr)
+      implicit none
+      integer iyr,k
+      double precision d(255),c(255),himax,ssmax,ny215round
+      double precision stflate,scale,net,pay,room,ss,hi,ded
+      double precision dummy,extnd
+      logical holiday
+      common/himaxc/himax(1960:2026)
+      common /psubr/ dummy(13),extnd(0:100)
+      mtseadj=0d0
+      holiday=iyr.eq.2011.or.iyr.eq.2012
+      if(extnd(87).gt.0d0.and.iyr.le.2023.and..not.holiday) return
+      scale=100d0*stflate(d)
+      mtseadj=.5d0*c(175)
+      if(holiday) mtseadj=c(214)
+      ded=0d0
+      do k=1,2
+         net=scale*c(218+k)
+         net=ny215round(net,net)
+         if(net.lt.40000d0) cycle
+         pay=max(0d0,scale*d(84+k))
+         room=max(0d0,100d0*ssmax(iyr)-pay)
+         ss=merge(104d0,124d0,holiday)*min(net,room)/1000d0
+         ss=ny215round(ss,max(ss,pay))
+c Medicare had a wage base through 1993.
+         if(iyr.le.1993)
+     &      net=min(net,max(0d0,100d0*himax(iyr)-pay))
+         hi=29d0*net/1000d0
+         hi=ny215round(hi,max(hi,pay))
+         if(holiday) then
+            ded=ded+anint((596d0*ss+500d0*hi)/1000d0)
+         else
+            ded=ded+anint((ss+hi)/2d0)
+         endif
+      enddo
+      mtseadj=mtseadj-ded/scale
+      end
+
+c Household income in whole dollars for option 88. Rounding once and
+c rounding after cents can give two dollars. That matters only if a
+c limit lies between them, so compare what the tables say (s1, s2).
+c Then rounding once counts, unless the older income is in the band
+c that a form with the deduction in cents gives.
+      double precision function hypick(once,cents,s1,s2,sold)
+      implicit double precision(a-h,o-z)
+      hypick=once
+      if(abs(s1-s2).gt.1d-9.and.abs(sold-s2).le.1d-9) hypick=cents
+      end
+
+c Nonprop without the cent that the marginal pass adds, so that a
+c return and its marginal pass follow the same rule at zero.
+      double precision function xnonpr(d)
+      implicit double precision(a-h,o-z)
+      common/mtrstep/fdiff,mtr
+      dimension d(255)
+      xnonpr=d(21)
+      if(mtr.eq.21) xnonpr=xnonpr-fdiff/stflate(d)
+      if(abs(xnonpr).lt.1d-6) xnonpr=0d0
+      end
+
+c The first spouse's share of a couple's Social Security. A sole
+c spouse of 65 or older has all of it. So has a sole spouse of 62 or
+c older when both ages are given, because nobody younger can draw a
+c retirement benefit. A spouse's 40 doesn't count as given: TAXSIM
+c puts it in when neither age is there. Otherwise half each.
+      double precision function ssolder(d)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      ssolder=.5d0
+      if(d(9).eq.1d0) then
+         ssolder=merge(1d0,0d0,d(205).ge.65d0)
+      elseif(d(9).eq.0d0.and.min(d(205),d(206)).gt.0d0.and.
+     &       d(205).ne.40d0.and.d(206).ne.40d0.and.
+     &       ((d(205).ge.62d0).neqv.(d(206).ge.62d0))) then
+         ssolder=merge(1d0,0d0,d(205).ge.62d0)
+      endif
+      end
+
+      subroutine mttax77(d,cin,statax,law)
 c guessed at 2024 values for tabt1,retlim,minst,xmp,pmax
 c 
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024,las=1)
       namelist/mt27/fitaxu,fitaxc,xitded
      &,exemph,exempw,yh,yw,exempd,exempdh,exempdw,taxyhs,taxyws,stdedh,
-     & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,yafth,
-     & yaftw,age65ded,crdnon
+     & stdedw,taxhs,taxws,taxyhi,taxyhwi,taxh,taxw,items,
+     & age65ded,crdnon
 
+      common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
@@ -16,7 +120,7 @@ c
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/times/zitem,ptax,txrate,h                                          
-      dimension d(255),c(255),ptab(2,7)                                 
+      dimension d(255),c(255),ptab(2,7),vui(255)
       dimension aif(1977:2004),xmp(1977:last),surtax(1977:last),ccr(3)          
       dimension tab(2,10),tbase(2,10),st(1977:2023)
       dimension tabs(9,1990:2004)                                               
@@ -25,13 +129,20 @@ c
       dimension aif92(1991:2012),tabred(2,12),aif13(2013:2017)                  
       dimension tab81(2,12)
       double precision ebllim(2021:2023)
-      dimension raw(255),cin(255),exact(2,6)
+      dimension cin(255),exact(2,6)
+      double precision mtseadj
       dimension pmax(1983:last)
       double precision benefits(2),excess(2),taxable(2)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
-      logical cmbsep,uisplit
+      logical cmbsep,uisplit,uiopen,keephy,isold,paid21
+      logical holdmt,useitems
+      integer, save :: basechild(0:1)=-1,baseitems(0:1)=0
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      common/mtrstep/fdiff,mtr
+      double precision, save :: hyup=0d0,hy1up=0d0
       integer sep  
       dimension pcrdmaxa(1994:last)
 c Montana Form NOL, single filing thresholds on Form 461.
@@ -184,24 +295,41 @@ c minimum standard deduction form 2 page 7 in 2022
       data ccr/2400.0d0,3600.0d0,4800.0d0/                                      
 c indexing covers brackets,exemptions and standard deduction.                   
       rt = 0.                                                                   
-c Federal AGI omits the option 49 item. Use the same inputs
-c for state subtractions and for both spouses in splitagi.
-      d=raw
-      iomit=int(extnd(49))
-      if(iomit.eq.14) d(14)=0d0
-      if(iomit.eq.20) d(20)=0d0
-      if(iomit.eq.72) d(72)=0d0
-      if(iomit.eq.82) then
-         d(82)=0d0
-         d(180)=0d0
-      endif
-      if(iomit.eq.91) d(91)=0d0
       c=cin
+c Household income starts from federal AGI (HB 227 of 1983, p. 3).
+c Take off the adjustments in it: half of self-employment tax from
+c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
+c on Form 1040 line 10b. mttax24 does the same from 2024.
+      hyadj=c(17)
+      iyr=int(d(101))
+c Keep identifiable deductions even if nonprop is ambiguous or
+c the other spouse's income is missing.
+      keephy=d(2).eq.3d0.or.d(2).eq.6d0
+      if(law.ge.1983.and.xnonpr(d).lt.0d0) keephy=.true.
+      if(keephy) hyadj=0d0
+c Schedule SE line 13 replaces half the tax in 2011 and 2012.
+      if(keephy.and.law.ge.1983.and.iyr.ge.1990) then
+         hyadj=.5d0*cin(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=cin(214)
+      endif
+c Schedule W takes the deduction of 1982 to 1986.
+      if(keephy.and.iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+c Leave out TAXSIM's $.001 dividend. The marginal pass keeps
+c the base run's rounding adjustment for the credit amount.
+      hynew=hhmont(d,law)-hyadj
+c 2021 Form 2EC, line 7: include the Economic Impact Payment.
+c Include it before rounding household income.
+      isold=d(9).gt.0.or.max(d(205),d(206)).ge.62
+      paid21=isold.and.iyr.eq.2021.and.law.eq.2021.and.c(186).gt.0
+      if(paid21) hynew=hynew+c(186)
+      if(.not.ispuf) hynew=hynew-.001d0/stflate(d)
+      if(fdiff.eq.0d0) hyup=wcent(hynew,d)-hynew
+      if(law.ge.1983) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
       if(law.ge.2015) then
-         hy=hy-armill(raw)
-         if(agimill(int(raw(101))).gt.0d0) call mtfed(raw,c)
+         if(agimill(int(d(101))).gt.0d0) call mtfed(d,c)
       endif
       mst = int(d(2))                                                        
       sep = 1                                                                   
@@ -220,7 +348,6 @@ c subtr - Montana subtractions
 c Reductions of Income                                                          
 c Form 2 subtractions line 1 also enters the benefits worksheet.
       refund=d(22)
-      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
       agi=agi-refund
       subtr=subtr+refund
 c Reduction of Income : 40% of capital gains(an installment sale(s) only)       
@@ -275,6 +402,7 @@ c Use the same age split as the separate columns.
             pensp=.5d0*retinc
             if(d(205).ge.55.and.d(206).lt.55) pensp=0d0
             if(d(205).lt.55.and.d(206).ge.55) pensp=0d0
+            if(lone.gt.0) pensp=0d0
          endif
          retexc=min(retcap,retinc-pensp)+min(retcap,pensp)
          if(law.ge.1991)
@@ -304,9 +432,9 @@ c Form 2 p. 6, line 3 is total income, before the adjustments that
 c line 7 takes off. Transfers aren't in it.
         xl6 = .5*ssb+c(2)+c(17)-c(79)
         xl8 = subtr + c(17) - d(156)                                    
-c Form 2 p. 6, line 8 includes the interest subtraction. If the
-c columns lose half of it, include the resulting taxable benefits
-c in the younger spouse's column as well.
+c Form 2 p. 6, line 8 includes the interest subtraction.
+c Only 1984 still uses joint taxable benefits in the columns.
+c Recompute them if the younger spouse loses interest relief.
         do i=1,2
           xl9 = xl6 - xl8                                                       
           if(mst.eq.1.or.mst.eq.4.or.mst.eq.7) then                             
@@ -327,7 +455,7 @@ c The 85% tier began in 1994 (P.L. 103-66, section 13215).
           if(law.le.1993) xl18 = min(.5d0*xl11,.5d0*ssb)
           if(i.eq.1) then
              ssagi=min(xl18,.85d0*ssb)
-             if(coladd.eq.0d0) exit
+             if(coladd.eq.0d0.or.law.ge.1985) exit
              xl8=xl8-coladd
           else
              coladd=coladd+(min(xl18,.85d0*ssb)-ssagi)
@@ -370,16 +498,10 @@ c 2020 Form 2 itemized line 11 excludes Form 1040 line 10b.
 c Option 79 can pair this schedule with an older federal return.
 c Before 2018 property was separate. Before 1987 slot 215
 c omits d(52) and is zero for federal nonitemizers. Remove
-c only amounts included in slot 30 after option 49.
+c only amounts included in slot 30.
          if(d(101).lt.2018d0) then
-            i49=int(extnd(49))
-            if(d(101).lt.1987d0) then
-               xitemp=c(30)
-               if(i49.ne.50) xitemp=xitemp-d(50)
-               if(i49.ne.52) xitemp=xitemp-d(52)
-            endif
-            if(i49.ne.51) xitemp=xitemp-d(51)
-            if(i49.ne.54) xitemp=xitemp-d(54)
+            if(d(101).lt.1987d0) xitemp=c(30)-d(50)-d(52)
+            xitemp=xitemp-d(51)-d(54)
          endif
          salt=d(51)+d(52)+d(54)
          if(law.ge.2018) salt=min(salt,10000d0/sep)
@@ -422,7 +544,6 @@ c child care expense goes under itemized deduction
       endif                                                                     
       xitded=xitded+chexp       
       ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999) xitded=0                                   
       deduc=max(stded,xitded)                                                   
 c Tax Calculation                                                               
 c blindness and age exemptions apply to all years                               
@@ -455,6 +576,12 @@ c blindness and age exemptions apply to all years
         call look(tabt,taxinc,7,n,statax,1.0d0,0.0d0,rt,d) 
         call mtform(law,tabt,taxinc,statax)
       endif  
+c Form 2 page 9 line 1. Like splitagi, share the gain equally.
+      cgcred=0d0
+      if(law.ge.2005) cgcred=.01d0*max(0d0,c(6))
+      if(law.ge.2007) cgcred=.02d0*max(0d0,c(6))
+      halfcr=cgcred/2d0
+      bestnet=max(0d0,statax-cgcred)
       if(mst.eq.2.and.law.le.2023) then                                                         
 c for separate returns , filed combined - code due to MRH
          yh = d(85)+d(211)+d(212)                        
@@ -466,31 +593,46 @@ c for separate returns , filed combined - code due to MRH
              agih=agih+c(79)/2d0
              agiw=agiw-c(79)/2d0
          endif         
-c splitagi gives federally taxable benefits to these shares. Before
-c 2021, take what Montana doesn't tax from the same column.
+c In 1984 keep the joint worksheet split from splitagi.
          penshare=.5d0
          if(d(205).ge.55.and.d(206).lt.55) penshare=1d0
          if(d(205).lt.55.and.d(206).ge.55) penshare=0d0
+c Keep the age split for benefits even with a known pension owner.
          ssdiff=0d0
-         if(law.le.2020) ssdiff=c(79)-ssagi
+         if(law.le.1984) ssdiff=c(79)-ssagi
+c The input has one benefit amount for a couple. Use the same owner
+c here and in the worksheet for taxable benefits below.
+         sshare=ssolder(d)
          if(law.ge.1987) then
 c MCA 15-30-2110(2)(c)(ii)(A): on separate returns (the columns) each
 c spouse's exclusion is the first retcap of own pension, less $2 for
 c every $1 of the federal AGI "shown on the taxpayer's return"; (B)
 c (joint FAGI, retexc above) is for the joint return only. Pension
 c and federal AGI by column as in splitagi.
-            penh=penshare*(d(20)+d(72))
-            penw=d(20)+d(72)-penh
+            call penalloc(d,d(20)+d(72),55,penh,penw)
 c Each spouse has the federal exclusion for 2009 or 2020.
             exh=0d0
             exw=0d0
-            if(uisplit.and.d(82)-c(78).ge..005d0) then
+c When receipts are unassigned, uiowned keeps gross pay.
+c Keep the exclusion adjustment for those columns too.
+            if(uisplit.and.d(82)-c(78).ge..005d0.and.
+     &         (d(101).ge.1990.or.uiopen(d))) then
                uimax=merge(2400d0,10200d0,int(d(101)).eq.2009)
                exh=min(uimax,d(82)-d(180))
                exw=min(uimax,d(180))
             endif
             if(law.ge.1991) then
-               call splitagi(c(2),exh,exw,d,c,fagih,fagiw)
+               call uiowned(d,c,vui)
+               call splitagi(c(2),exh,exw,vui,c,fagih,fagiw)
+c Form 2 pension worksheet line 1 includes the recipient
+c column's federal taxable benefits.
+               shift=(sshare-penshare)*c(79)
+c The deduction for two earners of federal years 1982-86 is only on
+c a joint return.
+               pair=0d0
+               if(d(101).ge.1982.and.d(101).le.1986) pair=c(32)/2
+               fagih=fagih+shift+pair
+               fagiw=fagiw-shift+pair
                exh=max(0d0,min(retcap,penh)-2d0*max(0d0,fagih-retagi))
                exw=max(0d0,min(retcap,penw)-2d0*max(0d0,fagiw-retagi))
             else
@@ -514,12 +656,16 @@ c unemployment income. The pension test above uses federal AGI.
                exh=exh+d(82)-d(180)
                exw=exw+d(180)
             endif
-            call splitagi(agi,exh,exw,d,c,agih,agiw)
+c Montana took no unemployment pay off before 1984. Leave out only
+c what federal income leaves out.
+            vui=d
+            if(law.lt.1984) call uiowned(d,c,vui)
+            call splitagi(agi,exh,exw,vui,c,agih,agiw)
          endif
 c splitagi shared the joint exclusion equally, at most $800
 c each. Restore the younger spouse's share to that column only.
          ssadd=coladd-excint/2
-         if(law.le.2020.and.coladd.gt.0d0) then
+         if(law.le.1984.and.coladd.gt.0d0) then
 c The benefits that the lost exclusion makes taxable stay with the
 c spouse whose column has the rest.
             agih=agih+penshare*ssadd
@@ -539,30 +685,34 @@ c Schedule E income equally, including S corporations.
             eblw=max(0d0,-busw-ebllim(law))-c(226)/2
             agih=agih+eblh
             agiw=agiw+eblw
-            if(ssb.gt.0d0) then
+         endif
+c Federal income of 1982-86 is after the deduction for two earners
+c (former IRC 221), which only a joint return has. Give it back.
+c Ask the federal year, which option 79 can part from the state's.
+         if(d(101).ge.1982.and.d(101).le.1986) then
+            agih=agih+c(32)/2
+            agiw=agiw+c(32)/2
+         endif
+         if(law.ge.1985.and.ssb.gt.0d0) then
 c Remove joint taxable benefits. splitagi assigned c(79) like
 c pension income and shared the state difference equally.
-               shared=(ssagi-c(79))/2
-               agih=agih-shared-penshare*c(79)
-               agiw=agiw-shared-(1d0-penshare)*c(79)
-c Gross benefits go to the sole spouse aged 65 or older.
-c Undo the joint worksheet increment in coladd, retaining
-c the younger spouse's share of interest.
-               ssh=ssb/2
-               if(d(9).eq.1d0) then
-                  ssh=merge(ssb,0d0,d(205).ge.65)
-                  if(d(205).lt.65) agih=agih-coladd+excint/2
-                  if(d(206).lt.65) agiw=agiw-coladd+excint/2
-               endif
-c Form 2, page 6. Apply both tiers and the cap per column.
-               benefits=(/ssh,ssb-ssh/)
-               excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
+            shared=(ssagi-c(79))/2
+            agih=agih-shared-penshare*c(79)
+            agiw=agiw-shared-(1d0-penshare)*c(79)
+c SB 72 (1985) splits the base equally. Form 2 page 6 uses
+c each spouse's benefits and Montana income separately.
+            ssh=sshare*ssb
+            benefits=(/ssh,ssb-ssh/)
+            excess=max(0d0,(/agih,agiw/)+benefits/2-16000d0)
+            if(law.le.1993) then
+               taxable=min(benefits,excess)/2
+            else
                taxable=min(benefits,excess,6000d0)/2
      &                 +.85d0*max(0d0,excess-6000d0)
                taxable=min(taxable,.85d0*benefits)
-               agih=agih+taxable(1)
-               agiw=agiw+taxable(2)
             endif
+            agih=agih+taxable(1)
+            agiw=agiw+taxable(2)
          endif
          stdedh=min(st(law),stpct*max(0d0,agih))
          stdedw=min(st(law),stpct*max(0d0,agiw))
@@ -610,73 +760,90 @@ c Keep the equal split for the other deductions.
            xitdh=xitded/2d0
            xitdw=xitdh
          endif
-c        approximate dedh,dedw for allocation of exemption amount
-         dedh = stdedh
-         dedw = stdedw
-         if((xitdh+xitdw).gt.(stdedh+stdedw)) then
-            dedh = xitdh
-            dedw = xitdw
-         endif
-c        optimize allocation of dependent exemp amount among spouses
-         exemph = xmp(law)
-         exempw = xmp(law)
-         if(d(9).gt.0.d0) then
-            if(d(205).ge.65) exemph = exemph+xmp(law)
-            if(d(206).ge.65) exempw = exempw+xmp(law)
-         endif
-c Age exemptions are already in each column and in c(68) through
-c 1986. Only dependents can be allocated between columns.
-         exempd = d(8)*xmp(law)
-         yafth = max(0.d0,agih-dedh)
-         yaftw = max(0.d0,agiw-dedw)
-c         call mtalloc(exempd,yafth,yaftw,exempdh,exempdw)
-         call optalloc(exempd,yafth,yaftw,exempdh,exempdw)
-         exemph = exemph+exempdh
-         exempw = exempw+exempdw
+c HB 192 rebates each column separately. A small step must use
+c the return's columns, dependents and deduction or a switch can
+c move the rebate by dollars. Save each federal trial separately.
+c A negative allocation means the joint return won.
+         itrial=merge(1,0,ided.eq.-1)
+         holdmt=law.eq.2021.and.int(extnd(27)).eq.1.and.
+     &      int(extnd(88)).le.0.and.fdiff.ne.0d0.and.
+     &      abs(fdiff).le.2d0
+         if(fdiff.eq.0d0) basechild(itrial)=-1
+c Try every whole dependent allocation under both deductions.
+         exempd=d(8)*xmp(law)
+         do nh=0,int(d(8))
+            if(holdmt.and.nh.ne.basechild(itrial)) cycle
+            exemph = xmp(law)
+            exempw = xmp(law)
+            if(d(9).gt.0.d0) then
+               if(d(205).ge.65) exemph = exemph+xmp(law)
+               if(d(206).ge.65) exempw = exempw+xmp(law)
+            endif
+            exempdh=nh*xmp(law)
+            exempdw=exempd-exempdh
+            exemph = exemph+exempdh
+            exempw = exempw+exempdw
 c        compute separate taxes assuming standard deduction
-         taxyhs = max(0.d0,agih-stdedh-exemph)
-         taxyws = max(0.d0,agiw-stdedw-exempw)
-         taxhs = 0.d0
-         taxws = 0.d0
-         if(law.le.2004) then
-            call look2(tab,taxyhs,10,n,taxhs,aif(law),0.d0,rths,d)
-            call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rtws,d)
-         else
-            call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
-            call mtform(law,tabt,taxyhs,taxhs)
-            call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
-            call mtform(law,tabt,taxyws,taxws)
-         endif
+            taxyhs = max(0.d0,agih-stdedh-exemph)
+            taxyws = max(0.d0,agiw-stdedw-exempw)
+            taxhs = 0.d0
+            taxws = 0.d0
+            if(law.le.2004) then
+               call look2(tab,taxyhs,10,n,taxhs,aif(law),0.d0,rths,d)
+               call look2(tab,taxyws,10,n,taxws,aif(law),0.d0,rtws,d)
+            else
+               call look2(tabt,taxyhs,7,n,taxhs,1.d0,0.d0,rths,d)
+               call mtform(law,tabt,taxyhs,taxhs)
+               call look2(tabt,taxyws,7,n,taxws,1.d0,0.d0,rtws,d)
+               call mtform(law,tabt,taxyws,taxws)
+            endif
 c        compute separate taxes assuming itemized deductions
-         taxyhi = max(0.d0,agih-xitdh-exemph)
-         taxywi = max(0.d0,agiw-xitdw-exempw)
-         taxhi = 0.d0
-         taxwi = 0.d0
-         if(law.le.2004) then
-            call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rthi,d)
-            call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rtwi,d)
-         else
-            call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
-            call mtform(law,tabt,taxyhi,taxhi)
-            call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
-            call mtform(law,tabt,taxywi,taxwi)
-            if(law.eq.2021) then
+            taxyhi = max(0.d0,agih-xitdh-exemph)
+            taxywi = max(0.d0,agiw-xitdw-exempw)
+            taxhi = 0.d0
+            taxwi = 0.d0
+            if(law.le.2004) then
+               call look2(tab,taxyhi,10,n,taxhi,aif(law),0.d0,rthi,d)
+               call look2(tab,taxywi,10,n,taxwi,aif(law),0.d0,rtwi,d)
+            else
+               call look2(tabt,taxyhi,7,n,taxhi,1.d0,0.d0,rthi,d)
+               call mtform(law,tabt,taxyhi,taxhi)
+               call look2(tabt,taxywi,7,n,taxwi,1.d0,0.d0,rtwi,d)
+               call mtform(law,tabt,taxywi,taxwi)
+               if(law.eq.2021) then
 c               call look(tab21,taxyhi,7,n,taxhi,1.d0,0.d0,rt,d)
 c               call look(tab21,taxywi,7,n,taxwi,1.d0,0.d0,rt,d)
+               endif
             endif
-         endif
-c        make itemization decision when filing separately
-         items = 0
-         taxh = taxhs
-         taxw = taxws
-         if((taxhi+taxwi).lt.(taxhs+taxws)) then
-            items = 1
-            taxh = taxhi
-            taxw = taxwi
-         endif
-         call pickrt(rt,merge(rthi,rths,items.eq.1),
-     &               merge(rtwi,rtws,items.eq.1),statax,taxh+taxw)
-         if((taxh+taxw).lt.statax) then
+c Form 2 lines 18-20 cap the credit in each column. Compare
+c deductions and filing elections after applying those caps.
+            sepnet=max(0d0,taxhs-halfcr)+max(0d0,taxws-halfcr)
+            altNet=max(0d0,taxhi-halfcr)+max(0d0,taxwi-halfcr)
+            items = 0
+            taxh = taxhs
+            taxw = taxws
+            useitems=altNet.lt.sepnet
+            if(holdmt) useitems=baseitems(itrial).eq.1
+            if(useitems) then
+               sepnet=altNet
+               items = 1
+               taxh = taxhi
+               taxw = taxwi
+            endif
+c On a tie prefer the more even split to preserve the largest
+c combined rebate under the per-column cap.
+            if(cmbsep.and.abs(sepnet-bestnet).lt.1d-9) then
+               if(max(taxh,taxw).ge.max(besth,bestw)) cycle
+            else if(.not.holdmt.and.sepnet.ge.bestnet) then
+               cycle
+            endif
+            if(fdiff.eq.0d0) then
+               basechild(itrial)=nh
+               baseitems(itrial)=items
+            endif
+            bestnet=sepnet
+            rt=max(merge(rthi,rths,items.eq.1),
+     &          merge(rtwi,rtws,items.eq.1))
 c Report both columns after their own subtractions.
             agi=agih+agiw
             stded = stdedh+stdedw
@@ -688,10 +855,14 @@ c Report both columns after their own subtractions.
                deduc = stded
                taxinc = taxyhs+taxyws
             endif
-            statax = taxh+taxw 
+            statax = taxh+taxw
+            besth=taxh
+            bestw=taxw
             cmbsep=.true.
-         else
-c           file jointly on same return
+         enddo
+         if(cmbsep) then
+            taxh=besth
+            taxw=bestw
          endif
       endif
 
@@ -708,38 +879,53 @@ c Form 2/2EC uses tax billed on the homestead or rent equivalent.
       endif                                                                     
       pcred=0.                                                                  
       hy1 = 0.                                                                  
-      if(d(9).gt.0.or.max(d(205),d(206)).ge.62) then                                                     
+      if(isold) then
         if(law.ge.1981.and.law.lt.1983) then                                    
 c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
-c Household income counts alimony, leaves out Social Security and
-c disregards the loss of each business, so one spouse's loss doesn't
-c offset the other's profit. Positive nonprop is treated as alimony.
-c Household income still includes items omitted from federal AGI.
-           hy81=d(11)+d(12)+raw(14)+d(19)+raw(20)+d(23)+d(41)
-     &         +raw(82)
+           hyold=d(11)+d(12)+d(14)+d(19)+d(20)+d(23)
+     &         +d(41)+d(82)
      &         +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &         +max(0d0,d(211))+max(0d0,d(212))
      &         +max(0d0,d(214))+max(0d0,d(215))
      &         +max(0d0,d(213))+max(0d0,d(79))+max(0d0,d(21))
      &         +max(0d0,d(68)+d(70))
-           prc1=tablki(tab81,12,hy81,d)
+           hy81=hynew+hyup
+           if(sep.eq.2) hy81=hyold
+c Option 88 picks the band by whole dollars, as from 1983.
+           hyform=hy81
+           if(int(extnd(88)).gt.0.and.sep.ne.2) then
+              hyform=wdollar(hynew,d)
+           endif
+           prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
-c Form 2EC has no cents, so option 88 rounds household income to
-c choose a band. The credit itself keeps the cents.
-c Only the smooth table uses the historical interpolation knots.
-           hyform=hy
-           if(int(extnd(88)).gt.0) hyform=wdollar(hy,d)
+c Form 2EC uses whole dollars at the eligibility and 40% steps.
+c Keep cents for the reduction and the sloping part of the table.
+           hyform=hynew
+           if(law.ge.1998.or.int(extnd(88)).gt.0) then
+              if(iyr.ge.1990) hyform=hyform+mtseadj(d,cin,iyr)
+              hyform=wdollar(hyform,d)
+           endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            disregard=pmax(law)
            if(law.ge.1989.and.law.le.1996) disregard=max(disregard,
-     &        .5d0*(raw(20)+raw(72)+raw(91)))
+     &        .5d0*(d(20)+d(72)+d(91)))
            hy1=max(0d0,hy-disregard)
 c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
-              hy1=wcent(hy1,d)
-              prc1=tablki(tab81,12,hyform-disregard,d)
+              bandinc=hyform-disregard
+c Half the benefits can include half a cent. Round the net income
+c once for the band, before the credit's adjustment to cents.
+              if(disregard.gt.pmax(law)) then
+                 bandinc=hynew-disregard
+                 if(iyr.ge.1990) bandinc=bandinc+mtseadj(d,cin,iyr)
+                 bandinc=wdollar(bandinc,d)
+              endif
+              prc1=tablki(tab81,12,bandinc,d)
+c The marginal pass adds what the base run rounded here, too.
+              if(fdiff.eq.0d0) hy1up=wcent(hy1,d)-hy1
+              hy1=hy1+hy1up
            else
               prc1=tablki(tabred,12,hy1,d)
            endif
@@ -749,13 +935,15 @@ c prc1 -- Household Income Reduction Table
            else            
               pcred = min(pcrdmaxa(law),max(0.d0,ptax - hynet))
 c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998       
-              if(law.eq.1998.and.hyform.ge.35000) pcred = 0.                          
+              if(law.eq.1998.and.hyform.ge.35000d0) pcred=0d0
 c prc2 -- Credit Multiplier Table 1999+                                        
               prc2=1d0
               if(int(extnd(88)).gt.0) then
                  prc2=tablki(exact,6,hyform,d)
-              else if(hy.ge.35000d0) then
-                 prc2=tablk2(ptab,7,hy,d)
+              else if(hyform.ge.45000d0) then
+                 prc2=0d0
+              else if(hyform.ge.35000d0) then
+                 prc2=tablk2(ptab,7,max(35000d0,hy),d)
               endif
 c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+      
              if(law.ge.1999) pcred = prc2*pcred
@@ -768,9 +956,7 @@ c investment credit recapture
 c energy credit                                                                 
       ecred=d(38)                                                            
 c 2005+ - Capital Gains Credit non-refundable                                   
-      cgcred = 0.                                                               
-      if(law.ge.2005.and.law.le.2006) cgcred = .01*max(0.0d0,c(6))         
-      if(law.ge.2007) cgcred = .02*max(0.0d0,c(6))                         
+      if(cmbsep) cgcred=min(taxh,halfcr)+min(taxw,halfcr)
 c total non refundable credits                                                  
       crdnon=crinv+ecred+cgcred
       credit=crdnon
@@ -798,18 +984,22 @@ c filing separately on the same form are separate taxpayers: use
 c each column's tax as filed (taxh, taxw: standard or itemized as
 c chosen above).
          if(cmbsep) then
-            rebatet=min(1250d0,taxh)
-            rebatet=rebatef(rebatet,law,2021,2023)
-            rebates=min(1250d0,taxw)
-            rebates=rebatef(rebates,law,2021,2023)
-            rebate=rebatet+rebates
-            statax=statax-rebate
+c Half of each credit belongs to each spouse, like the gains in
+c splitagi. Each line 20 stops at zero. Neither spouse can use the
+c other's excess credit, even when the rebate hits the cap.
+            share=halfcr+(crinv+ecred)/2d0
+            afterh=max(0d0,taxh-share)
+            afterw=max(0d0,taxw-share)
+            if(rebatef(1d0,law,2021,2023).gt.0d0) then
+               statax=afterh+afterw-pcred-howcrd-earncr
+               rebate=min(1250d0,afterh)+min(1250d0,afterw)
+            endif
          else
 c Form 2 line 20 cannot go below zero (HB 816 sec. 4).
             rebate=min(1250d0*d(7),max(0d0,taxbc-crdnon))
             rebate=rebatef(rebate,law,2021,2023)
-            statax=statax-rebate
          endif
+         statax=statax-rebate
       endif
       if(int(extnd(30)).eq.127) write(*,mt27)
       return                                                                    
@@ -852,7 +1042,6 @@ c As in tcalc2, suppress a second removal by federal worksheets.
       subroutine mtfed(raw,c)
       implicit double precision(a-h,o-z)
       dimension raw(255),c(255),fd(255),saved(255)
-      common/psubr/dummy(13),extnd(0:100)
       common/newshr/fed(255)
       common/cficachg/foasdi,femtx
       logical isexe,agevars,depvars,ispuf
@@ -880,10 +1069,7 @@ c off a mill. Restore any lost deduction before computing tax.
          extra=cash+asset-fed(23)
          if(extra.gt.0d0) then
 c Carry the difference as an uncapped Schedule A deduction.
-c Use the slot that option 49 will leave in place.
-            j=66
-            if(int(extnd(49)).eq.66) j=53
-            fd(j)=raw(j)+extra
+            fd(66)=raw(66)+extra
             call nlaw_salt(fd,iyear,c(208))
          endif
       endif
@@ -930,7 +1116,10 @@ c 2022's exact amount is $602.50, and the form prints $603.
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
+      double precision mtseadj
       dimension xmp(2024:last)
+      double precision, save :: hyup24=0d0
+      common/mtrstep/fdiff,mtr
       common/data51/d51
       common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -971,18 +1160,21 @@ c Form 2EC has no cents.
 c Form 2 Worksheet A (2024), Worksheet B (2025). An itemizing
 c separate filer has no allowable federal standard deduction.
       stded=c(177)
+c Use the Form 1040 worksheet for Montana's year. Keep the
+c federal amount for projections past the last Montana form.
+      if(int(extnd(79)).ne.0.and.
+     &   int(d(101))+int(extnd(79)).le.last) then
+         isep=merge(2,1,d(2).eq.3d0.or.d(2).eq.6d0)
+         stded=stdmo(d,c,law,isep)
+      endif
       if(c(26).gt.0d0.and.(d(2).eq.3d0.or.d(2).eq.6d0))
      &   stded=0d0
 c Subtract only property included on Schedule A. A sales tax
-c election or a masked income tax leaves no addition.
-      i49=int(extnd(49))
+c election leaves no addition.
       wks5=c(215)
-      if(d(101).ge.2018d0) then
-         if(i49.ne.51) wks5=wks5-d(51)
-         if(i49.ne.54) wks5=wks5-d(54)
-      endif
+      if(d(101).ge.2018d0) wks5=wks5-d(51)-d(54)
       wks5=max(0d0,min(d(50),wks5))
-      if(c(208).gt.0d0.or.i49.eq.50) wks5=0d0
+      if(c(208).gt.0d0) wks5=0d0
       wks8=max(0d0,c(24)-stded)
       sitadd=min(wks5,wks8)
       xitded=c(24)
@@ -995,17 +1187,13 @@ c Exemptions
       exemp=d(9)*xmp(law)
 c Form 2 Schedule I, Part I, line 10 (2024) or 8 (2025).
       refund=d(22)
-      if(i49.eq.22) refund=0d0
       taxinc=max(0d0,agi-deduc-exemp-c(221)+sitadd-refund)
       mst=im1(d(7))
       if(int(d(2)).eq.4) mst=3
       if(int(d(2)).eq.4.and.mstsurv(4).eq.5) mst=2
         
 c Form 2 uses the smaller of Schedule D lines 15 and 16.
-c Ignore gains and losses excluded from federal income.
-      gaina=d(70)
-      if(i49.ne.68) gaina=gaina+min(0d0,d(68))
-      if(i49.eq.70) gaina=0d0
+      gaina=d(70)+min(0d0,d(68))
       gainb=min(taxinc,max(0d0,gaina))
       ordinc=taxinc-gainb
 c Use cents for the bracket, but keep the tax continuous within
@@ -1030,26 +1218,45 @@ c Show half cents up without rounding the inputs to the schedule.
       agi=wcent(agi,d)
       taxinc=wcent(taxinc,d)
 c Property/Rent Credit (Schedule 2EC)
-c In a projected year d(159) and d(160) are in 2025 dollars, like the
-c limits and d51. statax set hy and rent before it divided them.
-      hy=d(159)
+c In projected years statax already converted income and rent
+c to 2025 dollars, like the limits and d51.
+c As before 2024, take off the adjustments that federal AGI is after
+c (MCA 15-30-2337(9)). The schedule has no line for them.
+      iyr=int(d(101))
+      hyadj=c(17)
+c A separate return doesn't show the other spouse's income, which
+c counts too. Still take off the known Schedule SE deduction.
+      if(xnonpr(d).lt.0d0.or.d(2).eq.3d0.or.d(2).eq.6d0) then
+         hyadj=0d0
+         if(iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
+         if(iyr.ge.1990) hyadj=.5d0*c(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=c(214)
+      endif
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+      hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
-c Leave out TAXSIM's $.001 dividend. Option 49 takes dividends out
-c of federal income only, so eicdiv() doesn't tell if it is here.
+c Leave out TAXSIM's $.001 dividend.
       hyc=hy
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
+c The marginal pass adds to it what the base run rounded.
+      if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
+c Round once at the two limits. Keep the other bands in cents
+c unless option 88 requests the printed table.
+      hylimit=hyc
+      if(iyr.ge.1990) hylimit=hylimit+mtseadj(d,c,iyr)
+      hylimit=wdollar(hylimit,d)
       hyform=wcent(hyc,d)
-c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) hyform=wdollar(hyc,d)
+      if(int(extnd(88)).gt.0) hyform=hylimit
       pcred=0d0
-      if(isold.and.hyform.lt.45000d0) then
+      if(isold.and.hylimit.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)
-         hinet=hirate*max(0d0,wcent(hyc-12600d0,d))
+         hinet=hirate*max(0d0,hyc+hyup24-12600d0)
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))
-         cm=tablk(exact,6,hyform,d)
+         cm=tablk(exact,6,max(35000d0,hyform),d)
+         if(hylimit.lt.35000d0) cm=1d0
          pcred=precrd*cm
       endif
 

@@ -10,6 +10,7 @@
       character(len=4) statenum(0:51)
       character(len=8) lab3(16)
       character(len=1024) cdate
+      character(len=48) bver,bcmt
       logical in,exist,specitem,primary
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
@@ -50,6 +51,15 @@ c keep space in comp date to protect it from m4
       data comp date/1d0/
       if(nrec.eq.1) then
          cdate='"cd'//'2026120313'//trim(adjustl(b(1:80)))//'"'
+c A release names the column after its version, such as taxsim_75_0_0.
+c The executable still holds the build stamp above.
+         call bldver(bver,bcmt)
+         if(bver.ne.'none'.and.bver.ne.'unknown') then
+            do i=1,len(bver)
+               if(bver(i:i).eq.'.'.or.bver(i:i).eq.'-') bver(i:i)='_'
+            enddo
+            cdate='"taxsim_'//trim(bver)//trim(adjustl(b(1:80)))//'"'
+         endif
          do i=1,1024
             if(cdate(i:i).eq.'/') cdate(i:i)=' '
          enddo
@@ -72,12 +82,26 @@ c keep space in comp date to protect it from m4
       ficaout=paydisplay(fica,d(175))
       basefica=paydisplay(d(75),d(175))
       tfica=paydisplay(d(190),d(175))
+c With the credit for the elderly (15% of half dollars) the tax
+c often ends on half a cent. Round that up for display, a refund
+c too. Rates use the exact tax.
+      fout=fold
+      sout=sold
+      if(d(54).gt.0d0) then
+         fout=sign(rndup(abs(fold)),fold)
+         sout=sign(rndup(abs(sold)),sold)
+      endif
       lawyr = int(data(101))
+c Iowa reportable benefits can leave half a cent of tax.
+c Restore ties for display only, after computing marginal rates.
+      if(data(6).eq.16.and.in(lawyr+int(extnd(79)),2005,2017)
+     &   .and.data(91).gt.0d0.and.data(105).eq.0d0.and.
+     &   data(2).ne.6d0) sout=sign(rndup(abs(sold)),sold)
 c taxsim restores household income after the Montana calculation.
       if(data(6).eq.27.and.lawyr+int(extnd(79)).ge.2024
      &   .and..not.ispuf) then
-         t(1)=rndup(t(1)-.001d0)
-         s(1)=rndup(s(1)-.001d0)
+         t(1)=rndhi(t(1)-.001d0)
+         s(1)=rndhi(s(1)-.001d0)
       endif
       write(x0,'(f20.0)') x(1)
       lenx1=1
@@ -93,16 +117,16 @@ c taxsim restores household income after the Montana calculation.
              write(*,"(a)") lab1//trim(cdate)
          endif
          write(line,213) x1(1:lenx1),lawyr,int(data(6)),
-     &     fold,sold,ficaout,frate,srate,ficar,tfica,
+     &     fout,sout,ficaout,frate,srate,ficar,tfica,
      &     '0'
          call putlin(line,1024)
       elseif(idtl.eq.2.or.idtl.eq.4) then
 c State detail from t, the base pass; s holds the marginal-rate pass
          if(idtl.eq.2.and.nrec.eq.1) then
-           write(*,"(a)")trim(lab1//lab2)//trim(adjustl(cdate(1:80)))
+           write(*,"(a)")trim(lab1//lab2)//trim(cdate)
          endif
          write(line,200) 
-     &   x1,int(data(101)),int(data(6)),fold,sold,
+     &   x1,int(data(101)),int(data(6)),fout,sout,
      &   ficaout,frate,srate,ficar,tfica,
      1   d(  2), d( 78), d( 79), d( 3),
      &   d( 83), d( 39), d( 34), d( 24), d( 29), 
@@ -135,8 +159,8 @@ c         le n = 1024
          else
            write(*,5) '      State not specified'
          endif
-         write(*,2) '   4. Federal IIT Liability:    ',  fold
-         write(*,2) '   5. State IIT Liability:      ',  sold
+         write(*,2) '   4. Federal IIT Liability:    ',  fout
+         write(*,2) '   5. State IIT Liability:      ',  sout
          write(*,2) '   6. SS Payroll Tax Liability: ',  ficaout
          if(mtr.eq.85) then
            write(*,*) 'Marginal Rates wrt  Earner'
@@ -336,10 +360,10 @@ c Law79 also reports the difference from its analytical total.
             write(*,*) 'Credit limits can make components overlap.'
          endif
          if(specitem) then 
-            write(*,*)' This taxpayer benefits from itemizing'
-            write(*,*)' on the Federal return even though they'
-            write(*,*)' have little to itemize. It saves them '
-            write(*,*)' state tax.' 
+            write(*,*)' This taxpayer takes the standard deduction'
+            write(*,*)' on the Federal return, although itemizing'
+            write(*,*)' would lower Federal tax. It saves them'
+            write(*,*)' more state tax.'
          endif
       elseif(idtl.eq.6) then 
          if(data(6).eq.1d0) write(*,'(18a8)') lab3

@@ -1,8 +1,8 @@
       subroutine savecare(paid,earned)
 c Form 2441 lines 4-5 can support higher state expense limits.
 c Save the cost after the earnings test, before federal caps and
-c age tests (c(204) includes both). Capture option 49 omissions
-c here so states need not reconstruct the federal earnings.
+c age tests (c(204) includes both), so states need not
+c reconstruct the federal earnings.
       implicit none
       double precision paid,earned,c(255)
       common/newshr/c

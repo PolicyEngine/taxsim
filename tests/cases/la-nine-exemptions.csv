@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,depx,pwages,opt1,opt1v
+# IT-540 head, 40000 - 2260 federal - 1000 = 36740.
+# Column 8 at 36625 gives .04 * 20625 = 825, less 120.45 EIC.
+1,2021,19,1,8,40000,88,1
+# Joint, 40000 - 1000. 185 + .035 * 14125 = 679.375 -> 679.
+# Less 201.80 EIC gives 477.20.
+2,2022,19,2,7,40000,88,1
+# Survivor, 40000 - 6000. 185 + .035 * 9125 = 504.375 -> 504.
+# Less 177.05 EIC gives 326.95.
+3,2023,19,5,12,40000,88,1
+# Separate, rounded income less 1000 is 38999 then 39000.
+# 18.50 + .035 * (26375 or 26625) gives 942 or 950 rounded.
+# The next cent adds 8 on the first return, so 80000% prints as 999%.
+4,2024,19,6,8,39999.49,88,1
+5,2024,19,6,8,39999.50,88,1
+# Eight exemptions use 18.50 + .035 * 27625 = 985.3750 -> 985.
+6,2024,19,6,7,40000,88,1

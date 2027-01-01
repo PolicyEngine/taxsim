@@ -1,0 +1,3 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,ui,gssi,otherprop,intrec,childcare,idtl,mtr,opt1,opt1v,opt2,opt2v
+# 6: interest under half a cent also makes .0034 of the benefits taxable: income 61968.5004 is 61969, over 61968, so 18% of 24000 = 4320.
+6,2024,38,1,70,2,4,9,39793.78,0,0,30000,0,0.004,24000,2,14,0,0,0,0

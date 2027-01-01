@@ -18,6 +18,7 @@
       end
       subroutine iatax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)
+      common/oneage/lone
       parameter(last=2024)                                       
       common/nreccom/nrec
       common/mrhc/mrh
@@ -36,22 +37,16 @@
       dimension alt1(7),alt2(7),rat(1985:2022)                                  
       dimension d(255),c(255),stnd(1977:2022,3)                         
      &,exy(1977:2022,2),ssbp(2007:2013),pen(1995:2022)                          
-      dimension aif92(1992:2012),aif13(2013:2022),exyr(1998:2022)               
+      dimension exyr(1998:2022)
       dimension dedbf(2019:2022)
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt
+      logical in,dependent,exempt,uiopen,uisplit,lowtest
+      common/uisplitc/uisplit
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,               
-     & 3*1.0d0,1.d0 /                                                                
-      data aif92/                                                               
-     &       1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,                  
-     &       1.212d0 , 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,                  
-     &       1.373d0 , 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,                  
-     &       1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/                  
       data ssbp /   2*.68d0,  .57d0,   .55d0, .67d0, .77d0, .89d0/              
       data pen /    3*3000.0d0,3*5000.0d0,21*6000.0d0,6000.d0/                          
       data alt1 /   26000.0d0,  35000.0d0,  17500.0d0,2*26000.0d0,              
@@ -133,38 +128,14 @@ c indexing is contingent on a general fund surplus.
       nkid=int(d(8))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
-      phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c IA 104 uses the joint itemized limit for a surviving spouse.
       mlimit=mstsurv(mst)
-      if(law.ge.2013.and.law.le.2017)
-     & phas92 = aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
       if(law.eq.2018)
      & phas92=filing(mlimit,266700.,320000.,293350.,160000.)
 c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
 c deduction included there since 1990 (IA 1040, 2012 lines 17-26).
 c https://revenue.iowa.gov/media/2888/download?inline=#page=18
       agi=c(2)
-c IA allows fraction of qbid
-      if(mst.eq.2) then
-         seih = d(211) + d(212)
-         seih=c(219)
-         seit = seih + d(214) + d(215)
-         if(seit.gt.0.d0) then
-            seihfrac = seih / seit
-            seihfrac=seih/(c(219)+c(220))
-         else
-            seihfrac = 1.d0
-         endif
-         secah = c(175) * seihfrac
-         secaw = c(175) - secah
-      endif
-      seitot=c(219)+c(220)
-      if(seitot.gt.0) then 
-        seihfrac=c(219)/seitot
-      else
-        seihfrac=1
-      endif
 
 c Iowa retains the 2020 line 10b deduction in federal AGI.
 c federal tax refunds are included in agi, but are not in the program           
@@ -174,8 +145,8 @@ c Iowa doesn't tax Social Security benefits in the same manner as IRS
       if(sep.eq.1) pha = 25000.                                                 
       if(mst.eq.2) pha = 32000.                                                 
       agi = agi - c(79)
-c 2014+ Iowa will fully exempt ssb                                              
-      if(law.le.2013.and.d(91).gt.0.d0) then                                 
+c IRC 86 first taxed benefits in 1984. Iowa exempted all in 2014.
+      if(law.ge.1984.and.law.le.2013.and.d(91).gt.0.d0) then
          exc = max(0.0d0,agi)                                                   
          ssb = min(.5* max(0.0d0,.5*d(91)+exc-pha),.5*d(91))              
 c 2007-2013 -- Social Security Phase-out                                        
@@ -194,9 +165,8 @@ c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
         if(.not.ispuf) div = div-.001d0
         agi = agi-c(4)
-c Only the 1981 federal return included interest in c(4). Option 49
-c at 14 leaves interest out of the federal return of any year.
-        if(int(d(101)).eq.1981.or.int(extnd(49)).eq.14) agi = agi+d(14)
+c Only the 1981 federal return included interest in c(4).
+        if(int(d(101)).eq.1981) agi = agi+d(14)
         agi = agi+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa pension exclusion (assuming spouses are same age)
@@ -232,29 +202,47 @@ c nonrefundable credits c(58) reduce the deduction.
       endif
           
 c Standard Deduction                                                            
-      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 
-        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                          
-      else                                                                      
-        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,3))                          
+      stdlim=stnd(law,2)
+      stdbase=agi
+c Iowa Code 422.9(1). Keep the old treatment of heads and
+c surviving spouses until their 1977-78 limit is known.
+      if(law.le.1986.and.(law.ge.1979.or.mst.eq.1.or.
+     &   mst.eq.2.or.sep.eq.2)) then
+         if(law.le.1978) stdlim=500d0
+c In 1981 Iowa already replaced the dividend line above.
+         stdmill=c(2)-cleanfagi(d,c)
+         if(law.eq.1981) stdmill=0d0
+         after=max(0d0,agi-stdmill-fedded)
+         stdbase=wcent(after,d)
+         if(int(extnd(88)).eq.1) stdbase=wdollar(after,d)
       endif
+      cap=stnd(law,3)
+      if(mst.eq.1) cap=stnd(law,2)
+      if(sep.eq.2) cap=stdlim
+      stded=twn(stnd(law,1)*stdbase,0d0,cap)
 c charitable contribution deduction for non-itemizers                           
       if(law.ge.1984.and.law.le.1986) then                                      
         stded = stded+twn(.25*(d(58)+d(59)+d(60)),0.0d0,75.0d0)        
       endif
 c Itemized Deduct                                                               
-      xitded=max(0.0d0,c(30)-d(50))
+      sit=d(50)
+      feditems=c(30)
       cut=0d0
-c Form 41-104 applies when federal AGI is over the limit.
-      if(c(2).gt.phas92.and.(law.ge.1991.and.law.le.2017).and.
-     & c(26).gt.0.) then                                                   
-       cut=c(34)
-c Iowa rule 701-41.11. Allocate the federal reduction to
-c income tax after removing protected Schedule A deductions.
-       protect=c(20)+c(236)+max(0d0,d(61)-.1d0*agi)
-       xlin3=c(24)-protect
-       xlin5=c(30)-protect
-       if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
-      endif                                                                     
+c Rule 701-41.11 requires Schedule A even on a federal standard
+c return. Use the federal year and test AGI without the dividend.
+c Slot 35 excludes medical expenses and other protected items.
+      if(in(law,1991,2017).and.c(34).gt.0d0) then
+         baseagi=cleanfagi(d,c)
+         call peaselimit(int(d(101)),mlimit,baseagi,c(35),cut,cap)
+         feditems=feditems-cut
+         sit=sit*(1d0-cut/c(35))
+      endif
+c Cap Schedule A after the reduction, including a zero cut.
+c Iowa compares both choices from 1992. Keep the 1991 election.
+      if(extnd(61).gt.0d0.and.(in(law,1992,2017).or.
+     &   (law.eq.1991.and.c(34).gt.0d0.and.c(26).gt.0d0)))
+     &   feditems=min(feditems,extnd(61))
+      xitded=max(0d0,feditems-sit)
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
       if(law.le.2017.and.c(235).gt.0d0)
      &   xitded=max(0d0,xitded-c(235))
@@ -334,8 +322,15 @@ c Taxable Income
       taxinc = max(0.0d0,agi-deduc-fedded-ptded)                                           
 c Tax Calculation   
       if(mst.eq.2.and.agi.gt.0) then 
-         v=d
+c In 2009 the add-back belongs to the recipient too.
+         if(law.eq.2009) then
+            v=d
+         else
+            call uiowned(d,c,v)
+         endif
          cc=c
+c With option 79, keep later federal benefits out of both shares.
+         if(law.lt.1984) cc(79)=0d0
          if(law.ge.2018) then
 c Iowa's income leaves out Social Security, part of a pension and the
 c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them
@@ -344,6 +339,10 @@ c out of the spouses' own incomes too.
             v(20)=pension-penexc
             v(72)=0d0
             if(c(78).lt.d(82)) call uitaxed(d,c,v(82),v(180))
+         elseif(lone.gt.0) then
+c The joint exclusion reduces the recipient's column only.
+            v(20)=pension-penexc
+            v(72)=0d0
          endif
          call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
 c IA Schedule A line 24. Round it under option 88.
@@ -358,11 +357,44 @@ c be told from it.
      &         share=max(0d0,(agih-.5d0*bump)/(agi-bump))
             share=anint(1000d0*(share+2d-15))/1000d0
          endif
-         ptdedh=ptded*seihfrac
-         ptdedw=ptded*(1-seihfrac)
+c IA 1040 line 32 (2021-22): divide QBI by business ownership.
+c As in splitagi, keep SE income and its tax with the earner.
+c Split S corporation income equally. Option 86 leaves it out
+c of federal QBI. Slots 198 and 199 adjust for Form 461 before
+c the section 199A(d)(3) phaseout. Only positive adjusted QBI
+c earns a share. If rounding leaves a deduction but no positive
+c weight, keep the existing residual in the second column.
+         ptdedh=0d0
+         if(ptded.gt.0d0) then
+            shared=0d0
+            if(extnd(86).le.0d0) shared=d(213)/2d0
+            qbih=max(0d0,shared+d(17)-d(216)+d(211)+d(212)
+     &                   -c(209)/2d0-c(198))
+            qbiw=max(0d0,shared+d(216)+d(214)+d(215)
+     &                   -c(210)/2d0-c(199))
+            if(qbih+qbiw.gt.0d0) ptdedh=ptded*(qbih/(qbih+qbiw))
+         endif
+         ptdedw=ptded-ptdedh
          if(agiw.gt.0) then
-            stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
-            stdedw = stdedh 
+            feddh = fedded*agih/agi
+            feddw = fedded - feddh
+            if(law.le.1986) then
+c Splitagi divides unassigned income equally.
+               ah=max(0d0,agih-.5d0*stdmill-feddh)
+               aw=max(0d0,agiw-.5d0*stdmill-feddw)
+               if(int(extnd(88)).eq.1) then
+                  ah=wdollar(ah,d)
+                  aw=wdollar(aw,d)
+               else
+                  ah=wcent(ah,d)
+                  aw=wcent(aw,d)
+               endif
+               stdedh=min(stdlim,stnd(law,1)*ah)
+               stdedw=min(stdlim,stnd(law,1)*aw)
+            else
+               stdedh=twn(stnd(law,1)*agi,0d0,stdlim)
+               stdedw=stdedh
+            endif
             if(law.lt.2018) then
                xitdh = xitded*agih/agi
                xitdw = xitded-xitdh
@@ -377,8 +409,6 @@ c spouses use the same method.
                dedh = stdedh
                dedw = stdedw
             endif
-            feddh = fedded*agih/agi
-            feddw = fedded - feddh
             taxinh = max(0.0d0,agih-dedh-feddh-ptdedh)
             taxinw = max(0.0d0,agiw-dedw-feddw-ptdedw)
          else 
@@ -398,8 +428,13 @@ c spouses use the same method.
       if(law.le.1986) then                                                      
         call look(tab,taxinc,13,n,statax,aif(law),0.0d0,rt,d)                
         if(agi.gt.0.and.mst.eq.2) then                                          
-        taxinh=max(0.0d0,agih-dedh+c(175)*agih/agi-fedded*agih/agi)        
-        taxinw=max(0.0d0,agiw-dedw+c(175)*agiw/agi-fedded*agiw/agi)        
+c Federal AGI and the federal income tax deduction both exclude
+c any deduction for SE tax before 1990. There is no add-back.
+          seadd=c(175)
+          if(d(101).lt.1990.and..not.(uiopen(d).and.uisplit))
+     &       seadd=0d0
+          taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
+          taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
           call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
@@ -476,6 +511,29 @@ c Whole cents, rounded once, without the .001 dividend.
         endif
         statax = min(statax,altax)
       endif
+c Iowa Code 422.5. Separate and claimed filers need information
+c from another return. From 2018 use the later worksheets.
+      lowtest=in(law,2005,2017).and.d(105).eq.0d0.and.
+     &   (mst.eq.1.or.mst.eq.2.or.mst.eq.4.or.mst.eq.5)
+      if(lowtest) then
+c Count pensions before exclusion and replace federal taxable
+c benefits with the reportable share before Iowa's phase-out.
+         exinc=c(2)-c(79)-d(22)-agimill(int(d(101)))
+         if(law.eq.2009) exinc=exinc+d(82)-c(78)
+         if(d(91).gt.0d0) exinc=exinc+
+     &      .5d0*min(d(91),max(0d0,exinc+.5d0*d(91)-pha))
+         if(mst.eq.1) then
+            threshold=exy(law,1)
+            if(d(205).ge.65d0.and.law.ge.2007) then
+               threshold=18000d0
+               if(law.ge.2009) threshold=24000d0
+            endif
+         else
+            threshold=subtr
+         endif
+         exempt=wcent(exinc,d).le.threshold
+         exlimit=max(0d0,exinc-threshold)
+      endif
 c Iowa AMT (Alternative Minimum Tax)
       alty=0d0
       if(law.eq.1982) then
@@ -484,12 +542,12 @@ c Iowa AMT (Alternative Minimum Tax)
       else if(law.eq.1983.or.law.eq.1984) then
          alty = c(70)*.7
          statax = statax + alty
-      else if(law.ge.1985.and.law.le.2017) then
+      else if(in(law,1985,2017).and..not.exempt) then
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
          addprf=d(51)+c(97)+d(81)
-c A federal standard trial has c(34) but no reduction here.
+c Reverse the worksheet cut only for Iowa itemizers.
          if(xitded.gt.stded) addprf=addprf-cut
          addprf = addprf+c(20)
          alminy = taxinc+addprf
@@ -509,6 +567,8 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802424.pdf#page=189
 c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
+c Iowa Code 422.12(1)(a) takes the Internal Revenue Code's dependents.
+      if(int(d(101)).ge.2005.and.d(105).gt.0d0) ndep=0
       if(law.lt.1998) then
          xm = 20d0
          if(law.le.1994) xm = xmp(law)+5d0
@@ -639,7 +699,7 @@ c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
            iyr=int(d(101))
            bump=0d0
-           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+           if(.not.ispuf.and.iyr.gt.1986.and.
      &        iyr.ne.2001.and.iyr.ne.2002) bump=.001d0
            if(bump.gt.0d0) then
               ssadj=0d0
@@ -705,8 +765,10 @@ c can't find evidence for following code
       if(law.ge.2021) earncr=eitc
       credit = gcred+chcr+earncr                                            
       if(law.le.1989) statax = max(0.0d0, statax-chcr-earncr)
-      if(law.ge.1990.and.law.le.2006)                                           
-     &  statax = max(0.0d0,statax-earncr)-chcr
+      if(in(law,1990,2006)) then
+         statax=max(0d0,statax-earncr)
+         if(.not.lowtest) statax=statax-chcr
+      endif
 c Tax reducing income for single taxpayers                                      
 c      if(mst.eq.1) statax = max(min(agi-exy(law,1),statax),0.0d0)
 c Iowa single-filer tax reduction worksheet
@@ -714,23 +776,35 @@ c IA 1040 instructions (2018 p. 42, 2019 and 2022 p. 37, 2021
 c p. 38). Dependents test net income and cannot use the single
 c tax reduction.
       dependent=d(105).gt.0.and.law.ge.2018
-      if(dependent) then
+      if(lowtest) then
+c Include minimum tax. Only refundable credits follow the cap.
+         statax=min(statax,exlimit)
+         if(law.le.2006) statax=statax-chcr
+      else if(dependent) then
          if(agi.lt.5000d0) statax=0d0
       else if(mst.eq.1.and.(law.ge.2017.or.mrh.eq.1)) then
          repssb = 0.d0
          if(d(91).gt.0.d0) then
             xinc = c(2) - c(79)
+c Step 4 adds half the benefits. Removing federal taxable
+c benefits already cancels their share of the dividend marker.
+            if(law.ge.2018) then
+               bump=agimill(int(d(101)))
+               xinc=xinc-bump+.5d0*d(91)
+            endif
             thd = 25.d3
             repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
          endif
          xmodinc = agi + penexc + repssb
+         if(law.ge.2018.and.d(91).gt.0d0)
+     &      xmodinc=rndhi(xmodinc-bump)
          threshold = exy(law,1)
          if(int(d(205)).ge.65) threshold = 24.d3
          statax = min(max(0.d0,xmodinc-threshold),statax)
       endif
 c Test Iowa income in cents before refundable credits. Leave out
 c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
-      if(statax.gt.0.and.law.ge.1992) then
+      if(.not.lowtest.and.statax.gt.0.and.law.ge.1992) then
          fedinc=cleanfagi(d,c)
          if(law.eq.2009) fedinc=fedinc+(d(82)-c(78))
          fedinc=wcent(fedinc,d)
@@ -742,9 +816,10 @@ c the .001 dividend. Add the 2009 unemployment pay Iowa taxed.
 c Claimed dependents before 2018 keep the older test for now.
       if(statax.gt.0.and.in(law,1992,2017).and.d(105).gt.0d0.and.
      &   mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
-c So do people of 2009 whom the added pay puts over the limit. The
-c limits at 65 and the cap on tax just above the limit are missing.
-      if(statax.gt.0.and.law.eq.2009.and.d(82)-c(78).gt..005d0) then
+c So do separate and claimed filers whose added unemployment
+c pay puts them over the limit in 2009.
+      if(.not.lowtest.and.law.eq.2009.and.statax.gt.0.and.
+     &   d(82)-c(78).gt..005d0) then
          if(mst.eq.1.and.c(2).le.exy(law,1)) statax=0d0
          if(mst.gt.1.and.c(2).le.exy(law,2)) statax=0d0
       endif
@@ -774,24 +849,8 @@ c law taxed a share of the couple's total.
 
       subroutine iatax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),v(255)
-      logical in
-      common /psubr/ dummy(13),extnd(0:100)
-      if(in(law,2018,2022)) then
-c nlaw restores the input that option 49 left out of the federal
-c return. Leave it out of Iowa's too. The wages and the spouse's
-c business income also have slots of their own.
-         v=d
-         i49=int(extnd(49))
-         if(in(i49,11,100).or.in(i49,211,224)) v(i49)=0d0
-         if(i49.eq.11) v(85:86)=0d0
-         if(i49.eq.17) v(216)=0d0
-         if(i49.eq.82) v(180)=0d0
-c Slots 11 and 17 still include these earnings. Keep each part
-c with the spouse who earned it for separate schedules.
-         if(in(i49,85,86).or.i49.eq.216) v(i49)=d(i49)
-         call iatax77(v,c,statax,law)
-      elseif(law.le.2022) then
+      dimension d(255),c(255)
+      if(law.le.2022) then
          call iatax77(d,c,statax,law)
       elseif(law.ge.2023) then
          call iatax23(d,c,statax,law)
@@ -800,6 +859,7 @@ c with the spouse who earned it for separate schedules.
       end
 
       subroutine iatax23(d,c,statax,law)
+c Section 422.12 follows federal dependent eligibility.
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -841,7 +901,9 @@ c Child and Dependent Care parameters from TaxBook
 
 c IA 1040 step 3 allows the $40 credit to dependent filers.
 c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
-      exemp=xmp(1,law)*(max(1d0,d(7))+d(8))+xmp(2,law)*d(9)
+      deps=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      exemp=xmp(1,law)*(max(1d0,d(7))+deps)+xmp(2,law)*d(9)
       if(mstsurv(m).eq.4) exemp=exemp+xmp(1,law)
 
 c Step 4 Iowa Taxable Income

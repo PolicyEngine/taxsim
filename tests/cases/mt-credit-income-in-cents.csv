@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,psemp,otherprop,proptax,idtl,opt1,opt1v
+# Montana credit for older people: household income in whole cents. Half of self-employment tax has parts of a cent.
+# Rows 1 to 4: 34,579 + 453 - 32.00343 = 34,999.99657 is 35,000.00. In 1998 that ends the credit, from 1999 40% of it is left.
+1,1998,27,1,70,34579,453,0,2900,2,0,0
+2,2022,27,1,70,34579,453,0,2900,2,0,0
+3,2023,27,1,70,34579,453,0,2900,2,0,0
+4,2024,27,1,70,34579,453,0,2900,2,0,0
+# Option 88: 928.12 gives 115.09 + 26.92 = 142.01, half 71.01.
+# 34065.50 + 1005 - 71.01 = 34999.49. Full credit until the next cent.
+5,1998,27,1,70,34065.5,1005,-71.01,2900,2,88,1
+6,2014,27,1,70,34065.5,1005,-71.01,2900,2,88,1
+7,2022,27,8,70,34065.5,1005,-71.01,2900,2,88,1

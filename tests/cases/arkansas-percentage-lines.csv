@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,pwages,swages,pbusinc,intrec,nonprop,mortgage,opt1,opt1v,idtl
+# AR1000F and AR3 lines 30-35. 98999 + 0 over 199999 gives 49%.
+# 84789 and 86210 use 84751 and 86251 at 5.9%, less 687.50
+# and 587.50. Tax = 4313 + 4501 - 58 = 8756.
+1,2021,4,2,98999.35,101000,.30,0,0,29000,88,1,2
+# Each half of .60 rounds to zero. 49% of 22001 rounds to 10780.
+# 88219 and 89779 use 88251 and 89751 at 4.9%, less 517.20
+# and 367.20. Tax = 3807 + 4031 - 58 - 130 - 120 = 7530.
+2,2022,4,2,98999.35,101000.10,0,.60,0,22001,88,1,2
+# Each adjustment is round(2.60 / 2) = 1. 99001 - 1 and
+# 101001 - 1 give exactly 49.5%, hence 14500 each. The 84500
+# and 86500 rows use 84451 and 86451 at 5.9%, less 797.25
+# and 587.50. Tax = 4185 + 4513 - 58 = 8640.
+3,2021,4,2,99000.51,101001,0,0,-2.60,29000,88,1,2
+# Whole-dollar control. Only the assumed split creates cents.
+# 98999.50 and 100999.50 round to the same columns as row 3.
+4,2021,4,2,99000,101000,0,0,-1,29000,88,1,2

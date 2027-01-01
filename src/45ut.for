@@ -297,7 +297,13 @@ c qualifying income
          endif                                                                  
 c State Tax Declaration Phaseout                                                
          tx=0                                                                   
-         if(xitded.gt.stded) then                                               
+c TC-40 line 5 adds back only the state tax actually deducted.
+c Use the federal proration once on the 2001 worksheet return.
+         if(law.eq.2001.and.d(101).eq.2001d0.and.
+     &      d(105).gt.0d0) then
+            xitded=max(0d0,c(24)*c(26)-utline14(d,c,law))
+            deduc=max(xitded,stded)
+         elseif(xitded.gt.stded) then
             if(law.ge.1993) then                                                
                ag=max(0.0d0,c(2))                                          
                xlin4=max(0.0d0,d(49)-.075*ag)                                
@@ -637,7 +643,7 @@ c Earned Income Credit
       endif
 
 c Child Tax Credit 
-c 59-10-1047(1)(e): 2024 child under 4 (2023 ch 462), 2025 under 6
+c 59-10-1047(1)(e): 2024 ages 1-3 (2023 ch 462), 2025 under 6
 c (2025 ch 407, retrospective to 2025).
 c A claimed filer has no dependents for IRC 24 (IRC 152(b)(1)).
       if(law.ge.2024.and..not.claimed) then
@@ -646,6 +652,9 @@ c A claimed filer has no dependents for IRC 24 (IRC 152(b)(1)).
 c A section 24(h)(4) other dependent also meets the credit
 c requirement. Apply Utah's age limit to the original ages.
          nkids=ndeplt(ncage,d)
+c Only individual ages identify babies. Keep the dep6 estimate.
+         if(law.eq.2024) nkids=nkids-
+     &      count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
          if(nkids.ge.1) then
 c 59-10-1047(4): joint 54000, single or HOH 43000, separate 27000
             if(mst.eq.2) then 

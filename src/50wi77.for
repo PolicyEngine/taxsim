@@ -811,7 +811,6 @@ c just the rate does.
         endif
       endif                                                                     
       tax79=statax
-      if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
       taxbc=statax
@@ -853,11 +852,7 @@ c 3. School Property Tax Credit
 c The School property tax/rent credit is 0 for 1999                             
       spcred = 0.d0                                                             
       if(law.eq.1978) then                                                      
-        if(sep.eq.2) then
-c Separate returns keep it: the deduction needs both incomes.
-          spcred = 40.d0
-          if(d(160).le.0d0) spcred = twn(.1*d51,40.0d0,100.0d0)
-        else if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
+        if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
 c WI Tax Bulletin 9 bases the 1978 credit on tax accrued: 10% of it,
 c from $40 to $100, also for people who paid rent too. Rent alone
 c gives $40.

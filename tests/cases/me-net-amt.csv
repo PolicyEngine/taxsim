@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,ltcg,otherprop,opt1,opt1v
+# Form 6251: 20% of (250000 - 30000) = 44000.
+# With Maine regular tax 5838 deducted, federal regular tax is
+# 22204. Each extra dollar of Maine tax saves 50 cents federally
+# before AMT. Thus A = .15 x (44000 - 22204 + .50 x A).
+# A = 3534.4865, total 9372.4865. Wage rate = 5.5 / .925 %.
+1,1983,20,1,35,300000,-50000,51,2
+# Option 30 omits state tax paid. 5838 + .15 x (44000 - 23973).
+2,1983,20,1,35,300000,-50000,30,1
+# By default the zero bracket saves 530.44 over itemizing.
+# The same 8842.0500 applies, with wage rate 10 + .15 x (20 - 50).
+3,1983,20,1,35,300000,-50000,0,0

@@ -18,6 +18,49 @@ c entry below zero as well.
       if(law.ge.1983) hhmont=hhmont+d(91)
       end
 
+c Replace the AGI deduction only for choosing a band.
+c Schedule SE lines 4a, 9-13 are in nominal cents for each spouse.
+c sstax saves net earnings before the $400 test in c(219:220).
+c Through federal 2023 option 87 replaces the deduction of federal
+c income, but not in 2011 and 2012. Keep the replaced one.
+      double precision function mtseadj(d,c,iyr)
+      implicit none
+      integer iyr,k
+      double precision d(255),c(255),himax,ssmax,ny215round
+      double precision stflate,scale,net,pay,room,ss,hi,ded
+      double precision dummy,extnd
+      logical holiday
+      common/himaxc/himax(1960:2026)
+      common /psubr/ dummy(13),extnd(0:100)
+      mtseadj=0d0
+      holiday=iyr.eq.2011.or.iyr.eq.2012
+      if(extnd(87).gt.0d0.and.iyr.le.2023.and..not.holiday) return
+      scale=100d0*stflate(d)
+      mtseadj=.5d0*c(175)
+      if(holiday) mtseadj=c(214)
+      ded=0d0
+      do k=1,2
+         net=scale*c(218+k)
+         net=ny215round(net,net)
+         if(net.lt.40000d0) cycle
+         pay=max(0d0,scale*d(84+k))
+         room=max(0d0,100d0*ssmax(iyr)-pay)
+         ss=merge(104d0,124d0,holiday)*min(net,room)/1000d0
+         ss=ny215round(ss,max(ss,pay))
+c Medicare had a wage base through 1993.
+         if(iyr.le.1993)
+     &      net=min(net,max(0d0,100d0*himax(iyr)-pay))
+         hi=29d0*net/1000d0
+         hi=ny215round(hi,max(hi,pay))
+         if(holiday) then
+            ded=ded+anint((596d0*ss+500d0*hi)/1000d0)
+         else
+            ded=ded+anint((ss+hi)/2d0)
+         endif
+      enddo
+      mtseadj=mtseadj-ded/scale
+      end
+
 c Household income in whole dollars for option 88. Rounding once and
 c rounding after cents can give two dollars. That matters only if a
 c limit lies between them, so compare what the tables say (s1, s2).
@@ -87,13 +130,13 @@ c
       dimension tab81(2,12)
       double precision ebllim(2021:2023)
       dimension cin(255),exact(2,6)
+      double precision mtseadj
       dimension pmax(1983:last)
       double precision benefits(2),excess(2),taxable(2)
       dimension retlim(2,2009:last)
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
       logical cmbsep,uisplit,uiopen,keephy,isold,paid21
-      dimension hyx(3),hys(3)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mtrstep/fdiff,mtr
@@ -257,39 +300,33 @@ c 1990, the two-earner deduction of 1982-86 and, in 2020, the gift
 c on Form 1040 line 10b. mttax24 does the same from 2024.
       hyadj=c(17)
       iyr=int(d(101))
-      if(iyr.eq.2020) hyadj=hyadj+c(235)
-c The income of the whole household counts, but a separate return
-c doesn't show the other spouse's. It keeps the income it had.
+c Keep identifiable deductions even if nonprop is ambiguous or
+c the other spouse's income is missing.
       keephy=d(2).eq.3d0.or.d(2).eq.6d0
+      if(law.ge.1983.and.xnonpr(d).lt.0d0) keephy=.true.
       if(keephy) hyadj=0d0
-c Negative nonprop can be a deduction or a loss. These returns keep
-c the income they had too.
-      if(xnonpr(d).lt.0d0) keephy=.true.
-c The deduction has parts of a cent, and TAXSIM adds $.001 to
-c dividends. Leave that out and take the income in whole cents. The
-c marginal pass adds to it what the base run rounded.
+c Schedule SE line 13 replaces half the tax in 2011 and 2012.
+      if(keephy.and.law.ge.1983.and.iyr.ge.1990) then
+         hyadj=.5d0*cin(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=cin(214)
+      endif
+c Schedule W takes the deduction of 1982 to 1986.
+      if(keephy.and.iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+c Leave out TAXSIM's $.001 dividend. The marginal pass keeps
+c the base run's rounding adjustment for the credit amount.
       hynew=hhmont(d,law)-hyadj
 c 2021 Form 2EC, line 7: include the Economic Impact Payment.
-c Use the federal return's payment on both household income paths.
+c Include it before rounding household income.
       isold=d(9).gt.0.or.max(d(205),d(206)).ge.62
       paid21=isold.and.iyr.eq.2021.and.law.eq.2021.and.c(186).gt.0
-      if(paid21) then
-         hynew=hynew+c(186)
-         if(keephy) hy=hy+c(186)
-      endif
+      if(paid21) hynew=hynew+c(186)
       if(.not.ispuf) hynew=hynew-.001d0/stflate(d)
       if(fdiff.eq.0d0) hyup=wcent(hynew,d)-hynew
-c Bands and limits go by the cents of the pass itself, and with
-c option 88 by whole dollars. A form rounds the deduction to cents
-c first. See hypick for incomes that round to two dollars.
-      hycent=wcent(hynew,d)
-      hyold=hy
-      if(law.ge.2015) hyold=hyold-armill(d)
-      if(law.ge.1983.and..not.keephy) hy=hynew+hyup
+      if(law.ge.1983) hy=hynew+hyup
 c The dividend can change both income and deductible federal
 c tax. Use the same clean return for both spouses and credits.
       if(law.ge.2015) then
-         if(keephy) hy=hy-armill(d)
          if(agimill(int(d(101))).gt.0d0) call mtfed(d,c)
       endif
       mst = int(d(2))                                                        
@@ -839,22 +876,21 @@ c Laws of Montana 1981, ch. 584, secs. 1(5), 6(3) and 6(4).
 c Option 88 picks the band by whole dollars, as from 1983.
            hyform=hy81
            if(int(extnd(88)).gt.0.and.sep.ne.2) then
-              hyone=wdollar(hynew,d)
-              hycts=wdollar(hycent,d)
-              hyform=hypick(hyone,hycts,tablki(tab81,12,hyone,d),
-     &           tablki(tab81,12,hycts,d),tablki(tab81,12,hyold,d))
+              hyform=wdollar(hynew,d)
            endif
            prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
 c Form 2EC has no cents, so option 88 rounds household income to
-c choose a band. The credit itself keeps the cents.
+c choose a band, after the lines of Schedule SE in cents. The
+c credit itself keeps the cents.
 c Only the smooth table uses the historical interpolation knots.
-           if(keephy) hycent=wcent(hy,d)
+           hycent=wcent(hynew,d)
            hyform=hycent
            if(int(extnd(88)).gt.0) then
-c These incomes are as before, so they round once, as before.
-              hyform=wdollar(hy,d)
+              hyform=hynew
+              if(iyr.ge.1990) hyform=hyform+mtseadj(d,cin,iyr)
+              hyform=wdollar(hyform,d)
            endif
 c Half of retirement benefits, if more, comes off from 1989 (HB 280
 c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
@@ -862,21 +898,6 @@ c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            if(law.ge.1989.and.law.le.1996) disregard=max(disregard,
      &        .5d0*(d(20)+d(72)+d(91)))
            hy1=max(0d0,hy-disregard)
-           if(int(extnd(88)).gt.0.and.paid21.and..not.keephy) then
-c Round the income including the payment just once for the band.
-              hyform=wdollar(hynew,d)
-           elseif(int(extnd(88)).gt.0.and..not.keephy) then
-              hyx(1)=wdollar(hynew,d)
-              hyx(2)=wdollar(hycent,d)
-              hyx(3)=wdollar(hyold,d)
-              do ix=1,3
-                 hys(ix)=100d0*tablki(tab81,12,hyx(ix)-disregard,d)
-                 if(law.eq.1998.and.hyx(ix).ge.35000d0) hys(ix)=-1d0
-                 if(law.ge.1999) hys(ix)=hys(ix)
-     &              +tablki(exact,6,hyx(ix),d)
-              enddo
-              hyform=hypick(hyx(1),hyx(2),hys(1),hys(2),hys(3))
-           endif
 c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
               bandinc=hyform-disregard
@@ -884,7 +905,7 @@ c Half the benefits can include half a cent. Round the net income
 c once for the band, before the credit's adjustment to cents.
               if(disregard.gt.pmax(law)) then
                  bandinc=hynew-disregard
-                 if(keephy) bandinc=hy1
+                 if(iyr.ge.1990) bandinc=bandinc+mtseadj(d,cin,iyr)
                  bandinc=wdollar(bandinc,d)
               endif
               prc1=tablki(tab81,12,bandinc,d)
@@ -1079,7 +1100,7 @@ c 2022's exact amount is $602.50, and the form prints $603.
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
-      dimension hyx(3),hys(3)
+      double precision mtseadj
       dimension xmp(2024:last)
       double precision, save :: hyup24=0d0
       common/mtrstep/fdiff,mtr
@@ -1183,18 +1204,20 @@ c Show half cents up without rounding the inputs to the schedule.
 c Property/Rent Credit (Schedule 2EC)
 c In projected years statax already converted income and rent
 c to 2025 dollars, like the limits and d51.
-      hy=d(159)
 c As before 2024, take off the adjustments that federal AGI is after
 c (MCA 15-30-2337(9)). The schedule has no line for them.
       iyr=int(d(101))
       hyadj=c(17)
-      if(iyr.eq.2020) hyadj=hyadj+c(235)
 c A separate return doesn't show the other spouse's income, which
-c counts too. It keeps the income it had.
-      hyold=hy
-      if(.not.ispuf) hyold=hy-.001d0/stflate(d)
-      if(xnonpr(d).ge.0d0.and.d(2).ne.3d0.and.d(2).ne.6d0)
-     &   hy=hhmont(d,law)-hyadj
+c counts too. Still take off the known Schedule SE deduction.
+      if(xnonpr(d).lt.0d0.or.d(2).eq.3d0.or.d(2).eq.6d0) then
+         hyadj=0d0
+         if(iyr.ge.1982.and.iyr.le.1986) hyadj=c(32)
+         if(iyr.ge.1990) hyadj=.5d0*c(175)
+         if(iyr.eq.2011.or.iyr.eq.2012) hyadj=c(214)
+      endif
+      if(iyr.eq.2020) hyadj=hyadj+c(235)
+      hy=hhmont(d,law)-hyadj
       rent=d(160)
       isold=d(205).ge.62.or.d(206).ge.62.or.d(9).gt.0
 c Leave out TAXSIM's $.001 dividend.
@@ -1205,14 +1228,9 @@ c The marginal pass adds to it what the base run rounded.
       hyform=wcent(hyc,d)
 c Only the form rounds income before selecting the bands.
       if(int(extnd(88)).gt.0) then
-         hyx(1)=wdollar(hyc,d)
-         hyx(2)=wdollar(hyform,d)
-         hyx(3)=wdollar(hyold,d)
-         do ix=1,3
-            hys(ix)=100d0*tablk(hirt,12,hyx(ix)-12600d0,d)
-     &         +tablki(exact,6,hyx(ix),d)
-         enddo
-         hyform=hypick(hyx(1),hyx(2),hys(1),hys(2),hys(3))
+         hyform=hyc
+         if(iyr.ge.1990) hyform=hyform+mtseadj(d,c,iyr)
+         hyform=wdollar(hyform,d)
       endif
       pcred=0d0
       if(isold.and.hyform.lt.45000d0) then

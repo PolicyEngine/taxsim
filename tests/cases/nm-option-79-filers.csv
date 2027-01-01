@@ -1,8 +1,12 @@
-taxsimid,year,state,mstat,page,sage,pwages,intrec,opt1,opt1v,opt2,opt2v
+taxsimid,year,state,mstat,page,sage,pwages,intrec,opt1,opt1v,opt2,opt2v,mortgage
 # Federal 2024 beside New Mexico 2025: nobody claims row 2, somebody
 # claims row 3.
-2,2024,32,1,20,0,4000,130000,0,0,79,1
-3,2024,32,8,20,0,4000,130000,0,0,79,1
+2,2024,32,1,20,0,4000,130000,0,0,79,1,0
+3,2024,32,8,20,0,4000,130000,0,0,79,1,0
 # Under 65, with New Mexico's law of 2025 and 2022.
-5,2021,32,1,60,0,130000,0,0,0,79,4
-7,2021,32,2,60,60,130000,0,0,0,79,1
+5,2021,32,1,60,0,130000,0,0,0,79,4,0
+7,2021,32,2,60,60,130000,0,0,0,79,1,0
+# Claimed filer, federal 1986 and 1987 beside New Mexico 2022: the deduction is
+# 3000 + 400 = 3400 in both.
+8,1986,32,8,20,0,3000,30000,0,0,79,36,0
+9,1987,32,8,20,0,3000,30000,0,0,79,35,0

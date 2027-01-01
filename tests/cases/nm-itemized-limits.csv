@@ -3,7 +3,8 @@ taxsimid,year,state,mstat,page,pwages,intrec,proptax,mortgage,charcash,psemp,pen
 # 13850, line 17 is 175255 - 13850 = 161405.0000.
 1,2023,32,1,44,172112,3143,2250,5294,3045,0,0,0,0,0,0,0,0,0,0,88,1,2
 # All SALT fits under 40000. Removing income tax leaves
-# 4349 + 12137 + 143 = 16629.0000 of deductions.
+# 4349 + 12137 + 143 = 16629.0000 of deductions, and 16629.55 with the
+# worksheet's step 3, a share rounded to 4 decimals (.7420).
 2,2025,32,1,64,221190,0,4349,12137,143,10180,31932,12477,0,0,0,0,0,0,0,88,1,2
 # Separate PIT-ADJ line 16. 25330 + 19708 - 2500/2 - 15750 = 28038.0000.
 3,2025,32,6,31,25330,0,0,0,0,0,0,0,4,.5,8,10,13,19708,27783,88,1,2

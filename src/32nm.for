@@ -1027,7 +1027,8 @@ c business, so test the amount before the step as well.
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825,nmworks,older
+      logical in,in1825,nmworks,older,idyears
+      common/idworksheet/depearn,idyears
       common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -1223,6 +1224,8 @@ c With option 79 use the state year's Form 1040 worksheet.
          fsded=zbrack(nf,law)/sep
          if(d(105).gt.0d0) then
             earned=merge(c(37),c(255),d(21).gt.0d0)
+c The federal routines before 1987 leave only depearn.
+            if(d(101).lt.1987d0) earned=depearn
             extra=merge(450d0,400d0,law.ge.2024)
             fsded=min(fsded,max(depmin(law),earned+extra))
          endif
@@ -1242,6 +1245,8 @@ c NMSA 7-2-2(N)(2) adds back income and sales taxes.
          xline2 = c(217)
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
+c PIT-1 line 10, step 3: "Round to 4 decimal places."
+         if(int(extnd(88)).gt.0) xline3=anint(xline3*1d4)/1d4
          xline4 = c(215)
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)

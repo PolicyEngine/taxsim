@@ -1,0 +1,1 @@
+Oklahoma filers using option 88 or 30 in 2022–2025 now get the earned income credit in whole dollars at each step of Schedule 511-G. Keeping cents could raise or lower the credit and change eligibility for sales tax relief.

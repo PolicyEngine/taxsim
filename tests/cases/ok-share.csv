@@ -13,5 +13,5 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,pensions,opt1,opt1v,idtl,otherpr
 7,2023,37,1,64,1,8,12000,0,0,0,2,0,0,0,0,0,0
 # Social Security adds 3500 federally. .05 x 3584 x 12000/15500 = 138.74.
 8,2025,37,1,64,1,8,12000,0,0,0,2,0,40000,0,0,0,0
-# Table credit 3153 x .05 x 12/22 = 85.99, plus 80 sales relief.
+# 3153 x .05 rounds to 158. 158 x 12/22 rounds to 86, plus 80 sales relief.
 9,2024,37,1,64,1,8,12000,10000,88,1,2,0,0,0,0,0,0

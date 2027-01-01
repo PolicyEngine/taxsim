@@ -1006,7 +1006,15 @@ c marker out of the exact amounts.
 c No subtraction leaves the credit intact even at zero AGI.
          if(taken.eq.0d0) share=1d0
          if(base.gt.0d0) share=max(0d0,min(1d0,okinc/base))
-         earncr=.05d0*earncr*share
+c Schedule 511-G, lines 1, 2 and 4. Keep the full line 3 ratio.
+         if(int(extnd(88)).gt.0.and.ifedyr+int(extnd(79))
+     &      .le.last) then
+            earncr=wdollar(earncr,d)
+            earncr=wdollar(.05d0*earncr,d)
+            earncr=wdollar(earncr*share,d)
+         else
+            earncr=.05d0*earncr*share
+         endif
       endif
 
 c  Credit for property tax relief

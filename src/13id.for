@@ -649,8 +649,12 @@ c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
 c Keep federal treatment for same-year and projected returns.
-      if(law.le.2024.or.(int(d(101)).ne.law.and.
-     &   int(d(101))+int(extnd(79)).eq.law)) then
+c For 2025 beside another federal year take the federal worksheet
+c of 2025, whose earnings include a taxable fellowship.
+      if(law.eq.2025.and.int(d(101)).ne.law.and.
+     &   int(d(101))+int(extnd(79)).eq.law) then
+         stded=stdmo(d,c,law,sep)
+      elseif(law.le.2024) then
          if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else

@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax,ltcg,opt1,opt1v,idtl
 # 1-2: itemized on the federal return of 1986, so New Mexico of 2020 and 2019
-# takes those deductions and not its standard deduction.
+# takes those deductions and not its standard deduction. State income tax is
+# added back only as far as they exceed the standard deduction (PIT-1 line 10).
 1,1986,32,2,40,40,120000,7000,0,0,79,34,2
 2,1986,32,1,40,0,60000,8000,0,0,79,33,2
 # 2008 and 2009: up to 500 (1000 joint) of property tax counted in the
@@ -9,3 +10,11 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,proptax,ltcg,opt1,opt1v,idtl
 4,2014,32,1,40,0,60000,0,300,0,79,-6,2
 # The same filer with no property tax.
 5,2009,32,2,40,40,60000,0,0,0,79,-1,2
+# 6-7: no option. 2012: 4000 plus state income tax is 3000 or so above the
+# standard deduction of 5950, and only that much is added back. So New Mexico
+# deducts 5950. 2019: the same with 12200.
+6,2012,32,1,40,0,120000,3000,1000,0,0,0,2
+7,2019,32,1,40,0,120000,6000,4000,0,0,0,2
+# 8-9: claimed by somebody else, federal law before 1987.
+8,1977,32,8,64,0,2100,0,0,0,79,14,2
+9,1980,32,8,66,0,1200,0,0,0,79,40,2

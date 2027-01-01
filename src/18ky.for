@@ -261,7 +261,7 @@ c the two-earner deduction. Law79 already removed the mill.
       if(cleanagi) then
 c Kentucky excludes taxable benefits. The family-size test also
 c needs federal AGI before that subtraction (see 34nc.for).
-         call kyncagi(d,c,fagi,exss,famscale,ui)
+         call kyncagi(d,c,fagi,exss,famscale,ui,law.eq.2020)
       endif
       if(in(law,2004,2013)) then
 c With no sui header splitagi halves gross UI. law87 sees a
@@ -643,6 +643,9 @@ c KRS 141.066(2)(c) includes the upper end of each band.
              statax=max(statax-credit,0.0d0)
              credit = credit + gcred                                            
          elseif(stepfam) then
+c Round only after comparing the two worksheet incomes.
+             if(law.eq.2020.and.iyr.eq.2020.and.c(235).gt.0d0
+     &          .and.c(79).gt.0d0) agimod=wcent(agimod,d)
 c Use the annual Form 740 dollar limits, rounded once. Scaling
 c the 2005 table can put a return in the next lower credit band.
              tol=64d0*epsilon(agi)*(famscale+abs(c(79))

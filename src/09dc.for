@@ -243,13 +243,14 @@ c (TaxSim does not use this exclusion if a pension is
 c  specifically from government)                                                
 c     if(law.ge.1986) agi = agi - min(3000.*d(9),d(72)+d(20))          
       endif                                                                     
-c For 2021+ unemployment provided by the federal government/DC/any other state, 
-c are excluded in the computation of District gross income.                     
+c D-40 Schedule I, Calculation A, line 6 (2014 onward).
+c Only from 2021 does D.C. also exclude unemployment pay.
+      if(law.ge.2021) agi=agi-c(78)
       sedis=0d0
-      if(law.ge.2021) then
+      if(law.ge.2014) then
          call dcloss(d,c,v,addh,addw)
          sedis=addh+addw
-         agi=agi-c(78)+sedis
+         agi=agi+sedis
       endif
 c  Standard Deduction                                                           
       if(law.le.1981) then                                                      
@@ -378,9 +379,12 @@ c 2015-2017 Exemption phaseout
       if(law.ge.2015.and.law.le.2017) then                                      
          exmphl = 150000.                                                       
          ratio = 0.                                                             
-         if(agi.gt.275000.d0) ratio = 1.                                        
-         if(agi.gt.exmphl.and.agi.le.275000.d0)                                 
-     &      ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500.d0/sep))          
+c The 2017 booklet, line 18, asks for federal income here.
+         phagi=agi
+         if(law.eq.2017) phagi=cleanfagi(d,c)
+         if(phagi.gt.275000.d0) ratio = 1.
+         if(phagi.gt.exmphl.and.phagi.le.275000.d0)
+     &      ratio = min(1.0d0,.02*max(0.0d0,phagi-exmphl)/(2500.d0/sep))
          amphs =  ratio * exemp                                                 
          exemp = exemp - amphs                                                  
          amnt=amnt*(1d0-ratio)
@@ -413,7 +417,7 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.lt.2021) v=d
+         if(law.lt.2014) v=d
          cc=c
          ownh=0d0
          ownw=0d0
@@ -460,13 +464,12 @@ c Schedule S, Calculation J. Neither column includes benefits.
             v(82)=0d0
             v(180)=0d0
             if(d(101).lt.1990d0) cc(209:210)=0d0
-            call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
-            if(law.ge.2021) then
-               agih=agih+addh
-               agiw=agiw+addw
-            endif
-         else
-            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+         endif
+c Calculation J assigns the addition to the spouse with the loss.
+         call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
+         if(law.ge.2014) then
+            agih=agih+addh
+            agiw=agiw+addw
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
@@ -554,6 +557,10 @@ c the minimum filing requirement under DC Code 47-1806.04(e)(2).
           if(sep.eq.2) ceiling=exem(law)
         endif
         testagi=agi-agimill(int(d(101)))
+c From 2015 the Code tests net federal income, which leaves out
+c D.C.'s own addition of business losses. The 2014 chart starts
+c from D.C. income.
+        if(law.ge.2015) testagi=testagi-sedis
         lowok=dnint(100d0*testagi).le.100d0*ceiling
      &        .and.c(70).eq.0d0
       endif
@@ -773,6 +780,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
+      double precision fagiround,fedlines
       double precision start,taxinc,age,senior,childtol
       logical oldyear
       integer mstsurv
@@ -804,9 +812,14 @@ c subtracts: federal income, additions, subtractions, deduction.
 c Leave out TAXSIM's dividend and the benefits it makes taxable.
       fagi=cleanfagi(d,c)
       ss=c(79)+(fagi-(c(2)-divoff))
-      agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
-     &   -wdollar(ss,d)
-      if(law.ge.2021) agi=agi-wdollar(c(78),d)
+      if(law.ge.2021) then
+c Use fagiround's clean outputs for unscaled federal lines.
+         if(factor.eq.1d0) agi=fagiround(d,c,fagi,ss)
+         agi=fedlines(d,c,fagi,ss,divoff)-wdollar(c(78),d)
+      else
+         agi=wdollar(fagi,d)
+      endif
+      agi=agi+wdollar(added,d)-wdollar(d(22),d)-wdollar(ss,d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
       used=deduc
       if(fullit.gt.0d0) then

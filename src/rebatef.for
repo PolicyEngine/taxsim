@@ -88,6 +88,7 @@ c Subtracting a year from both sides preserves that test.
          oldfica=ficavars
          extnd(21)=0d0
          extnd(79)=0d0
+         if(int(d(101)).ge.2024) extnd(87)=0d0
          if(agevars) x(43:52)=q(243:252)
 c As in tcalc, keep expenses for IT-196 on both trials.
 c Option 51=3 leaves the larger deduction to the federal return.
@@ -200,6 +201,7 @@ c The return refunds its own tax: tcalc does it once that is known.
          extnd(21)=0d0
          extnd(27)=2d0
          extnd(79)=0d0
+         if(int(d(101)).ge.2024) extnd(87)=0d0
          best=huge(best)
          f24=0d0
          f26=0d0

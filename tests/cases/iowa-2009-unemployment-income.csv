@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,pwages,gssi,pui,sui,idtl
+# 2009 IA Social Security worksheet line 3 includes 2 * (3000 - 2400).
+# Report .5 * (28000 + 1200 + 4000 - 32000) = 600 before phase-out.
+# IA 41-145: (28000 + 6000 + 600 - 32000) * .0898 = 233.48.
+1,2009,16,2,70,70,28000,8000,3000,3000,2
+# No unemployment: 28000 + 4000 reaches the benefits threshold exactly.
+# Test income 28000 is exempt, so alternate tax is zero.
+2,2009,16,2,70,70,28000,8000,0,0,2
+# No benefits. Each spouse deducts 1780 and a share of 1050.
+# A = 31000 * 32950/34000 - 1780, B = 3000 * 32950/34000 - 1780.
+# 975.60 * 1.407 + .068 * (A - 28140) + .0036 * B = 1385.0677.
+3,2009,16,2,40,40,28000,0,3000,3000,2
+# 2010 counts all 6000 first. Report .5 * (34000 + 4000 - 32000)
+# = 3000. Alternate tax is (37000 - 32000) * .0898 = 449.00.
+4,2010,16,2,70,70,28000,8000,3000,3000,2

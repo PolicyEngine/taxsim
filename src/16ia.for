@@ -473,9 +473,11 @@ c Count pensions before exclusion and replace federal taxable
 c benefits with the reportable share before Iowa's phase-out.
       if(in(law,2005,2017)) then
          exinc=c(2)-c(79)-d(22)-agimill(int(d(101)))
-         if(law.eq.2009) exinc=exinc+d(82)-c(78)
          if(d(91).gt.0d0) exinc=exinc+
      &      .5d0*min(d(91),max(0d0,exinc+.5d0*d(91)-pha))
+c The 2009 Social Security worksheet uses only taxable unemployment
+c on line 3. Restore the federal exclusion for both income tests.
+         if(law.eq.2009) exinc=exinc+d(82)-c(78)
       endif
 c Iowa Alternate Tax may reduce tax liability
       exempt=.false.

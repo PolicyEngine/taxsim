@@ -38,7 +38,6 @@ c the allowed medical deduction, including the itemizing election.
       basis=c
       flate=1d0
       ftc=d(163)
-      if(int(extnd(49)).eq.163) ftc=0d0
 c Line 4 includes the Social Security subtraction. It excludes
 c state tax refunds and the pension and annuity subtraction.
       ifed=int(d(101))
@@ -145,8 +144,6 @@ c TAXSIM's dividend isn't on the return. Slot 17 holds the profits
 c of both spouses. Losses count up to the federal limits, which are
 c in whole dollars.
       if(mill.gt.0d0) e(12)=d(12)-.001d0
-      i=int(extnd(49))
-      if(i.gt.0.and.i.le.255) e(i)=0d0
       do k=1,4
          ctlines=ctlines+lineup(e(item(k)))
       enddo
@@ -160,8 +157,7 @@ c Only an amount that is a cent apart from roundoff is one.
 c Form 461 line 16 adds back the excess of rounded business
 c losses over the federal limit. c(239) is the unrounded net
 c before the addback in c(226). Either net can cross the cap.
-      business=0d0
-      if(i.ne.17) business=lineup(p1)+lineup(p2)
+      business=lineup(p1)+lineup(p2)
       do k=5,9
          business=business+lineup(e(item(k)))
       enddo
@@ -180,8 +176,6 @@ c reduces the addback or leaves it unchanged.
       if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
      &   -lineup(e(12))-lineup(e(79))
       if(extnd(87).le.0d0) then
-         if(i.eq.17) p1=0d0
-         if(i.eq.17) p2=0d0
          se=seline(ifed,c(209),d(85),p1,e(211),e(212))
      &     +seline(ifed,c(210),d(86),p2,e(214),e(215))
          ctlines=ctlines-se
@@ -282,7 +276,7 @@ c Close to the wage base only the rounded lines tell if it binds.
       endif
       half=.5d0*(up(oasdi)+up(.029d0*earn))
       seline=up(half)-.5d0*setax
-c Other rates, or an item that option 49 leaves out.
+c Other rates.
       if(abs(seline).gt.2d0) then
          half=.5d0*up(setax)
          seline=up(half)-.5d0*setax
@@ -426,7 +420,7 @@ c Keep the original pension and Social Security indexes.
 c Strip TAXSIM's synthetic $.001 dividend marker before thresholds.
       mill=0d0
       ifedyr=int(d(101))
-      if(.not.ispuf.and.int(extnd(49)).ne.12.and.ifedyr.ge.1987.and.
+      if(.not.ispuf.and.ifedyr.ge.1987.and.
      &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
          flate=1d0
          iyear=ifedyr+int(extnd(79))
@@ -485,7 +479,8 @@ c Social Security Benefit Deduction
             cc=min(aa,bb)
             dd=.25*cc
             ee=c(79)
-            ff=ee-dd
+c CT-1040 line 41 worksheet F: enter zero if D is at least E.
+            ff=max(0d0,ee-dd)
          else
             ff=c(79)
          endif
@@ -495,7 +490,6 @@ c AGI: federal AGI with the 12-701(a)(20) modifications only; nontaxable
 c transfers (d(41)) are not in federal AGI and are not an addition.
 c CT-1040 Schedule 1 line 42 follows the federal AGI tests.
       refund=d(22)
-      if(int(extnd(49)).eq.22) refund=0d0
       agi=c(2)-refund-ff-pended
 
 c Strip the dividend marker. Form CT-1040 line 5 is in whole dollars.

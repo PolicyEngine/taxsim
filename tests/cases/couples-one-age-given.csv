@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions
+# One age given: both spouses count as that old. 1 to 3: 70, so there is
+# no credit for couples without children (25 to 64), and the 2024
+# standard deduction is 29200 + 2 x 1550 = 32300.
+1,2024,24,2,70,0,6000,6000,0
+2,2024,24,2,0,70,6000,6000,0
+3,2024,24,2,70,70,6000,6000,0
+# 40: the credit of 632 and Minnesota's 368.80, whoever's age it is.
+4,2024,24,2,40,0,6000,6000,0
+5,2024,24,2,0,40,6000,6000,0
+# 2025: (100000 - 31500 - 2 x 1600 - 2 x 6000) = 53300; 2385 + 12% x
+# (53300 - 23850) = 5919.
+6,2025,0,2,70,0,0,0,100000
+7,2025,0,2,0,70,0,0,100000
+# No age at all, as before.
+8,2024,24,2,0,0,6000,6000,0

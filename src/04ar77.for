@@ -271,10 +271,8 @@ c marginal pass agree.
       other=d(21)
       unemp=d(82)
       if(isexe) then
-c Option 49's amount is no longer in d and doesn't count here.
-         i49=int(extnd(49))
-         if(i49.ne.21) other=x(18)
-         if(i49.ne.82) unemp=max(x(21),x(35)+x(36))
+         other=x(18)
+         unemp=max(x(21),x(35)+x(36))
       endif
       if(mst.eq.2.and.in(law,2018,2019).and.unemp.gt.0d0.and.
      &   (.not.uisplit.or.x(21).gt.x(35)+x(36)+.005d0)) older=.true.
@@ -331,7 +329,7 @@ c $3,000 of a net loss.
 c Act 882 of 1991: the 6% ceiling is for a net capital gain, so a
 c long-term gain less a short-term loss (IRC 1222(11)). It is what
 c capgn holds beyond a net short-term gain. nlaw keeps that gain in
-c c(238) from 1987, without an input that option 49 left out.
+c c(238) from 1987.
       short=c(238)
       if(int(d(101)).lt.1987) short=max(0d0,d(68))
       gain=0d0
@@ -425,15 +423,16 @@ c A loss is a deduction too, as in argross.
 c non-itemizer charitable contribution                                          
       if(law.ge.1983.and.law.le.1986)stded=stded+c(81)                     
       xitded = max(0.0d0,c(30)-d(50))                                   
-c Outside 1987-97 law79 omits 1982-86 nonitemizers' gifts.
+c Keep the old nonitemizer adjustment outside the replacement.
       if(.not.early.and.d(254).eq.1d0.and.
-     &   c(26).eq.0d0.and.law.le.2017.and.
+     &   c(26).eq.0d0.and.law.lt.1998.and.
      &   in(int(d(101)),1982,1986)) xitded=xitded+giftded(d,c)
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
 c income before the itemized deduction reduction. Law79 keeps
 c the full gift in c(30) but moves it to c(231) on cancellation
-c and for ordinary nonitemizers from 1982.
-      if(early) then
+c and for ordinary nonitemizers from 1982. AR3 lines 1 and 16
+c (2016) use Arkansas AGI, excluding unemployment pay.
+      if(early.or.in(law,1998,2017)) then
          fedgift=c(23)
          if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
      &      fedgift=c(231)
@@ -446,6 +445,7 @@ c Arkansas has not conformed to certain provisions in TCJA
         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                  
         tmisc = max(0.0d0,d(63)-.02*agix)                                    
         xitded=edical+d(51)+d(54)+d(56)+tmisc
+     &        +d(66)
      &        +argift(d,agi-armill(d),law)
       endif                                                                     
 c AR3 dropped the limit in 2010.
@@ -1701,20 +1701,17 @@ c the total is past it at both ends, the step changes nothing.
       logical function aidends(d,total,tabend,row,ntrial)
       implicit none
       double precision d(255),total,tabend,fdiff,wages,x,room,own
-      double precision armill,busi,paid,cols
+      double precision armill,busi
       double precision row,form
-      integer mtr,i,item(27),mode,itry,ntry,sure,ntrial,held,base,n
+      integer mtr,i,item(27),sure,ntrial,held,base,n
       logical past
-      logical, save :: past0(0:4,0:2)=.false.
+      logical, save :: past0(0:4)=.false.
       common/mtrstep/fdiff,mtr
-      common/artrials/paid(4),cols(25,4),mode,itry,ntry
-      common/arheld/held(0:4,0:2)
+      common/arheld/held(0:4)
       double precision xin
       common/xcom/xin(55)
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      double precision dummy,extnd
-      common /psubr/ dummy(13),extnd(0:100)
       data item/12,14,17,20,21,41,68,70,72,79,82,91,
      &  211,212,213,214,215,216,19,23,24,73,74,75,76,77,78/
       own=total+dnint(1d2*max(0d0,d(41)))/1d2
@@ -1730,8 +1727,7 @@ c form is the total of the lines in whole dollars.
          x=d(item(i))
          if(item(i).eq.12) x=x-armill(d)
 c artax cleared S corporation income, which is in Schedule E.
-         if(item(i).eq.213.and.isexe.and.int(extnd(49)).ne.213)
-     &      x=xin(28)
+         if(item(i).eq.213.and.isexe) x=xin(28)
          if(abs(x-anint(x)).gt.1d-6) room=room+.5d0
          if(item(i).ne.216) form=form+anint(x)-x
          if(item(i).eq.17.or.(item(i).ge.211.and.item(i).ne.213.and.
@@ -1747,17 +1743,17 @@ c 1: the total is over the end, -1: within the table, 0: not certain
 c A step into a pension can bring a trial that the return didn't have.
 c arcalc clears held (9) before each return.
       n=ntrial
-      if(held(n,mode).eq.9) n=0
-      base=held(n,mode)
+      if(held(n).eq.9) n=0
+      base=held(n)
       past=max(own,form).gt.row+.001d0
 c A step down from past the end that is within the last row, in cents
 c and in whole dollars, reaches the table.
       if(base.eq.1.and.sure.eq.0.and.fdiff.lt.0d0.and..not.past)
      &   sure=-1
       if(fdiff.eq.0d0) then
-         held(ntrial,mode)=sure
-         past0(ntrial,mode)=past
-      elseif(base.ne.9.and.(sure.eq.0.or.(past.and.past0(n,mode)).or.
+         held(ntrial)=sure
+         past0(ntrial)=past
+      elseif(base.ne.9.and.(sure.eq.0.or.(past.and.past0(n)).or.
      &   (base.eq.0.and.abs(fdiff).le.2d0))) then
          sure=base
       endif

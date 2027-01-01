@@ -3,8 +3,7 @@
 Replayed [#243](https://github.com/PolicyEngine/taxsim/issues/243) and
 [#252](https://github.com/PolicyEngine/taxsim/issues/252) on a clean build
 of `origin/main` at `22224056`. The [183 cases](../tests/cases/state-eic-ny85-243-252.csv)
-include Options 49 (omit a federal input), 79 (shift state law) and
-88 (use published tables). [Expected results](../tests/expected/state-eic-ny85-243-252.csv)
+include Options 79 (shift state law) and 88 (use published tables). [Expected results](../tests/expected/state-eic-ny85-243-252.csv)
 include both tax liabilities and marginal rates.
 
 ## California
@@ -14,8 +13,8 @@ the 17-year-old and the dependent aged 30 receive zero. [FTB 3514,
 Steps 2–4 and the worksheet](https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.html)
 apply the dependent test in Step 4. With a qualifying child, Step 3
 asks whether the filer is someone else's qualifying child. The 2024
-investment limit includes $4,674. The calculation compares cents
-and honors Option 49. Option 88 looks up whole-dollar earnings and, when
+investment limit includes $4,674. The calculation compares cents.
+Option 88 looks up whole-dollar earnings and, when
 required, AGI, taking the smaller credit. The $1,951–$2,000 row pays
 $128, $571, $672 or $756. At $2,000 the default retains $130 and $578
 in the first two columns.

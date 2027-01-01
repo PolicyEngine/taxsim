@@ -55,3 +55,11 @@ contains
     error stop 'socsec'
   end subroutine
 end program
+
+! hhprofits in src/00util.for calls stflate, which is in src/misc.for.
+! This test never reaches it, but the linker needs a function.
+double precision function stflate(d)
+  implicit none
+  double precision :: d(255)
+  stflate = d(1) * 0 + 1
+end function stflate

@@ -1059,7 +1059,7 @@ c 2001-2015 State Earned Income Credit 15% of federal
 c 2016+ State Earned Income Credit 23% of federal                               
       earncr = 0.d0                                                             
       if(law.ge.1997) then                                                      
-        if(law.le.1998.and.int(d(101)).ne.law) then
+        if(int(d(101)).ne.law) then
            call maeic(d,law,earncr)
         else
            earncr=c(59)
@@ -1733,7 +1733,12 @@ c part's own exemption. One part's loss can't reduce another's.
 c 1997-2000 State Earned Income Credit 10% of federal                          
 c 2001-2015 State Earned Income Credit 15% of federal                           
 c 2016+ State Earned Income Credit 23% of federal                               
-      earncr = eicr(law)*c(59)                                           
+      if(int(d(101)).ne.law) then
+         call maeic(d,law,earncr)
+      else
+         earncr=c(59)
+      endif
+      earncr=eicr(law)*earncr
       statax=statax-earncr
       credit=credit+earncr
       chcr=0d0

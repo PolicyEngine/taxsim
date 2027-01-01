@@ -220,23 +220,23 @@ c This is confusing
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
-     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.825d0/
       data tab23j/
-     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
-     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.125d0,
+     3 279450d0,7.60d0,4299.125d0,      1d20,8.75d0,7512.80d0/
       data tab23h/
-     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
-     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.625d0,
+     3 254500d0,7.60d0,3549.125d0,      1d20,8.75d0,6475.875d0/
 
       data tab24s/
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -246,7 +246,7 @@ c This is confusing
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
-     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0, 7045.275d0/
 
 c The Vermont legislature reduced each of the income tax rates in               
 c the 2009 session, retroactive to January 1,2009                               
@@ -355,6 +355,7 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
             endif
          endif                
          cgded=min(vtgain,5000d0,vtcap)
+         if(form21) cgded=vtexcl(d,c,vtone)
          agi = agi - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
@@ -776,23 +777,23 @@ c This is confusing
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
-     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.825d0/
       data tab23j/
-     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
-     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.125d0,
+     3 279450d0,7.60d0,4299.125d0,      1d20,8.75d0,7512.80d0/
       data tab23h/
-     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
-     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.625d0,
+     3 254500d0,7.60d0,3549.125d0,      1d20,8.75d0,6475.875d0/
 
       data tab24s/
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -802,7 +803,7 @@ c This is confusing
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
-     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0, 7045.275d0/
 
       mst = int(d(2))                                                        
       mst = mstsurv(mst)
@@ -827,6 +828,7 @@ c Schedule D includes distributions but excludes dividends.
 c Lines 20-21 use federal taxable income after deductions.
       ftaxinc=max(0d0,c(29))
       cgded=min(x9,.4d0*ftaxinc)
+      if(form) cgded=vtexcl(d,c,vtone)
       dedf=0d0
 
 c Social Security Exemption Worksheet                                                      
@@ -1011,6 +1013,18 @@ c AMT is separate from tax before credits even in 2000.
       if(law.ge.1988) vtbase=c(52)
       vtbase=vtbase+c(70)+d(39)+d(42)-(c(53)+c(54)+d(33))
       vtbase=max(0d0,vtbase)
+      end
+
+c Schedule IN-153 in whole dollars: the smaller of Schedule D lines
+c 15 and 16, up to $5,000 and 40% of federal taxable income.
+c fed is federal AGI from whole-dollar lines.
+      double precision function vtexcl(d,c,fed)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
+      taxed=0d0
+      if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(2)-c(29),d))
+      vtexcl=min(gain,5000d0,wdollar(.4d0*taxed,d))
       end
 
 c Form IN-111 line 1 in whole dollars. Form 1040 rounds each line

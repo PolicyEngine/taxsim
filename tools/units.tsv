@@ -582,6 +582,8 @@ wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
+wgains	misc.for
+vtexcl	46vt.for
 fedlines	misc.for
 rndup	misc.for
 rndhi	misc.for

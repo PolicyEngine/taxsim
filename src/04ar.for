@@ -210,7 +210,25 @@ c the positive part of each input, and of each spouse's wages.
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255)
       integer list(10)
+      double precision lines(17)
       data list/68,70,73,74,75,76,77,78,79,213/
+c Use whole-dollar receipts for the filing and low-table limits.
+      if(extnd(88).ge.1d0.and.law.ge.2021.and.
+     &   int(d(101))+int(extnd(79)).le.2025) then
+         lines=[d(12)-.001d0,max(0d0,d(85))+max(0d0,d(86)),
+     &      d([14,19,20,21,23,24,72]),d(17)-d(216),d(216),
+     &      d(211:212),d(214:215),d(68),d(70)]
+         argross=sum([(wdollar(max(0d0,lines(k)),d),k=1,17)])
+         if(law.ne.2021) argross=argross+wdollar(d(82),d)
+         if(extnd(86).gt.0d0) then
+            argross=argross+wdollar(max(0d0,c(8)),d)
+         else
+            do k=3,10
+               argross=argross+wdollar(max(0d0,d(list(k))),d)
+            enddo
+         endif
+         return
+      endif
       gross=max(0d0,d(12)-.001d0/stflate(d))
      &     +max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
      &     +sum(max(0d0,d([14,19,20,21,23,24,72])))
@@ -608,7 +626,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves,uiopen,later,lowrow,rows,needtol
+      logical uisplit,halves,uiopen,later,lowrow,rows,needtol,form
       common/mtrstep/fdiff,mtr
       common/arelect/ielect(0:3,2)
       double precision net(2,2),clean(2,2),due(2),rates(2,2)
@@ -731,6 +749,7 @@ c From 2025_TaxBrackets.pdf (TI<=,rate,minus adjustment)
       relief=in(law,2022,2023)
       usetab=extnd(88).ge.1d0
       later=int(d(101))+int(extnd(79)).gt.last
+      form=usetab.and..not.later
 c Without a sui column splitagi halves taxed unemployment pay, and
 c whether it is the primary's is open (#518), as it is for the
 c household's ui above pui plus sui when both columns exist.
@@ -876,15 +895,28 @@ c splitagi shares it equally. The dependent already removed $.001.
          endif
       endif
       if(d(105).gt.0) bump=bump-.001d0
+c AR1000F, 2021-25: round each line before adding it. A joint
+c return has one wage line and one share of each common amount.
+c Keep the original income for reporting and the schedule rate.
+      columns=0d0
+      formagi=agi-bump
+      if(form) then
+         shared=[div-bump,d(14),d(19),max(0d0,d(21)),
+     &      d(23),d(24),capgn,c(8)+scorp]
+         adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
+         off=sum([(wdollar(adjust(k),d),k=1,5)])
+         formagi=sum([(wdollar(shared(k),d),k=1,8)])-off
+     &      +wdollar(d(11),d)+wdollar(d(17)-d(216),d)
+     &      +wdollar(d(216),d)+wdollar(pension,d)
+     &      -wdollar(penexc,d)
+     &      +wdollar(d(211),d)+wdollar(d(212),d)
+     &      +wdollar(d(214),d)+wdollar(d(215),d)
+         if(law.ne.2021) formagi=formagi+wdollar(d(82),d)
 c AR1000F status 4. Split shared lines before rounding. Test
 c total income before exemptions and adjustments, then use
 c those same lines for AR3. Keep unassigned UI as in splitagi.
-      columns=0d0
-      if(mst.eq.2.and.usetab) then
-         columns=[wdollar(agih-bump/2,d),wdollar(agiw-bump/2,d)]
-         if(.not.halves) then
-            shared=[div-bump,d(14),d(19),max(0d0,d(21)),
-     &         d(23),d(24),capgn,c(8)+scorp]
+         if(mst.eq.2) then
+            columns=[wdollar(agih-bump/2,d),wdollar(agiw-bump/2,d)]
             both=sum([(wdollar(shared(k)/2,d),k=1,8)])
             own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
      &         +wdollar(d(211),d)+wdollar(d(212),d)
@@ -908,10 +940,9 @@ c so the marginal pass makes the same choice.
      &         any(x(28:32).ne.anint(x(28:32))).or.
      &         any(x(35:36).ne.anint(x(35:36))).or.
      &         any(x(53:54).ne.anint(x(53:54)))) then
-               adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
-               off=sum([(wdollar(adjust(k)/2,d),k=1,5)])
-               columns=both-off+[own-wdollar(penexh,d),
-     &                           spouse-wdollar(penexs,d)]
+               half=sum([(wdollar(adjust(k)/2,d),k=1,5)])
+               columns=both-half+[own-wdollar(penexh,d),
+     &                            spouse-wdollar(penexs,d)]
             endif
          endif
       endif
@@ -919,8 +950,9 @@ c so the marginal pass makes the same choice.
      &             taxinc,taxinh,taxinw,columns)
       if(needtol)
      &   taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
-      call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
+      call arnet21(d,c,law,0d0,formagi,agih-bump/2,agiw-bump/2,
      &                stded,critems,basej,baseh,basew,columns)
+      if(form) basej=max(0d0,formagi-max(stded,wdollar(critems,d)))
       atcqi=atcqif(taxinc,basej,law,.false.)*m
 
 c Keep the schedule rate on actual income for v41.
@@ -944,7 +976,10 @@ c older estimate. Look it up to find the end.
          if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
 c The act goes by gross income (Act 195 of 2007), so a loss doesn't
 c lower it. Exempt income comes on top.
-         if(.not.later) then
+         if(form) then
+            total=arinc+wdollar(d(91),d)+wdollar(max(0d0,d(41)),d)
+            if(law.eq.2021) total=total+wdollar(d(82),d)
+         elseif(.not.later) then
             untaxed=d(91)+max(0d0,d(41))
             if(law.eq.2021) untaxed=untaxed+d(82)
 c arinc is without the dividend marker, and taxlow takes off bump.
@@ -953,8 +988,8 @@ c A dependent's dividends lack the marker, so give it back there.
             if(d(105).gt.0) gross=gross+min(.001d0,max(0d0,d(12)))
             total=max(total,gross)
          endif
-         call taxlow(total,d,law,tltop,tol,bump)
-         call taxlow(agi,d,law,tlitt,tol,bump)
+         call taxlow(total,d,law,tltop,tol,merge(0d0,bump,form))
+         call taxlow(formagi,d,law,tlitt,tol,0d0)
          if(tltop.gt.1d10.and..not.(halves.and.later)) tlitt=1d20
       endif
       if(tlitt.lt.taxreg) then
@@ -968,7 +1003,7 @@ c Separate filing allowed
 c Act 328 of 1997, section 1. Compare both spouses' tax after
 c income credits. AR3 shares items by income, not equally.
 c Both elections start with the same whole-dollar AR1000F lines.
-          if(usetab) then
+          if(form) then
              net(:,1)=max(0d0,columns-stded/2)
              clean(:,1)=net(:,1)
           else
@@ -1014,7 +1049,7 @@ c A couple must file a joint return if one spouse's total income is
 c negative (booklets, status 4). That is before the exemption and
 c the adjustments, which splitagi halves. A negative nonprop may be
 c a loss or an adjustment, so it closes no columns.
-          if(.not.usetab.or.halves) then
+          if(.not.form) then
              back=.5d0*(d(26)+d(124)+d(62)+c(14)
      &            +max(0d0,-d(21)))-bump/2
              smaller=min(agih+back+penexh,agiw+back+penexs)
@@ -1032,7 +1067,8 @@ c Credits (all are non-refundable)
 
 c Child and Dependent Care Credit
       if(law.eq.2021.and.d(2).ne.6) then
-         chr=.01*max(20d0,35d0-max((agi-15000d0)/2000d0,0d0))
+         careagi=merge(formagi,agi,form)
+         chr=.01*max(20d0,35d0-max((careagi-15000d0)/2000d0,0d0))
          chrmax=min(2,numlt(13,d))*3000d0
          if(d(7).eq.1) then 
            earnmin=c(205)
@@ -1096,16 +1132,16 @@ c The smallest tax by the printed tables, before the other credits.
       endif
       if(tlitt.lt.1d10.and..not.later.and.d(2).ne.6) then
          flow=0d0
-         if(relief) flow=arrelief(agi-bump,m,law,taxtol)
-         alow=m*atcqif(agi,agi-bump,law,.true.)
+         if(relief) flow=arrelief(formagi,m,law,taxtol)
+         alow=m*atcqif(agi,formagi,law,.true.)
          printed=min(printed,tlitt-flow-alow)
       endif
       printed=max(0d0,printed-credit)
       if(taxbc.lt.taxreg.and..not.later) then
          lowrow=.true.
          flow=0d0
-         if(relief) flow=arrelief(agi-bump,m,law,taxtol)
-         alow=m*atcqif(agi,agi-bump,law,.true.)
+         if(relief) flow=arrelief(formagi,m,law,taxtol)
+         alow=m*atcqif(agi,formagi,law,.true.)
          if(taxbc-flow-alow.lt.taxreg-fcrdj-atcqi) then
             fcrdj=flow
             atcqi=alow

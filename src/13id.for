@@ -3,7 +3,7 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile,near88,dep87,oldfed,fedstd
-      logical idyears,mustfile
+      logical idyears,mustfile,idchoice
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
       common/data51/d51
@@ -168,6 +168,7 @@ c and age amount (Idaho Code 63-3022, IRC 63(c), 141 in 1977).
 c Idaho 1988 on a federal year with the same kind of exemption.
 c They differ only with option 79.
       iyr=int(d(101))
+      idchoice=in(law,1987,1992).and.iyr.ne.law
       near88=law.eq.1988.and.in(iyr,1987,1990)
       oldfed=in(law,1987,1988).and.iyr.lt.1987
 c Law87 saves the deduction before the federal election.
@@ -227,7 +228,7 @@ c Deductions
       usitded=c(30)
 c Law79 leaves gifts out of Schedule A on the standard trial
 c and in automatic mode when it takes a nonitemizer allowance.
-      if(idyears.and.in(iyr,1982,1986).and.
+      if((idyears.or.idchoice).and.in(iyr,1982,1986).and.
      &   (d(4).eq.-2d0.or.c(23).gt.0d0))
      &   usitded=usitded+c(231)
       if(law.ge.2018) then
@@ -239,15 +240,28 @@ c and in automatic mode when it takes a nonitemizer allowance.
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
          if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
      &      c(215)-(d(51)+d(54))))
+      elseif(idchoice.and.iyr.ge.2018.and.d(4).eq.-2d0) then
+c The federal standard return elected neither income nor sales
+c tax. Keep only property taxes within the federal SALT limit.
+         sitax=max(0d0,c(215)-d(51)-d(54))
+c Form 1040 line 10b already reduced the income Idaho starts with.
+         if(iyr.eq.2020) usitded=usitded-c(235)
       endif
       xitded = max(0.d0,usitded-sitax)
-      if(oldfed.and.iyr.le.1976) xitded=max(xitded,earlyitems)
+      if(idchoice.and.iyr.le.1976) xitded=max(xitded,earlyitems)
 
 c State Tax Declaration Phaseout                                                
 c      xitded=max(0.d0,c(30)-d(50))
       if(law.ge.1991.and.law.le.2017) then        
-         if(agi.gt.phas92.and.c(30).gt.0)                                  
-     &   xitded= max(0.d0,c(24)-d(50)*c(24)/c(30))            
+         if(agi.gt.phas92.and.c(30).gt.0) then
+c The standard election clears c(24), but leaves the federal
+c reduction in c(34). Prorate it as on an itemized return.
+            if(idchoice.and.c(26).eq.0d0) then
+               xitded=xitded*(1d0-c(34)/c(30))
+            else
+               xitded=max(0d0,c(24)-sitax*c(24)/c(30))
+            endif
+         endif
       endif
 
 c Standard deduction 

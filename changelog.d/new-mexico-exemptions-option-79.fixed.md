@@ -1,0 +1,1 @@
+New Mexico, 2018–2021: With option 79, filers using a federal year before 2018 could pay too little state tax because TAXSIM deducted federal personal exemptions. New Mexico now allows zero for those exemptions.

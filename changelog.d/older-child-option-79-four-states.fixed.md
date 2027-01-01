@@ -1,0 +1,1 @@
+Option 79 now uses the credit year for children at least as old as every filer. The federal year could overstate California credits from 2015, Indiana’s earned income credit in 2011–22, Washington’s refund from 2022 and New Mexico’s child credit from 2023, or understate Indiana’s credit in 1999–2002.

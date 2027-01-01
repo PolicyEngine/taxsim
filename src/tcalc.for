@@ -27,7 +27,7 @@
       common/saltfix/nofix
       common/mtrstep/fdiff,mtr
       common/idround/resid(0:4,0:1)
-      logical idyears
+      logical idyears,idchoice
       common/idworksheet/depearn,idyears
       namelist/tcalcnml/tax,taxstd,specitem
 c nlaw has refreshed c even when no state calculation runs.
@@ -52,15 +52,19 @@ c Idaho uses the year passed to statax, even with option 21.
      &   (lawst.eq.1987.and.lawyr.le.1987).or.
      &   (lawst.eq.1988.and.lawyr.le.1990))
       call stateyears(lawst,int(extnd(21)),law,iybase)
+c Idaho Code 63-3022. Keep this election separate from the
+c years that also need the Idaho AGI and exemption worksheets.
+      idchoice=abs(d(6)).eq.13.and.in(law,1987,1992).and.
+     &   lawyr.ne.law
 c Minnesota and Arkansas use the requested year even for projections.
       if(.not.any(abs(d(6)).eq.[4d0,24d0])) lawst=iybase
       call priorrebate(d,lawst,paid)
 
 c Law60 clears Schedule A on a standard trial. Compute it once
-c without state income tax for Idaho's 1987 and 1988 elections.
+c without state income tax for Idaho's independent election.
 c Option 51 at 4 doesn't compute the federal tax again after this.
       earlyitems=0d0
-      if(idyears.and.lawyr.le.1976.and.i51.ne.4) then
+      if(idchoice.and.lawyr.le.1976.and.i51.ne.4) then
          ds=d
          ds(4)=-1d0
          ds(50)=0d0
@@ -385,7 +389,7 @@ c Keep the old federal tie choice if no expenses would be lost.
      &      d(66).ne.0d0.or.(lawyr.le.1975.and.d(64).ne.0d0)
       case(13)
 c Compare Idaho expenses even on the federal standard trial.
-         independent=idyears
+         independent=idyears.or.idchoice
          items=independent.and.i51.eq.1
       case(16)
 c Iowa Code 422.9 allows the larger Iowa deduction.

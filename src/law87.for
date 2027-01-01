@@ -13,7 +13,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
-      logical idyears,probe,nebraska
+      logical idyears,probe,nebraska,nestd
       double precision netable,neamt
       common/fedctc/ctcred
       save /fedctc/
@@ -897,10 +897,8 @@ c in c(242) and c(243). The amount in c(244) is pre-election.
       nebraska=.false.
       go to 625
 c Nebraska RR 22-10-4. Repeat the regular and gain worksheets
-c on state table income. Keep federal AMTI after exemption:
-c state income tax, deduction limits and personal exemptions
-c cancel on Form 6251. The caller restores /newshr/.
-      entry ne6251(d,lawyr,netable,divmill,neamt)
+c on state table income. The caller restores /newshr/.
+      entry ne6251(d,lawyr,netable,divmill,nestd,neamt)
       nebraska=.true.
       lawend=lawyr
       amt0102=in(lawyr,2001,2002)
@@ -911,6 +909,21 @@ c cancel on Form 6251. The caller restores /newshr/.
       xmp=exemps
       taxinc=netable
       divoff=0d0
+c A federal itemizer taking Nebraska's standard deduction starts
+c at AGI. Reapply Form 6251 preferences and exemption limits.
+      if(nestd.and.cded.gt.0d0) then
+         alminy=max(0d0,agi-divmill-d(22)+d(81)+d(116))
+         if(lawyr.eq.1987) alminy=alminy+.4d0*d(121)
+         fedadd=amtadd
+         if(lawyr.ge.1988) then
+            almspr=almsep(lawyr)
+            amtsp=amtsep(lawyr)
+         endif
+         phase=amtphase
+         earny=depearn
+         if(lawyr.ge.1990) exds=exclds(lawyr)
+         go to 624
+      endif
 c Remove the dividend marker before the separate addition and
 c exemption phaseout. Preserve any lower child exemption limit.
       if(divmill.gt.0d0.and.alminc.gt.0d0) then
@@ -1248,6 +1261,7 @@ c Standard filers keep the cash deduction on line 12b.
         endif                                                                   
       endif                                                                     
 c Alternative tax net operating loss deduction                                  
+  624 continue
       if(d(116).gt.0) then                                                   
        if(lawyr.le.1993.and.lawyr.ne.1989.and.lawyr.ne.1988) then               
             alminy = alminy - min(.9*alminy,d(116))                          
@@ -1303,6 +1317,10 @@ c (no 59(j) limit after 2017, 55(d)(4)(A)(iii): amtage is 0)
       endif                                                                     
 c Form 6251 uses the same qualified dividends as Schedule D.
       alminc = max(0d0,alminy-exclnt-divoff)
+      if(nebraska) then
+         amtadd=fedadd
+         go to 625
+      endif
   626 continue
       almsp = 175000.0d0                                                        
       if(lawyr.ge.2013.and.lawyr.le.lawend) then                                

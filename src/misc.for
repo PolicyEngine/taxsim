@@ -704,6 +704,19 @@ c the same Schedule C profits on Schedule SE and income lines.
      &   w=anint(100d0*w)/100d0
       end
 
+c Net gain or deductible loss of Schedule D, short-term and
+c long-term each in whole dollars. Before 1987, or if c(6) isn't
+c their sum within the loss limit, round c(6).
+      double precision function wgains(d,c)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      wgains=wdollar(c(6),d)
+      if(int(d(101)).lt.1987) return
+      cap=filing(int(d(2)),3000.,3000.,3000.,1500.)
+      if(abs(max(-cap,d(68)+d(70)+d(18))-c(6)).gt..005d0) return
+      wgains=max(-cap,wdollar(d(68),d)+wdollar(d(70)+d(18),d))
+      end
+
 c Federal AGI from whole-dollar lines. Keep wages, each business and
 c Schedule E separate, and round each spouse's Schedule SE as its
 c lines do. The balance holds the rest.
@@ -719,6 +732,7 @@ c The caller supplies AGI and taxable benefits without the mill.
      &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
      &   c(226),-c(14),-v(62),-v(124)]
       balance=fagi-sum(lines)
+      lines(10)=wgains(d,c)
 c Form 461 takes its amounts from the whole-dollar lines, so what it
 c adds back comes from them too. The limit is in the federal year's
 c dollars, d in those of the last law year.

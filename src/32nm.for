@@ -688,8 +688,9 @@ c Medical Care Expenses - New in 2000
 c 2019+ Deduction for Certain Dependents for hoh or joint                       
 c Taxable Income                                                                
       cerdep = 0.d0                                                             
-      if(law.ge.2019.and.(mst.eq.4.or.mst.eq.7.or.mst.eq.2).                    
-     *   and.d(105).le.1.d0) then                                            
+c PIT-1 line 13 excludes surviving spouses carried as heads.
+      if(law.ge.2019.and.d(105).eq.0d0.and.
+     *   (mstsurv(mst).eq.4.or.mst.eq.2)) then
          cerdep = 4000.*max(0.0d0,d(8)-1.)                                   
       endif                                                                     
       taxinc=max(0.0d0,agi-cgded-deduc-exemp-med-cerdep)                      
@@ -1412,8 +1413,9 @@ c Medical Care Expenses - New in 2000
 
 c Taxable Income                                                                
       cerdep = 0.d0                                                             
-      if((mst.eq.4.or.mst.eq.7.or.mst.eq.2).                    
-     *   and.d(105).le.1.d0) then                                            
+c PIT-1 line 13 excludes surviving spouses carried as heads.
+      if(d(105).eq.0d0.and.
+     *   (mstsurv(mst).eq.4.or.mst.eq.2)) then
          cerdep = 4000.*max(0.0d0,d(8)-1.)                                   
       endif                                                                     
       taxinc=max(0.0d0,agi-deduc-exemp-med-cerdep)                      

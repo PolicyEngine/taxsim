@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,pwages,idtl
+# NMSA 7-2-39 and PIT-1 line 13. In this bracket tax before rebates
+# is 768 + .049 * (taxable income - 24000). The 2022 rebate is 1000.
+# Survivors get no line 13 deduction. 150000 - 25900 = 124100.
+# 5672.9000 - 1000 = 4672.9000 with either three or one dependent.
+1,2022,32,5,40,3,150000,2
+2,2022,32,5,40,1,150000,2
+# Head and joint each deduct 2 * 4000. With standard deductions of
+# 19400 and 25900, taxable incomes are 122600 and 116100.
+# 5599.4000 - 1000 = 4599.4000 and 5280.9000 - 1000 = 4280.9000.
+3,2022,32,1,40,3,150000,2
+4,2022,32,2,40,3,150000,2
+# 2021 survivor. 90000 - 25100 = 64900. 768 + .049 * 40900 = 2772.1000.
+5,2021,32,5,40,3,90000,2

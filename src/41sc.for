@@ -110,6 +110,8 @@ c xmp and earmax need updating for 2024
       dimension pnsion(1977:last),pns65(1993:last),char(1977:1984)              
       double precision irales,keoles                                            
       logical roundsc,overcent,scform,sclose,nodiv
+      logical screplay
+      common/screbate/screplay
       common/scgapc/scgap
       integer sep                               
 c Worksheet for South Carolina Dependent Exemption                                
@@ -167,9 +169,9 @@ c gives the rounded percentages for 2018-23. See also sctax22.
 c SC Code 12-6-515: the lowest bracket is free after 2006.
 c SC1040 tax tables and rate schedules. The SC1041 line 8
 c schedules give the individual brackets too (2017-21, p. 6).
-      dimension scsub(2009:2019)
+      dimension scsub(2009:2021)
       data scsub /466d0,466d0,470d0,476d0,485d0,490d0,495d0,
-     &            496d0,499d0,505d0,515d0/
+     &            496d0,499d0,505d0,515d0,523d0,529d0/
       data tab0721/
      7   2630.d0,0.d0,  5260.d0,3.d0, 7890.d0,4.d0,
      &  10520.d0,5.d0, 13150.d0,6.d0,   1.d20,7.d0,
@@ -449,7 +451,8 @@ c the form. Round straight from income without the dividend.
         scform=.false.
         sclose=.false.
         scgap=0d0
-        if(in(law,2009,2019).and.law.ne.2014) then
+c Preserve the 2022 rebate estimate on its separate 2021 pass.
+        if(in(law,2009,2021).and.law.ne.2014.and..not.screplay) then
            scform=int(extnd(88)).gt.0
 c Keep the losing Schedule A trial smooth below the standard
 c deduction. Otherwise a table step can cycle with that deduction.

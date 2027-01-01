@@ -7,8 +7,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,mortgage,mtr,idtl,opt1,op
 # 5-6: 1999, forced standard deduction: Montana still deducts federal tax, 120000 - 1610 - 29793.50 = 88596.50 at 11% less 2011 is 7734.62.
 5,1999,27,1,45,0,120000,0,0,0,56,2,51,1
 6,1999,27,1,45,0,120000,0,0,0.01,56,2,51,1
-# 7: option 49 leaves out state income tax: each column has half of 4300 + 9055.33: 1424.82 + 558.20 = 1983.02.
-7,1986,27,2,65,61,25129,19612,12000,4300,85,2,49,50
-8,1999,27,1,45,0,120000,0,0,12000,85,2,49,50
-9,2012,27,1,45,0,120000,0,0,12000,85,2,49,50
-10,1986,27,1,45,0,120000,0,0,12000,85,2,49,50

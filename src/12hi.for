@@ -4,6 +4,8 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       parameter(last=2025,las=1)                        
       integer sep                                                               
       logical in,hirentok,joint,hidep86,hicap
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -314,7 +316,9 @@ c separate return (P.L. 97-34, section 121).
       if(law.eq.1984) stded=stded+.25d0*min(gifts,300d0/sep)
       if(law.eq.1985) stded=stded+.5d0*gifts
       if(law.eq.1986) stded=stded+gifts
-      if(law.ge.2008.and.d(105).gt.0d0) stded=hidepstd(d,c,stded)
+c Act 239 (1987), sections 1(6) and 3, adopts IRC 63(c)(5).
+      if(law.ge.1987.and.d(105).gt.0d0)
+     &   stded=hidepstd(d,c,stded,law)
 
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
@@ -579,7 +583,12 @@ c The gift of 2021 is on N-11 line 23, after the income of line 20.
       if(law.ge.1987) clean=clean-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
-      cexp=min(c(254),2400d0*min(2,ndepcare(d)))
+c Acts 25 (1982) and 13 (1989). Use Hawaii's year for ages.
+c Counts alone cannot distinguish ages 13-14 from 15-16.
+      limit=13
+      if(agevars.and.law.le.1988) limit=15
+      ncare=min(2,ndeplt(limit,d))
+      cexp=min(c(254),2400d0*ncare)
       if(in(law,1982,2007)) then
 c HRS 235-55.6(a)(2): one point less for each $2,000 "(or
 c fraction thereof)" of income over $10,000 (Act 25 of 1982) or,
@@ -611,7 +620,7 @@ c Act 234 (1981) made it 10%.
       if(law.le.1981) then
          crate=.05d0
          if(law.eq.1981) crate=.1d0
-         cexp=min(cexp,2000d0*min(2,ndepcare(d)))
+         cexp=min(cexp,2000d0*ncare)
       endif
       chcr = crate*cexp
 c HRS 235-55.6(a)(1) excludes dependent filers since 1977.
@@ -745,14 +754,15 @@ c Every credit left here is paid out.
       return
       end
 
-      double precision function hidepstd(d,c,full)
+      double precision function hidepstd(d,c,full,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
 c HRS 235-2.4(a)(3), N-11 standard deduction worksheet. Count wages and
-c signed business income less half the SE tax. Before 2021 c(37)
+c signed business income less half SE tax from 1990. Before 2021 c(37)
 c includes nonprop, which can be a deductible IRA contribution.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=d(11)+semp-.5d0*c(175)
+      earned=d(11)+semp
+      if(law.ge.1990) earned=earned-.5d0*c(175)
       hidepstd=min(full,max(500d0,earned))
       return
       end
@@ -961,7 +971,7 @@ c disability exemption is exclusive of other exemptions
 
 c DEDUCTIONS                                                                    
       stded=std(mrate,law)
-      if(d(105).gt.0d0) stded=hidepstd(d,c,stded)
+      if(d(105).gt.0d0) stded=hidepstd(d,c,stded,law)
 
       fedagi=hifagi(d,c,law)
       phfagi=filing(mrate,100000.,200000.,150000.,100000.)

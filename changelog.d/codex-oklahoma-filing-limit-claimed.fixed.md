@@ -1,0 +1,1 @@
+Oklahoma: a business loss lowers the filing limit of a claimed filer in 1997–2016, so some owe tax that TAXSIM left out. In 2022–2025, with option 51 at 2, filers below the limit get the state's earned income credit only together with the tax of that return.

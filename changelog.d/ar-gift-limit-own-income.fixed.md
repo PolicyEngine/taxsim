@@ -1,0 +1,1 @@
+Arkansas 1998–2017: the limit on gifts goes by Arkansas income. TAXSIM used the federal limit, which also counts income that Arkansas doesn't tax, such as unemployment pay, Social Security and part of pensions and long-term gains. Itemizers with such income and large gifts usually paid too little, for example $700 in 2000 with $20,000 of unemployment pay.

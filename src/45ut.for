@@ -564,7 +564,9 @@ c dividends.
          statax=0.d0
          return
       endif
-      taxinc = max(0.0d0,agi-d(22))                                       
+c Use unrounded income without the CLI dividend for both tax
+c and the taxpayer credit.
+      taxinc = max(0.0d0,cleanfagi(d,c)-d(22))
       rt = rate(law)                                         
       statax = rt * taxinc                                                   
       taxbc=statax

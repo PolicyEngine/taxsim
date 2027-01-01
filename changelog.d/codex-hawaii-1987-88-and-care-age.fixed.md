@@ -1,0 +1,1 @@
+Hawaii: a filer whom somebody else claims gets the smaller standard deduction from 1987 on, not only from 2008. With option 79 the age limit for child care now follows the year of Hawaii's law (under 15 through 1988, under 13 since).

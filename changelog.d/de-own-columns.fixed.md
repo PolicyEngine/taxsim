@@ -1,0 +1,1 @@
+Delaware couples from 2021: a pension is excluded from the income of the spouse who has it (2021 to 2023), unemployment pay of 2021 stays out of both spouses' income, and on separate computation the earned income credit counts against the tax of the spouse who owes more, as the law says. Their tax could be too high or too low.

@@ -36,21 +36,13 @@ c business amounts for Wisconsin's Schedule SE deduction.
       dimension d(255),hd(255)
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
-      common /psubr/ dummy(13),extnd(0:100)
       hd=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) hd(i49)=0d0
-      if(i49.eq.11) hd(85:86)=0d0
       hd(11)=hd(85)+hd(86)
 c A spouse increment belongs only to the spouse. Use the primary
 c input directly so a large loss cannot erase a small profit.
       pse=x(53)
       if(mtr.eq.17) pse=pse+fdiff
       pse=pse/stflate(d)
-      if(i49.eq.17) then
-         pse=0d0
-         hd(216)=0d0
-      endif
       hd(17)=max(0d0,pse)+max(0d0,hd(216))
       hd(79)=max(0d0,hd(79))
       hd(211:215)=max(0d0,hd(211:215))

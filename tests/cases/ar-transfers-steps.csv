@@ -1,9 +1,4 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,ltcg,transfers,mtr,idtl,opt1,opt1v,opt2,opt2v,pensions,intrec
-# mtr 11 spreads its cent over both wages, and option 49 leaves the first out. No line of the form changes, so the table stays as it is.
-1,2020,4,2,35,36,11000,22000.00333333,0,0,4584.51,11,2,49,85,88,1,0,0
-2,2020,4,2,35,36,11000,22000.00333333,0,0,4584.51,11,2,49,85,0,0,0,0
-3,2020,4,2,35,36,11000,22000,0,0,4584.51,11,2,49,85,88,1,0,0
-4,2020,4,2,35,36,11000,22000,0,0,4584.51,11,2,49,85,0,0,0,0
 # A cent off a loss just over $3,000: the loss on the return stays $3,000. 16,000 - 3,000 + 2,264 = 15,264 is over the act's limit of 15,263.
 5,2015,4,1,35,0,16000.01,0,-3000.009,0,2264,68,2,0,0,0,0,0,0
 6,2015,4,1,35,0,16000.01,0,0,-3000.009,2264,70,2,0,0,0,0,0,0

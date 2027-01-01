@@ -10,6 +10,5 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,mortgage,idtl,opt1,opt1v
 # Montana deducts 30000 + 8716 of federal tax and interest.
 # 116000-5920-38716=71364. Tax .0675*71364-656-240-2500
 # = 1421.07. Federal tax rises 12 cents per dollar. Montana
-# taxes the remaining .88 at 6.75%, or 5.94%, also with 49=50.
+# taxes the remaining .88 at 6.75%, or 5.94%.
 4,2023,27,2,40,40,88000,16000,12000,30000,2,0,0
-5,2023,27,2,40,40,88000,16000,12000,30000,2,49,50

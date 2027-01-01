@@ -1,0 +1,1 @@
+D.C.: the low income credit of 1987–2013 now has the size of D.C.'s tax at the federal filing threshold, as the law says and the booklets print it. Larger families got too little; the most we found is $261 a year. Older and blind filers other than joint ones had their age or blindness counted twice.

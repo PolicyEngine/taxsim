@@ -18,8 +18,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,mortgage
 7,1984,34,2,40,40,0,0,30000,2500,0,0,800.01,2,0,0
 # 8. Each business stays with its owner. Same incomes as 2.
 8,2011,34,2,40,40,0,0,20000,0,10000,10000,1100,2,79,-27
-# 9. 1989 with 1990 federal exemption. 30000-3000-2050=24950.
-# 765+.07*12200=1619.0000.
+# 9. Law of 1989 takes the federal code of 1 January 1989 with its
+# later provisions, so half of the SE tax stays off. Exemption of
+# 1990. 30000-706.50-3000-2050=24243.50. 765+.07*11493.50=1569.545.
 9,1990,34,1,40,0,0,0,20000,0,10000,0,0,2,79,-1
 # 10-11. Option 30 must keep the same state answers as 6 and 7.
 10,1987,34,2,40,40,0,0,17750,2500,0,0,1000,2,30,1

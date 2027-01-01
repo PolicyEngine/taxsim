@@ -41,7 +41,7 @@ c other values unchanged
       logical overcent,overlim,in
       logical, save :: itemize(3)=.false.
       integer trial,election
-      logical useitem
+      logical useitem,won
       double precision itemdue
       double precision hcred,wcred,lcred                                        
       common/xcom/x(55)
@@ -151,10 +151,11 @@ c Through 2015 subtract benefits and the direct marker once.
       if(law.le.2015) then
          bump=agimill(int(d(101)))/stflate(d)
          fedagi=fedagi-bump
-c Option 79. Before 1990 neither earner deducts SE tax.
+c Option 79. Before 1989 neither earner deducts SE tax. The code
+c of 1 January 1989 that S.L. 1989-728 takes over has it.
 c Restore the federal deduction before splitting the residual.
 c Slots 17 and 216 already carry each business at gross income.
-         if(law.lt.1990) fedagi=fedagi+fedsed(d,c)
+         if(law.lt.1989) fedagi=fedagi+fedsed(d,c)
          exss=fedagi-c(79)
       endif
       agi=fedagi
@@ -623,15 +624,18 @@ c $.001 dividend. D-400 line 13 is in whole dollars.
       endif
 c G.S. 105-147(22). Both spouses elect the same method.
 c Try itemized, then standard. Marginal runs keep the election.
+c A step over 2 dollars (option 52) chooses again.
       trial=0
-      if(fdiff.eq.0d0) trial=1
+      if(fdiff.eq.0d0.or.abs(fdiff).gt.2d0) trial=1
   120 if(law.le.1988.and.mst.eq.2) then
 c The federal standard trial can omit expenses. Keep it apart
 c from federal itemization and the state-only Schedule A trial.
         election=1
         if(d(4).eq.-1d0) election=2
         if(d(254).eq.1d0) election=3
-        useitem=trial.eq.1.or.(trial.eq.0.and.itemize(election))
+        if(trial.eq.0) won=itemize(election)
+        if(trial.eq.3) won=.true.
+        useitem=trial.eq.1.or.(mod(trial,3).eq.0.and.won)
         taxyh=max(0d0,yh-merge(xh,sth,useitem)-eh)
         taxyw=max(0d0,yw-merge(xw,stw,useitem)-ew)
         call look(tab77,taxyh,5,n,staxh,1d0,0d0,hrt,d)
@@ -770,9 +774,10 @@ c so the reported income, tax and credits follow the election.
           trial=2
           goto 120
         else if(trial.eq.2) then
-          itemize(election)=itemdue.lt.statax-64d0*spacing(statax)
-          trial=0
-          if(itemize(election)) goto 120
+          won=itemdue.lt.statax-64d0*spacing(statax)
+          if(fdiff.eq.0d0) itemize(election)=won
+          trial=3
+          if(won) goto 120
         endif
       endif
 c  Tax Credit for children 1995-2017 repealed in 2018                           

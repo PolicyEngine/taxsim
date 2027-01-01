@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,opt1,opt1v,mtr,idtl
+# Option 52, a step of 5,000 in mortgage interest. Both standard
+# deductions are 550 + 150 = 700, the interest of 800 costs more
+# because half comes off the lower income. With 5,800 itemizing wins,
+# so the rate has the switch in it.
+1,1987,34,2,40,40,18000,1500,800,52,5000,56,2
+# The next cent keeps the return's choice.
+2,1987,34,2,40,40,18000,1500,800,0,0,56,2

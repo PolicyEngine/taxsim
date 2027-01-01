@@ -1,4 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl
-# Controls. Kansas keeps the elected federal sales tax.
-# (41000 - 31600 - 724.8222 - 2250) x .035 = 224.8812.
-3,2017,17,1,40,41000,31600,79,-13,0,0,2

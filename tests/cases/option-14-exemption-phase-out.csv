@@ -29,7 +29,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,opt1,opt1v,opt2,opt2v,
 # 41,937.50 - .31 S. S is 29.75% of that less 337.50 (27.5% applies to
 # the first 15,000). So S = 12,138.91 / 1.092225 = 11,113.92.
 150,1992,40,1,40,0,0,0,0,150250,14,2,0,0,2
-# 151. 150 with 1997 state law, 27.5%: S = 11,532.81 / 1.08525 = 10,626.87.
-151,1992,40,1,40,0,0,0,0,150250,14,2,79,5,2
 # 152, control. Option 14 = 1 removes the exemption: 41,116.00.
 152,1992,0,1,40,0,0,0,0,150250,14,1,0,0,2

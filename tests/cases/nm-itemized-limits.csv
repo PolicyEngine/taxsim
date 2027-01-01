@@ -14,10 +14,3 @@ taxsimid,year,state,mstat,page,pwages,intrec,proptax,mortgage,charcash,psemp,pen
 5,2023,32,8,20,3000,140000,0,2000,0,0,0,0,0,0,0,0,0,0,0,51,2,2
 # Spouse itemizes. No standard deduction, only 1000.0000 remains.
 6,2025,32,6,40,180000,0,0,1000,0,0,0,0,0,0,0,0,0,0,0,51,2,2
-# Federal 2024, state 2022. Step 7 is 12950.0000, not 14600.
-7,2024,32,1,40,150000,0,0,11000,0,0,0,0,0,0,0,0,0,0,0,79,-2,2
-# Federal 2025, state 2022, joint, one aged 64. The standard deduction
-# is 25900.0000 for both choices: 240000 - 25900 = 214100 is taxed.
-10,2025,32,2,64,240000,0,0,22500,0,0,0,0,0,0,0,0,0,0,0,79,-3,2
-# No itemizing: 60000 - 12950 = 47050.0000, not 60000 - 15750.
-11,2025,32,1,40,60000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,79,-3,2

@@ -24,13 +24,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,dividends,ltcg,proptax,mort
 # the 300 gift, cutting 2265.5000 by 230.0000.
 22,2021,11,1,62,0,0,0,50000,0,0,0,0,1000,0,0
 # 2020 already took 300 from AGI. 2022 takes 5400 instead of 4600
-# and no gift, then takes a 250 refund. Option 79 changes state law only.
+# and no gift, then takes a 250 refund.
 23,2020,11,1,40,0,0,0,50000,0,0,0,0,1000,0,0
 24,2022,11,1,40,0,0,0,50000,0,0,0,0,1000,0,0
-25,2020,11,1,40,0,0,0,50000,0,0,0,0,1000,79,1
-26,2021,11,1,40,0,0,0,50000,0,0,0,0,1000,79,-1
-27,2021,11,1,40,0,0,0,50000,0,0,0,0,1000,79,1
-28,2022,11,1,40,0,0,0,50000,0,0,0,0,1000,79,-1
 # A 2023 gift leaves the estimated 2021 refund base alone. At 6700
 # taxable, line 16 is 142.50 + .05 * 1450 = 215.0000. In 2023
 # 175 - 9.20 - 215 = -49.2000 (printed credit 8 gives -48.0000).

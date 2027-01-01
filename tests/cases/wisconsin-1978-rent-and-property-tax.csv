@@ -4,7 +4,3 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,proptax,rentpaid,idtl,opt
 1,1978,50,1,40,0,0,9500,0,1000,1200,2,88,1,0,0
 # Rent alone gives $40: 349.15.
 2,1978,50,1,40,0,0,9500,0,0,1200,2,88,1,0,0
-# A separate return with Wisconsin law of 1984 and income of exactly 12000: deduction 3400.
-3,1990,50,6,40,0,1,12000,0,0,0,2,88,1,79,-6
-# 1983 law, age 70, four dependents.
-4,1990,50,6,70,0,4,12000,0,0,0,2,88,1,79,-7

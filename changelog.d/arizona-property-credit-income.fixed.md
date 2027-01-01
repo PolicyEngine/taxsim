@@ -1,1 +1,1 @@
-Arizona’s property tax credit can rise for older renters and homeowners because household income now excludes cash assistance in 2021–2023. In years projected beyond 2025 with option 79, household income now follows the 2025 rules: property and S corporation profits, gains on sales, alimony and the spouse's business can lower the credit, and losses can raise it.
+Arizona’s property tax credit can rise for older renters and homeowners because household income now excludes cash assistance in 2021–2023.

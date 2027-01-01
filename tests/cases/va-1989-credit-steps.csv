@@ -1,17 +1,8 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intrec,stcg,scorp,gssi,ui,pensions,opt1,opt1v,opt2,opt2v,idtl
-# Option 88 companions to the default cases in va-1989-*.csv. Proposed VR 630-2-335 §3 A, including partial thousands.
-# 1 $1,000 of dividends under 1982 federal law. Main (88bc6a5d) / r3 (0a01c709) / law 530.00 / 495.00 / 495.00 at 999.00%. Default 495.00 at 5.20%.
-1,1982,47,1,40,0,0,0,16100,0,0,1000,0,0,0,0,0,0,79,7,88,1,2
 # 5 limited-loss row 1. Main (88bc6a5d) / r3 (0a01c709) / law 530.00 / 497.00 / 497.00 at 5.00%. Default 495.00 at 5.20%.
 5,1989,47,1,40,0,0,0,20000.01,0,0,0,0,-999999999999,0,0,0,0,88,1,0,0,2
 # 6 limited-loss row 2. Main (88bc6a5d) / r3 (0a01c709) / law 530.00 / 497.00 / 497.00 at 5.00%. Default 495.00 at 5.20%.
 6,1989,47,1,40,0,0,0,20000.01,0,0,0,0,-10000000,0,0,0,0,88,1,0,0,2
-# 7 limited-loss row 3. Main (88bc6a5d) / r3 (0a01c709) / law 530.00 / 497.00 / 497.00 at 5.00%. Default 495.00 at 5.20%.
-7,1981,47,1,40,0,0,0,17000.01,0,0,0,-999999999999,0,0,0,0,0,79,8,88,1,2
-# 8 limited-loss row 4. Main (88bc6a5d) / r3 (0a01c709) / law 530.00 / 497.00 / 497.00 at 5.00%. Default 495.00 at 5.20%.
-8,2021,47,1,40,0,0,0,279000.01,0,0,0,0,0,-999999999999,0,0,0,79,-32,88,1,2
-# 9 limited-loss row 5. Main (88bc6a5d) / r3 (0a01c709) / law 530.00 / 497.00 / 497.00 at 5.00%. Default 495.00 at 5.20%.
-9,2025,47,1,40,0,0,0,330000.01,0,0,0,0,0,-999999999999,0,0,0,79,-36,88,1,2
 # 10 limits row 1. Main (88bc6a5d) / r3 (0a01c709) / law 495.00 / 495.00 / 495.00 at 999.00%. Default 495.00 at 5.20%.
 10,1989,47,1,40,0,0,0,550000,0,-533700,0,0,0,0,0,700,0,88,1,0,0,2
 # 11 limits row 2. Main (88bc6a5d) / r3 (0a01c709) / law 495.00 / 495.00 / 495.00 at 999.00%. Default 495.00 at 5.20%.

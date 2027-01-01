@@ -1,15 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v
-# Act 228 section 6 refunds 2021 tax up to 800. SC1040 taxable
-# income = 40000 - 18800 - 4300 = 16900. Tax = .07*16900 - 528.80
-# = 654.2000. Under IRC 152(c)(3), an 18-year-old with an 18-year-old
-# filer and a 21-year-old with a 30-year-old filer do not count.
-# Rows 1, 2, 4 subtract 654.2000 from 679.0500, 1507.8000, 393.0500
-# to leave 24.8500, 853.6000, -261.1500.
-1,2008,41,1,18,0,1,18,40000,2,79,14
-2,1970,41,1,30,0,1,21,40000,2,79,52
-# Rows 3 and 5 qualify. SC TC-60 takes .8333*(3618-.1598*20480)
+# Row 3 qualifies. SC TC-60 takes .8333*(3618-.1598*20480)
 # = 287.7352 off 2021 tax, leaving a 366.4648 rebate. Subtract
-# from 0 and 679.0500 to get -366.4648 and 312.5852.
+# from 0 to get -366.4648.
 3,2022,41,1,30,0,1,18,40000,2,0,0
 4,2022,41,1,18,0,1,18,40000,2,0,0
-5,2008,41,1,30,0,1,18,40000,2,79,14

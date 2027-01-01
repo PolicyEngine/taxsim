@@ -1,1 +1,1 @@
-Idaho returns for 1988–1992, 2008–2010 and 2025 paired with another federal year under option 79 now use Idaho’s year for the standard deduction, including age, blindness and how a claimed filer's earnings limit it. Using the other year could raise or lower tax.
+Idaho 1988–92, 2008–10 and 2025: a correction that only option 79 needed is gone with the option.

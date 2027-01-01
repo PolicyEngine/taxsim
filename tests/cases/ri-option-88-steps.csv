@@ -149,10 +149,3 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,opt1,opt1v,opt2,opt2v,gssi
 133,2022,40,1,62,0,0,200049.41,2,88,1,0,0,20000.70
 # A tenth of a cent less rounds down to the start: nothing is lost.
 134,2022,40,1,62,0,0,200049.58,2,88,1,0,0,20000.49
-# Projected years: the third step ends at 276000 times the inflation
-# factor, $310,642.324 in 2029. A cent over leaves 20 percent.
-135,2025,40,1,40,0,0,310642.32,2,88,1,79,4,0
-136,2025,40,1,40,0,0,310642.33,2,88,1,79,4,0
-137,2025,40,1,40,0,0,310642.33,2,30,1,79,4,0
-138,2025,40,1,40,0,0,577886.22,2,88,1,79,25,0
-139,2025,40,1,40,0,0,577886.24,2,88,1,79,25,0

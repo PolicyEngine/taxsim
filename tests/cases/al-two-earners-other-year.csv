@@ -1,8 +1,4 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,idtl,opt1,opt1v
 # The federal deduction for two earners of 1982-86 goes back to income under any Alabama law.
 # 60000 - 7080 - 12926.60 - 3000 = 36993.40: 220 + 5% x 30993.40 = 1769.67.
-1,1985,1,2,40,40,0,0,30000,30000,2,79,4
-2,1985,1,2,40,40,0,0,30000,30000,2,79,28
 3,1985,1,2,40,40,0,0,30000,30000,2,0,0
-4,1985,1,2,40,40,30000,20000,0,0,2,79,4
-5,1988,1,2,40,40,30000,20000,0,0,2,79,-3

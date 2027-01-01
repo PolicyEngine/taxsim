@@ -1,1 +1,1 @@
-North Carolina couples in 1977–88 can pay less: they now take the standard deductions or itemize by the lower combined tax after credits, not by the larger deduction. With option 79, filers with business income can pay more under 1977–88 law, because TAXSIM now adds back the federal deduction for self-employment tax of years from 1990.
+North Carolina couples in 1977–88 can pay less: they now take the standard deductions or itemize by the lower combined tax after credits, not by the larger deduction.

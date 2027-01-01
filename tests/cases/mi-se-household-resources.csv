@@ -8,9 +8,6 @@ taxsimid,year,state,mstat,page,sage,psemp,proptax,idtl,opt1,opt1v
 3,2011,23,1,40,0,35000,2000,2,0,0
 4,2012,23,1,40,0,35000,2000,2,0,0
 5,2013,23,1,40,0,35000,2000,2,0,0
-# Option 79 moves the property credit rate but keeps the federal deduction.
-6,2012,23,1,40,0,35000,2000,2,79,12
-7,2013,23,1,40,0,35000,2000,2,79,-1
 # Both Michigan routines use the deduction once. The rate is now 3.2%.
 8,2020,23,1,40,0,35000,2000,2,0,0
 9,2021,23,1,40,0,35000,2000,2,0,0

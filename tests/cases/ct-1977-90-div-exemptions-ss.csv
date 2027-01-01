@@ -218,10 +218,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,dividends,intrec,stcg,ltcg,gssi,
 173,1988,7,2,40,40,0,0,0,0,1000,0,0,0,400,2,85,0,0,0,0
 174,1990,7,1,40,0,0,0,0,0,1000,0,0,433.12,0,2,85,88,1,0,0
 175,1990,7,1,40,0,0,0,0,0,1000,0,0,433.13,0,2,85,88,1,0,0
-# On ID 177 the 1987 federal return supplies the entire gain to 1986 CT.
 # ID 178 tests the one-mill gap below the 1990 cutoff.
 # 1991 Schedule 394 control at $10,000, 4.75% of $3,700.
-177,1987,7,1,65,0,0,9999.99,0,0,0,10000,0,0,0,2,85,0,0,79,-1
 178,1990,7,1,40,0,0,4299.999,0,0,1000,0,0,0,0,2,85,0,0,52,.001
 179,1991,7,2,40,65,0,10000,0,0,0,4000,0,0,0,2,85,0,0,0,0
 # Qualifying surviving spouse (mstat 5 with a child) has a separate

@@ -1,1 +1,1 @@
-Projected years no longer scale counts and rates by inflation, which corrects exemptions and credits in several states.
+Several states after 2025: a correction that only option 79 needed is gone with the option.

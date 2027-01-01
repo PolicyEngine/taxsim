@@ -45,8 +45,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 34,2019,4,1,62,0,0,0,0,12400,0,2500,0,0,0,0,88,1,2,0,0,0,0,0
 35,2019,4,1,62,0,0,0,0,12400,0,2501,0,0,0,0,0,0,2,0,0,0,0,0
 36,2019,4,1,62,0,0,0,0,12400,0,2501,0,0,0,0,88,1,2,0,0,0,0,0
-# The same as row 29 under 2019 state law with a 2020 federal return.
-37,2020,4,1,66,0,0,0,0,12400,0,20000,0,0,0,0,79,-1,2,0,0,0,0,0
 # 2005: only gross income decides (Act 328 of 1997, sec. 2), and it leaves out Social
 # Security. $9,000 is 32.5 + 15 - 21 = 26.50 by default and 47 - 21 = 26 printed.
 38,2005,4,1,62,0,0,0,0,9000,0,3000,0,0,0,0,0,0,2,0,0,0,0,0
@@ -227,12 +225,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 159,2005,4,1,62,0,0,0,0,11000,0,0,100,5000,0,0,88,1,2,0,0,0,0,0
 # Asking for federal itemizing (option 51=2) leaves the Arkansas choice.
 160,2005,4,1,62,0,0,0,0,11000,0,0,100,3000,0,0,51,2,2,0,0,0,0,0
-# Option 79: 2021 Arkansas law with a 1986 federal return, whose Schedule E
-# leaves out S corporation income. $13,000 with it is exempt, under $13,055.
-161,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,0,0,0,0
-162,1986,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,35,2,1000,88,1,0,0
-# Control: a 1987 federal return has it in Schedule E.
-163,1987,4,1,40,0,0,0,0,12000,0,3000,0,0,0,0,79,34,2,1000,0,0,0,0
 # Surviving spouses. The 2003-06 booklets put them in the joint column of the
 # table, but Ark. Code 26-51-301 didn't name them until 2007, so they pay the regular
 # tax. 2005: 245 + .045*2500 - 63 = 294.50 at $15,000. $16,100 with an exempt
@@ -294,5 +286,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 # AR1000D rounds 4318.51 to 4319, then 2159.50 to 2160.
 # 32594326-32522975+14190+2160-2200 = 85501. Table 4460-29 = 4431.
 195,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,88,1,2,0,0,0,-32522975.47,14190.40
-# 2021 law with a federal year through 1986, S corporation income and unemployment pay.
-197,1983,4,2,40,40,0,0,0,0,0,0,0,0,0,47000,79,38,2,20000,0,0,60000,30000

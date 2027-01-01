@@ -36,12 +36,10 @@ c the allowed medical deduction, including the itemizing election.
       amt=0d0
       if(c(70).le.0d0) return
       basis=c
-      flate=1d0
       ftc=d(163)
 c Line 4 includes the Social Security subtraction. It excludes
 c state tax refunds and the pension and annuity subtraction.
-      ifed=int(d(101))
-      if(c(79).gt.0d0.and.ifed.ge.1987) then
+      if(c(79).gt.0d0) then
          sub=ssadj
          if(law.ge.2013) then
             mst=int(d(2))
@@ -57,30 +55,21 @@ c Cents, or the return's whole dollars with option 88.
 c Law87 saves the section 86(b)(1) excess, including 2020 UI.
 c Law24 reuses c(218) for gains.
                excess=c(218)
-               if(ifed.lt.1994.or.ifed.ge.2024)
+               if(law.ge.2024)
      &            excess=max(0d0,c(2)-c(79)+.5d0*c(84)-c(203))
                sub=max(0d0,sub-.25d0*min(c(84),excess))
             endif
          endif
 c Refigure the exemption and gain rates on adjusted AMTI alone.
-c Use federal-year dollars and restore the federal return.
+c Restore the federal return.
          if(sub.gt.0d0) then
             fd=d
-            iyear=ifed+int(extnd(79))
-            if(iyear.gt.law) then
-               if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-               flate=xndxa(iyear)/xndxa(law)
-               fd(11:99)=d(11:99)*flate
-               fd(111:199)=d(111:199)*flate
-               fd(211:216)=d(211:216)*flate
-               fd(224)=d(224)*flate
-            endif
             saved=fed
             soasdi=foasdi
             semtx=femtx
             adj=extnd(68)
-            extnd(68)=adj-sub*flate
-            call nlaw_salt(fd,ifed,c(208)*flate)
+            extnd(68)=adj-sub
+            call nlaw_salt(fd,law,c(208))
             basis=fed
             extnd(68)=adj
             foasdi=soasdi
@@ -88,18 +77,17 @@ c Use federal-year dollars and restore the federal return.
             fed=saved
          endif
       endif
-      amti=basis(69)/flate
+      amti=basis(69)
 c Before 1997 law87 stores taxable AMTI and its rate, but
 c only computes the tentative tax locally (no gain split).
-      if(law.lt.2013.and.ifed.le.1996) then
+      if(law.le.1996) then
          sep=filing(int(d(2)),1.,1.,1.,2.)
          tentative=basis(98)*basis(99)
-         if(ifed.ge.1993.and.basis(98).gt.175000d0/sep)
+         if(basis(98).gt.175000d0/sep)
      &      tentative=tentative-3500d0/sep
       else
          tentative=basis(88)+basis(89)
       endif
-      tentative=tentative/flate
       cap=.055d0
       if(law.le.2002) cap=.05d0
 c Lines 14-21. Compare the lesser tax to CT-1040 line 6.
@@ -129,16 +117,8 @@ c what other does to the federal return, with taxable benefits.
       integer item(9)
       data item/11,12,14,21,211,212,213,214,215/
       logical capped
-      capped=.false.
-      adjust=0d0
-      ifed=int(d(101))
       ctlines=0d0
-      fedadd=0d0
-      fedlow=0d0
       other=0d0
-      fedoth=0d0
-c Projected years are in dollars of another year.
-      if(int(d(101))+int(extnd(79)).gt.law) return
       e=d
 c TAXSIM's dividend isn't on the return. Slot 17 holds the profits
 c of both spouses. Losses count up to the federal limits, which are
@@ -162,13 +142,11 @@ c before the addback in c(226). Either net can cross the cap.
          business=business+lineup(e(item(k)))
       enddo
       business=business+lineup(e(79))
-      if(ifed.ge.2021) then
-         excess=eblf(ifed,d)-anint(c(239)+business)
-         adjust=max(0d0,excess)-c(226)
+      excess=eblf(law,d)-anint(c(239)+business)
+      adjust=max(0d0,excess)-c(226)
 c At the limit the allowed loss is fixed even when rounding
 c reduces the addback or leaves it unchanged.
-         capped=excess.ge.0d0.or.c(226).gt.0d0
-      endif
+      capped=excess.ge.0d0.or.c(226).gt.0d0
       ctlines=ctlines+business+adjust
       if(e(68)+e(70).gt.-3000d0)
      &   ctlines=ctlines+lineup(e(68))+lineup(e(70))
@@ -176,15 +154,9 @@ c reduces the addback or leaves it unchanged.
       if(e(12).gt.0d0.and.e(79).gt.0d0) other=lineup(e(12)+e(79))
      &   -lineup(e(12))-lineup(e(79))
 c From federal 2024, law24 computes the deduction even with 87.
-      if(ifed.ge.2024.or.extnd(87).le.0d0) then
-         se=seline(ifed,c(209),d(85),p1,e(211),e(212))
-     &     +seline(ifed,c(210),d(86),p2,e(214),e(215))
-         ctlines=ctlines-se
-c Identify a changed deduction for the first Table A step only.
-         if(ifed.ne.law) adjust=adjust-se
-     &      +seline(law,c(209),d(85),p1,e(211),e(212))
-     &      +seline(law,c(210),d(86),p2,e(214),e(215))
-      endif
+      se=seline(law,c(209),d(85),p1,e(211),e(212))
+     &  +seline(law,c(210),d(86),p2,e(214),e(215))
+      ctlines=ctlines-se
 c Taxable benefits are a line of the federal return as well. Its
 c worksheet starts from the rounded lines and rounds each of its own.
 c Take the larger result, by cents or by dollars, so that a return
@@ -317,7 +289,7 @@ c https://www.ssa.gov/policy/docs/statcomps/supplement/2022/2a29-2a32.html
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mtrstep/fdiff,mtr
-      logical later,full,full0,unsure,unsur0
+      logical full,full0,unsure,unsur0
       logical capped,cap0
       save full0,unsur0,ii0,offset,cap0
       logical isexe,agevars,depvars,ispuf
@@ -420,17 +392,7 @@ c Keep the original pension and Social Security indexes.
 
 c Strip TAXSIM's synthetic $.001 dividend marker before thresholds.
       mill=0d0
-      ifedyr=int(d(101))
-      if(.not.ispuf.and.ifedyr.ge.1987.and.
-     &   ifedyr.ne.2001.and.ifedyr.ne.2002) then
-         flate=1d0
-         iyear=ifedyr+int(extnd(79))
-         if(iyear.gt.law) then
-            if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-            flate=xndxa(iyear)/xndxa(law)
-         endif
-         mill=min(.001d0/flate,max(0d0,c(4)))
-      endif
+      if(.not.ispuf) mill=min(.001d0,max(0d0,c(4)))
 
 C Social Security and Pension Deductions
 c CT-1040 Pension and Annuity Worksheet: full exclusion applies only
@@ -527,8 +489,7 @@ c Table A keeps the full exemption through its last whole dollar. The
 c form rounds the lines one by one. With it, read Table E at the
 c form's line 5 as well. If only otherprop decides either one, the
 c smooth line and the cents stay, and the marginal run follows the
-c first run. A state year projected from another year's dollars
-c keeps the smooth line too.
+c first run.
       line5=mst5
       if(mst1.eq.3) line5=1
       agiln=ptcagi+forms-.01d0
@@ -547,9 +508,8 @@ c dollars is still below the limit.
       if(d(91).gt.0d0) unsure=unsure.or.
      &   (fedln.ge.thresa(mst2).neqv.fedln0.ge.thresa(mst2)).or.
      &   (fedln.ge.thres.neqv.fedln0.ge.thres)
-      later=int(d(101))+int(extnd(79)).gt.law
       full=top.ge.0d0.and.extra.lt..005d0.and.
-     &   .not.unsure.and..not.later
+     &   .not.unsure
       if(fdiff.eq.0d0) then
          full0=full
          unsur0=unsure

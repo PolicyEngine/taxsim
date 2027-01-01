@@ -63,8 +63,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,gssi,idtl,depx
 52,2023,21,2,65,64,60000,0,10000,0,0,2,0,0,0,0,0,0,85,88,1
 53,2023,21,2,64,56,60000,0,10000,0,0,2,0,0,0,0,0,0,85,88,1
 54,2023,21,2,68,56,60000,0,10000,0,0,2,0,0,0,2000,0,0,85,88,1
-# 55. Option 79: Maryland 2022 for federal 2021.
-55,2021,21,2,68,56,60000,0,10000,0,0,2,0,0,0,0,0,0,85,79,1
 # 65-84. Younger wages less half of care give 500. The older spouse keeps all pension
 # above 36200 (16200 with benefits).
 65,2023,21,2,68,56,60000,500,36199,0,0,2,0,0,0,0,0,0,20,0,0

@@ -8,10 +8,6 @@ taxsimid,year,state,mstat,depx,page,sage,pwages,swages,pbusinc,pprofinc,sbusinc,
 # 5000 + 9293.5225 + 18587.045 x .3418897 = 20648.24 against 54330.46.
 # Deduct 5% each. Tax on 294869.61 and 31188.59 is 23113.678 + 1328.703 = 24442.38.
 2,2020,16,2,0,45,45,320000,10000,50000,0,10000,20000,10000,88,1,2
-# 3: Federal 2021 excludes the profession. Iowa 2022 takes 15% of
-# 5000 + 9293.5225 and 5000 + 49330.4625. Tax on 28542.93 and
-# 376550.82 is 1148.3679 + 29988.7081 = 31137.08.
-3,2021,16,2,0,45,45,10000,450000,10000,20000,50000,0,10000,79,1,2
 # 4: Exclude the professional loss too. 25000 - 15000 x .9235 x .0765
 # + 5000 = 28940.28375 against 54330.4625. At 15% the taxable amounts
 # are 15896.62 and 380826.70. 428.4678 + 30353.4406 = 30781.91.

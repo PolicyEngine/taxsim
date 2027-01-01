@@ -239,15 +239,12 @@ c      endif
        stded=c(3)
 c Federal itemization trials clear c(3) after saving c(177).
        if(law.ge.1993.or.c(26).gt.0d0) stded=c(177)
-       if(law.ge.1988.and.int(extnd(79)).ne.0)
-     &    stded=stdmo(d,c,law,sep)
 c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
 c (option 51 set to 2) must itemize and has no standard deduction.
        mustitem=law.ge.1990.and.sep.eq.2.and.int(extnd(51)).eq.2
        if(mustitem) stded=0d0
 c Itemized Deductions                                                           
       if(c(26).gt.0d0.or.mustitem) then
-c Option 79 can move the state year across the federal SALT cap.
          if(d(101).ge.2018) then
             asalt = c(217)
             cap = c(215)
@@ -291,8 +288,7 @@ c below the exemptions. This spouse must still itemize for Missouri.
             if(c(26).le.0d0) then
                sched=c(30)-c(34)
 c Slot 24 carries option 61's limit on the deduction (law87).
-               if(in(int(d(101)),1987,2023).and.extnd(61).gt.0d0)
-     &            sched=min(sched,extnd(61))
+               if(extnd(61).gt.0d0) sched=min(sched,extnd(61))
             endif
             xitded=max(0d0,sched-xnet+ficaded)
          else
@@ -314,8 +310,7 @@ c already include the allowed 1987 Schedule R amount (c(240)).
 c MO-1040 tax from federal return. In 2001 line 11 adds back
 c Form 1040 line 47, so count only the other credits in c(58).
          fedcred=c(58)
-         if(law.eq.2001.and.d(101).eq.2001)
-     &      fedcred=c(142)+c(56)+c(81)+d(34)
+         if(law.eq.2001) fedcred=c(142)+c(56)+c(81)+d(34)
 c Subtract EIC, refundable education, first-time homebuyer,
 c Making Work Pay and net premium credits as listed. Omit
 c additional CTC and the 2008 and 2020 recovery rebates.
@@ -502,8 +497,8 @@ c The dividend marker can lift taxable benefits over a half dollar.
             off=agimill(int(d(101)))
             fagi=fedlines(d,c,fagi,benefit,off)
             below=max(0d0,-fagi)
-            closs=closs-max(0d0,-c(6))+max(0d0,-wgains(d,c,stflate(d)))
-            if(law.eq.2025) gain=max(0d0,wgains(d,c,stflate(d)))
+            closs=closs-max(0d0,-c(6))+max(0d0,-wgains(d,c))
+            if(law.eq.2025) gain=max(0d0,wgains(d,c))
          endif
          ptsinc=wdollar(max(0d0,fagi),d)-biz
      &      -wdollar(gain,d)
@@ -524,18 +519,16 @@ c The dividend marker can lift taxable benefits over a half dollar.
       if(int(extnd(88)).eq.1) then
 c MO-1040 lines 5-7. Share the dummy dividend, but remove its
 c effect on taxable benefits from their owner as in mosplit.
-         flate=stflate(d)
-         off=agimill(int(d(101)))/flate
-         law=int(d(101))+int(extnd(79))
+         off=agimill(int(d(101)))
+         law=int(d(101))
          iage=55
          if(law.ge.2007.and.law.le.2023.and.
      &      max(d(205),d(206)).ge.62d0) iage=62
          call benalloc(d,divown-off,iage,yt,st)
-c Keep whole dollars in the return's year. Dividing both by
-c flate again can put 7Y just below a half point. Round it up
+c Keep whole dollars. Round half a point up
 c (97.5 becomes 98) and use the balance for 7S. A loss gets 0%.
-         y=max(0d0,anint(rndup((agit-off/2-yt)*flate)))
-         s=max(0d0,anint(rndup((agis-off/2-st)*flate)))
+         y=max(0d0,anint(rndup(agit-off/2-yt)))
+         s=max(0d0,anint(rndup(agis-off/2-st)))
          pct=0d0
          if(y+s.gt.0d0) pct=anint(100*y/(y+s))
          dedt=dedtot*pct/100
@@ -595,7 +588,7 @@ c tax together indicate part-year ownership with prorated tax.
       spouse=2000d0
       paid=owned+min(750d0,.2d0*rented)
 c MO-PTS lines 11 and 12 are in whole dollars.
-      iyear=int(d(101))+int(extnd(79))
+      iyear=int(d(101))
       if(in(iyear,1999,2025).and.int(extnd(88)).eq.1)
      &   paid=wdollar(owned,d)+min(750d0,wdollar(.2d0*rented,d))
       if(law.ge.2008) then
@@ -700,53 +693,6 @@ c through 1997, up to 4%. From 1998 use 1/16 point per band.
       return
       end
 
-c RSMo 143.131, IRC 63(c) and (f). Option 79 changes the
-c worksheet year, leaving the federal election in place.
-      double precision function stdmo(d,c,law,sep)
-      implicit double precision (a-h,o-z)
-      integer sep
-      logical in,idyears
-      double precision idearned
-      common/idworksheet/depearn,idyears
-      common/data51/d51
-      dimension d(255),c(255),aged(2,1988:2025)
-      dimension depmin(1988:2025),extra(1988:2025)
-c Single or head, then married or surviving spouse.
-      data aged/
-     &  750,600, 750,600, 800,650, 850,650, 900,700, 900,700,
-     &  950,750, 950,750,1000,800,1000,800,1050,850,1050,850,
-     & 1100,850,1100,900,1150,900,1150,950,1200,950,
-     & 1250,1000,1250,1000,1300,1050,1350,1050,1400,1100,
-     & 1400,1100,1450,1150,1450,1150,1500,1200,1550,1200,
-     & 1550,1250,1550,1250,1550,1250,1600,1300,1650,1300,
-     & 1650,1300,1700,1350,1750,1400,1850,1500,1950,1550,
-     & 2000,1600/
-      data depmin/3*500,550,3*600,3*650,3*700,3*750,2*800,
-     & 2*850,900,4*950,2*1000,4*1050,3*1100,1150,1250,1300,1350/
-      data extra/10*0,8*250,7*300,9*350,2*400,2*450/
-      nf=int(filing(mstsurv(int(d(2))),1.,2.,3.,2.))
-      basic=zbrack(nf,law)/sep
-      if(d(105).gt.0d0) then
-c Federal earnings. From 2024 use the saved
-c earnings including positive fellowship income only. Beside
-c another federal year, half the self-employment tax comes off
-c as in the state's year.
-         if(int(d(101)).ne.law) then
-            earned=idearned(d,law)
-         elseif(d(101).ge.2024) then
-            earned=merge(c(37),c(255),d(21).gt.0d0)
-         else
-            earned=depearn
-         endif
-         basic=min(basic,max(depmin(law),earned+extra(law)))
-      endif
-      boxes=d(9)+d(10)
-      stdmo=basic+aged(merge(2,1,nf.eq.2),law)*boxes
-c IRC 63(c)(1)(C) and (7): in 2008 and 2009 the deduction included
-c real property tax of up to $500, or $1,000 on a joint return.
-      if(in(law,2008,2009)) stdmo=stdmo
-     &   +min(max(0d0,d51),max(1d0,d(7))*500d0)
-      end
 
       subroutine motax22(d,c,statax,law,bizp,bizs)
       implicit double precision (A-H,O-Z)                                       
@@ -770,7 +716,7 @@ c real property tax of up to $500, or $1,000 on a joint return.
       dimension perc(2022:last),ssmax(2022:last)
       double precision motab22(2,10),motab23(2,8,2023:last)
       integer sep                                                               
-      logical in,mustitem,eligible
+      logical mustitem,eligible
       dimension stdeda(4,2022:last)
 
       dimension disqa(2023:last)
@@ -884,10 +830,6 @@ c      else
 c         stded=stdeda(1,law)*d(7)+(d(9)+d(10))*stdeda(4,law)
 c      endif
       stded=c(177)
-c Leave projections beyond the last Missouri tax chart alone.
-      if(int(extnd(79)).ne.0.and.
-     &   int(d(101))+int(extnd(79)).le.last)
-     &   stded=stdmo(d,c,law,sep)
 c RSMo 143.131 from 1990. A separate filer whose spouse itemizes
 c (option 51 set to 2) must itemize and has no standard deduction.
       mustitem=sep.eq.2.and.int(extnd(51)).eq.2
@@ -900,9 +842,7 @@ c Itemized Deductions
          xnet = 0.d0
 c Match federal SALT to distinguish sales tax.
          saltinc = d(50)+d(51)+d(54)
-         if(d(101).lt.2018) then
-            xnet=precapmo(c,law)
-         else if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
+         if(d(50).gt.0.d0.and.c(208).eq.0.d0.and.
      &      abs(asalt-saltinc).le.
      &      1d-6*max(1d0,abs(asalt))) then
             if(asalt.gt.cap.and.asalt.gt.0.d0) then
@@ -916,12 +856,7 @@ c           MO-A Part 2 worksheet: Schedule A lines 5a, 5d, 5e.
 c MO-A Part 2 lines 2-7: employee payroll tax with the additional
 c Medicare tax once (c(190) includes it); self-employment tax less
 c the federal deduction for half of it (Schedule 1, line 15)
-c Option 79 can pair these years with an earlier federal one. The
-c deduction starts in 1990, and c(214) holds it for 2011-12.
-         fedse=0d0
-         if(d(101).ge.1990) fedse=.5d0*c(175)
-         if(in(int(d(101)),2011,2012)) fedse=c(214)
-         ficaded=c(190)-fedse
+         ficaded=c(190)-.5d0*c(175)
          xitded=max(0.d0,c(30)+ficaded-xnet)
 
 c Fica is a deduction for MO                                                    
@@ -1037,7 +972,7 @@ c "exceeds" the limit. The 2023 form also bars the limit itself.
          if(law.eq.2023) then
             eligible=c(179).lt.disqa(law)
          else
-            eligible=wcent(c(179)-eicdiv()/stflate(d),d)
+            eligible=wcent(c(179)-eicdiv(),d)
      &               .le.wcent(disqa(law),d)
          endif
          if(eligible) then

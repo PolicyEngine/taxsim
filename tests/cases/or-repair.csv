@@ -1,6 +1,4 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,mortgage,opt1,opt1v,opt2,opt2v,idtl
-# Making Work Pay reduces the subtraction by $400, adding $35 at 8.75%.
-1,2010,38,1,40,0,0,0,50000,0,0,0,79,13,27,2,2
 # Federal itemizer. $25,000 - $1,300 - $750 - $5,000 = $17,950.
 # Oregon tax is $345 + 10% of $12,950 = $1,640.
 2,1977,38,1,40,0,0,0,25000,0,0,1300,0,0,0,0,2
@@ -13,5 +11,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,mortgage,o
 5,2010,38,1,40,0,1,5,20000,0,3025,0,0,0,0,0,2
 6,2010,38,1,40,0,1,5,20000,0,3024.99,0,88,1,0,0,2
 7,2010,38,1,40,0,1,5,20000,0,3025,0,88,1,0,0,2
-# Restore 10% of $9,000. Oregon AGI is $25,000 and tax rises $90.
-8,1984,38,2,40,40,0,0,16000,9000,0,0,79,-3,0,0,2

@@ -13,22 +13,9 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,intrec,idtl,opt1,opt1v,opt2
 # 3650.50 rounds to 3651 and rules out the credit.
 7,2021,33,1,30,2,2,9,1950,3650.49,2,88,1,0,0,0,0,0,0,0,0,0
 8,2021,33,1,30,2,2,9,1950,3650.50,2,88,1,0,0,0,0,0,0,0,0,0
-# Option 79 selects NY 2020. Same 1975 midpoint gives 237.0000.
-9,2019,33,1,30,2,2,9,1949.50,0,2,88,1,79,1,0,0,0,0,0,0,0
 # Taxed benefits and income of 34350, exactly on a step of the table:
 # 30% of 4105 = 1231.50.
 10,2021,33,2,64,2,10,10,31887,0,2,88,1,0,0,66,0,0,10078,0,0,0
-# Federal 1989 has no deduction for half of the self-employment tax:
-# earnings are 12000 and the credit is 30% of 4810.
-11,1989,33,1,40,2,12,12,2000,0,2,88,1,79,31,0,0,10000,0,0,0,0
-# Federal 2009 keeps its own income, as without option 88.
-12,2009,33,2,40,2,3,8,30000,0,2,88,1,79,11,38,0,0,0,3700,0,0
-# Federal 1998 added losses back to income for its own credit. New
-# York 2020 doesn't: income is 29000, 30% of 5119 less the
-# household credit of 35 is 1500.70.
-13,1998,33,2,43,2,8,11,25000,0,2,88,1,79,22,44,0,0,0,7000,-3000,0
-14,1998,33,2,43,2,8,11,37000,0,2,88,1,79,22,44,0,-8000,0,0,0,0
-15,1998,33,2,43,2,8,11,25000,0,2,88,1,79,22,44,0,0,0,12000,0,-8000
 # Unemployment pay, taxed benefits and self-employment in 2020:
 # income is a few dollars under or over a step of the table.
 16,2020,33,2,43,2,8,11,27833.49,0,2,88,1,0,0,44,0,0,11102.59,4816.21,0,0

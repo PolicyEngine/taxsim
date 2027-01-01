@@ -157,9 +157,3 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,stcg,ltcg,nonprop,gssi,tr
 # In 2024 the gain is Missouri income and counts: 20000 gives
 # 750 - 20000 x 5700 / 480000 = 512.50.
 126,2024,26,1,70,0,0,10000,0,0,10000,0,0,0,0,6000,0,2,0,0
-# Option 79 sets the state year: federal 2024 with Missouri 2025, then
-# federal 2025 with Missouri 2024 and with 2026. 2026 has new limits,
-# which TAXSIM does not have yet, and keeps its present calculation.
-127,2024,26,1,70,0,0,10000,0,0,10000,0,0,0,0,6000,0,2,79,1
-128,2025,26,1,70,0,0,10000,0,0,10000,0,0,0,0,6000,0,2,79,-1
-129,2025,26,1,70,0,0,10000,0,0,10000,0,0,0,0,6000,0,2,79,1

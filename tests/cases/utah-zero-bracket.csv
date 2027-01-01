@@ -1,13 +1,10 @@
 taxsimid,year,state,mstat,page,pwages,intrec,mortgage,opt1,opt1v
 # Utah 2022, claimed filer. Tax before credit is 12000 x .0485 = 582.
 # Mortgage interest of 3000 exceeds 1150. 582 - .06 x 3000 = 402.0000.
-1,1980,45,8,20,0,12000,3000,79,42
 2,2022,45,8,20,0,12000,3000,0,0
 # With only 500 of interest paid, 582 - .06 x 1150 = 513.0000.
-3,1980,45,8,20,0,12000,500,79,42
 4,2022,45,8,20,0,12000,500,0,0
 # Utah 2023. Schedule A sales tax for one person, using TAXSIM's fit,
 # exp(2.604120 + .371906 x log(12000.001)) = 444.6588.
 # 12000 x .0465 - .06 x (3000 + 444.6588) = 351.3205.
-5,1980,45,8,20,0,12000,3000,79,43
 6,2023,45,8,20,0,12000,3000,0,0

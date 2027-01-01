@@ -122,9 +122,7 @@ c indexing covers everything.
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c AGI                                                                           
       agi=c(2)-d(22)                                                
-c The exclusion to add back is the federal year's.
-      iexyr=int(d(101))
-      if(law.le.1980)agi=agi+divexc(d,c,iexyr)
+      if(law.le.1980)agi=agi+divexc(d,c,law)
       if(law.ge.1982.and.law.le.1986) agi=agi+c(32)  
 c     federal tax deduction is only for withholding and estimated               
 c     tax payments; don't include credits for this reason                       
@@ -198,9 +196,8 @@ c Form 140 uses the federal basic HOH amount (A.R.S. 43-1041).
 c what is the difference here between this & medical expenses--see 1992?        
       health = d(47)+d(48)+d(49)                                       
 c A.R.S. 43-102(B): don't deduct Form 1040 line 10b twice.
-c Option 79 can pair federal 2020 with another Arizona year.
       fedchr=0d0
-      if(int(d(101)).eq.2020) fedchr=c(235)
+      if(law.eq.2020) fedchr=c(235)
       gift20=max(0d0,c(23)-fedchr)
       azitems=c(30)-min(c(23),fedchr)
       if(law.le.1990) then                                                      
@@ -218,18 +215,12 @@ c ----------------------
 c itemized deduction=federal itemized deduct                                    
       else                                                                      
         xitded=azitems
-c Under option 79 a pre-1977 federal return has no c(230).
-c Its c(30) contains medical expenses only if it itemizes.
         fedmed=c(230)
-        if(d(101).lt.1977d0.and.xitded.gt.0d0) fedmed=c(20)
 c 2013-17 Form 140 Schedule A line 17 starts after the federal
 c limit. Use federal AGI and only the items subject to Pease.
 c Lines 1-6 restore the remaining medical costs below.
         if(in(law,2013,2017)) then
           subject=c(35)
-c Option 79 can pair Arizona with a year missing the worksheet.
-          if(.not.in(int(d(101)),1991,2017))
-     &       subject=max(0d0,xitded-fedmed-c(236))
           call peaselimit(law,mstsurv(mst),c(2),subject,reduce,cap)
           xitded=max(0d0,xitded-reduce)
         else if(agi.gt.phas92.and.in(law,1991,2012)) then
@@ -419,7 +410,7 @@ c three credit thresholds, including PUF records.
       if(law.ge.1995.and.famagi.le.fagi+tol)
      &   famcr=min(famlim,(nchild+filers)*ex(law))
       ctc=0d0
-      if(law.ge.2019) call azctc(d,law,fedagi,tol,ctc,nyoung,share)
+      if(law.ge.2019) call azctc(d,fedagi,tol,ctc,nyoung,share)
       statax = max(0.0d0,statax-famcr-ctc)
 c Credit For Increased Excise Taxes  2001+  refunadable                         
       excise = 0.                                                               
@@ -448,8 +439,7 @@ c assume the same dependents in every year.
             nchild=int(d(8))-newborn
             if(lag.gt.0) nyoung=ndeplt(17+lag,d)-newborn
 c Federal 2021 dep17 includes age 17, exactly under 17 in 2020.
-            if(lag.eq.1.and.int(d(101)).eq.2021.and.depvars
-     &         .and.has17) nyoung=numlt(17,d)
+            if(lag.eq.1.and.depvars.and.has17) nyoung=numlt(17,d)
 c Without a dependent this parent had another filing status.
             if(wide.and.mst.ne.2.and.nchild.le.0) exit
             stdiy=std(iy)
@@ -466,13 +456,13 @@ c The return itself stands for its own state year.
             ssmore=0d0
             gifts=c(23)
             items=xitded
-            off10b=fedchr
+            off10b=0d0
             if(iy.ne.law) call lookback(iy)
             agiiy=agi-bump+shift+2100d0*min(senior,dble(newer))
             dediy=max(stdiy+.25d0*max(0d0,gifts-off10b),items)
 c The dependent credit phases out on that year's federal AGI.
             fediy=wcent(fedagi+shift+ssmore,d)
-            call azctc(d,iy,fediy,tol,x,k,share)
+            call azctc(d,fediy,tol,x,k,share)
             ctciy=(100d0*nyoung+25d0*(nchild-nyoung))*share
             if(filed) ctciy=anint(ctciy)
 c Count up to three dependents of 2021, youngest group first.
@@ -583,11 +573,8 @@ c which Arizona leaves out), gifts, Schedule A (items) and line 10b.
       double precision foasdi,femtx
       logical taxedss
       common/cficachg/foasdi,femtx
-c Undo what federal 2020 left out: line 10b and unemployment.
       ui=c(78)
-      if(int(d(101)).eq.2020) ui=d(82)
       sui=min(d(180),ui)
-      shift=fedchr+ui-c(78)
 c The Social Security base limits the self-employment tax.
       if(c(175).gt.0d0.and.extnd(87).le.0d0) then
          q=d
@@ -602,15 +589,9 @@ c Form 461 limits business losses from 2021. c(239) is the net.
 c The taxable part of social security moves with other income.
       taxedss=d(91).gt.0d0
       rest=c(2)-bump-c(79)+shift
-      if(taxedss.and.abs(shift-(fedchr+ui-c(78))).gt.1d-9)
+      if(taxedss.and.abs(shift).gt.1d-9)
      &   ssmore=sstaxed(iy,rest)-c(79)
       base=c(2)-bump+shift+ssmore
-c Undo the benefit reduction too when rebuilding from a
-c federal standard return of 2020. Use marker-free AGI.
-      if(taxedss.and.fedchr.gt.0d0) then
-         base=rest+sstaxed(iy,rest)
-         ssmore=base-cleanfagi(d,c)-shift
-      endif
 
 c 2020 excluded up to $10,200 of each spouse's unemployment if the
 c rest of AGI, less line 10b, was below $150,000.
@@ -632,9 +613,8 @@ c worksheet, section 86(b)(2)).
       call yearitems(iy,base-exc)
       if(iy.ne.2020) return
 
-c Line 10b is for a federal standard return. A federal return of
-c 2020 has made its choice. For others option 51 can choose: 1 is
-c standard, 2 is itemized, 3 and 4 take the larger deduction.
+c Line 10b is for a federal standard return. Option 51 can choose:
+c 1 is standard, 2 is itemized, 3 and 4 take the larger deduction.
       k=merge(3,1,wide)
       if(mst.eq.2.or.mstsurv(mst).eq.5) k=2
       fedstd=zbrack(k,iy)+(senior-newer)*
@@ -648,13 +628,12 @@ c standard, 2 is itemized, 3 and 4 take the larger deduction.
       case(3:4)
          itemize=fedit.gt.fedstd
       case default
-         if(off10b.gt.0d0.and.int(d(101)).ne.2020.and.
+         if(off10b.gt.0d0.and.
      &      payout.gt.0d0.and.wcent(due,d).lt.1d0) then
             if(trial.eq.0) trial=1
          endif
          itemize=trial.eq.2
       end select
-      if(int(d(101)).eq.2020) itemize=c(26).gt.0d0
       if(itemize) then
          off10b=0d0
          shift=shift-exc
@@ -695,7 +674,7 @@ c the limit of 2018 to 2024.
       endif
       gifts=cash+asset
       salt=c(215)
-      if(in(int(d(101)),2018,2025).and.extnd(8).eq.0d0) then
+      if(extnd(8).eq.0d0) then
          q=d
          q(8)=nchild
          agi2=cnew(2)
@@ -767,7 +746,7 @@ c The printed single columns depart from the midpoint here.
       end
 
 c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
-      subroutine azctc(d,law,fedagi,tol,ctc,nyoung,share)
+      subroutine azctc(d,fedagi,tol,ctc,nyoung,share)
       implicit double precision(a-h,o-z)
       dimension d(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -775,9 +754,8 @@ c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
 c In 2021 dep17 includes age 17. Estimate the whole band as
 c under 17 for the credit and rebate. Supply ages for age 17.
       nyoung=ndeplt(17,d)
-      young=merge(125d0,100d0,law.ge.2026)
-      amount=young*nyoung+25d0*(d(8)-nyoung)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) amount=0d0
+      amount=100d0*nyoung+25d0*(d(8)-nyoung)
+      if(d(105).gt.0d0) amount=0d0
       excess=fedagi-200000d0*max(1d0,d(7))
       cents=anint(100d0*rndup(excess))
       if(int(extnd(88)).eq.1) excess=excess-tol
@@ -818,12 +796,12 @@ c the others start at a whole dollar too. Form 140PTC has no cents.
       double precision function azband(hy,top,d)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      azband=bandtop(hy,hy-eicdiv()/stflate(d),top,0d0,d)
+      azband=bandtop(hy,hy-eicdiv(),top,0d0,d)
       end
 
 c Share of the gifts added to the standard deduction: Form 140,
 c page 3, line 7C of each year. A.R.S. 43-1041(I) has another rule
-c from 2026, not done here: option 79 keeps the 25% there.
+c from 2026, not done here.
       double precision function azgiftrate(law)
       implicit double precision(a-h,o-z)
       azgiftrate=.25d0
@@ -843,8 +821,7 @@ c Form 140 excludes short-term gains and losses from the worksheet.
       if(law.eq.2014) cgfrac=.20d0
       if(law.ge.2015) cgfrac=.25d0
       cgded=cgfrac*max(0d0,d(70))
-c Remove the CSV mill before rounding. Under option 79 the federal
-c year can predate the marker or already exclude it from AGI.
+c Remove the CSV mill before rounding.
       bump=agimill(int(d(101)))
       if(law.le.2023) then
          call aztax77(d,c,statax,law,cgded,bump)
@@ -894,70 +871,46 @@ c Family Income Tax Credit from Arizona Form 140 instructions worksheet II.
       credit = 0.d0                                                             
       reduce = 0.d0                                                             
 
-c statax projects in 2025 dollars and scales all outputs, including
-c rt. Use actual state-year dollars for Form 140 amounts and steps.
-      lawst=int(d(101))+int(extnd(79))
-      flate=1d0
-      if(lawst.gt.law) then
-         lawf=lawst
-         if(int(extnd(21)).gt.1) lawf=int(extnd(21))
-         flate=xndxa(lawf)/xndxa(law)
-      endif
       fedagi=cleanfagi(d,c)
-c A.R.S. 43-1022(34). Form 2441 expenses after the earnings
-c test, before the federal dollar cap, less credit received.
-      care=0d0
-      if(lawst.ge.2026.and.sep.eq.1.and.nfedcare(d).gt.0) then
-         allowed=c(53)
-         if(extnd(73).gt.0d0)
-     &      allowed=c(197)*max(0d0,1d0-extnd(57))
-         care=max(0d0,c(254)-allowed)
-      endif
 
 c Exemptions
 c Form 140 Worksheet II counts the filer even if claimed elsewhere.
       filers=max(1d0,d(7))
       nchild = int(d(8))
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
+      if(d(105).gt.0d0) nchild=0
 c Form 140 box 8 excludes seniors claimed on another return.
       senior=d(9)
       if(d(105).gt.0d0) senior=0d0
-      exemp=(2100*senior+1500*d(1))/flate
+      exemp=2100*senior+1500*d(1)
 
 c Worksheet II tests Arizona income before exemptions.
-      famagi=c(2)-d(22)-c(79)-cgded-care-bump/flate
+      famagi=c(2)-d(22)-c(79)-cgded-bump
       agi=famagi-exemp
-      tol=childtol(d,c,law,.false.,cgded+care)*flate
+      tol=childtol(d,c,law,.false.,cgded)
 
 c A.R.S. 43-1041(H) follows the federal basic deduction.
       istat=1
       if(mst.eq.2) istat=2
       if(mst.eq.4.or.mst.eq.7) istat=3
-      stded=zbrack(istat,lawst)/flate
+      stded=zbrack(istat,law)
 
 c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
       xitded = c(30)+max(0d0,health-c(230))
-      fedchr=0d0
-      if(int(d(101)).eq.2020) fedchr=min(c(23),c(235))
-      xitded=xitded-fedchr
 
-c Exclude federal line 10b from the standard increase too.
-      gift20=c(23)-fedchr
-      deduc=max(stded+azgiftrate(lawst)*gift20,xitded)
+      deduc=max(stded+azgiftrate(law)*c(23),xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else
          addsen=0
       endif                               
       taxinc=max(agi-deduc-addsen,0.0d0)
-      rt=.025d0/flate
+      rt=.025d0
       statax=.025d0*taxinc
       if(int(extnd(88)).eq.1) then
-         taxable=anint(taxinc*flate+tol)
-         taxinc=taxable/flate
-         statax=anint(taxable/40d0)/flate
+         taxinc=anint(taxinc+tol)
+         statax=anint(taxinc/40d0)
       endif
       taxbc  = statax                
 
@@ -1000,19 +953,18 @@ c Family income Credit since 1995 --  non-refundable
         fagi = fagh(itwn(nchild,1,5))
         famlim=240                                         
       endif                                                                     
-      if(famagi*flate.le.fagi+tol)
-     &   famcr=min(famlim,(nchild+filers)*40)/flate
+      if(famagi.le.fagi+tol)
+     &   famcr=min(famlim,(nchild+filers)*40)
 
-      call azctc(d,lawst,fedagi*flate,tol,ctc,nyoung,share)
-      ctc=ctc/flate
+      call azctc(d,fedagi,tol,ctc,nyoung,share)
       statax = max(0.0d0,statax-famcr-ctc)
 
 c Credit For Increased Excise Taxes  2001+  refunadable                         
       excise = 0.
       numb = int(d(7))                                                     
       if(mst.eq.4.or.mst.eq.7) numb = 2                                       
-      if(d(105).lt.1d0.and.fedagi*flate.le.12500*numb+tol) then
-         excise=min(25d0*(d(7)+d(8)),100d0)/flate
+      if(d(105).lt.1d0.and.fedagi.le.12500*numb+tol) then
+         excise=min(25d0*(d(7)+d(8)),100d0)
       endif
       credit = pcred+rcred+excise
       statax = statax-credit

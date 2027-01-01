@@ -173,8 +173,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v,swages,intr
 # Exclude 6000 interest once: 25500 - 6000 = 19500, step 35.
 # Federal 2002 has no marker: 15000 gives 35 under 2007 law.
 # Half a cent below 5000 rounds up to 5000 (55), .006 below gives 65.
-145,2002,12,1,45,0,0,0,15000,2,0,0,0,0,79,5
-146,2002,12,1,45,0,0,0,15000,2,88,1,0,0,79,5
 147,2007,12,1,45,0,0,0,4999.995,2,0,0,0,0,0,0
 148,2007,12,1,45,0,0,0,4999.995,2,88,1,0,0,0,0
 149,2007,12,1,45,0,0,0,4999.994,2,0,0,0,0,0,0

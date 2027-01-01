@@ -50,10 +50,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8
 30,2025,21,1,45,0,0,0,0,0,0,0,0,0,0,0,0,650000,0,0,0,20000,20000,0,2,0,0,0,0,0
 # 31. Repeat md-worksheet-limits 9801. $25,000 less $11,250 gives v35 $13,750 and siitax $17,719.38.
 31,2025,21,1,45,0,0,0,0,0,0,0,0,0,0,0,0,300000,0,0,50000,0,25000,0,2,0,0,0,0,0
-# 32-33. Option 79 shifts the state year. Keep $101.99 of realty through deflation
-# and use the 2024 federal cap of $10,000 with 2025 Maryland law.
-32,2025,21,1,45,0,0,0,0,0,0,0,0,0,0,0,0,190000,0,0,0,101.99,17000,0,2,0,79,1,0,0
-33,2024,21,1,45,0,0,0,0,0,0,0,0,0,0,0,0,190000,0,0,0,14000,12000,0,2,0,79,1,0,0
 # 34. All $1,000 of extra personal property tax fits under the cap. State rate -5.50%.
 34,2024,21,1,45,0,0,0,0,0,0,0,0,0,0,0,0,190000,0,0,0,8000,12000,0,2,54,52,1000,0,0
 # 35. As in 28, but only $11,000 of property tax. Lines 17b and 17c are $1,500 and $15,000.

@@ -4,9 +4,6 @@ taxsimid,year,state,mstat,page,depx,pwages,intrec,ltcg,proptax,mortgage,idtl,opt
 1,2024,4,6,30,2,27492.01,1305,426.99,0,0,2,88,1,0,0,0,0
 # AR3 5 and 8: 601+5001 = 5602. Net 39999, tax 1148-29 = 1119.
 2,2024,4,1,40,0,45601,0,0,600.50,5000.50,2,88,1,0,0,0,0
-# Projected low table before credits: 27240.631*481/25300
-# = 517.8950, printed as 517.90. Compare limits without the mill.
-3,2025,4,5,67,1,27240.63,0,0,0,0,2,79,3,0,0,0,0
 # Smooth rate: .039*40000 - 409.86 - 29 = 1121.1400.
 4,2024,4,1,40,0,45601,0,0,600.50,5000.50,2,0,0,0,0,0,0
 # Line 1 less line 4: 428-1 = 427. Same tax as 1 via option 30.

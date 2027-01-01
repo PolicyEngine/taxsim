@@ -3,6 +3,3 @@ taxsimid,year,state,mstat,page,pwages,psemp,dividends,ltcg,transfers,proptax,idt
 # 2: the same without the capital loss.
 1,2021,22,1,67,325000,-300000,0,-3000,0,7100,2,0,0
 2,2021,22,1,67,325000,-300000,0,0,0,7100,2,0,0
-# Option 79 pairs the law of 2025 with a federal year that left out 60% of a gain (3) or 100 of dividends (4): both over 75000.
-3,1986,22,1,67,25000,0,0,35000,21000,9000,2,79,39
-4,1986,22,1,67,65700,0,10000,0,100,10320,2,79,39

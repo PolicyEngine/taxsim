@@ -110,8 +110,6 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,pui,ltcg,stcg,depx,age1
 4710,1987,47,1,17,0,20000,0,0,0,0,0,0,0,0,0,0,0,2
 4711,1977,47,8,17,0,20000,0,0,0,0,0,0,0,0,0,0,0,2
 4712,1977,47,1,17,0,20000,0,0,0,0,0,0,0,0,0,0,0,2
-# Option 79 selects 1986 Virginia law with 1987 federal entitlement.
-4713,1987,47,8,17,0,20000,0,0,0,0,0,0,0,0,0,79,-1,2
 # #429. Wisconsin 71.05(1)(j) allows the excess over the federal half-loss.
 # https://docs.legis.wisconsin.gov/1979/statutes/statutes/71.pdf#page=29
 # https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol13/xhtml/CFR-2025-title26-vol13-sec1-1211-1.html

@@ -186,7 +186,6 @@ c 6.25% in 2006, 5.65% in 2007 and 5.5% in 2008-11.
      4 12000d0,las*12000.d0/          
       mst = int(d(2))                                                        
 c Form 511 rounds federal AGI to whole dollars.
-      flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
       whole=law.eq.2021.and.int(extnd(88)).gt.0
@@ -196,8 +195,7 @@ c Form 511 rounds federal AGI to whole dollars.
       rt=0.                                                                     
 
 c     AGI                                                                       
-c The exclusion to add back is the federal year's.
-      agi=c(2)+divexc(d,c,int(d(101)))
+      agi=c(2)+divexc(d,c,law)
       if(law.ge.2017) agi = agi - d(22)                                      
 c Comments for interest and dividend deduction are given after                  
 c testing Taxcut and DC test                                                    
@@ -520,8 +518,7 @@ c IRS CTC is fully refundable in 2021
             chcare = c(53)
             chtax = c(93)
 c Section 24(h)(4) adds the allowed nonrefundable amount.
-c Option 79 can pair Oklahoma 2021 with another federal year.
-            if(d(101).eq.2021d0) chtax = chtax + odused
+            chtax = chtax + odused
          endif
          chcr = max(.2*chcare,.05*chtax)*perc
       endif
@@ -556,16 +553,15 @@ c In 2016-21 the Oklahoma credit only reduced tax.
       eic=c(59)
       if(in(law,2013,2015)) then
          eic=eic+earncr
-         if(rounded.ge.0d0) rounded=rounded+anint(rndup(eic*flate))
+         if(rounded.ge.0d0) rounded=rounded+anint(rndup(eic))
       endif
 c hy includes the dividend marker.
-      mill=merge(0d0,.001d0,ispuf)/flate
+      mill=merge(0d0,.001d0,ispuf)
       hhy=max(0d0,hy+eic-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c If the two credits together reach a dollar after rounding,
-c keep any denial by the existing test. In projected years
-c that test combines nominal hy with the deflated federal EIC.
+c keep any denial by the existing test.
       if(whole) then
          tested=rounded
          hhy=rounded
@@ -592,10 +588,10 @@ c Protect half cents in the credit after subtracting the 1%.
      &   pcred=min(200d0,rndup(pcred))
 c Form 538-S sales tax relief.
       scred = 0.
-      mill=min(agimill(int(d(101))),max(0d0,c(4)))
+      mill=min(agimill(law),max(0d0,c(4)))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      call okincome(d,c,law,1d0,mill,earncr,bloss,hhy)
+      call okincome(d,c,law,mill,earncr,bloss,hhy)
       if(law.ge.1990) then
          cap=12000d0
          if(law.ge.1999) cap=sale(law,num)
@@ -619,10 +615,7 @@ c total to lines 5b and 5c first.
       double precision function okitems(d,c)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      tax5a=c(215)
-c Option 79 can pair Oklahoma with a pre-2018 federal Schedule A
-c whose line 5 already excludes property tax.
-      if(d(101).ge.2018d0) tax5a=tax5a-d(51)-d(54)
+      tax5a=c(215)-d(51)-d(54)
 c Lines 3-11. Medical expenses and gifts are outside the cap.
       adjusted=max(0d0,c(24)-max(0d0,tax5a))
       okitems=min(adjusted,17000d0+c(20)+c(23))
@@ -633,20 +626,19 @@ c Form 511 line 1 and Schedule 511-A use the same federal lines.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       ss=c(79)
-      off=agimill(int(d(101)))/stflate(d)
+      off=agimill(int(d(101)))
       fagi=fedlines(d,c,base,ss,off)
       base=fagi
       taken=wdollar(ss,d)+wdollar(pended,d)+wdollar(d(22),d)
      &     +wdollar(min(100d0*d(7),d(65)),d)
-c Option 79 can select a federal year with a dividend exclusion.
-      agi=base+wdollar(divexc(d,c,int(d(101))),d)-taken
+      agi=base-taken
       if(d(20)+d(72).gt.0d0) agi=max(0d0,agi)
 c No subtraction leaves the credit intact even at zero AGI.
       share=merge(1d0,0d0,taken.eq.0d0)
       if(base.gt.0d0) share=max(0d0,min(1d0,(base-taken)/base))
       end
 
-      subroutine okincome(d,c,law,flate,mill,earncr,bloss,hhy)
+      subroutine okincome(d,c,law,mill,earncr,bloss,hhy)
 c Form 538-S. Gross receipts are unavailable. Floor reported
 c profits separately so a loss cannot offset another activity
 c or the other spouse's profit. Restore only losses in AGI.
@@ -675,13 +667,13 @@ c 68 O.S. 5012 counts the gross amount of every income, and the
 c form takes no negative amounts. Add back alimony paid (negative
 c nonprop), as the filing test does.
       hhy=(c(2)-mill)+bloss+adjadd+(c(84)-c(79))+d(41)
-      if(law.ge.1997.and.int(d(101)+extnd(79)).le.2025) then
+      if(law.ge.1997) then
          hhy=hhy-min(0d0,v(21))
          v(21)=max(0d0,v(21))
       endif
 c Line 8 includes excluded benefits.
       ui=c(78)
-      if((law.eq.2009.or.law.eq.2020).and.d(101).eq.law) then
+      if(law.eq.2009.or.law.eq.2020) then
          ui=d(82)
          hhy=hhy+(ui-c(78))
       endif
@@ -722,10 +714,9 @@ c Both layouts, 1990 onward.
       lines(9)=v(21)                ! Alimony, other income
 c Retain loss and AGI addbacks in the business and farm balance.
       lines(10)=hhy-sum(lines(1:9))
-c Line 14 adds whole dollars in the return year. Guard half
-c dollars against cancellation, including in the balance.
-      lines=lines*flate
-      hhy=sum(anint(lines+sign(1d-7,lines)))/flate
+c Line 14 adds whole dollars. Guard half dollars against
+c cancellation, including in the balance.
+      hhy=sum(anint(lines+sign(1d-7,lines)))
       end
 
       subroutine oktax(d,c,statax,law)
@@ -745,13 +736,11 @@ c self-employment loss can't offset the other's profit.
      &     +min(sum(max(0d0,d(211:215))),
      &          sum(max(0d0,-d(211:215))))
 c With option 88 round each line of Form 538-H, then add. No line
-c is negative. The limit is $12,000 in 2026 too, so a projected
-c year adds its own dollars. Through 2012 the form counts the
+c is negative. Through 2012 the form counts the
 c prior year's EIC, which isn't an input: keep the rounded total.
       rounded=-1d0
       if(int(extnd(88)).gt.0.and.law.ge.2013) then
-         flate=stflate(d)
-         mill=merge(0d0,.001d0,ispuf)/flate
+         mill=merge(0d0,.001d0,ispuf)
          lines(1)=max(0d0,sum(d(85:86)))             ! Wages
          lines(2)=max(0d0,d(14)+d(12)-mill)          ! Int. and div.
          lines(3)=d(91)                              ! Soc. Security
@@ -770,7 +759,7 @@ c in okincome. Line 12: business and farm. Line 13: other.
          lines(10)=max(0d0,d(21))
          rounded=0d0
          do i=1,size(lines)
-            rounded=rounded+anint(rndup(lines(i)*flate))
+            rounded=rounded+anint(rndup(lines(i)))
          enddo
       endif
       nofile=belowlimit()
@@ -813,7 +802,6 @@ c 1997: a dependent with interest has no extra $250.
      &10300,20600,13250,4000,1550,1250,1050,350,
      &10350,20700,13350,4050,1550,1250,1050,350/
       belowlimit=.false.
-      if(int(d(101))+int(extnd(79)).gt.2025) return
       select case(law)
       case(1997:2016)
          j=law-1996
@@ -922,18 +910,15 @@ c (2024 Form 511 p.38: $4,373 plus 0.0475 over $100,000)
 
       mst = int(d(2))                                                        
 c Form 511 rounds federal AGI to whole dollars.
-      flate=stflate(d)
       base=cleanfagi(d,c)
       fagi=wcent(base,d)
-      whole=int(extnd(88)).gt.0.and.int(d(101))+int(extnd(79))
-     &      .le.last
-      if(int(extnd(88)).gt.0.and..not.whole) fagi=wdollar(base,d)
+      whole=int(extnd(88)).gt.0
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       rt=0.                                                                     
 
 c     AGI                                                                       
-      agi=c(2)+divexc(d,c,int(d(101)))-d(22)
+      agi=c(2)-d(22)
      &   -min(100.*d(7),d(65))-c(79)                         
 
 c Private Pension/Retirement exclusion                                          
@@ -1031,16 +1016,14 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 
 c 68 O.S. 2357.43. From 2022 apply the 2020 federal rules,
 c including the age test for filers without an EIC child.
-      ifedyr=int(d(101))
       call stateeicdata(d,2020,eicrow)
       call eicage(2020,eicrow,eicf)
       earncr=0d0
       if(eicf.gt.0d0) then
          earned=c(255)
-         if(d(101).lt.1987d0) earned=c(37)
          nkids=int(eicrow(225))
          call eiccalc(eicrow,c,2020,earned,earncr,rtbs,nkids,nkids,
-     &                .false.,.true.,flate,.true.)
+     &                .false.,.true.,.true.)
 c Schedule 511-G limits the credit to Oklahoma's share of AGI.
 c Schedule 511-G, lines 1, 2 and 4. Keep the full line 3 ratio.
          if(whole) then
@@ -1048,15 +1031,8 @@ c Schedule 511-G, lines 1, 2 and 4. Keep the full line 3 ratio.
             earncr=wdollar(.05d0*earncr,d)
             earncr=wdollar(earncr*share,d)
          else
-c Keep projected years on the rounded total and other returns
-c on exact amounts without the CSV marker.
+c Keep exact amounts without the CSV marker.
             taken=c(2)-agi
-            if(int(extnd(88)).gt.0) then
-               base=fagi
-               taken=wdollar(c(79),d)+wdollar(pended,d)
-     &              +wdollar(d(22),d)
-     &              +wdollar(min(100d0*d(7),d(65)),d)
-            endif
             share=merge(1d0,0d0,taken.eq.0d0)
             if(base.gt.0d0)
      &         share=max(0d0,min(1d0,(base-taken)/base))
@@ -1066,10 +1042,10 @@ c on exact amounts without the CSV marker.
 
 c Form 538-S sales tax relief.
       gcred = 0.
-      mill=min(agimill(ifedyr)/flate,max(0d0,c(4)))
+      mill=min(agimill(law),max(0d0,c(4)))
       num = 1
       if(d(8).gt.0.or.d(9).gt.0.or.d(10).gt.0) num = 2
-      call okincome(d,c,law,flate,mill,earncr,bloss,hhy)
+      call okincome(d,c,law,mill,earncr,bloss,hhy)
       if(num.eq.1) then
          if(hhy.le.20000) gcred = 40.* d(7)
       elseif(num.eq.2) then
@@ -1089,7 +1065,7 @@ c Check again if that could restore sales tax relief.
          relief=gcred
          if(gcred.eq.0d0.and.earncr.gt.0d0.and.d(105).eq.0d0)
      &      then
-            call okincome(d,c,law,flate,mill,0d0,bloss,alone)
+            call okincome(d,c,law,mill,0d0,bloss,alone)
             if(alone.le.merge(20000d0,50000d0,num.eq.1))
      &         relief=40d0*(d(7)+d(8))
          endif
@@ -1107,39 +1083,27 @@ c Form 538-H counts the EIC actually paid after the election above.
       salesinc=hhy
       pcred=0.
 c hy includes the dividend marker.
-      mill=merge(0d0,.001d0,ispuf)/flate
+      mill=merge(0d0,.001d0,ispuf)
       eic=c(59)+earncr
       hhy=max(0d0,hy+eic-mill+hloss)
-      tested=wcent(hhy,d)
-      if(rounded.ge.0d0) then
-         rounded=rounded+anint(rndup(eic*flate))
-         tested=wdollar(hhy,d)
-      endif
-c If the two credits together reach a dollar after rounding,
-c keep any denial by the existing test. In projected years
-c that test combines nominal hy with the deflated credits.
       if(whole) then
+         rounded=rounded+anint(rndup(eic))
          tested=rounded
          hhy=rounded
-      elseif(rounded.ge.0d0) then
-         if(wdollar(eic,d).eq.0d0) tested=0d0
-         tested=max(rounded,tested)
-c The line sum already counts other income. Use it for line 16.
-         if(d(21).gt.0d0.and.flate.eq.1d0) hhy=rounded
-      elseif(d(21).gt.0d0.and.flate.eq.1d0) then
-c Lines 7 and 13 enter both the limit and the 1% calculation. In
-c projected years the total mixes current and deflated dollars, so
-c other income stays out there.
-         hhy=wcent(hhy+d(21),d)
-         tested=hhy
+      else
+         tested=wcent(hhy,d)
+         if(d(21).gt.0d0) then
+c Lines 7 and 13 enter both the limit and the 1% calculation.
+            hhy=wcent(hhy+d(21),d)
+            tested=hhy
+         endif
       endif
 c Form 538-H uses property taxes paid above 1% of income.
       if(tested.le.12000.and.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if((d(21).gt.0d0.or.earncr.gt.0d0).and.flate.eq.1d0
-     &   .and.pcred.gt.0d0)
+      if((d(21).gt.0d0.or.earncr.gt.0d0).and.pcred.gt.0d0)
      &   pcred=min(200d0,rndup(pcred))
       hhy=salesinc
       credref=pcred+gcred+earncr

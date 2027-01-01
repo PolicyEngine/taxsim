@@ -5,7 +5,6 @@ ran first on a fresh build of `e63e952b`. [Results](../tests/expected/state-chil
 include state care (`v38`), earned income (`v39`), child (`sctc`) and
 poverty (`sptcr`) credits. Option 88 selects worksheet steps, including
 when enabled by option 30. The default interpolates between table entries.
-Option 79 shifts state law while retaining the federal return year.
 
 ## Findings
 

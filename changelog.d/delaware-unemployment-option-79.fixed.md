@@ -1,1 +1,1 @@
-Delaware with option 79: law of 2021 now subtracts only the unemployment pay that federal income includes, and law of 2009 no longer counts pay that federal income leaves out as a spouse's income. Before, 2021 filers other than couples could subtract excluded pay twice and pay too little tax, and a couple's 2009 tax could be too high or too low.
+Delaware 2009 and 2021: a correction that only option 79 needed is gone with the option.

@@ -1,13 +1,4 @@
 taxsimid,year,state,mstat,page,pwages,otherprop,rentpaid,idtl,opt1,opt1v,opt2,opt2v,pbusinc,gssi,intrec,psemp,mtr,scorp
-# Review 6 section 2. Main / head / law. In 3-6 the second row of each
-# pair enables option 88.
-# 3-6. 2026 projection. Federal AGI 75500. Maine excludes taxable
-# benefits. Maine AGI 50000 / 50000 / 50000. Projected deductions
-# still give pre-credit tax 1576.75 / 1576.75 / 1563.10.
-3,2025,20,1,68,70000,0,0,2,79,1,88,0,-20000,30000,0,0,0,0
-4,2025,20,1,68,70000,0,0,2,79,1,88,1,-20000,30000,0,0,0,0
-5,2025,20,1,68,50000,0,0,2,79,1,88,0,0,30000,0,0,0,0
-6,2025,20,1,68,50000,0,0,2,79,1,88,1,0,30000,0,0,0,0
 # 11-20. Form 461 with taxable benefits. Large S corporation loss,
 # then allowed loss alone. Federal AGI 75499.99, Maine AGI 49999.99.
 # Pre-credit tax with 88, main / head / law.

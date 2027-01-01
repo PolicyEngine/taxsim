@@ -49,8 +49,8 @@ c Keep older ages for Kentucky's under-24 family size.
       where(ages.ge.older) ages=max(19d0,ages)
       end
 
-c Option 79. A state recomputing section 32 needs the original
-c ages, not the federal year's filtered ages in /xcom/.
+c A state recomputing section 32 by another year's rules needs the
+c original ages, not the federal year's filtered ages in /xcom/.
       subroutine stateeicdata(d,law,q)
       implicit none
       integer law

@@ -164,8 +164,8 @@ c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
         if(.not.ispuf) div = div-.001d0
         agi = agi-c(4)
-c Only the 1981 federal return included interest in c(4).
-        if(int(d(101)).eq.1981) agi = agi+d(14)
+c The 1981 federal return included interest in c(4).
+        agi = agi+d(14)
         agi = agi+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa pension exclusion (assuming spouses are same age)
@@ -228,7 +228,7 @@ c Itemized Deduct
       feditems=c(30)
       cut=0d0
 c Rule 701-41.11 requires Schedule A even on a federal standard
-c return. Use the federal year and test AGI without the dividend.
+c return. Test AGI without the dividend.
 c Slot 35 excludes medical expenses and other protected items.
       if(in(law,1991,2017).and.c(34).gt.0d0) then
          baseagi=cleanfagi(d,c)
@@ -243,8 +243,6 @@ c Iowa compares both choices from 1992. Keep the 1991 election.
      &   feditems=min(feditems,extnd(61))
       xitded=max(0d0,feditems-sit)
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
-      if(law.le.2017.and.c(235).gt.0d0)
-     &   xitded=max(0d0,xitded-c(235))
       if(law.ge.2018.and.law.le.2019) then                                      
 c Itemized Deductions                                                           
          agix = max(0.d0,agi)                                                   
@@ -260,7 +258,6 @@ c (IA 1040 instructions pp. 50, 54).
 c 2019 IA 1040 instructions p. 48 allow federal gifts.
             char=c(23)
          endif
-         if(c(235).gt.0d0) char=max(0d0,char-c(235))
          tmisc=max(0d0,d(63)-.02*agix)
          edical=max(0d0,d(47)+d(48)+d(49)-.1*baseagi)
          casu = max(0.0d0,max(0.0d0,d(61)-100.)-.1*agix)                     
@@ -333,8 +330,6 @@ c the input gives to nobody stays with the first spouse.
             endif
          endif
          cc=c
-c With option 79, keep later federal benefits out of both shares.
-         if(law.lt.1984) cc(79)=0d0
          if(law.ge.2018) then
 c Keep Social Security and exempt pensions out of both shares.
             cc(79)=0d0
@@ -431,10 +426,8 @@ c spouses use the same method.
         if(agi.gt.0.and.mst.eq.2) then                                          
 c Federal AGI and the federal income tax deduction both exclude
 c any deduction for SE tax before 1990. There is no add-back.
-          seadd=c(175)
-          if(d(101).lt.1990) seadd=0d0
-          taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
-          taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
+          taxinh=max(0d0,agih-dedh-fedded*agih/agi)
+          taxinw=max(0d0,agiw-dedw-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
           call look(tab,taxinw,13,n,statw,aif(law),0.0d0,rtw,d)
         endif                                                                   
@@ -705,10 +698,8 @@ c Iowa Code 422.3(5), 422.12B-C. 2011 Acts ch. 41 section 6
 c updates the January 2008 Code only from tax year 2010.
 c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
-           iyr=int(d(101))
            bump=0d0
-           if(.not.ispuf.and.iyr.gt.1986.and.
-     &        iyr.ne.2001.and.iyr.ne.2002) bump=.001d0
+           if(.not.ispuf) bump=.001d0
            if(bump.gt.0d0) then
               ssadj=0d0
               if(d(91).gt.0d0) then
@@ -910,7 +901,7 @@ c Child and Dependent Care parameters from TaxBook
 c IA 1040 step 3 allows the $40 credit to dependent filers.
 c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
       deps=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      if(d(105).gt.0d0) deps=0d0
       exemp=xmp(1,law)*(max(1d0,d(7))+deps)+xmp(2,law)*d(9)
       if(mstsurv(m).eq.4) exemp=exemp+xmp(1,law)
 

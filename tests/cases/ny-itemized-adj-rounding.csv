@@ -100,7 +100,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,dividends,mortgage,idtl,opt
 # IT-201 Worksheet 1 rounds 2.50 / 50,000 to .0001 and uses the $4,056 base.
 99,2001,33,1,40,0,0,0,100002.50,0,20000,2,88,1,0,0
 100,2002,33,1,40,0,0,0,100002.50,0,20000,2,88,1,0,0
-# Option 79 projects 2026. Multiply 100002.50 and 100002.4995
-# by 3.10173 / 3.01137. Deflate the mill along with wages.
-101,2025,33,1,40,0,0,0,103003.20263700575,0,20000,2,88,1,79,1
-102,2025,33,1,40,0,0,0,103003.20212200261,0,20000,2,88,1,79,1

@@ -23,20 +23,13 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,proptax,idtl,psemp,ssemp,opt1,
 19,1987,17,2,40,38,60000,10000,10000,2,5000,10000,0,0,0,0
 # Federal option 87 substitutes d(43) for SE tax on the state pass.
 20,1987,17,2,40,38,60000,10000,10000,2,5000,10000,87,1,0,0
-# Kansas repealed the deduction in 1988. Option 79 moves only the state year back to 1987.
+# Kansas repealed the deduction in 1988.
 22,1988,17,1,40,0,60000,0,10000,2,0,0,0,0,0,0
-23,1988,17,1,40,0,60000,0,10000,2,0,0,79,-1,0,0
 # Single filers and couples with a second earner below the ceiling.
 24,1977,17,1,40,0,60000,0,10000,2,0,0,0,0,0,0
 25,1980,17,1,40,0,60000,0,10000,2,0,0,0,0,0,0
 26,1980,17,2,40,38,60000,10000,10000,2,0,0,0,0,0,0
 27,1985,17,2,40,38,60000,10000,10000,2,0,0,0,0,0,0
-# At $150,000 federal HI stops at $125,000 / $130,200 / $135,000, then becomes uncapped.
-# Offset wages with negative interest to keep PR-141 in range. All use 2020 Vermont law.
-28,1991,46,1,40,0,150000,0,0,2,0,0,79,29,12500,-110000
-29,1992,46,1,40,0,150000,0,0,2,0,0,79,28,12500,-110000
-30,1993,46,1,40,0,150000,0,0,2,0,0,79,27,12500,-110000
-31,1994,46,1,40,0,150000,0,0,2,0,0,79,26,12500,-110000
 # Compare the matching-year c(190) path to the option 87 socsec fallback.
 32,2020,46,1,40,0,150000,0,0,2,0,0,0,0,12500,-110000
 33,2020,46,1,40,0,150000,0,0,2,0,0,87,1,12500,-110000

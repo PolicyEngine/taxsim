@@ -2,10 +2,7 @@
       subroutine statax(d,lawyr,c)
 c subroutine calls appropirate state routine based on d(6)                                      
       implicit double precision (A-H,O-Z)                                       
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,              
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)                      
       common/calc/s(25)
-      common/data51/d51
       dimension d(255),c(255)                                           
       dimension ds(255),coms(255)                                               
 
@@ -23,50 +20,10 @@ c subroutine calls appropirate state routine based on d(6)
         stop 77                                                                   
       endif                                                                     
 
-      call stateyears(lawyr,int(extnd(21)),law,iybase)
-      flate=1d0
-      if(lawyr.gt.law) flate=xndxa(iybase)/xndxa(law)
-                                                                                  
-c State credits use property tax in the same year's dollars as
-c income and rent, even on the federal standard deduction trial.
+      law=lawyr
       ds=d
       coms=c
       if(id.eq.50) call wischedi(d,coms)
-      if(lawyr.gt.law) then
-         saved51=d51
-         d51=saved51/flate
-         do i=11,99                                                            
-            ds(i) = d(i)/flate                                                  
-            ds(i+100) = d(i+100)/flate                                          
-         enddo
-c Keep business income and the spouse share of d(17) together.
-c GA, ME, MD and MI convert these inputs in their worksheets.
-         if(.not.any(id.eq.[11,20,21,23])) then
-            ds(211:216)=d(211:216)/flate
-            ds(224)=d(224)/flate
-         endif
-         coms=coms/flate
-c Keep the itemizer flag, exemption count (68), child counts,
-c and supplied-benefits flag intact. Maine scales 65 itself.
-         coms([26,65,68,227])=c([26,65,68,227])
-         coms(248:250)=c(248:250)
-c Federal rates and phaseout flags in /newshr/. State routines
-c already undo the scaling of the AGI slope in 91.
-         coms([9,66,72,73])=c([9,66,72,73])
-         coms(99:136)=c(99:136)
-c The federal routines reuse some of these slots for dollars.
-         if(d(101).lt.1987d0) then
-            coms(137:142)=c(137:142)
-            coms(145)=c(145)
-         else
-            coms(143:146)=c(143:146)
-            coms(160)=c(160)
-            coms(164:167)=c(164:167)
-            coms([185,187,192,193,207])=c([185,187,192,193,207])
-         endif
-      endif
-
-c change law to lawyr for updated states
       select case(id)
       case(1)                                                                                
       call altax(ds,coms,stax,law)                                              
@@ -89,7 +46,7 @@ c change law to lawyr for updated states
       case(10)
       call fltax(ds,coms,stax,law)
       case(11)
-      call gatax(ds,coms,stax,law,lawyr,flate)
+      call gatax(ds,coms,stax,law)
       case(12)
       call hitax(ds,coms,stax,law)                                              
       case(13)
@@ -107,7 +64,7 @@ c change law to lawyr for updated states
       case(19)
       call latax(ds,coms,stax,law)                                              
       case(20)
-      call metax(ds,coms,stax,law,flate)
+      call metax(ds,coms,stax,law)
       case(21)
       call mdtax(ds,coms,stax,law)                                              
       case(22)
@@ -155,35 +112,17 @@ c change law to lawyr for updated states
       case(46)
       call vttax(ds,coms,stax,law)                                              
       case(47)
-      call vatax(ds,coms,stax,law,lawyr)
-      if(lawyr.le.law) c=coms
+      call vatax(ds,coms,stax,law)
+      c=coms
       case(48)
       call watax(ds,coms,stax,law)
       case(49)
-      call wvtax(ds,coms,stax,law,flate)
+      call wvtax(ds,coms,stax,law)
       case(50)
       call witax(ds,coms,stax,law)
       case default
       stax=0.d0
       end select
-      if(lawyr.gt.law) d51=saved51
-      c(74) = stax*flate
-      bracket=s(12)
-      do i=1,25
-         s(i)=s(i)*flate
-      enddo    
-c The bracket rate is a percentage, not dollars. The other states
-c still need checking.
-      if(id.eq.27) s(12)=bracket
+      c(74) = stax
       return                                                                    
       end                                                                       
-
-c Option 79 has already shifted the requested year. Only projected
-c returns use option 21 for inflation and the deduction comparison.
-      subroutine stateyears(iyear,iopt,law,iybase)
-      integer iyear,iopt,law,iybase
-      integer, parameter :: lastat=2025
-      law=min(iyear,lastat)
-      iybase=iyear
-      if(iyear.gt.lastat.and.iopt.gt.1) iybase=iopt
-      end

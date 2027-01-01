@@ -64,8 +64,6 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,mortgage,proptax,transfer
 45,2021,6,8,19,0,0,1000,45000,0,0,0,2,0,0
 46,2021,6,2,65,65,0,300000,0,22000,0,0,2,0,0
 47,2022,6,1,40,0,0,300000,0,4000,3000,0,2,0,0
-# Option 79. Federal 2024 elects sales tax above the 2018 estimate.
-48,2024,6,1,40,0,0,30000,0,22000,0,50000,2,79,-6
 # Forced joint items below the ordinary standard get no subtraction.
 49,2000,6,2,65,65,0,100000,0,2000,0,0,2,51,2
 # 2019 joint seniors retain both additions to the $24,400 basic amount.

@@ -4,7 +4,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,sbusinc,pensions,mortgage,mtr,
 # 1: federal income 280,150, addition 3,060. The younger spouse has 1,530, so 1,200 comes off: 280,150 + 3,060 - 10,000
 # - 1,200 - 30,000 - 1,000 = 241,010, and 10,947.50 + 5.5% x 16,010 = 11,828.05. 2: the same from federal year 2012.
 1,2013,21,2,65,55,270150,0,0,10000,30000,85,0,0,2
-2,2012,21,2,65,55,270150,0,0,10000,30000,85,79,1,2
 # 3: 280,000 + 3,055.50 - 10,000 - 1,200 - 31,000 = 240,855.50: 11,819.55. 4: no pension, addition 2,760. 270,150 +
 # 2,760 - 1,200 - 31,000 = 240,710: 11,811.55.
 3,2013,21,2,65,55,269500,500,0,10000,30000,85,0,0,2
@@ -21,6 +20,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,sbusinc,pensions,mortgage,mtr,
 # 169,627: 8,053.85.
 8,2013,21,2,65,55,200150,0,0,10000,30000,85,0,0,2
 9,2013,21,2,65,55,200150,0,-200,10000,30000,85,0,0,2
-# 10. Federal 2023 caps the state tax deduction at 10000. Remove that 10000
-# from 40000 before comparing deductions. As in row 1, tax on 241010 is 11828.05.
-10,2023,21,2,65,55,270150,0,0,10000,30000,85,79,-10,2

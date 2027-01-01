@@ -229,15 +229,12 @@ c some kinds of pensions taxed federally
       agi = c(2) - c(79)                                    
 c Act 173 (1978) kept the federal deduction of half of a long-term
 c gain for all of 1978. Act 62 (1979) took the new 60%. Replace
-c c(7), the federal year's deduction, which differs only in 1978
-c or under option 79. All of a gain counts from 1987 (Act 239).
-c Through 1986 income leaves out the $.001 of dividends that the
-c CLI adds to federal years from 1987.
+c c(7), the federal deduction, which differs only in 1978.
+c All of a gain counts from 1987 (Act 239).
       cgded=0d0
       if(law.le.1986) cgded=.5d0*max(0d0,altcg)
       if(in(law,1979,1986)) cgded=.6d0*max(0d0,altcg)
-      if(law.le.2007) agi=agi+(c(7)-cgded)
-      if(law.le.1986) agi=agi-agimill(int(d(101)))
+      if(law.le.1986) agi=agi+(c(7)-cgded)
 c Act 25 (1982) sec. 1 leaves out the deduction for two-earner
 c couples (IRC 221), which federal law had only in 1982-86.
       iyr=int(d(101))
@@ -245,7 +242,7 @@ c couples (IRC 221), which federal law had only in 1982-86.
       if(in(iyr,1982,1986)) earn2=c(32)
       agi=agi+earn2
 c Act 13 (2020), section 3. Apply section 461 as of 12/31/19.
-      if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
+      if(law.ge.2018) agi=agi+(old461(d,law)-c(226))
 c 2020-2021 full unemployment compensation is taxable                           
       if(law.eq.2020.or.law.eq.2021) agi = agi+d(82)-c(78)              
 c (02.23.2017 change) Pensions are not taxable in HI 
@@ -308,7 +305,7 @@ c 86, so no benefits are in it. Leave out the $.001 as well.
       gifts=0d0
       if(law.le.2017) then
          base=max(0d0,agi)
-         if(law.ge.1987) base=max(0d0,agi-agimill(iyr)/stflate(d))
+         if(law.ge.1987) base=max(0d0,agi-agimill(iyr))
          call stategifts(d,cash,asset)
          if(law.ge.2008) cash=max(0d0,cash-c(235))
          gifts=min(.5d0*base,cash+min(asset,.3d0*base))
@@ -327,10 +324,6 @@ c Act 239 (1987), sections 1(6) and 3, adopts IRC 63(c)(5).
 c For tax years beginning after 1986, the zero bracket amount                   
 c has been replaced by the standard deduction                                   
       xitded = c(30)
-c Option 79 can bring the federal cap on state taxes (from 2018)
-c or a sales tax in their place. Hawaii then had neither.
-      if(law.le.2007.and.iyr.ge.2018) xitded=xitded-c(215)+
-     &   sum(d([50,51,54]))
       if(law.ge.2008) fedagi=hifagi(d,c,law)
 c Act 97 (2011), parts II and III, use the same federal AGI test.
       if(law.ge.2011) then
@@ -340,9 +333,6 @@ c Act 97 (2011), parts II and III, use the same federal AGI test.
          xitded=hiitems(d,c,hicap)
          if(law.ge.2018) xitded=max(0d0,xitded+higift(d,c,law,agi))
       endif
-c Option 79 can bring a federal SALT cap before Act 97.
-      if(in(law,2008,2010).and.iyr.ge.2018)
-     &   xitded=hiitems(d,c,.false.)
 c Replace federal gifts after hiitems removes any cash already
 c deducted in federal AGI. law79 keeps the full Schedule A gift
 c in c(231) on a nonitemizing trial.
@@ -587,7 +577,7 @@ c The gift of 2021 is on N-11 line 23, after the income of line 20.
       if(law.ge.1987) clean=clean-agimill(int(d(101)))
       cents=wcent(clean,d)
 c HRS 235-55.6(d). Apply the earned income test to each spouse.
-c Acts 25 (1982) and 13 (1989). Use Hawaii's year for ages.
+c Acts 25 (1982) and 13 (1989).
 c Counts alone cannot distinguish ages 13-14 from 15-16.
       limit=13
       if(agevars.and.law.le.1988) limit=15
@@ -680,7 +670,7 @@ c   credits which can be included in a refund
 c   actual law treats surviving spouse as joint return                          
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if(hirentok(d,c,law,agi,1d0,cashded)) rcred=rtab(law)*xnum
+      if(hirentok(d,c,law,agi,cashded)) rcred=rtab(law)*xnum
 c HRS 235-55.5, 235-55.8 and 235-55.85 pay "under" each limit,
 c in whole cents. By default the excise credit slides from limit
 c to limit, and only the last one, where it ends, is exact.
@@ -800,7 +790,7 @@ c Callers halve joint income and double the returned tax.
       k=1
       if(joint) k=2
       if(head) k=3
-      clean=scale*y-agimill(int(d(101)))/stflate(d)
+      clean=scale*y-agimill(int(d(101)))
       amount=max(0d0,clean)
       if(law.ge.2018) then
          amount=wdollar(amount,d)
@@ -831,8 +821,7 @@ c Round only for comparison. The tax can enter its own deduction.
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
 c HRS 235-2.4(a), Acts 239 (1987) and 13 (1989). Earned income
-c counts taxable fellowships, and the federal year decides if
-c half the SE tax comes off.
+c counts taxable fellowships. Half the SE tax comes off from 1990.
 c Keep half the SE tax during the payroll tax holiday.
       semp=d(17)+d(211)+d(214)+d(212)+d(215)
       earned=d(11)+semp+max(0d0,d(21))
@@ -851,14 +840,10 @@ c Keep half the SE tax during the payroll tax holiday.
       double precision function hifagi(d,c,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-c Clean the federal dividend marker and its Social Security effect
-c in state-year dollars. Snap only roundoff at whole-dollar edges.
+c Clean the federal dividend marker and its Social Security effect.
+c Snap only roundoff at whole-dollar edges.
       fagi=cleanfagi(d,c)
-      if(d(101).le.1986) then
-         tol=64d0*epsilon(1d0)*c(166)
-      else
-         tol=childtol(d,c,law,.false.,0d0)
-      endif
+      tol=childtol(d,c,law,.false.,0d0)
       if(abs(fagi-anint(fagi)).le.tol) fagi=anint(fagi)
       hifagi=fagi
       end
@@ -868,7 +853,7 @@ c in state-year dollars. Snap only roundoff at whole-dollar edges.
       dimension d(255),c(255)
       logical disallow
 c N-11 Worksheet A-2. Remove only income or sales tax included
-c on Schedule A. Option 79 leaves the federal year in d(101).
+c on Schedule A.
       amount=c(30)
       if(d(101).ge.2018) then
 c Replace capped SALT with uncapped taxes or just property taxes.
@@ -876,12 +861,7 @@ c Replace capped SALT with uncapped taxes or just property taxes.
          if(disallow) allowed=d(51)+d(54)
          amount=amount-c(215)+allowed
       elseif(disallow) then
-         if(d(101).ge.1987) then
-            amount=amount-c(215)
-         else
-            amount=amount-d(50)
-            amount=amount-d(52)
-         endif
+         amount=amount-c(215)
       endif
       hiitems=max(0d0,amount-c(235))
       end
@@ -907,7 +887,7 @@ c Line 21d first subtracts cash deducted without itemizing, c(235).
       higift=cash+asset-(c(23)-c(235))
       end
 
-      logical function hirentok(d,c,law,agi,flate,cashded)
+      logical function hirentok(d,c,law,agi,cashded)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
 c HRS 235-55.7(b)-(c) excludes dependents and requires rent
@@ -916,23 +896,18 @@ c over $1,000 since Act 15 (1977 special session).
       if(d(105).ne.0d0.or.wcent(d(160),d).le.1000d0) return
 
 c Subtracting c(79) already cancels the SS phase-in shift.
-c Only the dividend marker remains, in state-year dollars.
+c Only the dividend marker remains.
 c eicdiv returns zero for PUF data.
-c Use the federal year even when option 79 shifts Hawaii law.
       iyear=int(d(101))
       hagi=agi
-      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002
-     &   .and.law.gt.1986) hagi=agi-eicdiv()/flate
+      if(iyear.gt.1986.and.iyear.ne.2001.and.iyear.ne.2002)
+     &   hagi=agi-eicdiv()
 
 c Include the 2021 cash deduction. For Hawaii's Form 461, add
 c the disallowed loss to the allowed loss counted by childtol.
       extra=abs(cashded)
       if(law.ge.2018) extra=extra+abs(c(226))
       if(iyear.le.1986) then
-c The law79 scale omits UI before 1979. A shifted state year
-c can still use it on Form 461 or directly in Hawaii AGI.
-         if(iyear.lt.1979.and.law.ge.2018)
-     &      extra=extra+abs(d(82))
          agitol=64d0*epsilon(1d0)*(c(166)+extra)
       else
          agitol=childtol(d,c,law,.false.,extra)
@@ -950,7 +925,7 @@ c stded for 2024 from str 12jun2024,xmp,rtab guessed
       implicit double precision (A-H,O-Z)               
       parameter(last=2025,las=1)                        
       integer sep                                                               
-      logical in,hirentok,joint
+      logical hirentok,joint
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -1019,15 +994,7 @@ c Hawaii does not tax Social Security Benefits and
 c some kinds of pensions taxed federally                                        
       agi = c(2) - c(79)                                    
 c HRS 235-2.4(cc)
-      iyear=int(d(101))+int(extnd(79))
-      flate=1d0
-      if(iyear.gt.law) then
-         if(int(extnd(21)).gt.1) iyear=int(extnd(21))
-         flate=xndxa(iyear)/xndxa(law)
-      endif
-      agi=agi+(old461(d,law,1d0)-c(226))
-c Leave out the two-earner deduction of a federal year 1982-86.
-      if(in(int(d(101)),1982,1986)) agi=agi+c(32)
+      agi=agi+(old461(d,law)-c(226))
 c (02.23.2017 change) Pensions are not taxable in HI 
 c only non-contrib pensions
        if(extnd(30).eq.1)agi = agi-d(72)-d(20)
@@ -1137,7 +1104,7 @@ c HRS 235-55.6(a)(1), Form N-11 line 30.
       if(sep.eq.2.or.d(105).gt.0d0) chcr=0d0
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if(hirentok(d,c,law,agi,flate,0d0)) rcred=50*xnum
+      if(hirentok(d,c,law,agi,0d0)) rcred=50*xnum
 
 c N-311 lines 4-9. Separate filers use the married steps even
 c without children. Assume the other spouse files with zero AGI.

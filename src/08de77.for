@@ -251,7 +251,7 @@ c deduction. Report their sum when separate filing wins.
       stdsep=stdedh+stdedw
 c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
-c Schedule A lines 5d and 5e use the paired federal year's cap.
+c Schedule A lines 5d and 5e have a cap in 2018.
 c Take out only the state income tax that the cap let in.
       if(law.le.2018) then
          own=d(50)

@@ -22,19 +22,11 @@ c Form 1 lines 6 and 7. Net both spouses' Schedule C profits
 c and losses separately from Schedule E (DOR Directive 86-28).
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
-     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      logical etotal
       schedc=d(17)+d(211)+d(214)+d(212)+d(215)
       schede=c(8)
-      etotal=d(101).ge.1987.and.extnd(86).gt.0
 c MA recognizes S corporations from 1986 (830 CMR 62.17A.2).
-c Federal c(8) includes them from 1987. Option 79 can shift
-c the state year independently of the federal year d(101).
-      if(.not.etotal) then
-         if(law.ge.1986.and.d(101).lt.1987) schede=schede+d(213)
-         if(law.lt.1986.and.d(101).ge.1987) schede=schede-d(213)
-      endif
+c Federal c(8) includes them from 1987.
+      if(law.eq.1986) schede=schede+d(213)
       end
 
       double precision function macare(d,c,law)
@@ -100,63 +92,36 @@ c the loss of one kind doesn't lower the gain of the other.
       end
 
       double precision function cbloss(d,c,law)
-c What to add to federal income for Schedule CB: the losses in c(6),
-c and for a federal year before 1987 (option 79) what it left out of
-c gains and dividends and took off for two earners. Massachusetts
-c has the federal limit on business losses from 2022. For earlier
-c years take off what that limit added, c(226). With option 79 a
-c later year takes this law year's limit. Federal 1981 excluded
-c interest and dividends together, all in c(4).
+c What to add to federal income for Schedule CB: the losses in c(6).
+c Massachusetts has the federal limit on business losses from 2022.
+c For earlier years take off what that limit added, c(226).
       implicit double precision(a-h,o-z)
       integer law
       dimension d(255),c(255)
-      common /psubr/ dummy(13),extnd(0:100)
       cbloss=cbgain(d)-c(6)
       if(abs(cbloss).lt.1d-6) cbloss=0d0
       if(law.le.2021) then
          cbloss=cbloss-c(226)
-      elseif(int(d(101)).ne.law.and.int(extnd(79)).ne.0) then
-         cbloss=cbloss+cblimit(d,c,law)
       endif
-      if(int(d(101)).ge.1987) return
-      cbloss=cbloss+c(32)
-      div=d(12)
-      if(int(d(101)).eq.1981) div=div+d(14)
-      cbloss=cbloss+max(0d0,div-c(4))
-      end
-
-      double precision function cblimit(d,c,law)
-c What this law year's limit on business losses adds beyond c(226).
-      implicit double precision(a-h,o-z)
-      integer law
-      dimension d(255),c(255)
-      common /psubr/ dummy(13),extnd(0:100)
-      prop=portprop(d,law)
-      busnet=sum(d(74:79))+d(213)+max(0d0,d(73))
-      if(int(d(101)).ge.1987.and.extnd(86).gt.0d0) busnet=d(142)
-      busnet=busnet+d(17)+d(211)+d(212)+d(214)+d(215)-prop
-      cblimit=max(0d0,eblf(law,d)-busnet)-c(226)
       end
 
       double precision function cbdiv(d,c)
 c The dividends in that income, without TAXSIM's own $.001.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      cbdiv=c(4)
-      if(int(d(101)).lt.1987) cbdiv=d(12)
-      cbdiv=max(0d0,cbdiv-agimill(int(d(101)))/stflate(d))
+      cbdiv=max(0d0,c(4)-agimill(int(d(101))))
       end
 
       double precision function macbinc(d,seded,closs,base)
 c G.L. c. 62, secs. 6(k)(1) and 2(d)(1)(K). Undo the deduction
-c in federal AGI, using the federal year even with option 79.
+c in federal AGI.
 c Section 6(k)(1) also adds back capital losses, closs.
       implicit double precision(a-h,o-z)
       dimension d(255)
       macbinc=max(0d0,base)
       if(seded.eq.0d0.and.closs.eq.0d0) return
 c Remove the dividend marker before rounding the restored income.
-      amount=base+seded+closs-agimill(int(d(101)))/stflate(d)
+      amount=base+seded+closs-agimill(int(d(101)))
       macbinc=max(0d0,wcent(amount,d))
       end
 
@@ -179,7 +144,7 @@ c Section 6(k)(1) includes unemployment excluded federally as
 c "gross receipts from any other source".
       uiout=max(0d0,d(82)-c(78))
       ordinary=c(2)+c(235)-c(79)+uiout+seded+closs
-     &   -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
+     &   -agimill(int(d(101)))-cbgain(d)-cbdiv(d,c)
       prop=portprop(d,law)
       base=income+uiout
 c Royalties absorb losses. Dividends sit outside the floor.
@@ -242,10 +207,10 @@ c test ends the credit there too.
       i88=int(extnd(88))
       count=macbinc(d,seded,closs,base)
       whole=max(0d0,wdollar(base+seded+closs
-     &   -agimill(int(d(101)))/stflate(d),d))
+     &   -agimill(int(d(101))),d))
       macbline=0d0
       total=base+seded+closs
-      amount=total-agimill(int(d(101)))/stflate(d)
+      amount=total-agimill(int(d(101)))
       forms=amount
       do i=1,18
          if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
@@ -257,7 +222,7 @@ c A capital loss adds nothing to total income.
 c Half a dollar rounds up, for a loss too.
          forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
-      x=d(12)-.001d0/stflate(d)
+      x=d(12)-.001d0
       forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
@@ -290,7 +255,7 @@ c Schedule CB uses real estate tax paid on the principal home.
      &   -wdollar(.1d0*min(whole,top),d))
       if(i88.ne.0) then
          macbline=printed
-      elseif(over0(k).and.printed.lt..5d0/stflate(d)) then
+      elseif(over0(k).and.printed.lt..5d0) then
          macbline=0d0
       endif
       macbline=min(cap,macbline)
@@ -462,10 +427,8 @@ c TIR 23-5. No section 461(l) cap through 2021.
       b1inc=d(11)+schedc+d(21)
       b2inc=d(72)+d(24)+d(23)+d(20)+d(19)                       
 c Massachusetts never took the federal exclusions of 2009 and 2020
-c (TIR 09-21), which c(78) can still hold with option 79. Count all
-c unemployment pay, as in the same years without it.
+c (TIR 09-21).
       ui=c(78)
-      if(in(law,1987,1995)) ui=d(82)
       if(law.le.1989) then
         if(in(law,1986,1987)) schede=schede-d(72)
         b1inc=b1inc+schede
@@ -482,8 +445,7 @@ c The worksheet for 2021 has the limits of 2020 too ($25,520 for
 c one person): 2021 Form 1 instructions, Schedule Y, line 9c.
            nsize = 1                                                            
            if(mst.eq.2) nsize = 2                                               
-           if(d(105).le.0d0.or.d(101).lt.2005d0)
-     &        nsize=nsize+int(d(8))
+           if(d(105).le.0d0) nsize=nsize+int(d(8))
            ulevel = 2*povertf(2020,nsize-1)
            hyun = c(2)+d(91)-c(79)+d(82)-c(78)
 c Omit the artificial dividend. Compare income in whole cents, or
@@ -515,10 +477,7 @@ c Deductions part MA Form 1
 c Amount paid to Soc. Sec , Medicare
       sedagi=fedsed(d,c)
       closs=cbloss(d,c,law)
-c With option 79 the tax withheld is the federal year's.
-      lawss=law
-      if(law.le.1995.or.law.ge.1999) lawss=int(d(101))
-      call sstax(d,c,lawss)
+      call sstax(d,c,law)
       fica=min(2000d0,c(183))+min(2000d0,c(184))
       ch = 0.d0                                                                 
       ch1 = 0.d0                                                                
@@ -600,13 +559,9 @@ c Income after deductions
 c St. 2001 c. 136: gifts within the limits of section 170 lower
 c Part B income before exemptions, even when the federal return
 c takes the standard deduction. They lower no other income.
-c Another federal year can allow more than the 50 percent of 2001,
-c and those of 2009 and 2020 can leave out unemployment pay.
       gift01=0d0
       giftb=law.eq.2001
       if(giftb) gift01=min(tbinc1,c(23))
-      if(giftb.and.int(d(101)).ne.2001)
-     &   gift01=min(gift01,.5d0*max(0d0,c(2)+ui-c(78)))
 c Income after exemptions                                                       
       tbinc2 = max(0.d0,tbinc1 - gift01 - exemp)
 c   calculate A INCOME; taxed at 10%; after 1990 taxed at 12%                   
@@ -1059,12 +1014,7 @@ c 2001-2015 State Earned Income Credit 15% of federal
 c 2016+ State Earned Income Credit 23% of federal                               
       earncr = 0.d0                                                             
       if(law.ge.1997) then                                                      
-        if(int(d(101)).ne.law) then
-           call maeic(d,law,earncr)
-        else
-           earncr=c(59)
-        endif
-        earncr=eicr(law)*earncr
+        earncr=eicr(law)*c(59)
         statax=statax-earncr
         credit=credit+earncr
       endif
@@ -1075,7 +1025,7 @@ c 2021 dependent care and household dependent credits (TIR 22-5).
       if(law.ge.2021.and.sep.eq.1) then
 c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
         num=min(2,ndeplt(13,d))
-        if(d(105).gt.0d0.and.d(101).ge.2005d0) num=0
+        if(d(105).gt.0d0) num=0
         chcr=min(macare(d,c,law),num*ctca(law))
 c Form 1 lines 45 and 46 are alternatives.
         ctc=ndep*180
@@ -1120,60 +1070,6 @@ c Reported only. The payroll deduction ends in half cents.
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    
       end                                                                       
-c Chapter 62, section 6(h). With option 79 the federal year
-c can even predate the credit. Rebuild AGI and earnings as well
-c as the section 32 credit, then restore the federal worksheets.
-      subroutine maeic(d,law,amount)
-      implicit none
-      integer law
-      logical isexe,agevars,depvars,ispuf
-      common/comexe/isexe,agevars,depvars,ispuf
-      logical claimedqc,qcbase,qcstate,fedclaim
-      logical, save :: claim=.false.
-      common/qcbasec/qcbase,qcstate
-      double precision fdiff
-      integer mtr
-      common/mtrstep/fdiff,mtr
-      double precision d(255),amount,q(255),fed(255),saved(255)
-      double precision params(13),extnd(0:100),old(13)
-      double precision fica(2),amt(3),cg(2),ct,earn,add,od
-      logical idyears,prior
-      common/psubr/params,extnd
-      common/newshr/fed
-      common/cficachg/fica
-      common/alm/amt
-      common/cgrt/cg
-      common/fedctc/ct
-      common/idworksheet/earn,idyears
-      common/amtsepa/add
-      common/alodc/od
-      saved=fed
-      prior=idyears
-      old=[params(1),fica,amt,cg,ct,earn,add,od,extnd(79)]
-      call stateeicdata(d,law,q)
-      q(101)=law
-      if(agevars) q(203)=q(225)
-      extnd(79)=0d0
-c A marginal step keeps the answer of the return itself on who
-c claims the filer, here by the state year.
-      fedclaim=qcbase
-      if(fdiff.ne.0d0) qcbase=claim
-      call nlaw(q,law)
-      if(fdiff.eq.0d0) claim=claimedqc(q,fed,1d0,law)
-      qcbase=fedclaim
-      amount=fed(59)
-      fed=saved
-      idyears=prior
-      params(1)=old(1)
-      fica=old(2:3)
-      amt=old(4:6)
-      cg=old(7:8)
-      ct=old(9)
-      earn=old(10)
-      add=old(11)
-      od=old(12)
-      extnd(79)=old(13)
-      end
 
       subroutine matax(d,c,statax,law)
       implicit double precision(a-h,o-z)
@@ -1329,7 +1225,7 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
+      if(d(105).gt.0d0) depex=0d0
       exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
       if(d(68).gt.0.d0) then 
@@ -1378,9 +1274,8 @@ c income that is surely Part B (see surema).
       bded=max(old,min(bded+rnt,sure))
 c Schedule Y, G.L. c.62 s.3(B)(a)(13). Take current gifts off
 c Part B before exemptions, even on the federal standard trial.
-c Earlier federal rules can hide income that a gift would then
-c come off twice. Match the standard trial in tcalc.
-      if(law.ge.2023.and.int(d(101)).ge.2023) then
+c Match the standard trial in tcalc.
+      if(law.ge.2023) then
          k=1
          if(d(4).eq.-1d0) k=2
          gift=c(23)
@@ -1727,17 +1622,12 @@ c part's own exemption. One part's loss can't reduce another's.
 c 1997-2000 State Earned Income Credit 10% of federal                          
 c 2001-2015 State Earned Income Credit 15% of federal                           
 c 2016+ State Earned Income Credit 23% of federal                               
-      if(int(d(101)).ne.law) then
-         call maeic(d,law,earncr)
-      else
-         earncr=c(59)
-      endif
-      earncr=eicr(law)*earncr
+      earncr=eicr(law)*c(59)
       statax=statax-earncr
       credit=credit+earncr
       chcr=0d0
       numctc=nmadep(d,law)
-      if(sep.eq.2.or.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
+      if(sep.eq.2.or.d(105).gt.0d0) then
          ctc=0d0
       elseif(in(law,2021,2022)) then
 c Age 65 alone does not qualify for the line 45 care credit.

@@ -22,8 +22,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,proptax,mo
 1622,2019,16,2,40,40,0,0,0,0,200000,8000,19400,0,85,0,0,0,0,2
 # Option 88 rounds the share to .962 with or without minimum tax.
 1623,2019,16,2,40,40,0,0,0,0,200000,8000,19390,0,85,88,1,0,0,2
-# Iowa 2020 law on a 2021 federal return.
-1624,2021,16,2,40,40,3,10,10,10,7000,94000,0,0,85,79,-1,0,0,2
 # Alternate tax worksheet line 6: the alternate tax counts against both spouses' taxes added up.
 # Row 1625: .0853*(65000-32000) = 2814.90 less 120. Row 1626: .0853*(54000-32000) = 1876.60 less 120.
 1625,2022,16,2,70,70,0,0,0,0,5000,60000,0,0,85,0,0,0,0,2

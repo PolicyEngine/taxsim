@@ -1,9 +1,0 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,stcg,ltcg,intrec,pui,opt1,opt1v,opt2,opt2v,idtl,mtr
-# KRS 141.010 and former IRC 1202. Subtract the actual federal income tax.
-# Net a 10000 gain against a short loss. At -1, -.01, 0, .01 and 1 net,
-# Kentucky includes -1, -.01, 0, .004 and .40 before deducting federal tax.
-8,1977,18,1,40,0,0,0,30000,0,-10001,10000,0,0,79,9,88,1,2,70
-9,1977,18,1,40,0,0,0,30000,0,-10000.01,10000,0,0,79,9,88,1,2,70
-10,1977,18,1,40,0,0,0,30000,0,-10000,10000,0,0,79,9,88,1,2,70
-11,1977,18,1,40,0,0,0,30000,0,-9999.99,10000,0,0,79,9,88,1,2,70
-12,1977,18,1,40,0,0,0,30000,0,-9999,10000,0,0,79,9,88,1,2,70

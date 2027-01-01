@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,pwages,intrec,proptax,opt1,opt1v
-# Utah 2021 beside federal 2008 (option 79). The dependent's federal
-# deduction is limited to 4650 + 300 = 4950. The 500 of property tax
-# that federal 2008 adds doesn't lift that limit.
-1,2008,45,8,19,4650,7870,500,79,13
-2,2008,45,8,19,4650,7870,0,79,13

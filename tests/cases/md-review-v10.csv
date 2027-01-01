@@ -33,11 +33,3 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v,scorp,divid
 344,2024,21,1,35,2,7,8,414214.86,2,88,1,-305000,0,100.17,6000,0
 345,2025,21,1,35,2,7,8,425014.86,2,88,1,-1000000000000,0,100.17,6000,0
 346,2025,21,1,35,2,7,8,425014.86,2,88,1,-313000,0,100.17,6000,0
-# Review v11: option 79 deflation and pre-1987 / 2001-02 federal bump handling.
-# 351: lawst=2026 (>2025) deflates IRC 86 band in agimd (keeps MD child care credit).
-351,2025,21,1,35,2,7,8,36070,2,79,1,0,0,48000,6000,40000
-# 352-353: pre-1987 federal law under opt 79 (no c(203) base, no .001 bump) keeps poverty credit.
-352,1985,21,1,35,0,0,0,14000,2,79,38,0,0,10000,0,0
-353,1983,21,1,35,0,0,0,14000,2,79,40,0,0,10000,0,0
-# 354: 2001 federal law under opt 79=18 (state law 2019); c(179) still carries .001 bump.
-354,2001,21,1,35,0,0,0,10000,2,79,18,0,3600,0,0,0

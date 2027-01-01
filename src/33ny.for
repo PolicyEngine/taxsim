@@ -1102,15 +1102,20 @@ c Child and Dependent Care Credit
 c IT-216 line 13: decimal from the NYS child and dependent care
 c credit limitation table (the table includes the 606(c)(1-b)
 c factors, so no further multiplier is applied)
-      percen=pnycdc(agi)
+      if(int(extnd(88)).eq.1.and.law.le.2025) then
+         percen=pnycdc(rcare,.true.)
+      else
+         percen=pnycdc(agi,.false.)
 c The table jumps at multiples of $5,000, which end their bands.
 c With option 88 use whole-dollar income, as on the form.
-      agix=wcent(agi-agimill(int(d(101))),d)
-      if(int(extnd(88)).eq.1) then
-         agix=rcare
-         percen=pnycdc(agix)
+         agix=wcent(agi-agimill(int(d(101))),d)
+         if(int(extnd(88)).eq.1) then
+            agix=rcare
+            percen=pnycdc(agix,.false.)
+         endif
+         if(mod(agix,5000d0).eq.0d0)
+     &      percen=pnycdc(agix-1d-6,.false.)
       endif
-      if(mod(agix,5000d0).eq.0d0) percen=pnycdc(agix-1d-6)
       num=numlt(13,d)
       if(num.eq.0) then 
          chcrlim=0
@@ -1474,7 +1479,7 @@ c          write(*,*)3,rated*100,brkd,save
        stop
        end
 
-      double precision function pnycdc(agi)
+      double precision function pnycdc(agi,printed)
 c IT-216 (2018-2025) line 13, "New York State child and dependent
 c care credit limitation table" in the instructions: $25,000 or
 c less 1.100; 25,000-40,000 falls to 1.001; 40,000-50,000 1.000;
@@ -1484,11 +1489,51 @@ c 150,000 0.200. Linear between the nodes (the table uses $200
 c steps).
       implicit double precision(a-h,o-z)
       dimension chcra(3,10)
+      logical printed
+c IT-216-I 2021 p. 8, 2022-25 p. 7. Thousandths for each
+c $200 band above $25,000 and $50,000, through $40,000 and
+c $65,000 respectively. The printed decimals are irregular.
+      integer low(75),high(75)
+      data low/
+     & 1099,1098,1097,1095,1094,1093,1091,1090,1089,1087,
+     & 1086,1085,1083,1082,1081,1079,1078,1077,1075,1074,
+     & 1073,1071,1070,1069,1067,1066,1065,1063,1062,1061,
+     & 1059,1058,1057,1055,1054,1053,1051,1050,1049,1047,
+     & 1046,1045,1043,1042,1041,1039,1038,1037,1035,1034,
+     & 1033,1031,1030,1029,1027,1026,1025,1023,1022,1021,
+     & 1019,1018,1017,1015,1014,1013,1011,1010,1009,1007,
+     & 1006,1005,1003,1002,1001/
+      data high/
+     & 1162,1150,1137,1125,1112,1099,1088,1075,1062,1050,
+     & 1037,1025,1013,1000,987,975,963,950,938,925,
+     & 912,901,888,875,863,927,913,900,886,872,
+     & 859,845,831,819,805,791,778,764,750,737,
+     & 723,709,696,682,668,656,642,628,615,601,
+     & 1070,1047,1022,996,973,947,922,899,873,848,
+     & 824,799,773,750,724,699,676,650,625,601,
+     & 576,550,527,502,476/
       data chcra/
      & 25000,1.100,1.067,  30000,1.099,1.067,  35000,1.066,1.034,
      & 40000,1.033,1.000,  50000,1.000,1.000,
      & 55000,1.162,0.863,  60000,0.927,0.601,
      & 65000,1.070,0.476, 150000,0.600,0.600,   1d20,0.200,0.200/
+      if(printed) then
+c "Over ... but not over" includes the upper dollar.
+         if(agi.le.25000) then
+            pnycdc=1.100d0
+         elseif(agi.le.40000) then
+            pnycdc=low(ceiling((agi-25000)/200d0))/1000d0
+         elseif(agi.le.50000) then
+            pnycdc=1d0
+         elseif(agi.le.65000) then
+            pnycdc=high(ceiling((agi-50000)/200d0))/1000d0
+         elseif(agi.le.150000) then
+            pnycdc=.600d0
+         else
+            pnycdc=.200d0
+         endif
+         return
+      endif
       do index=1,10
          ii=index
          if(agi.lt.chcra(1,index)) exit

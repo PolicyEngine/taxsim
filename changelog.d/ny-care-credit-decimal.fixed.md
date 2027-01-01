@@ -1,0 +1,1 @@
+New York 2021–2025: Filers using option 88, including through option 30, now get the printed IT-216 line 13 decimal for each $200 income band. Interpolation could give them too much or too little child and dependent care credit.

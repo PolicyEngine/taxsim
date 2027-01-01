@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,scorp,nonprop,intrec,mortgage,mtr,opt1,opt1v,idtl
 # Georgia, S corporation income from age 62. The booklets from 2011 put it on line 2 of the retirement
-# worksheet, among the earnings, of which 4000 count (5000 from 2024). TAXSIM still counts all of it
-# with the other income, and that often made up for nonprop, which was left out, and for the refund.
+# worksheet, among the earnings, of which 4000 count (5000 from 2024). TAXSIM counted all of it
+# with the other income before, and that often made up for nonprop, which was left out.
 # Current tax leaves nonprop out. Earlier line 16 counts active S corporation earnings on line 2.
 # "Law" is the amount with scorp on line 2.
 # 1: 64000 - 20000 - 24000 = 20000, less 6300 is 13700, tax 230 + 6% of 6700 = 632. Law: the same,

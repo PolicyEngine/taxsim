@@ -51,17 +51,18 @@ c Idaho uses the year passed to statax, even with option 21.
       idyears=abs(d(6)).eq.13.and.(
      &   (lawst.eq.1977.and.in(lawyr,1977,1978)).or.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
-     &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
-     &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
+     &   (lawst.eq.1987.and.lawyr.le.1987).or.
+     &   (lawst.eq.1988.and.lawyr.le.1990))
       call stateyears(lawst,int(extnd(21)),law,iybase)
 c Minnesota and Arkansas use the requested year even for projections.
       if(.not.any(abs(d(6)).eq.[4d0,24d0])) lawst=iybase
       call priorrebate(d,lawst,paid)
 
 c Law60 clears Schedule A on a standard trial. Compute it once
-c without state income tax for Idaho's 1987 dependent worksheet.
+c without state income tax for Idaho's 1987 and 1988 elections.
+c Option 51 at 4 doesn't compute the federal tax again after this.
       earlyitems=0d0
-      if(idyears.and.lawyr.le.1976.and.d(105).gt.0d0) then
+      if(idyears.and.lawyr.le.1976.and.i51.ne.4) then
          ds=d
          ds(4)=-1d0
          ds(50)=0d0

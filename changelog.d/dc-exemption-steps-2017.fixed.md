@@ -1,1 +1,1 @@
-D.C. 2017 now cuts personal exemptions by 2% for each started $2,500 of federal income above $150,000. Prorating the cut understated tax between steps, and using $1,250 for separate filers could overstate their tax.
+D.C. 2017: personal exemptions are cut by 2% for each started $2,500 of federal income above $150,000, for every filing status. TAXSIM prorated the steps, which could make the tax a few dollars too low, and used $1,250 for separate filers, which could make theirs too high.

@@ -789,6 +789,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
+      double precision fagiround,fedlines
       double precision start,taxinc,age,senior,childtol
       logical oldyear
       integer mstsurv
@@ -820,9 +821,14 @@ c subtracts: federal income, additions, subtractions, deduction.
 c Leave out TAXSIM's dividend and the benefits it makes taxable.
       fagi=cleanfagi(d,c)
       ss=c(79)+(fagi-(c(2)-divoff))
-      agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
-     &   -wdollar(ss,d)
-      if(law.ge.2021) agi=agi-wdollar(c(78),d)
+      if(law.ge.2021) then
+c Use fagiround's clean outputs for unscaled federal lines.
+         if(factor.eq.1d0) agi=fagiround(d,c,fagi,ss)
+         agi=fedlines(d,c,fagi,ss,divoff)-wdollar(c(78),d)
+      else
+         agi=wdollar(fagi,d)
+      endif
+      agi=agi+wdollar(added,d)-wdollar(d(22),d)-wdollar(ss,d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
       used=deduc
       if(fullit.gt.0d0) then

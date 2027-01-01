@@ -2,6 +2,7 @@
       subroutine crmarr124(d,c,taxinc,
      & fedtax,statax,crmar,law,stded)            
       implicit double precision (A-H,O-Z)                            
+      common/oneage/lone
       parameter (last=2025,las=1)           
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -45,8 +46,14 @@ c less the SE tax deduction, half of each spouse's SE tax (c(209),
 c c(210); d(209) and d(210) are dependent counts)
         seih = d(211) + d(212) + d(17) - d(216) - .5d0*c(209)
         seis = d(214) + d(215) + d(216) - .5d0*c(210)
-        earnh = d(85) + 0.5d0*(d(20) + c(79)) + seih
-        earns = d(86) + 0.5d0*(d(20) + c(79)) + seis
+        share=.5d0*(d(20)+c(79))
+        if(lone.gt.0) then
+           share=c(79)/2
+           if(lone.eq.1) seih=seih+d(20)+d(72)
+           if(lone.eq.2) seis=seis+d(20)+d(72)
+        endif
+        earnh = d(85) + share + seih
+        earns = d(86) + share + seis
         earn = min(earnh, earns)
       endif                                                                     
 c for 1999+
@@ -447,7 +454,7 @@ c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
       end
 
       subroutine form461(d,lawyr,schede,etotal,d17,busdis,
-     &                   eblnii,ptbus,ptsst)
+     &                   eblnii,ptbus,ptsst,share)
       implicit none
       integer lawyr
       logical etotal
@@ -464,6 +471,7 @@ c income. Option 86 supplies a total with no separate S corporation.
       ptbus=d(211)+d(214)+scorp+d(17)
       ptsst=d(212)+d(215)
       busdis=0d0
+      share=0d0
       eblnii=0d0
       if(lawyr.lt.2021) return
 c Line 16 goes on Schedule 1 as a positive adjustment.
@@ -684,6 +692,23 @@ c unrounded income. Half a dollar rounds away from zero.
       dimension d(255)
       flate=stflate(d)
       wdollar=anint(rndup(x*flate))/flate
+      end
+
+c Federal AGI from whole-dollar lines. Keep wages, Schedule C
+c and Schedule E separate. The balance holds other adjustments.
+c The caller supplies AGI and taxable benefits without the mill.
+      double precision function fedlines(d,c,fagi,ss,divoff)
+      implicit double precision(a-h,o-z)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension d(255),c(255),v(255)
+      double precision lines(18)
+      v=d
+      lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
+     &   v(17)+sum(v(211:212))+sum(v(214:215)),
+     &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
+     &   c(226),-c(14),-v(62),-v(124)]
+      fedlines=wdollar(fagi-sum(lines),d)
+     &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
       end
 
 c Restore a half cent or dollar on the magnitude before ANINT.
@@ -1421,9 +1446,24 @@ c        ydiff < x
       return
       end
       subroutine penalloc(d,y,iage,pent,pens)
-c Allocate pension (y) income to taxpayer and spouse based
-c on mstat and age. divide equally if both are young or old.
-c Allocate all to >iage if other is >=iage
+      implicit double precision(a-h,o-z)
+      common/oneage/lone
+      dimension d(255)
+c The supplied age identifies the recipient even below iage.
+      if(lone.eq.1) then
+         pent=y
+         pens=0d0
+      elseif(lone.eq.2) then
+         pent=0d0
+         pens=y
+      else
+         call benalloc(d,y,iage,pent,pens)
+      endif
+      end
+
+      subroutine benalloc(d,y,iage,pent,pens)
+c Split benefits or an unassigned pension equally unless only
+c one spouse has reached iage. Then that spouse gets it all.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1431,14 +1471,17 @@ c Allocate all to >iage if other is >=iage
       dimension d(255)
       namelist/penallocnml/y,iage,pent,pens
       mstat=d(2)
+c Social Security uses both ages, including the imputed one.
+      aget=d(205)
+      ages=d(206)
       if(mstat.eq.2) then
-            if(d(205).ge.iage.and.d(206).lt.iage) then 
+            if(aget.ge.iage.and.ages.lt.iage) then 
                pent=y
                pens=0
-            elseif(d(205).lt.iage.and.d(206).ge.iage) then
+            elseif(aget.lt.iage.and.ages.ge.iage) then
                pens=y
                pent=0
-            elseif(d(205).ge.iage.and.d(206).ge.iage) then
+            elseif(aget.ge.iage.and.ages.ge.iage) then
                pens=y/2
                pent=pens
             else

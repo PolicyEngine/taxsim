@@ -444,6 +444,7 @@ c Arkansas has not conformed to certain provisions in TCJA
         edical = max(0.0d0,d(47)+d(48)+d(49)-.1*agix)                  
         tmisc = max(0.0d0,d(63)-.02*agix)                                    
         xitded=edical+d(51)+d(54)+d(56)+tmisc
+     &        +d(66)
      &        +argift(d,agi-armill(d),law)
       endif                                                                     
 c AR3 dropped the limit in 2010.

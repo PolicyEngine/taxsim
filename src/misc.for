@@ -702,7 +702,7 @@ c The caller supplies AGI and taxable benefits without the mill.
       implicit double precision(a-h,o-z)
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255),v(255)
-      double precision lines(23),seline
+      double precision lines(23),seline,w(6)
       v=d
       lines=[v(11),v(12)-divoff,v(14),v(19:24),c(6),ss,c(78),
      &   v(17)-v(216),v(211:212),v(216),v(214:215),
@@ -718,11 +718,17 @@ c dollars, d in those of the last law year.
      &   -sum([(wdollar(lines(k),d),k=13,19)]))
 c The balance has half of each spouse's tax. seline is what the whole
 c dollars of Schedule SE add to it. 2011 and 2012 had other halves.
-      if(iyr.ge.2013.and.extnd(87).le.0d0) balance=balance
-     &   -seline(iyr,f*c(209),f*v(85),f*lines(13),f*lines(14),
-     &   f*lines(15))/f
-     &   -seline(iyr,f*c(210),f*v(86),f*lines(16),f*lines(17),
-     &   f*lines(18))/f
+c Option 87 replaces the tax through 2023; law24 deducts its own.
+c A projected year's division can lose a half dollar: put an amount
+c back to its cents if it is that close.
+      if(iyr.ge.2013.and.(iyr.ge.2024.or.extnd(87).le.0d0)) then
+         w=f*lines(13:18)
+         where(abs(w-anint(100d0*w)/100d0).lt.1d-8)
+     &      w=anint(100d0*w)/100d0
+         balance=balance
+     &      -seline(iyr,f*c(209),f*v(85),w(1),w(2),w(3))/f
+     &      -seline(iyr,f*c(210),f*v(86),w(4),w(5),w(6))/f
+      endif
       fedlines=wdollar(balance,d)
      &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
       end

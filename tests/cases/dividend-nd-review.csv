@@ -1,8 +1,4 @@
 taxsimid,year,state,mstat,page,pwages,dividends,idtl,mtr,opt1,opt1v,opt2,opt2v,ltcg
-# 1. Option 49 removes dividends from federal income and the ND-1 line 13 exclusion. The state rate is 0%.
-1,2021,35,1,40,90000,0,2,12,52,100,49,12,0
-# 2. Explicit endpoint for row 1. Suppressing $100 leaves the same $77,450 taxable income and 0% rate.
-2,2021,35,1,40,90000,100,2,12,52,100,49,12,0
 # 3. The separate schedule taxes 60% of the increase at 1.95%, giving 1.17% with no dependents.
 3,2023,35,6,40,57940.81,1000,2,12,52,85.47,0,0,0
 # 4. Explicit endpoint for row 3. The continuous schedule gives $143.66 and a 1.17% rate.

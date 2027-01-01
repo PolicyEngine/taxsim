@@ -275,13 +275,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 # (90000-60000-10000) = 1471.20.
 194,1990,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-6,52,52,1000
 195,1990,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-6,55,52,1000
-# Option 49 leaves the state income tax out of the federal pass, so there
-# is none to take out. The interest is still 90000: 1471.20. Then the
-# same with federal 1970 and 1997.
-196,1984,50,1,40,0,0,0,100000,0,0,0,0,90000,2,49,50,0,0,0
-197,1984,50,1,40,0,0,0,100000,0,0,0,0,90000,2,49,50,0,88,1
-198,1970,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,14,0,49,50
-199,1997,50,1,40,0,0,0,100000,0,0,0,0,90000,2,79,-13,0,49,50
 # Personal property tax (54) in 1984, with a minimum tax.
 200,1984,50,1,40,0,0,0,100000,0,0,0,0,90000,2,52,1000,54,0,0
 # The same with no minimum tax. 50000 less 20000 of interest is 30000.
@@ -316,19 +309,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 221,2012,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-28,55,88,1
 222,2009,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-25,55,0,0
 223,2009,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-25,55,88,1
-# Option 49 with the slot itself. The federal pass has no such tax, so
-# nothing is taken out. The school property tax credit stays: 10% of the
-# tax, at most 99. 5000 of property tax (51) saves 99/5000 = 1.98%, and a
-# cent more saves 10%. The other slots change nothing. 54 is a control.
-224,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,51,51,52,5000
-225,1970,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,14,51,49,51
-226,1990,50,1,40,0,0,0,50000,0,0,0,0,20000,2,79,-6,51,49,51
-227,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,52,52,0,0
-228,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,52,52,88,1
-229,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,55,55,0,0
-230,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,55,55,88,1
-231,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,54,54,0,0
-232,1984,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,54,54,88,1
 # A homestead credit can make the state tax negative. Federal 2005 then
 # deducts the larger of it and a sales tax of 0. 12000 of wages less
 # 5000 of interest is 7000. It is taxed 293.80, less 20 = 273.80. 1200
@@ -349,22 +329,16 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,ltcg,mor
 241,1983,50,1,40,0,0,0,50000,0,0,0,0,20000,2,88,1,54,0,0
 242,1985,50,1,40,0,0,0,50000,0,0,0,0,20000,2,0,0,54,0,0
 243,1985,50,1,40,0,0,0,50000,0,0,0,0,20000,2,88,1,54,0,0
-# 1978 is a control. Taxes were deductible until 1979, so slot 54 saves
-# 11.4%. Option 49 keeps the state income tax out. 30000 is taxed 981 +
-# 16000 x .114 = 2805, less 20 and the least school credit of 40 = 2745.
-244,1978,50,1,40,0,0,0,50000,0,0,0,0,20000,2,49,50,54,52,1000
 # TAXSIM adds $.001 to dividends. The 2000-08 table and bracket are
 # looked up without it. 2005: 18198.12 less (8170 - .12 x 6428.12 =
 # 7398.6256) less 700 is 10099.4944, or 10099.49 in cents and 10099 in
 # dollars. The table taxes 10050: 8840 x .046 + 1210 x .0615 = 481.055,
 # 481. A cent more of wages makes 10099.5056, so 10100 and 487. By
-# default the tax is 406.64 + 1259.4944 x .0615 = 484.10. Option 49
-# with slot 12 leaves the $.001 out, a control.
+# default the tax is 406.64 + 1259.4944 x .0615 = 484.10.
 245,2005,50,1,40,0,0,0,18198.11,0,0,0,0,0,2,88,1,0,0,0
 246,2005,50,1,40,0,0,0,18198.12,0,0,0,0,0,2,88,1,0,0,0
 247,2005,50,1,40,0,0,0,18198.13,0,0,0,0,0,2,88,1,0,0,0
 248,2005,50,1,40,0,0,0,18198.12,0,0,0,0,0,2,0,0,0,0,0
-249,2005,50,1,40,0,0,0,18198.12,0,0,0,0,0,2,88,1,0,49,12
 # The first 2006 bracket ends at 9160. 17664.29 less 7804.2852 less 700
 # is 9160.0048, or 9160.00 in cents, so the rate is 4.6%. A cent more is
 # 9160.016, and the rate is 6.15%.

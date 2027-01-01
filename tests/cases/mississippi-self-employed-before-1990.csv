@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,swages,psemp,intrec,pui,proptax,mortgage,charcash,idtl,opt1,opt1v
+# 4-5: keep the earlier cross-year calculation with unemployment.
+# 4: (.05*(28290 + .5*.093*28010 - 6000 - 1580) - 150)/1.05 = 905.36.
+4,1981,25,1,40,0,0,0,0,28010,5600,280,590,990,0,2,79,2
+# 5: (.05*(28290 - 6000 - 1580) - 150)/1.05 = 843.33.
+5,1981,25,1,40,0,0,28010,0,0,5600,280,590,990,0,2,79,2
+# 6: without unemployment pay TAXSIM adds the interest itself:
+# (.05*(28010 + 5600 - 6000 - 1580) - 150)/1.05 = 1096.67.
+6,1981,25,1,40,0,0,0,0,28010,5600,0,590,990,0,2,79,2

@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,swages,childcare,idtl,opt1,opt1v,mortgage
+# Neb. Rev. Stat. 77-2715.07(2)(a). At 34000 the federal credit
+# before the tax limit is 6000 x 25% = 1500.0000.
+# 2024: (34000 - 21900) x 10% / 4 = 302.5000.
+# 664.0000 of exemptions leaves 23.0900, covered either way.
+# Only the refundable 10% of 5454.43 remains, or -545.4430.
+1,2024,28,1,35,3,4,6,8,34000,0,6000,2,0,0,0
+# 2025: (34000 - 23625) x 10% / 4 = 259.3750.
+2,2025,28,1,35,3,4,6,8,34000,0,6000,2,0,0,0
+# Option 57 cuts 1500 to 1125 once, giving 281.2500.
+3,2024,28,1,35,3,4,6,8,34000,0,6000,2,57,.25,0
+# Option 73 refunds all 1500, giving 375.0000.
+4,2024,28,1,35,3,4,6,8,34000,0,6000,2,73,1,0
+# Subsection (b): 6000 x 28% x 30% = 504.0000 at the limit.
+5,2024,28,1,35,3,4,6,8,29000,0,6000,2,0,0,0
+# One cent over: (29000.01 - 21900) x 10% / 4 = 177.5003.
+6,2024,28,1,35,3,4,6,8,29000.01,0,6000,2,0,0,0
+# Option 79: 1986 costs of 4800 x 20% give 960.0000, limited
+# to federal tax of 344.12. Nebraska takes 344.12 / 4 = 86.0300.
+7,1986,28,1,35,3,4,6,8,34000,0,6000,2,79,38,26000

@@ -72,8 +72,7 @@ property taxes excluded by the federal cap.
   dividend for the numerator and denominator at the current payment.
   The payment in slot 50 can still reflect the dividend from an earlier
   pass. For example, on [row 1051](../tests/cases/va-itemizer-ties.csv)
-  this moves the 2017 ratio below .0015. Clearing slot 12 before the
-  first pass on row 1052 restores the .002 result.
+  this moves the 2017 ratio below .0015.
   The 1991–94 worksheet precision is unverified, so the fraction remains
   continuous. The income tax exclusion cannot create a deduction.
   [IRC § 68(f)–(g), 2011 edition](https://www.govinfo.gov/content/pkg/USCODE-2011-title26/html/USCODE-2011-title26-subtitleA-chap1-subchapB-partI-sec68.htm)
@@ -112,10 +111,10 @@ cover one-cent and one-dollar wage changes across a rounding boundary.
 
 Under option 88 both worksheets round half up. Compare the reduction
 with the midpoint times the eligible base, in dollars. For example,
-on [row 1984](../tests/cases/va-itemizer-boundaries.csv), $787.71
-divided by $15,004 is exactly .0525. The adjustment uses .053 and
+$787.71 divided by $15,004 is exactly .0525. The adjustment uses .053 and
 the allowed amount is $5,004 − $787.71 + $530 = $4,746.29. The
-unrounded reduction still appears in the calculation. On 1985 the
+unrounded reduction still appears in the calculation. On
+[row 1985](../tests/cases/va-itemizer-boundaries.csv) the
 fraction $29.85 / $19,900.01 is just below .0015 and rounds to .001.
 
 ### Combined returns, age and filing

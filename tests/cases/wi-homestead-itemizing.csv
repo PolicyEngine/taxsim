@@ -12,5 +12,3 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,stcg,opt1,opt1v,idtl
 5,2000,50,1,40,17000,1200,0,0,27,1,2
 # 6. Grid 17220. The standard trial should keep $327.26 credit and $1,095 federal tax.
 6,2002,50,1,40,17000,1200,250,0,27,1,2
-# 7. With option 49 removing the loss, the 2003 credit should be $327.26.
-7,2003,50,1,40,17000,1200,250,-500,49,68,2

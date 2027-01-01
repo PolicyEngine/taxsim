@@ -43,6 +43,3 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,stcg,ltcg,proptax,charprop,idt
 34,1988,18,1,40,0,50000,0,-5000,10000,0,100,2,88,1
 # KRS 141.010(8). Option 79 selects Kentucky 1987. Deduct 1986 regular tax only: .06 * (50000 - 13076.53) - 220 = 1995.41.
 35,1986,18,1,40,0,200000,0,0,0,150000,0,2,79,1
-# Former IRC 1202. Omit the loss for .60 * 10000 = 6000, or omit the long-term gain for zero.
-36,1988,18,1,40,0,50000,0,-5000,10000,0,0,2,49,68
-37,1988,18,1,40,0,50000,0,-5000,10000,0,0,2,49,70

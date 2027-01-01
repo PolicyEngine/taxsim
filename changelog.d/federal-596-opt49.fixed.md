@@ -1,1 +1,1 @@
-Federal before 1987: option 49 on dividends also removes them from the dividend exclusion.
+Federal before 1987: a correction that only option 49 needed is gone with the option.

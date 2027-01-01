@@ -1,0 +1,1 @@
+Iowa 2009: Filers with both unemployment pay and Social Security could pay too much tax because federally excluded unemployment pay inflated the benefits counted for the low-income exemption and alternate tax.

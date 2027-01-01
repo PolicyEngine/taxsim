@@ -582,15 +582,16 @@ c A claimed filer has none (IRC 152(b)(1)).
       if(claimed) exemp=0d0
 
 c Compare whole cents, without the $.001 that the CLI adds to
-c dividends.
-      if(wcent(cleanfagi(d,c),d).le.
+c dividends. Keep unrounded federal AGI for the credit worksheets.
+      fagi=cleanfagi(d,c)
+      if(wcent(fagi,d).le.
      &   wcent(utexempt(d,c,law),d)) then
          statax=0.d0
          return
       endif
 c Use unrounded income without the CLI dividend for both tax
 c and the taxpayer credit.
-      taxinc = max(0.0d0,cleanfagi(d,c)-d(22))
+      taxinc = max(0.0d0,fagi-d(22))
       rt = rate(law)                                         
       statax = rt * taxinc                                                   
       taxbc=statax
@@ -611,7 +612,7 @@ c Retirement credit
          else                                                                 
             phase = 32000.d0/sep                                              
          endif                                                                
-         phsout = max(0.0d0,agi - phase)*.025                                 
+         phsout = max(0.0d0,fagi - phase)*.025
          retcrd = max(0.0d0,crdmax - phsout)
       endif
 
@@ -623,7 +624,7 @@ c Why does taxact not include this credit?
          aif=aif21(law)/aif21(2021)
 c Remove the dividend from worksheet income. The rest of the
 c change in AGI is the change in taxable Social Security.
-         x06 = cleanfagi(d,c)
+         x06 = fagi
          divmark = agimill(int(d(101)))/stflate(d)
          ss = c(79) + (x06-(agi-divmark))
          x07 = max(0d0,ss) * rate(law)
@@ -665,14 +666,14 @@ c TC-40 child credit worksheet: surviving spouses use 43000
 c in 2024 (8e) and 54000 in 2025 (8f).
             if(law.eq.2025.and.mstsurv(mst).eq.5) then
                exc=0d0
-               if(wcent(cleanfagi(d,c),d).gt.54000d0)
-     &            exc=cleanfagi(d,c)-54000d0
+               if(wcent(fagi,d).gt.54000d0)
+     &            exc=fagi-54000d0
             elseif(mst.eq.2) then
-               exc=max(0d0,agi-54000d0)
+               exc=max(0d0,fagi-54000d0)
             elseif(mst.eq.3.or.mst.eq.6) then
-               exc=max(0d0,agi-27000d0)
+               exc=max(0d0,fagi-27000d0)
             else
-               exc=max(0d0,agi-43000d0)
+               exc=max(0d0,fagi-43000d0)
             endif 
             ctc=max(0d0,1000*nkids-.1*exc)
          endif

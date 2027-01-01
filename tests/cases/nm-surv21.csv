@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,mortgage,idtl
+# PIT-1 line 10, step 7 and IRC 63(c)(2)(A). In each case mortgage
+# interest alone is below the floor and interest plus state tax exceeds
+# it. Tax before rebates = 768 + .049 * (200281.24 - floor - 24000).
+# Survivor, 25100 + 1350 = 26450. Tax 8109.7308.
+1,2021,32,5,65,0,1,19,200281.24,20222.56,2
+# Head of household, 18800 + 1700 = 20500. Tax 8401.2808.
+2,2021,32,1,65,0,1,10,200281.24,20222.56,2
+# Joint, 25100 + 2700 = 27800. Tax 8043.5808.
+3,2021,32,2,65,65,1,10,200281.24,20222.56,2
+# 2022 survivor, 25900 + 1400 = 27300. 8068.0808 - 1000 = 7068.0808.
+4,2022,32,5,65,0,1,19,200281.24,20222.56,2
+# Survivor under 65, floor 25100. Tax 8175.8808.
+5,2021,32,5,40,0,1,19,200281.24,20222.56,2

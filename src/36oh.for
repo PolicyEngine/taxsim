@@ -322,6 +322,7 @@ c exemption credit - nonrefundable
       if((law.ge.1983.and.law.le.2012).or.                                      
      &   (law.ge.2013.and.baseagi-exemp.lt.30000.0d0))
      &    excred = 20.*(d(7) + d(8))                                      
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) excred=0d0
       credit = credit+excred
       if(law.ge.1982.and.law.le.1995) then                                      
         do 20 i=1,8                                                             
@@ -618,6 +619,7 @@ c retirement income credit & senior citizen' credit
 c exemption credit - nonrefundable                                              
       excred = 0.                                                               
       if(agi-exemp.lt.30000.0d0) excred = 20.*(d(7) + d(8))                                      
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) excred=0d0
       credit = credit+excred
       dedy=0.                                                                   
       dedtx=0.

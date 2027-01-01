@@ -314,10 +314,14 @@ c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
         xitded=c(30)-d(50)
-        if(law.ge.1982.and.d(101).ge.2018) then
+        if(d(101).ge.2018) then
 c Keep property first within the federal cap before choosing.
+c Through 1981 only income tax comes out (1947 act, title III,
+c section 3(a)(3)); c(208) is a sales tax deducted in its place.
           proptx=d(51)+d(54)
-          xitded=c(30)-max(0d0,c(215)-proptx)
+          xitded=c(30)
+          if(c(208).eq.0d0.or.law.ge.1982)
+     &       xitded=c(30)-max(0d0,c(215)-proptx)
         endif
         if(law.le.1981) then
 c The 15% limit applies to the full eligible gift, including
@@ -568,6 +572,8 @@ c  Credit for Keep Child Care Affordable
          else
             chcrkca=0d0
          endif
+c DC Code 47-1806.15(c)(1) requires a federal dependent.
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) chcrkca=0d0
          chcr=min(taxbc,chcr)+chcrkca
       endif
                         
@@ -1207,6 +1213,7 @@ c  Credit for child care expenses and Keep Child Care Affordable
       else
          chcrkca=0d0
       endif
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) chcrkca=0d0
       chcr=min(taxbc,chcrreg)+chcrkca
 
       call dcschedh(d,c,law,hy,pcred)

@@ -727,7 +727,8 @@ c disability or survivor status.
       minage=55+max(0,1982-law)
       if(int(max(d(205),d(206))).le.minage.and.d(10).eq.0d0) then
          infants=count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
-         if(law.eq.1977.or.ndeplt(18,d).le.infants) then
+         if(law.eq.1977.or.ndeplt(18,d).le.infants.or.
+     &      (d(105).gt.0d0.and.d(101).ge.2005d0)) then
             pcred=0d0
             return
          endif

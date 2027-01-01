@@ -1116,7 +1116,7 @@ c 2022's exact amount is $602.50, and the form prints $603.
       dimension d(255),c(255)
       dimension tab(3,2,3,2024:last),cgthres(3,2024:last)
       dimension hirt(2,12),exact(2,6)
-      double precision mtseadj
+      double precision mtseadj,hhline(13),profits(6)
       dimension xmp(2024:last)
       double precision, save :: hyup24=0d0
       common/mtrstep/fdiff,mtr
@@ -1241,11 +1241,26 @@ c Leave out TAXSIM's $.001 dividend.
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
-c Round once for all credit percentage bands. Keep the household
-c income reduction table in cents unless option 88 is set.
-      hylimit=hyc
-      if(iyr.ge.1990) hylimit=hylimit+mtseadj(d,c,iyr)
-      hylimit=wdollar(hylimit,d)
+c Schedule 2EC adds whole-dollar lines. As in hhmont, exclude
+c losses before combining spouses, gains and Schedule E income.
+c Use gross Social Security. Take the SE adjustment off business
+c income before rounding since it has no separate line.
+      call cprofits(d,profits)
+      scale=stflate(d)
+      hhline(1)=max(0d0,d(11)-min(0d0,d(85))-min(0d0,d(86)))
+      hhline(2)=d(12)
+      if(.not.ispuf) hhline(2)=hhline(2)-.001d0/scale
+      hhline(2)=max(0d0,hhline(2))
+      hhline(3:8)=max(0d0,d([14,19,20,23,41,82]))
+      hhline(9)=d(91)
+      hhline(10)=max(0d0,d(21))
+      hhline(11)=max(0d0,d(68))+max(0d0,d(70))
+      hhline(12)=max(0d0,d(79))+max(0d0,d(213))
+      hhline(13)=sum(max(0d0,profits))/scale-hyadj
+      if(iyr.ge.1990) hhline(13)=hhline(13)+mtseadj(d,c,iyr)
+c In projections add nominal dollars before scaling back once.
+      hylimit=sum([(anint(rndup(hhline(k)*scale)),k=1,13)])/scale
+c Keep the income reduction table in cents unless option 88 is set.
       hyform=wcent(hyc,d)
       if(int(extnd(88)).gt.0) hyform=hylimit
       pcred=0d0

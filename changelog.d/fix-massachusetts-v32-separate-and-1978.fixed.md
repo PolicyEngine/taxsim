@@ -1,0 +1,1 @@
+Massachusetts now reports 1978 state income in `v32` before deductions and exemptions, including dividends, interest and net gains after allowable losses. Tax, credits and marginal rates are unchanged.

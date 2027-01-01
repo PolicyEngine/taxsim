@@ -1,0 +1,1 @@
+Kansas 2021–25: with option 88, homeowners who need no income tax return now round wages, other taxable income and pensions on separate lines for the homestead and senior refunds. Rounding their sum could raise or lower the refund. Negative nonprop no longer reduces these households' income.

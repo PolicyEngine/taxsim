@@ -37,7 +37,7 @@
       dimension alt1(7),alt2(7),rat(1985:2022)                                  
       dimension d(255),c(255),stnd(1977:2022,3)                         
      &,exy(1977:2022,2),ssbp(2007:2013),pen(1995:2022)                          
-      dimension aif92(1992:2012),aif13(2013:2022),exyr(1998:2022)               
+      dimension exyr(1998:2022)
       dimension dedbf(2019:2022)
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
@@ -47,13 +47,6 @@
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0,1.067d0,               
-     & 3*1.0d0,1.d0 /                                                                
-      data aif92/                                                               
-     &       1.0525d0, 1.0845d0, 1.118d0,  1.147d0 , 1.1795d0,                  
-     &       1.212d0 , 1.2450d0, 1.266d0,  1.2895d0, 1.3295d0,                  
-     &       1.373d0 , 1.3950d0, 1.427d0,  1.4595d0, 1.5050d0,                  
-     &       1.564d0 , 1.5995d0, 1.668d0,2*1.6955d0, 1.7365d0/                  
       data ssbp /   2*.68d0,  .57d0,   .55d0, .67d0, .77d0, .89d0/              
       data pen /    3*3000.0d0,3*5000.0d0,21*6000.0d0,6000.d0/                          
       data alt1 /   26000.0d0,  35000.0d0,  17500.0d0,2*26000.0d0,              
@@ -135,12 +128,8 @@ c indexing is contingent on a general fund surplus.
       nkid=int(d(8))                                                         
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       nfile = int(filing(mst,1.,2.,3.,2.))                                      
-      phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
 c IA 104 uses the joint itemized limit for a surviving spouse.
       mlimit=mstsurv(mst)
-      if(law.ge.2013.and.law.le.2017)
-     & phas92 = aif13(law)*250000*filing(mlimit,1.,1.2,1.1,.6)
       if(law.eq.2018)
      & phas92=filing(mlimit,266700.,320000.,293350.,160000.)
 c Iowa Code 422.7 starts from federal AGI. Keep the IRC 164(f)
@@ -156,8 +145,8 @@ c Iowa doesn't tax Social Security benefits in the same manner as IRS
       if(sep.eq.1) pha = 25000.                                                 
       if(mst.eq.2) pha = 32000.                                                 
       agi = agi - c(79)
-c 2014+ Iowa will fully exempt ssb                                              
-      if(law.le.2013.and.d(91).gt.0.d0) then                                 
+c IRC 86 first taxed benefits in 1984. Iowa exempted all in 2014.
+      if(law.ge.1984.and.law.le.2013.and.d(91).gt.0.d0) then
          exc = max(0.0d0,agi)                                                   
          ssb = min(.5* max(0.0d0,.5*d(91)+exc-pha),.5*d(91))              
 c 2007-2013 -- Social Security Phase-out                                        
@@ -213,29 +202,47 @@ c nonrefundable credits c(58) reduce the deduction.
       endif
           
 c Standard Deduction                                                            
-      if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                 
-        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,2))                          
-      else                                                                      
-        stded = twn(stnd(law,1)*agi,0.0d0,stnd(law,3))                          
+      stdlim=stnd(law,2)
+      stdbase=agi
+c Iowa Code 422.9(1). Keep the old treatment of heads and
+c surviving spouses until their 1977-78 limit is known.
+      if(law.le.1986.and.(law.ge.1979.or.mst.eq.1.or.
+     &   mst.eq.2.or.sep.eq.2)) then
+         if(law.le.1978) stdlim=500d0
+c In 1981 Iowa already replaced the dividend line above.
+         stdmill=c(2)-cleanfagi(d,c)
+         if(law.eq.1981) stdmill=0d0
+         after=max(0d0,agi-stdmill-fedded)
+         stdbase=wcent(after,d)
+         if(int(extnd(88)).eq.1) stdbase=wdollar(after,d)
       endif
+      cap=stnd(law,3)
+      if(mst.eq.1) cap=stnd(law,2)
+      if(sep.eq.2) cap=stdlim
+      stded=twn(stnd(law,1)*stdbase,0d0,cap)
 c charitable contribution deduction for non-itemizers                           
       if(law.ge.1984.and.law.le.1986) then                                      
         stded = stded+twn(.25*(d(58)+d(59)+d(60)),0.0d0,75.0d0)        
       endif
 c Itemized Deduct                                                               
-      xitded=max(0.0d0,c(30)-d(50))
+      sit=d(50)
+      feditems=c(30)
       cut=0d0
-c Form 41-104 applies when federal AGI is over the limit.
-      if(c(2).gt.phas92.and.(law.ge.1991.and.law.le.2017).and.
-     & c(26).gt.0.) then                                                   
-       cut=c(34)
-c Iowa rule 701-41.11. Allocate the federal reduction to
-c income tax after removing protected Schedule A deductions.
-       protect=c(20)+c(236)+max(0d0,d(61)-.1d0*agi)
-       xlin3=c(24)-protect
-       xlin5=c(30)-protect
-       if(xlin5.gt.0)xitded = max(0.d0,c(24)-d(50)*xlin3/xlin5)         
-      endif                                                                     
+c Rule 701-41.11 requires Schedule A even on a federal standard
+c return. Use the federal year and test AGI without the dividend.
+c Slot 35 excludes medical expenses and other protected items.
+      if(in(law,1991,2017).and.c(34).gt.0d0) then
+         baseagi=cleanfagi(d,c)
+         call peaselimit(int(d(101)),mlimit,baseagi,c(35),cut,cap)
+         feditems=feditems-cut
+         sit=sit*(1d0-cut/c(35))
+      endif
+c Cap Schedule A after the reduction, including a zero cut.
+c Iowa compares both choices from 1992. Keep the 1991 election.
+      if(extnd(61).gt.0d0.and.(in(law,1992,2017).or.
+     &   (law.eq.1991.and.c(34).gt.0d0.and.c(26).gt.0d0)))
+     &   feditems=min(feditems,extnd(61))
+      xitded=max(0d0,feditems-sit)
       if(law.le.1985)xitded = xitded+min(.05*d(65),100.*d(7))             
       if(law.le.2017.and.c(235).gt.0d0)
      &   xitded=max(0d0,xitded-c(235))
@@ -322,6 +329,8 @@ c In 2009 the add-back belongs to the recipient too.
             call uiowned(d,c,v)
          endif
          cc=c
+c With option 79, keep later federal benefits out of both shares.
+         if(law.lt.1984) cc(79)=0d0
          if(law.ge.2018) then
 c Iowa's income leaves out Social Security, part of a pension and the
 c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them
@@ -367,8 +376,25 @@ c weight, keep the existing residual in the second column.
          endif
          ptdedw=ptded-ptdedh
          if(agiw.gt.0) then
-            stdedh=twn(stnd(law,1)*agi,0.0d0,stnd(law,2))
-            stdedw = stdedh 
+            feddh = fedded*agih/agi
+            feddw = fedded - feddh
+            if(law.le.1986) then
+c Splitagi divides unassigned income equally.
+               ah=max(0d0,agih-.5d0*stdmill-feddh)
+               aw=max(0d0,agiw-.5d0*stdmill-feddw)
+               if(int(extnd(88)).eq.1) then
+                  ah=wdollar(ah,d)
+                  aw=wdollar(aw,d)
+               else
+                  ah=wcent(ah,d)
+                  aw=wcent(aw,d)
+               endif
+               stdedh=min(stdlim,stnd(law,1)*ah)
+               stdedw=min(stdlim,stnd(law,1)*aw)
+            else
+               stdedh=twn(stnd(law,1)*agi,0d0,stdlim)
+               stdedw=stdedh
+            endif
             if(law.lt.2018) then
                xitdh = xitded*agih/agi
                xitdw = xitded-xitdh
@@ -383,8 +409,6 @@ c spouses use the same method.
                dedh = stdedh
                dedw = stdedw
             endif
-            feddh = fedded*agih/agi
-            feddw = fedded - feddh
             taxinh = max(0.0d0,agih-dedh-feddh-ptdedh)
             taxinw = max(0.0d0,agiw-dedw-feddw-ptdedw)
          else 
@@ -500,7 +524,7 @@ c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
          addprf=d(51)+c(97)+d(81)
-c A federal standard trial has c(34) but no reduction here.
+c Reverse the worksheet cut only for Iowa itemizers.
          if(xitded.gt.stded) addprf=addprf-cut
          addprf = addprf+c(20)
          alminy = taxinc+addprf
@@ -805,6 +829,7 @@ c law taxed a share of the couple's total.
       end
 
       subroutine iatax23(d,c,statax,law)
+c Section 422.12 follows federal dependent eligibility.
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
@@ -846,7 +871,9 @@ c Child and Dependent Care parameters from TaxBook
 
 c IA 1040 step 3 allows the $40 credit to dependent filers.
 c https://www.legis.iowa.gov/docs/code/2024/422.12.pdf
-      exemp=xmp(1,law)*(max(1d0,d(7))+d(8))+xmp(2,law)*d(9)
+      deps=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
+      exemp=xmp(1,law)*(max(1d0,d(7))+deps)+xmp(2,law)*d(9)
       if(mstsurv(m).eq.4) exemp=exemp+xmp(1,law)
 
 c Step 4 Iowa Taxable Income

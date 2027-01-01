@@ -9,6 +9,51 @@
       return
       end
 
+c Vermont IN-111 line 8, Tax Rate Schedules X, Y-1, Y-2 and Z.
+c Each pair gives the lower limit and the printed base tax.
+      subroutine vtrates(d,c,law,mst,taxinc,tax,rt)
+      implicit none
+      integer law,mst,col,i
+      double precision d(255),c(255),taxinc,tax,rt,filing
+      double precision sched(2,5,4,2021:2022),rate(5)
+      double precision x,limit,wcent,wdollar,cleanfagi,rndup
+      double precision dummy(13),extnd(0:100)
+      common /psubr/ dummy,extnd
+      logical form
+      data rate/.0335d0,.066d0,.066d0,.076d0,.0875d0/
+      data sched/
+     & 0,0,40950,1372,75000,3619, 99200,5216,206950,13405,
+     & 0,0,68400,2291,75000,2727,165350,8690,251950,15272,
+     & 0,0,34200,1146,75000,3839, 82675,4345,125975, 7636,
+     & 0,0,54850,1837,75000,3167,141700,7570,229450,14239,
+     & 0,0,42150,1412,75000,3580,102200,5375,213150,13808,
+     & 0,0,70450,2360,75000,2660,170300,8950,259500,15729,
+     & 0,0,35225,1180,75000,3805, 85150,4475,129750, 7865,
+     & 0,0,56500,1893,75000,3114,145950,7796,236350,14667/
+
+      col=int(filing(mst,1.,2.,4.,3.))
+      form=int(extnd(88)).eq.1
+      x=max(0d0,taxinc+(cleanfagi(d,c)-c(2)))
+      if(form) then
+         x=wdollar(x,d)
+c Below $75,000 the tax tables use $100 band midpoints,
+c except that the first band owes zero.
+         if(x.lt.75000d0) x=100*int(x/100)+50
+         if(x.eq.50) x=0
+         limit=x
+      else
+         limit=wcent(x,d)
+      endif
+c "Over" excludes equality except where the tables end.
+      do i=5,2,-1
+         if(limit.gt.sched(1,i,col,law)) exit
+         if(i.eq.3.and.limit.eq.75000d0) exit
+      enddo
+      rt=rate(i)
+      tax=sched(2,i,col,law)+rt*(x-sched(1,i,col,law))
+      if(form) tax=anint(rndup(tax))
+      end
+
 c Form IN-111 lines 4-6 also set the IN-112 medical threshold.
       subroutine vtdeductions(d,c,law,agi,exemp,stded)
       implicit none
@@ -64,7 +109,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
      &,tab18s(2,4), tab18h(2,4),tab18m(2,4)                                     
      &,erate(1988:last),ssbx(3,2018:last)
       dimension aif10(2010:2017)                                                
-      dimension tab06(2,3),aif18(2018:2022)
+      dimension tab06(2,3),aif18(2018:2020)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -76,7 +121,7 @@ c 2024 estimates for ntab, erate, tab23[sjh], ssbx.
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      data aif18/1.0d0,1.024d0,1.043d0,1.058d0,1.0906/                                
+      data aif18/1.0d0,1.024d0,1.043d0/
 c erate from "earned income tax credit" on schedult in-112
       data erate/.23d0,.25d0,4*.28d0,6*.25d0,18*.32d0,4*.36d0,3*.38d0,
      3 las*.38d0/                        
@@ -336,7 +381,9 @@ c The worksheet rounds the exempt share from whole-dollar AGI.
           call look(tab10m,taxy,5,n,statx,aif10(law),0.0d0,rt,d)             
           statax = statx/sep                                                    
         endif                                                                   
-      else if(in(law,2018,2022)) then                                                 
+      else if(law.eq.2021) then
+         call vtrates(d,c,law,mst,taxinc,statax,rt)
+      else if(in(law,2018,2020)) then
         if(mst.eq.1) then                                                       
           call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
         else if(mst.eq.4.or.mst.eq.7) then                                      
@@ -673,8 +720,6 @@ c only for Child care credit comparasing to have the amount in /calc/
       parameter(last=2025)
       logical in
       dimension d(255),c(255)              
-      dimension tab18s(2,4), tab18h(2,4),tab18m(2,4)
-      dimension aif18(2022:2022)
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
@@ -692,19 +737,11 @@ c Retirement Income Exemption Worksheet page 16 in 202 instructions
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/vt46/ ratio,bhb,ssbded,
      & x4,x8,x9,x10,x11,x12,x15,x18,x19,x20,x21,cgded,agi,taxinc
-      data aif18/1.0906/                                
 
 c Social Security Exemption Worksheet phaseoutstarts (m/s)/phaseoutrange                                             
 c https://tax.vermont.gov/individuals/income-tax-returns/social-security-exemption
 c "social security exemption worksheet"  form IN111 instructions
 c This is confusing 
-
-      data tab18s/ 38700.d0, 3.35d0, 93700.d0,6.6d0 ,195450.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18m/ 64600.d0, 3.35d0,156150.d0,6.6d0 ,237950.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
-      data tab18h/ 51850.d0, 3.35d0,133850.d0,6.6d0 ,216700.d0, 7.6d0,          
-     &            1.e20 ,8.75d0/                                                
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
@@ -776,15 +813,7 @@ c The worksheet rounds the exempt share from whole-dollar AGI.
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
-         if(mst.eq.1) then                                                       
-            call look(tab18s,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
-         else if(mst.eq.4.or.mst.eq.7) then                                      
-            call look(tab18h,taxinc,4,n,statax,aif18(law),0.0d0,rt,d)          
-         else                                                                    
-            taxy = taxinc*sep                                                     
-            call look(tab18m,taxy,4,n,statx,aif18(law),0.0d0,rt,d)             
-            statax = statx/sep                                                    
-         endif                                                                   
+         call vtrates(d,c,law,mst,taxinc,statax,rt)
       elseif(law.eq.2023) then
         if(mst.eq.1) then 
            call tminus(tab23s(1,1),4,taxinc,statax,rt)

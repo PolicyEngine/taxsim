@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,transfers,opt1,opt1v
+# Below the filing limit, compare itemizing with claiming 538-S alone.
+# Assume the family received the current federal EIC and no Oklahoma EIC.
+# 2024 line 9: 7.65% x $4,000 = $306. Line 14: $4,000 + $15,694
+# + $306 = $20,000. Line 15: 1 x $40 = $40.0000. Filing adds $15.30
+# (5% x $306) to income and loses relief. Claim $40 alone.
+1,2024,37,1,35,0,0,0,4000,15694,51,2
+# 2025 line 9: 40% x $4,000 = $1,600. Line 14: $4,000 + $44,400
+# + $1,600 = $50,000. Line 15: 3 x $40 = $120.0000. Filing adds $80
+# (5% x $1,600) and loses relief. Claim $120 alone. In both rows
+# another cent of wages loses relief even on 538-S alone.
+2,2025,37,1,35,2,8,10,4000,44400,51,2

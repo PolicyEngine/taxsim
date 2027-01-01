@@ -59,11 +59,14 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pprofinc,sprof
 # Both spouses pay SE tax. Split 22680 in ratio 4:30 for 1027.41.
 227,1989,26,2,40,40,0,0,4000,30000,0,0,0,0,0,2,0,0
 # IA 1977 and 1978: 34000 - 7427 federal - 1000 joint =
-# 25573. Neither column adds SE tax. Same 1381.18 as wages.
+# 25573. Neither column adds SE tax. Separate deductions of 500
+# and 312.624 give 1435.2088 + 39.8743 - 30 = 1445.08.
 300,1977,16,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
 301,1978,16,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
 # IA 1986: after the 400 adjustment, 29800 + 3800 = 33600.
 # Joint deduction 3000 and federal tax 4962.20, leaving 25637.80.
+# Separate deductions of 1200 and 485.82 give
+# 1533.4201 + 37.3444 - 40 = 1530.76.
 309,1986,16,2,40,40,0,4000,30000,0,0,0,0,0,0,2,0,0
 # MO: SE tax starts at 400 but the column still owns all 400.
 # At the limit 11120 x 400/20400 = 218.04. Tax totals 432.39.

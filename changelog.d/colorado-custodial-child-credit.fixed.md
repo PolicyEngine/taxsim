@@ -1,0 +1,1 @@
+Colorado 2024–25: Filers claimed as dependents no longer receive the regular child tax credit or the family affordability credit for children they cannot claim. This raises their state tax or reduces their refund.

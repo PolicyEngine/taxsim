@@ -451,7 +451,8 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      exemp=(d(8)*xmpd(law))+(d(9)*xmpo(law))+txp+edxmp+blind             
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
+      exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
 c Income part MA Form 1                                                         
 c  calculate B INCOME; taxed at approximately 5%                                
@@ -472,7 +473,7 @@ c unemployment pay, as in the same years without it.
         binc=b1inc+b2inc
       else
 c Its own rule for 2020 and 2021 is below.
-        if(in(law,1999,2019)) ui=d(82)
+        if(in(law,1996,2019)) ui=d(82)
         binc=b1inc+b2inc+schede+ui
         if(in(law,2020,2021).and.d(82).gt.0) then         
 c MA St. 2021 c. 9: up to $10,200 per recipient at or below
@@ -481,7 +482,8 @@ c The worksheet for 2021 has the limits of 2020 too ($25,520 for
 c one person): 2021 Form 1 instructions, Schedule Y, line 9c.
            nsize = 1                                                            
            if(mst.eq.2) nsize = 2                                               
-           nsize = nsize + int(d(8))                                         
+           if(d(105).le.0d0.or.d(101).lt.2005d0)
+     &        nsize=nsize+int(d(8))
            ulevel = 2*povertf(2020,nsize-1)
            hyun = c(2)+d(91)-c(79)+d(82)-c(78)
 c Omit the artificial dividend. Compare income in whole cents, or
@@ -522,6 +524,7 @@ c With option 79 the tax withheld is the federal year's.
       ch1 = 0.d0                                                                
 c Form 1 line 13. Line 12 is an alternative, with its own ages.
       ndep = nmadep(d,law)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ndep=0
       if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
@@ -532,6 +535,7 @@ c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
 c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
       ncare = ndepcare(d)
       if(agevars.and.law.le.1997) ncare = ndeplt(15,d)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ncare=0
       if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
 c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           if(law.le.1982) then
@@ -961,7 +965,7 @@ c can receive credits: No Tax Status or Limited Income Credit
 
 c Massachusetts AGI
       bankadd=min(d(14),bnkintded)
-      if(law.le.1995.and.law.ne.1978) then
+      if(law.le.1995) then
 c Both parts before deductions and exemptions, for every filing
 c status (1983 c. 233 s. 21, 1985 c. 593 s. 4). Part A is less up to
 c $1,000 of net capital loss (1973 c. 723 s. 2, 1986 c. 488 s. 27).
@@ -972,18 +976,17 @@ c Through 1988 binc has already lost deductions and exemptions.
 c The three parts after losses (1994 c. 195 s. 18). The order of the
 c losses doesn't change their sum.
         agi=max(0d0,binc)+max(0d0,divint+d(68)+gain)
-      else if(law.ge.1999) then
+      else
 c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
 c B and D after losses but before excess exemptions.
         agi = rndhi(max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19)
-      else
-c Keep the reported 1978 amount apart from the income test.
-        agi = max(0d0,binc)+binc1+max(0d0,d(68)+d(70))+bankadd
       endif
 c no tax status determination and sales tax credit                              
       agi = max(0.d0,agi)        
-      if(law.lt.1984) scred=(8.*d(7))+(4.*d(8))
+c Keep the old credit for separate filers and 1981-83.
+      if(law.lt.1984.and.(law.gt.1980.or.s.eq.0))
+     &   scred=8d0*d(7)+4d0*d(8)
 c Letter Rulings 81-3 and 81-5 give limits of 3000 and 5000.
       if(s.ne.0) then
 c Compare whole cents, without TAXSIM's .001 dividend, so income
@@ -1041,6 +1044,16 @@ c part's own exemption. One part's loss can't reduce another's.
          surt04=.04*excess
       endif
       statax=max(0.0d0,pretax-credit+surt04)
+c ACIR 1976-77 Table 111 and 1979-80 Table 82. Carry the 1976
+c limit forward on income before exemptions. Refund any excess.
+      if(law.le.1980.and.s.ne.0) then
+         if(testagi.le.5000d0) then
+c A filer claimed as a dependent has no personal exemption.
+            scred=4d0*max(1d0,d(7))+8d0*d(8)
+            statax=statax-scred
+            credit=credit+scred
+         endif
+      endif
 c 1997-2000 State Earned Income Credit 10% of federal                          
 c 2001-2015 State Earned Income Credit 15% of federal                           
 c 2016+ State Earned Income Credit 23% of federal                               
@@ -1057,6 +1070,7 @@ c 2021 dependent care and household dependent credits (TIR 22-5).
       if(law.ge.2021.and.sep.eq.1) then
 c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
         num=min(2,ndeplt(13,d))
+        if(d(105).gt.0d0.and.d(101).ge.2005d0) num=0
         chcr=min(macare(d,c,law),num*ctca(law))
 c Form 1 lines 45 and 46 are alternatives.
         ctc=ndep*180
@@ -1255,7 +1269,8 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      exemp=(d(8)*xmpd(law))+(d(9)*xmpo(law))+txp+edxmp+blind             
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
+      exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
       if(d(68).gt.0.d0) then 
          ainc = d(68)
@@ -1657,7 +1672,7 @@ c 2016+ State Earned Income Credit 23% of federal
       credit=credit+earncr
       chcr=0d0
       numctc=nmadep(d,law)
-      if(sep.eq.2) then
+      if(sep.eq.2.or.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
          ctc=0d0
       elseif(in(law,2021,2022)) then
 c Age 65 alone does not qualify for the line 45 care credit.

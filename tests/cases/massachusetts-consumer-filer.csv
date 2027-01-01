@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,pwages,idtl,opt1,opt1v
+# A dependent still files a return. Below 3000, 0 - 4 = -4.
+1,1977,22,8,19,0,2000,2,0,0
+# At 5000, (5000 - 306.50 - 2000) x .05375 - 4 = 140.78.
+# One cent above, no credit. Tax rounds to 144.78.
+2,1980,22,8,19,0,5000,2,88,1
+3,1980,22,8,19,0,5000.01,2,88,1
+# One child adds 700 to exemptions and 8 to the credit.
+# 1393.50 x .05375 - 12 = 62.90 (including 600 care deduction).
+4,1980,22,8,19,1,5000,2,0,0

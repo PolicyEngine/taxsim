@@ -21,7 +21,8 @@ c entry below zero as well.
 c Replace the AGI deduction only for choosing a band.
 c Schedule SE lines 4a, 9-13 are in nominal cents for each spouse.
 c sstax saves net earnings before the $400 test in c(219:220).
-c Option 87 gives the tax through federal 2023: keep its half.
+c Through federal 2023 option 87 replaces the deduction of federal
+c income, but not in 2011 and 2012. Keep the replaced one.
       double precision function mtseadj(d,c,iyr)
       implicit none
       integer iyr,k
@@ -32,9 +33,9 @@ c Option 87 gives the tax through federal 2023: keep its half.
       common/himaxc/himax(1960:2026)
       common /psubr/ dummy(13),extnd(0:100)
       mtseadj=0d0
-      if(extnd(87).gt.0d0.and.iyr.le.2023) return
-      scale=100d0*stflate(d)
       holiday=iyr.eq.2011.or.iyr.eq.2012
+      if(extnd(87).gt.0d0.and.iyr.le.2023.and..not.holiday) return
+      scale=100d0*stflate(d)
       mtseadj=.5d0*c(175)
       if(holiday) mtseadj=c(214)
       ded=0d0

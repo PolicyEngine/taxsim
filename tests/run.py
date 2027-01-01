@@ -1579,8 +1579,8 @@ def check_get_children(exe):
     for state, extra in cases:
         fields = base.format(state) + extra
         names, values = zip(*(field.split("=") for field in fields.split("&")))
-        csv = f"{','.join(names)},idtl\n{','.join(values)},5\n"
-        expected = run(exe, csv)
+        batch = f"{','.join(names)},idtl\n{','.join(values)},5\n"
+        expected = run(exe, batch)
         actual = run(exe, fields + "&idtl=5\n")
         validate_report(expected, 1, 2024, state)
         validate_report(actual, 1, 2024, state)
@@ -1590,17 +1590,21 @@ def check_get_children(exe):
     young = base.format(0).replace("2024", "2021") + "&depx=2&pwages=60000&age1=2&age2=18"
     if run(exe, young + "&dep6=1&dep13=1&dep17=1&dep18=2&idtl=5\n") != run(exe, young + "&idtl=5\n"):
         raise ValueError("Counts change a web request that gives ages")
-    # Ages of only some dependents beside counts don't change the tax.
-    for state, extra in ((33, "&dep6=1&dep13=2&age1=5"), (0, "&dep18=1&age1=17"),
-                         (0, "&dep13=1&age1=16&childcare=3000")):
+    # Counts include the known ages. Keep care expenses for the child of 10.
+    for state, extra, ages in (
+        (33, "&dep6=1&dep13=2&age1=5", "&age1=5&age2=10"),
+        (0, "&dep18=1&age1=17", "&age1=17&age2=19"),
+        (0, "&dep13=1&age1=16&childcare=3000", "&age1=16&age2=10&childcare=3000"),
+    ):
         pair = base.format(state) + "&depx=2&pwages=60000"
         mixed, plain = (run(exe, f"{pair}{field}&idtl=5\n").split("Basic Output:")[1]
-                        for field in (extra, ""))
+                        for field in (extra, ages))
         if mixed != plain:
-            raise ValueError(f"A web request with {extra} isn't read as one without")
+            raise ValueError(f"A web request with {extra} differs from {ages}")
     # A child of 10 beside dep13=1 and dep17=2, and one of 17 beside dep18=1.
+    # In 2024 neither is under 17. Tax is 4241 less two $500 other credits.
     for year, extra, tax in ((2021, "&age1=10&dep13=1&dep17=2&dep18=2", "-5540.00"),
-                             (2024, "&age1=17&dep18=1", "241.00")):
+                             (2024, "&age1=17&dep18=1", "3241.00")):
         pair = base.format(0).replace("2024", str(year)) + "&depx=2&pwages=60000"
         report = run(exe, pair + extra + "&idtl=5\n")
         if not re.search(rf"Federal IIT Liability:?\s+{tax}\s", report):
@@ -1631,6 +1635,36 @@ def check_get_children(exe):
     short = run(exe, base.format(0) + "&depx=0&pwages=60000&idtl=2\n")
     if len([line for line in short.splitlines() if line.strip().startswith("1.")]) != 1:
         raise ValueError("A web request with idtl 2 must print one return")
+
+    # Arizona gives $100 below age 17 and $25 otherwise. Federal law
+    # includes age 17 in 2021. Compare the entire return, including care.
+    family = base.format(3).replace("2024", "2021") + "&pwages=60000"
+    for age in (12, 13, 15, 16, 17, 18):
+        pair = f"{family}&depx=2&age1={age}"
+        mixed = run(exe, pair + "&dep13=1&idtl=2\n")
+        other = 16 if age < 13 else 10
+        if mixed != run(exe, f"{pair}&age2={other}&idtl=2\n"):
+            raise ValueError(f"Wrong Arizona return for age {age} and dep13=1")
+        row = next(csv.DictReader(mixed.splitlines()))
+        if number(row["sctc"]) != (200 if age < 17 else 125):
+            raise ValueError(f"Wrong Arizona dependent credit for age {age}")
+    three = family + "&depx=3&age1=17&age3=12&childcare=3000"
+    counts = "&dep6=1&dep13=2&dep17=3&dep18=3"
+    if run(exe, three + counts + "&idtl=2\n") != run(exe, three + "&age2=5&idtl=2\n"):
+        raise ValueError("The two known ages leave one child under six")
+    for column in ("dep6", "dep13", "dep17", "dep18"):
+        bad = run(exe, f"{three}&{column}=4&idtl=2\n", rejection=True)
+        if f"{column} exceeds depx" not in bad:
+            raise ValueError(f"Missing error for {column} above depx")
+    bad = run(exe, three + "&dep13=3&idtl=2\n", rejection=True)
+    if "Ages and counts exceed depx" not in bad:
+        raise ValueError("Three under 13 and a 17-year-old cannot fit in three slots")
+    # An explicit zero for dep17 leaves the youngest nonqualifying age.
+    for year, other in ((2021, 18), (2024, 17)):
+        pair = family.replace("2021", str(year)) + "&depx=2&age1=20"
+        mixed = run(exe, pair + "&dep17=0&dep18=1&idtl=2\n")
+        if mixed != run(exe, f"{pair}&age2={other}&idtl=2\n"):
+            raise ValueError(f"Wrong upper age band in {year}")
 
 
 def check_removed_option(exe):

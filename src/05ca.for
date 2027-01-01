@@ -803,7 +803,11 @@ c net self-employment in 2017.
       earned=max(0d0,earned)
 c Compare the inclusive investment limit in cents so the .001
 c CSV dividend cannot move a filer past the limit.
-      disqy=max(0d0,c(6))+c(4)+d(14)
+c Federal 1981 combines interest and dividends after exclusion.
+c FTB 3514 needs both in full, without the CSV dividend marker.
+      div=c(4)
+      if(int(d(101)).eq.1981) div=d(12)-eicdiv()
+      disqy=max(0d0,c(6))+div+d(14)
      &     +sum(max(0d0,d(73:79)))+max(0d0,d(19))
       disqy=dnint(100d0*disqy)/100d0
       end
@@ -903,10 +907,14 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       endif
       earned=max(0d0,earned)
       if(.not.caeicfiler(d,c,law)) return
-      disqy =  max(0.0d0,c(6))+c(4)+d(14)+
+      if(int(d(101)).eq.1981) then
+         call caeicbase(d,c,law,earned,disqy)
+      else
+         disqy =  max(0.0d0,c(6))+c(4)+d(14)+
      &    max(0.0d0,d(73))+max(0.0d0,d(74))+max(0.0d0,d(75))+
      &    max(0.0d0,d(76))+max(0.0d0,d(77))+max(0.0d0,d(78))+
      &    max(0.0d0,d(79))+max(0.0d0,d(19))
+      endif
       if(disqy.gt.dylim(law)) return
       posagi=max(0.d0,c(2))
       if(c(6).lt.0.d0) posagi=posagi-c(6)

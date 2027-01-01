@@ -1,0 +1,1 @@
+California 2015–2025 with federal 1981 (option 79): counting interest twice could deny the earned income and young child credits, while excluding dividends could grant them above the investment income limit.

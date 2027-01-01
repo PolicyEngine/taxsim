@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,pwages,mortgage,opt1,opt1v,idtl,charcash
+# Idaho Code 63-3022 permits the larger deduction on the state return.
+# Rows 1, 3 and 4: .058*(100000-35000-8978)+10-240 = 3019.2800.
+1,2023,13,2,40,40,100000,35000,51,1,2,0
+# 1989: (30000-6200-4000)/2 = 9900 per half.
+# 2*(412.50+.078*(9900-7500))+10-30 = 1179.4000.
+2,1989,13,2,40,40,30000,6200,51,1,2,0
+3,2023,13,2,40,40,100000,35000,0,0,2,0
+4,2023,13,2,40,40,100000,35000,51,2,2,0
+# 1987: 2*(1387.50+.082*((65000-3800)/2-20000))+10-30 = 4493.4000.
+5,1987,13,2,40,40,100000,35000,51,1,2,0
+# Above the phase-out line of 100000 the items are cut, not lost.
+# Options 51 = 1 and 51 = 2 give the same Idaho tax in 1991.
+6,1991,13,1,40,0,150000,30000,51,1,2,0
+7,1991,13,1,40,0,150000,30000,51,2,2,0
+# Form 1040 line 10b has the 300 of 2020 already: 12300 is below the
+# standard deduction of 12400 and no item counts twice.
+8,2020,13,1,40,0,80000,12300,51,1,2,300
+# Gifts count among the items of 1982-86.
+9,1983,13,1,40,0,40000,8000,51,1,2,5000

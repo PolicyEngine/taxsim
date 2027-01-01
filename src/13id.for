@@ -203,8 +203,15 @@ c 2020 unemployment compensation taxes in full
 c Deductions                                                                    
       sitax=d(50)
       usitded=c(30)
+c With option 51 at 1, law79 leaves gifts out of Schedule A.
+      if(int(extnd(51)).eq.1.and.in(law,1982,1986).and.
+     &   (d(4).eq.-2d0.or.c(23).gt.0d0))
+     &   usitded=usitded+c(231)
       if(law.ge.2018) then
          usitded = c(30)
+c Form 1040 line 10b already took the cash gift of 2020.
+         if(law.eq.2020.and.d(4).eq.-2d0.and.int(extnd(51)).eq.1)
+     &      usitded=usitded-c(235)
          sitax = d(50)
          cap = 10000.d0/sep
          retax = d(51)
@@ -216,8 +223,15 @@ c Deductions
 c State Tax Declaration Phaseout                                                
 c      xitded=max(0.d0,c(30)-d(50))
       if(law.ge.1991.and.law.le.2017) then        
-         if(agi.gt.phas92.and.c(30).gt.0)
-     &      xitded=max(0d0,c(24)-sitax*c(24)/c(30))
+         if(agi.gt.phas92.and.c(30).gt.0) then
+c The standard election clears c(24), but leaves the federal
+c reduction in c(34). Prorate it as on an itemized return.
+            if(int(extnd(51)).eq.1.and.c(26).eq.0d0) then
+               xitded=xitded*(1d0-c(34)/c(30))
+            else
+               xitded=max(0d0,c(24)-sitax*c(24)/c(30))
+            endif
+         endif
       endif
 
 c Standard deduction 

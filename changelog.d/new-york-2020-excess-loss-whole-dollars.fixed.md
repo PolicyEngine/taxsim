@@ -1,1 +1,1 @@
-New York 2020 with option 88: a business loss over the limit is now cut from whole-dollar Form 461 lines, as the form has them. The tax from the printed table and the earned income credit can rise or fall by a few dollars.
+New York 2020 with option 88: the business loss over the limit now comes from whole-dollar Form 461 lines, as on the form. The tax from the printed table and the credits that depend on New York income (earned income, child, child care and household credit) can rise or fall by a step.

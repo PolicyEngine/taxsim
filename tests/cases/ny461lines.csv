@@ -19,3 +19,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,scorp,nonprop,pensions
 # Two Schedule Cs each round to -1000. Reduce the Schedule E loss
 # by 2000 from row 2. Same 52180 add-back, 46099 AGI and 458.4000.
 4,2020,33,2,43,44,2,8,11,25379.17,-598000.37,0,564099.35,4440.53,88,1,2,-1000.49,-1000.49
+# The cents stay under the limit: 280000.70 - 21000.80 = 258999.90.
+# The form: 280001 - 20000 - 1000 = 259001, so 1 goes back. Income
+# 28050, taxable 20050: 600 + .059*6175 = 964.
+5,2020,33,1,40,0,0,0,0,20000.40,-280000.70,0,287050,1000.40,88,1,2,0,0
+# The same with the earned income credit: 539868 - 20867 - 1000
+# - 518000 = 1. Income 38001: 30% of 5920 - .2106*12805 = 966.90.
+6,2020,33,2,40,40,2,8,11,20867.40,-539867.70,0,556000.30,1000.40,88,1,2,0,0

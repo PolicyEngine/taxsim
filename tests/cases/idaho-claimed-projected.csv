@@ -5,8 +5,9 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,nonprop,pbusinc,idtl,opt1
 # 12696 + 450g = 13159.50. (29536.50 - 4811g) * .053 + 10g = 1313.10.
 1,2023,13,8,19,0,0,0,30000,12696,0,2,79,3
 # A business loss counts against wages. Idaho 2028,
-# g = 3.29051 / 3.01137: 3021 + 450g = 3512.71.
-# (29508.29 - 4811g) * .053 + 10g = 1186.28g = 1296.24.
+# g = (3.10173 x 1.03 x 1.03) / 3.01137 = 3.290625357 / 3.01137.
+# 3021 + 450g = 3512.73. Income above it is 29508.27.
+# (29508.27 - 4811g) * .053 + 10g = 1296.24.
 2,2024,13,8,19,0,0,12000,30000,0,-8979,2,79,4
 # Half of Idaho's own year's self-employment tax comes off:
 # 9000 - .5 * .153 * .9235 * 9000 + 450g = 8827.67 in Idaho 2026.

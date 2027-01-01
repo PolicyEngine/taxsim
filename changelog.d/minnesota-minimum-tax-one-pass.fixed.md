@@ -1,1 +1,1 @@
-Minnesota overstated minimum tax in 1983–84 for filers using option 30 because it omitted the deduction for state tax. In 1980–81 it also overstated the marginal rate on an extra long-term gain for some minimum-tax filers using `mtr=18`.
+Minnesota overstated minimum tax in 1983–84 for filers using option 30 because it omitted the deduction for state tax. For 1979–82 the marginal rate on an extra long-term gain with `mtr=18` was also wrong, because TAXSIM left part of that gain out of Minnesota income and counted too much of it for the minimum tax of 1980–81.

@@ -1,0 +1,1 @@
+South Carolina’s 2022 rebate now uses 2021 child age rules for the earned income credit. With option 79, an earlier federal year could count an older child and leave the filer with too small a rebate.

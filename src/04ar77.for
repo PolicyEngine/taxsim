@@ -933,10 +933,10 @@ c Whole cents, so the last cent of a row has the same slope.
       rawagi=agi
       regtax=statax
       statax=1d20
-c Act 328 of 1997, sec. 3, picks the row of 2003-06 by gross income
-c (arinc). Only the booklets of those years pick it by AGI.
+c Act 328 of 1997, sec. 3, picks the row by gross income.
+c Losses still reduce the regular tax above.
       rowinc=agi-armill(d)
-      if(in(law,2003,2006)) rowinc=arinc
+      if(in(law,1998,2006).and..not.older) rowinc=arinc
       agi=wcent(rowinc,d)
 c Test the last row on the same whole dollar as the printed
 c table. Keep the smooth approximations inside the later tables.
@@ -1615,10 +1615,10 @@ c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
 c 2003-06 only the booklets have that rule. By Act 328 the end of
 c the table is tested on gross income, in the rows above.
       if(in(law,2007,2020).and..not.older) then
-         total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
-         if(.not.in(law,2018,2019)) total=total+d(82)
-         if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
-         rawtot=total-armill(d)
+c Start before losses, then add exempt benefits. Keep AGI for
+c the row and leave transfers to aidends.
+         rawtot=arinc+d(91)
+         if(.not.in(law,2018,2019)) rawtot=rawtot+d(82)
          total=wcent(rawtot,d)
 c Keep cents for the separate transfer test.
          endinc=total

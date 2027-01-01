@@ -1,0 +1,1 @@
+Arkansas, 1998–2002 and 2007–2020. Losses could put filers in the low income table or a lower row and leave them paying too little tax. Arkansas now counts income before losses for the early table and the later income limit.

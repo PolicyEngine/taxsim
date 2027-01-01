@@ -41,9 +41,9 @@ The state rate is 5.19% and the federal rate is 35% × (1 − 0.0519) = 33.18%.
 ## Senior income limits · #386
 
 The [cases](../tests/cases/tn-nm-senior-alimony.csv) treat positive `nonprop`
-as alimony received. Negative `nonprop` does not reduce this income. Option
-49 set to 21 omits it. Both states exclude the CSV reader's $0.001 dividend
-increment when comparing income with inclusive ceilings.
+as alimony received. Negative `nonprop` does not reduce this income.
+Both states exclude the CSV reader's $0.001 dividend increment when comparing
+income with inclusive ceilings.
 
 ### Tennessee
 

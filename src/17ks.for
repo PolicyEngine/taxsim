@@ -784,6 +784,19 @@ c form's share. Use this year's federal EIC for the amount received.
       common/comexe/isexe,agevars,depvars,ispuf
       whole=int(extnd(88)).eq.1
       business=c(239)+c(226)+min(0d0,c(151))
+      if(law.ge.2021.and.law.le.2025) then
+c K-40H and K-40PT, lines 4-5. Keep losses separate from
+c royalties and other gains. Form 461 already restored c(226).
+         business=min(0d0,d(17)-d(216))+min(0d0,d(216))
+     &           +sum(min(0d0,d(211:212)))+sum(min(0d0,d(214:215)))
+     &           +c(226)
+         if(extnd(86).gt.0d0) then
+            business=business+min(0d0,d(142))
+         else
+            business=business+min(0d0,d(213))+sum(min(0d0,d(74:79)))
+     &              +min(0d0,c(151))
+         endif
+      endif
       base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
 c Remove the .001 CSV dividend in the same dollars as federal
 c AGI. Keep the full marginal increment even in projected years.

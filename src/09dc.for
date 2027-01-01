@@ -381,10 +381,19 @@ c 2015-2017 Exemption phaseout
          ratio = 0.                                                             
 c The 2017 booklet, line 18, asks for federal income here.
          phagi=agi
-         if(law.eq.2017) phagi=cleanfagi(d,c)
-         if(phagi.gt.275000.d0) ratio = 1.
-         if(phagi.gt.exmphl.and.phagi.le.275000.d0)
-     &      ratio = min(1.0d0,.02*max(0.0d0,phagi-exmphl)/(2500.d0/sep))
+         if(law.eq.2017) then
+c D.C. Code 47-1806.02(h-1): each $2,500 or fraction thereof.
+            block
+               intrinsic ceiling
+               phagi=wcent(cleanfagi(d,c),d)
+               ratio=.02d0*ceiling(min(125000d0,
+     &               max(0d0,phagi-exmphl))/2500d0)
+            end block
+         else if(phagi.gt.275000.d0) then
+            ratio = 1.
+         else if(phagi.gt.exmphl) then
+            ratio = min(1d0,.02d0*(phagi-exmphl)/(2500d0/sep))
+         endif
          amphs =  ratio * exemp                                                 
          exemp = exemp - amphs                                                  
          amnt=amnt*(1d0-ratio)

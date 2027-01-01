@@ -13,5 +13,3 @@ From 2023 Iowa starts with federal taxable income, which already includes the re
 [Iowa rule 701-303.13](https://www.legis.iowa.gov/docs/iac/rule/701.303.13.pdf) still lets a filer subtract an Iowa refund if an earlier Iowa return disallowed the itemized deduction for that tax. That can apply to a 2023 refund of 2022 tax. TAXSIM can't tell which year or state a refund came from, so it taxes the refund.
 
 The refund still raises federal AGI, so it can reduce credits that use it. In New York these include the household credit and the Empire State child credit.
-
-Option 49 set to 22 leaves the refund out of federal income. These three routines then make no adjustment for it. In South Carolina that holds for 1977–2021 too, because the older years share a routine with the 2022 rebate.

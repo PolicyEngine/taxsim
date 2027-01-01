@@ -1,12 +1,8 @@
 taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,intrec,otherprop,childcare,mtr,idtl,opt1,opt1v
-# Option 49 leaves half a cent of interest out of federal income. With it the income is 24,528.5045, so 24,529 and 64%: 7,680.
-# Without any interest it is 24,528 and 69%: 8,280.
-1,2024,38,1,35,1,4,4082.75,22000,0.005,0,12000,14,2,49,14
+# With half a cent of interest the income is 24,528.5045, so 24,529 and 64%: 7,680.
+# Without it the income would be 24,528 and the rate 69%: 8,280.
 2,2024,38,1,35,1,4,4082.75,22000,0.005,0,12000,14,2,0,0
-3,2024,38,1,35,1,4,4082.75,22000,0,0,12000,14,2,49,14
 # The first cent of wages moves income from 24,528.49 to 24,528.50, so to 64%: 0.11 x 64% - 0.10 x 69% is 14% of the cent.
-4,2024,38,1,35,1,4,0,0.1,0,24528.39,12000,85,2,49,11
 5,2024,38,1,35,1,4,0,0.1,0,24528.39,12000,85,2,0,0
-# Half a cent of wages left out changes nothing else: earnings are still the profit less half of its tax. 6 with option 49, 7 without.
-6,2024,38,1,35,1,4,0.005,9490,0,0,12000,17,2,49,11
+# Half a cent of wages changes nothing else: earnings are otherwise the profit less half of its tax.
 7,2024,38,1,35,1,4,0.005,9490,0,0,12000,17,2,0,0

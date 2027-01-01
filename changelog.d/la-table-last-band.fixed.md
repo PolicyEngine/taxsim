@@ -1,0 +1,1 @@
+Louisiana 2021–2024 with option 88 now uses the last printed tax amount and adds the top rate only on income over $51,000 ($101,000 for joint filers and surviving spouses). Smooth brackets could charge too little early in the last band and too much above it.

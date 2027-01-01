@@ -1,13 +1,10 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,intrec,pensions,proptax,transfers,idtl,opt1,opt1v
 # CT 2024-2025: Pension/Annuity exact threshold (#499), Table C/D recapture (#526), childless MFS (#238).
-# 1-8: #499 exact $75,000 / $100,000 pension phase-out threshold (strictly < limit for 100%, 85% at limit).
-1,2024,7,1,68,0,1,8,40000,0,0,35000,0,0,2,49,12
-2,2024,7,1,68,0,1,8,0,40000,2812.76,35013.15,3500,0,2,49,12
+# 3-6 and 8: #499 exact $75,000 / $100,000 pension phase-out threshold (strictly < limit for 100%, 85% at limit).
 3,2024,7,1,68,0,1,8,40000,0,0,35000,0,0,2,0,0
 4,2024,7,1,68,0,1,8,0,40000,2812.76,35013.15,3500,0,2,0,0
 5,2024,7,1,68,0,1,8,39999.99,0,0,35000,0,0,2,0,0
 6,2025,7,1,68,0,1,8,40000,0,0,35000,0,0,2,88,1
-7,2024,7,2,68,68,0,0,65000,0,0,35000,0,0,2,49,12
 8,2024,7,2,68,68,0,0,64999.99,0,0,35000,0,0,2,0,0
 # 9-20: #526 Table D stepped recapture (opt88=1) vs continuous default (opt88=0), plus HOH Table C ($78,500 / $40 per $4,000).
 9,2024,7,1,40,0,0,0,106100,0,0,0,0,0,2,88,1

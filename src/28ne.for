@@ -186,6 +186,7 @@ c added to other items on Schedule A. Retain fractional cents.
 
 c Nebraska Personal Exemption Credit                                                      
       gcred=cred(law)*(d(7)+d(8))
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) gcred=0d0
 
 c elderly credit                                                                
       ocred=c(54)                                                        

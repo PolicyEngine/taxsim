@@ -422,10 +422,14 @@ c S corporation income (worksheet line 2 instead of Schedule E).
       subroutine gatax(d,c,statax,law,lawyr,flate)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      dimension v(255)
+c IT-511 line 7 uses federal dependent eligibility.
+      v=d
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) v(8)=0d0
       if(law.le.2023) then
-         call gatax77(d,c,statax,law)
+         call gatax77(v,c,statax,law)
       else
-         call gatax24(d,c,statax,law,lawyr,flate)
+         call gatax24(v,c,statax,law,lawyr,flate)
       endif
       return
       end

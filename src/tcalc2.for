@@ -232,7 +232,12 @@ c the requested single pass unless both NY elections exist.
           endif
 c Sales tax is a deduction if greater than state income tax
           if(iters.gt.1) then 
-             c(208)=saletx(d,lawst)
+c Preserve the pre-1987 treatment before the federal election.
+             if(lawyr.lt.1987) then
+                c(208)=saletx(d,lawst)
+             else
+                c(208)=saletx(d,lawyr)
+             endif
 c Schedule A line 5a: separate rebate payments (Georgia's surplus
 c refunds, Minnesota's direct rebate, Alabama's 2023 rebate and the
 c rest in doc/salt-rebates.md) reduce net tax c(74), not income tax
@@ -246,7 +251,14 @@ c Do not assume the new Maine minimum was paid in the year.
      &          in(lawyr,1977,1978)) d(50)=max(0d0,d(50)-st(18))
              if(int(abs(d(6))).ne.38) d(50)=d(50)+max(0d0,st(14))
              if(c(208).gt.d(50)) then
-                d(50)=c(208)
+c From 2018 the federal routines find the sales tax themselves.
+c State law before 2004 takes d(50) for income tax. A refund
+c isn't a deduction.
+                if(lawst.ge.2004.or.lawyr.lt.2018) then
+                   d(50)=c(208)
+                else
+                   d(50)=max(0d0,d(50))
+                endif
              else
                 c(208)=0d0
              endif

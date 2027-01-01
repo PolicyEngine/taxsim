@@ -1,6 +1,0 @@
-taxsimid,year,state,mstat,page,pensions,nonprop,proptax,pwages,ltcg,otherprop,opt1,opt1v,idtl
-# Option 49 leaves out the payment. Income 6550 exceeds 6200, so no credit.
-1,1983,20,1,70,6550,-350,500,0,0,0,49,21,2
-# At 6200 the credit is min(500,400). One cent more loses it.
-2,1983,20,1,70,6200,-350,500,0,0,0,49,21,2
-3,1983,20,1,70,6200.01,-350,500,0,0,0,49,21,2

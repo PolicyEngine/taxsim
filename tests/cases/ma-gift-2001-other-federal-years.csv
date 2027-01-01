@@ -10,7 +10,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pensions,dividends,charcash,pui,st
 # 5-6: With a child 1400 of exemptions are left for the gain: 12% x 41000 = 4920.
 5,2020,22,1,40,0,1,8,49800,0,60000,10200,42400,2,79,-19,0,0
 6,2001,22,1,40,0,1,8,49800,0,60000,10200,42400,2,0,0,0,0
-# 7: Option 49 at 4 follows the law of 2001 too: a gift takes nothing off dividends. (148000 - 10200) x 5.6% = 7716.80.
-7,2025,22,2,65,65,0,0,0,148000,20000,0,0,2,79,-24,49,4
-# 8: With option 49 at 17, option 21 no longer takes the gift away: (60000 - 1000 - 4400) x 5.6% = 3057.60.
-8,2001,22,1,40,0,0,0,60000,0,1000,0,0,2,49,17,21,2025

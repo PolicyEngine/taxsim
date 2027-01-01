@@ -522,19 +522,26 @@ c earned income tax credit from MI-1040 Instructions
       data pcratb/
      1 60600,63000,67300,69700,71500/
 
-      dimension hhcrda(4,2021:last)
+c MI-1040CR-7 Table A: allowance and income ceiling for 0 or 1
+c through 6 exemptions, then the increment for each above 6.
+      dimension hhcrda(2,7,2021:last)
       data hhcrda/
-     1 497,175,14186,5000,
-     2 524,182,14957,5200,
-     3 562,198,16043,5657,
-     4 581,208,16586,5943,
-     5 604,212,17243,6057/
+     1 497,14186, 672,19186, 846,24157,1021,29156,
+     & 1196,34157,1371,39157,175,5000,
+     2 524,14957, 706,20157, 888,25357,1069,30528,
+     & 1251,35729,1433,40929,182,5200,
+     3 562,16043, 760,21700, 958,27357,1156,33013,
+     & 1354,38671,1552,44329,198,5657,
+     4 581,16586, 788,22500, 995,28414,1202,34328,
+     & 1409,40243,1616,46157,208,5943,
+     5 604,17243, 815,23271,1027,29329,1239,35385,
+     & 1451,41443,1662,47471,212,6057/
 
 c Home Heating Alternate Credit MI-1040CR Book
       dimension hhalta(0:4,2021:last)
       data hhalta/
      1 3047, 15237,20504,25775,27700,
-     2 3340, 18592,25018,31449,34227,
+     2 3340, 16387,22051,27720,30364,
      3 3500, 17534,23595,29661,31818,
      4 3606, 18111,24371,30636,32782,
      5 3765, 18592,25018,31449,34227/
@@ -768,15 +775,24 @@ c Home Heating Credit Claim MI1040CR-7
 c MI-1040CR-7 Table A starts at one exemption. MCL 206.527a
 c adds a step for every exemption over six, with no cap.
       nexemp=int(amex)
-      hhmaxhy=hhcrda(3,law)+max(1,nexemp)*hhcrda(4,law)
-      hhcheck=hres
-      if(nexemp.gt.6) then
+      if(int(d(101))+int(extnd(79)).gt.last) then
+c Keep the existing first-row projection and comparison rules.
+         xhh36=hhcrda(1,1,law)+max(0,nexemp)*hhcrda(1,7,law)
+         hhmaxhy=hhcrda(2,1,law)+max(1,nexemp)*hhcrda(2,7,law)
+         hhcheck=hres
+         if(nexemp.gt.6) then
+            hhcheck=wcent(hres,d)
+            if(int(extnd(88)).gt.0) hhcheck=wdollar(hres,d)
+         endif
+      else
+         irow=min(6,max(1,nexemp+1))
+         nextra=max(0,nexemp-5)
+         xhh36=hhcrda(1,irow,law)+nextra*hhcrda(1,7,law)
+         hhmaxhy=hhcrda(2,irow,law)+nextra*hhcrda(2,7,law)
          hhcheck=wcent(hres,d)
          if(int(extnd(88)).gt.0) hhcheck=wdollar(hres,d)
       endif
       if(hhcheck.lt.hhmaxhy) then
-         each=max(0,nexemp)
-         xhh36=hhcrda(1,law)+each*hhcrda(2,law)
          xhh37=.035d0*hres
          hhstd=x47a(law)*max(0d0,xhh36-xhh37)
       else
@@ -952,7 +968,7 @@ c SE deduction before recomputing IRC 86 taxable Social Security.
          provisional=fedagi-c(79)+.5d0*c(84)
          if(iyr.eq.2020) then
             ui=dd(82)
-            provisional=provisional+ui-c(78)+c(235)
+            provisional=provisional+ui-c(78)
          endif
          excess=max(0d0,provisional-c(203))
          if(iyr.le.1993) then

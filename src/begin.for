@@ -3,6 +3,8 @@
       implicit double precision(a-z)
       integer nx,i,j,list(nx),nuse,iostat,ispost,nfirst
       double precision ages(10)
+      integer limits(4),left(5),sample(5),missing,k
+      double precision supplied(4)
 
 c fill namelist taxdat in common xcom from nmls OR list
 c from line of var names.
@@ -114,21 +116,47 @@ c says how old the children are. Ages win over counts if every
 c dependent has one.
          ages=(/age1,age2,age3,age4,age5,age6,age7,age8,age9,age10/)
          nage=count(ages.gt.0)
-         depvars=max(dep6,dep13,dep17,dep18).gt.0.and.nage.lt.depx
+         largest=max(dep6,dep13,dep17,dep18)
+         depvars=largest.gt.0.and.nage.lt.depx
+c Leave excessive counts for check to reject by name.
+         if(largest.gt.depx) depvars=.true.
          agevars=nage.gt.0.and..not.depvars
-c Ages of only some dependents beside counts can contradict each
-c other. Such a request is still calculated without its ages, counts
-c and child care costs, but the report shows what was sent.
-         if(depvars.and.nage.gt.0) then
+         missing=0
+         if(depvars.and.nage.gt.0.and.largest.le.depx) then
+c Counts include children whose ages we know. Subtract them
+c before using a wider count for an omitted one. Without dep6
+c assume no additional children under six.
+            limits=(/6,13,merge(18,17,year.eq.2021),19/)
+            sample=(/5,10,16,limits(3),19/)
+            missing=int(depx-nage)
+            supplied=(/max(0d0,dep6),dep13,dep17,dep18/)
+            left(5)=missing
+            do i=4,1,-1
+               left(i)=left(i+1)
+               if(supplied(i).ge.0) left(i)=max(0,int(supplied(i))
+     &            -count(ages.gt.0.and.ages.lt.limits(i)))
+            enddo
+c Narrower counts set a minimum for wider ones.
+            do i=2,4
+               left(i)=max(left(i),left(i-1))
+            enddo
+            if(left(4).gt.missing) then
+               write(*,*) 'TAXSIM: Ages and counts exceed depx'
+               stop 1
+            endif
+            if(depx.gt.size(ages)) then
+               write(*,*) 'TAXSIM: Mixed input exceeds 10 ages'
+               stop 1
+            endif
+            k=0
+            do i=1,10
+               if(ages(i).gt.0.or.k.ge.missing) cycle
+               k=k+1
+               ages(i)=sample(1+count(left.lt.k))
+            enddo
+            nage=nage+k
+            agevars=.true.
             depvars=.false.
-            childc=0
-            if(dep6.eq.-999) dep6=0
-            if(dep13.eq.-999) dep13=0
-            if(dep17.eq.-999) dep17=0
-            if(dep18.eq.-999) dep18=0
-            if(dep19.eq.-999) dep19=0
-            uparms="$params " // trim(params) // "/"
-            return
          endif
 c Without a count a dependent without an age is a child of 10, as if
 c the request had no ages.
@@ -170,6 +198,10 @@ c Name the counts in the request, as a CSV header does.
          else
             dep6=0
             dep13=0
+c The verbose report uses dep13 to list ages and birth years.
+c Keep that count for mixed requests only.
+            if(missing.gt.0)
+     &         dep13=count(ages.gt.0.and.ages.lt.13)
             dep17=0
             dep18=0
             dep19=0

@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,pprofinc,scorp,proptax,childcare,idtl,opt1,opt1v
+# Two losses that end in 50 cents and make 313000 together. The lines are
+# 312900 and 101, so Form 461 adds back 1.
+# DC: 418001 - 313000 - 15000 = 90001, above the 90000 of the early
+# learning credit. 3500 + 8.5% x 30001.49 = 6050.13.
+1,2025,9,6,40,2,1,2,418001.49,0,-312899.50,-100.50,0,3000,2,0,0
+# A dollar less: 3650.04.
+2,2025,9,6,40,2,1,2,418000.49,0,-312899.50,-100.50,0,3000,2,0,0
+# MO-PTS: 343001 - 313000 = 30001, above an owner's 30000: no credit.
+3,2025,26,1,70,0,0,0,343001.49,-312899.50,0,-100.50,1100,0,2,88,1
+4,2025,26,1,70,0,0,0,343000.49,-312899.50,0,-100.50,1100,0,2,88,1

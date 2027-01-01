@@ -1,1 +1,1 @@
-With option 79, the federal deduction for general sales tax now goes by the federal year, not the state's: none from 1987 to 2003, then that year's table and prices. States with law before 2004 no longer add it back.
+With option 79 and a federal year from 1987 on, the federal deduction for general sales tax now goes by the federal year, not the state's: none from 1987 to 2003, then that year's table and prices. Minnesota with law of 1987 to 2003 and South Carolina with law before 2004 don't add it back.

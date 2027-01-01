@@ -60,8 +60,9 @@ c Minnesota and Arkansas use the requested year even for projections.
 
 c Law60 clears Schedule A on a standard trial. Compute it once
 c without state income tax for Idaho's 1987 and 1988 elections.
+c Option 51 at 4 doesn't compute the federal tax again after this.
       earlyitems=0d0
-      if(idyears.and.lawyr.le.1976) then
+      if(idyears.and.lawyr.le.1976.and.i51.ne.4) then
          ds=d
          ds(4)=-1d0
          ds(50)=0d0

@@ -1,1 +1,1 @@
-Idaho law of 1987 and 1988 with a federal year before 1987 (option 79): exemptions and the standard deduction now have Idaho's amounts of those years, not the smaller federal ones, and gifts to charity count when people itemize. The tax was mostly too high.
+Idaho law of 1987 and 1988 with a federal year before 1987 (option 79): exemptions and the standard deduction now have Idaho's amounts of those years, not the smaller federal ones, and gifts to charity, and before 1977 all itemized expenses, count when people itemize. The tax was mostly too high.

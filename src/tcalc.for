@@ -360,7 +360,8 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
-         items=lawst.ge.2013
+c The 2010-12 resident booklets allow it on line 2 too.
+         items=lawst.ge.2010
       case(9)
 c D.C. uses actual expenses for Schedule H and for its own
 c deduction election through 1988.

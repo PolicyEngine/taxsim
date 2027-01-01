@@ -10,3 +10,5 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
 # Before credits, tax is zero at 1000 and 0.03 at 1001 in 2025.
 7,2025,15,8,25,1,4,0,1000,2,0,0
 8,2025,15,8,25,1,4,0,1001,2,0,0
+# A child born in the year adds nothing either: 29000 x 3.05% = 884.50.
+9,2024,15,8,20,1,0.5,0,30000,2,0,0

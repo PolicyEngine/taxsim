@@ -352,7 +352,7 @@ c IT-40 Schedule 3 excludes dependents of a claimed filer.
       exemp = exemp + 1500.*nchild
 c IT-40 Schedule IN-DEP, box F, from 2023: 3,000 instead of 1,500 in
 c the first year of a child. An age between 0 and 1 is that year.
-      if(d(255).ne.0d0) exemp=exemp+1500d0*
+      if(d(255).ne.0d0.and.nchild.gt.0) exemp=exemp+1500d0*
      &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
 c Calculation of Tax                                                            

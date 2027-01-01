@@ -1,0 +1,1 @@
+With option 79, West Virginia filers with gains and no regular federal tax keep itemized deductions for federal minimum tax through 1982. This can raise or lower the 1984–2009 state minimum. From 2009, filers who owe federal alternative minimum tax under pre-1987 law also lose the family tax credit.

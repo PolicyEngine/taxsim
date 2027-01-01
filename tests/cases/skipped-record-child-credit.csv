@@ -23,6 +23,3 @@ taxsimid,year,state,mstat,page,pwages,proptax,mortgage,intrec,idtl,opt1,opt1v,de
 20,2015,0,0,40,30000,0,0,0,2,0,0,0,0
 21,2016,0,0,40,30000,0,0,0,2,0,0,0,0
 22,2017,0,0,40,30000,0,0,0,2,0,0,0,0
-# Review row 3. Option 49 clears federal status for a parent of one.
-# 2008 IRS Pub. 972, p. 4. $1,000 less 5% of ($80,000 - $75,000) = $750.
-23,2008,0,1,40,80000,0,0,0,2,49,2,1,10

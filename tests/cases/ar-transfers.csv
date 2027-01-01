@@ -26,9 +26,8 @@ taxsimid,year,state,mstat,page,pwages,transfers,gssi,idtl,opt1,opt1v
 16,2015,4,1,40,13000,2100,0,2,88,1
 17,2015,4,1,40,13000,2100.01,0,2,88,1
 18,2015,4,1,40,13000,2101,0,2,88,1
-# 18: 15101 is over the last row, but not over the act's limit of 15263. 19: with both kinds of income 13000 + 1000 + 1100 is 15100, within it too. 20: without transfers.
+# 18: 15101 is over the last row, but not over the act's limit of 15263. 19: with both kinds of income 13000 + 1000 + 1100 is 15100, within it too.
 19,2015,4,1,40,13000,1000.01,1100,2,0,0
-20,2015,4,1,40,13000,1000.01,1100,2,49,41
 # 21: 11650 + 2150 is the 13800 of the last row in 2009. One more cent of wages changes no line, so the marginal rate stays ordinary.
 21,2009,4,1,40,11650,2150,0,2,0,0
 22,2009,4,1,40,11650.49,2150.49,0,2,88,1

@@ -447,7 +447,7 @@ c Kentucky 2020 Form 461-K line 15 retains the 2019 amount.
       end
 
       subroutine form461(d,lawyr,schede,etotal,d17,busdis,
-     &                   eblnii,ptbus,ptsst)
+     &                   eblnii,ptbus,ptsst,share)
       implicit none
       integer lawyr
       logical etotal
@@ -464,6 +464,7 @@ c income. Option 86 supplies a total with no separate S corporation.
       ptbus=d(211)+d(214)+scorp+d(17)
       ptsst=d(212)+d(215)
       busdis=0d0
+      share=0d0
       eblnii=0d0
       if(lawyr.lt.2021) return
 c Line 16 goes on Schedule 1 as a positive adjustment.

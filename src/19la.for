@@ -539,7 +539,7 @@ c extnd(86) : use d(142) instead of schede
       untax = d(82)                                                          
 
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
-     &             eblnii,ptbus,ptsst)
+     &             eblnii,ptbus,ptsst,eblshare)
       busraw = d17+schede
 c Add the allowed Form 461 loss before combining with other
 c income. A disallowed loss can otherwise absorb fractional
@@ -825,10 +825,24 @@ c each spouse's SE tax by SE income between SSTB and other QBI,
 c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
-        sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
-        sesst=sesst/2d0
+        sessth=0d0
+        sesstw=0d0
+        if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
+        sesst=(sessth+sesstw)/2d0
+c Option 79 can select Iowa 2019-22. As in law87, exclude each
+c owner's phased-out profession and restore disallowed losses
+c only to the extent the activity qualifies after phaseout.
+        c198=perc*(d(212)-sessth/2d0)
+        c199=perc*(d(215)-sesstw/2d0)
+        if(eblshare.gt.0d0) then
+           sloss=0d0
+           if(extnd(86).le.0d0) sloss=max(0d0,-d(213))/2d0
+           c198=c198-eblshare*(sloss+max(0d0,d(216)-d(17))
+     &          +max(0d0,-d(211))+(1d0-perc)*max(0d0,-d(212)))
+           c199=c199-eblshare*(sloss+max(0d0,-d(216))
+     &          +max(0d0,-d(214))+(1d0-perc)*max(0d0,-d(215)))
+        endif
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
         ptded  =max(0.d0,min(ptded,ptlim))

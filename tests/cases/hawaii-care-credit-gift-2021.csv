@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,charcash,opt1,opt1v
+# N-11 for 2021: a cash gift beside the standard deduction is on line 23,
+# after Hawaii income (line 20) that sets the care credit's percentage.
+# 50300: 15%. 50300 - 3212 - 300 - 3432 = 43356; 2589.456 - 720.
+1,2021,12,1,40,2,4,7,50300,4800,300,88,1
+# 50150 is over 50000 too: 15%, though 50150 - 300 isn't.
+2,2021,12,1,40,2,4,7,50150,4800,300,88,1
+# Without a gift, exactly 50000: 20%.
+3,2021,12,1,40,2,4,7,50000,4800,0,88,1

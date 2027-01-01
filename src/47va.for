@@ -57,40 +57,32 @@ c this return's tax after credits stands in for prior-year liability.
       varebate=min(varebate,max(0d0,liability))
       end
 
-c Scale the federal income sum before cancellation. nlaw masks
-c option 49 after wages and Schedule C have already been combined.
+c Scale the federal income sum before cancellation.
       subroutine vaincome(d,c,iyear,net,scale)
       implicit double precision(a-h,o-z)
       double precision net,loss
-      dimension d(255),c(255),u(255)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      integer omit
-      u=d
-      omit=int(extnd(49))
-      if(omit.gt.0) u(omit)=0d0
-      if(omit.eq.12) u(176)=0d0
       wage=abs(d(85))+abs(d(86))
-      if(omit.eq.11) wage=0d0
       profit=abs(d(17)-d(216))+abs(d(216))
-      if(omit.eq.17) profit=0d0
-      bus=abs(u(211))+abs(u(212))+abs(u(214))+abs(u(215))
-      prop=abs(u(79))+abs(u(213))
+      bus=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
+      prop=abs(d(79))+abs(d(213))
 c Option 89 puts the two primary business amounts in otherprop too.
-      if(extnd(89).gt.0d0.and.omit.ne.79) prop=abs(u(213))
+      if(extnd(89).gt.0d0) prop=abs(d(213))
      &   +abs(d(79)-d(211)-d(212))+abs(d(211))+abs(d(212))
-      prop=prop+abs(u(74))+abs(u(75))+abs(u(76))
-     &   +abs(u(77))+abs(u(78))
-      other=u(21)
+      prop=prop+abs(d(74))+abs(d(75))+abs(d(76))
+     &   +abs(d(77))+abs(d(78))
+      other=d(21)
       otherscale=abs(other)
-      business=u(17)+u(211)+u(214)+u(212)+u(215)+c(8)
+      business=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
       if(iyear.le.1986) then
-         prop=prop+abs(u(73))
+         prop=prop+abs(d(73))
       else
 c Slot 151 is rent after the passive loss limit. Option 86
 c replaces Schedule E, including rent, with slot 142.
          prop=prop+abs(c(151))
-         if(extnd(86).gt.0d0) prop=abs(u(142))
+         if(extnd(86).gt.0d0) prop=abs(d(142))
          if(iyear.ge.2021.and.c(226).gt.0d0) then
 c Only the allowed Form 461 loss reaches income. Both law87 and
 c law24 cap d(17), the four business fields and Schedule E via
@@ -104,32 +96,32 @@ c form461, keeping slot 21 outside the cap.
 c Schedule D. Preserve offsetting components until the loss
 c limit binds. In law79 only half a net long-term loss counts,
 c and the allowed loss cannot exceed income before adjustments.
-      gains=abs(u(68))+abs(u(70))
-      if(iyear.ge.1997) gains=gains+abs(u(18))
+      gains=abs(d(68))+abs(d(70))
+      if(iyear.ge.1997) gains=gains+abs(d(18))
       if(c(5).lt.0d0) then
          loss=c(5)
-         if(iyear.le.1986.and.u(70).lt.0d0)
-     &      loss=.5d0*(c(5)+min(0d0,u(68)))
+         if(iyear.le.1986.and.d(70).lt.0d0)
+     &      loss=.5d0*(c(5)+min(0d0,d(68)))
          if(c(6).gt.loss) gains=abs(c(6))
       endif
-      if(iyear.le.1986) gains=gains+abs(u(18))
-      scale=wage+profit+bus+prop+otherscale+abs(u(20))+gains
-     &   +abs(c(17))+abs(u(19))
-     &   +abs(u(22))+abs(u(23))+abs(u(24))+abs(u(72))
-     &   +abs(u(224))
+      if(iyear.le.1986) gains=gains+abs(d(18))
+      scale=wage+profit+bus+prop+otherscale+abs(d(20))+gains
+     &   +abs(c(17))+abs(d(19))
+     &   +abs(d(22))+abs(d(23))+abs(d(24))+abs(d(72))
+     &   +abs(d(224))
       if(iyear.eq.1981) then
 c Interest and dividends can offset before the shared exclusion.
          if(c(4).gt.0d0) then
-            div=u(176)+u(177)
-            if(div.le.0d0) div=u(12)
-            scale=scale+abs(div)+abs(u(14))
+            div=d(176)+d(177)
+            if(div.le.0d0) div=d(12)
+            scale=scale+abs(div)+abs(d(14))
          endif
       else
-         scale=scale+abs(c(4))+abs(u(14))
+         scale=scale+abs(c(4))+abs(d(14))
       endif
       cash=0d0
       if(iyear.eq.2020.and.c(26).eq.0d0)
-     &   cash=min(300d0/d(3),max(0d0,u(58)))
+     &   cash=min(300d0/d(3),max(0d0,d(58)))
       scale=scale+abs(cash)
 
 c Virginia removes taxable unemployment and Social Security.
@@ -143,8 +135,8 @@ c capital gain, Schedule E, adjustments and business loss limit.
 c law79 keeps total income before both additions in slot 65.
          net=c(65)-c(17)+c(6)
       else
-         net=u(11)+c(4)+u(14)+u(20)+u(22)+u(23)+u(72)
-     &      +c(6)+other+u(24)+u(19)+u(224)+business-c(17)-cash
+         net=d(11)+c(4)+d(14)+d(20)+d(22)+d(23)+d(72)
+     &      +c(6)+other+d(24)+d(19)+d(224)+business-c(17)-cash
       endif
       end
 
@@ -182,20 +174,17 @@ c Former IRC 63(g). Count deductions law79 actually allows and
 c the amounts behind the candidate Virginia payment. A tie has
 c zero excess, even if the federal trial forced itemization.
       double precision function vaexcess(d,c,iyear,total,paid,
-     &                                   tscale,mask)
+     &                                   tscale)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),u(255)
-      integer mask
-      u=d
-      if(mask.gt.0) u(mask)=0d0
-      casualty=max(0d0,u(61)-100d0)
+      dimension d(255),c(255)
+      casualty=max(0d0,d(61)-100d0)
       if(iyear.ge.1983)
      &   casualty=max(0d0,casualty-.1d0*max(0d0,c(2)))
       scale=abs(c(3))+abs(c(20))+abs(c(23))+abs(c(25))
-     &   +abs(u(51))+abs(u(52))+abs(u(53))+abs(u(54))
-     &   +abs(u(55))+abs(u(56))+abs(u(57))+casualty
-     &   +abs(u(63))+abs(u(66))
-      if(mask.ne.50) scale=scale+abs(paid)+tscale
+     &   +abs(d(51))+abs(d(52))+abs(d(53))+abs(d(54))
+     &   +abs(d(55))+abs(d(56))+abs(d(57))+casualty
+     &   +abs(d(63))+abs(d(66))
+      scale=scale+abs(paid)+tscale
       vaexcess=max(0d0,total-c(3))
       if(vaexcess.le.64d0*epsilon(1d0)*scale) vaexcess=0d0
       end
@@ -236,8 +225,8 @@ c See doc/va-1989-retirement-age-credit.md.
      &    8808,9384,10284,10788/
 c Assume the sole spouse 62+ receives household Social Security.
 c With two eligible spouses split both amounts equally.
-      call penalloc(d,c(84),62,gross(1),gross(2))
-      call penalloc(d,c(79),62,taxable(1),taxable(2))
+      call benalloc(d,c(84),62,gross(1),gross(2))
+      call benalloc(d,c(79),62,taxable(1),taxable(2))
       own(1)=fagi-fagiw
       own(2)=fagiw
       amount=0d0
@@ -452,7 +441,7 @@ c Separate VAGI lines 14-19. Joint VAGI already excludes the age
 c deductions, taxable Social Security and unemployment. Remove
 c them from the same spouse's column in splitagi so none of
 c these amounts enter the shared residual.
-      call penalloc(d,c(79),55,sst,sss)
+      call benalloc(d,c(79),55,sst,sss)
       exclt=eldedt+sst
       excls=eldeds+sss
       if(uisplit) then
@@ -574,7 +563,7 @@ c The federal earned income credit on Schedule ADJ line 14 in the
 c return without the age deduction. With option 88 it comes from the
 c federal $50 table, which c(59) reads on income in cents. The forms
 c have whole dollars, so read the table again on those. Keep c(59)
-c if the table doesn't give it back on cents (option 49 can do that).
+c if the table doesn't give it back on cents.
       double precision function vaeic(d,c)
       implicit double precision(a-h,o-z)
       logical in
@@ -613,14 +602,13 @@ c exemptions for age and blindness (called from vapick).
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       logical in,limited,itemize,ageclaim,waive
-      dimension d(255),c(255),u(255)
+      dimension d(255),c(255)
       double precision tab(2,4),most(1977:last)
 c most(law) has to be updated every year                                        
       dimension oldded(1977:1987),xmp(1977:last)
       dimension cli(2000:2015),cli1(2000:2015)
       dimension ifile(6),vfile(6),vjoint(6)
       dimension trial(255),work(255)
-      integer mask
       dimension eicr(2022:last)
 c 
       data eicr/3*.15d0,.2d0/
@@ -657,7 +645,6 @@ c on form 760
       mst = int(d(2))                                                        
 c Option 79 shifts the state year. d(101) stays federal.
       lawyr=int(d(101))
-      mask=int(extnd(49))
       call vaincome(d,c,lawyr,baseagi,fscale)
       vscale=fscale+abs(d(22))
       filingadj=0d0
@@ -700,20 +687,14 @@ c Two-earner deduction is an addition to federal AGI.
       ageclaim=law.le.1989.and.(iaget.ge.62.or.
      &   (mst.eq.2.and.iages.ge.62))
       if(law.le.1999) then
-c nlaw restores the input removed by option 49. Use the same
-c mask for the income calculation and its scale.
-        i49=mask
         iyear=lawyr
-        u=d
-        if(i49.gt.0) u(i49)=0d0
-        if(i49.eq.12) u(176)=0d0
         limited=.false.
         if(iyear.ge.2021) limited=c(226).gt.0d0
       endif
       if(law.eq.1989) then
         cash=0d0
         if(iyear.eq.2020.and.c(26).eq.0d0)
-     &     cash=min(300d0/d(3),max(0d0,u(58)))
+     &     cash=min(300d0/d(3),max(0d0,d(58)))
 c Include unemployment in 1989 VAGI (1999 Acts ch. 588 starts in 2000).
         if(c(78).ne.0d0) agi=agi+c(78)
 c Avoid adding then removing large amounts near credit limits.
@@ -729,10 +710,10 @@ c income equals eblf(iyear,d) without loss cancellation.
               if(limited) then
                  business=eblf(iyear,d)+min(0d0,c(151))
               else
-                 business=u(17)+u(211)+u(214)+u(212)+u(215)+c(8)
+                 business=d(17)+d(211)+d(214)+d(212)+d(215)+c(8)
               endif
-              agi=u(11)+c(4)+u(14)+u(20)+u(22)+u(23)+u(72)
-     &           +c(6)+u(21)+u(24)+u(19)+u(224)
+              agi=d(11)+c(4)+d(14)+d(20)+d(22)+d(23)+d(72)
+     &           +c(6)+d(21)+d(24)+d(19)+d(224)
               agi=agi+business+c(78)-c(17)-cash-d(22)
            endif
         endif
@@ -784,17 +765,15 @@ c amounts, including any AGI-limited gifts and taxable benefits.
                trial(176)=trial(12)
                call vaprobe(trial,lawyr,work)
             endif
-            trial=d
-            if(mask.gt.0) trial(mask)=0d0
             agiscale=fscale+abs(work(78))+abs(work(79))
-            scale=agiscale+abs(work(23))+abs(trial(56))
-     &         +abs(trial(66))
+            scale=agiscale+abs(work(23))+abs(d(56))
+     &         +abs(d(66))
      &         +abs(work(97))
          endif
 c Virginia removes only state and local income taxes, not elected
 c federal general sales taxes (VA Tax Bulletin 05-1; VA Sch A line 18).
          vinc=d(50)
-         if(c(208).gt.0d0.or.mask.eq.50) vinc=0d0
+         if(c(208).gt.0d0) vinc=0d0
          if(law.le.2017) then
 c c(24) is after federal section 68. Remove only the surviving
 c share of income tax. c(34) includes the 2006-09 phase-down.
@@ -809,10 +788,10 @@ c interest allowed by Form 4952, which can be less than d(57).
 c Form 760 worksheet, Part B (verified from 1995).
                   if(law.ge.1995.and.c(34).gt.0d0) then
                      denom=work(35)
-                     scale=scale+abs(work(215))+abs(trial(51))
-     &                    +abs(trial(54))
+                     scale=scale+abs(work(215))+abs(d(51))
+     &                    +abs(d(54))
                      if(lawyr.eq.2009.or.lawyr.eq.2010)
-     &                  scale=scale+abs(trial(55))
+     &                  scale=scale+abs(d(55))
 c Recover the phase threshold from the AGI-based reduction.
 c At the 80% ceiling the ratio is independent of the threshold.
                      factor=1d0
@@ -837,10 +816,7 @@ c even when this pass has not yet crossed the zero bracket.
             if(c(26).gt.0d0) xitded=min(c(24)-tx,xitded)
          elseif(law.eq.2018) then
 c 2018 VA Sch A p. 2 assigns federal line 5e to property first.
-            room=c(215)
-            if(mask.ne.51) room=room-d(51)
-            if(mask.ne.54) room=room-d(54)
-            tx=min(vinc,max(0d0,room))
+            tx=min(vinc,max(0d0,c(215)-d(51)-d(54)))
             xitded=c(30)-tx
          else
 c From 2019 restore full property taxes (58.1-322.03(16)).
@@ -858,10 +834,10 @@ c in Part B. Only line 11 rounds to three decimals.
             tx=min(vinc,10000d0/sep)
             base=other+tx
 c The casualty deduction in work(30) has no separate result slot.
-            casualty=max(0d0,trial(61)-100d0)
+            casualty=max(0d0,d(61)-100d0)
             casualty=max(0d0,casualty-.1d0*max(0d0,work(2)))
             if(lawyr.eq.2009) casualty=max(0d0,
-     &         trial(61)-max(500d0,.1d0*work(2)))
+     &         d(61)-max(500d0,.1d0*work(2)))
             scale=scale+casualty
             scale=scale+abs(d(51))+abs(d(54))+abs(tx)+agithd
             tol=64d0*epsilon(1d0)*(agiscale+agithd)
@@ -911,18 +887,16 @@ c A dependent's own $930 exemption is unverified. Keep d(7)=0.
 c Count both original wages and both trial increments (mtr 11).
          wages=abs(x(11))+abs(x(12))+abs(d(85)-x(11))
      &      +abs(d(86)-x(12))
-         if(i49.eq.11) wages=0d0
          profit=abs(d(17)-d(216))+abs(d(216))
-         if(i49.eq.17) profit=0d0
-         bus=abs(u(211))+abs(u(212))+abs(u(214))+abs(u(215))
-         prop=abs(u(79))+abs(u(213))
+         bus=abs(d(211))+abs(d(212))+abs(d(214))+abs(d(215))
+         prop=abs(d(79))+abs(d(213))
 c Option 89 also folds the primary's two amounts into otherprop.
-         if(extnd(89).gt.0d0.and.i49.ne.79) prop=abs(u(213))
+         if(extnd(89).gt.0d0) prop=abs(d(213))
      &      +abs(d(79)-d(211)-d(212))+abs(d(211))+abs(d(212))
-         prop=prop+abs(u(73))+abs(u(74))+abs(u(75))
-     &      +abs(u(76))+abs(u(77))+abs(u(78))
-         if(iyear.ge.1987.and.extnd(86).gt.0d0) prop=abs(u(142))
-         otheramt=abs(u(21))
+         prop=prop+abs(d(73))+abs(d(74))+abs(d(75))
+     &      +abs(d(76))+abs(d(77))+abs(d(78))
+         if(iyear.ge.1987.and.extnd(86).gt.0d0) prop=abs(d(142))
+         otheramt=abs(d(21))
          if(limited) then
             profit=0d0
             bus=0d0
@@ -931,28 +905,28 @@ c Option 89 also folds the primary's two amounts into otherprop.
 c law79 includes the four additional business fields twice.
          if(iyear.le.1986) bus=2d0*bus
 c In 1981 interest and dividends share an exclusion.
-         divscale=abs(c(4))+abs(u(14))
+         divscale=abs(c(4))+abs(d(14))
          if(iyear.eq.1981) then
-            divamt=u(176)+u(177)
-            if(divamt.le.0d0) divamt=u(12)
-            divscale=abs(divamt)+abs(u(14))
+            divamt=d(176)+d(177)
+            if(divamt.le.0d0) divamt=d(12)
+            divscale=abs(divamt)+abs(d(14))
             if(c(4).eq.0d0) divscale=0d0
          endif
 c Keep offsetting gains separately until the loss limit binds.
 c In law79 only half of a net long-term loss is deductible.
-         gains=abs(u(68))+abs(u(70))
-         if(iyear.ge.1997) gains=gains+abs(u(18))
+         gains=abs(d(68))+abs(d(70))
+         if(iyear.ge.1997) gains=gains+abs(d(18))
          if(c(5).lt.0d0) then
             uncapped=c(5)
-            if(iyear.le.1986.and.u(70).lt.0d0)
-     &         uncapped=.5d0*(c(5)+min(0d0,u(68)))
+            if(iyear.le.1986.and.d(70).lt.0d0)
+     &         uncapped=.5d0*(c(5)+min(0d0,d(68)))
             if(c(6).gt.uncapped) gains=abs(c(6))
          endif
-         if(iyear.le.1986) gains=gains+abs(u(18))
+         if(iyear.le.1986) gains=gains+abs(d(18))
 c Each election adds its own subtraction to this scale.
          agiscale=wages+profit+bus+prop+divscale+gains+otheramt
-     &      +abs(u(19))+abs(u(20))+abs(u(22))+abs(u(23))+abs(u(24))
-     &      +abs(u(72))+abs(u(224))+abs(c(17))+abs(c(78))
+     &      +abs(d(19))+abs(d(20))+abs(d(22))+abs(d(23))+abs(d(24))
+     &      +abs(d(72))+abs(d(224))+abs(c(17))+abs(c(78))
      &      +cash+abs(d(22))
       endif
       tab(1,3)=most(law)
@@ -961,26 +935,18 @@ c Each election adds its own subtraction to this scale.
       if(law.le.1999) then
          if(mst.eq.2.and.agi.gt.0d0) then
 c 58.1-324 C 1. Split before individual age deductions. Move
-c each owner's earnings and losses to their column, respecting
-c the option 49 mask. Half the remainder stays with each spouse.
+c each owner's earnings and losses to their column. Half the
+c remainder stays with each spouse.
             total=agi+elder
             agiw=.5d0*(total-d(11))+d(86)
-            if(i49.eq.11) agiw=.5d0*total
-            bush=0d0
-            busw=0d0
-            if(i49.ne.17) then
-               bush=d(17)-d(216)
-               busw=d(216)
-            endif
+            bush=d(17)-d(216)
+            busw=d(216)+d(214)+d(215)
             busj=c(8)
             if(extnd(89).le.0d0) then
-               if(i49.ne.211) bush=bush+d(211)
-               if(i49.ne.212) bush=bush+d(212)
+               bush=bush+d(211)+d(212)
             else
-               busj=busj+u(211)+u(212)
+               busj=busj+d(211)+d(212)
             endif
-            if(i49.ne.214) busw=busw+d(214)
-            if(i49.ne.215) busw=busw+d(215)
 c Form 461 (2021+): allocate only allowed losses to each column.
 c Use eblf for a single owner. Prorate multi-owner losses
 c so disallowed amounts never enter splitamt.
@@ -1025,7 +991,7 @@ c Virginia restored the deduction to income in 1990-93.
             endif
 c 23 VAC 10-110-170 B 2. AGI splits taxable UI equally.
 c Move half the difference to put it in the recipients' columns.
-c c(78) is zero for fully excluded UI, including option 49=82.
+c c(78) is zero for fully excluded UI.
             if(c(78).gt.0d0.and.d(82).gt.0d0) then
                uidiff=d(180)-x(35)
                if(iyear.eq.2009.or.iyear.eq.2020) then
@@ -1058,7 +1024,7 @@ c Allocate the taxable fraction in proportion to gross UI.
       if(law.eq.1989) then
          prior=agi
          call va89tax(d,c,tab,deduc,agiw,agiscale,splitamt,
-     &                u(20)+u(72),statax,cred89)
+     &                d(20)+d(72),statax,cred89)
          vscale=vscale+abs(prior-agi)
       else
          if(ageclaim) then
@@ -1225,11 +1191,7 @@ c the tax after the spouse adjustment. earncr holds only the EITC.
       credit=crednot+credref
       statax = taxbc-credit
 
-c The joint computation reads the original spouse wages even
-c when option 49 suppresses combined wages in federal income.
       tscale=vscale+abs(exemp)+abs(child)+abs(credit)
-      if(mst.eq.2.and.mask.eq.11.and.agi.gt.0d0)
-     &   tscale=tscale+abs(d(85))+abs(d(86))
 
       if(int(extnd(30)).eq.147) write(*,va47)
       return                                                                    
@@ -1240,7 +1202,6 @@ c when option 49 suppresses combined wages in federal income.
       dimension d(255),c(255),trial(255),work(255),saved(25)
       common/newshr/fed(255)
       common/calc/state(25)
-      integer mask
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       logical in,itemize,spitem,ordinary
@@ -1262,10 +1223,9 @@ c Use the same state-year dollars as statax.
          divinc=divinc*xndxa(law)/xndxa(iflate)
       endif
       if(law.le.2021) then
-         mask=int(extnd(49))
 c A dependent earning the full zero bracket has no unused
 c amount. Test the ordinary election even on that return.
-         ordinary=.not.spitem.and.(d(105).eq.0d0.or.mask.eq.105
+         ordinary=.not.spitem.and.(d(105).eq.0d0
      &            .or.c(37).ge.c(3))
 c An itemized Virginia payment can itself put Schedule A over
 c the zero bracket on the next pass. Test that payment first.
@@ -1287,19 +1247,14 @@ c Option 91 requests the original fixed sequence of passes.
             trial(50)=paid
             call nlaw(trial,iyear)
 c law79 saves the total before testing the election in c(30).
-            excess=vaexcess(trial,fed,iyear,fed(30),paid,
-     &                      tscale,mask)
+            excess=vaexcess(trial,fed,iyear,fed(30),paid,tscale)
             if(fed(26).eq.0d0.or.excess.eq.0d0) then
 c A floating point excess can leave the federal block itemized.
 c Request the complete standard computation on the real inputs.
                trial=d
                trial(50)=statax
                trial(4)=-2d0
-c Slot 4 in the private run is our override, not the input.
-               opt49=extnd(49)
-               if(mask.eq.4) extnd(49)=0d0
                call nlaw(trial,iyear)
-               extnd(49)=opt49
                call vapick(trial,fed,statax,law,lawyr,.false.,
      &                     tscale,divinc)
                if(statax.eq.d(50)) then
@@ -1318,17 +1273,16 @@ c including any increase in deductible state tax.
             work=c
             trial=d
             change=paid-d(50)
-            if(mask.eq.50) change=0d0
             total=work(30)+max(0d0,change)
             excess=vaexcess(trial,work,iyear,total,max(paid,d(50)),
-     &                      tscale,mask)
+     &                      tscale)
             if(excess.eq.0d0) then
                call vapick(d,c,statax,law,lawyr,.false.,tscale,
      &                     divinc)
             elseif(d(4).eq.-1d0.and.extnd(91).le.0d0.and.
-     &         mask.ne.50.and.statax.lt.d(50).and.
+     &         statax.lt.d(50).and.
      &         vaexcess(trial,work,iyear,work(30)+change,paid,
-     &                  tscale,mask).eq.0d0) then
+     &                  tscale).eq.0d0) then
 c A forced trial can alternate across the bracket. Retain the
 c original odd pass only if the lower payment reproduces the
 c standard tax and the itemized computation repeats exactly.
@@ -1338,7 +1292,7 @@ c standard tax and the itemized computation repeats exactly.
                call vapick(trial,fed,paid,law,lawyr,.true.,
      &                     tscale,divinc)
                excess=vaexcess(trial,fed,iyear,fed(30),trial(50),
-     &                         tscale,mask)
+     &                         tscale)
                if(excess.eq.0d0.and.paid.eq.trial(50)) then
                   call vapick(trial,fed,statax,law,lawyr,.false.,
      &                        tscale,divinc)
@@ -1440,7 +1394,6 @@ c the federal limit before halving it for separate filers.
             stxinc = 0d0
          else
             stx = min(d(50),cap)
-            if(int(extnd(49)).eq.50) stx=0d0
             stxinc = stx
          endif
          xlin1 = stx+d(51)+d(54)+d(56)+d(66)+

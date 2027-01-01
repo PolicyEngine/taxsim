@@ -17,9 +17,6 @@ taxsimid,year,state,mstat,page,sage,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v
 9,1986,21,1,35,0,3500,2480,0,2,56,51,1
 10,1986,21,1,35,0,3500,2480.01,0,2,56,51,1
 11,1986,21,1,35,0,3500,2481,0,2,56,51,1
-# A gift belongs in the items once. No state income tax.
-# 3600 - 2400 - 800 = 400, tax 8 even with state tax omitted.
-12,1986,21,1,35,0,3600,2300,100,2,85,49,50
 # Across the federal gift threshold the Maryland cap stays
 # 2480. Tax is 2% of 379.99 to 380.01, or 7.60.
 13,1986,21,1,35,0,3659.99,2400,100,2,85,51,3

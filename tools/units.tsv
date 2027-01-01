@@ -32,6 +32,7 @@ azrates	03az.for
 aztax	03az.for
 aztax23	03az.for
 aztax77	03az.for
+azgiftrate	03az.for
 arbracket	04ar.for
 arcalc	04ar.for
 arfree	04ar.for
@@ -142,6 +143,8 @@ iatax23	16ia.for
 iatax77	16ia.for
 uitaxed	16ia.for
 kshome	17ks.for
+safesr	17ks.for
+kshinc	17ks.for
 kstax	17ks.for
 kstax23	17ks.for
 kstax77	17ks.for
@@ -195,7 +198,6 @@ mdtax77	21md.for
 mdworksheets	21md.for
 propscale	21md.for
 stepmd	21md.for
-giftinc	22ma.for
 cbdiv	22ma.for
 cbgain	22ma.for
 cblimit	22ma.for
@@ -242,7 +244,10 @@ amsitm	25ms.for
 mstax	25ms.for
 mstax22	25ms.for
 mstax77	25ms.for
+msuipay	25ms.for
+moalloc	26mo.for
 mosplit	26mo.for
+stdmo	26mo.for
 motax	26mo.for
 motax22	26mo.for
 motax77	26mo.for
@@ -258,6 +263,7 @@ mttax24	27mt.for
 mttax77	27mt.for
 ssolder	27mt.for
 xnonpr	27mt.for
+nefedtax	28ne.for
 nefedcap	28ne.for
 netax	28ne.for
 netax24	28ne.for
@@ -298,6 +304,7 @@ nytable	33ny.for
 nytax	33ny.for
 nytax22	33ny.for
 nytaxp	33ny.for
+care216	33ny.for
 pnycdc	33ny.for
 adjitemny	33ny77.for
 ny215	33ny77.for
@@ -327,12 +334,9 @@ okitems	37ok.for
 oktax	37ok.for
 oktax22	37ok.for
 oktax77	37ok.for
-orbenefit	38or.for
-orcents	38or.for
 ordepstd	38or.for
 orgcred	38or.for
 orhalf	38or.for
-orkeep	38or.for
 ortax	38or.for
 ortax22	38or.for
 ortax77	38or.for
@@ -358,6 +362,7 @@ utphase	45ut.for
 uttax	45ut.for
 uttax21	45ut.for
 uttax77	45ut.for
+utexempt	45ut.for
 vtbase	46vt.for
 vtdeductions	46vt.for
 vttax	46vt.for
@@ -512,6 +517,7 @@ actca	misc.for
 actclim	misc.for
 agimill	misc.for
 amax	misc.for
+benalloc	misc.for
 blocexe	misc.for
 centrate	misc.for
 childtol	misc.for
@@ -538,7 +544,6 @@ eicunder25	misc.for
 exem	misc.for
 fagibase	misc.for
 fagiless	misc.for
-fagimore	misc.for
 gainfix	misc.for
 gainround	misc.for
 fagiround	misc.for
@@ -568,6 +573,7 @@ wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
+fedlines	misc.for
 rndup	misc.for
 rndhi	misc.for
 bandtop	misc.for
@@ -576,6 +582,7 @@ xmpalloc	misc.for
 xndxa	misc.for
 ymaxf	misc.for
 zbrack	misc.for
+centshown	misc.for
 nlaw	nlaw.for
 depage5	numlt.for
 ndep18	numlt.for

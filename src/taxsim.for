@@ -43,6 +43,7 @@ c Preserve the actual trial increment separately from the sum.
       common/dindiv/data(255)
       common/data51/d51
       common/xcom/x(55)
+      common/oneage/lone
       double precision csvrow(nx+1)
       double precision childage(43:52),filerage
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
@@ -82,7 +83,7 @@ c2     continue
       if(isexe) then
          call begin(line,list,nuse,nx,vars,dnames)
 c Use the parsed CSV header for the whole run, including rows with
-c explicit zeros. HTTP GET leaves dnames blank and depvars false.
+c explicit zeros. HTTP GET names only the counts of dependents.
          has6  = any(dnames(:nuse).eq.'dep6')
          has13 = any(dnames(:nuse).eq.'dep13')
          has17 = any(dnames(:nuse).eq.'dep17')
@@ -159,6 +160,15 @@ c Head of Household is determined way below.
          write(*,*) 'Bad mstat',x(4),"x=",x
          stop 4
       endif
+c If a joint return gives one age, both spouses count as that old.
+c The couple's pension stays with the spouse whose age is given.
+      lone=0
+      if(x(4).eq.2) then
+         if(x(5).gt.0.and.x(6).le.0) lone=1
+         if(x(6).gt.0.and.x(5).le.0) lone=2
+         if(x(5).le.0) x(5)=x(6)
+         if(x(6).le.0) x(6)=x(5)
+      endif
       data(9) = 0.
       if(x(5).ge.65) data(9) = 1.d0
       if(x(6).ge.65) data(9) = data(9) + 1.d0
@@ -222,8 +232,8 @@ c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          childage=x(43:52)
 c IRC 152(c)(3) from 2009: younger than either joint filer.
-c Skip the test if either required age is missing (d(206) may
-c already contain a default for the spouse).
+c Skip the test if either required age is missing. On a joint return
+c with one age the other was filled in above.
          if(lawyr.ge.2009.and.x(5).gt.0.and.
      &      (x(4).ne.2.or.x(6).gt.0)) then
             filerage=x(5)
@@ -253,6 +263,8 @@ c drf april 2024
          data(207) = x(8)
          data(208) = x(9)
          data(203) = x(10) 
+c Without dep18 the next wider count is depx, as in numlt.
+         if(.not.has18) data(203) = data(8)
          data(209) = data(8)-data(203)
          data(210) = x(37)
       else
@@ -562,6 +574,8 @@ c           return
       endif
       if(lastrec) goto 999
       if(idtl.eq.5) goto 999
+c A web request holds one return.
+      if(isexe.and.list(1).le.0) goto 999
       goto 100
 998   continue
       if(nrec.gt.0) then

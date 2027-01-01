@@ -7,3 +7,6 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,pensions,otherprop,opt
 # Child credit covers tax. 160 + .05 x 6514 x 15000/20000
 # = 404.2750 refund, printed as 404.28.
 3,2024,37,1,60,3,4,9,12,15000,5000,0,88,1,2
+# Federal income is 0 and the 5000 pension comes off, so there is no
+# share of the earned income credit. Only the 160 remains.
+4,2024,37,1,60,3,4,9,12,15000,5000,-20000,88,1,2

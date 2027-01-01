@@ -1123,6 +1123,13 @@ c Form 2EC has no cents.
 c Form 2 Worksheet A (2024), Worksheet B (2025). An itemizing
 c separate filer has no allowable federal standard deduction.
       stded=c(177)
+c Use the Form 1040 worksheet for Montana's year. Keep the
+c federal amount for projections past the last Montana form.
+      if(int(extnd(79)).ne.0.and.
+     &   int(d(101))+int(extnd(79)).le.last) then
+         isep=merge(2,1,d(2).eq.3d0.or.d(2).eq.6d0)
+         stded=stdmo(d,c,law,isep)
+      endif
       if(c(26).gt.0d0.and.(d(2).eq.3d0.or.d(2).eq.6d0))
      &   stded=0d0
 c Subtract only property included on Schedule A. A sales tax

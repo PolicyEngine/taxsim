@@ -47,6 +47,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,psemp,ssemp,intrec,dividends,gss
 38,2024,37,1,66,0,0,0,0,0,0,0,5999,0,3001,3000.5,0,0,1000,2,88,1,0,0,0
 # S corporations go with rent and gains. $6,001 + $5,999 = $12,000.
 39,2024,37,1,66,0,0,0,0,0,0,0,5999,0,3000.5,0,3000.5,0,1000,2,88,1,0,0,0
+# Form 511 takes Schedule E's 3001 + 3001 = 6002 through AGI.
+# Form 538-S still combines the receipts for its own income test.
 40,2024,37,1,66,0,0,0,0,0,0,0,5999,0,0,3000.5,3000.5,0,1000,2,88,1,0,0,0
 # Business is line 12, apart from rent. $3,001 + $3,001 + $5,999 = $12,001.
 41,2024,37,1,66,0,0,0,3000.5,0,0,0,5999,0,0,3000.5,0,0,1000,2,88,1,0,0,0

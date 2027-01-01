@@ -91,7 +91,7 @@ c
       if (lawyr.le.1977) caprat = .5d0                                          
       clslim = 2000./sepret                                                     
       if (lawyr.ge.1978) clslim =  3000./sepret                                 
-c Schedule D Part II nets distributions before the loss limit.
+c Schedule D nets distributions with long-term gains, then limits.
 c Move the marginal distribution once, so state worksheets and
 c repeated federal calculations use the same long-term amount.
       if (in(lawyr,1979,1986).and.mtr.eq.18.and.
@@ -384,7 +384,10 @@ c Itemization can still reduce minimum tax. Keep the standard
 c trial separate even when state tax alone exceeds the bracket.
 c Maine compares both in tcalc2. South Carolina through 1981
 c still links its election to federal tax.
-      keepitems=lawyr.le.1982.and.capded+d(81).gt.0d0.and.
+c A marginal distribution alone is no gain of the return.
+      step=0d0
+      if(mtr.eq.18.and.lawyr.ge.1979) step=caprat*fdiff
+      keepitems=lawyr.le.1982.and.capded-step+d(81).gt.1d-9.and.
      &   (d(4).eq.-1d0.or.int(extnd(51)).eq.3).and.
      &   abs(d(6)).ne.20d0.and.
      &   (abs(d(6)).ne.41d0.or.lawyr.ge.1982)

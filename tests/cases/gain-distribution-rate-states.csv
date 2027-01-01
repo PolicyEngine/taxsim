@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,pwages,ltcg,stcg,mortgage,mtr,opt1,opt1v,idtl
+# A marginal dollar of a fund's gain distribution (mtr=18). It joins
+# the federal long-term gains. These states keep their own rule.
+# Pennsylvania taxes it as a dividend (61 Pa. Code 108.3). A loss
+# doesn't reduce it: 2.35 as without the loss.
+1,1985,39,1,40,40000,-30000,0,0,18,0,0,2
+2,1985,39,1,40,40000,0,0,0,18,0,0,2
+# South Carolina, option 88: whole dollars for a return with its own
+# long-term gain only. The marginal dollar isn't one.
+3,1985,41,1,40,20000.5,0,0,0,18,88,1,2
+# Items over the zero bracket amount and low wages, 1979-82: the
+# marginal dollar must not change the choice of deductions.
+4,1982,21,1,40,3600,0,-400,9000,18,0,0,2
+5,1981,33,1,40,3000,0,0,9000,18,51,2,2
+6,1981,45,1,40,3000,0,0,9000,18,0,0,2

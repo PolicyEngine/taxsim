@@ -363,9 +363,10 @@ c Keep the old federal tie choice if no expenses would be lost.
      &      any(d(51:61).ne.0d0).or.d(63).ne.0d0.or.
      &      d(66).ne.0d0
       case(13)
-c Compare Idaho expenses even on the federal standard trial.
+c Idaho Code 63-3022 allows a separate choice in every year
+c when option 51 forces the federal standard deduction.
          independent=idyears
-         items=independent.and.i51.eq.1
+         items=i51.eq.1
       case(16)
 c Iowa Code 422.9 allows the larger Iowa deduction.
          items=in(lawyr,1992,2022)

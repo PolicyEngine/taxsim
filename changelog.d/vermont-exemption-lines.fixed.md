@@ -1,0 +1,1 @@
+Vermont, 2018–2025: options 88 and 30 now use whole-dollar federal income lines and taxable benefits for the Social Security exemption. Rounding total income once and multiplying benefits with cents could raise or lower recipients’ tax.

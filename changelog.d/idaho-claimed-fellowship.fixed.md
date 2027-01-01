@@ -1,0 +1,1 @@
+Idaho now counts taxable fellowships for filers claimed by someone else in 2018–2024. Omitting them could reduce the standard deduction and raise income tax, or leave out the $10 building fund payment.

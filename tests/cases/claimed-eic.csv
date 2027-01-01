@@ -15,9 +15,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl,intrec,dividends,stcg,ltcg,
 9,2023,0,8,22,1,2,4699.99,2,0,0,0,0,0,0,0,0,0,0,0,0
 10,2023,0,8,22,1,2,4700,2,0,0,0,0,0,0,0,0,0,0,0,0
 # $4,000 + seven $100 amounts = $4,700 despite three losses.
-# Omitting interest gives $4,600 gross and .34 x $3,800 = $1,292.
 11,2023,0,8,22,1,2,4000,2,100,100,100,-300,100,100,100,-300,100,-200,0,0
-12,2023,0,8,22,1,2,4000,2,100,100,100,-300,100,100,100,-300,100,-200,49,14
 # $10,200 excluded in 2020. $4,299 yields .34 x $4,299 = $1,461.66.
 # One more taxable dollar reaches $4,300 even in table mode.
 13,2020,0,8,22,1,2,4299,2,0,0,0,0,0,10200,0,0,0,0,0,0

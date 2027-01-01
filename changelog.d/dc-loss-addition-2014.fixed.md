@@ -1,0 +1,1 @@
+D.C. 2014–2020: the part of business losses above $12,000 for each spouse is added back to income, as TAXSIM already did from 2021. Before, the whole loss lowered D.C. income, which could make the tax too low or a credit too high. In 2017 the personal exemption is now cut by federal income, which counts taxable Social Security, as the form says.

@@ -1,0 +1,1 @@
+Maine 2017 to 2021: the property tax fairness credit of couples, heads of household and surviving spouses with high property tax or rent was up to $71 too high, because their limit on property tax was too high.

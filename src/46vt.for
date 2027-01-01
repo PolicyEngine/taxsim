@@ -228,10 +228,8 @@ c Joint rates for surviving spouses, but joint-only limits stay put.
       rt = 0.                                                                   
       taxinc=c(29)
 c IN-153 uses the smaller of Schedule D lines 15 and 16.
-c Count distributions but omit gains restored after option 49.
-      vtlong=d(70)
-      if(int(extnd(49)).eq.70) vtlong=0d0
-      vtgain=max(0d0,min(c(6),vtlong+d(18)))
+c Count distributions.
+      vtgain=max(0d0,min(c(6),d(70)+d(18)))
 c 32 V.S.A. 5811(21)(B)(ii), federal income cap in 2008-09 and
 c from 2011 (2010 Act 160, secs. 60 and 62(18)), not in 2010.
       vtcap=.4d0*max(0d0,c(29))
@@ -276,8 +274,13 @@ c Social Security Exemption Worksheet
             else                                                                   
                phb = ssbx(1,law)                                                       
             endif
-            ratio=twn((phb-agi)/1d4,0d0,1d0)
-            ratio=ceil(ratio*100d0-.5d0)/100.
+c The worksheet rounds the exempt share from whole-dollar AGI.
+            ssagi=cleanfagi(d,c)
+            ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+            if(int(extnd(88)).eq.1) then
+               ssleft=phb-wdollar(ssagi,d)
+               ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
+            endif
             ssbded=ratio*c(79)
          endif                
          cgded=min(vtgain,5000d0,vtcap)
@@ -743,9 +746,7 @@ c This is confusing
       rt = 0.
 c Capital Gains Exclusion (Form IN-153 2025 line numbers) 
 c Schedule D includes distributions but excludes dividends.
-      vtlong=d(70)
-      if(int(extnd(49)).eq.70) vtlong=0d0
-      x2=min(c(6),vtlong+d(18))
+      x2=min(c(6),d(70)+d(18))
       x4=x2
       x8=max(0d0,x4)
       x9=min(x8,5000d0)
@@ -762,9 +763,13 @@ c Social Security Exemption Worksheet
          else                                                                   
             phb = sse(1,law)                                                       
          endif
-         ratio=twn((phb-agi)/1d4,0d0,1d0)
-         ratio=ceil(ratio*100d0-.5d0)/100.
-         ratio=anint(ratio*100d0)/100d0
+c The worksheet rounds the exempt share from whole-dollar AGI.
+         ssagi=cleanfagi(d,c)
+         ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+         if(int(extnd(88)).eq.1) then
+            ssleft=phb-wdollar(ssagi,d)
+            ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
+         endif
          ssbded=ratio*c(79)
       endif                                                                    
       agi = c(2) - d(22) - cgded - ssbded
@@ -903,6 +908,11 @@ c dollars. Option 88 follows the table. The default interpolates.
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
+      if(d(101).ge.2005d0.and.d(105).gt.0d0) then
+         vtctc=0d0
+         return
+      endif
       steps=max(0d0,c(2)-125000d0)/1000d0
 c The credit is gone after 50 steps.
       if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,

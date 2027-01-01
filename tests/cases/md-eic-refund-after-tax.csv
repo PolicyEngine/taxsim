@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages
+# Maryland 502 Worksheet 21A. Half the federal EIC covers the tax
+# on all four returns. Subtract pre-credit tax from the refund.
+# 25% of 3050 - 166 = 596.5000. Tax rises 4.75 cents per dollar.
+1,2010,21,1,40,0,1,5,0,14000
+# 5572 - .2106 * (30339 - 18190) = 3013.4206.
+# 26% of that less (90 + .0475 * 13739) = 40.8869.
+# Marginal rate = 4.75 + .26 * 21.06 = 10.2256 percent.
+2,2016,21,1,35,0,2,6,8,30339
+# 20% of 2611.80 is 522.36, below tax of 528.5129. Refund 0.0000.
+3,2005,21,1,35,0,2,6,8,22861
+# Below filing threshold. 25% of 5036 - 0 = 1259.0000.
+4,2010,21,2,40,40,2,5,8,18000

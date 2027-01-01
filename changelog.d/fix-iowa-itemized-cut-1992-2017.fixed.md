@@ -1,1 +1,1 @@
-Iowa 1992–2017: high earners' itemized deductions are cut after a federal standard deduction too, so their tax rises. The 2015 limit for a head of household is $284,050. Option 49 at 50 no longer takes Iowa income tax off twice, and the cap of option 61 also holds after a federal standard deduction.
+Iowa 1992–2017: high earners' itemized deductions are cut after a federal standard deduction too, so their tax rises. The 2015 limit for a head of household is $284,050. The cap of option 61 also holds after a federal standard deduction.

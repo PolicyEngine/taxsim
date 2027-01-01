@@ -32,8 +32,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,opt1
 24,2024,32,1,40,0,1,10,0,0,350000.30,0,0,88,1,0,0,2
 # 66000.30 + 10000 - 1000 -> 75000. Only age 18 qualifies, for 207.
 25,2024,32,2,40,40,2,18,19,0,66000.30,10000,-1000,88,1,0,0,2
-# Ignore slot 17 once. 75000.50 rounds up for 103.
-26,2024,32,1,40,0,1,10,0,0,75000.50,0,-1000,88,1,49,17,2
 # Federal 2023 plus one state year uses 2024's 207.
 27,2023,32,1,40,0,1,10,0,0,75000.30,0,0,88,1,79,1,2
 # Separate return gets 207 / 2 = 103.50. Option 30 sets 88.

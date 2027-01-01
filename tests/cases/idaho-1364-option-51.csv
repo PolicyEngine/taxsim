@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,idtl,opt1,opt1v,opt2,opt2v
+# Option 51 at 4 keeps the federal tax that Idaho's own pass left. The
+# standard deduction of 1976 is 2400 for a single filer.
+1,1976,13,1,40,0,30000,2,79,11,51,4
+2,1976,13,1,40,0,30000,2,79,11,0,0
+3,1976,13,2,40,40,100000,2,79,12,51,4
+4,1976,13,2,40,40,100000,2,79,12,0,0

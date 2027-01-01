@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,pensions,mortgage,proptax,opt1,opt1v,idtl
+# Federal 2009 sales estimate exp(.825 + .5231 log(30000)) = 501.5048.
+# K-40 removes income tax only. With no income tax deducted,
+# D = 14000 + 3000 + 501.5048. After the 2250 exemption:
+# 2008: .035 (27750 - D) = 358.6973.
+1,2009,17,1,40,30000,14000,3000,79,-1,2
+# Age 60: K-40H also refunds .05 x 700 = 35 on all three returns.
+# 2010: .035 (27750 - D) - 45 food - 35 = 278.6973.
+2,2009,17,1,60,30000,14000,3000,79,1,2
+# Schedule S C2 is zero. Keep 70% or 65% before the food credit.
+# 2013: 450 + .049 (27750 - .70 D - 15000) - 125 = 349.4484.
+# 2014: 405 + .048 (27750 - .65 D - 15000) - 125 = 345.9531.
+# After K-40H: 349.4484 - 35 = 314.4484, 345.9531 - 35 = 310.9531.
+3,2009,17,1,60,30000,14000,3000,79,4,2
+4,2009,17,1,60,30000,14000,3000,79,5,2

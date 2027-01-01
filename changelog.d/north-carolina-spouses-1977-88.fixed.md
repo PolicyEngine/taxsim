@@ -1,0 +1,1 @@
+North Carolina, 1977–88: splitting business income could understate couples' tax and splitting a sole earner's deductions could overstate it. Exclude interest before losses in 1980–81, keep the state deduction choice in 1977–79, and exclude federal taxable Social Security and reverse the federal two-earner deduction under earlier state laws.

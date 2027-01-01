@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,mortgage,charcash,idtl
+# Sole earner deducts all expenses. Tax is 480 + 7% above 10000
+# on 24900, 38900, 16000 and 31192 - 614 - 1100 - 800 = 28678.
+1,1988,34,2,40,40,0,0,30000,0,4000,0,2
+2,1988,34,2,40,40,0,0,50000,0,10000,0,2
+3,1978,34,2,40,40,0,0,20000,0,3000,0,2
+4,1982,34,2,40,40,1,8,31192,0,14,600,2
+# Standard leaves 28350. Two earners deduct 2000 each on row 6,
+# leaving 16900 and 15900, or 963 + 893 = 1856.
+5,1988,34,2,40,40,0,0,30000,0,0,0,2
+6,1988,34,2,40,40,0,0,20000,20000,4000,0,2

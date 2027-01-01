@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,intrec,otherprop,mortgage,opt1,opt1v,mtr,idtl
+# 1-2. The spouse earned all $30000. At $550 either method leaves
+# $28350 after $1100 exempt. $480 + 7% of $18350 = $1764.50.
+# At $551 tax falls seven cents. A wage probe does not move expenses.
+1,1985,34,2,40,40,0,0,0,30000,0,0,550,0,0,85,2
+2,1985,34,2,40,40,0,0,0,30000,0,0,551,0,0,85,2
+# 3-4. Exclude $400 before the loss. $28000 - $550 - $1100
+# leaves $26350, taxed at $480 + 7% of $16350. One more dollar
+# raises tax from $1624.50 to $1624.57.
+3,1981,34,2,40,40,30000,0,0,0,400,-2000,0,0,0,14,2
+4,1981,34,2,40,40,30000,0,0,0,401,-2000,0,0,0,14,2
+# 5. With 1979 law restore the federal Schedule W deduction.
+# $28500 and $17500 taxable give $1775 + $1005 = $2780.
+5,1986,34,2,40,40,30000,20000,0,0,0,0,0,79,-7,85,2
+# 6. The sole earner itemizes $3000 under 1978 law even on
+# federal standard. $16000 taxable gives $480 + $420 = $900.
+6,2020,34,2,40,40,0,20000,0,0,0,0,3000,79,-42,85,2
+# 7. Forcing the federal standard deduction also leaves the
+# $3000 state deduction intact in 1978. Same $900 as row 6.
+7,1978,34,2,40,40,0,20000,0,0,0,0,3000,51,1,85,2

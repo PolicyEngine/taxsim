@@ -1441,8 +1441,10 @@ c so line 33 meets the AGI limit in whole dollars.
          if(law.le.1988) limit=50000
          if(law.ge.2012) then
             agicap=agilim(min(law,2017))
+c Keep IT-201 line 33 for IT-216 even with another federal year.
+            careagi=tabagi-anint(pensub)
             if(int(d(101)).eq.law) then
-               tabagi=tabagi-anint(pensub)
+               tabagi=careagi
             else
 c With another federal year, round the total once.
                tabagi=anint(nyagi)
@@ -1663,9 +1665,14 @@ c federal year through 1986 has that in c(53), later years in c(176).
          if(int(d(101)).le.1986) care = c(53)
          chcr = care*percen
       elseif(law.ge.2006) then
-c The form reads its table in cents. The default slope is smooth.
+c IT-216 line 9 takes whole-dollar IT-201 federal income from
+c 2018 here. Keep the earlier cents rule and the default slope.
          fcagi=fedagi
-         if(extnd(88).gt.0d0) fcagi=wcent(fedagi,d)
+         if(tablemode.and.law.ge.2018) then
+            fcagi=agi215
+         elseif(extnd(88).gt.0d0) then
+            fcagi=wcent(fedagi,d)
+         endif
          if(law.ge.2018) then 
 c IT-216 line 10 table (on federal AGI, line 9): .35 to $15,000,
 c less .01 for each $2,000 or part over $15,000, not below .20
@@ -1700,7 +1707,7 @@ c down to 1.00 at $40,000, 1.00 to $50,000, down to .20 at $65,000.
          else
 c IT-216 line 13 uses IT-201 income, rounded by line on the form.
             if(tablemode) then
-               frac=care216(tabagi)
+               frac=care216(careagi)
             else
                frac=pnycdc(cagi,agix)
             endif

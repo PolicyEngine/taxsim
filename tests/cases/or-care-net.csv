@@ -33,11 +33,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 18,2024,38,2,35,35,0,50000,0,0,0,10000,0,0,12000,1,6,0,2,0,0,0,0,0,0,0,0,0,0
 19,2024,38,2,35,35,50000,0,0,0,0,0,0,10000,12000,1,6,0,2,0,0,0,0,0,0,0,0,0,0
 20,2024,38,1,35,0,0,0,0,0,0,0,10000,0,12000,1,6,0,2,0,0,0,0,0,0,0,0,0,0
-# Option 49 omits wages then profit federally. Oregon keeps both.
-# 5000 + 9293.5225 and 10000 + 4646.76125 both exceed 12000.
-# The credit stays at 12000 * 48% = 5760 in both cases.
-21,2024,38,1,35,0,5000,0,10000,0,0,0,0,0,12000,1,6,0,2,49,11,0,0,0,0,0,0,0,0
-22,2024,38,1,35,0,10000,0,5000,0,0,0,0,0,12000,1,6,0,2,49,17,0,0,0,0,0,0,0,0
 # One and two children: profit = cap / .92935225 plus
 # -1, -.01, 0, .01, 1. Apply 33% to
 # cap minus .92935225, cap minus .0092935225, then cap three times.
@@ -56,25 +51,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 33,2024,38,1,35,0,0,0,0,0,8000,0,0,0,12000,1,4,0,2,0,0,17093.192,0,0,0,0,0,0,0
 34,2024,38,1,35,0,0,0,0,0,8000,0,0,0,12000,1,4,0,2,0,0,17092.672,0,0,0,0,0,0,0
 35,2024,38,1,35,0,0,0,0,0,8000,0,0,0,12000,1,4,0,2,0,0,17093.682,0,0,0,0,0,0,0
-# 36: Option 49 leaves out the wages. TAXSIM then reads the percentage at too low an income, 63% and not 68%, so
-# the earnings stay whole: 10300 * 63% = 6489. The full return gets 9805.47 * 68% = 6667.72.
-36,2024,38,1,35,0,3300,0,0,0,7000,0,0,0,12000,1,4,0,2,49,11,0,8500,0,0,0,0,0,0
-# 37-38: Option 49 names S corporation income, or wages, but there is none. So nothing is left out: 7434.818 * 69% = 5130.02.
-# 39-42: Option 49 leaves income out: 1600 of wages, the profit of 8000, 1 of S corporation income, 8000 of interest. The
-# percentage is then read at too low an income, so the credit stays as it was before.
-37,2024,38,1,35,0,0,0,8000,0,0,0,0,0,12000,1,4,0,2,49,213,0,0,17093.28,0,0,0,0,0
-38,2024,38,1,35,0,0,0,8000,0,0,0,0,0,12000,1,4,0,2,49,11,0,0,17093.28,0,0,0,0,0
-39,2024,38,1,35,0,1600,0,8000,0,0,0,0,0,12000,1,4,0,2,49,11,0,0,17093.28,0,0,0,0,0
-40,2024,38,1,35,0,0,0,8000,0,0,0,0,0,12000,1,4,0,2,49,17,0,0,25093.28,0,0,0,0,0
-41,2024,38,1,35,0,12000,0,0,0,0,0,1,0,12000,1,4,0,2,49,213,0,0,12528.49,0,0,0,0,0
-42,2024,38,1,35,0,0,0,8000,0,0,0,0,0,12000,1,4,0,2,49,14,0,0,17093.28,8000,0,0,0,0
-# 43-46: option 49 names an empty item or a loss of one cent, and mtr adds a cent to it. The marginal run follows the return itself,
-# so the credit gives no rate of its own.
 # 47: income of 10000 - 9999.51 = .49 stays in the first band: 10000 at 8% = 800.
-43,2024,38,2,35,36,0,0,0,0,25000,0,0,24000,24000,2,4,9,2,49,70,0,0,0,0,0,70,0,0
-44,2024,38,2,35,36,0,0,0,0,25000,0,0,24000,24000,2,4,9,2,49,70,0,0,0,0,-.01,70,0,0
-45,2024,38,1,35,0,24528.20,0,0,0,0,0,0,0,12000,1,4,0,2,49,14,0,0,0,0,0,14,0,0
-46,2024,38,1,35,0,24528.20,0,0,0,0,0,0,0,12000,1,4,0,2,49,14,0,0,0,.01,0,14,0,0
 47,2024,38,1,35,0,10000,0,0,0,0,0,0,0,12000,1,4,0,2,0,0,-9999.51,0,0,0,0,0,0,0
 # 48-49: a couple with 26000 and 24000 of profit and 24000 of care. Most have no month as a student or with a disability: 22304.45 x 53% = 11821.36.
 # With four such months for the lower earner the credit is 12720, and the entries are the same. 49: the two profits change places.
@@ -83,8 +60,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,pprofinc,s
 # 50: option 79 pairs Oregon 2024 with federal 1989, which had no deduction for self-employment tax: 24000 x 75% = 18000.
 # 51: with federal 2011 the deduction is 22164 x (10.4% x 59.6% + 1.45%) = 1695.19: 22304.81 x 70% = 15613.37.
 # 52: 22304.45 x 75% = 16728.34. If the spouse had four months with a disability it would be 18000.
-# 53: option 49 at 216 leaves the profit in the federal return, so the credit is the same.
 50,1989,38,1,35,0,0,0,24000,0,0,0,0,0,24000,2,2,5,2,79,35,0,0,0,0,0,0,0,0
 51,2011,38,1,35,0,0,0,24000,0,0,0,0,0,24000,2,2,5,2,79,13,0,0,0,0,0,0,0,0
 52,2024,38,2,35,36,26000,0,0,24000,0,0,-16000,0,24000,2,2,4,2,0,0,0,0,0,0,0,0,0,0
-53,2024,38,2,35,36,26000,0,0,24000,0,0,-16000,0,24000,2,2,4,2,49,216,0,0,0,0,0,0,0,0

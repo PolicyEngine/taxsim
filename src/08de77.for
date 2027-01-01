@@ -109,10 +109,13 @@ c    can't add fed tax refund or subtract interest on US obligations
 c    adjustment for poor and elderly/can't calculate for disabled               
 
 c Social Security Benefits and State Tax refund are not taxable                 
-      agi=c(2)-c(79)-d(22)
+      refund=d(22)
+      agi=c(2)-c(79)-refund
 
-c unemployment compensation is not taxable in 2021                              
-      if(law.eq.2021) then
+c 30 Del. C. 1106(b)(10): subtract only benefits in federal AGI.
+      if(law.eq.2020) then
+         agi=agi-c(78)
+      else if(law.eq.2021) then
          if(mst.eq.2) then
 c Option 79 can pair 2021 with a federal exclusion.
             agi=agi-c(78)
@@ -183,9 +186,13 @@ c taxable Social Security from the same column as splitagi.
          call penalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
 c Section 1106(b)(10) leaves neither spouse any taxable UI.
-         if(law.eq.2021) then
+         if(law.eq.2020.or.law.eq.2021) then
             vui(82)=0d0
             vui(180)=0d0
+         else if(law.eq.2009.and.int(d(101)).eq.2009.and.
+     &           c(78).lt.d(82)) then
+c IRC 85(c): keep each recipient's first $2,400 out of the split.
+            call uitaxed(d,c,vui(82),vui(180))
          endif
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
      &                 vui,c,agit,agis)
@@ -235,11 +242,8 @@ c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
 c Schedule A lines 5d and 5e use the paired federal year's cap.
 c Take out only the state income tax that the cap let in.
-      iy=int(d(101))
       if(law.le.2018) then
          own=d(50)
-         if(int(extnd(49)).eq.50.and.
-     &      (iy.ge.2018.or.law.eq.2018)) own=0d0
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
          if(law.le.2017) xitded=max(0d0,xitded)
@@ -260,13 +264,9 @@ c PIT-RSA line 16 counts other deductions outside the SALT cap.
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
           char = d(58)+d(59)+d(60)                                     
-c Option 49 restores the input after Schedule A. Limit only
-c the gifts still in expenses. From 1982 use the full gift
-c saved for Delaware even when the federal filer took less.
-          i49=int(extnd(49))
-          if(in(iy,1982,1986).or.
-     &       (in(iy,1977,1981).and.in(i49,58,60)))
-     &       char=giftded(d,c)
+c From 1982 use the full gift saved for Delaware even when the
+c federal filer took less.
+          if(in(iy,1982,1986)) char=giftded(d,c)
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    

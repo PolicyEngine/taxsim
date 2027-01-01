@@ -49,12 +49,7 @@ c Pub. 501 Table 3. AMT or $400 net SE per spouse requires filing.
 
 c Sum taxable gross income before adjustments and losses. Use
 c positive profits where TAXSIM lacks gross business receipts.
-c nlaw restores the input omitted under option 49.
       v=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) v(i49)=0d0
-c The combined SE amount in slot 17 includes the spouse's share.
-      if(i49.eq.17) v(216)=0d0
       if(.not.ispuf) v(12)=v(12)-.001d0
       gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
      &     +sum(max(0d0,v(18:24)))+max(0d0,v(68))+max(0d0,v(70))
@@ -64,7 +59,7 @@ c law87 saves the excess over the IRC 86 base in c(218).
 c From 2024 reconstruct it from AGI before taxable benefits.
       taxable=c(79)
       if(taxable.gt.0d0.and.c(227).eq.0d0.and..not.ispuf
-     &   .and.i49.ne.12.and.iyr.ne.2001.and.iyr.ne.2002) then
+     &   .and.iyr.ne.2001.and.iyr.ne.2002) then
          over=c(218)
          if(iyr.ge.2024) over=c(2)-taxable+.5d0*c(84)-c(203)
          over=max(0d0,over-.001d0)
@@ -121,6 +116,7 @@ c requires a dependent to exceed the applicable limit.
       dimension d(255),c(255)
       dimension xmpt(2021:last),xmpd(2021:last),xmpeld(2021:last)
       dimension tab21(2,3,2021:2024)
+      dimension lastrow(8,3,2)
       dimension mstsep(7),msthoh(7)
 
 c     Louisiana combines standard deduction and exemptions
@@ -135,6 +131,16 @@ c     Louisiana combines standard deduction and exemptions
      2 12500d0,1.85d0,50000d0,3.50d0,1.d20,4.25d0,
      3 12500d0,1.85d0,50000d0,3.50d0,1.d20,4.25d0,
      4 12500d0,1.85d0,50000d0,3.50d0,1.d20,4.25d0/
+
+c IT-540 last $250 row by exemption count, single/separate,
+c joint/survivor (no column one), head. 2021 then 2022-24.
+      data lastrow/
+     & 1713,1693,1673,1653,1633,1613,1593,1573,
+     &    0,3373,3353,3333,3313,3293,3273,3253,
+     & 1623,1603,1583,1563,1533,1493,1453,1413,
+     & 1498,1479,1461,1442,1424,1405,1387,1368,
+     &    0,2958,2940,2921,2903,2884,2866,2847,
+     & 1414,1396,1377,1359,1332,1297,1262,1227/
 
       data mstsep/1,1,2,1,1,2,1/
       data msthoh/1,2,2,3,2,2,1/
@@ -255,6 +261,23 @@ c Ignore the dividend mill when identifying the last taxable cent.
             if(anint(100d0*part).gt.0d0) rt=tab21(2,i,law)/100d0
             bottom=max(bottom,upper)
          enddo
+c IT-540 line 10 (2021) or 9 (2022-24). Above eight exemptions
+c reduce table income and read column eight. The last row adds
+c the top rate only on income above its upper edge.
+         if(int(extnd(88)).gt.0) then
+            itab=1
+            if(units.eq.2d0) itab=2
+            if(mst.eq.4) itab=3
+            nex=int(units+d(8)+d(9)+d(10))
+            tableinc=wdollar(taxinc,d)-1000d0*max(0,nex-8)
+            edge=50000d0*units+1000d0
+            if(tableinc.ge.edge-250d0) then
+               ibase=lastrow(min(8,nex),itab,min(2,law-2020))
+               above=max(0d0,tableinc-edge)
+c IT-540 instructions, item 4. Round the tax to whole dollars.
+               taxbc=ibase+anint(above*tab21(2,3,law)/100d0)
+            endif
+         endif
          if(int(extnd(30)).eq.119) write(*,la19a)
       else
 c Act 11 replaces exemptions with the standard deduction in 2025.
@@ -341,7 +364,6 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
-      common/saltsales/sadded
 c North Carolina asks whether a child credit is left (34nc).
       common/fedctc/ctcred
       save /fedctc/
@@ -740,9 +762,6 @@ c ($250,000 if married filing separately), 164(b)(7)(B)(i)
             stxlim=stxcap/sepret
          endif
       if(extnd(8).eq.-1) stxlim=0
-c Sales tax that the limit leaves after the property taxes.
-      sadded=0d0
-      if(d52.gt.d(50)) sadded=min(d52,max(0d0,stxlim-d(51)-d(54)))
       sttax=min(stxlim,sttax)
       deduc1 = sttax+d(56)+char+allowed+d(66)
       deduc2 = casu+edical+d(53)

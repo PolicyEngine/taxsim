@@ -1,0 +1,1 @@
+Oregon 2022 to 2025, option 88: couples, heads of household and surviving spouses with taxable income under $50,000 now get the tax of the printed table (column J), as single people already did. The difference is a few dollars at most.

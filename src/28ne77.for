@@ -14,7 +14,7 @@ c guessed cred,st,addst,aif14
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)      
       logical refund,published
       integer fedyr
-      double precision nebase,nebasetol
+      double precision nebase,nebasetol,nefedtax
       dimension d(255),c(255),fedby(255,-1:3),shares(-1:3)
       dimension rate(1977:1986),cred(1977:last)                                 
       dimension xmp(1987:1992),arate(1977:2013),                                
@@ -650,15 +650,13 @@ c clean already, and nefedcap adjusts its own copy.
          if(law.eq.1987) then
 c LB773 sec. 10. Only federal itemizers can claim Schedule A
 c less the state and local income taxes actually deducted.
-            xitded=c(24)
-            if(int(extnd(49)).ne.50) xitded=max(0d0,xitded-d(50))
+            xitded=max(0d0,c(24)-d(50))
          else
 c 77-2716.01(3), from 2018 (4), and 1040N line 8. All the state
 c income tax in federal deductions comes off, even the part over a
-c federal limit. An elected sales tax stays. Option 49 can keep the
-c tax out of the federal deductions.
+c federal limit. An elected sales tax stays.
             sttax=d(50)
-            if(c(208).gt.0d0.or.int(extnd(49)).eq.50) sttax=0d0
+            if(c(208).gt.0d0) sttax=0d0
 c Through 2005 only the amount deducted on the federal return
 c comes off (LB1234, 1988, and LB300, 1991).
             if(law.le.2005) sttax=min(sttax,c(215))
@@ -1138,9 +1136,17 @@ c 2006 a Nebraska Earned Income Credit - refundable
          credit=taxbc-statax
       elseif(law.le.1992) then
 c LB773 sec. 5. Exempt only at zero federal liability. The
-c dividend marker alone can put c(29) and c(137) above zero.
-         if(c(137).le.0d0.or.
-     &      (c(137).eq.c(28).and.c(29).le.divinc+tol)) statax=0d0
+c dividend marker can create both regular tax and AMT.
+c divinc includes the rise in taxable Social Security.
+c With option 79, AMT on the marker is at most
+c 1.85 x $.001 x 28% = $.000518. A real cent of wages
+c adds at least $.0021 at the lowest AMT rate of 21%.
+         fedlim=nefedtax(d,c)
+         if(fedlim.le.0d0.or.
+     &      (fedlim.eq.c(28)+c(70).and.c(29).le.divinc+tol.and.
+     &       (c(70).eq.0d0.or.(divinc.gt.0d0.and.
+     &        c(70).le.0.001d0)).and.
+     &       d(42).eq.0d0)) statax=0d0
       else
          call nefedcap(d,c,law,agidec+ssaded,statax)
       endif

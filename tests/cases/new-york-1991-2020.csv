@@ -94,14 +94,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,pe
 70,2020,33,1,40,0,1,5,0,4000,0,0,0,37850,0,0,0,0,3000,2,0,0,0,0
 71,2020,33,1,40,0,1,5,0,4000,0,0,0,27650,10200,0,0,0,0,2,88,1,0,0
 72,2020,33,1,40,0,1,5,0,4000,0,0,0,27650,10200,0,0,0,0,2,0,0,0,0
-# Rows 73 to 75 lock the federal standard deduction (option 51). Otherwise TAXSIM itemizes these returns: their federal
+# Rows 73 and 74 lock the federal standard deduction (option 51). Otherwise TAXSIM itemizes these returns: their federal
 # tax is the same either way, and the larger tax before credits on line 7 raises the New York credit.
 # A $300 gift is off federal income but not off line 19a: 40,950 as filed gives 22% and 41,250 gives 21%, so
 # line 9 = 2,394 - 1,260 = 1,134, worksheet C adds 450, and the credit is .33 * 1,584 = 522.72.
 73,2020,33,1,40,0,2,5,7,6000,0,0,35250,0,0,0,300,0,6000,2,88,1,51,1
 74,2020,33,1,40,0,2,5,7,6000,0,0,35250,0,0,0,300,0,6000,2,0,0,51,1
-# Control: option 49 leaves unemployment pay out of line 19a too, so line 8 stays as filed.
-75,2020,33,1,40,0,2,5,7,6000,0,0,35250,0,10200,0,0,0,6000,2,49,82,51,1
 # Line 8 also works the elderly credit out again at line 19a (2020 Schedule R, lines 14 to 20). TAXSIM itemizes
 # these returns though the standard deduction is larger, because more tax on line 7 raises the New York credit.
 # The one deduction is TAXSIM's estimate of sales tax, $208.75 on the first row, so line 7 is 1,612.95.

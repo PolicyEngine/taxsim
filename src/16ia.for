@@ -41,7 +41,8 @@
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt,uiopen
+      logical in,dependent,exempt,uiopen,uisplit
+      common/uisplitc/uisplit
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -194,9 +195,8 @@ c Replace federal combined interest and dividends less the exclusion.
         div = d(12)
         if(.not.ispuf) div = div-.001d0
         agi = agi-c(4)
-c Only the 1981 federal return included interest in c(4). Option 49
-c at 14 leaves interest out of the federal return of any year.
-        if(int(d(101)).eq.1981.or.int(extnd(49)).eq.14) agi = agi+d(14)
+c Only the 1981 federal return included interest in c(4).
+        if(int(d(101)).eq.1981) agi = agi+d(14)
         agi = agi+max(0d0,div-100d0*txp)
       endif                                                                     
 c Iowa pension exclusion (assuming spouses are same age)
@@ -406,7 +406,8 @@ c spouses use the same method.
 c Federal AGI and the federal income tax deduction both exclude
 c any deduction for SE tax before 1990. There is no add-back.
           seadd=c(175)
-          if(d(101).lt.1990.and..not.uiopen(d)) seadd=0d0
+          if(d(101).lt.1990.and..not.(uiopen(d).and.uisplit))
+     &       seadd=0d0
           taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
           taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)
@@ -519,8 +520,7 @@ c https://www.legis.iowa.gov/docs/publications/IACS/802635.pdf#page=86
 c https://www.legis.iowa.gov/DOCS/IACODE/1997/422/12.html
       ndep=d(8)
 c Iowa Code 422.12(1)(a) takes the Internal Revenue Code's dependents.
-      if(int(d(101)).ge.2005.and.d(105).gt.0d0.and.
-     &   int(extnd(49)).ne.105) ndep=0
+      if(int(d(101)).ge.2005.and.d(105).gt.0d0) ndep=0
       if(law.lt.1998) then
          xm = 20d0
          if(law.le.1994) xm = xmp(law)+5d0
@@ -651,7 +651,7 @@ c Select by eligible people even below the expense limit.
         if(law.eq.2009.and.min(2d0,c(248)).gt.nfedcare(d)) then
            iyr=int(d(101))
            bump=0d0
-           if(.not.ispuf.and.int(extnd(49)).ne.12.and.iyr.gt.1986.and.
+           if(.not.ispuf.and.iyr.gt.1986.and.
      &        iyr.ne.2001.and.iyr.ne.2002) bump=.001d0
            if(bump.gt.0d0) then
               ssadj=0d0
@@ -794,24 +794,8 @@ c law taxed a share of the couple's total.
 
       subroutine iatax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255),v(255)
-      logical in
-      common /psubr/ dummy(13),extnd(0:100)
-      if(in(law,2018,2022)) then
-c nlaw restores the input that option 49 left out of the federal
-c return. Leave it out of Iowa's too. The wages and the spouse's
-c business income also have slots of their own.
-         v=d
-         i49=int(extnd(49))
-         if(in(i49,11,100).or.in(i49,211,224)) v(i49)=0d0
-         if(i49.eq.11) v(85:86)=0d0
-         if(i49.eq.17) v(216)=0d0
-         if(i49.eq.82) v(180)=0d0
-c Slots 11 and 17 still include these earnings. Keep each part
-c with the spouse who earned it for separate schedules.
-         if(in(i49,85,86).or.i49.eq.216) v(i49)=d(i49)
-         call iatax77(v,c,statax,law)
-      elseif(law.le.2022) then
+      dimension d(255),c(255)
+      if(law.le.2022) then
          call iatax77(d,c,statax,law)
       elseif(law.ge.2023) then
          call iatax23(d,c,statax,law)

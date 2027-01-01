@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,gssi,pensions,transfers,proptax,opt1,opt1v,idtl
+# Schedule H lines 7 and 9. 8058 + 1 leaves 4, minimum 10.
+# 8059 + 1 reaches Table A's first $5 reduction, leaving zero.
+1,2024,50,1,62,8058.40,1.40,0,4,88,1,2
+2,2024,50,1,62,8058.60,.60,0,4,88,1,2
+# 8173 + 1 = 8174. Table B on 1460 - 5 pays .8 * 1455 = 1164.
+3,2024,50,1,62,8173.40,1.40,0,1460,88,1,2
+# Support rounds separately too. 8058 + 1 + 0 pays 10,
+# 8059 + 1 + 1 pays zero. Smooth 8059.80 pays 10.
+4,2023,50,1,62,8058.40,1.40,.40,4,30,1,2
+5,2025,50,1,62,8058.50,.50,.50,4,88,1,2
+6,2024,50,1,62,8058.40,1.40,0,4,0,0,2

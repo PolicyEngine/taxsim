@@ -1,1 +1,1 @@
-Alabama: option 49 on investment interest works in every year.
+Alabama: a correction that only option 49 needed is gone with the option.

@@ -9,8 +9,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,otheritem,idtl,opt1,o
 # Option 30 uses the 40025 midpoint. Round 1834.8875 to 1835,
 # then subtract 110 for 1725.0000.
 4,2023,8,1,40,0,60000,0,14000,6000,2,30,1
-# Omit input 66. Taxable income of 46000 gives 2056.5000.
-5,2024,8,1,40,0,60000,0,14000,6000,2,49,66
 # Federal standard deduction. Delaware takes 4000 over 3250.
 # Taxable income of 56000 gives 2611.5000.
 6,2025,8,1,40,0,60000,0,0,4000,2,51,1

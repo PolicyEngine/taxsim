@@ -1,25 +1,10 @@
-      subroutine detax(inputs,c,statax,law)
+      subroutine detax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      double precision inputs(255)
       dimension d(255),c(255)
       logical form
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c nlaw restores the input for payroll and marginal calculations.
-c Omit it again only in Delaware, including the ownership detail
-c of an omitted total. Keep federal amounts in c as calculated.
-      d=inputs
-      i49=int(extnd(49))
-      select case(i49)
-      case(11,12,14,17,20,22,49,51:56,58,59,61,66,68,70,72,
-     &     82,85,86,91,180,211:216)
-         d(i49)=0d0
-         if(i49.eq.11) d(85:86)=0d0
-         if(i49.eq.12) d(176:177)=0d0
-         if(i49.eq.17) d(216)=0d0
-         if(i49.eq.82) d(180)=0d0
-      end select
 c Option 79 shifts state law only. The federal year determines
 c the dividend in AGI and the limits on Schedule A deductions.
       iy=int(d(101))
@@ -52,11 +37,11 @@ c line 10b, c(235), off AGI.
          gifts=cash+asset
       endif
       adjust=max(0d0,gifts-c(235))-max(0d0,c(23)-c(235))
-c Schedule A medical floor (law87). Option 49 restores the input.
+c Schedule A medical floor (law87).
       if(mrh.eq.1.and.law.ge.2019.and.law.le.2023) goto 10
       expenses=0d0
       do i=47,49
-         if(i.ne.i49) expenses=expenses+d(i)
+         expenses=expenses+d(i)
       enddo
       floorpct=.075d0
       if(iy.ge.2013.and.iy.le.2016.and.d(9).lt.1d0)
@@ -141,7 +126,8 @@ c Social Security Benefits
       call penalloc(d,c(79),55,ssbent,ssbens)
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
-      agi=c(2)-d(22)
+      agi=c(2)
+      agi=agi-d(22)
       call uiowned(d,c,vui)
       call splitagi(agi,0d0,0d0,vui,c,agip,agin)
       agit=agip-x8t-ssbent

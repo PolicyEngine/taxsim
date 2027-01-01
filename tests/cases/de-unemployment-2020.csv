@@ -8,9 +8,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pui,sui,opt1,opt1v
 3,2020,8,2,40,40,30000,28000,0,10000,0,0
 # Subtract 9800 in federal AGI. 56750 gives 2763.125 - 110 = 2653.1250.
 4,2020,8,1,40,0,60000,0,20000,0,0,0
-# Both recipients, omitted total, and paired federal 2021 all give row 2.
+# Both recipients and paired federal 2021 give row 2.
 5,2020,8,2,40,40,100000,20000,11000,20000,0,0
-6,2020,8,2,40,40,100000,20000,0,10000,49,82
 7,2021,8,2,40,40,100000,20000,0,10000,79,-1
 # IRC 85(c) in 2009. 96750 gives 2943.50 + .0595 * 36750.
 # No taxable benefits. 5130.125 + 585 - 220 = 5495.1250.

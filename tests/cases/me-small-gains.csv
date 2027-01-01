@@ -12,9 +12,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,mortgage,l
 # gains AMTI exceeds the limit. Keep 1% of 495 plus Maine AMT.
 4,1980,20,1,35,0,0,0,3195,0,0,3500,32870,2,85,88,1,-13148
 5,1980,20,1,35,0,0,0,3195,0,0,3500,40000,2,85,0,0,-16000
-# Omitting the $100 gain leaves AGI 3200.
-# Maine: 3200 - 1000 - 3500 < 0 when option 49 omits the gain.
-6,1982,20,1,35,0,0,0,3200,0,0,3500,100,2,85,49,70,0
 # 7: the gain adds .0076 to AMTI in row 4. The minimum tax on
 # that is under a cent, so Maine still allows the items: no tax.
 7,1980,20,1,35,0,0,0,3195,0,0,3500,32870.01,2,85,0,0,-13148

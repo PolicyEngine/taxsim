@@ -110,7 +110,6 @@ c    adjustment for poor and elderly/can't calculate for disabled
 
 c Social Security Benefits and State Tax refund are not taxable                 
       refund=d(22)
-      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
       agi=c(2)-c(79)-refund
 
 c 30 Del. C. 1106(b)(10): subtract only benefits in federal AGI.
@@ -243,11 +242,8 @@ c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
 c Schedule A lines 5d and 5e use the paired federal year's cap.
 c Take out only the state income tax that the cap let in.
-      iy=int(d(101))
       if(law.le.2018) then
          own=d(50)
-         if(int(extnd(49)).eq.50.and.
-     &      (iy.ge.2018.or.law.eq.2018)) own=0d0
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
          if(law.le.2017) xitded=max(0d0,xitded)

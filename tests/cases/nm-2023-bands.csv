@@ -1,0 +1,4 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,opt1,opt1v
+# PIT-1 rounds to 25000. PIT-RC Table 4 gives 600 per child.
+# No taxable income. -(5874 * .25 + 1000 + 124 + 2 * 600) = -3792.5000
+8,2023,32,1,40,2,5,7,25000.10,88,1

@@ -1512,7 +1512,7 @@ c The child credit uses IRC 152(c) qualifying children.
          nkid=int(q(225))
 c PIT-8453 requires whole dollars on PIT-1 for the band test.
          ctcagi=c(2)-.1
-         if((law.eq.2024.or.law.eq.2025).and.int(extnd(88)).gt.0)
+         if(int(extnd(88)).gt.0)
      &      ctcagi=bandtop(clean,clean,ctca(1,6),1d0,d)
          ctc=aint(tablki(ctca,7,ctcagi,d)*aif23(law))*nkid
 c NMSA 7-2-18.34(G) halves the joint amount after rounding.

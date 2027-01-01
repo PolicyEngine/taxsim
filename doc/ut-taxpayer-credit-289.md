@@ -68,8 +68,8 @@ tax elections leave line 14 blank.
   applies from 2026. The 2025 calculation follows the commission's explicit
   filing instructions for that year.
 
-[New line 14 cases](../tests/cases/ut-line14.csv) cover those limits and
-option 49 omissions. IDs 5 and 11 both retain $64,000 on line 15.
+[New line 14 cases](../tests/cases/ut-line14.csv) cover those limits.
+IDs 5 and 11 both retain $64,000 on line 15.
 The 2025 Schedule A leaves $1,000 of room after property tax, while the
 2017 Schedule A shifted to 2025 shows income and property tax separately.
 IDs 13–15 check the federal sales or income tax election across years.

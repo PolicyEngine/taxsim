@@ -1,0 +1,1 @@
+Kentucky itemizers in 1977–78 and some option 79 pairings through 1986 could pay too much tax when the deduction used the federal child care credit instead of eligible expenses, or too little when a federal deduction exceeded Kentucky’s limits.

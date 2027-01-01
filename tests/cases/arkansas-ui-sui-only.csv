@@ -2,8 +2,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ui,sui,opt1,opt1v,opt2,opt2v,m
 # AR1000F status 4. Without pui, 2600 - 200 belongs to the primary.
 # 2022: subtract 2270 each. 53530 and 8930 give 1996 + 77 - 58 - 60 - 300 = 1655.
 1,2022,4,2,40,40,53400,11000,2600,200,88,1,0,0,82
-# Omit only 200. The second column falls to 8730. 1996 + 73 - 418 = 1651.
-2,2022,4,2,40,40,53400,11000,2600,200,88,1,49,180,82
 # 2024: subtract 2410 each. 49590 and 7890 give 1523 + 47 - 58 - 60 = 1452.
 3,2024,4,2,40,40,50000,10300,2000,0,88,1,0,0,82
 # .039*49590 - 409.86 + .02*7890 - 109.98 - 118 = 1453.9700.

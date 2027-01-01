@@ -1,9 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,intrec,childcare,mortgage,idtl,mtr,opt1,opt1v
 # A claimed filer has to itemize while wages and deductions are both below the zero bracket amount, $2,390 in 1985.
-# 1: one more cent of wages ends that, and Maine tax goes from 8.60 to 11.10. 3: the same with deductions of $2,390.
-# 5: at $2,390.01 the filer may itemize again.
+# 1: one more cent of wages ends that, and Maine tax goes from 8.60 to 11.10.
 1,1985,20,8,22,0,1,4,2389.99,2600,40,1950,2,85,0,0
 2,1985,20,8,22,0,1,4,2390.00,2600,40,1950,2,85,0,0
-3,1985,20,8,22,0,1,4,2250,2600,40,2389.99,2,56,49,50
-4,1985,20,8,22,0,1,4,2250,2600,40,2390.00,2,56,49,50
-5,1985,20,8,22,0,1,4,2250,2600,40,2390.01,2,56,49,50

@@ -43,7 +43,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,charcash,charprop
 20,2023,3,5,40,0,1,3,0,0,27549.43,20000,0,0,2,0,0,0,0,0,0,0,0
 21,2023,3,1,68,0,1,3,0,0,29700,20000,0,0,2,0,0,0,0,0,0,0,0
 # Federal 2020 in Arizona 2021: this return is the 2021 return, so its income
-# stays 21700. 2825 x .0259 - 25 - 50 = -1.83, and no year leaves a dollar.
+# stays 21700. (21700 - 18800) x .0259 - 25 - 50 = .1100, below a dollar.
 23,2020,3,1,40,0,1,17,0,0,22000,300,0,0,2,79,1,27,1,0,0,0,0
 # Federal 2020 leaves out 5000 of unemployment, but 2021 did not:
 # (25000 - 18800) x .0259 - 100 - 50 = 10.58. In 2023, 0 - 50 - 250.
@@ -81,7 +81,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,charcash,charprop
 35,2025,3,2,50,50,1,20,0,0,50000,0,0,0,2,79,-2,0,0,0,30000,20000,0
 # Federal 2020 in Arizona 2023: line 10b was not in 2021, so 2021 income is
 # 219100. That is over 219000, where the dependent credit ends: no rebate.
-# (218800 - 20800 - 75) x .025 less 6.
+# (218800 - 20800) x .025 = 4950.0000, less 6 gives 4944.0000.
 36,2020,3,1,40,0,1,10,0,0,219100,300,0,0,2,79,3,0,0,0,0,0,0
 # Taxable social security follows that income, and limits property gifts:
 # in 2021 business losses stop at 262000, so 25000 and 7050 of social security

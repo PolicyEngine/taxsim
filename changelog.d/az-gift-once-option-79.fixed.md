@@ -1,0 +1,1 @@
+Arizona 2019 and 2021–2025: when option 79 paired these years with federal 2020, the standard deduction counted cash gifts already deducted on Form 1040 line 10b. This made Arizona tax too low. Only the remaining gift now increases the deduction.

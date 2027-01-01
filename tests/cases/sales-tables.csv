@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,pwages,mortgage
+# Texas, one person. Fit log S to the 114 Schedule A entries each year.
+# S = exp(a + b log(60000)). In year order the estimates are
+# 636.5982, 754.9135, 880.8640, 729.9979 and 741.3535.
+# Tax = .12*(20000-S) less .02 times the first bracket
+# (9950, 10275, 11000, 11600, 11925), less 1400 in 2021.
+# Marginal percent = 12*(1-b*S/60000). FICA = .153*60000.
+1,2021,44,1,40,60000,40000
+2,2022,44,1,40,60000,40000
+3,2023,44,1,40,60000,40000
+4,2024,44,1,40,60000,40000
+5,2025,44,1,40,60000,40000

@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,idtl
+# FTB 3514 Step 3, IRC 32(c) and 152(d). For 2021, $5,392
+# reaches $4,300. No credit. ($5,392 - $4,803) x 1% = $5.8900.
+1,1979,5,8,29,1,16,5392,79,42,2
+2,2003,5,8,22,1,16,5392,79,18,2
+3,2021,5,8,29,1,16,5392,0,0,2
+# Unclaimed head of household keeps 28.9% x $5,392 plus
+# $1,100 Golden State Stimulus, for -$2,658.2880.
+4,1979,5,1,29,1,16,5392,79,42,2
+# Just below, keep 28.9% x $4,299.99 = $1,242.6971 and
+# the same eligibility on the next cent (srate -28.90).
+5,1979,5,8,29,1,16,4299.99,79,42,2
+# Maryland 502 worksheet 21A. The 2015 federal limit ($4,000)
+# would deny 45% x 34% x $4,299.99 = $657.8985. Keep -15.30%.
+6,2015,21,8,22,1,16,4299.99,79,6,2
+7,2021,21,8,22,1,16,4299.99,0,0,2
+# Above $4,300, below the filing threshold. Maryland tax $0.0000.
+8,2003,21,8,22,1,16,5392,79,18,2

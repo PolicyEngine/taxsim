@@ -30,9 +30,9 @@ cftp  character(len=64) arg
       common/cficachg/foasdi,femtx
 c Preserve the actual trial increment separately from the sum.
       common/mtrstep/fdiff,mtr
-      logical claimedqc,qcbase,qcheld,qcans
+      logical claimedqc,qcbase,qcstate,qcheld,qcans
       common/qcheldc/qcheld,qcans
-      common/qcbasec/qcbase
+      common/qcbasec/qcbase,qcstate
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -400,7 +400,14 @@ c Option 30 leaves only the base pass.
          call arcalc(data,lawyr)
 c Marginal passes keep this answer (see claimedqc).
          qcheld=.false.
-         qcbase=claimedqc(data,comnew,1d0)
+         qcbase=claimedqc(data,comnew,1d0,lawyr)
+c California and Maryland test the unperturbed income against
+c the limit for the state credit, even with option 79.
+         if(istate.eq.5.or.istate.eq.21) then
+            call stateyears(lawyr+int(extnd(79)),int(extnd(21)),
+     &                      istlaw,iybase)
+            qcstate=claimedqc(data,comnew,1d0,istlaw)
+         endif
         if(data(100).lt.-2) then
             write(90,900)(data(i),i=1,220),
      &       (comnew(i),i=1,220)

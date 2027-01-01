@@ -1177,7 +1177,7 @@ c household returns qualified. Dependent returns remain single.
       if(law.le.1993.and.ieic.eq.0) inelig=1
       if(d(202).lt.0.or.d(197).lt.0.) inelig=1
       if(d(105).gt.0.and.law.ge.1991) then
-         if(ieic.eq.0.or.claimedqc(d,c,flate)) inelig=1
+         if(ieic.eq.0.or.claimedqc(d,c,flate,int(d(101)))) inelig=1
       endif
 c The 32(d)(2) exception requires a qualifying child and proof
 c of separation, which TAXSIM cannot establish.
@@ -1230,7 +1230,7 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
-      logical function claimedqc(d,c,flate)
+      logical function claimedqc(d,c,flate,iyr)
 c Can this claimed filer only be the qualifying child of someone
 c else? IRC 32(c)(1)(B) then denies the EIC. Yes under age 19.
 c Yes too at the gross income limit for a qualifying relative
@@ -1250,8 +1250,8 @@ c a sheltered workshop (152(d)(4)) of nobody's qualifying child.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
       common/mtrstep/fdiff,mtr
-      logical qcbase,qcheld,qcans
-      common/qcbasec/qcbase
+      logical qcbase,qcstate,qcheld,qcans
+      common/qcbasec/qcbase,qcstate
       common/qcheldc/qcheld,qcans
       claimedqc=.false.
       if(d(105).le.0d0) return
@@ -1265,11 +1265,10 @@ c who is a parent's qualifying child is one on both sides of the
 c limit, and the input doesn't show who is.
       if(fdiff.ne.0d0) then
          claimedqc=qcbase
+         if(iyr.ne.int(d(101))) claimedqc=qcstate
          return
       endif
       claimedqc=d(205).lt.19d0
-c Use the return year even when a state reruns an older EIC.
-      iyr=int(d(101))
       if(claimedqc.or..not.in(iyr,1991,2025)) return
       if(iyr.lt.2005.and.d(205).lt.24d0) return
       limit=exem(iyr)
@@ -1277,7 +1276,7 @@ c Use the return year even when a state reruns an older EIC.
       v=d
       v(12)=v(12)-eicdiv()/flate
 c Take the CSV reader's dividend marker out of taxable benefits.
-      off=agimill(iyr)/flate
+      off=agimill(int(d(101)))/flate
       benefit=c(79)+(fagiless(d,c,flate,off)-(c(2)-off))
 c Add taxable unemployment and benefits before adjustments.
 c Count positive gains and profits separately. TAXSIM lacks
@@ -2046,7 +2045,7 @@ c even when the spacing of the wage or federal tax grows large.
       boasdi=foasdi
       bemtx=femtx
       qcheld=.false.
-      qcans=claimedqc(d,c,1d0)
+      qcans=claimedqc(d,c,1d0,lawyr)
       qcheld=.true.
       do i=-1,last
         wages=d

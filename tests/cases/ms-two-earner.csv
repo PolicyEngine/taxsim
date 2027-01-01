@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,idtl,opt1,opt1v
+# 1981 counts both wages and interest once. 984 + .04 times interest.
+# Either side of the 1985 deduction of 2000 gives 1063.96 and 1064.04.
+1,1985,25,2,40,40,20000,20000,1999,2,79,-4
+2,1985,25,2,40,40,20000,20000,2000,2,79,-4
+3,1985,25,2,40,40,20000,20000,2001,2,79,-4

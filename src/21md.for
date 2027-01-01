@@ -415,18 +415,24 @@ c apply the filing test before computing nonrefundable credits.
       subroutine mdworksheets(d,c,law,sub,taxbc,eicno,eicref,ptcr)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical mdmustfile
+      logical mdmustfile,in
       double precision mdbump,fd(255)
       integer, parameter :: business(*)=(/17,211,214,212,215/)
 c Tax-General 10-809 preserves refundable credits for nonfilers.
       if(.not.mdmustfile(d,c,law,sub)) taxbc=0d0
+c For 1998-2016 mdtax77 has already applied the filing test
+c and computed both parts of the Maryland earned income credit.
+      entry mdpoverty(d,c,law,taxbc,eicno,ptcr)
 c IRC 32(c)(2), EIC Worksheet B and Tax-General 10-709.
 c Federal earny (c(37)) already includes signed business income
-c less half the SE tax. Remove only the nonprop
+c less the deductible part of the SE tax. Remove only the nonprop
 c it included (e.g. taxable alimony, #267).
       other=d(21)
       earned=max(0d0,c(37)-other)
-      scale=earnscale(d)+.5d0*abs(c(175))
+c Schedule SE line 13, 2011 and 2012: the deduction isn't half.
+      half=.5d0*c(175)
+      if(in(int(d(101)),2011,2012)) half=c(214)
+      scale=earnscale(d)+abs(half)
       if(other.lt.0d0.and.c(37).eq.0d0) then
 c A negative adjustment can hide wages at earny's zero floor.
 c Neither federal routine saves the signed amount before flooring.
@@ -435,11 +441,12 @@ c Neither federal routine saves the signed amount before flooring.
             profit=profit+d(business(j))
          enddo
          profit=profit+d(11)
-         earned=max(0d0,profit-.5d0*c(175))
+         earned=max(0d0,profit-half)
       else
          scale=scale+abs(other)
       endif
       ecents=centmd(earned,scale)
+      if(law.lt.2017) go to 180
       base=eicmd19(d,c,law,earned,ecents)
 c 2021 Ch. 40 restricts 18A.1 to individuals without a qualifying
 c child. Joint filers use 18A and 21A even in 2020.
@@ -458,7 +465,7 @@ c 18A and 21A. Subtract the full precredit tax on 21A line 2.
 
 c 18B lines 1-5, Tax-General 10-709. Use federal AGI before
 c Maryland subtractions. No EIC investment or age test here.
-      ptcr=0d0
+  180 ptcr=0d0
       if(d(105).gt.0d0.or.taxbc.le.eicno) return
 c Both tests allow equality, in cents. SE tax has fractional cents.
       guideline=povertf(law,int(d(7)+d(8))-1)
@@ -492,7 +499,7 @@ c stays. Benefits stay at 55.
          h=h+(pent-oldp)
          w=w+(pens-olds)
       endif
-      call penalloc(d,c(79),55,ht,wt)
+      call benalloc(d,c(79),55,ht,wt)
       shared=(fd(22)+care)/2
       two=max(0d0,min(h-ht-pt,w-wt-ps)-shared)
       end
@@ -740,7 +747,7 @@ c      endif
 
       retinc=d(20)+d(72)
       call penalloc(d,retinc,59,pent,pens)
-      call penalloc(d, d(91),65,ssit,ssis)
+      call benalloc(d,d(91),65,ssit,ssis)
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
@@ -1087,8 +1094,10 @@ c Zero liability before credits. Keep refundable EIC below filing.
          earncr=eicno+eicref
       elseif(law.ge.1987) then
          eicno=.5d0*c(59)
+c Form 502, Worksheet 21A subtracts tax before any credits.
          if(law.ge.2009.or.(law.ge.1998.and.d(8).gt.0d0))
-     &      eicref=eicr(law)*c(59)
+     &      eicref=max(0d0,eicr(law)*c(59)-taxbc)
+         if(law.ge.1998) call mdpoverty(d,c,law,taxbc,eicno,ptcr)
       endif
 
 c Maryland child tax credit worksheet (21c): under-six dependents,
@@ -1343,7 +1352,7 @@ c Taxable refunds
 c Pension exclusion - unsure about age limit
       retinc=d(20)+d(72)
       call penalloc(d,retinc,65,pent,pens)
-      call penalloc(d, d(91),55,ssit,ssis)
+      call benalloc(d,d(91),55,ssit,ssis)
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       if(d(205).lt.65) subt=0

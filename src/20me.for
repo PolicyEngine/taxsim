@@ -1033,7 +1033,7 @@ c AGI
 c Workshet for pension income deduction
       pension=d(20)+d(72)
       call penalloc(d,pension,55,pent,pens) 
-      call penalloc(d,d(91)  ,55,ssbt,ssbs)
+      call benalloc(d,d(91),55,ssbt,ssbs)
 c No general age test: Schedule 1S excludes only 457(b) amounts before
 c age 55 and distributions subject to the federal 10% early tax, and
 c TAXSIM treats pensions as ordinary pensions federally (#42).

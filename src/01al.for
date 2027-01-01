@@ -4,6 +4,7 @@ c https://al-us.icalculator.com/income-tax-calculator/2024.html
       parameter(last=2025,las=2)
       implicit double precision (a-h,o-z)
       integer sep
+      double precision eicrow(255)
       logical in,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/alodc/odused
@@ -317,9 +318,11 @@ c Line 9e: 2020 additional child tax credit (Form 8812 line 15)
          actc20=.15d0*max(0d0,eicearn-2500d0)
 c Line 8b: 2020 earned income credit. Earnings include net self-
 c employment, and a filer without a child must be aged 25-64.
-         call eiccount(d,2020,eicearn,eic20,rtbs,int(d(225)),
-     &                 int(d(225)),.false.,.true.,.true.)
-         call eicage(2020,d,eicf)
+         call stateeicdata(d,2020,eicrow)
+         nkids=int(eicrow(225))
+         call eiccount(eicrow,2020,eicearn,eic20,rtbs,nkids,
+     &                 nkids,.false.,.true.,.true.)
+         call eicage(2020,eicrow,eicf)
          eic20=eic20*eicf
 c With three or more children payroll tax less the earned income
 c credit can be the larger limit, as on the federal form.

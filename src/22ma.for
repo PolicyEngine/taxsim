@@ -1125,7 +1125,7 @@ c can even predate the credit. Rebuild AGI and earnings as well
 c as the section 32 credit, then restore the federal worksheets.
       subroutine maeic(d,law,amount)
       implicit none
-      integer law,numlt,kids
+      integer law
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       logical claimedqc,qcbase,fedclaim
@@ -1150,15 +1150,9 @@ c as the section 32 credit, then restore the federal worksheets.
       saved=fed
       prior=idyears
       old=[params(1),fica,amt,cg,ct,earn,add,od,extnd(79)]
-      q=d
+      call stateeicdata(d,law,q)
       q(101)=law
-c Before 1975 every dependent with an age counts as a child for
-c the credit. Count those under 19, as TAXSIM does from 1975 on.
-      if(agevars.and.int(d(101)).lt.1975) then
-         kids=numlt(19,d)
-         q(203)=min(q(203),dble(kids))
-         q(225)=min(q(225),dble(kids))
-      endif
+      if(agevars) q(203)=q(225)
       extnd(79)=0d0
 c A marginal step keeps the answer of the return itself on who
 c claims the filer, here by the state year.

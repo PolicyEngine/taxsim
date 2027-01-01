@@ -31,3 +31,35 @@ c the age on December 31 (elapsed age N - 1/365 counts as age N).
 
       return
       end
+
+c IRC 152(c)(3). From 2009 a child must be younger than at
+c least one filer. A lone joint age has already been copied.
+      subroutine youngerchildren(law,ages)
+      implicit none
+      integer law
+      double precision ages(10),x(55),older
+      common/xcom/x
+      if(law.lt.2009.or.x(5).le.0d0) return
+      older=x(5)
+      if(x(4).eq.2) then
+         if(x(6).le.0d0) return
+         older=max(older,x(6))
+      endif
+c Keep older ages for Kentucky's under-24 family size.
+      where(ages.ge.older) ages=max(19d0,ages)
+      end
+
+c Option 79. A state recomputing section 32 needs the original
+c ages, not the federal year's filtered ages in /xcom/.
+      subroutine stateeicdata(d,law,q)
+      implicit none
+      integer law
+      double precision d(255),q(255),ages(10)
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
+      q=d
+      if(.not.agevars.or.int(d(101)).eq.law) return
+      ages=d(243:252)
+      call youngerchildren(law,ages)
+      q(225)=count(ages.gt.0d0.and.ages.lt.19d0)
+      end

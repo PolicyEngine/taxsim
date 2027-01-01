@@ -530,6 +530,7 @@ c tax rates for NY State Tax
       double precision agilim(2012:2017)
       logical tablemode
       double precision nyratio,brk(7,3),bps(8),eicdata(255)
+      double precision eicrow(255)
       dimension tabv(2,7,3)
       data agilim/100000,102900,104600,106200,106950,107650/
       dimension tab21m(2,10), tab21s(2,10), tab21h(2,10),tab21(2,10)            
@@ -1448,10 +1449,12 @@ c tax computation worksheet 6
          call nytax23(agi,taxinc,mri,statax,tab23)
       endif
       childless21=.false.
-      if(law.eq.2021.and.sep.eq.1) childless21=numlt(19,d).eq.0
+      if(law.ge.2020) call stateeicdata(d,law,eicrow)
+      if(law.eq.2021.and.sep.eq.1) childless21=eicrow(225).eq.0d0
       filed215=childless21.and.extnd(88).eq.1d0
       if(tablemode.and.law.ge.2012) then
-         call ny215(d,c,extnd,eitc,agi215,law,tabagi,filed215)
+         if(law.lt.2020) eicrow=d
+         call ny215(eicrow,c,extnd,eitc,agi215,law,tabagi,filed215)
       endif
 c New York State Tax Table. Preserve the schedule rate in rt and
 c the high-AGI worksheets. IT-201 requires whole dollars from 2012,
@@ -1839,22 +1842,22 @@ c years before 1987 (option 79) don't set c(255).
         if(.not.filed215) then
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income.
-          nkids=int(d(225))
+          nkids=int(eicrow(225))
           if(law.eq.2020) then
 c Line 19a may differ from federal AGI, which eiccount reads.
 c Give eiccount's worker a private copy of the credit inputs.
             eicdata=c
             eicdata(2)=fedagi
-            call eiccalc(d,eicdata,law,earny,eitc,rtbs,nkids,
+            call eiccalc(eicrow,eicdata,law,earny,eitc,rtbs,nkids,
      &                   nkids,.false.,.true.,1d0,.true.)
           else
-            call eiccount(d,law,earny,eitc,rtbs,nkids,nkids,
+            call eiccount(eicrow,law,earny,eitc,rtbs,nkids,nkids,
      &                    .false.,law.ne.2021,.true.)
           endif
 c IT-215 line 1, Tax Law 606(d) and 607(a). Both years require
 c a filer aged 25-64 only when there is no qualifying child.
 c As in law87, eiccount returns the credit before the age test.
-          call eicage(2020,d,eicf)
+          call eicage(2020,eicrow,eicf)
           eitc=eitc*eicf
         endif
 c 2021 IT-215-I uses the pre-ARP indexed amounts without an

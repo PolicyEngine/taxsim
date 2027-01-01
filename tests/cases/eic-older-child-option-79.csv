@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl,opt1,opt1v
+# MA c. 62 s. 6(h), IRC 32 and 152(c)(3). At 18 the filer is too
+# young for childless EIC. An equal-age sibling in 2025 gives 0.0000.
+1,1974,22,1,18,1,18,0,14000,2,79,51
+# Only age 10 counts. 40% of the 2025 maximum 4328 = 1731.2000.
+2,2008,22,1,18,2,10,18,14000,2,79,17
+# Both count before 2009. 15% of the 2008 maximum 4824 = 723.6000.
+3,2025,22,1,18,2,10,18,14000,2,79,-17
+# Same-year control, one child. 4328 x 40% = 1731.2000.
+4,2025,22,1,18,2,10,18,14000,2,0,0
+# Older filer, two children in either year. 4824 x 15% = 723.6000.
+5,2025,22,1,40,2,10,18,14000,2,79,-17
+# NY IT-215. Subtract the household credit up to the 32 tax.
+# 2020: 3584 x 30% - 32 = 1043.2000. 2021: 3618 x 30% - 32 = 1053.4000.
+6,2008,33,1,18,2,10,18,14000,2,79,12
+7,2008,33,1,18,2,10,18,14000,2,79,13
+# OK 511-G uses the 2020 schedule. 3584 x 5% = 179.2000.
+8,2008,37,1,18,2,10,18,14000,2,79,17

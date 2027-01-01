@@ -479,7 +479,8 @@ c Social Security Benefit Deduction
             cc=min(aa,bb)
             dd=.25*cc
             ee=c(79)
-            ff=ee-dd
+c CT-1040 line 41 worksheet F: enter zero if D is at least E.
+            ff=max(0d0,ee-dd)
          else
             ff=c(79)
          endif

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,idtl
+# All-age controls for the web requests with dep13=1 in check_get_children.
+# 2021 head of household: 60000 - 18800 = 41200. Federal tax before
+# credits is 1420 + .12 * 27000 = 4660. Both children are under 18.
+# 4660 - 2 * 3000 - 3 * 1400 recovery rebate = -5540.
+# Arizona: .0259 * 41200 = 1067.08. Under 17 gives 100, otherwise 25.
+# 1067.08 - 200 = 867.08 and 1067.08 - 125 = 942.08.
+1,2021,3,1,35,2,16,10,60000,0
+2,2021,3,1,35,2,17,10,60000,0

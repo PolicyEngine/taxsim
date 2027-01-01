@@ -356,16 +356,6 @@ c Before the federal cap, Schedule A listed property separately.
        if(law.ge.2011) then
           fullit=xitded
           call dcitemlim(d,c,agi,sep,xitded)
-c The 5% limit began in 2011 (D.C. Law 19-21). Years other than
-c 2004 and 2007 keep it with the older split.
-       else if(agi.gt.200000.d0/sep.and.law.ne.2004.and.
-     &         law.ne.2007) then
-          excess = agi-200000.d0/sep
-          casu = max(0.0d0,d(61)-100.)
-          casu = max(0.0d0,casu-.1*max(0d0,agi))
-          exempt = min(max(0d0,xitded),c(20)+casu)
-          xitded = exempt+
-     &    max(0.d0,xitded-exempt-.05*excess)
        endif                                                                    
        tol=64d0*epsilon(1d0)*(abs(c(30))+abs(d(50))+abs(d(60))+
      &    abs(c(25))+abs(agi)+abs(stded))
@@ -393,6 +383,7 @@ c 2015-2017 Exemption phaseout
      &      ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500.d0/sep))          
          amphs =  ratio * exemp                                                 
          exemp = exemp - amphs                                                  
+         amnt=amnt*(1d0-ratio)
       endif                    
 c  Taxable Income                                                               
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -447,8 +438,11 @@ c Prorate by receipts. Without sui, splitagi halves the total.
                v(180)=min(v(180),c(78))
             endif
             v(82)=c(78)
+c Total only, even if the file has both individual columns.
+            if(in(law,1982,1989).and.xa(21).gt.0d0.and.
+     &         xa(35).eq.0d0.and.xa(36).eq.0d0) v(180)=c(78)/2d0
          endif
-         if(law.eq.2004.or.law.eq.2007) then
+         if(in(law,1982,2017).and.exemp.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents' are. They stay with
 c the deduction, which line f lets the couple share as they like.

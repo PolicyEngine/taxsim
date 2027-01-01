@@ -10,6 +10,3 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,charcash,idtl,opt1
 # Another year in option 21 has no effect in North Dakota and leaves the older rules in place.
 5,1988,35,2,35,35,0,0,10900,0,0,2,0,0,21,2001
 6,1988,35,1,50,0,1,4,0,10350,0,2,0,0,21,2001
-# An itemizer's gift counts as one to a school. Without the state tax the long form would be 190.21 - 50 = 140.21. A gift to a church
-# leaves the short form, 1035 * .14 = 144.90.
-7,1988,35,2,35,35,0,0,10900,0,100,2,51,2,49,50

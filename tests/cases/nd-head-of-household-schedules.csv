@@ -6,11 +6,8 @@ taxsimid,year,state,mstat,page,depx,pwages,ltcg,idtl,opt1,opt1v,opt2,opt2v
 # Taxable income of 107550. 3011.33 + .0434 * (107550 - 93650) = 3614.59.
 214,2001,35,1,40,1,120000,0,2,0,0,0,0
 215,2001,35,1,40,1,120000,0,2,88,1,0,0
-# A gain that option 49 leaves out changes nothing.
+# The same with wages of 60000.
 216,2001,35,1,40,1,60000,0,2,0,0,0,0
-217,2001,35,1,40,1,60000,1000,2,49,70,0,0
 # Default mode indexes the 2001 limits, so amounts are within a dollar of the printed schedule.
 218,2005,35,1,40,1,60000,0,2,0,0,0,0
-219,2005,35,1,40,1,60000,1000,2,49,70,0,0
 220,2008,35,1,40,1,60000,0,2,0,0,0,0
-221,2008,35,1,40,1,60000,1000,2,49,70,0,0

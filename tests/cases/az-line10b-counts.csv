@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,depx,dep6,dep13,dep17,dep18,pwages,intrec,charcash,mortgage,proptax,childcare
+# Same family as az-line10b-ages. Estimate one under 16 from dep17
+# and two under 22 from depx for the 2020 care credit and EIC.
+# 4100 x .0259 = 106.1900 below even the 125 credit in 2021.
+# No rebate. 4100 x .025 - 125 floors at 0.0000.
+1,2023,3,1,40,2,0,0,1,1,24100,1000,300,10700,10000,3000

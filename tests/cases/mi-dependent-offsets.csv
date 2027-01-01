@@ -1,12 +1,4 @@
 taxsimid,year,state,mstat,page,pwages,pensions,gssi,ui,intrec,mortgage,mtr,opt1,opt1v,opt2,opt2v,idtl,psemp,nonprop
-# 9401 and 9402. Option 49 excludes the pension from AGI. Each has
-# $28,500 taxable and a 0% pension rate. See 2016 Schedule 1 line 25
-# and 2024 Form 4884 line 8, plus MI-1040 lines 9d (2016), 9e (2024).
-9401,2016,23,8,80,30000,10000,0,0,0,0,20,52,100,49,20,2,0,0
-9402,2024,23,8,85,30000,10000,0,0,0,0,20,52,100,49,20,2,0,0
-# 9403. Excluded interest gives 0%. 1995 PA 230 sec. 30(1)(r),
-# (3) and (4) give $28,100 taxable with the senior exemption.
-9403,1996,23,8,65,30000,0,0,0,1000,0,14,52,100,49,14,2,0,0
 # 9404. 2009 PA 134 sec. 30(1)(f)(v),(r) and 2011 MI-1040
 # instructions p. 13. Schedule R falls $25 and investment relief
 # rises $25. All $50 is taxable at 4.35%.
@@ -24,10 +16,6 @@ taxsimid,year,state,mstat,page,pwages,pensions,gssi,ui,intrec,mortgage,mtr,opt1,
 # subtract $2,000 plus $9,115 and leave $885 taxable.
 9408,1995,23,8,80,3500,0,0,0,10000,0,14,52,100,79,21,2,0,0
 9409,1996,23,8,80,3500,0,0,0,10000,0,14,52,100,79,20,2,0,0
-# 9411. Excluded pension leaves only Schedule R. 2016 Schedule 1
-# lines 22, 25 and 26 give $7,750 taxable. The interest probe
-# reduces Schedule R by $50 while all $100 interest is sheltered.
-9411,2016,23,8,80,12000,4000,0,0,0,0,14,52,100,49,20,2,0,0
 # 9412. First year of the offset. 2007 PA 154 sec. 30(1)(f)(v),(r)
 # and 2007 MI-1040 line 17. All $50 is taxable at 4.01%.
 9412,2007,23,8,80,4850,0,0,0,10150,0,14,52,50,0,0,2,0,0
@@ -47,9 +35,6 @@ taxsimid,year,state,mstat,page,pwages,pensions,gssi,ui,intrec,mortgage,mtr,opt1,
 # With the senior exemption and Schedule R, taxable and rate are 0
 # even though a wage increase reduces the Schedule R subtraction.
 9418,2007,23,8,80,6000,0,0,0,3000,15000,85,52,50,0,0,2,0,0
-# 9419. Option 79 with 1995 AGI and option 49 removing interest.
-# 2016 Schedule 1 line 26 allows $0. Taxable $28,500 and rate 0%.
-9419,1995,23,8,80,30000,0,0,0,10000,0,14,79,21,49,14,2,0,0
 # 9420. 2011 MI-1040 line 9f. At exactly twice taxable UI,
 # another $.001 of interest loses $2,400 (display ceiling 999%).
 9420,2011,23,8,65,4999,0,12000,5000,1,0,14,52,0.001,0,0,2,0,0

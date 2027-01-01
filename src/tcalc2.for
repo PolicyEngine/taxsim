@@ -43,7 +43,7 @@ c Who has to itemize without any state tax stays with that test.
       call statax(d,lawst,fed)
       tax=max(fed(74)+max(0d0,st(14)),saletx(d,lawst))
       d(50)=0d0
-c Option 49 can keep the state tax out of Schedule A.
+c The state tax may not add to Schedule A.
       if(up.lt..5d0*pay.or.
      &   anint(1d2*tax+1d-6).lt.anint(1d2*pay)) melect=2
       end
@@ -58,7 +58,6 @@ c Option 49 can keep the state tax out of Schedule A.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/ssa/ficavars(31)
       common/nrecc/nrec
-      common/artrials/arpaid(4),arcols(25,4),mode,itry,ntry
       integer, save :: lastwarn=-1
 c A one-cent wage bump magnifies tax differences by 10,000.
       double precision, parameter :: warntol=1.d-8
@@ -70,7 +69,8 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       common/saltfix/nofix
       logical mecare,lastitem,mecared,forced,mepref
       common/mtrstep/fdiff,mtr
-      logical mebase,price
+      logical mebase,price,recheck
+      double precision mestate(25)
       common/memintrial/mebase
       common/meelect/xfull,xneed,melect,forced
       logical fixed,settled,schr,meschedr,isexe,agevars,depvars,ispuf,
@@ -78,7 +78,6 @@ c A one-cent wage bump magnifies tax differences by 10,000.
       nytry=.false.
       nyboth=.false.
       d(50)=0.
-      if(mode.gt.0) itry=itry+1
       sales=0d0
       lawst = lawyr + int(extnd(79))
 c100   format(17(10f8.2/)/18(10f8.2/)////)
@@ -119,11 +118,12 @@ c repeats the cheaper of passes 20 and 21.
 c The CSV driver adds .001 to dividends. Run the Maine Schedule R
 c worksheet with the original amount so the increment cannot cross
 c a credit or AMT threshold. Restore federal results afterward.
-      schr=meschedr(d,lawst)
       do 10 i=1,iters
+        recheck=.false.
+        schr=meschedr(d,lawst)
         if(d(100).le.-1) write(*,*) "iteration",i,int(d(50))
 c The election belongs to the pass that supplied d(50).
-        if(schr) then
+   16   if(schr) then
            clean=d
            waspuf=ispuf
            if(.not.ispuf.and.lawyr.ge.1987) then
@@ -133,7 +133,7 @@ c The election belongs to the pass that supplied d(50).
               ispuf=.true.
            endif
            call nlaw_salt(clean,lawyr,sales)
-           ispuf=waspuf
+           if(.not.recheck) ispuf=waspuf
         else
            call nlaw_salt(d,lawyr,sales)
         endif
@@ -154,7 +154,7 @@ c and the zero bracket, as for elect0 in metax.
      &           (d(4).eq.-1d0.or.xfull.gt.xneed).and.
      &           c(29).eq.0d0.and.wcent(c(30),d).gt.
      &           wcent(c(3),d)+1d-6) price=c(63)+c(70).gt.0d0
-     &           .or.mepref(d,c,lawyr,int(extnd(49)),1d0)
+     &           .or.mepref(d,c,lawyr,1d0)
               if(fdiff.eq.0d0) mebase=price
            endif
            if(price) then
@@ -174,7 +174,27 @@ c federal deduction and NIIT together across those calls.
           fed=c
           nyboth=.false.
           call statax(d,lawst,fed)
+c Near a low-income credit tie, repeat without the dividend
+c marker. Its tax depends on the gain rate. Keep ispuf set
+c through statax so Maine does not remove the marker twice.
+          if(.not.schr.and..not.ispuf.and.abs(d(6)).eq.20d0
+     &       .and.in(lawst,1997,2011).and.lawyr.ge.1987
+     &       .and.d(105).eq.0d0.and.st(18).gt.0d0
+     &       .and.st(18).lt..001d0.and.st(7).lt.2001d0) then
+             mestate=st
+             original=fed(74)
+             recheck=.true.
+             schr=.true.
+             goto 16
+          endif
           if(schr) then
+             ispuf=waspuf
+c Use the clean pass only to award the credit. Keep both ends
+c of a taxable marginal step on the same federal inputs.
+             if(recheck.and.fed(74).ne.0d0) then
+                st=mestate
+                fed(74)=original
+             endif
              sttax=fed(74)
              eldallow=fed(240)
              call nlaw_salt(d,lawyr,sales)
@@ -325,14 +345,9 @@ c11    continue
 c Schedule A excludes prior-year refunds from the current state
 c tax deduction. Apply these payments only after the SALT iteration.
       if(paid.gt.0d0) then
-         if(abs(d(6)).eq.24d0) st(11)=st(11)+paid
+         if(any(abs(d(6)).eq.[24d0,33d0])) st(11)=st(11)+paid
          st(14)=st(14)+paid
          c(74)=c(74)-paid
-      endif
-c Keep each trial of arcalc's own Arkansas return.
-      if(mode.eq.1) then
-         arpaid(itry)=c(74)
-         arcols(:,itry)=st
       endif
       do 112 i=1,31
         ficavars(i)=0.

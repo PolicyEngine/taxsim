@@ -19,8 +19,8 @@ c      dimension altmin(1977:1998)
       integer, parameter :: business(4)=[211,212,214,215]
       integer, parameter :: gains(2)=[68,70]
       integer, parameter :: unearned(8)=[14,19,20,22,23,24,72,224]
-      integer omit,fedyr
-      double precision itemscale,mill,fd(255),newcut,wages,wtol
+      integer fedyr
+      double precision itemscale,mill,newcut,wages,wtol
       logical payment
       dimension tab77(2,24)
       dimension tab84(2,17),tab84h(2,18)                                        
@@ -120,14 +120,11 @@ c     AGI
       agi = fagi
 c Option 79 shifts WV law, but nlaw used the federal year.
       fedyr=int(d(101))
-      omit=int(extnd(49))
 c Keep the dividend marker out of the WV deduction and tax base.
       if(law.le.1982.and.in(fedyr,1987,1990)) agi=cleanfagi(d,c)
       if(in(law,1983,1986)) then
 c WV 1984 SB 82 excludes taxable benefits back to 1983.
 c Remove only the taxable part of taxsim's artificial dividend.
-        fd=d
-        if(omit.gt.0) fd(omit)=0d0
 c law79 (<=1986) and law87 (2001-02) already remove the .001
 c CLI dividend offset federally.
         mill=0d0
@@ -148,7 +145,7 @@ c partial inclusion, using the same bases as law79.
               if(mst.eq.2) base=18000d0
             endif
             if(mst.eq.6) base=0d0
-            uibase=agi+c(32)+fd(82)
+            uibase=agi+c(32)+d(82)
             if(fedyr.le.1983) uibase=uibase+c(82)
             ui=min(ui,max(0d0,(uibase-base)/2))
           endif
@@ -157,8 +154,8 @@ c partial inclusion, using the same bases as law79.
 c Form 461 binds. Both law87 and law24 cap d17 and Schedule E
 c via form461, keeping nonprop (21) outside the cap. Use eblf
 c directly so dependent filers (d(7)=0) keep their single cap.
-          allowed=eblf(fedyr,fd)
-          agi=fd(11)+fd(21)+allowed+sum(fd(unearned))+(c(4)-mill)
+          allowed=eblf(fedyr,d)
+          agi=d(11)+d(21)+allowed+sum(d(unearned))+(c(4)-mill)
      &       +c(6)+c(78)-c(17)
         else if(c(37).gt.0d0.and.c(226).eq.0d0.and.
      &          fedyr.ne.2020) then
@@ -170,7 +167,7 @@ c the federal subtotals is interest and pensions.
           seded=c(175)/2
           if(in(fedyr,2011,2012)) seded=c(214)
           agi=c(37)+(seded-c(17))+(c(4)-mill)+c(6)+c(8)+c(78)
-     &        +sum(d(unearned),mask=unearned.ne.omit)
+     &        +sum(d(unearned))
         else
 c Floored earnings or the separate 2020 charitable
 c adjustment can break that identity. Remove the mill
@@ -239,9 +236,6 @@ c         agi=agi-ssexmp
 c 1976 HB 904 11-21-12(c)(6): 1977-79 senior subtraction covers
 c qualifying pensions/annuities up to $8,000 per person (before
 c 1980 HB 1384 broadened the deduction to other income).
-c Only pensions included in federal income qualify.
-            if(omit.eq.20) pen=d(72)
-            if(omit.eq.72) pen=d(20)
             sendedt=0d0
             sendeds=0d0
             if(d(205).eq.0d0.and.d(206).eq.0d0.and.d(9).gt.0d0) then
@@ -291,35 +285,29 @@ c itemizer may elect WV itemization without any income taxes.
       xitded=0d0
       if(law.le.1982) then
          stded=min(.1*max(0d0,agi),1000d0)
-c Option 49 may already have removed an income tax.
-         fd=d
-         if(omit.gt.0) fd(omit)=0d0
 c Law87 saves uncapped items in c(30) and omits d(55).
 c Apply option 61 only after excluding state income tax.
          if(in(fedyr,1987,1990)) then
-            xitded=max(0d0,c(30)-fd(50))
+            xitded=max(0d0,c(30)-d(50))
             if(extnd(61).gt.0d0) xitded=min(xitded,extnd(61))
          else
 c After 1990 limits or sales tax can change the state payment.
-            othtax=fd(55)
-            if(fedyr.le.1986) othtax=othtax+fd(50)
+            othtax=d(55)
+            if(fedyr.le.1986) othtax=othtax+d(50)
             xitded=max(0d0,c(24)-othtax)
          endif
          xitded=xitded*c(26)
       else if(law.le.1986) then
-c Option 49 clears one slot for nlaw, then restores it before
-c the state call. Slots 11 and 17 already combine spouses.
-         wages=0d0
+c Slots 11 and 17 already combine spouses.
 c The joint trial can move both wages by large amounts in
 c opposite directions. Count each increment before it offsets.
-         if(omit.ne.11) wages=abs(x(11))+abs(x(12))
+         wages=abs(x(11))+abs(x(12))
      &        +abs(d(85)-x(11))+abs(d(86)-x(12))
-         sescale=0d0
-         if(omit.ne.17) sescale=abs(d(17)-d(216))+abs(d(216))
-         pay=wages+abs(fd(21))
-         earnscale=wages+sescale+sum(abs(fd(business)))
+         sescale=abs(d(17)-d(216))+abs(d(216))
+         pay=wages+abs(d(21))
+         earnscale=wages+sescale+sum(abs(d(business)))
 c Only the allowed capital loss reaches AGI at a binding limit.
-         cgscale=sum(abs(d(gains)),mask=gains.ne.omit)
+         cgscale=sum(abs(d(gains)))
 c IRC 1211(b). Law79 uses $2,000 in 1977, then $3,000.
          cglim=merge(2000d0,3000d0,fedyr.eq.1977)/sep
          if(c(5).lt.0d0.and.(c(6).le.-cglim.or.
@@ -327,21 +315,18 @@ c IRC 1211(b). Law79 uses $2,000 in 1977, then $3,000.
      &      cgscale=abs(c(6))
 c Law79 still includes rents and S corporations under option 86.
 c Later routines substitute d(142) for all of Schedule E.
-         buscale=sescale+sum(abs(d(business)),mask=business.ne.omit)
+         buscale=sescale+sum(abs(d(business)))
          if(fedyr.ge.1987.and.extnd(86).gt.0d0) then
             buscale=buscale+abs(c(8))
          else
-            if(omit.ne.213) buscale=buscale+abs(d(213))
-            if(omit.ne.79) then
-               if(extnd(89).gt.0d0) then
-c The original state and rent survive in 79 even if 49 clears
-c their direct business slots. Include any marginal step on 79.
-                  step79=d(79)-(x(17)+x(3)+x(23))
-                  buscale=buscale+abs(x(17))+abs(x(3))
-     &                    +abs(x(23))+abs(step79)
-               else
-                  buscale=buscale+abs(d(79))
-               endif
+            buscale=buscale+abs(d(213))
+            if(extnd(89).gt.0d0) then
+c Include any marginal step on 79.
+               step79=d(79)-(x(17)+x(3)+x(23))
+               buscale=buscale+abs(x(17))+abs(x(3))
+     &                 +abs(x(23))+abs(step79)
+            else
+               buscale=buscale+abs(d(79))
             endif
          endif
 c Both law87 and law24 add only the allowed business loss when
@@ -353,24 +338,21 @@ c Form 461 binds.
      &      +abs(c(17))+abs(subtr)
      &      +abs(ssremoved)
          if(fedyr.ge.1987) then
-            agiscale=agiscale+sum(abs(d(unearned)),
-     &                            mask=unearned.ne.omit)
+            agiscale=agiscale+sum(abs(d(unearned)))
          else
-            if(omit.ne.20) agiscale=agiscale+abs(d(20))
-            if(omit.ne.14) then
-               if(fedyr.ne.1981) then
-                  agiscale=agiscale+abs(d(14))
-               else if(c(4)-mill.gt.0d0) then
+            agiscale=agiscale+abs(d(20))
+            if(fedyr.ne.1981) then
+               agiscale=agiscale+abs(d(14))
+            else if(c(4)-mill.gt.0d0) then
 c In 1981 negative interest can offset dividends inside c(4).
-                  agiscale=agiscale+2*max(0d0,-d(14))
-               endif
+               agiscale=agiscale+2*max(0d0,-d(14))
             endif
          endif
          stded=min(.1d0*max(0d0,agi),1000d0)
          stdscale=stded
          if(stded.lt.1000d0) stdscale=agiscale
-         payment=omit.ne.50.and.int(extnd(91)).ne.1
-         call wvitems(fd,c,fedyr,sep,mill,gross,room,sales,
+         payment=int(extnd(91)).ne.1
+         call wvitems(d,c,fedyr,sep,mill,gross,room,sales,
      &                subject,phlim,phrate)
          cutback=phrate*min(phlim,.8d0*max(0d0,subject))
          nprice=0
@@ -391,7 +373,7 @@ c standard return can still have gifts in c(21) and c(22).
     5 if(in(law,1983,1986).and.d(4).ne.-2d0) then
          xitded=gross+min(sales,room)-cutback
 c Separate signed otheritem from the nonnegative payments.
-         itemscale=abs(gross-fd(66))+abs(fd(66))
+         itemscale=abs(gross-d(66))+abs(d(66))
      &            +min(sales,room)+cutback
          if(phlim.gt.0d0.and.
      &      cutback.lt.phrate*.8d0*max(0d0,subject))
@@ -490,8 +472,7 @@ c Through 1982 law79 drops an itemizer's deductions when no regular
 c tax is due, from the minimum tax too. That tax is too high, so
 c leave West Virginia's out. State tax alone doesn't count here: it
 c would switch this test on and off from pass to pass.
-      othded=c(30)
-      if(omit.ne.50) othded=othded-d(50)
+      othded=c(30)-d(50)
       if(in(law,1984,2009).and..not.(fedyr.le.1982.and.
      &   c(26).eq.0d0.and.c(29).le.0d0.and.othded.gt.c(3))) then
         amt=max(0d0,.25d0*(c(63)+c(70))-statax)
@@ -530,8 +511,8 @@ c or after 40 monotone refinements. No prior election is read.
 c Law79 includes other income taxes only on the federal side.
         total=xitded+statepaid
         if(fedyr.le.1986) then
-          total=total+fd(55)
-          electtol=electtol+eps*abs(fd(55))
+          total=total+d(55)
+          electtol=electtol+eps*abs(d(55))
         endif
         if(.not.wvitemok(d,c,fedyr,sep,total,
      &                   electtol,eps*earnscale)) then
@@ -616,7 +597,6 @@ c that display when cancellation leaves y just below the boundary.
       subroutine wvitems(d,c,fedyr,sep,mill,gross,room,sales,
      &                   subject,phlim,phrate)
 c Federal potential deductions before the candidate payment.
-c d reflects any suppression by option 49, as in the federal run.
       implicit double precision(a-h,o-z)
       integer fedyr,sep
       double precision mill
@@ -702,7 +682,7 @@ c Section 68 gives surviving spouses the joint threshold.
       logical function wvitemok(d,c,fedyr,sep,total,itemtol,earntol)
 c Use the federal election regime even when WV law differs.
       implicit double precision(a-h,o-z)
-      integer fedyr,sep,omit
+      integer fedyr,sep
       double precision itemtol
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -710,17 +690,16 @@ c Use the federal election regime even when WV law differs.
 c nlaw gives a surviving spouse the joint bracket (IRC 1(a)).
       mst=mstsurv(int(d(2)))
       direct=0d0
-      omit=int(extnd(49))
 c IRC 63. The automatic trial compares full items against the
 c standard alternative, including any direct charitable deduction.
       if(fedyr.ge.1987) then
-        if(fedyr.eq.2021.and.omit.ne.58)
+        if(fedyr.eq.2021)
      &    direct=min(d(58),merge(600d0,300d0,mst.eq.2))
-        wvitemok=(d(4).eq.-1d0.and.omit.ne.4).or.
+        wvitemok=d(4).eq.-1d0.or.
      &           total-(c(3)+direct).gt.itemtol
         return
       endif
-      if(d(4).ne.-1d0.or.omit.eq.4) then
+      if(d(4).ne.-1d0) then
         gift=c(21)+c(22)
         if(fedyr.eq.1982.or.fedyr.eq.1983)
      &    direct=.25d0*min(100d0/sep,gift)
@@ -764,7 +743,7 @@ c gain rates, exemption phase-out and regular tax comparison.
       common/comexe/isexe,agevars,depvars,ispuf
       ifed=int(d(101))
       if(ifed.lt.1987.or.c(70).le.0d0) return
-c Undo statax scaling before applying federal law and option 49.
+c Undo statax scaling before applying federal law.
       fd=d
       fd(11:99)=d(11:99)*flate
       fd(111:199)=d(111:199)*flate
@@ -794,22 +773,17 @@ c W. Va. Code 11-21-12(c)(8), Schedule M. The dividend added by
 c taxsim affects both AGI and the section 86 benefits worksheet.
       subroutine wvbenefits(d,c,flate,fagi,taxable,err,ssqual)
       implicit double precision (a-h,o-z)
-      dimension d(255),c(255),dd(255)
+      dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/xcom/x(55)
       logical ssqual,isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-c nlaw restores the input it cleared. Match its federal pass,
-c including the actual marginal trial, without changing d.
-      dd=d
-      i49=int(extnd(49))
-      if(i49.ge.1.and.i49.le.255) dd(i49)=0d0
       iyr=int(d(101))
       offset=.001d0/flate
-c Option 49, PUF, law60/law79 (<=1986) and law87 (2001-02)
+c PUF, law60/law79 (<=1986) and law87 (2001-02)
 c already removed the dividend offset.
-      if(ispuf.or.i49.eq.12.or.iyr.le.1986.or.iyr.eq.2001.or.
+      if(ispuf.or.iyr.le.1986.or.iyr.eq.2001.or.
      &   iyr.eq.2002) offset=0d0
       fagi=c(2)-offset
       taxable=c(79)
@@ -819,12 +793,11 @@ c law87 flags that override in c(227) on the federal pass.
       if(taxable.gt.0d0.and.c(227).eq.0d0.and.offset.gt.0d0) then
 c tax01 reuses c(152). Recover provisional income from AGI,
 c taxable and gross benefits. Pub. 915 Worksheet 1 includes UI
-c before the 2020 exclusion and precedes the 2020 line 10b
-c cash gift c(235). Use the federal base in c(203).
+c before the 2020 exclusion. Keep line 10b deducted.
          provisional=fagi-c(79)+.5d0*c(84)
          if(iyr.eq.2020) then
-            ui=dd(82)
-            provisional=provisional+ui-c(78)+c(235)
+            ui=d(82)
+            provisional=provisional+ui-c(78)
          endif
          excess=max(0d0,provisional-c(203))
          if(iyr.le.1993) then
@@ -838,51 +811,46 @@ c cash gift c(235). Use the federal base in c(203).
       endif
 c law87 and law24 total income. Count only the taxable benefit
 c and the UI used above. Slots 19,22,23,24,72 are trial inputs.
-      scale=abs(c(4)-offset)+abs(dd(14))+abs(dd(19))+abs(dd(20))
-     &     +abs(dd(21))+abs(dd(22))+abs(dd(23))+abs(dd(24))
-     &     +abs(dd(72))+abs(ui)+abs(taxable)
-c Wages and SE are combined before option 49. Count base spouse
-c wages and mtr=11 trial increments before cancellation.
-      if(i49.ne.11) scale=scale+(abs(x(11))+abs(x(12)))/flate
+      scale=abs(c(4)-offset)+abs(d(14))+abs(d(19))+abs(d(20))
+     &     +abs(d(21))+abs(d(22))+abs(d(23))+abs(d(24))
+     &     +abs(d(72))+abs(ui)+abs(taxable)
+c Count base spouse wages and mtr=11 trial increments
+c before cancellation.
+      scale=scale+(abs(x(11))+abs(x(12)))/flate
      &     +abs(d(85)-x(11)/flate)+abs(d(86)-x(12)/flate)
 c Schedule D: a binding loss limit replaces the whole sum.
       if(c(5).lt.c(6)) then
          scale=scale+abs(c(6))
       else
-         scale=scale+abs(dd(68))+abs(dd(70))+abs(dd(18))
+         scale=scale+abs(d(68))+abs(d(70))+abs(d(18))
       endif
 c law87 adds only the allowed business loss. Recover it from
 c Schedule C, Schedule E and the Form 461 disallowance. law24
 c instead adds the gross terms and the add-back to total income.
       if(iyr.le.2023.and.c(226).gt.0d0) then
-         schedc=dd(17)+dd(211)+dd(214)+dd(212)+dd(215)
+         schedc=d(17)+d(211)+d(214)+d(212)+d(215)
          scale=scale+abs(schedc+c(8)+c(226))
       else
-         if(i49.ne.17) scale=scale+abs(d(17)-d(216))+abs(d(216))
+         scale=scale+abs(d(17)-d(216))+abs(d(216))
          if(extnd(86).gt.0d0) then
 c Schedule E total replaces all of its components.
             scale=scale+abs(c(8))
          else
-c Option 89 also folded 211 and 212 into 79 before the clear.
-c Count each once if it survives by either route.
-            other=dd(79)
-            if(extnd(89).gt.0d0.and.i49.ne.79) then
-               other=other-d(211)-d(212)
-               dd(211)=d(211)
-               dd(212)=d(212)
-            endif
-            scale=scale+abs(c(151))+abs(dd(74))+abs(dd(75))
-     &           +abs(dd(76))+abs(dd(77))+abs(dd(78))
-     &           +abs(other)+abs(dd(213))
+c Option 89 also folded 211 and 212 into 79. Count each once.
+            other=d(79)
+            if(extnd(89).gt.0d0) other=other-d(211)-d(212)
+            scale=scale+abs(c(151))+abs(d(74))+abs(d(75))
+     &           +abs(d(76))+abs(d(77))+abs(d(78))
+     &           +abs(other)+abs(d(213))
          endif
-         scale=scale+abs(dd(211))+abs(dd(212))
-     &        +abs(dd(214))+abs(dd(215))
+         scale=scale+abs(d(211))+abs(d(212))
+     &        +abs(d(214))+abs(d(215))
       endif
 c Adjustments: allowed disability, Keogh, IRA, two-earner and
-c half SE tax (payroll precedes option 49), plus direct trials.
+c half SE tax, plus direct trials.
       scale=scale+abs(c(82))+abs(c(14))+abs(c(12))+abs(c(32))
-     &     +.5d0*abs(c(175))+abs(dd(26))+abs(dd(27))
-     &     +abs(dd(30))+abs(dd(62))
+     &     +.5d0*abs(c(175))+abs(d(26))+abs(d(27))
+     &     +abs(d(30))+abs(d(62))
 c In 2020 law87 subtracts Form 1040 line 10b cash gift c(235).
       if(iyr.eq.2020) scale=scale+abs(c(235))
       err=64d0*epsilon(fagi)*scale
@@ -912,8 +880,8 @@ c subtract benefits that were assigned to the other spouse.
       dimension d(255),c(255)
       common/uisplitc/uisplit
       logical uisplit
-      call penalloc(d,c(79),55,fedt,feds)
-      call penalloc(d,ss,iage,sst,sss)
+      call benalloc(d,c(79),55,fedt,feds)
+      call benalloc(d,ss,iage,sst,sss)
 c ARPA 9042 (2020): attribute each spouse's up-to-$10,200 UI exclusion
 c to that recipient before splitting residual joint income.
       uexh=0d0

@@ -4,7 +4,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,age6,age7,age8
 # the taxpayer exceeds $150,000.00", the tax is at least 3% of that income.
 # 1-6: 2022, couple with eight dependents aged 10, by default and then with
 # option 88. Row 2: 150,000 - 13,050 - 10 x 4,500 = 91,950 taxable.
-# 3.35% of 70,452.76 + 6.6% of 21,497.24 = 3,778.99, not 4,500.
+# Schedule Y-1: 2,660 + 6.6% of 16,950 = 3,778.70 ($3,779 on form).
 1,2022,46,2,40,40,8,10,10,10,10,10,10,10,10,99999.99,50000,0,0,0,0,0,0,0,0,2
 2,2022,46,2,40,40,8,10,10,10,10,10,10,10,10,100000,50000,0,0,0,0,0,0,0,0,2
 3,2022,46,2,40,40,8,10,10,10,10,10,10,10,10,100000.01,50000,0,0,0,0,0,0,0,0,2

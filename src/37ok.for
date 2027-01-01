@@ -821,7 +821,9 @@ c no SE deduction. Positive nonprop is fellowship income.
          wages=wcent(earned,d)
          if(whole) wages=wdollar(earned,d)
          cut=max(a(7),min(a(1)-a(4),wages+a(8)))
-         belowlimit=total.le.cut+(d(9)+d(10))*a(5)
+c Round the sum too: at the same cent no return is due.
+         cut=anint(100d0*(cut+(d(9)+d(10))*a(5)))/100d0
+         belowlimit=total.le.cut
       else
          cut=filing(ms,a(1),a(2),a(3),a(4))
          if(ms.eq.5) cut=cut-a(4)
@@ -985,7 +987,14 @@ c including the age test for filers without an EIC child.
          nkids=int(d(225))
          call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
      &                .false.,.true.,flate,.true.)
-         earncr=.05d0*earncr
+c Schedule 511-G limits the credit to Oklahoma's share of AGI.
+         share=0d0
+c No subtraction leaves the credit intact even at zero AGI.
+c Apply the subtraction to unrounded AGI without the CSV marker.
+         if(agi.eq.c(2)) share=1d0
+         if(base.gt.0d0)
+     &      share=max(0d0,min(1d0,(base-(c(2)-agi))/base))
+         earncr=.05d0*earncr*share
       endif
 
 c  Credit for property tax relief

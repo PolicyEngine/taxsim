@@ -11,3 +11,9 @@ taxsimid,year,state,mstat,page,pwages,psemp,pbusinc,intrec,opt1,opt1v,idtl
 5,2002,37,8,65,4500,-1200,0,400,0,0,2
 # Same earnings and gross with a $100 profit and a $1,200 loss.
 6,2002,37,8,65,4400,100,-1200,400,0,0,2
+# Gross income equal to the limit to the cent: 3892.27 - 65.38 + 250 + 1150 =
+# 5226.89 = 3892.27 + 1334.62. No return, no tax. The same without a loss in
+# 2000, 4091.47 + 250 = 4341.47. One cent more of interest is taxed.
+7,2003,37,8,66,3892.27,-65.38,0,1334.62,0,0,2
+8,2000,37,8,20,4091.47,0,0,250,0,0,2
+9,2003,37,8,66,3892.27,-65.38,0,1334.63,0,0,2

@@ -787,8 +787,8 @@ c form's share. Use this year's federal EIC for the amount received.
       common/comexe/isexe,agevars,depvars,ispuf
       whole=int(extnd(88)).eq.1
       business=c(239)+c(226)+min(0d0,c(151))
-c Use separate income lines for K-40PT and from 2021 for K-40H.
-      detail=law.ge.2021.or.(law.ge.2008.and.share.eq.1d0)
+c Both forms use separate income lines from 2008.
+      detail=law.ge.2008
       if(detail) then
 c K-40H and K-40PT, lines 4-5. Keep losses separate from
 c royalties and other gains. Form 461 already restored c(226).
@@ -826,8 +826,10 @@ c AGI. Keep the full marginal increment even in projected years.
       eic=c(59)
 c K-40 instructions: a resident files if required federally or
 c if Kansas AGI exceeds the standard deduction plus exemptions.
-c Without option 88 that holds for the years to 2020: later the
-c credit assumed in line 4 can be more than a claimant received.
+c After 2020 use nonfiler lines only with option 88. The assumed
+c line 4 credit can exceed what the claimant received, especially
+c in 2021, the only year older workers without children could
+c claim the federal earned income credit.
       nofile=.false.
       if(detail.and.(whole.or.law.le.2020).and.
      &   dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))

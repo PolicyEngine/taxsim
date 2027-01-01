@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,idtl
+# Act 210 section 2. At $29,999 the single credit is $65 - 4 x $10
+# even for a claimed filer. At $30,001 the credit is zero.
+1,2007,12,8,19,0,0,29999,88,1,2
+2,2007,12,8,19,0,0,30001,88,1,2
+# With a child, code 3 uses the head of household bands.
+# $140 - 4 x $10 = $100 below $30,000, then $90 through $39,999.99.
+3,2007,12,3,40,1,8,29999,88,1,2
+4,2007,12,3,40,1,8,30001,88,1,2

@@ -4,7 +4,8 @@ taxsimid,year,state,mstat,page,pwages,psemp,charcash,proptax,idtl,opt1,opt1v,opt
 # Row 2, without the gift, is over it: .40 x 1000 = 400.
 1,2020,27,6,70,35050,0,150,2600,2,88,1,0,0
 2,2020,27,6,70,35050,0,0,2600,2,88,1,0,0
-# Option 87 without a tax entered: nothing comes off through 2023.
+# Option 87 without a tax entered: nothing comes off through 2023,
+# except in 2011 and 2012 (rows 6 and 7).
 # 35600 is income in the band and in the amount:
 # .40 x (1800 - .05 x 23000) = 260.
 3,2022,27,1,70,25600,10000,0,1800,2,88,1,87,1

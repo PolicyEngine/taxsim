@@ -699,7 +699,14 @@ c The caller supplies AGI and taxable benefits without the mill.
      &   v(17)+sum(v(211:212))+sum(v(214:215)),
      &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
      &   c(226),-c(14),-v(62),-v(124)]
-      fedlines=wdollar(fagi-sum(lines),d)
+      balance=fagi-sum(lines)
+c When Form 461 caps the loss, C and E plus the excess equal
+c the allowed loss. Round that amount once.
+      if(c(226).gt.0d0) then
+         lines(13)=sum(lines(13:15))
+         lines(14:15)=0d0
+      endif
+      fedlines=wdollar(balance,d)
      &   +sum([(wdollar(lines(k),d),k=1,size(lines))])
       end
 

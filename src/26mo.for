@@ -499,7 +499,7 @@ c The dividend marker can lift taxable benefits over a half dollar.
             fagi=fedlines(d,c,fagi,benefit,off)
             below=max(0d0,-fagi)
          endif
-         ptsinc=wdollar(max(0d0,fagi),d)-wdollar(biz,d)
+         ptsinc=wdollar(max(0d0,fagi),d)-biz
      &      -wdollar(gain,d)
      &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
      &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
@@ -606,8 +606,9 @@ c the balance. Only the S corporation part of E qualifies.
             corp=wdollar(work(213),d)
             pass=corp
             if(d(2).eq.2) pass=corp/2
-            claim=share(law)*(max(0d0,max(0d0,cp)+pass)
-     &         +max(0d0,max(0d0,cs)+corp-pass))
+c MO-A line 17 rounds the deduction in each spouse's column.
+            claim=wdollar(share(law)*max(0d0,max(0d0,cp)+pass),d)
+     &         +wdollar(share(law)*max(0d0,max(0d0,cs)+corp-pass),d)
          endif
          hy1=ptsinc(d,c,law,claim)
       endif

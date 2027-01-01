@@ -1,0 +1,1 @@
+From 2021, rounding a capped business loss in three parts could raise or lower D.C.’s early learning credit and Missouri’s option 88 property tax credit. Both now use the exact Form 461 limit. In 2018–2025, Missouri option 88 also rounds each spouse’s business deduction separately, which can raise or lower a couple’s property tax credit.

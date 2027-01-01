@@ -731,12 +731,14 @@ c https://tax.vermont.gov/business/child-care-contribution
           ccsecon=max(0d0,.0011d0*d(17))
       endif
 
-c IN-111 and IN-112 take each credit in whole dollars.
+c IN-111, IN-112 and IN-119 take each credit in whole dollars, and
+c so the federal credit or the gift that they multiply.
       if(form21) then
-         chcr=wdollar(chcr,d)
-         chcref=wdollar(chcref,d)
+         care=wdollar(c(53),d)
+         if(chcr.gt.0d0) chcr=wdollar(.24d0*care,d)
+         if(chcref.gt.0d0) chcref=wdollar(.5d0*care,d)
          earncr=wdollar(earncr,d)
-         contr=wdollar(contr,d)
+         contr=wdollar(.05d0*min(20000d0,wdollar(c(23),d)),d)
       endif
       statax=statax+ccsecon
       credit=lowcr+studcr+chcr+contr
@@ -969,9 +971,9 @@ c (32 VSA 10552(5)), which excludes net earnings under $400.
 
 c Round each IN-111 and IN-112 entry before combining them.
       if(form) then
-         chcref=wdollar(chcref,d)
+         chcref=wdollar(.72d0*wdollar(c(53),d),d)
          earncr=wdollar(earncr,d)
-         contr=wdollar(contr,d)
+         contr=wdollar(.05d0*min(20000d0,wdollar(c(23),d)),d)
          ccsecon=wdollar(ccsecon,d)
       endif
       credit=contr

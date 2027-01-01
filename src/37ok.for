@@ -839,6 +839,7 @@ c 2024 xyz,ded from
 c https://answerconnect.cch.com/standalone_document/c9ae837a5ca34049b2e1093dd6ef3f20/201-295-oklahoma-tax-commission-mef-electronic-return-filing-guide-for-software-developers 
       implicit double precision (A-H,O-Z)   
       logical nofile
+      double precision eicrow(255)
       parameter(last=2025,las=1)
       common/mrhc/mrh
       common/data51/d51
@@ -979,13 +980,14 @@ c only one Form 508 for 1995 and instrcns for this credit in the booklet 1990.
 c 68 O.S. 2357.43. From 2022 apply the 2020 federal rules,
 c including the age test for filers without an EIC child.
       ifedyr=int(d(101))
-      call eicage(2020,d,eicf)
+      call stateeicdata(d,2020,eicrow)
+      call eicage(2020,eicrow,eicf)
       earncr=0d0
       if(eicf.gt.0d0) then
          earned=c(255)
          if(d(101).lt.1987d0) earned=c(37)
-         nkids=int(d(225))
-         call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
+         nkids=int(eicrow(225))
+         call eiccalc(eicrow,c,2020,earned,earncr,rtbs,nkids,nkids,
      &                .false.,.true.,flate,.true.)
 c Schedule 511-G limits the credit to Oklahoma's share of AGI.
          share=0d0

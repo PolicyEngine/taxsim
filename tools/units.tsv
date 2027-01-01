@@ -480,6 +480,8 @@ careearn	earnmin.for
 carejoint	carejoint.for
 savecare	earnmin.for
 eicage	eicage.for
+youngerchildren	eicage.for
+stateeicdata	eicage.for
 eitcr	eitcr.for
 filing	filing.for
 jstat	filing.for

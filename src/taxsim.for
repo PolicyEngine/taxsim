@@ -45,7 +45,7 @@ c Preserve the actual trial increment separately from the sum.
       common/xcom/x(55)
       common/oneage/lone
       double precision csvrow(nx+1)
-      double precision childage(43:52),filerage
+      double precision childage(43:52)
       data cccage/4*12.,8*12.,17*14.,36*12.,las*12/
       data eicage/15*100.,50*18.,las*18/
       data ctcage/38*0.,23*17.,18.,3*17.,las*17/
@@ -231,17 +231,7 @@ c either joint filer from 2009. Zero denotes an unknown filer age.
 c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          childage=x(43:52)
-c IRC 152(c)(3) from 2009: younger than either joint filer.
-c Skip the test if either required age is missing. On a joint return
-c with one age the other was filled in above.
-         if(lawyr.ge.2009.and.x(5).gt.0.and.
-     &      (x(4).ne.2.or.x(6).gt.0)) then
-            filerage=x(5)
-            if(x(4).eq.2) filerage=max(filerage,x(6))
-c Use the first adult age for child counts. Keep older ages for
-c state tests such as Kentucky's under-24 family size.
-            where(childage.ge.filerage) childage=max(19d0,childage)
-         endif
+         call youngerchildren(lawyr,childage)
          do 6 ii=43,52
             data(200+ii)=x(ii)
             age=childage(ii)

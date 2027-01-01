@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,opt1,opt1v,opt2,opt2v,idtl
+# IRC 63(c)(6)(A), NE 77-2716.01. Separate itemizer loses
+# 6550/2 + 750 = 4025.0000. Only the mortgage comes off.
+# 2000*.0262 + 13000*.0365 + 8375*.0524 + 4625*.0699 - 69
+# = 1220.0375 on 28000.0000 taxable.
+1,1995,28,6,65,30000,2000,51,2,0,0,0
+# With 3000 + state tax over 4025, option 51=3 itemizes too.
+# 27000.0000 taxable gives 1220.0375 - 69.9000 = 1150.1375.
+2,1995,28,6,65,30000,3000,51,3,0,0,0

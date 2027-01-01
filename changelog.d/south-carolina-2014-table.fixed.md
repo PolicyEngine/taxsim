@@ -1,1 +1,1 @@
-South Carolina filers using option 88 in 2014 now use the tax table below $100,000 and the whole-dollar schedule from $100,000. The previous calculation could overstate or understate tax by a few dollars.
+South Carolina filers using option 88 in 2014 now use the tax table below $100,000 and the whole-dollar schedule from $100,000. The previous calculation could overstate or understate tax by a few dollars. In 1991–2008 and 2014, comparing deductions with the same rounding also corrects marginal rates near the point where itemizing pays.

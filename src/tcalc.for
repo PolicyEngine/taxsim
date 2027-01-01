@@ -78,7 +78,7 @@ c try compulsory itemize
          stitm=st
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
-         if(int(abs(d(6))).eq.41.and.lawst.ge.2009
+         if(int(abs(d(6))).eq.41.and.lawst.ge.1991
      &      .and.int(extnd(88)).gt.0)
      &      taxitm=taxitm+scgap
 c No state tax agrees with its own deduction there (tcalc2), so the

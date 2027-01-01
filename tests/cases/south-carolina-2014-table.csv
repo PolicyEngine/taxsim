@@ -8,3 +8,8 @@ taxsimid,year,state,mstat,page,pwages,opt1,opt1v,idtl
 # 2015 keeps the midpoint of 29700-29800 after 6300 and 4000.
 # 29750 * .07 - 494.70 = 1587.80 -> 1588.
 4,2015,41,1,40,40030,88,1,2
+# In 1992 the deduction of 3600 beats itemizing 3599.98.
+# 61930.84 - 3600 - 2300 rounds to 56031. Five bands of 2222
+# give 2222 * .205 + (56031 - 11110) * .07 = 3599.9800.
+# Another cent leaves the same income on the state form.
+5,1992,41,1,35,61930.84,88,1,2

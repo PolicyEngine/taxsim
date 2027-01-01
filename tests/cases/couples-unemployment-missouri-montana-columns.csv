@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,pensions,ui,pui,sui,opt1,opt1v,idtl
+# Pay that the file gives to nobody stays with the first spouse, so
+# each pair owes the same. Rows 1 and 2: part of the pay is taxable.
+1,1981,26,2,40,40,5000,20000,0,0,7000,0,0,0,0,2
+2,1981,26,2,40,40,5000,20000,0,0,0,7000,0,0,0,2
+# Rows 3 to 6: before 1990 no column takes off self-employment tax.
+3,1989,26,2,40,40,20000,0,29000,0,6000,0,0,0,0,2
+4,1989,26,2,40,40,20000,0,29000,0,0,6000,0,0,0,2
+5,1987,27,2,40,40,12000,7000,29000,0,7000,0,0,0,0,2
+6,1987,27,2,40,40,12000,7000,29000,0,0,7000,0,0,0,2
+# Rows 7 and 8: federal 1985 beside Montana's 1994.
+7,1985,27,2,66,66,12000,8000,0,12000,15000,0,0,79,9,2
+8,1985,27,2,66,66,12000,8000,0,12000,0,15000,0,79,9,2

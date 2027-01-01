@@ -1017,13 +1017,15 @@ c AMT is separate from tax before credits even in 2000.
 
 c Schedule IN-153 in whole dollars: the smaller of Schedule D lines
 c 15 and 16, up to $5,000 and 40% of federal taxable income.
-c fed is federal AGI from whole-dollar lines.
+c fed is federal AGI from whole-dollar lines. Form 1040 has the
+c business income deduction on a line of its own.
       double precision function vtexcl(d,c,fed)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
       taxed=0d0
-      if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(2)-c(29),d))
+      if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
+     &   -wdollar(c(2)-c(29)-c(181),d))
       vtexcl=min(gain,5000d0,wdollar(.4d0*taxed,d))
       end
 

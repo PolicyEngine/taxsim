@@ -706,13 +706,14 @@ c the same Schedule C profits on Schedule SE and income lines.
 
 c Net gain or deductible loss of Schedule D, short-term and
 c long-term each in whole dollars. Before 1987, or if c(6) isn't
-c their sum within the loss limit, round c(6).
+c their sum within the loss limit, round c(6). Beside a projected
+c state year the limit is in the same dollars as d and c.
       double precision function wgains(d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       wgains=wdollar(c(6),d)
       if(int(d(101)).lt.1987) return
-      cap=filing(int(d(2)),3000.,3000.,3000.,1500.)
+      cap=filing(int(d(2)),3000.,3000.,3000.,1500.)/stflate(d)
       if(abs(max(-cap,d(68)+d(70)+d(18))-c(6)).gt..005d0) return
       wgains=max(-cap,wdollar(d(68),d)+wdollar(d(70)+d(18),d))
       end

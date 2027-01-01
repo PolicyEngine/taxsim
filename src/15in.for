@@ -116,12 +116,22 @@ c the limit is $1,250 on a separate return.
          dedown = min(paid,2500.d0)
       endif
                                          
-c New 1997-1998 , an earned income tax deduction if agi<$12,000.                
-      dedei = 0.                                                                
-      if((law.eq.1997.or.law.eq.1998).and.d(8).gt.0.and.                     
-     &    agi.lt.12000.and.                                                     
-     &    .8*max(0.0d0,agi).lt.d(11)+d(17))
-     &           dedei = 12000. - max(0.0d0,agi)                                
+c 1997-98 earned income tax deduction (IC 6-3-2.5): income under
+c $12,000, a child under 19 and more than 80% of income earned from
+c wages or a business. Worksheet for Schedule 1, line 18 or 17:
+c https://forms.in.gov/Download.aspx?id=2958 (1997)
+c https://forms.in.gov/Download.aspx?id=2959 (1998)
+c It starts from IT-40 line 5, before Indiana's deductions for
+c unemployment pay, state refunds and Social Security. Exactly 80%
+c isn't enough; 1d-9 is for the roundoff of the sums.
+      dedei = 0.
+      nchild=ndep18(d)
+      if(d(255).eq.0.d0) nchild=int(d(8))
+      aline5=max(0d0,cleanfagi(d,c))
+      if((law.eq.1997.or.law.eq.1998).and.nchild.gt.0.and.
+     &    aline5.lt.12000d0.and..8d0*aline5+1d-9.lt.
+     &    d(11)+d(17)+d(211)+d(212)+d(214)+d(215))
+     &           dedei = 12000d0 - aline5
 c Deductions                                                                    
       deduc = dedr + dedei+dedown                  
 c Exemptions                                                                    
@@ -157,6 +167,9 @@ c For 1999,an additional exemption of $500 for elder with fedagi < $40k
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
+c IT-40 Schedule 3: a claimed filer keeps only personal exemptions.
+      if(law.ge.2005.and.d(101).ge.2005d0.and.d(105).gt.0d0)
+     &   nchild=0
       if(law.eq.1997.or.law.eq.1998) then                                       
          exemp = exemp + 500.*nchild
       elseif(law.ge.1999) then
@@ -344,10 +357,12 @@ c Exemptions
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
+c IT-40 Schedule 3 excludes dependents of a claimed filer.
+      if(d(101).ge.2005d0.and.d(105).gt.0d0) nchild=0
       exemp = exemp + 1500.*nchild
 c IT-40 Schedule IN-DEP, box F, from 2023: 3,000 instead of 1,500 in
 c the first year of a child. An age between 0 and 1 is that year.
-      if(d(255).ne.0d0) exemp=exemp+1500d0*
+      if(d(255).ne.0d0.and.nchild.gt.0) exemp=exemp+1500d0*
      &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
 c Calculation of Tax                                                            

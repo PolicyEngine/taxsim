@@ -5,6 +5,7 @@
      & agirest,dedtot,xitded,dedt,deds,taxinc,taxyt,taxys,fedtax,
      & rtf,stded,fsded,ficaded,taxt,taxs,
      & phase,excess,ssaxmp,ratio,cap,xnet
+      common/oneage/lone
 
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -212,6 +213,7 @@ c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
 c RSMo 143.124.3 has 3000 to 5000 for private pensions of 1999-2001,
 c but the input doesn't tell them from public ones, which have 6000.
         pension=min(6000d0*filers,d(20)+d(72))
+        if(lone.gt.0) pension=min(6000d0,pension)
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else
@@ -550,8 +552,8 @@ c there is no exemption and splitagi's rule stays.
       logical in
       shift=0d0
       if(in(law,2007,2023).and.max(d(205),d(206)).ge.62d0) then
-         call penalloc(d,c(79),55,pool,other)
-         call penalloc(d,c(79),62,own,other)
+         call benalloc(d,c(79),55,pool,other)
+         call benalloc(d,c(79),62,own,other)
          shift=own-pool
       endif
       call splitagi(agi,exclh-shift,excls+shift,d,c,agit,agis)
@@ -626,11 +628,11 @@ c part II. Split unassigned scorp like splitagi, never count rents.
             bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
          endif
 c Only the claim takes business income from whole-dollar lines.
-c Allocate the rounded Schedule C total by giving the spouse
-c the balance. Only the S corporation part of E qualifies.
+c Each spouse has a Schedule C. Only the S corporation part of E
+c qualifies.
          claim=bizp+bizs
          if(law.ge.2018.and.int(extnd(88)).eq.1) then
-            cs=wdollar(cp+cs,d)-wdollar(cp,d)
+            cs=wdollar(cs,d)
             cp=wdollar(cp,d)
             corp=wdollar(work(213),d)
             pass=corp
@@ -817,7 +819,7 @@ c An aged exemption establishes age 65 when both ages are absent.
          if(d(205).eq.0.and.d(206).eq.0.and.d(9).gt.0) then
             xc7=c(79)
          else
-            call penalloc(d,c(79),62,pent,pens)
+            call benalloc(d,c(79),62,pent,pens)
             xc7=0d0
             if(d(205).ge.62) xc7=xc7+pent
             if(d(206).ge.62) xc7=xc7+pens
@@ -830,7 +832,7 @@ c         endif
 c         if(d(206).ge.62.and.d(206).gt.0.or.d(9).ge.2) then
 c            ssaxmp=ssaxmp+c(79)/d(7)
 c         endif
-         call penalloc(d,c(79),0,pent,pens)
+         call benalloc(d,c(79),0,pent,pens)
          if(d(205).ge.62) ssaxmp=ssaxmp+pent
          if(d(206).ge.62) ssaxmp=ssaxmp+pens
       endif      

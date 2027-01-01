@@ -72,7 +72,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,rentpaid,proptax,idtl,opt1,
 54,2023,17,1,66,0,0,0,0,0,600,2,0,0,6000,0,0,0,0,0
 55,2024,17,1,66,0,0,0,0,0,600,2,0,0,17000,0,0,0,0,0
 56,2025,17,1,66,0,0,0,0,0,600,2,0,0,0,26000,0,0,0,0
-# Before the two tax paths split, apply only K-40H.
+# 2022 K-40PT pays .75 x 600 = 450, beating .55 x 600 = 330.
 57,2022,17,1,66,0,0,0,0,0,600,2,0,0,17000,0,0,0,0,0
 # Pub. 596 (2007) p. 46 gives $43. Adding $955 of aid puts K-40H
 # line 10 at $12,998, still in the 72% band.

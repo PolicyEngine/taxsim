@@ -391,7 +391,7 @@ c 2015-2017 Exemption phaseout
          ratio = 0.                                                             
 c The 2017 booklet, line 18, asks for federal income here.
          phagi=agi
-         if(law.eq.2017) phagi=agi-sedis
+         if(law.eq.2017) phagi=cleanfagi(d,c)
          if(phagi.gt.275000.d0) ratio = 1.
          if(phagi.gt.exmphl.and.phagi.le.275000.d0)
      &      ratio = min(1.0d0,.02*max(0.0d0,phagi-exmphl)/(2500.d0/sep))

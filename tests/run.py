@@ -538,7 +538,7 @@ def check_2001_credit(exe):
     # and shows the credits applied to regular tax plus AMT.
     header = "taxsimid,year,state,mstat,page,pwages,proptax,ltcg,depx,age1,idtl\n"
     for inputs, credits, rate in (
-        ("8,20,8000,0,0,0,0", 0, 15),
+        ("8,20,8000,0,0,0,0", 0, 10),
         ("1,20,7450,0,0,0,0", 0, 10),
         ("1,40,7450,0,4000,0,0", 200, 10),
         ("1,40,80000,77100,0,0,0", 0, 21),

@@ -894,10 +894,18 @@ c of 1989) through 1996. HB 591 of 1997 made it a flat $6,300.
            hy1=max(0d0,hy-disregard)
 c prc1 -- Household Income Reduction Table
            if(int(extnd(88)).gt.0) then
+              bandinc=hyform-disregard
+c Half the benefits can include half a cent. Round the net income
+c once for the band, before the credit's adjustment to cents.
+              if(disregard.gt.pmax(law)) then
+                 bandinc=hynew-disregard
+                 if(iyr.ge.1990) bandinc=bandinc+mtseadj(d,cin,iyr)
+                 bandinc=wdollar(bandinc,d)
+              endif
+              prc1=tablki(tab81,12,bandinc,d)
 c The marginal pass adds what the base run rounded here, too.
               if(fdiff.eq.0d0) hy1up=wcent(hy1,d)-hy1
               hy1=hy1+hy1up
-              prc1=tablki(tab81,12,hyform-disregard,d)
            else
               prc1=tablki(tabred,12,hy1,d)
            endif

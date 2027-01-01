@@ -975,13 +975,7 @@ c refundable property tax credit
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          if(lawst.le.2025) then
-             hy=azptc(d,law)
-          else
-c Project lines F and G with signed rents and S corporation income.
-             hy=d(11)+d(12)+d(14)+d(79)+d(213)+d(17)+
-     &          d(211)+d(212)+d(20)+d(72)
-          endif
+          hy=azptc(d,law)
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)
              pcred=min(prtax,tablki(ptabm,22,band,d))

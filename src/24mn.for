@@ -2345,7 +2345,8 @@ c minimum tax. Leave 1978-79 and unresolved preferences alone.
          if(in(ifed,1977,1982)) then
 c In 1977 the share includes Form 4625 line 1(a), without
 c Minnesota's own tax (Laws 1977, ch. 423, art. I, sec. 14).
-            if(law.eq.1977.and.ifed.eq.1977) then
+c Federal 1978 still used that form.
+            if(law.eq.1977.and.in(ifed,1977,1978)) then
                almtax=.4d0*(c(63)+c(70))
                if(c(35).gt.0d0) then
                   cut=c(24)-c(20)-max(0d0,d(61)-100d0)-d(50)

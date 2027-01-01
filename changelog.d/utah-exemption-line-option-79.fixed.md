@@ -1,0 +1,1 @@
+Utah from 2021 with option 79 now counts dividends excluded in federal years 1964–1986 and interest excluded in 1981 when testing the low-income exemption. Filers just above the limit could pay no Utah tax.

@@ -697,7 +697,20 @@ c A claimed filer has none (IRC 152(b)(1)).
 c Compare whole cents, without the $.001 that the CLI adds to
 c dividends. Keep unrounded federal AGI for the credit worksheets.
       fagi=cleanfagi(d,c)
-      if(wcent(fagi,d).le.
+c TC-40 line 21 counts dividends (and 1981 interest) excluded
+c by the federal year under option 79. Keep fagi for the tax.
+      exemptagi=fagi
+      if(in(int(d(101)),1964,1986)) then
+         paid=max(0d0,d(12)-eicdiv())
+         divexc=100d0
+         if(d(101).eq.1981d0) then
+            paid=paid+max(0d0,d(14))
+            divexc=200d0
+         endif
+         if(mst.eq.2) divexc=2d0*divexc
+         exemptagi=fagi+min(paid,divexc)
+      endif
+      if(wcent(exemptagi,d).le.
      &   wcent(utexempt(d,c,law),d)) then
          statax=0.d0
          return

@@ -2381,6 +2381,17 @@ c deduction on every pass.
                   if(abs(almtax-tie).le.rndup(scale)-scale)
      &               almtax=rndup(tie)
                endif
+            else if(in(law,1980,1981).and.ifed.eq.law.and.
+     &              (c(7).gt.0d0.or.c(35).gt.0d0).and.
+     &              c(58).eq.0d0) then
+c 290.091(a): half of the net capital gain is the preference, in
+c place of the federal 60 percent deduction. Nothing else changes.
+c The 1981 text names the code of 1980, so the rate cut and the
+c gain ceiling of August 1981 stay out.
+               altbase=c(69)-.1d0*c(7)/.6d0
+               regular=c(28)
+               if(law.eq.1981) regular=regular/.9875d0
+               almtax=.4d0*max(0d0,amt79(altbase,sep,ifed)-regular)
 c Keep earlier forms unchanged. Minnesota 1977 beside Form 6251
 c takes its share of the whole minimum tax.
             else if(law.eq.1977.or.(law.eq.1982.and.
@@ -2395,11 +2406,11 @@ c d(50) includes the add-on from the preceding pass.
             paid=max(0d0,d(50))
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
-c Keep the old result where the recipient of a gift or the
-c treatment of 1985-86 interest would decide the deduction.
-      else if(in(law,1985,1998).and.law.ne.1993.and.
-     &        all(given(58:60).le.0d0).and.
-     &        (law.ge.1987.or.all(given(56:57).le.0d0))) then
+c Leave 1989 gifts and 1987-88 property gifts unresolved.
+      else if(in(law,1985,1998).and.
+     &        (law.ne.1989.or.all(given(58:60).le.0d0)).and.
+     &        (.not.in(law,1987,1988).or.
+     &         all(given(59:60).le.0d0))) then
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then
@@ -2412,6 +2423,23 @@ c A preference item can't be negative.
             if(law.ge.1987) altbase=altbase-d(22)
             altbase=altbase+d(81)+d(116)
          endif
+c 290.091 subd. 2 limits all 1985-86 interest to the qualified net
+c investment income of former section 55(e)(5), which counts net
+c capital gains and dividends before the exclusion.
+c It asks for interest paid, not for a federal Schedule A. The
+c standard trial in tcalc keeps mortgage interest in slot 253.
+         if(law.le.1986) then
+            paid=c(31)
+            if(c(26).le.0d0) paid=max(d(56),d(253))+d(57)
+            divs=d(176)+d(177)
+            if(divs.le.0d0) divs=d(12)
+            allowed=max(0d0,d(14)+max(0d0,divs)+portprop(d,law)
+     &                 +max(0d0,d(68)+d(70)+d(18)))
+            altbase=altbase-min(paid,allowed)
+         endif
+c Treat deductible public charity gifts as qualifying from 1990.
+         if(law.ge.1990.and.c(26).gt.0d0)
+     &      altbase=altbase-c(23)
 c Restore itemized deductions except allowed medical expenses
 c and, in 1998, casualty losses. Use the federal year's floor.
          if(law.ge.1991.and.c(26).gt.0d0) then
@@ -2438,11 +2466,17 @@ c The 2000 exemptions are the original federal amounts.
          tentative=pct*max(0d0,alminy-exempt)
          almtax=max(0d0,tentative-max(0d0,statax-credit))
       endif
-c Subd. 2e of 290.06 puts the 7% surtax on this tax too.
+c Section 290.06 subd. 2e applies both surtaxes to 290.091.
       if(law.eq.1982) almtax=1.07d0*almtax
+      if(law.eq.1983) almtax=1.10d0*almtax
       if(law.le.1998.and.almtax.gt.0d0) then
-c Nonrefundable credits cannot offset the excess tax.
-         credit=min(credit,statax)
+c Through 1984 political and energy credits apply to tax
+c under the whole chapter, including the minimum tax.
+         if(law.le.1984) then
+            credit=min(credit,statax+polcr+encred)
+         else
+            credit=min(credit,statax)
+         endif
          amt=almtax
          statax=statax+amt
          taxbc=statax

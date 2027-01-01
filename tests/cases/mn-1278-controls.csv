@@ -1,0 +1,33 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,ltcg,otheritem,mortgage,charcash,intrec,idtl,opt1,opt1v
+# 1980: regular tax 55711.38 exceeds 51005.14 on 256020.54, no add-on.
+1,1980,24,1,45,0,0,0,300000,0,0,0,0,2,0,0
+# 1981 names the code of 1980, without the cut to 98.75 percent:
+# 6001.53 + .4 * (35844.11 - 16579.19 / .9875) = 13623.55.
+2,1981,24,1,45,0,0,0,300000,60000,0,0,0,2,0,0
+# Itemized: 9568.95 + .44 * (10371.72 - .2 * 12989.43).
+3,1983,24,1,45,0,0,0,300000,0,0,0,0,2,51,2
+# Keep 1982 law with federal 1983 unchanged: 14524.99 - 67 = 14457.99.
+4,1983,24,1,45,0,0,0,300000,0,0,0,0,2,79,-1
+# Interest limited to 5000: 4% of (105000 - 5000 - 30000).
+5,1986,24,1,45,0,0,100000,0,0,90000,1,5000,2,0,0
+# Cash gifts leave 6% of 70000 in 1988.
+6,1988,24,1,45,0,0,100000,0,0,80000,1000,0,2,88,1
+# 290.091 (1985) counts net capital gains in the interest limit, so
+# all 30000 comes off: .04 * (130000 - 30000 - 30000) = 2800.
+7,1985,24,1,45,0,0,30000,100000,0,30000,0,0,2,0,0
+# The same with 200000 of gain and 20000 of interest: 6000.
+8,1985,24,1,40,0,0,0,200000,0,20000,0,0,2,0,0
+# Interest of 200000 is below the gain of 300000 and comes off in
+# full: .04 * (300000 - 200000 - 30000) = 2800.
+9,1985,24,1,45,0,0,0,300000,0,200000,0,0,2,0,0
+# A surviving spouse has the joint schedule in the federal tax.
+10,1980,24,5,45,0,1,0,500000,5000,90000,0,0,2,0,0
+# No gain. 1980 preference for deductions: .4 * 1284.93 = 513.97.
+11,1980,24,6,45,0,0,80137.25,0,20000,90000,0,0,2,0,0
+# These take the federal standard deduction. Their interest comes off
+# all the same: .04 * (78000 - 1500 - 40000) = 1460 is below the
+# regular 1463.95. 1985: .04 * (81000 - 1500 - 40000) = 1580.
+12,1986,24,2,45,42,0,0,78000,0,1500,0,0,2,0,0
+13,1985,24,2,45,42,0,0,81000,0,1500,0,0,2,0,0
+# Option 51 at 1: 6320 is below the regular tax of 6487.10.
+14,1985,24,1,45,0,0,0,218000,0,30000,0,0,2,51,1

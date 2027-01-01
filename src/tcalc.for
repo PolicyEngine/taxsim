@@ -4,6 +4,7 @@
       implicit double precision(a-h,o-z)
       dimension d(255),ds(255)
       dimension cstd(255),citm(255),ststd(25),stitm(25)
+      common/utitemc/utitem,utgross
       common/calc/st(25)
       common/state/baseout(25)
       common/newshr/c(255)
@@ -71,6 +72,9 @@ c Option 51 at 4 doesn't compute the federal tax again after this.
          call nlaw(ds,lawyr)
          earlyitems=c(30)
       endif
+c For Utah under option 79, see utown in 45ut.for.
+      utitem=0d0
+      utgross=0d0
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 

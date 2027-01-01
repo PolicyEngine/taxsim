@@ -91,8 +91,12 @@ c includes the additional deduction for age or blindness.
       mst=mstsurv(int(d(2)))
       nf=int(filing(mst,1.,2.,3.,1.))
       utstd=zbrack(nf,law)
+c Federal income before 1990 has no deduction for half of the
+c self-employment tax, so the earnings keep it, too.
+      learn=law
+      if(d(101).lt.1990d0) learn=1989
       if(d(105).gt.0d0) utstd=min(zbrack(1,law),
-     &   max(flooramt(law),idearned(d,law)+plus(law)))
+     &   max(flooramt(law),idearned(d,learn)+plus(law)))
       if(extra) then
          add=filing(mst,single(law),married(law),
      &      single(law),married(law))
@@ -123,48 +127,79 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
       dimension d(255),c(255)
       common/xcom/x(55)
       common /psubr/ dummy(13),extnd(0:100)
-      logical forced
-      common/meelect/xfull,xneed,melect,forced
       if(c(26).gt.0d0) then
-         xl13=exemp+c(24)
-         xl14=utline14(d,c,law)
+         xl15=exemp+c(24)-utline14(d,c,law)
       else
-         xl13=exemp+c(3)
-         if(law.ge.2021.and.int(extnd(79)).ne.0.and.
-     &      int(extnd(51)).ne.2) xl13=exemp+utstd(d,law,.true.)
-         xl14=0d0
+         xl15=exemp+c(3)
       endif
-      xl15=xl13-xl14
-c Before 1987 an unused zero bracket amount can mark a claimed
-c filer as itemizing, or itemized deductions can stay unused. Take
-c the larger of all items, state tax included, and the limited
-c deduction, as the federal return of Utah's year does.
-      if(law.ge.2021.and.d(101).lt.1987d0.and.d(105).gt.0d0
-     &   .and.int(extnd(51)).ne.2) then
-         gross=xl13-exemp
-         own=xl15-exemp
-         if(c(26).le.0d0) then
-            gross=0d0
-            if(d(101).ge.1977d0.and.int(extnd(51)).ne.1) gross=xfull
-            own=max(0d0,gross-max(0d0,d(50)))
-         endif
-c Schedule A line 5a. The old federal return has no sales tax
-c estimate for a filer with zero personal exemptions.
-         sales=0d0
-         if(gross.gt.0d0) sales=salefit(d,law,law,law)/stflate(d)
-         if(sales.gt.d(50)) then
-            own=own+sales
-            gross=own
-         endif
-         xl15=exemp+own
-         if(gross.le.utstd(d,law,.true.))
-     &      xl15=exemp+utstd(d,law,.true.)
-      endif
+      if(law.ge.2021.and.int(extnd(79)).ne.0)
+     &   xl15=exemp+utown(d,c,law)
       mst=int(d(2))
       if(mst.eq.4.and.x(4).eq.5d0) mst=2
       xl17=utphase(law,mst)
       xl18=max(0d0,taxinc-xl17)
       utcredit=max(0d0,.06d0*xl15-.013d0*xl18)
+      end
+
+c Lines 12 to 14 under option 79: the deduction that a federal
+c return of Utah's year would take, without the state income tax.
+c tcalc prices an itemized trial, d(4)=-1, and then a standard one.
+      double precision function utown(d,c,law)
+      implicit double precision (a-h,o-z)
+      dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/utitemc/utitem,utgross
+      logical forced,old
+      common/meelect/xfull,xneed,melect,forced
+      i51=int(extnd(51))
+      stand=utstd(d,law,.true.)
+      utown=stand
+      if(i51.eq.1) return
+c All items with the state tax in them, then without it. From 1977
+c to 1986 they can stay unused on the federal return.
+      old=d(101).ge.1977d0.and.d(101).lt.1987d0
+      gross=0d0
+      own=0d0
+      if(c(26).gt.0d0) then
+         gross=c(24)
+         own=gross-utline14(d,c,law)
+      elseif(old) then
+         gross=xfull
+         own=gross-max(0d0,d(50))
+      elseif(i51.eq.3.and.d(101).ge.1987d0) then
+         gross=c(30)
+         own=gross-utline14(d,c,law)
+      endif
+c Schedule A line 5a. The old federal return has no sales tax
+c estimate for a filer with zero personal exemptions.
+      if(gross.gt.0d0.and.d(101).lt.1987d0.and.d(105).gt.0d0) then
+         sales=salefit(d,law,law,law)/stflate(d)
+         if(sales.gt.d(50)) then
+            own=own+sales
+            gross=own
+         endif
+      endif
+      own=max(0d0,own)
+      if(i51.eq.2) then
+         utown=own
+      elseif(i51.ge.3) then
+         if(gross.gt.stand) utown=own
+      else
+c Both trials give Utah the same deduction. The standard one has
+c the items of the itemized trial before it.
+         if(d(4).eq.-1d0) then
+            utitem=own
+            utgross=gross
+         endif
+         if(utitem.ge.stand) then
+            utown=utitem
+c Less than the standard deduction only after the state tax comes
+c out: federal tax falls by about 12 percent of the excess, and
+c Utah's credit by 6 percent of what is lacking.
+         elseif(.12d0*(utgross-stand).gt..06d0*(stand-utitem)) then
+            utown=utitem
+         endif
+      endif
       end
 
       subroutine uttax77(d,c,statax,law)                                  

@@ -1,0 +1,1 @@
+North Carolina couples in 1977–88 can see a lower marginal rate when both deduction methods give the same tax. If the next cent costs less under one method, TAXSIM now uses it, so a 1986 wage rate falls from 999% to 5% with no change in annual tax.

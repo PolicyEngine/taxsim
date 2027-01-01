@@ -1,0 +1,1 @@
+Idaho, option 79: TAXSIM now uses Idaho's year for the deduction of up to $6,000 a person for filers age 65 and older. An older federal year could make Idaho tax too high in 2025 through 2028. A federal year with the deduction could make Idaho tax too low from 2029.

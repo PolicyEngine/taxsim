@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,childcare,opt1,opt1v
+# 2021 IN-112 worksheet p. 31 and 32 VSA 5828c: strictly below
+# 30000 or 40000 joint. Both reach the limit on federal line 11.
+# 24% of 1500 = 360, not 50% = 750. Vermont EIC is 36% of federal.
+# Head: 30000 - 9500 - 8700 = 11800. 397 - 360 - 700.92 = -663.9200.
+1,2021,46,1,35,0,1,5,29999.99,0,3000,88,1
+# Joint: 40000 - 12700 - 13050 = 14250. 477 - 360 - 468 = -351.0000.
+2,2021,46,2,35,35,1,5,19999.99,20000,3000,88,1

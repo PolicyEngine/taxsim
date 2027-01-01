@@ -731,7 +731,6 @@ c Marriage credit
       subroutine mnrate(mst,taxinc,fedtax,law,statax,rate,d)                 
       implicit double precision (A-H,O-Z)                                       
       dimension d(255)                                                       
-      dimension surtax(1977:1983)                                               
       dimension tab87s(2,4), tab87j(2,4), tab87h(2,4)                           
       dimension tab88s(2,4), tab88j(2,4), tab88h(2,4)                           
       dimension brk91(2,3,1991:2012),brk13(3,3,2013:2023),rates(4,5)
@@ -758,7 +757,6 @@ c and half of the published joint brackets from 2019.
      6 18410,73140,129710, 18560,73730,130760,
      8 18930,75190,133350, 19385,77010,134505, 19705,78285,136735,
      1 19905,79070,138100, 20525,81530,142405, 21975,87305,152485/
-      data surtax/ 5* 1.0d0, 1.070d0,  1.10d0/                                  
 c Subds. 2c-2d. Published brackets by year from the DOR Tax
 c Handbooks and the statute, for single, joint and head of
 c household. Indexing one base year misses them.
@@ -960,7 +958,6 @@ c at $82,500 in 1988 and $127,500 in 1989-90 (1989 ch. 28).
         call look(tabms,taxinc,nband,n,statax,1d0,0d0,rt,d)
         rate=rt
       endif
-      if(law.le.1983) statax=statax*surtax(law)
       return                                                                    
       end                                                                       
       subroutine mntest
@@ -2484,9 +2481,6 @@ c The 2000 exemptions are the original federal amounts.
          tentative=pct*max(0d0,alminy-exempt)
          almtax=max(0d0,tentative-max(0d0,statax-credit))
       endif
-c Section 290.06 subd. 2e applies both surtaxes to 290.091.
-      if(law.eq.1982) almtax=1.07d0*almtax
-      if(law.eq.1983) almtax=1.10d0*almtax
       if(law.le.1998.and.almtax.gt.0d0) then
 c Through 1984 political and energy credits apply to tax
 c under the whole chapter, including the minimum tax.
@@ -2917,7 +2911,17 @@ c Net Investment Income Tax (NIIT)
       else
            niit=0d0
       endif
-      statax = max(0.0d0,statax+niit-credit)                                        
+c Minn. Stat. 290.06 subd. 2e. Apply the additional tax once,
+c after nonrefundable credits, including the low income limit.
+c Only the part on the remaining 290.091 tax belongs in amt.
+      if(in(law,1982,1983)) then
+         surtax=merge(.07d0,.10d0,law.eq.1982)
+         balance=max(0d0,statax-credit)
+         amt=amt+surtax*min(amt,balance)
+         statax=statax+surtax*balance
+         taxbc=statax
+      endif
+      statax = max(0.0d0,statax+niit-credit)
       statax = statax-chcr-earncr-pcred-edcred-energy
 c tcalc2 adds the 2021 direct rebate after the SALT passes.
 c Report cents only after computing tax on the full amount.

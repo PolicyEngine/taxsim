@@ -3,7 +3,7 @@ c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,idmustfile,near88,dep87,oldfed,fedstd
-      logical idyears,mustfile,idchoice
+      logical idyears,mustfile,idchoice,nodeps
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
       common/data51/d51
@@ -160,6 +160,9 @@ c use single rate rate schedule from The TaxBook
 c A surviving spouse gets the federal joint standard deduction
 c and age amount (Idaho Code 63-3022, IRC 63(c), 141 in 1977).
       mstd=mstsurv(mst)
+c IRC 152(b)(1): from 2005 a claimed filer cannot claim anybody.
+c Idaho takes the rule of its own year, too.
+      nodeps=d(105).gt.0d0.and.(d(101).ge.2005d0.or.law.ge.2018)
       sep = 1                                                                   
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -205,8 +208,7 @@ c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
 c Idaho Code 63-3022D (1977 Ch. 83). Apply the state year's
 c dollar limits to Form 2441 earnings, even under option 79. IRC 21
 c needs a dependent, and a claimed filer has none.
-      if(sep.eq.1.and..not.(d(105).gt.0d0.and.d(101).ge.2005d0))
-     &   then
+      if(sep.eq.1.and..not.nodeps) then
          cap=2000d0
          if(law.ge.1982) cap=2400d0
          if(law.ge.2003) cap=3000d0
@@ -238,10 +240,6 @@ c and in automatic mode when it takes a nonitemizer allowance.
          retax = d(51)
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
-c Form 40 line 14 removes the income tax included on Schedule A.
-c Before 2018 the federal deduction had no SALT cap. Leaving the
-c excess in Idaho items can displace the standard deduction.
-         if(in(iyr,1987,2017)) sitax=d(50)
          if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
      &      c(215)-(d(51)+d(54))))
       elseif(idchoice.and.iyr.ge.2018.and.d(4).eq.-2d0) then
@@ -252,6 +250,8 @@ c Form 1040 line 10b already reduced the income Idaho starts with.
          if(iyr.eq.2020) usitded=usitded-c(235)
       endif
       xitded = max(0.d0,usitded-sitax)
+      if(law.ge.2018.and.int(extnd(79)).ne.0.and.iyr.ge.1987)
+     &   xitded=scheda79(d,c,law,d(51)+d(54))
       if(idchoice.and.iyr.le.1976) xitded=max(xitded,earlyitems)
 
 c State Tax Declaration Phaseout                                                
@@ -469,7 +469,7 @@ c rate pass, for the same deduction trial.
 
 c 2018+ Qualified business income deduction                                     
       if(law.ge.2018)
-     &   taxinc=max(0d0,taxinc-qbiid(d,c,law,deduc))
+     &   taxinc=max(0d0,taxinc-qbiid(d,c,law,stded,age65ded))
 c Tax before credits calculation                                                
 c Married filing jointly and Head of households have the same tax rate schedule 
       txp = 1                
@@ -511,7 +511,7 @@ c column already reflects that year. With ages, use state law.
          if(law.eq.2021.and.agevars) nkid=numlt(18,d)
          ctc=205d0*nkid
       endif                                                                     
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
+      if(nodeps) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -577,7 +577,7 @@ c the two required returns. Approximate the earlier Form 40
 c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) people=filers
+      if(nodeps) people=filers
       rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
      &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
      &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)
@@ -596,9 +596,29 @@ c line 20 (2019 or 2020) with current tax before credits.
       return 
       end
 
+c Schedule A by the state year's limit on state and local taxes.
+c The federal year had another limit, or none before 2018. salt is
+c the tax to count: Form 40 line 14 leaves the income tax out.
+      double precision function scheda79(d,c,law,salt)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255)
+      iyr=int(d(101))
+      sep=1d0
+      if(d(2).eq.3.or.d(2).eq.6) sep=2d0
+      used=d(50)+d(51)+d(54)
+      if(iyr.ge.2018) used=c(215)
+      fagi=c(2)-agimill(iyr)/stflate(d)
+      cap=saltlimf(law)
+      if(law.ge.2025) cap=cap-.3d0*twn(fagi-500000d0/sep,0d0,1d5)
+      scheda79=max(0d0,c(30)-used+min(cap/sep,salt))
+      end
+
 c Form 40 line 18. Option 79 changes the year of the federal
 c deduction, but the income limit still starts at federal AGI.
-      double precision function qbiid(d,c,law,deduc)
+c Form 8995 line 11 takes off the federal deduction, which counts
+c the state income tax on Schedule A within the SALT limit of the
+c state year. senior is that year's deduction from age 65.
+      double precision function qbiid(d,c,law,stded,senior)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255),pay(255),se(255),saved(2)
       common /psubr/ dummy(13),extnd(0:100)
@@ -611,8 +631,12 @@ c Projected state returns arrive in 2025 dollars, including the
 c artificial dividend in both AGI and qualified dividends.
       flate=stflate(d)
       fagi=c(2)-agimill(iyr)/flate
-      base=fagi-deduc
-      if(law.ge.2025) base=base-fedsenior(d,fagi)
+c Option 51 takes one of the deductions for everybody.
+      amount=stded
+      if(int(extnd(51)).ne.1)
+     &   amount=scheda79(d,c,law,d(50)+d(51)+d(54))
+      if(int(extnd(51)).ne.2) amount=max(stded,amount)
+      base=fagi-amount-senior
       etotal=extnd(86).gt.0d0
       schede=sum(d(74:79))+d(213)+max(0d0,d(73))
       if(etotal) schede=d(142)
@@ -638,7 +662,7 @@ c earnings for its $400 floor and preserve federal FICA slopes.
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile
+      logical in,idmustfile,nodeps
       double precision idbasic,idearned
       common/mrhc/mrh
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -694,6 +718,9 @@ c use single rate rate schedule from The TaxBook
      & 1661.d0,1.d0,4986.d0,3.d0,8310.d0,4.5d0,1.d20,6.d0/                       
                                                                                 
       mst = int(d(2))                                                        
+c IRC 152(b)(1): from 2005 a claimed filer cannot claim anybody.
+c Idaho takes the rule of its own year, too.
+      nodeps=d(105).gt.0d0.and.(d(101).ge.2005d0.or.law.ge.2018)
       sep = 1                                                                   
       chcr=0d0
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
@@ -716,8 +743,7 @@ c state tax refunds,alt energy costs
 c Form 39R Part B uses Form 2441 earnings with Idaho's own
 c $12,000 expense limit from 2023 (Idaho Code 63-3022D).
       if(sep.eq.1.and.nfedcare(d).gt.0.and.
-     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0))
-     &   agi=agi-min(c(254),12000d0)
+     &   .not.nodeps) agi=agi-min(c(254),12000d0)
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       
@@ -730,12 +756,13 @@ c Deductions
       retax = d(51)
       usitax = sitax+retax
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
-      if(in(int(d(101)),1987,2017)) sitax=d(50)
 c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
 c what it leaves on Schedule A after the property taxes.
       if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
      &   c(215)-(d(51)+d(54))))
       xitded = max(0.d0,usitded-sitax)
+      if(int(extnd(79)).ne.0.and.int(d(101)).ge.1987)
+     &   xitded=scheda79(d,c,law,d(51)+d(54))
 
 c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
@@ -758,11 +785,18 @@ c federal year beside a projected one reaches or passes it.
 c Form 40: a separate filer whose spouse itemizes must itemize too.
       if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
  
-c Enhanced deduction for seniors
-      if(in(law,2025,2028)) then 
-         age65ded=c(221)
-      else
-         age65ded=0
+c IRC 151(d)(5)(C), Schedule 1-A. Option 79 shifts the law
+c year but not ages. The phaseout and deduction are unindexed.
+      iyear=int(d(101))+int(extnd(79))
+      age65ded=0d0
+      if(int(extnd(79)).eq.0) then
+         if(in(law,2025,2028)) age65ded=c(221)
+      elseif(in(iyear,2025,2028).and.sep.eq.1.and.d(9).gt.0) then
+         flate=stflate(d)
+         agi65=wcent(cleanfagi(d,c),d)*flate
+         start=merge(150000d0,75000d0,mst.eq.2)
+         excess=twn(agi65-start,0d0,100000d0)
+         age65ded=(6000d0-.06d0*excess)*d(9)/flate
       endif
       deduc=max(xitded,stded)
 
@@ -771,7 +805,7 @@ c All years here have zero personal exemptions (IRC 151(d)(5)).
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 c 2018+ Qualified business income deduction                                     
-      taxinc=max(0d0,taxinc-qbiid(d,c,law,deduc))
+      taxinc=max(0d0,taxinc-qbiid(d,c,law,stded,age65ded))
 
 c Tax before credits calculation                                                
 c Married filing jointly and Head of households have the same tax rate schedule 
@@ -792,7 +826,7 @@ c Married filing jointly and Head of households have the same tax rate schedule
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
       ctc = 205.d0*numlt(17,d)       
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
+      if(nodeps) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -838,7 +872,8 @@ c Form 40 line 16 worksheet. Dependents use the single cap even
 c with d(7)=0. The caller adds age and blindness after the cap.
 c https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/
 c EIN00046_10-30-2017.pdf#page=9
-         if(law.lt.2018) then
+         if(law.le.2024) then
+c d(11) includes the mtr=86 step. Keep business losses signed.
 c Form 1040 lines 7, 12 and 18 less line 27. As in law87,
 c positive nonprop represents a taxable fellowship. Schedule SE
 c uses a special deduction in 2011 and 2012.
@@ -987,7 +1022,10 @@ c claim dependents, even when the input lists children.
       elseif(d(2).ne.1d0.or.(d(8).ne.0d0.and.
      &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0))) then
          return
-      elseif(d(105).gt.0d0.and.d(9)+d(10).gt.0d0) then
+c Use gross income for the dependent worksheet. Household income
+c (gy) omits fellowships and can net losses against receipts.
+      elseif(d(105).gt.0d0.and.(d(9)+d(10).gt.0d0.or.
+     &       in(law,2018,2024))) then
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
 c state worksheet starts, use the federal basic plus age/blind
 c amount before itemization and Schedule L additions.

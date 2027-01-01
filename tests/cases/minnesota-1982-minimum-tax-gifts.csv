@@ -2,10 +2,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,stcg,ltc
 # Gross income is 160000 + .1(400000) = 200000: the limit is 60000.
 # At state tax S the preference is 80000 - .6(160000 - S). The excess
 # gifts of 20000 remove all of it. The regular tax deducts 60000.
-# S = 27475.07. Add 1.07 x .4(.2(319000 - S) - 8000 - 18230.47).
+# S = 27469.60. Add 1.07 x .4(.2(319000 - S) - 8000 - 18233.20).
 1,1982,24,1,45,0,0,0,0,0,0,0,0,400000,0,0,0,0,0,100000,0,0,0,0,2,0,0,0
-# Federal AMTI = 79000 - .4S = 77095.66. Remove 100000 - 60000.
-# Add 1.07 x .4 x .1(37095.66 - 20000) = 731.69. S = 4760.86.
+# Federal AMTI = 79000 - .4S = 77097.52. Remove 100000 - 60000.
+# Add 1.07 x .4 x .1(37097.52 - 20000) = 731.77. S = 4756.19.
 2,1982,24,1,45,0,0,0,0,200000,0,0,0,0,0,0,0,0,100000,100000,0,0,0,0,2,0,0,0
 # Net gain = 232500 - 45464. Restore .6 x 187036.
 3,1982,24,8,30,0,0,0,0,49422.24,0,11172.72,-45464,232500,0,0,7098,0,0,132569,0,0,0,0,2,0,0,0
@@ -46,10 +46,10 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,stcg,ltc
 # Row 2 with 1 of the gifts in property.
 31,1982,24,1,45,0,0,0,0,200000,0,0,0,0,0,0,0,0,100000,99999,0,0,0,0,2,1,0,0
 # Property stops at 30000 and all gifts at 90000 of federal
-# income. Remove 30000. S = 4937.28.
+# income. Remove 30000. S = 4932.27.
 32,1982,24,1,45,0,0,0,0,200000,0,0,0,0,0,0,0,0,100000,60000,0,0,0,0,2,30000,0,0
 # Two earners: federal income 198500, gross income 200000.
-# Remove 98000 - 60000. S = 4762.33.
+# Remove 98000 - 60000. S = 4752.99.
 33,1982,24,2,45,45,0,0,0,100000,100000,0,0,0,0,0,0,0,100000,98000,0,0,0,0,2,0,0,0
 # Gifts of 59900 are under 60000 but over .3 x 198500 and over
 # 30% of income after the federal tax. All are deducted.
@@ -64,12 +64,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,stcg,ltc
 # Surviving spouse with property, whole-dollar mode. Remove 30000.
 38,1982,24,5,50,0,1,12,0,150000,0,0,0,100000,0,0,0,0,80000,50000,88,1,0,0,2,40000,0,0
 # Only property: 48000 on the federal return, .3 x 200000 in Minnesota.
-# No preference. S = 21279.56.
+# No preference. S = 21273.96.
 39,1982,24,1,45,0,0,0,0,0,0,0,0,400000,0,0,0,0,0,0,0,0,0,0,2,100000,0,0
 # Minnesota adds back a sixth of the deducted gain, so nothing for a
 # loss or a short-term gain. With 3000 of loss: income 70000, limit
-# 21000. S = 5515.20. Gain of 20000: income 80000, limit 24000.
-# S = 5566.79. The loss without gifts: S = 4677.57.
+# 21000. S = 5510.17. Gain of 20000: income 80000, limit 24000.
+# S = 5561.66. The loss without gifts: S = 4672.47.
 40,1982,24,1,45,0,0,0,0,73000,0,0,-28000,0,0,0,0,0,0,41000,0,0,0,0,2,0,0,0
 41,1982,24,1,45,0,0,0,0,60000,0,0,20000,0,0,0,0,0,0,30000,0,0,0,0,2,0,0,0
 42,1982,24,1,45,0,0,0,0,60000,0,0,-28000,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0

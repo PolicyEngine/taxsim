@@ -627,6 +627,7 @@ c numerator with the half point in dollars, then round ties up.
       implicit double precision(a-h,o-z)
       double precision nygift
 
+      common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -766,7 +767,8 @@ c ages <59.5 receive $0.)
       olds=mst.eq.2.and.d(206).ge.59.5d0
       pension=max(0d0,d(20)+d(72))
       pensub=0d0
-      if(oldt.and.olds) then
+c If only one age was given, the pension is that spouse's.
+      if(oldt.and.olds.and.lone.eq.0) then
          pensub=min(pension,40000d0)
       elseif(oldt.or.olds) then
          pensub=min(pension,20000d0)

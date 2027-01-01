@@ -5,6 +5,7 @@
       dimension d(255),ds(255)
       dimension cstd(255),citm(255),ststd(25),stitm(25)
       common/calc/st(25)
+      common/state/baseout(25)
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -118,6 +119,12 @@ c it must not decide the election.
             taxitm=taxitm+careoff_la(d,citm,lawyr)
             taxstd=taxstd+careoff_la(d,cstd,lawyr)
          endif
+c Montana's rebate of 2021 tax came in 2023, after the returns were
+c filed. It can't decide the election either.
+         if(int(abs(d(6))).eq.27) then
+            taxitm=taxitm+stitm(14)
+            taxstd=taxstd+ststd(14)
+         endif
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
@@ -191,6 +198,10 @@ c The note names savings, so compare the cents that the report shows.
      &               -centshown(citm(1),citm(54))
               stmore=centshown(citm(74),citm(54))
      &              -centshown(cstd(74),cstd(54))
+c Without Montana's rebate, which doesn't count in the election.
+              if(int(abs(d(6))).eq.27) stmore=
+     &           centshown(citm(74)+stitm(14),citm(54))
+     &          -centshown(cstd(74)+ststd(14),cstd(54))
               specitem=fedless.ge.1d0.and.stmore.gt.fedless
            endif
          else
@@ -284,6 +295,14 @@ c pass. Leave federal results alone and state tax off in mode 4.
          st(6)=stitm(6)
       endif
 
+c Montana HB 192 pays back 2021 tax. Compare each deduction
+c with its own rebate. Only after the election, hold the 2023
+c payment fixed for the marginal rate. In 2021 mode the rebate
+c follows the tax on this return.
+      if(abs(d(6)).eq.27.and.lawst.eq.2023.and.
+     &   int(extnd(27)).eq.0.and.fdiff.ne.0d0) then
+         c(74)=c(74)+st(14)-baseout(14)
+      endif
 c Oregon paid its refunds of 1978-2006 tax apart from the return.
 c Take them off after every election and pass, so they change
 c neither the choice of deductions nor the state tax deducted.
@@ -421,6 +440,9 @@ c Oregon ORS 316.695 allows the larger of standard or itemized.
       case(40)
 c Rhode Island RI-1040 allows the larger of standard or Schedule A.
          items=in(lawst,2003,2010).and.any(int(d(2)).eq.[2,3,6])
+      case(46)
+c VT IN-111 allows Schedule A gifts even without itemizing.
+         current=lawst.ge.2018.and.any(d(58:60).ne.0d0)
       case(50)
 c Wis. Stats. 71.05(3)(a), then 71.09(6r) and 71.07(5).
          items=in(lawst,2008,2009)

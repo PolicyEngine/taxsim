@@ -183,7 +183,7 @@ c Married Filing Combined Return
 c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
 c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
-         call penalloc(d,c(79),55,ssbent,ssbens)
+         call benalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
 c Section 1106(b)(10) leaves neither spouse any taxable UI.
          if(law.eq.2020.or.law.eq.2021) then
@@ -266,7 +266,7 @@ c PIT-RSA line 16 counts other deductions outside the SALT cap.
           char = d(58)+d(59)+d(60)                                     
 c From 1982 use the full gift saved for Delaware even when the
 c federal filer took less.
-          if(in(iy,1982,1986)) char=giftded(d,c)
+          if(in(int(d(101)),1982,1986)) char=giftded(d,c)
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    
@@ -377,8 +377,16 @@ c previous choice. Without positive income there is no split.
          do method=1,2
             if(method.eq.2.and.agih+agiw.le.0d0) exit
             if(itemize) then
-               deduch=xitded*agih/(agih+agiw)
-               deducw=xitded*agiw/(agih+agiw)
+               wth=agih
+               wtw=agiw
+c The form divides by its whole-dollar incomes.
+               if(form.and.law.ge.2023) then
+                  wth=wdollar(agih,d)
+                  wtw=wdollar(agiw,d)
+               endif
+               if(wth+wtw.le.0d0) exit
+               deduch=xitded*wth/(wth+wtw)
+               deducw=xitded*wtw/(wth+wtw)
             else
                deduch=stdedh
                deducw=stdedw

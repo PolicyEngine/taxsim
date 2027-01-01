@@ -34,5 +34,5 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,intrec,pensions,mortgage,idtl
 21,2023,8,2,60,59,1000,0,0,0,0,2
 22,2023,8,2,60,60,3000,1999.99,0,0,0,2
 23,2023,8,2,60,60,2000,3000,0,0,0,2
-# A missing primary age must not reuse the spouse's age count.
+# A missing age counts as the other spouse's, so both are 65 here.
 24,2023,8,2,0,65,1000,1000,0,0,0,2

@@ -123,7 +123,7 @@ c and cannot reduce the exclusion for other retirement income.
       penex=x8t+x8s
 
 c Social Security Benefits
-      call penalloc(d,c(79),55,ssbent,ssbens)
+      call benalloc(d,c(79),55,ssbent,ssbens)
 c PIT-RES line 7. Remove the Delaware refund before splitting
 c joint income for the two separate columns.
       agi=c(2)
@@ -211,8 +211,16 @@ c previous choice. Without positive income there is no split.
          do method=1,2
             if(method.eq.2.and.agih+agiw.le.0d0) exit
             if(itemize) then
-               dh=xitded*agih/(agih+agiw)
-               dw=xitded*agiw/(agih+agiw)
+               wth=agih
+               wtw=agiw
+c The form divides by its whole-dollar incomes.
+               if(form) then
+                  wth=wdollar(agih,d)
+                  wtw=wdollar(agiw,d)
+               endif
+               if(wth+wtw.le.0d0) exit
+               dh=xitded*wth/(wth+wtw)
+               dw=xitded*wtw/(wth+wtw)
             else
                dh=3250
                dw=3250
@@ -355,25 +363,30 @@ c remaining tax. On equal incomes either column can take it.
       sepcap=0d0
       best=net
       used=0d0
-c A fraction of the dividend marker cannot break a care tie.
-      cents1=dnint(100d0*y1)
-      cents2=dnint(100d0*y2)
+c The form compares whole-dollar taxable incomes.
+      whole1=dnint(rndup(y1))
+      whole2=dnint(rndup(y2))
       do i=0,ndep
          a=max(0d0,t1-p1-i*pcr)
          b=max(0d0,t2-p2-(ndep-i)*pcr)
          avail=max(a,b)
-         if(cents1.lt.cents2) avail=a
-         if(cents2.lt.cents1) avail=b
+         if(whole1.lt.whole2) avail=a
+         if(whole2.lt.whole1) avail=b
          take=min(care,avail)
-c Section 1117(b). After care, only the larger balance can
-c absorb the nonrefundable EITC. Compare splits after line 34.
-         if(avail.eq.a) then
+c The nonrefundable EITC is for the spouse with the higher taxable
+c income, care for the other one. On equal incomes the larger balance
+c after care can absorb it. Compare splits after line 34.
+         if(whole1.gt.whole2) then
+            cap=min(eicnon,a)
+         elseif(whole2.gt.whole1) then
+            cap=min(eicnon,b)
+         elseif(avail.eq.a) then
             cap=min(eicnon,max(a-take,b))
          else
             cap=min(eicnon,max(a,b-take))
          endif
 c With equal incomes try care against the smaller balance too.
-         if(cents1.eq.cents2.and.eicnon.gt.0d0) then
+         if(whole1.eq.whole2.and.eicnon.gt.0d0) then
             other=min(care,a,b)
             altcap=min(eicnon,max(a,b))
             if(other+altcap.gt.take+max(eicref,cap)) then

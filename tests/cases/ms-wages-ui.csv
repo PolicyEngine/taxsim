@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,pensions,ui,mortgage,opt1,opt1v,opt2,opt2v,idtl
+# 1978: no gifts. 30000 - 5000 pension exclusion - 4500 - 750 = 19750.
+# 150 + .04*14750 = 740.
+2,1978,25,1,45,0,30000,0,0,0,0,0,0,2
+# 2006 keeps federal income. 350 + .05*(30000 - 8300 - 10000) = 935.
+4,2009,25,1,45,30000,0,2400,0,79,-3,0,0,2
+# From 2007 add .05*2400 = 120.
+5,2009,25,1,45,30000,0,2400,0,79,-2,0,0,2

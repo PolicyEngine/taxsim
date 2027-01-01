@@ -85,11 +85,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,dividends,intr
 63,1981,25,1,40,0,0,0,0,0,20000,0,500,0,0,0,0,0,0,0,2,0,79,1,0,0,0
 64,1981,25,1,40,0,0,0,17739.56,0,2260.44,0,500,0,0,0,0,0,0,0,2,0,79,1,0,0,0
 65,1981,25,1,40,0,0,0,25739.56,0,2260.44,0,500,0,0,0,0,0,0,0,2,0,79,44,0,0,0
-# Rows 66-70 keep main's amount. 66: the 1984 two-earner deduction
-# (2000) is missing from the income of 1981. 67: property gifts over
+# 66: the law of 1981 doesn't use the federal two-earner deduction
+# (2000) of 1984. Rows 67-69 stay as they were. 67: property gifts over
 # 20% of income, hidden by the federal standard deduction. 68: mortgage
 # interest above income, with the 1979 minimum tax. 69: a dependent.
-# 70: unemployment pay.
+# 70: early unemployment law remains unresolved. Keep the federal
+# share and the old interest treatment. 150 + .04*(20650 - 8300 - 5000) = 444.
 66,1984,25,2,40,40,0,0,20000,20000,0,0,500,0,0,0,0,0,0,0,2,0,79,-3,0,0,0
 67,1978,25,1,40,0,0,0,7000,0,0,0,0,0,0,0,0,0,7000,0,2,0,0,0,0,0,0
 68,1979,25,1,40,0,0,0,12000,0,0,0,0,0,0,0,0,0,0,30000,2,0,79,-1,0,0,0

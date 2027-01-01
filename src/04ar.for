@@ -435,9 +435,9 @@ c AR1000F lines 27-28. Split the standard deduction equally
 c and itemized deductions in proportion to each spouse's AGI.
 c mill is the CSV dividend increment still inside agi.
       subroutine arnet21(d,c,law,mill,agi,agih,agiw,stded,xitded,
-     &                   taxinc,taxinh,taxinw)
+     &                   taxinc,taxinh,taxinw,columns)
       implicit double precision(a-h,o-z)
-      double precision mill
+      double precision mill,columns(2)
       logical itemize
       common /psubr/ dummy(13),extnd(0:100)
       dimension d(255),c(255)
@@ -468,8 +468,8 @@ c without the dividend marker. Round the percentage first,
 c then the primary deduction. The spouse takes the balance.
       if(itemize.and.extnd(88).eq.1d0.and.law.ge.2021.and.
      &   int(d(101))+int(extnd(79)).le.2025) then
-         primary=wdollar(agih-mill/2,d)
-         spouse=wdollar(agiw-mill/2,d)
+         primary=columns(1)
+         spouse=columns(2)
          total=primary+spouse
          if(total.ne.0d0) then
             pct=anint(100d0*primary/total)
@@ -571,7 +571,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       implicit double precision(a-h,o-z)
       parameter(last=2025)
       logical spec65,in,relief,isexe,agevars,depvars,ispuf,usetab
-      logical uisplit,halves,uiopen,later,lowrow,rows
+      logical uisplit,halves,uiopen,later,lowrow,rows,needtol
       common/arprint/printed,lowrow,rows
       common/arincc/arinc
       common/uisplitc/uisplit
@@ -579,7 +579,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
-      double precision shared(8)
+      double precision shared(8),adjust(5),columns(2)
       dimension pcra(2021:last)
       dimension tab(3,52,2021:last)
       integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
@@ -782,16 +782,14 @@ c The same for unemployment pay, exempt in 2021 (Act 154 of 2021).
             agiw=agiw+.5d0*(d(82)-2d0*d(180))
          endif
       endif
-      call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
-     &             taxinc,taxinh,taxinw)
-
 c Tax
 c The low table uses AGI. Only the regular table uses the
 c selected deduction.
       tol=0d0
       taxtol=0d0
-      if(usetab.or.relief.or..not.later.or.
-     &   (d(105).gt.0.and.law.ge.2022)) then
+      needtol=usetab.or.relief.or..not.later.or.
+     &   (d(105).gt.0.and.law.ge.2022)
+      if(needtol) then
          scale=abs(d(85))+abs(d(86))+abs(div)+abs(d(14))
      &        +abs(d(23))+abs(d(17)-d(216))+abs(d(216))
      &        +abs(d(19))+abs(d(21))+abs(d(26))+abs(d(124))
@@ -816,7 +814,6 @@ c Keep offsetting gains separate unless a ceiling or floor binds.
             gains=abs(d(68))+abs(d(70))+abs(d(18))
          endif
          if(d(105).gt.0) tol=64d0*epsilon(1d0)*(scale+gains)
-         taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       endif
 c Remove the CSV dividend marker before allocating deductions.
 c splitagi shares it equally. The dependent already removed $.001.
@@ -831,8 +828,48 @@ c splitagi shares it equally. The dependent already removed $.001.
          endif
       endif
       if(d(105).gt.0) bump=bump-.001d0
+c AR1000F status 4. Split shared lines before rounding. Test
+c total income before exemptions and adjustments, then use
+c those same lines for AR3. Keep unassigned UI as in splitagi.
+      columns=0d0
+      if(mst.eq.2.and.usetab) then
+         columns=[wdollar(agih-bump/2,d),wdollar(agiw-bump/2,d)]
+         if(.not.halves) then
+            shared=[div-bump,d(14),d(19),max(0d0,d(21)),
+     &         d(23),d(24),capgn,c(8)+scorp]
+            both=sum([(wdollar(shared(k)/2,d),k=1,8)])
+            own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
+     &         +wdollar(d(211),d)+wdollar(d(212),d)
+     &         +wdollar(pent,d)
+            spouse=wdollar(d(86),d)+wdollar(d(216),d)
+     &         +wdollar(d(214),d)+wdollar(d(215),d)
+     &         +wdollar(pens,d)
+c Act 154 exempts unemployment pay in 2021.
+            if(law.ne.2021) then
+               own=own+wdollar(d(82)-d(180),d)
+               spouse=spouse+wdollar(d(180),d)
+            endif
+            smaller=both+min(own,spouse)
+c Preserve whole-dollar returns when only the assumed split
+c creates cents (e.g. a $1 adjustment). Use the CSV amounts
+c so the marginal pass makes the same choice.
+            if(.not.isexe.or.any(x(11:21).ne.anint(x(11:21))).or.
+     &         any(x(28:32).ne.anint(x(28:32))).or.
+     &         any(x(35:36).ne.anint(x(35:36))).or.
+     &         any(x(53:54).ne.anint(x(53:54)))) then
+               adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
+               off=sum([(wdollar(adjust(k)/2,d),k=1,5)])
+               columns=both-off+[own-wdollar(penexh,d),
+     &                           spouse-wdollar(penexs,d)]
+            endif
+         endif
+      endif
+      call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
+     &             taxinc,taxinh,taxinw,columns)
+      if(needtol)
+     &   taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
       call arnet21(d,c,law,0d0,agi-bump,agih-bump/2,agiw-bump/2,
-     &                stded,critems,basej,baseh,basew)
+     &                stded,critems,basej,baseh,basew,columns)
       atcqi=atcqif(taxinc,basej,law,.false.)*m
 
 c Keep the schedule rate on actual income for v41.
@@ -895,28 +932,10 @@ c A couple must file a joint return if one spouse's total income is
 c negative (booklets, status 4). That is before the exemption and
 c the adjustments, which splitagi halves. A negative nonprop may be
 c a loss or an adjustment, so it closes no columns.
-          back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
-          smaller=min(agih+back+penexh,agiw+back+penexs)
-          if(usetab.and..not.halves) then
-c AR1000F status 4. Split joint lines before rounding. Keep
-c business, professional and mixed self-employment inputs
-c on separate lines in the owner's column, like wages.
-             shared=[div-bump,d(14),d(19),max(0d0,d(21)),
-     &          d(23),d(24),capgn,c(8)+scorp]
-             both=sum([(wdollar(shared(k)/2,d),k=1,8)])
-             own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
-     &          +wdollar(d(211),d)+wdollar(d(212),d)
-     &          +wdollar(pent,d)
-             spouse=wdollar(d(86),d)+wdollar(d(216),d)
-     &          +wdollar(d(214),d)+wdollar(d(215),d)
-     &          +wdollar(pens,d)
-c Act 154 exempts unemployment pay in 2021.
-             if(law.ne.2021) then
-                own=own+wdollar(d(82)-d(180),d)
-                spouse=spouse+wdollar(d(180),d)
-             endif
-             smaller=both+min(own,spouse)
-          else
+          if(.not.usetab.or.halves) then
+             back=.5d0*(d(26)+d(124)+d(62)+c(14)
+     &            +max(0d0,-d(21)))-bump/2
+             smaller=min(agih+back+penexh,agiw+back+penexs)
              smaller=wcent(smaller,d)
           endif
           if(.not.halves.and.smaller.lt.0d0) taxcmb=1d20

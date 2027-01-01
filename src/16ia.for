@@ -42,8 +42,7 @@
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt,uiopen,uisplit,lowtest
-      common/uisplitc/uisplit
+      logical in,dependent,exempt,lowtest
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -327,18 +326,20 @@ c In 2009 the add-back belongs to the recipient too.
             v=d
          else
             call uiowned(d,c,v)
+c Keep the federal exclusion with each recipient. Pay that
+c the input gives to nobody stays with the first spouse.
+            if(c(78).lt.d(82)) then
+               call uitaxed(d,c,v(82),v(180))
+            endif
          endif
          cc=c
 c With option 79, keep later federal benefits out of both shares.
          if(law.lt.1984) cc(79)=0d0
          if(law.ge.2018) then
-c Iowa's income leaves out Social Security, part of a pension and the
-c unemployment pay left out of federal AGI (2020 IRC 85(c)). Keep them
-c out of the spouses' own incomes too.
+c Keep Social Security and exempt pensions out of both shares.
             cc(79)=0d0
             v(20)=pension-penexc
             v(72)=0d0
-            if(c(78).lt.d(82)) call uitaxed(d,c,v(82),v(180))
          elseif(lone.gt.0) then
 c The joint exclusion reduces the recipient's column only.
             v(20)=pension-penexc
@@ -431,8 +432,7 @@ c spouses use the same method.
 c Federal AGI and the federal income tax deduction both exclude
 c any deduction for SE tax before 1990. There is no add-back.
           seadd=c(175)
-          if(d(101).lt.1990.and..not.(uiopen(d).and.uisplit))
-     &       seadd=0d0
+          if(d(101).lt.1990) seadd=0d0
           taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
           taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)

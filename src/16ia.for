@@ -41,7 +41,8 @@
       dimension v(255),cc(255)
       data dedbf/2*.25d0,.5d0,.75d0/
       integer sep                                                               
-      logical in,dependent,exempt
+      logical in,dependent,exempt,uiopen,uisplit
+      common/uisplitc/uisplit
       dimension qbifrac(2019:2024)
       data qbifrac/.25,.25,.5,.75,.75,.75/
       data exyr/21*.0898,3*.0853,.0853d0/                                               
@@ -405,7 +406,8 @@ c spouses use the same method.
 c Federal AGI and the federal income tax deduction both exclude
 c any deduction for SE tax before 1990. There is no add-back.
           seadd=c(175)
-          if(d(101).lt.1990) seadd=0d0
+          if(d(101).lt.1990.and..not.(uiopen(d).and.uisplit))
+     &       seadd=0d0
           taxinh=max(0d0,agih-dedh+seadd*agih/agi-fedded*agih/agi)
           taxinw=max(0d0,agiw-dedw+seadd*agiw/agi-fedded*agiw/agi)
           call look(tab,taxinh,13,n,stath,aif(law),0.0d0,rth,d)

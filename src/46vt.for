@@ -731,6 +731,13 @@ c https://tax.vermont.gov/business/child-care-contribution
           ccsecon=max(0d0,.0011d0*d(17))
       endif
 
+c IN-111 and IN-112 take each credit in whole dollars.
+      if(form21) then
+         chcr=wdollar(chcr,d)
+         chcref=wdollar(chcref,d)
+         earncr=wdollar(earncr,d)
+         contr=wdollar(contr,d)
+      endif
       statax=statax+ccsecon
       credit=lowcr+studcr+chcr+contr
       statax = max(statax-credit,0.0d0)
@@ -960,6 +967,13 @@ c (32 VSA 10552(5)), which excludes net earnings under $400.
           ccsecon=max(0d0,.0011d0*(secc1+secc2))
       endif
 
+c Round each IN-111 and IN-112 entry before combining them.
+      if(form) then
+         chcref=wdollar(chcref,d)
+         earncr=wdollar(earncr,d)
+         contr=wdollar(contr,d)
+         ccsecon=wdollar(ccsecon,d)
+      endif
       credit=contr
 c IN-111 line 20 = line 16 - credits, not below 0; line 21 (child
 c care contribution) is added after, so credits do not offset it.

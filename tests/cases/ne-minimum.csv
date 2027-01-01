@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,proptax,idtl
+# RR 22-10-4. Compare tentative tax with pre-credit federal
+# tax on Nebraska table income. 1991 exemptions are $1,290 each.
+# 1. .24(45363-40000) = 1287.1200 < .15(45363-23863-12900)
+# = 1290.0000. State tax = .0237(3000)+.0363(5600) = 274.3800.
+1,1991,28,2,40,40,8,45363,0,23863,2
+# 2. No minimum tax in 2014. Credits cover 1094, leaving the
+# refundable 10% of federal EIC 1488.11, or -148.8110.
+2,2014,28,2,40,40,8,45363,0,23863,2
+# 3. .15(26763) exceeds 1287.12. 71.10+.0363(23763) = 933.6969.
+3,1991,28,2,40,40,8,45363,0,5000,2
+# 4. AGI 690457, deduction 671130-.03(590457) = 653416.29.
+# Table income 35750.71. Federal .15(20350)+.28(15400.71)
+# = 7364.6988. Minimum .259(.24(690457)-7364.6988) = 41011.3501.
+# Add 42.66+544.50+573.24+.0692(8750.71) for 42777.2993.
+4,1991,28,1,40,0,0,673063,17394,671130,2
+# 5. At 45000, .24(5000) = .15(8000). From one cent below to
+# the tie the minimum stays zero. 71.10+.0363(4999.99) = 252.5996.
+5,1991,28,2,40,40,8,44999.99,0,24100,2

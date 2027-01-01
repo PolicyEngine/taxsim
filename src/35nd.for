@@ -539,20 +539,31 @@ c schedtax is the joint schedule tax on line 10
       pension=d(20)+d(72)
       if(law.ge.2007.and.mst.eq.2) then
           call penalloc(d,pension,55,pent,pens)
-          tqual=c(205)+pent
-          squal=c(206)+pens
+c NDCC 57-38-01.28(4)(a). Use signed Schedule SE line 3
+c less each spouse's federal deduction, not payroll earnings.
+          tnet=d(17)-d(216)+d(211)+d(212)
+          snet=d(216)+d(214)+d(215)
+          thalf=.5d0*c(209)
+          shalf=.5d0*c(210)
+c Schedule SE line 13 during the payroll tax holiday.
+          if(in(int(d(101)),2011,2012)) then
+             thalf=c(251)
+             shalf=c(252)
+          endif
+c Before 1990 federal law allowed no deduction for the tax.
+          if(d(101).lt.1990d0) then
+             thalf=0d0
+             shalf=0d0
+          endif
+          tqual=max(0d0,d(85))+pent+tnet-thalf
+          squal=max(0d0,d(86))+pens+snet-shalf
+          emin=min(tqual,squal)
           testti=taxinc
-          testq=min(tqual,squal)
-          if(law.ge.2021) then
-c ND-1 line 22, NDCC 57-38-01.28(4)(a). Schedule SE line 3
-c nets each spouse's businesses. Restore only the losses that
-c sstax floors at zero, leaving positive earnings unchanged.
-             tqual=tqual+min(0d0,d(17)-d(216)+d(211)+d(212))
-             squal=squal+min(0d0,d(216)+d(214)+d(215))
-             testq=wcent(min(tqual,squal),d)
+          testq=emin
+          if(law.ge.2021.or.tnet.ne.0d0.or.snet.ne.0d0) then
+             testq=wcent(emin,d)
              testti=wcent(taxinc,d)
           endif
-          emin=min(tqual,squal)
           if(testti.gt.timax(law).and.testq.gt.earmax(law)) then
              taxin3=max(0d0,emin-ded(law))
              if(law.le.2008) then

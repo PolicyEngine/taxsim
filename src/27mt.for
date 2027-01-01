@@ -43,8 +43,8 @@ c return and its marginal pass follow the same rule at zero.
 c The first spouse's share of a couple's Social Security. A sole
 c spouse of 65 or older has all of it. So has a sole spouse of 62 or
 c older when both ages are given, because nobody younger can draw a
-c retirement benefit. TAXSIM puts in 40 for a missing second age, so
-c 40 doesn't count as given. Otherwise half each.
+c retirement benefit. A spouse's 40 doesn't count as given: TAXSIM
+c puts it in when neither age is there. Otherwise half each.
       double precision function ssolder(d)
       implicit double precision(a-h,o-z)
       dimension d(255)

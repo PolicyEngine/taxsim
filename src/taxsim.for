@@ -232,8 +232,8 @@ c Bound the table index only. check still rejects the original year.
          iageyr=max(1960,min(last,lawyr))
          childage=x(43:52)
 c IRC 152(c)(3) from 2009: younger than either joint filer.
-c Skip the test if either required age is missing (d(206) may
-c already contain a default for the spouse).
+c Skip the test if either required age is missing. On a joint return
+c with one age the other was filled in above.
          if(lawyr.ge.2009.and.x(5).gt.0.and.
      &      (x(4).ne.2.or.x(6).gt.0)) then
             filerage=x(5)

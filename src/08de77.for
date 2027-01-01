@@ -112,8 +112,10 @@ c Social Security Benefits and State Tax refund are not taxable
       refund=d(22)
       agi=c(2)-c(79)-refund
 
-c unemployment compensation is not taxable in 2021                              
-      if(law.eq.2021) then
+c 30 Del. C. 1106(b)(10): subtract only benefits in federal AGI.
+      if(law.eq.2020) then
+         agi=agi-c(78)
+      else if(law.eq.2021) then
          if(mst.eq.2) then
 c Option 79 can pair 2021 with a federal exclusion.
             agi=agi-c(78)
@@ -184,9 +186,13 @@ c taxable Social Security from the same column as splitagi.
          call benalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
 c Section 1106(b)(10) leaves neither spouse any taxable UI.
-         if(law.eq.2021) then
+         if(law.eq.2020.or.law.eq.2021) then
             vui(82)=0d0
             vui(180)=0d0
+         else if(law.eq.2009.and.int(d(101)).eq.2009.and.
+     &           c(78).lt.d(82)) then
+c IRC 85(c): keep each recipient's first $2,400 out of the split.
+            call uitaxed(d,c,vui(82),vui(180))
          endif
          call splitagi(agi-retded,retdedt+ssbent,retdeds+ssbens,
      &                 vui,c,agit,agis)

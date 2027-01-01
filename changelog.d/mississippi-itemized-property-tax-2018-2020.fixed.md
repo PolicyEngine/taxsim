@@ -1,0 +1,1 @@
+Mississippi 2018–2020: Federal itemizers could pay too much state tax because income or sales tax crowded out property tax under the federal limit. Mississippi now applies its limit to the remaining taxes, which can raise state tax with an earlier federal year under option 79.

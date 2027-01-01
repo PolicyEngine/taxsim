@@ -209,7 +209,9 @@ c State Income Taxes have not been deductible on MS itemized deductions Sched
 c since 1992                                                                    
       if(law.le.1991) then                                                      
         xitded = c(30)                                                     
-      elseif(law.ge.2021.or.(law.ge.2018.and.d(254).eq.1)) then
+c Form 80-108 line 3b removes income tax or sales tax in its
+c place before the limit, even for federal itemizers.
+      elseif(law.ge.2018) then
          xitded=amsitm(d,c,law,dble(sep))
       else
         xitded = max(0.d0,c(30)-d(50))                                  

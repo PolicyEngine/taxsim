@@ -2416,11 +2416,11 @@ c d(50) includes the add-on from the preceding pass.
             paid=max(0d0,d(50))
             almtax=.4d0*max(0d0,c(70)-.2d0*paid)
          endif
-c Keep the old result where the recipient of a gift or the
-c treatment of 1985-86 interest would decide the deduction.
-      else if(in(law,1985,1998).and.law.ne.1993.and.
-     &        all(given(58:60).le.0d0).and.
-     &        (law.ge.1987.or.all(given(56:57).le.0d0))) then
+c Leave 1989 gifts and 1987-88 property gifts unresolved.
+      else if(in(law,1985,1998).and.
+     &        (law.ne.1989.or.all(given(58:60).le.0d0)).and.
+     &        (.not.in(law,1987,1988).or.
+     &         all(given(59:60).le.0d0))) then
          fagi=cleanfagi(d,c)
          altbase=fagi
          if(in(ifed,1983,1986)) then
@@ -2433,6 +2433,14 @@ c A preference item can't be negative.
             if(law.ge.1987) altbase=altbase-d(22)
             altbase=altbase+d(81)+d(116)
          endif
+c 290.091 limits all 1985-86 interest to net investment income.
+         if(law.le.1986.and.c(26).gt.0d0) then
+            allowed=pre87income(d,c(4),d(14),law)
+            altbase=altbase-min(c(31),allowed)
+         endif
+c Treat deductible public charity gifts as qualifying from 1990.
+         if(law.ge.1990.and.c(26).gt.0d0)
+     &      altbase=altbase-c(23)
 c Restore itemized deductions except allowed medical expenses
 c and, in 1998, casualty losses. Use the federal year's floor.
          if(law.ge.1991.and.c(26).gt.0d0) then

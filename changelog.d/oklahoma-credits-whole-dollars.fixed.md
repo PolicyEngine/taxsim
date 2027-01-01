@@ -1,0 +1,1 @@
+With option 88 or 30, Oklahoma now rounds federal child care credits from 1977 and child tax credits from 2008 before taking its share, which could be too high or low. In 2013–2015, older homeowners whose rounded income lines total $12,000 or less no longer lose up to $200 of property tax relief because of cents.

@@ -376,7 +376,7 @@ c income line before rounding it to a whole dollar.
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
-      double precision tabagi,business(6),rndup
+      double precision tabagi,business(6),rndup,schede,extra
       logical claim
       integer mtr,k,iyr,law
       common/xcom/x
@@ -407,6 +407,12 @@ c Match the separate Schedule C amounts in the IT-558 add-back.
       if(law.eq.2020.and.c(226).gt.0d0) then
          call cprofits(d,business)
          line(6)=sum([(anint(rndup(business(k))),k=1,6)])
+         schede=sum(d(74:79))+d(213)+max(0d0,d(73))
+         if(extnd(86).gt.0d0) schede=d(142)
+         limit=-259000d0
+         if(int(d(2)).eq.2) limit=2d0*limit
+         extra=max(0d0,limit-(line(6)+anint(rndup(schede))
+     &        +anint(rndup(d(11)))+anint(rndup(d(82)))))
       endif
 c Keep the allowed Schedule D loss, Schedule E (including rental
 c limits and option 86), UI and NY's recomputed Form 461 amount.
@@ -418,6 +424,7 @@ c limits and option 86), UI and NY's recomputed Form 461 amount.
       if(law.eq.2020) line(14)=d(82)
       other=d(24)+d(224)
       line(16)=other+c(226)
+      if(law.eq.2020.and.c(226).gt.0d0) line(16)=other+extra
       line(18)=(c(17)-fedded)+seded
       scale=abs(line)
       scale(5)=abs(d(21))+abs(d(23))

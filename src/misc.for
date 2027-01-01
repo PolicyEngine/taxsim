@@ -427,7 +427,7 @@ c Original Form 461, lines 1-16.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-      double precision d(255),early(2018:2020),w(6)
+      double precision d(255),early(2018:2020)
       data early/250000,255000,259000/
 c Lines 2, 5 and 6. Exclude nonbusiness items and rental losses
 c subject to the separate passive loss rules.
@@ -437,15 +437,6 @@ c Option 86 replaces Schedule E from federal tax year 1987.
       if(extnd(86).gt.0d0) schede=d(142)
 c Lines 1 and 7 include employee pay and unemployment benefits.
       total461=schedc+schede+d(11)+d(82)
-c NY IT-558 A-006 uses the original Form 461. Take each business
-c from its own return, then round Schedule E, wages and UI once.
-      if(law.eq.2020.and.abs(d(6)).eq.33.and.
-     &   int(extnd(88)).eq.1) then
-         call cprofits(d,w)
-         total461=sum([(anint(rndup(w(k))),k=1,6)])
-     &           +anint(rndup(schede))+anint(rndup(d(11)))
-     &           +anint(rndup(d(82)))
-      endif
 c Only married filing jointly doubles the indexed threshold.
       if(law.lt.2021) then
          threshold=early(law)
@@ -736,6 +727,10 @@ c The EIC worksheets add losses back in eiclosses.
      &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
      &   c(226),-c(14),-v(62),-v(124)]
       balance=fagi-sum(lines)
+c Schedule E line 41 adds the whole dollars on lines 26 and 32.
+c Keep cents in the balance calculation and option 86's own total.
+      if(int(extnd(88)).eq.1.and.extnd(86).le.0d0)
+     &   lines(19)=whole(sum(v(73:79)))+whole(v(213))
       lines(10)=wgains(d,c)
 c Form 461 takes its amounts from the whole-dollar lines, so what it
 c adds back comes from them too.

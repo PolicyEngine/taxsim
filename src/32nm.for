@@ -1266,8 +1266,11 @@ c Standard Deduction
       endif                                                                     
 c PIT-1 line 12 follows the federal election. With option 79 both
 c choices use the state year's standard deduction.
-      if(stded.gt.0d0.and.(c(26).gt.0d0.or.law.ne.int(d(101))))
-     &   stded=fsded
+      if(c(26).gt.0d0) then
+         if(stded.gt.0d0) stded=fsded
+      else if(law.ne.int(d(101))) then
+         stded=fsded
+      endif
       deduc=stded
       if(c(26).gt.0) deduc=xitded
 

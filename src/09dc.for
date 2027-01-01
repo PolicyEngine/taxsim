@@ -243,13 +243,14 @@ c (TaxSim does not use this exclusion if a pension is
 c  specifically from government)                                                
 c     if(law.ge.1986) agi = agi - min(3000.*d(9),d(72)+d(20))          
       endif                                                                     
-c For 2021+ unemployment provided by the federal government/DC/any other state, 
-c are excluded in the computation of District gross income.                     
+c D-40 Schedule I, Calculation A, line 6 (2014 onward).
+c Only from 2021 does D.C. also exclude unemployment pay.
+      if(law.ge.2021) agi=agi-c(78)
       sedis=0d0
-      if(law.ge.2021) then
+      if(law.ge.2014) then
          call dcloss(d,c,v,addh,addw)
          sedis=addh+addw
-         agi=agi-c(78)+sedis
+         agi=agi+sedis
       endif
 c  Standard Deduction                                                           
       if(law.le.1981) then                                                      
@@ -374,16 +375,13 @@ c  exemptions equal to exemptions of irs code with modifications
       exemp=(d(7)+d(8)+d(9)+d(10))*amnt 
       if(mstd.eq.4.or.mst.eq.7)exemp= exemp+ amnt
       if(d(105).gt.0) exemp = 0.d0                                           
-c 2015-2017 Exemption phaseout                                                  
+      fullxm=exemp
+c 2015-2017 Exemption phaseout
       if(law.ge.2015.and.law.le.2017) then                                      
-         exmphl = 150000.                                                       
-         ratio = 0.                                                             
-         if(agi.gt.275000.d0) ratio = 1.                                        
-         if(agi.gt.exmphl.and.agi.le.275000.d0)                                 
-     &      ratio = min(1.0d0,.02*max(0.0d0,agi-exmphl)/(2500.d0/sep))          
-         amphs =  ratio * exemp                                                 
-         exemp = exemp - amphs                                                  
-         amnt=amnt*(1d0-ratio)
+         phagi=agi-agimill(int(d(101)))
+c The 2017 booklet, line 18, asks for federal income here.
+         if(law.eq.2017) phagi=cleanfagi(d,c)
+         exemp=fullxm*dcshare(phagi)
       endif                    
 c  Taxable Income                                                               
       taxinc=max(0.0d0,agi-deduc-exemp)                                         
@@ -413,7 +411,7 @@ c  Taxable Income
         call look(tab22,taxinc,7,n,statax,1.0d0,0.0d0,rt,d)
       endif      
       if(mst.eq.2.and.agi.gt.0) then
-         if(law.lt.2021) v=d
+         if(law.lt.2014) v=d
          cc=c
          ownh=0d0
          ownw=0d0
@@ -442,10 +440,10 @@ c Total only, even if the file has both individual columns.
             if(in(law,1982,1989).and.xa(21).gt.0d0.and.
      &         xa(35).eq.0d0.and.xa(36).eq.0d0) v(180)=c(78)/2d0
          endif
-         if(in(law,1982,2017).and.exemp.gt.0d0) then
+         if(in(law,1982,2017).and.fullxm.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
-c The form doesn't say whose the dependents' are. They stay with
-c the deduction, which line f lets the couple share as they like.
+c The form doesn't say whose the dependents are. Pool them with
+c the line f deduction when both columns keep the same share.
             ownh=amnt
             ownw=amnt
             if(d(205).ge.65d0) ownh=2d0*amnt
@@ -460,17 +458,41 @@ c Schedule S, Calculation J. Neither column includes benefits.
             v(82)=0d0
             v(180)=0d0
             if(d(101).lt.1990d0) cc(209:210)=0d0
-            call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
-            if(law.ge.2021) then
-               agih=agih+addh
-               agiw=agiw+addw
-            endif
-         else
-            call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
+         endif
+c Calculation J assigns the addition to the spouse with the loss.
+         call splitagi(agi-sedis,0d0,0d0,v,cc,agih,agiw)
+         if(law.ge.2014) then
+            agih=agih+addh
+            agiw=agiw+addw
          endif
 c         agih=agih-xa(35)
 c         agiw=agiw-xa(36)
          dedex=deduc+exemp
+         nalloc=0
+         if(in(law,2015,2017).and.fullxm.gt.0d0) then
+c Split before rounding. In 2017 restore taxable benefits to
+c their federal column and leave out D.C. loss additions.
+            if(law.eq.2017) then
+               cc(79)=c(79)
+               call splitagi(phagi,0d0,0d0,v,cc,phh,phw)
+            else
+c splitagi shares the artificial dividend equally.
+               phh=agih-(agi-phagi)/2d0
+               phw=agiw-(agi-phagi)/2d0
+            endif
+            shareh=dcshare(phh)
+            sharew=dcshare(phw)
+            depamt=fullxm-ownh-ownw
+            ownh=ownh*shareh
+            ownw=ownw*sharew
+            dedex=deduc+ownh+ownw+depamt*sharew
+c If the columns keep different amounts, try each division
+c of whole dependents, starting with all in the second column.
+            if(shareh.ne.sharew) then
+               nalloc=nint(depamt/amnt)
+               ownw=ownw+depamt*sharew
+            endif
+         endif
 c         dedexh=min(agih,.5*dedex)
 c         dedexw=min(agiw,.5*dedex)
          call dedalloc(agih-ownh,agiw-ownw,dedex-ownh-ownw,
@@ -481,6 +503,20 @@ c         taxinh=agih-dedexh+hloss-xa(34)
 c         taxinw=agiw-dedexw+wloss-xa(35)
 c https://github.com/PolicyEngine/policyengine-taxsim/issues/398
          call dcstax(law,taxinh,taxinw,taxbc,d,rth,rtw)
+         if(nalloc.gt.0) then
+            do nh=1,nalloc
+               call dedalloc(agih-ownh-nh*amnt*shareh,
+     &            agiw-ownw+nh*amnt*sharew,deduc,th,tw)
+               call dcstax(law,th,tw,trial,d,rh,rw)
+               if(trial.lt.taxbc) then
+                  taxbc=trial
+                  taxinh=th
+                  taxinw=tw
+                  rth=rh
+                  rtw=rw
+               endif
+            enddo
+         endif
          call pickrt(rt,rth,rtw,statax,taxbc)
          statax = min(statax,taxbc)
       if(int(extnd(30)).eq.109) then 
@@ -554,6 +590,10 @@ c the minimum filing requirement under DC Code 47-1806.04(e)(2).
           if(sep.eq.2) ceiling=exem(law)
         endif
         testagi=agi-agimill(int(d(101)))
+c From 2015 the Code tests net federal income, which leaves out
+c D.C.'s own addition of business losses. The 2014 chart starts
+c from D.C. income.
+        if(law.ge.2015) testagi=testagi-sedis
         lowok=dnint(100d0*testagi).le.100d0*ceiling
      &        .and.c(70).eq.0d0
       endif
@@ -651,7 +691,15 @@ c  Property tax credit is a refund
          credit=credit+chcrkca
       endif
       return                                                                    
-      end                                                                       
+      contains
+c D.C. Code 47-1806.02(h-1): each $2,500 or fraction thereof.
+      double precision function dcshare(income)
+      double precision income,excess
+      intrinsic ceiling
+      excess=max(0d0,wcent(income,d)-150000d0)
+      dcshare=(50-ceiling(min(125000d0,excess)/2500d0))/50d0
+      end function
+      end
       subroutine dcchildless(d,c,law,sep,earncr)
 c D.C. credit for filers without a qualifying child.
       implicit none
@@ -773,6 +821,7 @@ c added is what D.C. adds to federal income.
       double precision elc(3),limit,d(255),c(255)
       double precision deduc,fullit,added,factor,divoff,xndxa
       double precision wdollar,cleanfagi,fagi,ss,agi,used,basic
+      double precision fagiround,fedlines
       double precision start,taxinc,age,senior,childtol
       logical oldyear
       integer mstsurv
@@ -804,9 +853,14 @@ c subtracts: federal income, additions, subtractions, deduction.
 c Leave out TAXSIM's dividend and the benefits it makes taxable.
       fagi=cleanfagi(d,c)
       ss=c(79)+(fagi-(c(2)-divoff))
-      agi=wdollar(fagi,d)+wdollar(added,d)-wdollar(d(22),d)
-     &   -wdollar(ss,d)
-      if(law.ge.2021) agi=agi-wdollar(c(78),d)
+      if(law.ge.2021) then
+c Use fagiround's clean outputs for unscaled federal lines.
+         if(factor.eq.1d0) agi=fagiround(d,c,fagi,ss)
+         agi=fedlines(d,c,fagi,ss,divoff)-wdollar(c(78),d)
+      else
+         agi=wdollar(fagi,d)
+      endif
+      agi=agi+wdollar(added,d)-wdollar(d(22),d)-wdollar(ss,d)
 c Calculation F takes the 5% from the D-40's whole-dollar income.
       used=deduc
       if(fullit.gt.0d0) then

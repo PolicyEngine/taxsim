@@ -13,7 +13,7 @@ c
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2024)
       logical amt0102,pepsteps,careprobe,overcent,odleft
-      logical idyears
+      logical idyears,probe
       common/fedctc/ctcred
       save /fedctc/
       common/idworksheet/depearn,idyears
@@ -55,7 +55,7 @@ c Real property taxes paid before the itemized inputs are cleared.
      6bppamt,bppeic,crdlst,pwpay,rwpay,pmcare,rmcare,xl46,xl47,amtr5,           
      7amtr15,amtr25,dicare,tax3,setax,chcrbc,zbrst,taxltg,disqy,addmtx,         
      8ptded,ssearn,c183,c184,rmear,cares,rcare,eicme,addamt,tfica,         
-     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,c198,c199,c200,
+     9ptcr,pptcr,rptcr,secded,c195,hagi,chcrst,qomitp,qomits,c200,
      &sttaxr,t08crd,ssexcl,child,earnath,earnatw,rpay,saletax,
      &seficap,seficas,
      1otgh,totgw,sen,c214,sttax,dinc,salt,xlin9,senett,senets,
@@ -144,8 +144,8 @@ c phout is unused
      &       242450.d0,   246250.d0,   247450.d0,   249450.d0,                  
      &       718800.d0,   733700.d0,   745200.d0,   752800.d0,
      &       776100.d0,   831150.d0,   87603.d0 /                               
-c      data amtage /16*14,2*18,14*24/                                           
-      data amtage /16*14,2*18,10*24,7*0/                                        
+c Section 59(j) follows section 1(g): at 19-23 only students.
+      data amtage /16*14,2*18,10*24,7*0/
       data uithrs /22*0.d0,2400.d0,10*0.d0,10200.d0,4*0.d0/                     
 c Public Law 116-94, Div O, section 501, suspended the special exemption limit  
 c that would have applied in 2019 (and retroactively in 2018) to certain children
@@ -252,7 +252,7 @@ c The primary gets the balance of d(82), including any mtr=82 step.
      &        +max(0d0,sui-uithrs(lawyr))
       endif
       call form461(d,lawyr,schede,extnd(86).gt.0d0,d17,busdis,
-     &             eblnii,ptbus,ptsst)
+     &             eblnii,ptbus,ptsst,eblshare)
       busraw = d17+schede
       ti = d(11)+divall+d(14)+d(20)+
      & d(22)+d(23)+d(72)+capgn+                      
@@ -840,10 +840,24 @@ c each spouse's SE tax by SE income between SSTB and other QBI,
 c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
         seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
         seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
-        sesst=0d0
-        if(seih.gt.0d0) sesst=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesst=sesst+seficas*max(0d0,d(215))/seis
-        sesst=sesst/2d0
+        sessth=0d0
+        sesstw=0d0
+        if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
+        if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
+        sesst=(sessth+sesstw)/2d0
+c Iowa subtracts these exclusions from each owner's net income.
+c Restore losses disallowed on Form 461, but only the qualifying
+c fraction for a profession. Each spouse owns half the S corp.
+        qomitp=perc*(d(212)-sessth/2d0)
+        qomits=perc*(d(215)-sesstw/2d0)
+        if(eblshare.gt.0d0) then
+           sloss=0d0
+           if(extnd(86).le.0d0) sloss=max(0d0,-d(213))/2d0
+           qomitp=qomitp-eblshare*(sloss+max(0d0,d(216)-d(17))
+     &          +max(0d0,-d(211))+(1d0-perc)*max(0d0,-d(212)))
+           qomits=qomits-eblshare*(sloss+max(0d0,-d(216))
+     &          +max(0d0,-d(214))+(1d0-perc)*max(0d0,-d(215)))
+        endif
         sebus=sen/2d0-sesst
         ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
 c Past the limit each dollar of taxable income adds 20 cents.
@@ -879,7 +893,7 @@ c in c(242) and c(243). The amount in c(244) is pre-election.
          propsd=0d0
          autosd=0d0
       endif
-c  surtax on 15% rate savings, only for 1988-90                                 
+c  surtax on 15% rate savings, only for 1988-90
 c  difference4                                                                  
       rsave = 0.                                                                
       psave = 0.                                                                
@@ -932,6 +946,8 @@ c Remove the same mill from worksheet income and qualified
 c dividends so it cannot move into the ordinary tax brackets.
       taxin3 = max(0d0,taxinc-divoff)
       tax11=0.                                                                  
+      probe=(lawyr.ge.2018.and.ltg.gt.0d0).or.
+     &      (lawyr.eq.2001.and.d(105).gt.0d0)
       if (lawyr.eq.1987) then                                                   
          call tax87(taxin3,sepret,nfile,regrat,tax11,d)                      
          regtax=tax11                                                           
@@ -962,7 +978,7 @@ c dividends so it cannot move into the ordinary tax brackets.
       elseif(lawyr.ge.2001) then                                                
         if(egtrra.eq.1.0d0) then                                                
 c A cent more, for the rate below. The second call resets the rest.
-         if(lawyr.ge.2018.and.ltg.gt.0d0) call tax01
+         if(probe) call tax01
      &   (lawyr,taxin3+.01d0,sepret,nfile,regrat,taxup,d,brac15,
      &   regtax,taxng,taxltg,ltg,sch10,sch20,sch25,addtax,cglong)
          call tax01                                                             
@@ -983,8 +999,9 @@ c regrat is the highest of the ordinary and gain rates. An
 c ordinary dollar can bear both when it moves gains to a higher
 c rate. Use the sum here, and put regrat back in c(66) below.
       rgrate = regrat*100                                                       
-      if(lawyr.ge.2018.and.egtrra.eq.1d0.and.ltg.gt.0d0.and.
-     &   taxin1.ge.0d0) rgrate=1d4*(taxup-tax11)
+c Include the dependent worksheet without changing the X/Y/Z rate.
+      if(probe.and.egtrra.eq.1d0.and.taxin1.ge.0d0)
+     &   rgrate=1d4*(taxup-tax11)
 c rexem- additional rate because of exemptions phaseout                         
       rexem= 0.                                                                 
       if(pexem.eq.1)
@@ -1235,6 +1252,10 @@ c from the section 59(j) child exemption limit.
         else                                                                    
           nagep = amtage(lawend)                                                
         endif                                                                   
+c The input doesn't say who studies. Assume it of claimed filers of
+c 19-23: with more income than the exemption amount they are students
+c or disabled (152(c)(3), (d)(1)(B)).
+        if(d(105).le.0d0) nagep=min(nagep,19)
         n205 = int(d(205))                                                        
         if(n205.gt.0) then                                                      
 c reported older taxpayer age                                                   
@@ -1994,8 +2015,8 @@ c Care is refundable. Reserve foreign tax and Schedule R first.
 c 2001 Form 1040 instructions p. 36, rate reduction credit.
 c Line 39 includes gains. Limit the credit to line 42 (including
 c AMT) less lines 43-46, before the line 48 child credit. Assume
-c no advance payment. Dependents get no line 47 credit. TAXSIM
-c omits the separate line 40 dependent worksheet on p. 33.
+c no advance payment. Dependents get no line 47 credit.
+c tax01 applies their line 40 worksheet before AMT.
       rrpot=0d0
       rrcred=0d0
       rrslope=0d0

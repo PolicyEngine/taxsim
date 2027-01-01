@@ -346,7 +346,9 @@ c after 1989 no longer indexes
       rcred=0.                                                                  
       more=0                                                                    
       pens=d(72)+d(20)+d(91)                                           
-      if(mst.ne.1.or.d(8).gt.0.)more=1                                       
+c As on Form 140PTC from 2024, assume a sole filer with no
+c dependents lives alone. The input has no co-residence field.
+      if(d(7).eq.2.or.d(8).gt.0) more=1
       if(d(9).gt.0d0) then                                       
           do 20 i=1,21                                                          
              ptab(1,i)=proptb(1,i)
@@ -360,9 +362,15 @@ c after 1989 no longer indexes
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
 c Alimony is in AGI, where household income starts (A.R.S.
-c 43-1072(H)(6)(a)).
-          other=max(0d0,d(21))
-          hy=max(0d0,d(159)-d(91)+other)
+c 43-1072(H)(6)(a)). azptc counts it from 2021.
+          if(law.ge.2021) then
+             hy=azptc(d,law)
+          else
+             other=max(0d0,d(21))
+c A.R.S. 43-1072(I) excludes Arizona unemployment benefits.
+c Assume Arizona paid all UI (82 includes spouse UI, 180).
+             hy=max(0d0,d(159)-d(91)-d(82)+other)
+          endif
           band=hy
           if(law.ge.1990) band=azband(hy,ptab(1,21),d)
           pcred=min(prtax,tablki(ptab,22,band,d))
@@ -760,16 +768,11 @@ c A.R.S. 43-1073.01. Option 88 counts each started $1,000 once.
       subroutine azctc(d,law,fedagi,tol,ctc,nyoung,share)
       implicit double precision(a-h,o-z)
       dimension d(255)
-      logical isexe,agevars,depvars,ispuf,has6,has13,has17,has18
-      common/comexe/isexe,agevars,depvars,ispuf
-      common/depcols/has6,has13,has17,has18
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c 2021 dep17 includes age 17. Use the narrower count when given.
-c Individual ages distinguish ages 13-16 from 17.
+c In 2021 dep17 includes age 17. Estimate the whole band as
+c under 17 for the credit and rebate. Supply ages for age 17.
       nyoung=ndeplt(17,d)
-      if(int(d(101)).eq.2021.and.depvars.and.has17)
-     &   nyoung=numlt(13,d)
       young=merge(125d0,100d0,law.ge.2026)
       amount=young*nyoung+25d0*(d(8)-nyoung)
       excess=fedagi-200000d0*max(1d0,d(7))
@@ -784,6 +787,25 @@ c counted in whole cents.
       share=pct/100d0
       ctc=amount*pct/100d0
       if(int(extnd(88)).eq.1) ctc=anint(ctc)
+      end
+
+c Form 140PTC, 2021-25. ITR 12-1 counts current business losses
+c in full. Include rents and S corporations once, with their signs.
+c Only line D limits losses. Split the combined gain or loss equally
+c on joint returns since the input does not identify the owner.
+      double precision function azptc(d,law)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      cap=1500d0*max(1d0,d(7))
+      sales=max(-cap,d(68)+d(70))
+      business=d(17)+d(79)+sum(d(211:215))
+c Keep other receipts as before, with alimony received (21).
+c Exclude Social Security (91) and presumed Arizona UI (82).
+      other=d(72)
+      if(law.le.2023) other=d(19)+d(23)+d(41)
+      azptc=max(0d0,d(11)+d(12)+d(14)+d(20)+other
+     &          +max(0d0,d(21))
+     &          +business+sales)
       end
 
 c Household income for the property credit lookups. A.R.S. 43-1072
@@ -912,10 +934,13 @@ c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
       xitded = c(30)+max(0d0,health-c(230))
-      if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
+      fedchr=0d0
+      if(int(d(101)).eq.2020) fedchr=min(c(23),c(235))
+      xitded=xitded-fedchr
 
-c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+azgiftrate(lawst)*c(23),xitded)
+c Exclude federal line 10b from the standard increase too.
+      gift20=c(23)-fedchr
+      deduc=max(stded+azgiftrate(lawst)*gift20,xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else
@@ -945,8 +970,12 @@ c refundable property tax credit
       if(d(9).gt.0d0) then                                       
 c A.R.S. 43-1072 limits the credit to property tax paid.
           prtax=max(d51,.15*d(160))
-          hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
-     &       d(211)+d(212)+d(20)+d(72)+d(82)
+          if(lawst.le.2025) then
+             hy=azptc(d,law)
+          else
+             hy=d(11)+d(12)+d(14)+max(-c(8),0d0)+d(17)+
+     &          d(211)+d(212)+d(20)+d(72)
+          endif
           if(d(7).eq.2.or.d(8).gt.0) then 
              band=azband(hy,ptabm(1,21),d)
              pcred=min(prtax,tablki(ptabm,22,band,d))

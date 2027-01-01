@@ -1,6 +1,7 @@
       subroutine witax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)                                       
       common/data51/d51
+      common/oneage/lone
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -478,8 +479,8 @@ c New for 2008: Social Security benefits are not taxable in WI
       if(law.ge.2008) agi = agi - c(79)                                    
 c Form 1 code 26, then Schedule SB line 17. Wis. Stat.
 c 71.05(1)(ae) through 2020 and 71.05(6)(b)54 thereafter.
-c Assume taxable pensions and IRAs qualify and split equally
-c on joint returns. For separate returns assume the other
+c Assume taxable pensions and IRAs qualify. Split only if the
+c owner is unknown. For separate returns assume the other
 c spouse has no income for the combined federal AGI test.
       retded = 0.d0
       rinc = 0.d0
@@ -489,6 +490,8 @@ c spouse has no income for the combined federal AGI test.
          rshare = min(5000.d0,max(0.d0,hd(20)+hd(72))/filers)
          if(hd(205).ge.65.d0) rinc = rshare
          if(mst.eq.2.and.hd(206).ge.65.d0) rinc = rinc + rshare
+         if(lone.gt.0.and.hd(205).ge.65d0)
+     &      rinc=min(5000d0,max(0d0,hd(20)+hd(72)))
          if(rinc.gt.0.d0) then
 c Form 1 federal AGI includes taxable Social Security. Schedule I
 c line 5 in 2009 refigures IRC 86 after restoring UI. In 2020
@@ -808,7 +811,6 @@ c just the rate does.
         endif
       endif                                                                     
       tax79=statax
-      if(law.eq.1979)statax=statax-min(statax*.16,900.0d0)                      
 c 10% surtax in 1983                                                            
       if(law.eq.1983)statax=statax*1.1                                          
       taxbc=statax
@@ -850,11 +852,7 @@ c 3. School Property Tax Credit
 c The School property tax/rent credit is 0 for 1999                             
       spcred = 0.d0                                                             
       if(law.eq.1978) then                                                      
-        if(sep.eq.2) then
-c Separate returns keep it: the deduction needs both incomes.
-          spcred = 40.d0
-          if(d(160).le.0d0) spcred = twn(.1*d51,40.0d0,100.0d0)
-        else if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
+        if(wcent(d(160),d).gt.0d0.or.wcent(d51,d).gt.0d0) then
 c WI Tax Bulletin 9 bases the 1978 credit on tax accrued: 10% of it,
 c from $40 to $100, also for people who paid rent too. Rent alone
 c gives $40.

@@ -28,6 +28,7 @@ altax	01al.for
 aktax	02ak.for
 azband	03az.for
 azctc	03az.for
+azptc	03az.for
 azrates	03az.for
 aztax	03az.for
 aztax23	03az.for
@@ -120,6 +121,7 @@ hidepstd	12hi.for
 hifagi	12hi.for
 higift	12hi.for
 hiitems	12hi.for
+hilook	12hi.for
 hirentok	12hi.for
 hitax	12hi.for
 hitax23	12hi.for
@@ -142,7 +144,10 @@ iatax	16ia.for
 iatax23	16ia.for
 iatax77	16ia.for
 uitaxed	16ia.for
+ksded	17ks.for
 kshome	17ks.for
+safesr	17ks.for
+kshinc	17ks.for
 kstax	17ks.for
 kstax23	17ks.for
 kstax77	17ks.for
@@ -242,8 +247,10 @@ amsitm	25ms.for
 mstax	25ms.for
 mstax22	25ms.for
 mstax77	25ms.for
+msuipay	25ms.for
 moalloc	26mo.for
 mosplit	26mo.for
+stdmo	26mo.for
 motax	26mo.for
 motax22	26mo.for
 motax77	26mo.for
@@ -513,6 +520,7 @@ actca	misc.for
 actclim	misc.for
 agimill	misc.for
 amax	misc.for
+benalloc	misc.for
 blocexe	misc.for
 centrate	misc.for
 childtol	misc.for
@@ -568,6 +576,7 @@ wagegrid	misc.for
 wagestep	misc.for
 wcent	misc.for
 wdollar	misc.for
+fedlines	misc.for
 rndup	misc.for
 rndhi	misc.for
 bandtop	misc.for

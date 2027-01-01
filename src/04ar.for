@@ -904,16 +904,8 @@ c Keep the original income for reporting and the schedule rate.
       items=0d0
       formagi=agi-bump
       if(form) then
-c AR1000D columns A and B. Split before entering lines 1, 4
-c and 9. Cap line 7b, halve only gains on 8, then add 11.
-c Joint filers add the two line 12 amounts on AR1000F line 14.
-         short=wdollar(d(68)/m,d)
-         gain=min(10d6,wdollar(d(70)/m,d)+min(0d0,short))
-         if(gain.gt.0d0) gain=wdollar(gain/2,d)
-         floor12=merge(-1500d0,-3000d0,m.eq.2.or.d(2).eq.6)
-         gain=max(floor12,gain+max(0d0,short))
          shared=[div-bump,d(14),d(19),max(0d0,d(21)),
-     &      d(23),d(24),m*gain,c(8)+scorp]
+     &      d(23),d(24),argain(1),c(8)+scorp]
          adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
          off=sum([(wdollar(adjust(k),d),k=1,5)])
          formagi=sum([(wdollar(shared(k),d),k=1,8)])-off
@@ -929,6 +921,7 @@ c total income before exemptions and adjustments, then use
 c those same lines for AR3. Keep unassigned UI as in splitagi.
          if(mst.eq.2) then
             columns=[wdollar(agih-bump/2,d),wdollar(agiw-bump/2,d)]
+            shared(7)=2*argain(2)
             both=sum([(wdollar(shared(k)/2,d),k=1,8)])
             own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
      &         +wdollar(d(211),d)+wdollar(d(212),d)
@@ -948,8 +941,7 @@ c Half each without a sui column, and for what nobody is named for.
 c Preserve whole-dollar returns when only the assumed split
 c creates cents (e.g. a $1 adjustment). Use the CSV amounts
 c so the marginal pass makes the same choice.
-            if(gain.ne.capgn/2.or..not.isexe.or.
-     &         any(x(11:21).ne.anint(x(11:21))).or.
+            if(.not.isexe.or.any(x(11:21).ne.anint(x(11:21))).or.
      &         any(x(28:32).ne.anint(x(28:32))).or.
      &         any(x(35:36).ne.anint(x(35:36))).or.
      &         any(x(53:54).ne.anint(x(53:54)))) then
@@ -1184,6 +1176,19 @@ c with the higher column's bracket rate, as pickrt does.
       return
 
       contains
+
+c AR1000D in whole dollars. A joint return has one share of the
+c gains, like its other common amounts. Each status 4 column has
+c half of them (n=2). Cap line 7b, halve only a gain, add line 11.
+      double precision function argain(n)
+      integer n
+      double precision short
+      short=wdollar(d(68)/n,d)
+      argain=min(m*10d6/n,wdollar(d(70)/n,d)+min(0d0,short))
+      if(argain.gt.0d0) argain=wdollar(argain/2,d)
+      argain=argain+max(0d0,short)
+      argain=max(merge(-1500d0,-3000d0,n.eq.2.or.d(2).eq.6),argain)
+      end function argain
 
 c AR3 lines 1-4 and 20-25 round the expenses and floors separately.
 c Limit gifts before entering cash and property on lines 13 and 15.

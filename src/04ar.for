@@ -974,8 +974,14 @@ c Separate filing allowed
       if(mst.eq.2) then
 c Act 328 of 1997, section 1. Compare both spouses' tax after
 c income credits. AR3 shares items by income, not equally.
-          net(:,1)=max(0d0,[agih,agiw]-stded/2)
-          clean(:,1)=max(0d0,[agih,agiw]-bump/2-stded/2)
+c Both elections start with the same whole-dollar AR1000F lines.
+          if(usetab) then
+             net(:,1)=max(0d0,columns-stded/2)
+             clean(:,1)=net(:,1)
+          else
+             net(:,1)=max(0d0,[agih,agiw]-stded/2)
+             clean(:,1)=max(0d0,[agih,agiw]-bump/2-stded/2)
+          endif
           net(:,2)=[taxinh,taxinw]
           clean(:,2)=[baseh,basew]
           infl=0d0

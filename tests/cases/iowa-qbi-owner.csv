@@ -1,0 +1,25 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,scorp,dividends,intrec,stcg,ltcg,pensions,opt1,opt1v,idtl
+# IA 1040 line 32 follows ownership. Each spouse has half of scorp plus own SE less half its tax.
+# $10000 of SE leaves 10000 - 10000*.9235*.0765 = 9293.5225. Divide federal tax by AGI shares.
+# Below, subtract each standard deduction and QBI share, apply the rates and take up to $40 credit each.
+# 1: 30957.54*.20*.50/2 = 1547.877 each. After federal tax 21916.88 and 2130 each,
+# taxable 49245.72 and 98335.67 give 2447.5704 + 6337.3358 = 8784.91.
+1,2021,16,2,47,47,33033.34,89067.39,0,0,30957.54,5289.70,817.86,-346.97,17969.73,65.44,0,0,2
+# 2: 5% of 19293.5225 and 10000. After 13504.66 federal and 2080 each,
+# taxable 32144.65 and 78019.53 give 1393.9217 + 4649.9576 = 6043.88.
+2,2019,16,2,47,47,20000,80000,10000,0,20000,0,0,0,0,0,0,0,2
+# 3: 5% of 10000 and 19293.5225. After 13279.66 federal and 2110 each,
+# taxable 24308.72 and 86020.47 give 920.9106 + 5298.8458 = 6219.76.
+3,2020,16,2,47,47,20000,80000,0,10000,20000,0,0,0,0,0,88,1,2
+# 4: -5000 and 19293.5225 put all 2144.0284 on the second side. After 10051.66 federal and 2210 each,
+# taxable 11470.81 and 86207.02 give 242.1157 + 5222.3821 = 5464.50.
+4,2022,16,2,47,47,20000,80000,-15000,10000,20000,0,0,0,0,0,0,0,2
+# 5: reverse the owners. All 1429.3522 goes on the first side. After 10490.66 federal and 2130 each,
+# taxable 32127.54 and 65985.97 give 1381.7219 + 3680.7373 = 5062.46.
+5,2021,16,2,47,47,20000,80000,10000,-15000,20000,0,0,0,0,0,0,0,2
+# 6: 15% of 5000 and 19293.5225. After 11811.66 federal and 2210 each,
+# taxable 19664.24 and 84753.59 give 640.5846 + 5098.4044 = 5738.99.
+6,2022,16,2,47,47,20000,80000,-5000,10000,20000,0,0,0,0,0,0,0,2
+# 7: 150 each. After 6793.60 federal and 2130 each, taxable 1522.34 and 72754.06
+# give 0 + 4184.28, just below joint tax on 85630 - 6793.60 - 5240 - 300 = 73296.40, or 4184.63.
+7,2021,16,2,47,47,2630,80000,0,0,3000,0,0,0,0,0,0,0,2

@@ -6,7 +6,6 @@ c phaseout needs explaining possible fix.
       logical isexe,agevars,depvars,ispuf,ctfile
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
-      dimension fd(255)
       dimension tab(2,10),tab84(2,6),tab85(2,13),tab86(2,12),                   
      & tab89(2,14), tab91(2,14),reic(2011:2025),                                
      & tab96s(2,2),tab96h(2,2),tab96m(2,2),                                     
@@ -217,18 +216,17 @@ c PA 77-370, sec. 10. FY 1978 CT State Budget, PDF p. 30.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 c  AGI                                                                          
       subrac=d(22)+xif(law.le.1993,d(26))                                 
-      if(law.ge.2021.and.int(extnd(49)).eq.22) subrac=0d0
       agi=c(2)
       ctdiv=d(12)
       ifedyr=int(d(101))
 c The CLI adds .001 to dividends. Law79 already removed it
-c from federal AGI. Option 49 can suppress dividends entirely.
+c from federal AGI.
       if(law.le.1991.and..not.ispuf) ctdiv=ctdiv-.001d0
       if(law.le.1990.and..not.ispuf) then
          if(ifedyr.ge.1987.and.c(4).eq.d(12)) agi=agi-.001d0
       endif
       mill=0d0
-      if(law.ge.1991.and..not.ispuf.and.int(extnd(49)).ne.12.and.
+      if(law.ge.1991.and..not.ispuf.and.
      &   ifedyr.ge.1987.and.ifedyr.ne.2001.and.ifedyr.ne.2002)
      &   mill=min(.001d0,max(0d0,c(4)))
 
@@ -374,66 +372,60 @@ c Preserve fractional cents. Scale roundoff by gross components
 c since offsetting income and losses may dwarf net AGI.
       if(law.le.1991) then
          err=64d0*epsilon(agi)
-c nlaw restores the suppressed slot before calling the state.
 c Match the federal year even with option 79.
          iyear=int(d(101))
-         i49=int(extnd(49))
-         fd=d
-         if(i49.gt.0.and.i49.le.255) fd(i49)=0d0
 c Keep each spouse's wages, SE income and trial increments
 c separate. Slot 17 has already combined psemp and ssemp.
          wscale=abs(x(11))+abs(x(12))
      &          +abs(d(85)-x(11))+abs(d(86)-x(12))
          sescale=abs(x(53))+abs(x(54))+abs(d(17)-(x(53)+x(54)))
-         agiscale=abs(c(17))+sum(abs(fd(19:24)))+abs(fd(72))
-         if(i49.ne.11) agiscale=agiscale+wscale
-         if(c(78).gt.0d0) agiscale=agiscale+abs(fd(82))
-         if(c(79).gt.0d0) agiscale=agiscale+abs(fd(91))
+         agiscale=abs(c(17))+sum(abs(d(19:24)))+abs(d(72))
+         agiscale=agiscale+wscale
+         if(c(78).gt.0d0) agiscale=agiscale+abs(d(82))
+         if(c(79).gt.0d0) agiscale=agiscale+abs(d(91))
 c 1981 combines interest and dividends before the exclusion.
-         if((iyear.ne.1981.or.c(4).gt.0d0).and.i49.ne.14)
+         if(iyear.ne.1981.or.c(4).gt.0d0)
      &      agiscale=agiscale+abs(d(14))
-         if(c(4).gt.0d0.and.i49.ne.12)
+         if(c(4).gt.0d0)
      &      agiscale=agiscale+abs(ctdiv)
 c Count Schedule C and E terms until a limit replaces the sum.
-         buscale=abs(fd(214))+abs(fd(215))
-         if(i49.ne.17) buscale=buscale+sescale
+         buscale=abs(d(214))+abs(d(215))
+         buscale=buscale+sescale
          if(iyear.ge.1987.and.extnd(86).gt.0d0) then
-            buscale=buscale+abs(fd(142))
+            buscale=buscale+abs(d(142))
          else
-            buscale=buscale+abs(fd(213))+sum(abs(fd(74:78)))
+            buscale=buscale+abs(d(213))+sum(abs(d(74:78)))
             if(iyear.lt.1987) then
-               buscale=buscale+abs(fd(73))
+               buscale=buscale+abs(d(73))
             else
                buscale=buscale+abs(c(151))
             endif
          endif
-         if(i49.ne.79.and.(iyear.lt.1987.or.extnd(86).le.0d0)) then
+         if(iyear.lt.1987.or.extnd(86).le.0d0) then
             buscale=buscale+abs(x(17))
 c Option 89 replaces 211/212 with state/rent and folds both
-c into 79. Count each input once even if 49 drops one copy.
+c into 79. Count each input once.
             if(extnd(89).gt.0d0) then
                buscale=buscale+abs(d(79)-(x(17)+x(3)+x(23)))
-               fd(211)=d(211)
-               fd(212)=d(212)
             else
                buscale=buscale+abs(d(79)-x(17))
             endif
          endif
-         buscale=buscale+abs(fd(211))+abs(fd(212))
+         buscale=buscale+abs(d(211))+abs(d(212))
          if(iyear.ge.2021.and.c(226).gt.0d0) then
-            buscale=abs(eblf(iyear,fd))
+            buscale=abs(eblf(iyear,d))
          endif
          agiscale=agiscale+buscale
 c IRC 1211(b). A capped loss reaches AGI only at the
 c allowed amount. Slot 18 bypasses the cap before 1987.
-         cgscale=abs(fd(68))+abs(fd(70))
-         if(iyear.ge.1997) cgscale=cgscale+abs(fd(18))
+         cgscale=abs(d(68))+abs(d(70))
+         if(iyear.ge.1997) cgscale=cgscale+abs(d(18))
          cglim=3000d0/sep
          if(iyear.eq.1977) cglim=2000d0/sep
          if(iyear.lt.1987) cglim=min(cglim,max(0d0,c(65)))
          if(c(5).lt.0d0.and.c(6).le.-cglim) cgscale=abs(c(6))
          agiscale=agiscale+cgscale
-         if(iyear.lt.1987) agiscale=agiscale+abs(fd(18))
+         if(iyear.lt.1987) agiscale=agiscale+abs(d(18))
 c Keep genuine $.001 differences even with very large benefits
 c or offsetting gains. Resolve dollar ties only in the lookup.
          agitol=min(.0005d0,err*agiscale)
@@ -474,14 +466,7 @@ c CGS 12-506(b), PA 80-76. The $10 test is on the combined tax.
          if(cgtax.gt.0d0) then
             cgscale=abs(d(18))+exemp
             if(c(6).gt.0d0) then
-               cgscale=cgscale+abs(fd(68))+abs(fd(70))
-c The state deduction also reads the restored slots directly.
-               if(in(law,1987,1988)) then
-                  if(i49.eq.68.and.d(68).le.0d0)
-     &               cgscale=cgscale+abs(d(68))
-                  if(i49.eq.70.and.(d(68).le.0d0.or.d(70).gt.0d0))
-     &               cgscale=cgscale+abs(d(70))
-               endif
+               cgscale=cgscale+abs(d(68))+abs(d(70))
             endif
          endif
          tol=.07d0*min(.0005d0,err*cgscale)
@@ -492,12 +477,12 @@ c CGS 12-506(b), PA 85-455 and 85-159. Both waivers cover
 c the combined tax and are cliffs even without option 88.
 c The 1991 transition has a separate Schedule 394 and income tax.
       if(in(law,1985,1990)) then
-         if(.not.ctfile(law,fd,c,fagi,agitol)) statax=0d0
+         if(.not.ctfile(law,d,c,fagi,agitol)) statax=0d0
 c DRS Bulletin 18. Remove the gain included in federal AGI
 c before Connecticut's 1987-88 deduction and $100 exemptions.
 c Law79 also includes 40% of separate gain distributions.
          fedgain=max(0d0,c(6))
-         if(ifedyr.lt.1987) fedgain=fedgain+.4d0*max(0d0,fd(18))
+         if(ifedyr.lt.1987) fedgain=fedgain+.4d0*max(0d0,d(18))
          if(d(9).gt.0d0.and.10000d0-(agi-fedgain).gt.agitol)
      &      statax=0d0
       endif
@@ -681,7 +666,7 @@ c A sum of cents can land just over a limit.
       if(law.eq.1991) then
 c Schedule 394. Only the investment tax is subject to the
 c filing and senior exceptions. Line 3 excludes taxable benefits.
-         if(ctfile(law,fd,c,fagi,agitol).and.
+         if(ctfile(law,d,c,fagi,agitol).and.
      &      (d(9).eq.0d0.or.10000d0-(aginoss-gain).le.agitol)) then
             call cttab(tab91,14,band,divint,divtax,divrate)
 c Lines 20-24. The cap uses line 1, including taxable benefits.
@@ -778,8 +763,7 @@ c The reader maps a surviving spouse with children to head.
          rebmax=filing(irb,100000.,200000.,160000.,100000.)
 c DRS TSSB 2022-5, Q14 includes dependents through age 18.
          rebate=min(3,ndeplt(19,d))*250d0
-         if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) rebate=0d0
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) rebate=0d0
          rbagi=cleanfagi(d,c)
          if(int(extnd(88)).eq.1) rbagi=anint(100d0*rbagi)/100d0
          excess=max(0d0,rbagi-rebmax)

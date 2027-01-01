@@ -158,7 +158,7 @@ c Property Tax Deduction on Worksheet H on NJ-1040 instructions
 c NJEITC on form NJ-1040
       data eicrt/.1d0,.15d0,.175d0,5*.2d0,.225d0,.25d0,5*.2d0,.3d0,
      & 2*.35d0,.37d0,.39d0,5*.4d0, las*.4d0/
-c Option 49 restores the state dividend, including the mill.
+c The state dividend includes the mill.
       fdiv=.001d0
       if(ispuf) fdiv=0d0
       replay=.false.
@@ -204,12 +204,10 @@ c A loss in one category can't reduce another, N.J.S.A. 54A:5-2.
 c From 1987 federal Schedule E, c(8), nets S corporation income
 c with rents and royalties. Before that it leaves S corporations
 c out. Only from 1987 does option 86 replace Schedule E.
-c Option 49 at 213 leaves S corporation income out.
       scorp=0d0
       proper=c(8)
 c NJ treated S corporations as C corporations through 1993.
-      if(int(extnd(49)).ne.213.and.
-     &   (int(d(101)).lt.1987.or.extnd(86).le.0d0)) then
+      if(int(d(101)).lt.1987.or.extnd(86).le.0d0) then
          if(law.ge.1994) scorp=d(213)
          if(int(d(101)).ge.1987) proper=c(8)-d(213)
       endif
@@ -306,8 +304,7 @@ c      endif
 c Exemptions
 c NJ-1040 lines 10 and 11 require federal dependents.
       deps=d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) deps=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) deps=0d0
       exemp=1000d0*(max(1d0,d(7))+deps+d(9)+d(10))
       if(law.ge.1991) exemp=exemp+deps*500d0
 

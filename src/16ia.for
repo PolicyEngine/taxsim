@@ -18,6 +18,7 @@
       end
       subroutine iatax77(d,c,statax,law)                                  
       implicit double precision (A-H,O-Z)
+      common/oneage/lone
       parameter(last=2024)                                       
       common/nreccom/nrec
       common/mrhc/mrh
@@ -329,6 +330,10 @@ c out of the spouses' own incomes too.
             v(20)=pension-penexc
             v(72)=0d0
             if(c(78).lt.d(82)) call uitaxed(d,c,v(82),v(180))
+         elseif(lone.gt.0) then
+c The joint exclusion reduces the recipient's column only.
+            v(20)=pension-penexc
+            v(72)=0d0
          endif
          call splitagi(agi,0d0,0d0,v,cc,agih,agiw)
 c IA Schedule A line 24. Round it under option 88.

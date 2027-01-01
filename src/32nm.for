@@ -548,6 +548,9 @@ c The federal worksheet caps the basic amount before adding age.
                fsded = 12550.d0 + nold * 1700.d0
             endif
          endif
+c A separate filer whose spouse itemizes could claim nothing (IRC
+c 63(c)(6)(A)).
+         if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0
 c        follow NM Line 10 Worksheet
          xline1 = d(50)
          xline2 = d(50) + d(51)

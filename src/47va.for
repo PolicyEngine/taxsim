@@ -225,8 +225,8 @@ c See doc/va-1989-retirement-age-credit.md.
      &    8808,9384,10284,10788/
 c Assume the sole spouse 62+ receives household Social Security.
 c With two eligible spouses split both amounts equally.
-      call penalloc(d,c(84),62,gross(1),gross(2))
-      call penalloc(d,c(79),62,taxable(1),taxable(2))
+      call benalloc(d,c(84),62,gross(1),gross(2))
+      call benalloc(d,c(79),62,taxable(1),taxable(2))
       own(1)=fagi-fagiw
       own(2)=fagiw
       amount=0d0
@@ -441,7 +441,7 @@ c Separate VAGI lines 14-19. Joint VAGI already excludes the age
 c deductions, taxable Social Security and unemployment. Remove
 c them from the same spouse's column in splitagi so none of
 c these amounts enter the shared residual.
-      call penalloc(d,c(79),55,sst,sss)
+      call benalloc(d,c(79),55,sst,sss)
       exclt=eldedt+sst
       excls=eldeds+sss
       if(uisplit) then

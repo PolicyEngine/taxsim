@@ -267,7 +267,7 @@ c Use the 1979 zero bracket, before federal indexing. A
 c surviving spouse has the joint amount, IRC 63(d)(1)(B).
          stded=filing(mstd,2300d0,3400d0,2300d0,1700d0)
       elseif(oldfed.or.near88.or.
-     &       (in(law,1988,1992).and.iyr.ne.law)) then
+     &       (in(law,1987,1992).and.iyr.ne.law)) then
 c IRC 63(c), (f) and (h). Idaho Code 63-3022(l) lets a
 c taxpayer choose this deduction even after itemizing on the
 c federal return, where c(3) can be zero. Option 51=2 says a
@@ -286,7 +286,7 @@ c Use the earnings by Idaho's year before the basic deduction cap.
      &      stded=min(stded,max(dstded(law),idearned(d,law)))
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
-         stded=max(0d0,stded+extnd(75))
+         if(in(iyr,1987,2023)) stded=max(0d0,stded+extnd(75))
       elseif(fedstd) then
 c Idaho Code 63-3022(l). The separate amount already includes
 c the married age allowance and half the joint basic amount.
@@ -326,6 +326,8 @@ c 63-3022N adds to a joint return only, not a surviving spouse.
 c Idaho Form 40 allows the federal standard deduction including
 c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
+c IRC 63(c)(6)(A) bars it when the other spouse itemizes.
+         if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
       elseif(in(law,2008,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
 c A separate filer adds the married amount, 1,350 in 2021.

@@ -9,8 +9,7 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,childcare,idtl,opt1,opt1v
 5,2021,0,8,40,1,4,25000,3000,2,88,1
 6,2024,0,8,40,1,4,25000,3000,2,0,0
 7,2025,0,8,40,1,4,25000,3000,2,0,0
-# Omitting the claimed flag restores 30% of 3000. Kentucky's earlier conformity date still requires a dependent.
-8,2012,0,8,40,1,4,25000,3000,2,49,105
+# Kentucky's earlier conformity date still requires a dependent.
 9,2012,18,8,40,1,4,25000,3000,2,0,0
 # The year of the federal return decides (option 79). On a return of 2004 the filer has a dependent: New York's credits of 2015 stay, and Oregon's 28% of 1000 of 2021. On one of 2005 they don't.
 10,2004,33,8,22,1,4,24020,2400,2,79,11

@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,scorp,nonprop,idtl
+# IT-511 line 2. Each eligible filer gets at most 5000 earned.
+# 1 and 4: (40000 - 5000 - 12000) x .0519 = 1193.70 less 250.
+# 2: (25000 - 5000 - 12000) x .0519 = 415.20 less 250.
+# 3: (60000 - 10000 - 24000) x .0519 = 1349.40 less 500.
+1,2025,11,1,66,0,0,40000,0,2
+2,2025,11,1,66,0,15000,10000,0,2
+3,2025,11,2,66,66,0,60000,0,2
+4,2025,11,1,66,0,20000,20000,0,2
+# 5: loss offsets wages, leaving 20000 earned. Alimony counts
+# separately. (27000 - 5000 - 7000 - 12000) x .0519 = 155.70
+# less 250 (2023 taxable 20000 - 4000 - 8100 = 7900).
+5,2025,11,1,66,0,30000,-10000,7000,2

@@ -1,0 +1,1 @@
+Montana, 1980–1986. People who take the federal standard deduction now keep eligible gifts when they itemize for Montana. This generally lowers state tax. Tax can rise slightly when the federal deduction changes and leaves less federal tax to deduct.

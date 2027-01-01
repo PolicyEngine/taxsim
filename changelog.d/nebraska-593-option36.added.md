@@ -1,1 +1,1 @@
-Option 36 enters Nebraska's additions to income from 1987. The $5,000 test for the federal tax ceiling uses them, net of Nebraska's subtractions from 2012.
+Nebraska from 1993: the ceiling at the federal tax applies to ordinary returns, because TAXSIM has no input for the additions to income that lift it from $5,000 on.

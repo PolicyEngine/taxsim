@@ -693,8 +693,8 @@ c Form 2441 and the CTC/ODC worksheet use line 11 AGI, after line 10b.
          if(int(extnd(88)).eq.1)
      &      agitol=agitol+64d0*epsilon(phagi)*comadd(5)
       endif
-c Round the completed worksheet income only for printed steps.
-      if(lawyr.ge.1991.or.int(extnd(88)).eq.1) stepagi=stepcent(phagi)
+c Include the 2020 gift before reading the worksheet income.
+      stepagi=stepincome(d,phagi,phss)
       exemps = d(7)+d(8)                                                  
 c IRC 151(d)(2) denies only the filer's own exemption.
 c P.L. 108-311 sections 201 and 208 bar dependents from
@@ -782,7 +782,8 @@ c Both modes use the published 1997 worksheet thresholds.
      &      exmphl=filing(mpep,259400.,311300.,285350.,155650.)
          if(lawyr.eq.2017)
      &      exmphl=filing(mpep,261500.,313800.,287650.,156900.)
-         if(agi.gt.exmphl.and.extnd(14).ne.2d0) then
+         if(merge(stepagi,agi,pepsteps).gt.exmphl.and.
+     &      extnd(14).ne.2d0) then
             if(in(lawyr,2010,2012)) then
                ratio=0d0
             elseif(pepsteps.or.amt0102.or.lawyr.eq.1997) then
@@ -1633,7 +1634,8 @@ c Probe one cent locally, keeping the dollar for printed steps.
       chr = 0.                                                                  
       if(lawyr.eq.2021.or.int(extnd(88)).eq.1) then
          chr=cdccrate(lawyr,stepagi,agitol)
-         upagi=stepcent(phagi+carestep*dagidw)
+         upagi=stepagi+carestep*dagidw
+         if(int(extnd(88)).eq.1) upagi=anint(upagi)
          careup=careup*cdccrate(lawyr,upagi,agitol)
       else if(lawyr.lt.1998) then
 c Exclude the CSV dividend adjustment from the table comparison.
@@ -2710,7 +2712,23 @@ c The 20% floor itself phases out above $400,000.
       cdccrate=pct/100d0
       end
 
-c Federal worksheets use nominal cents, even if option 79
+c Use Form 1040 lines in nominal dollars even with option 79.
+c phasebase has removed the dividend marker from AGI and benefits.
+      double precision function stepincome(d,base,ss)
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      common/newshr/c(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      stepincome=base
+      if(int(extnd(88)).ne.1) return
+c Keep Schedule R's taxable benefits. The dividend input still
+c includes the marker even when AGI already omits it in 2001-02.
+      benefit=ss
+      call formlines(d,c,base,benefit,eicdiv(),1d0,stepincome,
+     &               ein,.true.,.false.)
+      end
+
+c Earlier federal worksheets use nominal cents, even if option 79
 c projects a state return. The input already excludes the marker.
       double precision function stepcent(base)
       implicit double precision(a-h,o-z)

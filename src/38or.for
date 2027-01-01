@@ -1202,7 +1202,6 @@ c than at year end (ORS 315.264(2)). Row W (23) is 6, 6, 4.
 
 c Oregon Kids Credit
       numkid=numlt(6,d)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0) numkid=0
       if(sep.eq.2) numkid=0
 c ORS 315.273(1)(a) keeps the dependent rule of IRC 152(b)(1).
       if(d(105).gt.0d0.and.int(d(101)).ge.2005) numkid=0

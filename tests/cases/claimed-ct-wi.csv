@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,proptax,idtl
+# Connecticut's property tax credit of 2017-21 needs a federal dependent
+# or an age of 65.
+1,2019,7,8,30,2,5,7,60000,900,2
+2,2019,7,8,30,0,0,0,60000,900,2
+3,2021,7,8,30,1,5,0,40000,4000,2
+4,2021,7,8,30,0,0,0,40000,4000,2
+# Wisconsin 71.52(5) takes $500 off for each dependent under IRC 152.
+5,2024,50,8,64,2,5,7,15000,900,2
+6,2024,50,8,64,0,0,0,15000,900,2

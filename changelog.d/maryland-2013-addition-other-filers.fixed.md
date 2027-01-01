@@ -1,0 +1,1 @@
+Maryland 2013 with option 79 and federal years before 1991 or from 2018 understated tax for nonjoint itemizers by missing the deduction limit or leaving capped income tax in their deductions. These returns now use the same worksheet as joint returns, with half the income threshold for separate filers.

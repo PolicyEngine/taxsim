@@ -321,12 +321,12 @@ c Social Security Exemption Worksheet
             endif
 c The worksheet rounds the exempt share from whole-dollar AGI.
             if(int(extnd(88)).eq.1) then
-               ssagi=vtline1(d,c)
+               ssagi=vtline1(d,c,ss6b)
                ssleft=phb-ssagi
                ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
 c IN-112 subtracts the whole-dollar exemption from whole AGI.
                if(ratio.gt.0d0) agi=ssagi
-               ssbded=wdollar(ratio*wdollar(c(79),d),d)
+               ssbded=wdollar(ratio*ss6b,d)
             else
                ssagi=cleanfagi(d,c)
                ratio=twn((phb-ssagi)/1d4,0d0,1d0)
@@ -447,7 +447,7 @@ c tests the whole dollars on IN-111 line 1.
       endif
       if(in(law,2015,2017).and.int(extnd(88)).gt.0)
      &   vtagi=wdollar(vtfagi,d)
-      if(law.eq.2021.and.int(extnd(88)).eq.1) vtagi=vtline1(d,c)
+      if(law.eq.2021.and.int(extnd(88)).eq.1) vtagi=vtline1(d,c,ss6b)
       if(vtagi.gt.150000d0) then
 c Only the test uses rounded income.
          vtmin=.03d0*c(2)
@@ -808,12 +808,12 @@ c Social Security Exemption Worksheet
          endif
 c The worksheet rounds the exempt share from whole-dollar AGI.
          if(int(extnd(88)).eq.1) then
-            ssagi=vtline1(d,c)
+            ssagi=vtline1(d,c,ss6b)
             ssleft=phb-ssagi
             ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
 c IN-112 subtracts the whole-dollar exemption from whole AGI.
             if(ratio.gt.0d0) agi=ssagi
-            ssbded=wdollar(ratio*wdollar(c(79),d),d)
+            ssbded=wdollar(ratio*ss6b,d)
          else
             ssagi=cleanfagi(d,c)
             ratio=twn((phb-ssagi)/1d4,0d0,1d0)
@@ -866,7 +866,7 @@ c whole dollars under option 88.
       vtfagi=cleanfagi(d,c)
       vtagi=wcent(vtfagi,d)
       if(int(extnd(88)).eq.1.and.int(d(101))+int(extnd(79)).le.2025)
-     &   vtagi=vtline1(d,c)
+     &   vtagi=vtline1(d,c,ss6b)
       if(vtagi.gt.wcent(150000d0,d)) then
          amt=max(0d0,.03*c(2)-statax)
          statax=statax+amt
@@ -961,7 +961,7 @@ c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
       steps=max(0d0,c(2)-125000d0)/1000d0
 c The credit is gone after 50 steps.
       if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,
-     &   max(0d0,vtline1(d,c)-125000d0)/1000d0)))
+     &   max(0d0,vtline1(d,c,ss6b)-125000d0)/1000d0)))
       vtctc=max(0d0,1000d0-20d0*steps)
       end
 
@@ -980,7 +980,7 @@ c AMT is separate from tax before credits even in 2000.
 
 c Form IN-111 line 1 in whole dollars. Form 1040 rounds each line
 c before it adds them, so several incomes can round apart.
-      double precision function vtline1(d,c)
+      double precision function vtline1(d,c,ss)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       fagi=cleanfagi(d,c)

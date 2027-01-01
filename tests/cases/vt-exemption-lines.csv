@@ -14,3 +14,6 @@ taxsimid,year,state,mstat,page,pwages,gssi,pensions,idtl,opt1,opt1v
 4,2020,46,6,70,0,17036.85,37633.99,2,88,1
 # Option 30 rounds wages and pension separately. Same as 3, 1551.0000.
 5,2022,46,1,70,55900.49,800,.49,2,30,1
+# 2022. Line 6b is 4500 + round(.85 * 1051) = 5393, all exempt.
+# 28050 + 5393 - 5393 - 12050 = 16000, tax table 538.
+6,2022,46,1,70,28050,14002.37,0,2,88,1

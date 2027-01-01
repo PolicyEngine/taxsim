@@ -574,7 +574,20 @@ c the nearest dollar, so $4.50 is $5. The refund itself keeps cents.
       else if(in(law,1997,2004)) then
          ptax=d51
          ptax=min(600d0,ptax+.2d0*d(160))
-         if(hy.lt.prop(law)) pcred=ptax*tablki(hom98,23,hy,d)
+c K.S.A. 79-4502(a), 1997 ch. 41 sec. 15. Exclude net losses
+c after offsetting household profits. hhincome already floors
+c partnerships and S corporations. Food uses this income in 1997.
+         profit=d(17)+d(79)+max(0d0,sum(d(211:215)))
+         rawhy=d(159)-min(0d0,profit)
+c CSV income includes the dividend mill even for claimed filers.
+         if(.not.ispuf) rawhy=rawhy-.001d0
+         if(int(extnd(88)).gt.0) then
+            hycent=wdollar(rawhy,d)
+         else
+            hycent=wcent(rawhy,d)
+         endif
+         if(hycent.le.prop(law)-1d0)
+     &      pcred=ptax*tablki(hom98,23,hycent,d)
       else if(law.ge.2021) then
          pcred=safesr(d,c,law)
       endif
@@ -598,7 +611,7 @@ c 1998_S_Min_ATX_0203.pdf#page=9
 c Count the filer even if claimed elsewhere. Drop the .001 dividend
 c from household income when testing the inclusive $13,000 ceiling.
             others=txp+d(8)-1d0
-            if(in(law,1995,1996)) then
+            if(in(law,1995,1997)) then
                hhy=hycent
             else
                hhy=wcent(d(159),d)

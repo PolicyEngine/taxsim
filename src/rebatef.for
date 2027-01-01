@@ -274,9 +274,9 @@ c rebatef selects payment year, eligibility year, or neither.
       endif
       if(r21+r22+r23.eq.0d0) return
 
-      q=d
-c Count CalEITC children before setting the GSS qualifying year.
-      if(id.eq.5) call stateeicdata(d,iy,q)
+c Count children under the qualifying year's rules before
+c replacing the federal year on the return.
+      call stateeicdata(d,iy,q)
       q(101)=iy
       q(103)=iy
       q(50)=0d0

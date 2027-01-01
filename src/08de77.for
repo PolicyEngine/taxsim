@@ -363,11 +363,12 @@ c Limit nonrefundable credits before comparing filing statuses.
       gcred=min(gcred,taxbc)
       chcr=min(care,taxbc-gcred)
       statax=taxbc-gcred-chcr
-c Compare filing methods after the EITC from 2021.
+c 30 Del. C. 1117(b). Compare filing methods after the EITC.
+c Only the higher taxable income column can use it in desep.
       eicnon=0d0
       eicref=0d0
-      if(law.ge.2021) then
-         eicref =.045d0*c(59)
+      if(law.ge.2006) then
+         if(law.ge.2021) eicref=.045d0*c(59)
          eicnon =.2d0*c(59)
          if(form) then
             eicref=dnint(rndup(eicref))
@@ -474,8 +475,7 @@ c Report the higher bracket only if separate filing wins.
 c since 2006, EITC - non-refundable                                             
       earncr = 0.                                                               
       if(law.ge.2006.and.law.le.2020) then                                      
-         earncr = .2*c(59)                                                 
-         if(form) earncr=dnint(rndup(earncr))
+         earncr=eicnon
          statax=max(0.0d0,statax-earncr)
          credit = earncr
       else if(law.ge.2021) then                                                 

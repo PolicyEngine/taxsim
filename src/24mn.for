@@ -2471,8 +2471,13 @@ c Section 290.06 subd. 2e applies both surtaxes to 290.091.
       if(law.eq.1982) almtax=1.07d0*almtax
       if(law.eq.1983) almtax=1.10d0*almtax
       if(law.le.1998.and.almtax.gt.0d0) then
-c Nonrefundable credits cannot offset the excess tax.
-         credit=min(credit,statax)
+c Through 1984 political and energy credits apply to tax
+c under the whole chapter, including the minimum tax.
+         if(law.le.1984) then
+            credit=min(credit,statax+polcr+encred)
+         else
+            credit=min(credit,statax)
+         endif
          amt=almtax
          statax=statax+amt
          taxbc=statax

@@ -1,0 +1,1 @@
+With option 88 (also enabled by option 30), federal income steps from 1987 now add separately rounded rents and royalties and S corporation income. In 2013–2019, each eligible spouse also uses the short Schedule SE to figure the deduction. Either rounding error could raise or lower child, care and earned income credits or personal exemptions near a step.

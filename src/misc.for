@@ -727,6 +727,10 @@ c The EIC worksheets add losses back in eiclosses.
      &   merge(v(142),sum(v(73:79))+v(213),extnd(86).gt.0d0),
      &   c(226),-c(14),-v(62),-v(124)]
       balance=fagi-sum(lines)
+c Schedule E line 41 adds the whole dollars on lines 26 and 32.
+c Keep cents in the balance calculation and option 86's own total.
+      if(int(extnd(88)).eq.1.and.extnd(86).le.0d0)
+     &   lines(19)=whole(sum(v(73:79)))+whole(v(213))
       lines(10)=wgains(d,c)
 c Form 461 takes its amounts from the whole-dollar lines, so what it
 c adds back comes from them too.

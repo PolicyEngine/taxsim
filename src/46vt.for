@@ -708,7 +708,8 @@ c Until 2022 it needs federal AGI "less than $30,000.00 (or
 c $40,000.00 for married, filing jointly)". The 2021 IN-112
 c worksheet uses federal AGI, in whole dollars with option 88.
       carelim=30000d0
-      if(mst.eq.2) carelim=40000d0
+c 2021 IN-112, p. 31 groups qualifying widows with joint filers.
+      if(mst.eq.2.or.(law.eq.2021.and.mst.eq.5)) carelim=40000d0
       careagi=wcent(cleanfagi(d,c),d)
       if(form21) careagi=vtone
       if(law.ge.2003.and.careagi.lt.carelim) then
@@ -764,6 +765,7 @@ c only for Child care credit comparasing to have the amount in /calc/
       dimension tab23s(3,4),tab23j(3,4),tab23h(3,4)
       dimension tab24s(3,4),tab24j(3,4),tab24h(3,4)
       dimension tab25s(3,4),tab25j(3,4),tab25h(3,4)
+      double precision profits(6)
 c Retirement Income Exemption Worksheet page 16 in 202 instructions
       dimension sse(4,2022:last)
       data sse/
@@ -959,6 +961,14 @@ c The base is each person's self-employment income under 26 USC 1402
 c (32 VSA 10552(5)), which excludes net earnings under $400.
       secc1=c(219)
       secc2=c(220)
+c Schedule SE lines 3 and 4a: round each business, then each
+c spouse's net earnings before the line 4c test.
+      if(form.and.law.ge.2024) then
+         call cprofits(d,profits)
+         profits=anint(profits)
+         secc1=wdollar(.9235d0*sum(profits(1:3)),d)
+         secc2=wdollar(.9235d0*sum(profits(4:6)),d)
+      endif
       if(secc1.lt.400d0) secc1=0d0
       if(secc2.lt.400d0) secc2=0d0
       if(law.le.2023) then 

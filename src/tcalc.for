@@ -208,6 +208,10 @@ c Without Montana's rebate, which doesn't count in the election.
          else
            c=citm
            st=stitm
+c Option 30 reports the available standard deduction in v13
+c even when automatic itemization wins the comparison.
+           if(lawyr.eq.2020.and.int(extnd(30)).ge.1)
+     &        c(3)=cstd(3)
          endif
       endif
 

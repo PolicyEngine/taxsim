@@ -1,0 +1,1 @@
+Fixed Connecticut tax for self-employed filers using option 87 in federal years 2024 and 2025. Skipping whole-dollar Schedule SE lines could make tax too high or too low near personal exemption and credit limits.

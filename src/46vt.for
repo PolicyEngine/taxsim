@@ -327,9 +327,14 @@ c The worksheet rounds the exempt share from whole-dollar AGI.
                ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
             endif
             ssbded=ratio*c(79)
+c IN-112 subtracts the whole-dollar exemption from whole AGI.
+            if(int(extnd(88)).eq.1.and.ratio.gt.0d0) then
+               agi=wdollar(ssagi,d)
+               ssbded=wdollar(ssbded,d)
+            endif
          endif                
          cgded=min(vtgain,5000d0,vtcap)
-         agi = c(2) - d(22) - cgded - ssbded
+         agi = agi - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
          taxinc = max(0.d0,agi - exemp - stded)
@@ -809,8 +814,13 @@ c The worksheet rounds the exempt share from whole-dollar AGI.
             ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
          endif
          ssbded=ratio*c(79)
+c IN-112 subtracts the whole-dollar exemption from whole AGI.
+         if(int(extnd(88)).eq.1.and.ratio.gt.0d0) then
+            agi=wdollar(ssagi,d)
+            ssbded=wdollar(ssbded,d)
+         endif
       endif                                                                    
-      agi = c(2) - d(22) - cgded - ssbded
+      agi = agi - d(22) - cgded - ssbded
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 

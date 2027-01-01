@@ -151,10 +151,6 @@ of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
 
-Option 49 leaves out the one input whose number `opt1v` gives. TAXSIM works
-out the federal and the state return as if that input were zero. Payroll tax
-and the deduction for half of the self-employment tax stay as they are.
-
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
 primary business income in `pbusinc` and property income in `otherprop`.
@@ -205,6 +201,17 @@ unchanged for formulas that read them directly.
 Supply `dep17` to distinguish qualifying children from older dependents
 included in `dep18`. For example, if your only dependent was a qualifying
 17-year-old in 2021, enter `dep17=1` and `dep18=1`.
+
+An age of 0 means that no age was given, so that dependent brings no federal
+child tax credit, earned income credit or child care credit. For a child born
+during the tax year, enter an age between 0 and 1, such as 0.5. Some states,
+such as Indiana and Utah, have rules for children born in the year.
+
+From 1997, if you give ages, Pennsylvania's tax forgiveness counts every
+dependent younger than the filer as a child, or on a joint return younger than
+the older spouse. If neither filer's age is given, it counts only dependents
+under 19. The form doesn't count a younger brother or sister, for example, but
+the input can't show who the dependents are.
 
 Use individual ages when a state cutoff falls inside a count band.
 Alabama's 2021 federal deduction uses 2020 credit rules, but the 2021
@@ -285,6 +292,12 @@ file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each
 spouse by half otherwise. An age of 40 counts as not given.
 
+`pensions` also holds a couple's pensions in one amount. Where a state treats
+each spouse's pension separately, TAXSIM usually gives all of it to the only
+spouse of 55 or older, and half to each spouse otherwise. If one spouse
+in fact has the whole pension, an even split can give the state return two
+exclusions where the law allows one.
+
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
 income. Negative values are adjustments to AGI and leave earnings intact.
@@ -311,7 +324,11 @@ standard returns and a deduction on itemized returns. From
 through 1986 both returns use the credit.
 
 By default, TAXSIM compares two calculations and keeps the lower
-combined federal and state income tax. One requests itemization. The
+combined federal and state income tax. A state credit alone can decide. In
+2006–2020 and 2022–2024, and most often from 2018, itemizing a small sales tax
+can raise New York's child credit for low-wage families while federal tax stays
+the same. Option 51
+set to 1 keeps the standard deduction. One calculation requests itemization. The
 other starts with the standard deduction and can switch to itemization
 as state tax feeds back into federal deductions. The refunds Oregon paid
 apart from the return, in 1979 to 2007, don't count in the comparison
@@ -369,6 +386,11 @@ Set option 91 to a positive integer for a fixed number of passes without
 early stopping or the 21-pass limit. For example, `opt1=91` and `opt1v=3`
 run exactly three passes per choice. Option 30 still forces one pass
 when set to 1 or higher.
+
+Option 88 follows some printed steps where TAXSIM otherwise draws a line, such
+as New York's tax table. It doesn't read every table. Federal tax, for example,
+is still worked out at each income, and so is Idaho's. South Carolina's tables
+are read only for 2009–2013 and 2015–2019.
 
 ## Investment interest
 

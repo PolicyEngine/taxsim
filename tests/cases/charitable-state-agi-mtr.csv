@@ -22,9 +22,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 2020-21. Cash uses up to federal AGI and AL AGI. AR stops at 60%.
 # At $100,000 AR AGI, the $60,000 deduction replaces $2,200, moving
 # from $97,800 to $40,000 across the high and middle schedules.
-# Option 49=12 omits dividends federally but restores them for the state.
-# Federal tax then falls on the $30,000 of wages alone. Interest controls
-# use option 51=2 to itemize even on the no-gift pass.
+# Interest cases use option 51=2 to itemize even on the no-gift pass.
 # 1. Joint business net of spouse loss. Allow $28,071.85 federal,
 # $30,000 on $50,000 AR AGI. Joint filing, 10% federal band.
 # Federal $261.75 saved, frate -0.87%. AR $1,477.77 saved, srate -4.93%.
@@ -37,17 +35,10 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # $30,000 on $50,000 AR AGI. Federal 10% and 12% bands.
 # Federal $1,307.00 saved, frate -4.36%. AR $1,607.57 saved, srate -5.36%.
 3,2020,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 4. Dividend left out by option 49. Allow $30,000 federal, $18,000 on $30,000 AR AGI.
-# Federal $1,914.50 saved, frate -3.19%. AR 933.29 - 145.03 = $788.26 saved, srate -1.31%.
-4,2020,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 5. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
 # Federal $9,964.20 saved, frate -10.49%. AL $3,680.31 saved, srate -3.87%.
 5,2020,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
-# 6. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AL AGI.
-# Federal $1,914.50 saved, frate -3.19%. AL $3,000 less 5% of that,
-# $2,904.28 saved, srate -4.84%.
-6,2020,1,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 7. Wage control for 1. Both allow $30,000 on $50,000,
 # crossing the federal 12% and 10% bands.
 # Federal $710.02 saved, frate -2.37%. AR $1,477.77 saved, srate -4.93%.
@@ -59,7 +50,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 9. Wage control for 3. Both allow $30,000 on $50,000 at 12% federal.
 # Federal $2,199.07 saved, frate -7.33%. AR $1,607.57 saved, srate -5.36%.
 9,2020,4,1,40,0,1000000,0,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 10. Interest control for 4. Both allow $60,000 on $100,000.
+# 10. Interest of $70,000. Both allow $60,000 on $100,000.
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,317.39 saved, frate -20.53%. AR $4,053.30 saved, srate -6.76%.
 10,2020,4,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
@@ -67,7 +58,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # AL reaches zero after the payroll deduction.
 # Federal $14,670.32 saved, frate -15.44%. AL $3,747.33 saved, srate -3.94%.
 11,2020,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
-# 12. Interest control for 6. Both allow $60,000 on $100,000.
+# 12. Interest of $70,000. Both allow $60,000 on $100,000.
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,723.76 saved, frate -21.21%. AL $2,363.81 saved, srate -3.94%.
 12,2020,1,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
@@ -85,17 +76,10 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # $30,000 on $50,000 AR AGI. Federal 10% and 12% bands.
 # Federal $1,260.74 saved, frate -4.20%. AR $1,591.12 saved, srate -5.30%.
 103,2021,4,1,40,0,0,1000000,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 104. Dividend left out by option 49. Allow $30,000 federal, $18,000 on $30,000 AR AGI.
-# Federal $1,895.00 saved, frate -3.16%. AR 921.04 - 140.03 = $781.01 saved, srate -1.30%.
-104,2021,4,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 105. Profit before SE tax deduction. Allow $92,935.23 federal,
 # $95,000 on $100,000 AL AGI. Both taxable incomes fall to zero.
 # Federal $9,896.30 saved, frate -10.42%. AL $3,683.71 saved, srate -3.88%.
 105,2021,1,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
-# 106. Restored dividend. Allow $30,000 federal, $60,000 on $100,000 AL AGI.
-# Federal $1,895.00 saved, frate -3.16%. AL $3,000 less 5% of that,
-# $2,905.25 saved, srate -4.84%.
-106,2021,1,1,40,0,30000,0,0,0,0,70000,0,0,0,0,0,58,52,60000,49,12,2
 # 107. Wage control for 101. Both allow $30,000 on $50,000,
 # crossing the federal 12% and 10% bands.
 # Federal $671.89 saved, frate -2.24%. AR $1,461.32 saved, srate -4.87%.
@@ -107,7 +91,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # 109. Wage control for 103. Both allow $30,000 on $50,000 at 12% federal.
 # Federal $2,182.00 saved, frate -7.27%. AR $1,591.12 saved, srate -5.30%.
 109,2021,4,1,40,0,1000000,0,0,0,-950000,0,0,0,0,0,0,58,52,30000,0,0,2
-# 110. Interest control for 104. Both allow $60,000 on $100,000.
+# 110. Interest of $70,000. Both allow $60,000 on $100,000.
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,285.56 saved, frate -20.48%. AR $3,959.95 saved, srate -6.60%.
 110,2021,4,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
@@ -115,7 +99,7 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # AL reaches zero after the payroll deduction.
 # Federal $14,576.73 saved, frate -15.34%. AL $3,752.05 saved, srate -3.95%.
 111,2021,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,95000,0,0,2
-# 112. Interest control for 106. Both allow $60,000 on $100,000.
+# 112. Interest of $70,000. Both allow $60,000 on $100,000.
 # Federal itemized income crosses the 24%, 22% and 12% bands.
 # Federal $12,666.05 saved, frate -21.11%. AL $2,366.69 saved, srate -3.94%.
 112,2021,1,1,40,0,30000,0,0,0,0,0,70000,0,0,0,0,58,52,60000,51,2,2
@@ -220,35 +204,6 @@ taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,otherprop,nonprop,dividen
 # Federal 60% room permits all $51,000, crossing the 22% and 12% bands.
 # Federal $6,559.64 saved, frate -12.86%. AR $3,563.41 saved, srate -6.99%.
 311,2018,4,1,40,0,0,100000,0,0,0,0,0,0,0,0,0,58,52,51000,0,0,2
-# Zero declared dividends with option 49=12. Exclude the internal
-# $0.001 marker from each gift ceiling. State AGI is $100,000.
-# The gift and state tax replace the federal standard deduction. Apply
-# 24%, 22% and 12% across the change in 2018 and 2020-21, then 22% and
-# 12% in 2024. AR taxable income falls to $50,000 in 2018, $40,000 later.
-# 401. Allow $60,000 federal and $50,000 AR.
-# Federal $11,063.53 saved, frate -17.02%. AR $3,563.41 saved, srate -5.48%.
-401,2018,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 402. Allow $60,000 federal and $60,000 AL.
-# Federal $10,951.51 saved, frate -16.85%. AL $2,452.43 saved, srate -3.77%.
-402,2018,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 403. Allow $65,000 federal and $60,000 AR.
-# Federal $11,287.82 saved, frate -17.37%. AR $4,053.30 saved, srate -6.24%.
-403,2020,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 404. Allow $65,000 federal and $65,000 AL.
-# Federal $11,228.05 saved, frate -17.27%. AL $2,688.60 saved, srate -4.14%.
-404,2020,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 405. Allow $65,000 federal and $60,000 AR.
-# Federal $11,192.05 saved, frate -17.22%. AR $3,959.95 saved, srate -6.09%.
-405,2021,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 406. Allow $65,000 federal and $65,000 AL.
-# Federal $11,135.06 saved, frate -17.13%. AL $2,693.25 saved, srate -4.14%.
-406,2021,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 407. Allow $60,000 federal and $60,000 AR.
-# Federal $9,412.37 saved, frate -14.48%. AR $2,568.47 saved, srate -3.95%.
-407,2024,4,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
-# 408. Allow $60,000 federal and $60,000 AL.
-# Federal $9,426.81 saved, frate -14.50%. AL $2,528.66 saved, srate -3.89%.
-408,2024,1,1,40,0,100000,0,0,0,0,0,0,0,0,0,0,58,52,65000,49,12,2
 # 421. Business income. AR 2018 allows $50,000 on $100,000,
 # federal 60% allows $55,761.14 after the SE tax adjustment.
 # Federal $7,016.71 saved, frate -11.69%. AR $3,563.41 saved, srate -5.94%.

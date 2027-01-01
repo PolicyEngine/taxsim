@@ -21,6 +21,8 @@ c calculation resets /newshr/ and /calc/ before using them again.
       subroutine priorrebate(d,law,paid)
       implicit double precision(a-h,o-z)
       dimension d(255),q(255),saved(0:100)
+      common/xcom/x(55)
+      double precision ages(10)
       common/newshr/f(255)
       common/calc/s(25)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -60,7 +62,9 @@ c With counts alone keep the estimate from numlt.
                   q(8)=max(0d0,q(8)-1d0)
                   q(i)=0d0
                elseif(d(i).ge.1d0) then
-                  q(i)=max(.5d0,d(i)-1d0)
+c /xcom/ already excludes children as old as both filers.
+c Subtracting a year from both sides preserves that test.
+                  q(i)=max(.5d0,x(i-200)-1d0)
                endif
             enddo
             nchild=ndeplt(17,q)
@@ -80,8 +84,12 @@ c With counts alone keep the estimate from numlt.
          saved=extnd
          extnd(21)=0d0
          extnd(79)=0d0
-         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
-         call nlaw(q,2023)
+c Settle Schedule A with 2023 state tax. Leave the federal
+c deduction test in charge unless option 51 forces a choice.
+         ages=x(43:52)
+         if(agevars) x(43:52)=q(243:252)
+         call tcalc2(q,2023,0d0)
+         x(43:52)=ages
          call nyctc18(q,f,2023,ctc,nchild)
          call nychildpay(q,f,2023,ctc,paid)
          extnd=saved
@@ -134,7 +142,6 @@ c The state year shift has already selected the payment year.
          saved=extnd
          extnd(21)=0d0
          extnd(27)=1d0
-         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
          call tcalc2(q,2021,0d0)
          paid=s(14)
@@ -170,7 +177,6 @@ c The return refunds its own tax: tcalc does it once that is known.
          saved=extnd
          extnd(21)=0d0
          extnd(27)=2d0
-         if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
          extnd(79)=0d0
          best=huge(best)
          f24=0d0
@@ -227,7 +233,6 @@ c rounded here.
          if(asmain.or.
      &      (d(2).eq.2d0.and.max(d(205),d(206)).ge.62d0)) then
             extnd=saved
-            if(int(extnd(49)).eq.4.and.i51.ne.3) extnd(49)=0d0
             do k=2,1,-1
                if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
                q=d
@@ -285,12 +290,8 @@ c d(3) preserves separate status even with dependents.
 
       fagi=dollars(f(2))
       if(id.eq.21.or.(id.eq.32.and.iy.eq.2020)) then
-c law87 saves EIC earnings before nlaw restores option 49's
-c omitted input. Match the omission for ages and child count.
          earned=dollars(f(255))
          eicy=max(earned,fagi)
-         i49=int(extnd(49))
-         if(i49.eq.205.or.i49.eq.206.or.i49.eq.225) q(i49)=0d0
 c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
 c Match eiccount's inclusive investment income test in cents.
          if(separate.or.anint(100d0*f(179)).gt.100d0*dy(iy)) return

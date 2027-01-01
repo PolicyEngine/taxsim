@@ -110,7 +110,6 @@ c    adjustment for poor and elderly/can't calculate for disabled
 
 c Social Security Benefits and State Tax refund are not taxable                 
       refund=d(22)
-      if(law.ge.2021.and.int(extnd(49)).eq.22) refund=0d0
       agi=c(2)-c(79)-refund
 
 c unemployment compensation is not taxable in 2021                              
@@ -182,7 +181,7 @@ c Married Filing Combined Return
 c PIT-RES line 6 subtracts each spouse's exclusion in that spouse's
 c column before line 12 Delaware AGI (filing status 4). Remove
 c taxable Social Security from the same column as splitagi.
-         call penalloc(d,c(79),55,ssbent,ssbens)
+         call benalloc(d,c(79),55,ssbent,ssbens)
          call uiowned(d,c,vui)
 c Section 1106(b)(10) leaves neither spouse any taxable UI.
          if(law.eq.2021) then
@@ -237,11 +236,8 @@ c Itemized deductions. 2020 PIT-RSA line 11 excludes gifts
 c already on Form 1040 line 10b, which is c(235).
 c Schedule A lines 5d and 5e use the paired federal year's cap.
 c Take out only the state income tax that the cap let in.
-      iy=int(d(101))
       if(law.le.2018) then
          own=d(50)
-         if(int(extnd(49)).eq.50.and.
-     &      (iy.ge.2018.or.law.eq.2018)) own=0d0
          own=max(0d0,own-max(0d0,c(217)-c(215)))
          xitded=c(30)-own-c(235)
          if(law.le.2017) xitded=max(0d0,xitded)

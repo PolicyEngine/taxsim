@@ -1,1 +1,1 @@
-Hawaii from 2007 with option 88: tax uses the whole-dollar starting amounts that the rate schedules print, so it moves by up to 40 cents.
+Hawaii from 2007 with option 88: tax uses the whole-dollar starting amounts that the rate schedules print, so it can move by up to 50 cents. From 2018 this holds from $100,000 of taxable income, where the schedules start. For 2009 to 2015 the three highest brackets stay as they were.

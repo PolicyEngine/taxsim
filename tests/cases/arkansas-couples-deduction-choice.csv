@@ -7,6 +7,6 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,otheritem,idtl,opt1,opt1v
 # .034*23545-248.17+.059*74743-797.25-58 = 4106.9470.
 # Here the primary keeps the 3.4 percent bracket.
 2,2021,4,2,40,40,25745,76943,4500,2,0,0
-# Force the same two calculations as row 1.
+# Option 51 changes the federal choice, not Arkansas's. As row 1.
 3,2021,4,2,40,40,60000,25000,4600,2,51,1
 4,2021,4,2,40,40,60000,25000,4600,2,51,2

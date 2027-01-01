@@ -997,13 +997,11 @@ c income credits. AR3 shares items by income, not equally.
 c Keep each pension and federal trial's election on the probe.
           k=merge(3,lone,spec65)
           l=merge(2,1,d(4).eq.-1d0)
-          j=int(extnd(51))
-          if(j.ne.1.and.j.ne.2) then
-             j=ielect(k,l)
-             if(fdiff.eq.0d0.or.j.eq.0) then
-                j=merge(2,1,due(2).lt.due(1))
-                if(fdiff.eq.0d0) ielect(k,l)=j
-             endif
+c Option 51 speaks to the federal choice only.
+          j=ielect(k,l)
+          if(fdiff.eq.0d0.or.j.eq.0) then
+             j=merge(2,1,due(2).lt.due(1))
+             if(fdiff.eq.0d0) ielect(k,l)=j
           endif
           taxinh=net(1,j)
           taxinw=net(2,j)

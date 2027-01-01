@@ -42,7 +42,8 @@ The comparison continues in projected years after 2025.
   the standard deduction” ([§11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11)).
   AR1000F instructions, p. 13, line 27, say to “enter the larger”
   ([2018](https://www.dfa.arkansas.gov/wp-content/uploads/AR1000FandAR1000NRInstructions_2018.pdf#page=13), [2019](https://www.dfa.arkansas.gov/wp-content/uploads/2019_AR1000F_and_AR1000NR_Instructions.pdf#page=13), [2020](https://www.dfa.arkansas.gov/wp-content/uploads/2020_AR1000F_and_AR1000NR_Instructions.pdf#page=13)).
-  The separate election already worked from 2021.
+  From 2021 couples in two columns take the kind of deduction that gives the
+  lower tax for both together.
 * **Mississippi from 1996.** [1997 Laws ch. 304 §§1, 4](https://billstatus.ls.state.ms.us/documents/1997/SB/2100-2199/SB2165SG.htm)
   and [2000 Laws ch. 473 §17, p. 38](https://billstatus.ls.state.ms.us/documents/2000/pdf/SB/2200-2299/SB2298SG.pdf#page=38) require that the filer
   be “eligible to elect” federal itemizing. The 1997 act underlines its

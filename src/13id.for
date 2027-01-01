@@ -2,7 +2,7 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile,near88,dep87
+      logical in,idmustfile,near88,dep87,oldfed
       logical idyears
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
@@ -163,6 +163,7 @@ c Idaho 1988 on a federal year with the same kind of exemption.
 c They differ only with option 79.
       iyr=int(d(101))
       near88=law.eq.1988.and.in(iyr,1987,1990)
+      oldfed=in(law,1987,1988).and.iyr.lt.1987
 c Before 1979 the federal exemption includes a claimed filer
 c and age. Neither counts under Idaho's 1987 law.
       dep87=law.eq.1987.and.iyr.le.1978.and.
@@ -192,8 +193,10 @@ c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
 c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c Idaho Code 63-3022D (1977 Ch. 83). Apply the state year's
-c dollar limits to Form 2441 earnings, even under option 79.
-      if(sep.eq.1) then
+c dollar limits to Form 2441 earnings, even under option 79. IRC 21
+c needs a dependent, and a claimed filer has none.
+      if(sep.eq.1.and..not.(d(105).gt.0d0.and.d(101).ge.2005d0))
+     &   then
          cap=2000d0
          if(law.ge.1982) cap=2400d0
          if(law.ge.2003) cap=3000d0
@@ -229,7 +232,7 @@ c and in automatic mode when it takes a nonitemizer allowance.
      &      c(215)-(d(51)+d(54))))
       endif
       xitded = max(0.d0,usitded-sitax)
-      if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
+      if(oldfed.and.iyr.le.1976) xitded=max(xitded,earlyitems)
 
 c State Tax Declaration Phaseout                                                
 c      xitded=max(0.d0,c(30)-d(50))
@@ -254,8 +257,8 @@ c limits offset that, so they stay.
 c Use the 1979 zero bracket, before federal indexing. A
 c surviving spouse has the joint amount, IRC 63(d)(1)(B).
          stded=filing(mstd,2300d0,3400d0,2300d0,1700d0)
-      elseif(near88) then
-c IRC 63(c) and (f) for 1988. Idaho Code 63-3022(l) lets a
+      elseif(near88.or.oldfed) then
+c IRC 63(c), (f) and (h). Idaho Code 63-3022(l) lets a
 c taxpayer choose this deduction even after itemizing on the
 c federal return, where c(3) can be zero. Option 51=2 says a
 c separate filer's spouse itemizes, so 63(c)(6) allows none.
@@ -264,7 +267,8 @@ c separate filer's spouse itemizes, so 63(c)(6) allows none.
          if(mstd.eq.1) nsd=1
          if(mstd.eq.4.or.mstd.eq.7) nsd=3
          if(nsd.ne.2) add=750d0
-         stded=zbrack(nsd,law)/sep
+c In 1987 age or blindness brings the 1988 basic amount too.
+         stded=zbrack(nsd,merge(1988,law,nblage.gt.0))/sep
 c Use law87 earnings before the federal basic deduction cap.
          if(d(105).gt.0d0)
      &      stded=min(stded,max(500d0,depearn))
@@ -330,7 +334,7 @@ c (option 51 at 2). The filing chart keeps the amount.
       if(in(law,2011,2024).and.sep.eq.2.and.
      &   int(extnd(51)).eq.2) stded=0d0
 c nblage- number of age and blind exemptions                                    
-      if(nblage.ge.1.and.law.eq.1987) then                                      
+      if(nblage.ge.1.and.law.eq.1987.and..not.oldfed) then
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
            else if(mstd.eq.2.or.mstd.eq.5) then
@@ -358,7 +362,8 @@ c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
 c Nonprop counts as earnings, as in
 c doc/fed-dependent-fellowship.md.
          stded=min(basic,max(500d0,depearn))+750d0*nblage
-      elseif(d(105).gt.0.and.in(law,1987,2007).and..not.near88) then
+      elseif(d(105).gt.0.and.in(law,1987,2007).and.
+     &       .not.(near88.or.oldfed)) then
          stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
       endif                                                                     
 
@@ -379,13 +384,14 @@ c Enhanced deduction for seniors probably a mistake
       deduc=max(xitded,stded)
 
 c The federal exemptions at Idaho's own amount in 1979 (ch. 255)
-c and 1988 (ch. 373). Older and later federal years under option
-c 79 count exemptions differently and keep the federal amount.
+c and 1988 (ch. 373). Under IRC 151 from 1987, age and blindness
+c no longer count as exemptions, nor does a claimed filer.
       exemp = c(83)
       if(dep87) exemp=d(8)*exem(1987)
       if(law.eq.1979.and.in(iyr,1979,1986))
      &   exemp=c(83)*xmp(1979)/max(1000d0,xmp(iyr))
       if(near88) exemp=c(83)*xmp(1988)/exem(iyr)
+      if(oldfed) exemp=(d(7)+d(8))*xmp(law)
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 c Apply the schedule to cents, keeping the full percentage
@@ -442,6 +448,7 @@ c column already reflects that year. With ages, use state law.
          if(law.eq.2021.and.agevars) nkid=numlt(18,d)
          ctc=205d0*nkid
       endif                                                                     
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -490,6 +497,7 @@ c the two required returns. Approximate the earlier Form 40
 c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) people=filers
       rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
      &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
      &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)
@@ -589,7 +597,9 @@ c state tax refunds,alt energy costs
       agi = agi-d(22)-d(38)  
 c Form 39R Part B uses Form 2441 earnings with Idaho's own
 c $12,000 expense limit from 2023 (Idaho Code 63-3022D).
-      if(sep.eq.1.and.nfedcare(d).gt.0) agi=agi-min(c(254),12000d0)
+      if(sep.eq.1.and.nfedcare(d).gt.0.and.
+     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0))
+     &   agi=agi-min(c(254),12000d0)
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       
@@ -658,6 +668,7 @@ c Married filing jointly and Head of households have the same tax rate schedule
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
       ctc = 205.d0*numlt(17,d)       
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       

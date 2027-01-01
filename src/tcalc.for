@@ -51,17 +51,18 @@ c Idaho uses the year passed to statax, even with option 21.
       idyears=abs(d(6)).eq.13.and.(
      &   (lawst.eq.1977.and.in(lawyr,1977,1978)).or.
      &   (lawst.eq.1979.and.in(lawyr,1979,1986)).or.
-     &   (lawst.eq.1987.and.(lawyr.le.1978.or.lawyr.eq.1987)).or.
-     &   (lawst.eq.1988.and.in(lawyr,1987,1990)))
+     &   (lawst.eq.1987.and.lawyr.le.1987).or.
+     &   (lawst.eq.1988.and.lawyr.le.1990))
       call stateyears(lawst,int(extnd(21)),law,iybase)
 c Minnesota and Arkansas use the requested year even for projections.
       if(.not.any(abs(d(6)).eq.[4d0,24d0])) lawst=iybase
       call priorrebate(d,lawst,paid)
 
 c Law60 clears Schedule A on a standard trial. Compute it once
-c without state income tax for Idaho's 1987 dependent worksheet.
+c without state income tax for Idaho's 1987 and 1988 elections.
+c Option 51 at 4 doesn't compute the federal tax again after this.
       earlyitems=0d0
-      if(idyears.and.lawyr.le.1976.and.d(105).gt.0d0) then
+      if(idyears.and.lawyr.le.1976.and.i51.ne.4) then
          ds=d
          ds(4)=-1d0
          ds(50)=0d0
@@ -360,8 +361,12 @@ c Colorado 39-22-104(4)(m) allows gifts over $500.
          gifts=lawst.ge.2011
       case(8)
 c Delaware 30 Del. C. 1109 allows a separate election.
-c The 2010-12 resident booklets allow it on line 2 too.
-         items=lawst.ge.2010
+c The 2010-12 resident booklets allow it on line 2 too. Before
+c that keep shared expenses for both separate columns even on
+c the federal standard trial. Delaware excludes its own tax.
+         items=lawst.ge.2010.or.(d(2).eq.2d0.and.
+     &      (any(d(51:61).ne.0d0).or.d(63).ne.0d0.or.
+     &      d(66).ne.0d0))
       case(9)
 c D.C. uses actual expenses for Schedule H and for its own
 c deduction election through 1988.

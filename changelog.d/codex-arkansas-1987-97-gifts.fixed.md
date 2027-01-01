@@ -1,1 +1,1 @@
-Arkansas law of 1987 to 1997 with a federal year from 2018 (option 79): itemizers now deduct their whole property tax. TAXSIM took Arkansas's income tax out of the federal deduction after its cap, so too little was left.
+Arkansas law of 1987 to 1997 with a federal year from 2018 (option 79): itemizers now deduct their whole property tax. TAXSIM took Arkansas's income tax out of the federal deduction after its cap, so too little was left. Where the federal return deducts sales tax, part of that had stayed in, so some taxes rise a little.

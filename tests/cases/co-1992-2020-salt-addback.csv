@@ -59,9 +59,6 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,intrec,mortgage,proptax,transfer
 # General sales tax elections before and after the SALT cap.
 40,2010,6,1,40,0,0,30000,0,22000,0,100000,2,0,0
 41,2018,6,1,40,0,0,30000,0,22000,0,100000,2,0,0
-# Option 49 removes income or property taxes from Schedule A.
-42,2010,6,1,40,0,0,150000,0,20000,0,0,2,49,50
-43,2020,6,1,40,0,0,200000,0,20000,10000,0,2,49,51
 # 2021 comparisons of $12,550, $1,350 and $27,800. 2022 uses $12,950.
 44,2021,6,1,40,0,0,300000,0,4000,3000,0,2,0,0
 45,2021,6,8,19,0,0,1000,45000,0,0,0,2,0,0

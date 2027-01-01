@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,psemp,ssemp,pbusinc,sbusinc,childcare,idtl,opt1,opt1v
+# Schedule I line 6. At 12000 and above, taxable income is
+# 100000 - 12000 - 12550 = 75450. Tax 3500 + .085 x 15450 = 4813.25.
+# One dollar less loss adds 8.5 cents.
+1,2021,9,1,35,0,0,0,0,0,100000,0,-11999,0,0,0,0,2,0,0
+2,2021,9,1,35,0,0,0,0,0,100000,0,-12000,0,0,0,0,2,0,0
+3,2021,9,1,35,0,0,0,0,0,100000,0,-12001,0,0,0,0,2,0,0
+# Each keeps 12000. Each pays 3500 + .085 x 15050 = 4779.25.
+4,2022,9,2,35,35,0,0,0,0,100000,100000,0,-40000,-30000,0,0,2,0,0
+# Add 188000 to zero. 188000 - 20800 = 167200, under 167400.
+# Tax 12612 less 3 x 1115 = 9267. Another 201 loses the credit.
+# 12629.085 less 70.70 earned income credit and 32% of
+# 35% of 201 for care gives 12535.87 before rounding lines.
+5,2023,9,1,35,0,3,1,2,3,200000,0,-200000,0,0,0,5000,2,0,0
+6,2023,9,1,35,0,3,1,2,3,200201,0,-200000,0,0,0,5000,2,88,1

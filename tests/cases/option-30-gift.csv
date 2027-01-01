@@ -22,5 +22,3 @@ taxsimid,year,state,mstat,page,pwages,mortgage,charcash,idtl,opt1,opt1v,opt2,opt
 # 68.19. Both taxes print as 12331.00, with different AGI.
 10,2020,0,1,40,90000,12468.18,300,2,30,1,0,0
 11,2020,0,1,40,90000,12468.19,300,2,30,1,0,0
-# With 49 removing cash, 90000 - 12400 = 77600. Tax rises $81.
-12,2020,0,1,40,90000,12200,300,2,30,1,49,58

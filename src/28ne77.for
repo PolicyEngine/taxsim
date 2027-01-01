@@ -1147,7 +1147,8 @@ c federal return for the liability ceiling and later passes.
             tableinc=taxinc
             offset=c(2)-cleanfagi(d,c)
             if(law.ge.1993) tableinc=max(0d0,taxinc-offset)
-            call ne6251(fd,fedyr,tableinc,offset,extra)
+            call ne6251(fd,fedyr,tableinc,offset,deduc.eq.stded,
+     &                  extra)
             federal=saved
          endif
          amt=arate(law)*(extra+d(42))

@@ -140,7 +140,7 @@ c D-400 line 6 and the Schedule S Social Security subtraction.
       exss=c(2)-c(79)
       tol=0d0
       if(law.ge.2016) then
-         call kyncagi(d,c,fedagi,exss,scale,ui)
+         call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
          tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       endif
 c Through 2015 subtract benefits and the direct marker once.
@@ -514,6 +514,13 @@ c on the age route so age and count routes agree.
            nkid=nfedctc(d)
         endif
         if(law.ge.2018.and.law.le.2021) then
+c Recalculate only the child chart income, leaving Schedule A
+c alone. Round once after including taxable benefits.
+          if(law.eq.2020.and.int(d(101)).eq.2020.and.
+     &       c(235).gt.0d0.and.c(79).gt.0d0.and.nkid.gt.0) then
+             call kyncagi(d,c,fedagi,exss,scale,ui,.true.)
+             fedagi=wcent(fedagi,d)
+          endif
           chded=childnc(chd18(1,1,mri),6,fedagi,tol,d)*nkid
         elseif(law.ge.2022) then
           chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
@@ -649,7 +656,7 @@ c spouse to head of household. Use the joint band in that case.
             caretab(1,3)=1d20
 c Remove the synthetic dividend before testing federal AGI.
 c childnc keeps the inclusive endpoints and option 88 steps.
-            call kyncagi(d,c,fedagi,exss,scale,ui)
+            call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
             tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
             caretab(2,:)=(/.09d0,.08d0,.07d0/)
             oldrate=childnc(caretab,3,fedagi,tol,d)
@@ -808,7 +815,7 @@ c D-401 uses joint standard and child deductions for survivors.
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
 
 c D-400 line 6 and Schedule S. Mortgage interest belongs on A.
-      call kyncagi(d,c,fedagi,exss,scale,ui)
+      call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
       tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
       agi=exss-d(22)+c(235)
       ch = min(int(d(8)),2)                                                                    
@@ -876,10 +883,11 @@ c Keep its ordinary interpolation and option 88 everywhere.
       childnc=tablki(table,n,y,d)
       end
 
-      subroutine kyncagi(d,c,fedagi,exss,scale,ui)
+      subroutine kyncagi(d,c,fedagi,exss,scale,ui,giftlookup)
 c Federal AGI with and without taxable Social Security for the
 c KY and NC income tests. Leave the federal return untouched.
       implicit double precision (a-h,o-z)
+      logical giftlookup
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
@@ -919,8 +927,7 @@ c against that income and the taxable part of unemployment.
          exss=exss+ui
          fedagi=exss+c(79)
       endif
-c In 2020 the federal worksheet precedes the cash deduction
-c for standard filers and uses gross UI even under ARPA.
+c Rebuild income before benefits with the actual line 10b gift.
       gift=0d0
       if(year.eq.2020.and.c(26).eq.0d0) gift=c(235)
 c c(2) includes benefits. When they are large, subtracting
@@ -944,7 +951,12 @@ c law87 can take the separate filer's benefits directly instead.
 c IRC 86. tax01 reuses c(152), so recover provisional income
 c from AGI. Keep the federal base (option 17) and .85 precision.
          provisional=exss+.5d0*c(84)
-         if(year.eq.2020) provisional=provisional+gift+d(82)-ui
+c 2020 Benefits Worksheet line 6 deducts Form 1040 line 10b.
+c Apply it to the 2020 child and family lookups. Keep gross UI.
+         if(year.eq.2020) then
+            if(.not.giftlookup) provisional=provisional+gift
+            provisional=provisional+d(82)-ui
+         endif
          if(year.le.1986) then
 c In 1984-86 add back the two-earner deduction. law79 keeps
 c the worksheet base local, including option 17's indexation.

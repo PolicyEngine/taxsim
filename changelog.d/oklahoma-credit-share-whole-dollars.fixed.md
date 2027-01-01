@@ -1,0 +1,1 @@
+Oklahoma 2022–2025 with option 88 now uses whole dollars for both incomes in the earned income credit share. Cents could make the credit too small or too large, especially when losses nearly canceled wages.

@@ -157,6 +157,9 @@ c For 1999,an additional exemption of $500 for elder with fedagi < $40k
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
+c IT-40 Schedule 3: a claimed filer keeps only personal exemptions.
+      if(law.ge.2005.and.d(101).ge.2005d0.and.d(105).gt.0d0)
+     &   nchild=0
       if(law.eq.1997.or.law.eq.1998) then                                       
          exemp = exemp + 500.*nchild
       elseif(law.ge.1999) then
@@ -344,10 +347,12 @@ c Exemptions
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
+c IT-40 Schedule 3 excludes dependents of a claimed filer.
+      if(d(101).ge.2005d0.and.d(105).gt.0d0) nchild=0
       exemp = exemp + 1500.*nchild
 c IT-40 Schedule IN-DEP, box F, from 2023: 3,000 instead of 1,500 in
 c the first year of a child. An age between 0 and 1 is that year.
-      if(d(255).ne.0d0) exemp=exemp+1500d0*
+      if(d(255).ne.0d0.and.nchild.gt.0) exemp=exemp+1500d0*
      &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
 
 c Calculation of Tax                                                            

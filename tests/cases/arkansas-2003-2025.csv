@@ -291,6 +291,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,gssi,pensions,m
 191,2016,4,2,40,40,0,0,0,92491,40000,0,0,23622.94,0,0,88,1,2,0,0,0,0,0
 # A wage and a loss that nearly cancel leave roundoff in the last digits. Taxable income is $85,500.005: in whole dollars the last of the bracket that ends at $85,500, .059 x 85500 - 687.50 - 29 = 4328.
 194,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,0,0,2,0,0,0,-32522975.47,14190.40
+# AR1000D rounds 4318.51 to 4319, then 2159.50 to 2160.
+# 32594326-32522975+14190+2160-2200 = 85501. Table 4460-29 = 4431.
 195,2021,4,1,40,0,0,0,0,32594325.82,0,0,0,0,4318.51,0,88,1,2,0,0,0,-32522975.47,14190.40
 # 2021 law with a federal year through 1986, S corporation income and unemployment pay.
 197,1983,4,2,40,40,0,0,0,0,0,0,0,0,0,47000,79,38,2,20000,0,0,60000,30000

@@ -487,13 +487,13 @@ c beside a printed row of the low income tables (rows).
 c AR1000F lines 27-28. Split the standard deduction equally
 c and itemized deductions in proportion to each spouse's AGI.
 c mill is the CSV dividend increment still inside agi.
-      subroutine arnet21(d,c,law,mill,agi,agih,agiw,stded,xitded,
-     &                   taxinc,taxinh,taxinw,columns)
+      subroutine arnet21(d,form,items,law,mill,agi,agih,agiw,stded,
+     &                   xitded,taxinc,taxinh,taxinw,columns)
       implicit double precision(a-h,o-z)
-      double precision mill,columns(2)
-      logical itemize
+      double precision mill,columns(2),items(2)
+      logical itemize,form
       common /psubr/ dummy(13),extnd(0:100)
-      dimension d(255),c(255)
+      dimension d(255)
       agix=max(0d0,agi)
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
@@ -504,8 +504,11 @@ c Test line 27 without the dividend in either AGI floor.
       amount=xitded-edical-tmisc
      &   +max(0d0,d(47)+d(48)+d(49)-.1d0*clean)
      &   +max(0d0,d(63)-.02d0*clean)
+c Use AR3 line 30 for the election, keeping actual items for output.
 c The joint return keeps the larger deduction.
-      if(extnd(88).ge.1d0) then
+      if(form) then
+         itemize=items(1).gt.stded
+      elseif(extnd(88).ge.1d0) then
          itemize=wdollar(amount,d).gt.wdollar(stded,d)
       else
          itemize=wcent(amount,d).gt.wcent(stded,d)
@@ -521,14 +524,13 @@ c Return the itemized columns for comparison with two standards.
 c AR3 lines 30-35, 2021-25. Use the two whole-dollar AGIs,
 c without the dividend marker. Round the percentage first,
 c then the primary deduction. The spouse takes the balance.
-      if(extnd(88).eq.1d0.and.law.ge.2021.and.
-     &   int(d(101))+int(extnd(79)).le.2025) then
+      if(form) then
          primary=columns(1)
          spouse=columns(2)
          total=primary+spouse
          if(total.ne.0d0) then
             pct=anint(100d0*primary/total)
-            deduc=wdollar(amount,d)
+            deduc=items(2)
             part=anint(deduc*pct/100d0)
             taxinh=max(0d0,primary-part)
             taxinw=max(0d0,spouse-(deduc-part))
@@ -639,7 +641,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
-      double precision shared(8),adjust(5),columns(2)
+      double precision shared(8),adjust(5),columns(2),items(2)
       dimension pcra(2021:last)
       dimension tab(3,52,2021:last)
       integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
@@ -899,10 +901,19 @@ c AR1000F, 2021-25: round each line before adding it. A joint
 c return has one wage line and one share of each common amount.
 c Keep the original income for reporting and the schedule rate.
       columns=0d0
+      items=0d0
       formagi=agi-bump
       if(form) then
+c AR1000D columns A and B. Split before entering lines 1, 4
+c and 9. Cap line 7b, halve only gains on 8, then add 11.
+c Joint filers add the two line 12 amounts on AR1000F line 14.
+         short=wdollar(d(68)/m,d)
+         gain=min(10d6,wdollar(d(70)/m,d)+min(0d0,short))
+         if(gain.gt.0d0) gain=wdollar(gain/2,d)
+         floor12=merge(-1500d0,-3000d0,m.eq.2.or.d(2).eq.6)
+         gain=max(floor12,gain+max(0d0,short))
          shared=[div-bump,d(14),d(19),max(0d0,d(21)),
-     &      d(23),d(24),capgn,c(8)+scorp]
+     &      d(23),d(24),m*gain,c(8)+scorp]
          adjust=[d(26),d(124),d(62),c(14),max(0d0,-d(21))]
          off=sum([(wdollar(adjust(k),d),k=1,5)])
          formagi=sum([(wdollar(shared(k),d),k=1,8)])-off
@@ -912,6 +923,7 @@ c Keep the original income for reporting and the schedule rate.
      &      +wdollar(d(211),d)+wdollar(d(212),d)
      &      +wdollar(d(214),d)+wdollar(d(215),d)
          if(law.ne.2021) formagi=formagi+wdollar(d(82),d)
+         items(1)=aritems(formagi)
 c AR1000F status 4. Split shared lines before rounding. Test
 c total income before exemptions and adjustments, then use
 c those same lines for AR3. Keep unassigned UI as in splitagi.
@@ -936,7 +948,8 @@ c Half each without a sui column, and for what nobody is named for.
 c Preserve whole-dollar returns when only the assumed split
 c creates cents (e.g. a $1 adjustment). Use the CSV amounts
 c so the marginal pass makes the same choice.
-            if(.not.isexe.or.any(x(11:21).ne.anint(x(11:21))).or.
+            if(gain.ne.capgn/2.or..not.isexe.or.
+     &         any(x(11:21).ne.anint(x(11:21))).or.
      &         any(x(28:32).ne.anint(x(28:32))).or.
      &         any(x(35:36).ne.anint(x(35:36))).or.
      &         any(x(53:54).ne.anint(x(53:54)))) then
@@ -944,15 +957,16 @@ c so the marginal pass makes the same choice.
                columns=both-half+[own-wdollar(penexh,d),
      &                            spouse-wdollar(penexs,d)]
             endif
+            items(2)=aritems(sum(columns))
          endif
       endif
-      call arnet21(d,c,law,armill(d),agi,agih,agiw,stded,xitded,
-     &             taxinc,taxinh,taxinw,columns)
+      call arnet21(d,form,items,law,armill(d),agi,agih,agiw,
+     &             stded,xitded,taxinc,taxinh,taxinw,columns)
       if(needtol)
      &   taxtol=64d0*epsilon(1d0)*(scale+gains+max(stded,xitded))
-      call arnet21(d,c,law,0d0,formagi,agih-bump/2,agiw-bump/2,
-     &                stded,critems,basej,baseh,basew,columns)
-      if(form) basej=max(0d0,formagi-max(stded,wdollar(critems,d)))
+      call arnet21(d,form,items,law,0d0,formagi,agih-bump/2,
+     &             agiw-bump/2,stded,critems,basej,baseh,basew,columns)
+      if(form) basej=max(0d0,formagi-max(stded,items(1)))
       atcqi=atcqif(taxinc,basej,law,.false.)*m
 
 c Keep the schedule rate on actual income for v41.
@@ -989,7 +1003,8 @@ c A dependent's dividends lack the marker, so give it back there.
             total=max(total,gross)
          endif
          call taxlow(total,d,law,tltop,tol,merge(0d0,bump,form))
-         call taxlow(formagi,d,law,tlitt,tol,0d0)
+         call taxlow(merge(formagi,agi,form),d,law,tlitt,tol,
+     &               merge(0d0,bump,form))
          if(tltop.gt.1d10.and..not.(halves.and.later)) tlitt=1d20
       endif
       if(tlitt.lt.taxreg) then
@@ -1169,6 +1184,20 @@ c with the higher column's bracket rate, as pickrt does.
       return
 
       contains
+
+c AR3 lines 1-4 and 20-25 round the expenses and floors separately.
+c Limit gifts before entering cash and property on lines 13 and 15.
+      double precision function aritems(income)
+      double precision income,medical,misc,base,cash,asset,pc1,pc2
+      base=max(0d0,income)
+      medical=max(0d0,wdollar(sum(d(47:49)),d)-wdollar(base/10,d))
+      misc=max(0d0,wdollar(d(63),d)-wdollar(base/50,d))
+      call stategifts(d,cash,asset)
+      call giftlimit(base,cash,asset,pc1,pc2)
+      aritems=medical+wdollar(d(51),d)+wdollar(d(54),d)
+     &   +wdollar(d(56),d)+wdollar(cash,d)+wdollar(asset,d)
+     &   +misc+wdollar(d(66),d)
+      end function aritems
 
 c AR1000F line 29 applies separately to each status 4 column.
       subroutine regular(income,amount,tax,rate)

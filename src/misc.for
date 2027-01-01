@@ -1340,6 +1340,7 @@ c a sheltered workshop (152(d)(4)) of nobody's qualifying child.
       implicit double precision (A-H,O-Z)
       logical in
       dimension d(255),c(255),v(255),qrtest(2018:2025)
+      double precision income
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
@@ -1378,14 +1379,33 @@ c $150,000 of other income, $10,200 in 2020.
       ui=c(78)
       if(iyr.ne.int(d(101))) then
          ui=max(0d0,d(82))
+         uiall=ui
          if(iyr.eq.2009) ui=max(0d0,ui-2400d0/flate)
          if(iyr.eq.2020.and.(c(2)-off-c(78))*flate.lt.150000d0)
      &      ui=max(0d0,ui-10200d0/flate)
-c Taxable benefits by that year's rule, too: IRC 86 since 1994,
-c with the unemployment pay above in the income it looks at.
+c Taxable benefits by that year's rule, too: IRC 86 since 1994. The
+c worksheet of 2020 takes the unemployment pay before it leaves
+c the $10,200 out.
          if(iyr.ge.1994) then
-            over=max(0d0,c(2)-off-benefit-c(78)+ui+.5d0*d(91)
-     &               -25000d0/flate)
+            income=c(2)-off-benefit-c(78)+ui
+            if(iyr.eq.2020) income=income-ui+uiall
+c Federal law before 1987 left out some dividends (in 1981 and
+c interest, too) and part of a long-term gain, and had other limits
+c for losses. Half of the self-employment tax comes off since 1990.
+            if(d(101).lt.1987d0) then
+               paid=max(0d0,v(12))
+               if(d(101).eq.1981d0) paid=paid+max(0d0,d(14))
+               divexc=100d0
+               if(d(101).lt.1964d0) divexc=50d0
+               if(d(101).eq.1981d0) divexc=200d0
+               income=income+min(paid,divexc)
+     &               +max(c(5),-3000d0/flate)-c(6)
+            endif
+            if(d(101).lt.1990d0) then
+               semp=.9235d0*(d(17)+d(211)+d(212)+d(214)+d(215))
+               if(semp*flate.ge.400d0) income=income-.0765d0*semp
+            endif
+            over=max(0d0,income+.5d0*d(91)-25000d0/flate)
             band=9000d0/flate
             benefit=min(.85d0*d(91),.5d0*min(over,band,d(91))
      &                  +.85d0*max(0d0,over-band))

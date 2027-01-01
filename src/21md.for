@@ -162,6 +162,8 @@ c The worksheet of a federal year before 1996 has no such total.
          if(extnd(86).le.0d0) passive=c(151)+sum(d(74:79))
          prop=max(0d0,d(68)+d(70))+max(0d0,passive)
      &        +d(12)-eicdiv()/mdflate(d)+d(14)
+c With option 88 from whole-dollar lines, as the federal limit.
+         if(int(extnd(88)).eq.1) prop=eiclimit(d,c)
       endif
       call eicage(law,d,eicf)
       if(eicf.eq.0d0) then

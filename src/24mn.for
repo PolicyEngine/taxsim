@@ -1156,11 +1156,12 @@ c qualifying children, for whom the usual earnings limit applies.
       mncare=min(mncare,limit*min(2,nqual))
       end
 
-      integer function mnolder(d)
+      integer function mnolder(d,law)
 c M1DQC steps 5-8: an 18-year-old must be younger than the
 c taxpayer or, on a joint return, either spouse. Use original CSV
 c parent ages so an omitted spouse age imputed to 40 is not known.
       implicit none
+      integer law
       double precision d(255),x(55),age,cap
       logical isexe,agevars,depvars,ispuf
       common/xcom/x
@@ -1173,20 +1174,20 @@ c parent ages so an omitted spouse age imputed to 40 is not known.
          if(d(2).eq.2) age=max(age,x(6))
       endif
 c Unknown parent ages (both zero) count as eligible, matching mnwfcq
-c and mnwfca; when any parent age is supplied, require child < age.
+c and mnwfca. IRC 152(c)(3) added the relative age test in 2009.
       cap=19d0
-      if(age.gt.0d0) cap=min(cap,age)
+      if(law.ge.2009.and.age.gt.0d0) cap=min(cap,age)
       mnolder=count(d(243:252).ge.18d0.and.
      &              d(243:252).lt.cap)
       end
 
-      integer function mnwfcq(d,imax)
-c 290.0671 subd. 1a follows IRC 32(c): a qualifying child under
-c imax must be younger than the taxpayer (or either spouse on a
-c joint return) when a parent age is supplied.
+      integer function mnwfcq(d,imax,law)
+c 290.0671 subd. 1a follows IRC 32(c). From 2009 the child must
+c also be younger than the taxpayer or either joint filer when
+c a parent age is supplied (IRC 152(c)(3)).
       implicit none
       double precision d(255),x(55),age,cap
-      integer imax,numlt
+      integer imax,numlt,law
       logical isexe,agevars,depvars,ispuf
       common/xcom/x
       common/comexe/isexe,agevars,depvars,ispuf
@@ -1202,7 +1203,7 @@ c joint return) when a parent age is supplied.
          if(d(2).eq.2) age=max(age,x(6))
       endif
       cap=dble(imax)
-      if(age.gt.0d0) cap=min(cap,age)
+      if(law.ge.2009.and.age.gt.0d0) cap=min(cap,age)
       mnwfcq=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
       end
 
@@ -1709,11 +1710,11 @@ c further from the law.
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
       if(law.ge.2023) then
-         num18=mnwfcq(d,18)
-         numo=mnolder(d)
+         num18=mnwfcq(d,18,law)
+         numo=mnolder(d,law)
          numkid=num18+numo
       else
-         numkid=mnwfcq(d,19)
+         numkid=mnwfcq(d,19,law)
       endif
       nkid=min(3,numkid)
       if(mst.eq.3.or.mst.eq.6) sep = 2
@@ -3186,8 +3187,8 @@ c Joint rates, deduction, exemption phase-out and M1MT only.
       sep = 1
 c 290.0671 subd. 1a: a qualifying child is one under 26 U.S.C.
 c 32(c). Without student or disability data, count ages under 19.
-      num18=mnwfcq(d,18)
-      numo=mnolder(d)
+      num18=mnwfcq(d,18,law)
+      numo=mnolder(d,law)
       numkid=num18+numo
       nkid=min(3,numkid)
       if(mst.eq.3.or.mst.eq.6) sep = 2

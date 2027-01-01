@@ -1,0 +1,1 @@
+For 1991–2025, options 88 and 30 now use whole-dollar federal income lines for the earned income credit. Cents near a table step could understate the credit as earnings rose or overstate it as the credit phased out. Rounding investment income can also restore eligibility. State credits based on the federal amount follow.

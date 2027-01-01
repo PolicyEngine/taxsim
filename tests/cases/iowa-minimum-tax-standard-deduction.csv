@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,proptax,idtl,opt1,opt1v
+# Iowa Code 422.5(2)(b): the minimum tax starts from taxable income and
+# takes back the deduction for taxes. Who takes the standard deduction
+# has none. 33421.29 - 4740 - 583.19 of federal tax = 28098.10.
+# 6.7% of (28098.10 - 26000) = 140.57, less credits of 262.03: -121.46,
+# a cent less on the unrounded amounts.
+1,2014,16,1,70,1,8,33421.29,4000,2,0,0
+# A surviving spouse, and a separate filer with 1500 of property tax.
+2,2016,16,5,65,1,8,33587,4815,2,0,0
+3,2012,16,6,70,0,0,30000,1500,2,0,0
+# 4741 exceeds the standard deduction of 4740: the return itemizes, and
+# the property tax comes back into the minimum tax.
+4,2014,16,1,70,1,8,33421.29,4741,2,0,0
+# A single filer's ordinary tax is higher than the minimum tax.
+5,2014,16,1,70,0,0,33421.29,1900,2,0,0
+# Row 1 with a compulsory federal itemized return.
+6,2014,16,1,70,1,8,33421.29,4000,2,51,2

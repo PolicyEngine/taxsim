@@ -1,0 +1,1 @@
+Iowa through 2017, with option 51 at 2: the minimum tax no longer adds property tax back when the Iowa return takes the standard deduction. People of 65 or older with a child, surviving spouses and separate filers a little above the low-income limit could pay a few hundred dollars too much.

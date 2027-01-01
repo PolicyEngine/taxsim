@@ -546,10 +546,9 @@ c Iowa AMT (Alternative Minimum Tax)
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf=d(51)+c(97)+d(81)
-c Reverse the worksheet cut only for Iowa itemizers.
-         if(xitded.gt.stded) addprf=addprf-cut
-         addprf = addprf+c(20)
+         addprf=d(81)
+c Only Iowa itemizers add back Schedule A items, less the cut.
+         if(xitded.gt.stded) addprf=addprf+d(51)+c(97)+c(20)-cut
          alminy = taxinc+addprf
          exclnt = alt1(mst)
          if(alminy.gt.alt2(mst)) then

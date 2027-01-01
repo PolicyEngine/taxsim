@@ -119,6 +119,12 @@ c it must not decide the election.
             taxitm=taxitm+careoff_la(d,citm,lawyr)
             taxstd=taxstd+careoff_la(d,cstd,lawyr)
          endif
+c Montana's rebate of 2021 tax came in 2023, after the returns were
+c filed. It can't decide the election either.
+         if(int(abs(d(6))).eq.27) then
+            taxitm=taxitm+stitm(14)
+            taxstd=taxstd+ststd(14)
+         endif
 c         write(*,100) (int(cstd(i)),i=1,200)
 c         write(*,100) (int(citm(i)),i=1,200)
 100      format(20(10i8/))
@@ -192,6 +198,9 @@ c The note names savings, so compare the cents that the report shows.
      &               -centshown(citm(1),citm(54))
               stmore=centshown(citm(74),citm(54))
      &              -centshown(cstd(74),cstd(54))
+c Without Montana's rebate, which doesn't count in the election.
+              if(int(abs(d(6))).eq.27)
+     &           stmore=stmore+stitm(14)-ststd(14)
               specitem=fedless.ge.1d0.and.stmore.gt.fedless
            endif
          else

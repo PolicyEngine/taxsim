@@ -2,8 +2,8 @@
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
-      logical in,idmustfile,near88,dep87,oldfed
-      logical idyears
+      logical in,idmustfile,near88,dep87,oldfed,fedstd
+      logical idyears,mustfile
       common/idworksheet/depearn,idyears
       common/idearly/earlyitems
       common/data51/d51
@@ -33,7 +33,8 @@ c guessed at gr,dstdadd,dstded
       dimension aif92(1992:2012),aif13(2013:2017),dstded(1987:last)             
       data suba/4489d0,4673d0,las*4811d0/
 c Standard deduction worksheet for Dependents
-      data dstdadd/35*350.d0,3*400.d0,las*450d0/                                  
+      data dstdadd/11*0d0,8*250d0,2*300d0,14*350d0,
+     &             3*400d0,las*450d0/
       data dstded   /4*500.d0,550.d0,3*600.d0,3*650.d0,3*700.d0,                
      &  3*750.d0,2*800.d0,3*850.d0,900.d0,3*950.d0,2*1000.d0,4*1050.d0,         
      &  3*1100.d0,1150.d0,1250d0,1317d0,1350d0/                                                              
@@ -169,6 +170,9 @@ c They differ only with option 79.
       iyr=int(d(101))
       near88=law.eq.1988.and.in(iyr,1987,1990)
       oldfed=in(law,1987,1988).and.iyr.lt.1987
+c Law87 saves the deduction before the federal election.
+      fedstd=(law.eq.1987.and.iyr.eq.law).or.
+     &       (in(law,1989,1992).and.in(iyr,1989,1992))
 c Before 1979 the federal exemption includes a claimed filer
 c and age. Neither counts under Idaho's 1987 law.
       dep87=law.eq.1987.and.iyr.le.1978.and.
@@ -283,6 +287,10 @@ c Use the earnings by Idaho's year before the basic deduction cap.
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
          stded=max(0d0,stded+extnd(75))
+      elseif(fedstd) then
+c Idaho Code 63-3022(l). The separate amount already includes
+c the married age allowance and half the joint basic amount.
+         stded=max(0d0,c(244)+extnd(75))
       elseif(in(law,1978,1992)) then
          stded=c(3)
          if(in(law,1982,1986)) stded=stded+c(23)                   
@@ -349,7 +357,20 @@ c (option 51 at 2). The filing chart keeps the amount.
       if(in(law,2011,2024).and.sep.eq.2.and.
      &   int(extnd(51)).eq.2) stded=0d0
 c nblage- number of age and blind exemptions                                    
-      if(nblage.ge.1.and.law.eq.1987.and..not.oldfed) then
+c IRC 63(c)(5). Limit the basic amount before adding age.
+      if(in(law,1993,2007).and.d(105).gt.0d0) then
+         earned=depearn
+c Another federal year can treat self-employment tax differently.
+         if(iyr.ne.law) earned=idearned(d,law)
+         if(int(extnd(88)).eq.1) then
+            earned=wdollar(earned,d)
+         else
+            earned=wcent(earned,d)
+         endif
+         stded=min(stded,max(dstded(law),earned+dstdadd(law)))
+      endif
+      if(nblage.ge.1.and.law.eq.1987.and..not.oldfed.and.
+     &   .not.fedstd) then
            if(mst.eq.1) then                                                    
               stded=3750.+750.*(nblage-1)                                       
            else if(mstd.eq.2.or.mstd.eq.5) then
@@ -370,18 +391,21 @@ c federal exemption rules differ.
            endif                                                                
            stded=stded+ageded(law,nmst)*nblage                                  
       endif                                                                     
-      if(dep87) then
+      if(dep87.or.(law.eq.1987.and.iyr.gt.1987.and.
+     &   d(105).gt.0d0)) then
 c IRC 63(c)(5), (f), (h). Limit the basic amount before age.
          basic=zbrack(1,1987)
          if(nblage.gt.0) basic=zbrack(1,1988)
 c Nonprop counts as earnings, as in
 c doc/fed-dependent-fellowship.md.
-         stded=min(basic,max(500d0,depearn))+750d0*nblage
-      elseif(d(105).gt.0.and.in(law,1987,2007).and.
+         stded=min(basic,max(500d0,idearned(d,law)))+750d0*nblage
+      elseif(d(105).gt.0.and.in(law,1987,1992).and.
      &       .not.(in(law,1988,1992).and.iyr.ne.law).and.
-     &       .not.(near88.or.oldfed)) then
-         stded = min(stded,max(dstded(law),c(37)+dstdadd(law)))                    
+     &       .not.(near88.or.oldfed.or.fedstd)) then
+         stded=min(stded,max(dstded(law),c(37)+350d0))
       endif                                                                     
+      if((fedstd.or.in(law,1993,2007)).and.sep.eq.2.and.
+     &   int(extnd(51)).eq.2) stded=0d0
 
 c Enhanced deduction for seniors probably a mistake
       if(.false.) then
@@ -506,10 +530,21 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       gy=hy-d(91)+taxable
       if(idyears.and..not.ispuf) gy=gy-.001d0
-      if(d(10).eq.0) then
+      mustfile=.false.
+      if(law.le.1996.or.d(10).eq.0d0) then
 c The filing chart doesn't count the gifts of 2021.
          if(.not.in(law,2011,2024)) chart=stded
-         if(idmustfile(d,c,law,chart,gy)) bfund=10d0
+         mustfile=idmustfile(d,c,law,chart,gy)
+      endif
+c 1977 ch. 104 suspended the fund tax for one year.
+      if(mustfile.and.law.ne.1977.and.d(10).eq.0d0) bfund=10d0
+c Idaho Code 63-3024A. Below the limit only personal relief
+c remains. The law's "over sixty-two (62)" stays the same from
+c 1977 to 1996, and Forms 40 from 1994 read it as 62 or older.
+      if(law.le.1996.and..not.mustfile.and.d(105).eq.0d0) then
+         nolder=count(d(205:204+int(d(7))).ge.62d0)
+         gcred=15d0*max(nolder,int(d(9)),int(d(10)))
+     &        +d(9)*merge(5d0,15d0,law.eq.1977)
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -781,19 +816,67 @@ c earnings are far over the basic deduction.
       logical function idmustfile(d,c,law,threshold,gy)
 c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
+      double precision idearned
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical isexe,agevars,depvars,ispuf,overcent
+      logical isexe,agevars,depvars,ispuf,overcent,in
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       mst=int(d(2))
       if(law.lt.1996) then
-c Retain the historical thresholds and strict comparison.
-         xlim=filing(mst,2300.,3400.,2300.,750.)
-         if(law.eq.1977) xlim=0d0
-         if(law.ge.1981) xlim=xlim+d(9)*1000d0
-         idmustfile=overcent(gy,xlim)
+c Idaho Code 63-3030(a)(1), 1977 ch. 85 and 1981 ch. 291.
+         mst=mstsurv(mst)
+         if(law.lt.1981) then
+            xlim=filing(mst,2350.,3400.,2350.,750.)
+            if(d(3).ne.2d0) xlim=xlim+750d0*d(9)
+            if(mst.eq.5) xlim=2650d0
+         else
+            xlim=filing(mst,3300.,5400.,3300.,1000.)
+            if(d(3).ne.2d0) xlim=xlim+1000d0*d(9)
+            if(mst.eq.5) xlim=4400d0
+         endif
+c Count positive receipts separately, including each spouse.
+         gross=max(0d0,d(85))+max(0d0,d(86))
+     &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
+     &        +sum(max(0d0,d(72:79)))+sum(max(0d0,d(211:215)))
+     &        +c(78)+c(79)
+c The federal year sets the dividend exclusion. In 1981
+c interest shares it, but a loss cannot offset dividends.
+         iyr=int(d(101))
+         divoff=merge(0d0,.001d0,ispuf)
+         if(iyr.ne.1981) gross=gross+max(0d0,d(14))
+         if(iyr.eq.1981) then
+            gross=gross+max(0d0,max(0d0,d(12)-divoff)
+     &           +max(0d0,d(14))-merge(400d0,200d0,mst.eq.2))
+         elseif(iyr.lt.1987) then
+            gross=gross+c(4)
+         else
+            gross=gross+max(0d0,d(12)-divoff)
+            if(c(79).gt.0d0)
+     &         gross=gross+cleanfagi(d,c)-c(2)+agimill(iyr)
+         endif
+         idmustfile=wcent(gross,d).ge.xlim
+c The higher limit leaves out a claimed filer under federal
+c section 6012(a)(1)(C), who files from 1000. Federal law names
+c other income of 1000 through 1986, and in 1987-88 income over
+c the deduction, which includes 750 for age or blindness.
+c Idaho 1989 ch. 181 writes the 1000 of other income itself.
+         if(law.ge.1981.and.d(105).gt.0d0) then
+            earned=max(0d0,d(85))+max(0d0,d(86))+max(0d0,d(21))
+     &           +max(0d0,d(17)-d(216))+max(0d0,d(216))
+     &           +sum(max(0d0,d(211:212)))+sum(max(0d0,d(214:215)))
+            if(in(law,1987,1988)) then
+               chart=zbrack(1,merge(1988,law,d(9)+d(10).gt.0d0))
+               chart=min(chart,max(500d0,idearned(d,law)))
+     &            +750d0*(d(9)+d(10))
+               if(wcent(gross,d).ge.1000d0.and.
+     &            wcent(gross,d).gt.wcent(chart,d)) idmustfile=.true.
+            elseif(wcent(gross-earned,d).ge.1000d0) then
+               idmustfile=.true.
+            endif
+         endif
          return
       endif
       if(d(105).gt.0d0) then

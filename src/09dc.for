@@ -568,6 +568,8 @@ c  Credit for Keep Child Care Affordable
          else
             chcrkca=0d0
          endif
+c DC Code 47-1806.15(c)(1) requires a federal dependent.
+         if(d(105).gt.0d0.and.d(101).ge.2005d0) chcrkca=0d0
          chcr=min(taxbc,chcr)+chcrkca
       endif
                         
@@ -1207,6 +1209,7 @@ c  Credit for child care expenses and Keep Child Care Affordable
       else
          chcrkca=0d0
       endif
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) chcrkca=0d0
       chcr=min(taxbc,chcrreg)+chcrkca
 
       call dcschedh(d,c,law,hy,pcred)

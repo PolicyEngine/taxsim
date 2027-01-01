@@ -44,6 +44,8 @@ c claimant's age a dependent of 19 or older could be a parent.
       else
          nkid = int(d(8)-d(209))
       endif
+c IRC 152(b)(1): a dependent cannot claim dependents.
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nkid=0
 c AGI                                                                           
 c no capital losses allowed                                                     
 c PA allows a full pension income exclusion                                     

@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,pwages,dividends,intrec,stcg,ltcg,proptax,idtl,opt1,opt1v,opt2,opt2v
+# AMTI = 20393 + 3178 + 1366 - 1651 + 82750 = 106036. Tentative tax = 15207.2000.
+# Default trial costs 15731 + 3190.88 = 18921.8800. It drops the property tax.
+9143,1984,16,1,72,20393,3178,1366,-1651,82750,3000,2,88,1,0,0
+# Forced itemization costs 15207.20 + 3721.97 = 18929.1700 including 70% of 959.26 AMT in Iowa.
+9144,1984,16,1,72,20393,3178,1366,-1651,82750,3000,2,88,1,51,2

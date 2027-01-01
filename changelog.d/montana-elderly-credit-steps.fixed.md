@@ -1,0 +1,1 @@
+Montana 2024–2025 now rounds household income to whole dollars when choosing the credit percentage for homeowners and renters aged 62 or older. Income ending in 50 to 99 cents just above $37,500, $40,000 or $42,500 could give them up to $115 too much credit without option 88. In projected years, rounding at the adjusted thresholds can raise or lower the credit.

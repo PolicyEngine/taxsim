@@ -2382,26 +2382,16 @@ c deduction on every pass.
      &               almtax=rndup(tie)
                endif
             else if(in(law,1980,1981).and.ifed.eq.law.and.
-     &              c(7).gt.0d0.and.c(52).eq.c(28).and.
+     &              (c(7).gt.0d0.or.c(35).gt.0d0).and.
      &              c(58).eq.0d0) then
-c 290.01 subd. 20(a)(16): restore a sixth of the federal
-c deduction to regular income. Use schedule tax without credits.
-               gain=c(7)/.6d0
-               taxable=max(0d0,c(2)+.1d0*gain-c(80)-c(83))
-               nf=int(filing(int(d(2)),1.,2.,3.,2.))
-               call tax79(taxable,sep,nf,rate79,regular)
-c Form 6251 already includes the gain. Raise the 60% floor
-c on adjusted itemized deductions by the change in income.
-               altbase=c(69)
-               if(c(35).gt.0d0) altbase=altbase-min(c(35),
-     &            .6d0*min(.1d0*gain,max(0d0,c(168)+.1d0*gain)))
-               tentative=amt79(altbase,sep,law)
-               if(law.eq.1981) then
-                  regular=.9875d0*regular
-                  tentative=min(tentative,amt79(altbase-gain,sep,law)
-     &                     +.2d0*max(0d0,min(gain,altbase)))
-               endif
-               almtax=.4d0*max(0d0,tentative-regular)
+c 290.091(a): half of the net capital gain is the preference, in
+c place of the federal 60 percent deduction. Nothing else changes.
+c The 1981 text names the code of 1980, so the rate cut and the
+c gain ceiling of August 1981 stay out.
+               altbase=c(69)-.1d0*c(7)/.6d0
+               regular=c(28)
+               if(law.eq.1981) regular=regular/.9875d0
+               almtax=.4d0*max(0d0,amt79(altbase,sep,ifed)-regular)
 c Keep earlier forms unchanged. Minnesota 1977 beside Form 6251
 c takes its share of the whole minimum tax.
             else if(law.eq.1977.or.(law.eq.1982.and.
@@ -2433,9 +2423,14 @@ c A preference item can't be negative.
             if(law.ge.1987) altbase=altbase-d(22)
             altbase=altbase+d(81)+d(116)
          endif
-c 290.091 limits all 1985-86 interest to net investment income.
+c 290.091 subd. 2 limits all 1985-86 interest to the qualified net
+c investment income of former section 55(e)(5), which counts net
+c capital gains and dividends before the exclusion.
          if(law.le.1986.and.c(26).gt.0d0) then
-            allowed=pre87income(d,c(4),d(14),law)
+            divs=d(176)+d(177)
+            if(divs.le.0d0) divs=d(12)
+            allowed=max(0d0,d(14)+max(0d0,divs)+portprop(d,law)
+     &                 +max(0d0,d(68)+d(70)+d(18)))
             altbase=altbase-min(c(31),allowed)
          endif
 c Treat deductible public charity gifts as qualifying from 1990.

@@ -425,7 +425,7 @@ c non-itemizer charitable contribution
 c Federal Schedule A caps property plus income or sales tax.
 c Replace that line with Arkansas property taxes before taking
 c out federal gifts.
-      if(in(law,1979,2017).and.in(int(d(101)),2018,2025))
+      if(in(law,1977,2017).and.in(int(d(101)),2018,2025))
      &   xitded=max(0d0,c(30)-c(215)+d(51)+d(54))
 c Keep the old nonitemizer adjustment outside the replacement.
       if(.not.early.and.d(254).eq.1d0.and.
@@ -914,8 +914,7 @@ c 4% of social security tax, not 2%, with gross income within
 c $11,400 or $16,200, the couple's together. Gross income leaves out
 c Social Security, unemployment pay and the exempt part of a pension
 c (2002 booklet, sections 8 and J).
-           gross=agi+back
-           if(c(6).gt.0) gross=gross+max(0d0,d(68)+d(70)-capgn)
+           gross=arinc-penexc
            top=16200d0
            if(mst.eq.1) top=11400d0
            work=cap
@@ -933,10 +932,10 @@ c Whole cents, so the last cent of a row has the same slope.
       rawagi=agi
       regtax=statax
       statax=1d20
-c Act 328 of 1997, sec. 3, picks the row of 2003-06 by gross income
-c (arinc). Only the booklets of those years pick it by AGI.
+c Act 328 of 1997, sec. 3, picks the row by gross income.
+c Losses still reduce the regular tax above.
       rowinc=agi-armill(d)
-      if(in(law,2003,2006)) rowinc=arinc
+      if(in(law,1998,2006).and..not.older) rowinc=arinc
       agi=wcent(rowinc,d)
 c Test the last row on the same whole dollar as the printed
 c table. Keep the smooth approximations inside the later tables.
@@ -1615,10 +1614,10 @@ c table (Ark. Code 26-51-301(g), new in Act 195 of 2007). For
 c 2003-06 only the booklets have that rule. By Act 328 the end of
 c the table is tested on gross income, in the rows above.
       if(in(law,2007,2020).and..not.older) then
-         total=rawagi+d(91)+d(26)+d(124)+d(62)+c(14)
-         if(.not.in(law,2018,2019)) total=total+d(82)
-         if(c(6).gt.0) total=total+max(0d0,d(68)+d(70)-capgn)
-         rawtot=total-armill(d)
+c Start before losses, then add exempt benefits. Keep AGI for
+c the row and leave transfers to aidends.
+         rawtot=arinc+d(91)
+         if(.not.in(law,2018,2019)) rawtot=rawtot+d(82)
          total=wcent(rawtot,d)
 c Keep cents for the separate transfer test.
          endinc=total

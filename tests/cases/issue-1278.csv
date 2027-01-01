@@ -12,7 +12,9 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,ltcg,otheritem,mortgage,charcash
 # 4-5: 4% of 70000, no net investment income.
 # 6: 15438.29 + .428 * 5121.03 = 17630.09.
 # 7: standard wins, 9568.95 + .44 * (5027 - .2 * 10827.97).
-# 9: 5916.60 + .4 * (44648.01 - 38419.58) = 8407.97.
+# 9: half the gain is the preference (290.091). Federal minimum tax on
+# 225229.19 - 30000 is 35807.30. 6131.11 + .4 * (35807.30 - 16708.05)
+# = 13770.81.
 # 10: 292.75 + .06 * (90000 - 60000 - 10000) = 1492.75.
 # 12: 55000 is below 60% of 100000 without state tax.
 # 1988.12 + .06 * (100000 - 10000) = 7388.12.

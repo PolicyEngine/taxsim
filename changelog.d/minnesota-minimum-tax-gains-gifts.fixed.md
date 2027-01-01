@@ -1,1 +1,1 @@
-Minnesota understated tax on some long-term gains in 1980 and 1981 and omitted the 1983 surtax on minimum tax. It also skipped minimum tax in 1993 and on some returns with interest in 1985–86 or gifts in 1985–88 and 1990–98.
+Minnesota understated minimum tax on some returns with long-term gains or large deductions in 1980 and 1981 and omitted the 1983 surtax on minimum tax. It also skipped minimum tax in 1993 and on some returns with interest in 1985–86 or gifts in 1985–88 and 1990–98.

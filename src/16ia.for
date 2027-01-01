@@ -468,6 +468,15 @@ c higher earner's rate, with the primary filer first on ties.
             rt=rts
          endif
       endif
+c IA 41-145 line 1 and the low-income test use the same income.
+c Count pensions before exclusion and replace federal taxable
+c benefits with the reportable share before Iowa's phase-out.
+      if(in(law,2005,2017)) then
+         exinc=c(2)-c(79)-d(22)-agimill(int(d(101)))
+         if(law.eq.2009) exinc=exinc+d(82)-c(78)
+         if(d(91).gt.0d0) exinc=exinc+
+     &      .5d0*min(d(91),max(0d0,exinc+.5d0*d(91)-pha))
+      endif
 c Iowa Alternate Tax may reduce tax liability
       exempt=.false.
       taxcap=1d20
@@ -483,17 +492,21 @@ c Iowa Alternate Tax may reduce tax liability
 c Reportable Social Security. From 2018 follow the step 4 worksheet
 c of the IA 1040 instructions. It adds half of all benefits before it
 c takes off the threshold. Leave out the .001 dividend.
-           bump=0d0
-           if(law.ge.2018) bump=agimill(int(d(101)))
-           repssb = 0.d0
-           if(d(91).gt.0.d0) then
-              xinc = c(2) - c(79)
-              thd = 25.d3
-              if(mst.eq.2) thd = 32.d3
-              if(law.ge.2018) xinc=xinc-bump+.5d0*d(91)
-              repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
+           if(in(law,2005,2017)) then
+              subat=exinc-subtr
+           else
+              bump=0d0
+              if(law.ge.2018) bump=agimill(int(d(101)))
+              repssb = 0.d0
+              if(d(91).gt.0.d0) then
+                 xinc = c(2) - c(79)
+                 thd = 25.d3
+                 if(mst.eq.2) thd = 32.d3
+                 if(law.ge.2018) xinc=xinc-bump+.5d0*d(91)
+                 repssb = 0.5d0 * min(d(91),max(0.d0,xinc-thd))
+              endif
+              subat=agi+penexc+repssb-subtr
            endif
-           subat=agi+penexc+repssb-subtr
            altax = max(0.0d0,subat*exyr(law))
 c Iowa Code 422.5(3) and (3B): no tax at all up to this income, so
 c no minimum tax. Above it the tax can't take more than the income
@@ -516,12 +529,6 @@ c from another return. From 2018 use the later worksheets.
       lowtest=in(law,2005,2017).and.d(105).eq.0d0.and.
      &   (mst.eq.1.or.mst.eq.2.or.mst.eq.4.or.mst.eq.5)
       if(lowtest) then
-c Count pensions before exclusion and replace federal taxable
-c benefits with the reportable share before Iowa's phase-out.
-         exinc=c(2)-c(79)-d(22)-agimill(int(d(101)))
-         if(law.eq.2009) exinc=exinc+d(82)-c(78)
-         if(d(91).gt.0d0) exinc=exinc+
-     &      .5d0*min(d(91),max(0d0,exinc+.5d0*d(91)-pha))
          if(mst.eq.1) then
             threshold=exy(law,1)
             if(d(205).ge.65d0.and.law.ge.2007) then
@@ -546,10 +553,9 @@ c Iowa AMT (Alternative Minimum Tax)
 c        for years 1985+ AMT is calculated using Iowa Form 6251
 c        rat(law) is only a guess for 1986-1995 because of the absence
 c        of Form 6251 for these years
-         addprf=d(51)+c(97)+d(81)
-c Reverse the worksheet cut only for Iowa itemizers.
-         if(xitded.gt.stded) addprf=addprf-cut
-         addprf = addprf+c(20)
+         addprf=d(81)
+c Only Iowa itemizers add back Schedule A items, less the cut.
+         if(xitded.gt.stded) addprf=addprf+d(51)+c(97)+c(20)-cut
          alminy = taxinc+addprf
          exclnt = alt1(mst)
          if(alminy.gt.alt2(mst)) then

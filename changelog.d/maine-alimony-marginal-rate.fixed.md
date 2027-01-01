@@ -1,0 +1,1 @@
+Maine 2014–2020: TAXSIM overstated the tax savings from paying more deductible alimony for filers whose property tax fairness credit falls as income rises. The marginal rate now keeps that credit unchanged.

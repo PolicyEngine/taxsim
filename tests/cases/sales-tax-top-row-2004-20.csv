@@ -1,0 +1,29 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,mortgage,idtl,opt1,opt1v,opt2,opt2v
+# The IRS's optional sales tax tables end with a row for $200,000 or more
+# (to 2013) or $300,000 or more. The estimate stops growing at the income
+# where TAXSIM's curves reach that row on average. Tennessee, couple with
+# four children. From 2018, where no limit cuts itemized deductions, the
+# estimate is v17 less the mortgage interest: 3365.36 in rows 8 and 9.
+1,2004,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+2,2004,43,2,40,40,4,8,8,8,8,2000000,40000,2,0,0,0,0
+3,2009,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+4,2013,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+5,2014,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+6,2015,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+7,2017,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+8,2018,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+9,2018,43,2,40,40,4,8,8,8,8,2000000,40000,2,0,0,0,0
+10,2019,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+11,2020,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+# Below the stop nothing changes; 2021 had its stop already.
+12,2018,43,2,40,40,4,8,8,8,8,330000,40000,2,0,0,0,0
+13,2013,43,2,40,40,4,8,8,8,8,300000,40000,2,0,0,0,0
+14,2021,43,2,40,40,4,8,8,8,8,1000000,40000,2,0,0,0,0
+# Texas and Florida.
+15,2016,44,1,40,0,0,0,0,0,0,900000,30000,2,0,0,0,0
+16,2010,10,1,40,0,0,0,0,0,0,900000,30000,2,0,0,0,0
+# A state without a sales tax.
+17,2018,8,1,40,0,0,0,0,0,0,900000,30000,2,0,0,0,0
+# Arizona 2023 beside federal 2019. The rebate looks back to 2020, whose
+# stop is lower: 2135.81 of sales tax, not 2310.88, leaves tax to rebate.
+18,2019,3,2,40,40,1,8,0,0,0,350000,343950,2,51,2,79,4

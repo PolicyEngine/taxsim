@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl
+# PIT-1 line 10 and IRC 63(f). At 65 the separate amount is
+# 12550 + 1350 = 13900. Federal deductions are 10800 + 5000.
+# The income tax share of the cap exceeds 15800 - 13900 = 1900,
+# so add back 1900. Tax = 384 + .049 * (46100 - 12000) = 2054.9000.
+1,2021,32,6,65,60000,10800,3000,2
+# Single: 12550 + 1700 = 14250. The excess is 10800 + 3000
+# + 1962.25 - 14250 = 1512.25, less than the income tax.
+# Tax = 504.50 + .049 * (45750 - 16000) = 1962.2500.
+2,2021,32,1,65,60000,10800,3000,2

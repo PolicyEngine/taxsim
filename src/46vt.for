@@ -320,17 +320,17 @@ c Social Security Exemption Worksheet
                phb = ssbx(1,law)                                                       
             endif
 c The worksheet rounds the exempt share from whole-dollar AGI.
-            ssagi=cleanfagi(d,c)
-            ratio=twn((phb-ssagi)/1d4,0d0,1d0)
             if(int(extnd(88)).eq.1) then
-               ssleft=phb-wdollar(ssagi,d)
+               ssagi=vtline1(d,c)
+               ssleft=phb-ssagi
                ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
-            endif
-            ssbded=ratio*c(79)
 c IN-112 subtracts the whole-dollar exemption from whole AGI.
-            if(int(extnd(88)).eq.1.and.ratio.gt.0d0) then
-               agi=wdollar(ssagi,d)
-               ssbded=wdollar(ssbded,d)
+               if(ratio.gt.0d0) agi=ssagi
+               ssbded=wdollar(ratio*wdollar(c(79),d),d)
+            else
+               ssagi=cleanfagi(d,c)
+               ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+               ssbded=ratio*c(79)
             endif
          endif                
          cgded=min(vtgain,5000d0,vtcap)
@@ -807,17 +807,17 @@ c Social Security Exemption Worksheet
             phb = sse(1,law)                                                       
          endif
 c The worksheet rounds the exempt share from whole-dollar AGI.
-         ssagi=cleanfagi(d,c)
-         ratio=twn((phb-ssagi)/1d4,0d0,1d0)
          if(int(extnd(88)).eq.1) then
-            ssleft=phb-wdollar(ssagi,d)
+            ssagi=vtline1(d,c)
+            ssleft=phb-ssagi
             ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
-         endif
-         ssbded=ratio*c(79)
 c IN-112 subtracts the whole-dollar exemption from whole AGI.
-         if(int(extnd(88)).eq.1.and.ratio.gt.0d0) then
-            agi=wdollar(ssagi,d)
-            ssbded=wdollar(ssbded,d)
+            if(ratio.gt.0d0) agi=ssagi
+            ssbded=wdollar(ratio*wdollar(c(79),d),d)
+         else
+            ssagi=cleanfagi(d,c)
+            ratio=twn((phb-ssagi)/1d4,0d0,1d0)
+            ssbded=ratio*c(79)
          endif
       endif                                                                    
       agi = agi - d(22) - cgded - ssbded

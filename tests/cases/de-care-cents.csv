@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,depx,age1,gssi,childcare,idtl
+# Both columns have $11,750 taxable and owe .048 x 11750 - 219
+# = $345. Assign the child to the older spouse, leaving $15 and
+# $235. Equal incomes let the second use $50 for care. Subtract
+# 20% of federal EITC ($848.67 displayed) for $30.27 in all.
+1,2021,8,2,60,59,15000,15000,1,7,44000,200,2

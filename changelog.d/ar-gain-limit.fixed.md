@@ -1,0 +1,1 @@
+Arkansas: only long-term gains above $10 million are free of tax, and only from 2014. TAXSIM also left out short-term gains above that limit in 2014 to 2020, and applied the limit to 1999 to 2013, before it existed. Both made the tax of people with very large gains too low.

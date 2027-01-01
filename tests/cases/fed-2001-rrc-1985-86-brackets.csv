@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,pui,ltcg,proptax,childcare,stcg,gssi,nonprop,rentpaid,mtr,opt1,opt1v,idtl
 # Issue #458. Line 42 includes $3,308.75 AMT in row 1. Line 47 takes $300 in rows 1 and 2.
-# 3. No dependent credit. As in #458, omit the separate line 40 dependent worksheet.
+# 3. Line 40 takes one third off $517.50, leaving $345. No line 47 credit.
 1,2001,0,1,40,0,0,0,80000,0,0,0,0,0,35000,0,0,0,0,0,0,0,0,2
 2,2001,0,1,40,0,0,0,80000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2
 3,2001,0,8,20,0,0,0,8000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2

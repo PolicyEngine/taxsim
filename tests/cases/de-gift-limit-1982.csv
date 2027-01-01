@@ -1,0 +1,5 @@
+taxsimid,year,state,mstat,page,pwages,charcash,opt1,opt1v,idtl
+# Gifts of 5500 and 8000 count with 5000 federally and 2000 in Delaware:
+# 220 + 7.2% x (7100 - 6000) = 299.20.
+1,1983,8,1,40,10000,5500,51,1,2
+2,1983,8,1,40,10000,8000,51,1,2

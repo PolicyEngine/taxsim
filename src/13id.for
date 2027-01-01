@@ -193,8 +193,10 @@ c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
 c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c Idaho Code 63-3022D (1977 Ch. 83). Apply the state year's
-c dollar limits to Form 2441 earnings, even under option 79.
-      if(sep.eq.1) then
+c dollar limits to Form 2441 earnings, even under option 79. IRC 21
+c needs a dependent, and a claimed filer has none.
+      if(sep.eq.1.and..not.(d(105).gt.0d0.and.d(101).ge.2005d0))
+     &   then
          cap=2000d0
          if(law.ge.1982) cap=2400d0
          if(law.ge.2003) cap=3000d0
@@ -446,6 +448,7 @@ c column already reflects that year. With ages, use state law.
          if(law.eq.2021.and.agevars) nkid=numlt(18,d)
          ctc=205d0*nkid
       endif                                                                     
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -494,6 +497,7 @@ c the two required returns. Approximate the earlier Form 40
 c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) people=filers
       rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
      &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
      &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)
@@ -593,7 +597,9 @@ c state tax refunds,alt energy costs
       agi = agi-d(22)-d(38)  
 c Form 39R Part B uses Form 2441 earnings with Idaho's own
 c $12,000 expense limit from 2023 (Idaho Code 63-3022D).
-      if(sep.eq.1.and.nfedcare(d).gt.0) agi=agi-min(c(254),12000d0)
+      if(sep.eq.1.and.nfedcare(d).gt.0.and.
+     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0))
+     &   agi=agi-min(c(254),12000d0)
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       
@@ -662,6 +668,7 @@ c Married filing jointly and Head of households have the same tax rate schedule
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
       ctc = 205.d0*numlt(17,d)       
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       

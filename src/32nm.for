@@ -544,6 +544,8 @@ c The federal worksheet caps the basic amount before adding age.
                fsded = 25100.d0 + nold * 1350.d0
             else if(m.eq.4) then
                fsded = 18800.d0 + nold * 1700.d0
+            else if(sep.eq.2) then
+               fsded = 12550.d0 + nold * 1350.d0
             else
                fsded = 12550.d0 + nold * 1700.d0
             endif

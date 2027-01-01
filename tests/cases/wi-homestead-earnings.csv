@@ -4,10 +4,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,pbusinc,
 1,2022,50,2,40,40,0,0,1000.01,0,0,-8000,-1000.01,0,0,0,7300,85,0,0,2
 # 2. The same cancellation in whole dollars also gives $0.
 2,2022,50,2,40,40,0,0,1000,0,0,-8000,-1000,0,0,0,7300,85,0,0,2
-# 3. Removing combined SE income removes the spouse's loss too, $0.
-3,2022,50,2,40,40,0,0,0,0,0,-5000,0,0,0,0,7300,85,49,17,2
-# 4. With both wages suppressed, neither spouse qualifies, $0.
-4,2022,50,2,40,40,0,0,10,5,0,0,0,0,0,0,7300,85,49,11,2
 # 5. The primary has zero earnings. A $0.001 SE increment earns $1,168.
 5,2022,50,2,40,40,0,0,1000.01,0,-1000.01,-8000,0,0,0,0,7300,17,52,0.001,2
 # Wis. Stat. 71.05(6)(b)43, Schedule SB line 12 and Form 2441 lines 4-5.

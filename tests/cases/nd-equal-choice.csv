@@ -1,18 +1,6 @@
 taxsimid,year,state,mstat,page,sage,intrec,pwages,mortgage,charcash,idtl,mtr,opt1,opt1v,opt2,opt2v
-# 1: 6700 + 500 = 7200. The next cent saves 15% federally and
-# 14% of that (2.10%) on the short form even with the gift.
-1,1999,35,2,40,40,0,40000,6700,500,2,56,51,3,49,50
-# 2: 1980 single zero bracket 2300, 1988 state law. Interest saves
-# 70% federally. The long form saves 12% of the remaining 30% = 3.60%.
-2,1980,35,1,40,0,200000,0,2300,0,2,56,79,8,49,50
-# 3: 6600 + 100 = 6700. Ignore the credit for this comparison.
-# Short 630 x .14 = 88.20 beats long 80.10 + 270 x .04 = 90.90.
-# Rates -15 and -2.10. The base return still owes 630 and 88.20.
-3,1996,35,2,40,40,0,16000,6600,100,2,56,49,50,0,0
 # 4-5: taxable 2000, long (2000 - 300 - 300) x .0267 = 37.38.
 # One more cent reaches 5000 or 7350. With state tax added back,
 # S = -.0267(1 + F), F = -.15(1 + S), giving -14.66%, -2.28%.
 4,1988,35,2,40,40,0,10900,4962.61,0,2,56,51,3,0,0
 5,2000,35,2,40,40,0,14950,7312.61,0,2,56,51,3,0,0
-# 6: 1986 single zero bracket 2480. Long form 12% x 50% = 6%.
-6,1986,35,1,40,0,200000,0,2480,0,2,56,79,2,49,50

@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,proptax,rentpaid,opt1,opt1v,idtl
+# One filer, no dependents. $5,250 - $1,500 = $3,750 pays $56.
+# Both $600 tax and 15% of $4,000 rent cover it. Add $25 excise.
+1,2022,3,6,66,0,0,5250,-1500,600,0,88,1,2
+2,2021,3,6,66,0,0,5250,-1500,0,4000,88,1,2
+# With a dependent the $3,701-$3,850 band pays $301.
+3,2023,3,6,66,1,12,5250,-1500,600,0,88,1,2
+# In 1977 at $2,000, interpolate halfway from $205 to $195.
+4,1977,3,6,66,0,0,2000,0,600,0,0,0,2
+# At $3,750.99 or $5,500.99 another cent removes $56 (rate
+# capped at 999). Rounded to whole dollars the credit is already $0.
+5,2024,3,6,66,0,0,3750.99,0,600,0,0,0,2
+6,2025,3,2,66,0,0,5500.99,0,600,0,0,0,2
+7,2025,3,6,66,0,0,3750.99,0,600,0,88,1,2
+8,2024,3,2,66,0,0,5500.99,0,600,0,88,1,2

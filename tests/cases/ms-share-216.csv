@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,opt1,opt1v,opt2,opt2v
+# Form 80-100 keeps each loss with its owner. Columns of 48000 and
+# -4000 favor joint tax (44000 - 12000 - 4600 - 10000) * .044 = 765.6000.
+2,2025,25,2,45,45,50000,10000,-2000,-14000,0,0,0,0
+# Reverse the losses. Columns of 36000 and 8000 leave 9400 above
+# the first zero bracket after allowances. 9400 * .044 = 413.6000.
+4,2025,25,2,45,45,50000,10000,-14000,-2000,0,0,88,1

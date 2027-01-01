@@ -1077,7 +1077,9 @@ c Child and Dependent Care Credit
 c AR2441 lines 7-8 use federal AGI and the pre-2021 rate table.
          careagi=cleanfagi(d,c)
          if(form) then
-            chr=cdccrate(2020,wdollar(careagi,d),0d0)
+c Form 1040 line 11 adds lines that are in whole dollars.
+            careagi=vtline1(d,c,ssline)
+            chr=cdccrate(2020,careagi,0d0)
          else
             steps=max(0d0,(careagi-15000d0)/2000d0)
             chr=.01d0*max(20d0,35d0-steps)
@@ -1094,6 +1096,7 @@ c c(205:206) are each spouse's earnings.
          if(d(7).eq.2) earnmin=min(earnmin,max(0d0,d(86))+
      &      .9235d0*max(0d0,d(216)+d(214)+d(215)))
          child=min(d(64),chrmax,earnmin)
+         if(form) child=min(wdollar(d(64),d),chrmax,wdollar(earnmin,d))
          carebase=child*chr
       else
          carebase=c(197)

@@ -714,11 +714,18 @@ c federal year beside a projected one reaches or passes it.
 c Form 40: a separate filer whose spouse itemizes must itemize too.
       if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
  
-c Enhanced deduction for seniors
-      if(in(law,2025,2028)) then 
-         age65ded=c(221)
-      else
-         age65ded=0
+c IRC 151(d)(5)(C), Schedule 1-A. Option 79 shifts the law
+c year but not ages. The phaseout and deduction are unindexed.
+      iyear=int(d(101))+int(extnd(79))
+      age65ded=0d0
+      if(int(extnd(79)).eq.0) then
+         if(in(law,2025,2028)) age65ded=c(221)
+      elseif(in(iyear,2025,2028).and.sep.eq.1.and.d(9).gt.0) then
+         flate=stflate(d)
+         agi65=wcent(cleanfagi(d,c),d)*flate
+         start=merge(150000d0,75000d0,mst.eq.2)
+         excess=twn(agi65-start,0d0,100000d0)
+         age65ded=(6000d0-.06d0*excess)*d(9)/flate
       endif
       deduc=max(xitded,stded)
 

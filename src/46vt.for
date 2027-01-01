@@ -951,7 +951,7 @@ c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
       steps=max(0d0,c(2)-125000d0)/1000d0
 c The credit is gone after 50 steps.
       if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,
-     &   max(0d0,wdollar(cleanfagi(d,c),d)-125000d0)/1000d0)))
+     &   max(0d0,vtline1(d,c)-125000d0)/1000d0)))
       vtctc=max(0d0,1000d0-20d0*steps)
       end
 

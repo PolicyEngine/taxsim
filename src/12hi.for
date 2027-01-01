@@ -824,12 +824,31 @@ c Round only for comparison. The tax can enter its own deduction.
       double precision function hidepstd(d,c,full,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-c HRS 235-2.4(a)(3), N-11 standard deduction worksheet. Count wages and
-c signed business income less half SE tax from 1990. Before 2021 c(37)
-c includes nonprop, which can be a deductible IRA contribution.
-      semp=d(17)+d(211)+d(214)+d(212)+d(215)
-      earned=d(11)+semp
-      if(law.ge.1990) earned=earned-.5d0*c(175)
+      logical idyears,in,worksheet
+      common/idworksheet/depearn,idyears
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+c HRS 235-2.4(a), Act 13 (1989). The federal worksheet counts
+c taxable fellowships and uses the federal year for SE tax.
+c Keep half the SE tax during the payroll tax holiday.
+      worksheet=in(law,1989,2017)
+      if(in(int(d(101)),2011,2012).and.c(175).gt.0d0)
+     &   worksheet=.false.
+      if(worksheet) then
+         earned=depearn
+      else
+         semp=d(17)+d(211)+d(214)+d(212)+d(215)
+         earned=d(11)+semp
+         if(law.ge.1990) earned=earned-.5d0*c(175)
+         if(law.ge.2018) earned=earned+max(0d0,d(21))
+      endif
+      if(worksheet.or.(law.ge.2018.and.d(21).gt.0d0)) then
+         if(int(extnd(88)).eq.1) then
+            earned=wdollar(earned,d)
+         else
+            earned=wcent(earned,d)
+         endif
+      endif
       hidepstd=min(full,max(500d0,earned))
       return
       end

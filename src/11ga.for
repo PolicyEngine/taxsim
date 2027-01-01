@@ -278,6 +278,7 @@ c IT-511 retirement income exclusion worksheet, lines 1-14.
       logical unsure,before
       common/gaown/iowner,unsure,before(0:1)
       common/mtrstep/fdiff,mtr
+      common/oneage/lone
       dimension d(255),c(255)
 c Statax projects d(17), wages and federal results to state law
 c dollars. Use the same dollars for the business and spouse shares.
@@ -399,14 +400,23 @@ c S corporation income (worksheet line 2 instead of Schedule E).
                if(iowner.eq.1) part=.5d0
                if(iowner.eq.3) part=0d0
             endif
-            pool=shared+d(20)+d(72)+other-scorp
+            pool=shared+other-scorp
+            ownt=part*pool
+            owns=(1d0-part)*pool
+c A pension stays with the only spouse whose age is given.
+            if(d(2).ne.2.or.lone.eq.0) then
+               pent=part*(d(20)+d(72))
+               pens=(1d0-part)*(d(20)+d(72))
+            endif
+            ownt=ownt+pent
+            owns=owns+pens
             if(d(205).ge.62) then
                x5t=max(0d0,min(earnedt+part*scorp,rtmxern))
-               x14t=max(0d0,part*pool)
+               x14t=max(0d0,ownt)
             endif
             if(d(2).eq.2.and.d(206).ge.62) then
                x5s=max(0d0,min(earneds+(1d0-part)*scorp,rtmxern))
-               x14s=max(0d0,(1d0-part)*pool)
+               x14s=max(0d0,owns)
             endif
             return
          endif

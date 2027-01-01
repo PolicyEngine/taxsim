@@ -78,8 +78,8 @@ c try compulsory itemize
          stitm=st
          taxitm=citm(1)+citm(74)
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
-         if(int(abs(d(6))).eq.41.and.(in(lawst,2009,2019).or.
-     &      lawst.ge.2022).and.int(extnd(88)).gt.0)
+         if(int(abs(d(6))).eq.41.and.lawst.ge.2009
+     &      .and.int(extnd(88)).gt.0)
      &      taxitm=taxitm+scgap
 c No state tax agrees with its own deduction there (tcalc2), so the
 c standard deduction holds.
@@ -203,6 +203,10 @@ c Without Montana's rebate, which doesn't count in the election.
          else
            c=citm
            st=stitm
+c Option 30 reports the available standard deduction in v13
+c even when automatic itemization wins the comparison.
+           if(lawyr.eq.2020.and.int(extnd(30)).ge.1)
+     &        c(3)=cstd(3)
          endif
       endif
 
@@ -415,6 +419,11 @@ c Mississippi Form 80-108 uses Schedule A as a worksheet.
       case(27)
 c Montana 15-30-2131 allows independent state itemized deductions.
          items=in(lawst,2008,2009).or.in(lawst,2018,2023)
+c MCA 15-30-121 and 122. Keep gifts and the other expenses
+c together when comparing the federal standard deduction.
+         if(in(lawyr,1977,1986).and.
+     &      in(lawyr+int(extnd(79)),1977,1986).and.
+     &      (any(d(58:60).gt.0d0).or.in(mtr,58,60))) items=.true.
 c The first trial already keeps pre-1987 zero bracket expenses, and
 c federal tax, which is Montana's own itemized deduction.
          independent=lawst.le.2017.and.(lawyr.ge.1987.or.

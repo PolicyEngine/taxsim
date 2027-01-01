@@ -17,27 +17,28 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,intrec,stcg,nonprop,m
 6,2025,11,2,62,61,0,24000,20000,0,0,0,85,0,0,2
 # 7-9: 63 and 66. In 2015, 4000 and 31000 reach the limit of the younger. One cent over doesn't matter.
 # 100000 - 8000 - 4300 - 7400 = 80300, tax 340 + 6% of 70300 = 4558.
-# 9: two cents over, and 31000.02 is taxable: 340 + 6% of 101300.02 = 6418.
+# 9: two cents over, and 31000.02 is taxable: 340 + 6% of 101300.02 = 6418. The form gives 4558.
 7,2015,11,2,63,66,50000,50000,0,0,0,31000,85,0,0,2
 8,2015,11,2,63,66,50000,50000,0,0,0,31000.01,85,0,0,2
 9,2015,11,2,63,66,50000,50000,0,0,0,31000.02,85,0,0,2
 # 10-11: the same in 2025 with 5000 of earnings. 100000 - 10000 - 24000 = 66000 at 5.19% = 3425.40,
-# less 500. 11: 96000.02 is taxable, tax 4982.40, less 500.
+# less 500. 11: 96000.02 is taxable, tax 4982.40, less 500. The form gives 3425.40, less 500.
 10,2025,11,2,63,66,50000,50000,0,0,0,30000,85,0,0,2
 11,2025,11,2,63,66,50000,50000,0,0,0,30000.02,85,0,0,2
 # 12: 4000 of 4500 count in 2015. 54500 - 8000 - 11700 = 34800, 340 + 6% of 24800 = 1828.
 12,2015,11,2,63,66,4500,50000,0,0,0,30500,85,0,0,2
 # 13-14: both 66 in 2023. 4000 and 61000 reach the limit of 65000. 1000 of wages is less than the deduction.
-# 14: 66000.02 - 4000 - 9700 - 7400 = 44900.02, tax 2346.75. Half each in 2021 leaves only
-# 1000.02 before deductions, so no refund.
+# 14: 66000.02 - 4000 - 9700 - 7400 = 44900.02, tax 2346.75. The form gives 0.
+# Half each in 2021 leaves only 1000 before deductions, so no refund.
 13,2023,11,2,66,66,5000,0,0,0,0,61000,85,0,0,2
 14,2023,11,2,66,66,5000,0,0,0,0,61000.02,85,0,0,2
 # 15-17: 61 and 58 in 2023. 24000 - 14500 = 9500, tax 190 + 5% of 2500 = 315.
-# A first cent of nonprop leaves the printed refund unchanged. Another 100 adds 5.
+# A first cent of nonprop leaves the printed refund unchanged. 100 adds 5.
 15,2025,11,2,63,60,24000,0,0,0,0,0,21,0,0,2
 16,2025,11,2,63,60,24000,0,0,0,0,0.01,21,0,0,2
 17,2025,11,2,63,60,24000,0,0,0,0,100,21,0,0,2
 # 18: the filer was 65 in 2024. All 30000 can be excluded, so the smallest refund is zero.
+# In 2026 nonprop stays out. 30000 - 24720.15 = 5279.85 at 5.19% = 274.02. Prices raise the deduction.
 18,2025,11,2,66,60,0,0,0,0,0,30000,85,79,1,2
 # 19: both 66. 5000 and 40000 fit under one limit. 70000 - 45000 - 24000 = 1000 at 5.19% = 51.90.
 # 2023: both 64. Split evenly, 70000 - 44000 - 7100 - 7400 = 11500, tax 340 + 5.75% of

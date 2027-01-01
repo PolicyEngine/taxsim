@@ -366,6 +366,9 @@ repeats the run and keeps that election, even if state tax rises enough to make
 itemizing larger. Option 51 set to 4 keeps the first federal pass, which tests
 AGI before the gift.
 
+Option 30 sets option 51 itself, whatever the row says: to 3, or, for 2020
+returns with a cash gift, to 0, so that TAXSIM compares both taxes.
+
 Each calculation runs at least two passes and stops early only when
 federal income tax, state income tax and the state tax deduction all
 match the previous pass exactly. The default marginal rates use a

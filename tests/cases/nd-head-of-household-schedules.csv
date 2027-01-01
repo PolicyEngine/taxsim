@@ -8,6 +8,6 @@ taxsimid,year,state,mstat,page,depx,pwages,ltcg,idtl,opt1,opt1v,opt2,opt2v
 215,2001,35,1,40,1,120000,0,2,88,1,0,0
 # The same with wages of 60000.
 216,2001,35,1,40,1,60000,0,2,0,0,0,0
-# Default mode indexes the 2001 limits, so amounts are within a dollar of the printed schedule.
+# Default mode uses the year's published limits.
 218,2005,35,1,40,1,60000,0,2,0,0,0,0
 220,2008,35,1,40,1,60000,0,2,0,0,0,0

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,charcash,opt1,opt1v,opt2,opt2v
+# Standard without a gift: 4617.50 + .22(77600 - 40125) - 450 = 12412.
+# A dollar lowers tax by .22 and adds .05 rebate. At 300 save 81.
+1,2020,0,1,40,90000,12200,0,30,1,51,2
+2,2020,0,1,40,90000,12200,1,30,1,51,2
+3,2020,0,1,40,90000,12200,300,30,1,51,2
+# With 12500 interest, itemizing saves .22(12500 + 300 - 12400)
+# from the no-gift tax, so 12412 - 88 = 12324 despite 51 at 1.
+4,2020,0,1,40,90000,12500,300,51,1,30,1

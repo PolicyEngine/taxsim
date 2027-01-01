@@ -432,6 +432,11 @@ c the full gift in c(30) but moves it to c(231) on cancellation
 c and for ordinary nonitemizers from 1982. AR3 lines 1 and 16
 c (2016) use Arkansas AGI, excluding unemployment pay.
       if(early.or.in(law,1998,2017)) then
+c Federal Schedule A caps property plus income or sales tax.
+c Replace that line with Arkansas property taxes before taking
+c out federal gifts.
+         if(early.and.in(int(d(101)),2018,2025))
+     &      xitded=c(30)-c(215)+d(51)+d(54)
          fedgift=c(23)
          if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
      &      fedgift=c(231)
@@ -1170,10 +1175,23 @@ c 2013 married
                 statax = 83. + (agi-19243.)*.115                                
              endif                                                              
            else if(d(8).ge.2) then                                           
-             if(agi.le.23159) then                                              
-                statax = 0.                                                     
-             else if(agi.gt.23159.and.agi.le.29900) then                        
-                statax = 118. + (agi-23159)*.115                                
+             rowagi=agi
+             if(mst.eq.2.and.extnd(88).ge.1d0)
+     &          rowagi=wdollar(rawagi-armill(d),d)
+             if(rowagi.le.23159) then
+                statax = 0.
+             else if(agi.le.29900) then
+c Printed rows rise by $11.50 per $100 up to $24,700 (a half dollar
+c is dropped) and by $13 after it. The default follows both slopes.
+                if(mst.eq.2.and.extnd(88).ge.1d0) then
+                   irow=max(0,ceiling((rowagi-23200)/100))
+                   statax=aint(118.5d0+11.5d0*irow)
+                   if(irow.gt.15) statax=303+13*(irow-16)
+                else
+                   statax = 118. + (agi-23159)*.115
+                   if(mst.eq.2) statax=max(statax,
+     &                303d0+(agi-24750.5d0)*.13d0)
+                endif
              endif                                                              
            endif                                                                
 c 2014 married                                                                  

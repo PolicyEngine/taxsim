@@ -7,9 +7,10 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,scorp,nonprop,stcg,idtl,pensio
 2,2024,11,2,70,70,40000,40000,30000,30000.02,0,2,0,0
 3,2024,11,2,70,70,40000,40000,30000,30000.01,0,2,0,0
 # 4: known limitation. A two-cent loss drops all 30000 of nonprop.
-# 105999.98 x .0539 rounds to 5713.40.
+# 105999.98 x .0539 rounds to 5713.40. The form gives 4096.40.
 4,2024,11,2,70,70,40000,40000,30000,30000,-0.02,2,0,0
 # 5: 30001 exceeds the younger spouse's room. 106001 x .0539 = 5713.45 rounded.
+# The form gives at most 4096.45, with the 30001 all the younger's.
 5,2024,11,2,70,64,40000,40000,30000,30001,0,2,0,0
 # 6: split the loss. Both still earn 5000. Tax on 36000 = 1940.40.
 6,2024,11,2,70,70,40000,40000,-10000,30000,0,2,0,0

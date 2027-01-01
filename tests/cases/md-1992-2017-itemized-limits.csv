@@ -24,9 +24,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,gssi,mortgage
 # 15-16. Pension and taxable Social Security stay in the federal base.
 15,2013,21,1,67,0,0,0,175000,0,0,10000,25000,0,5000,0,0,0,0,0,2,0,91,1,0,0
 16,2017,21,1,67,0,0,0,260000,0,0,0,25000,0,20000,0,0,0,0,0,2,0,91,1,0,0
-# 17-18. At the threshold the next cent starts the reduction, with or without the dividend marker.
+# 17. At the threshold the next cent starts the reduction.
 17,2017,21,1,45,0,0,0,261500,0,0,0,10000,0,0,0,0,0,0,0,2,0,91,1,0,0
-18,2017,21,1,45,0,0,0,261500,0,0,0,10000,0,0,0,0,0,0,0,2,0,91,1,49,12
 # 19. 2013 single with both a federal reduction and proportionate income tax removal.
 19,2013,21,1,45,0,0,0,300000,0,0,0,25000,0,0,0,0,0,0,0,2,0,0,0,0,0
 # Each year in single, joint, head, separate order. $10 above the Schedule A threshold

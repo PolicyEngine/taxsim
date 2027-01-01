@@ -569,7 +569,7 @@ c CSV income includes the dividend mill even for claimed filers.
          endif
          if(hycent.le.prop(law)-1d0)
      &      pcred=ptax*tablki(hom98,23,hycent,d)
-      else if(law.ge.2021) then
+      else if(law.ge.2008) then
          pcred=safesr(d,c,law)
       endif
 c Kansas food sales tax refund
@@ -734,7 +734,7 @@ c disability or survivor status.
          endif
       endif
 c Only one claim per household. Compare K-40H with the K-40PT
-c already calculated for 2021 onward, as Kansas WebFile does.
+c already calculated for 2008 onward, as Kansas WebFile does.
       if(law.ge.2005) then
          call kshome(d,c,law,refund)
          pcred=max(pcred,refund)
@@ -752,16 +752,20 @@ c and the separate food sales tax refund (gcred) intact.
 c Kansas K-40PT lines 3-12. Either spouse must be 65 all year.
       implicit double precision(a-h,o-z)
       double precision kshinc
-      dimension d(255),c(255),upper(2021:2025)
+      dimension d(255),c(255),upper(2008:2025)
       common/data51/d51
       common /psubr/ dummy(13),extnd(0:100)
-      data upper/20900,22000,23700,24500,25380/
+c K.S.A. 79-32,263. K-40PT line 10, inclusive.
+      data upper/16800,17500,17500,17700,18200,18600,
+     &           18900,19100,19200,19500,19800,20300,
+     &           20700,20900,22000,23700,24500,25380/
       safesr=0d0
       if(max(d(205),d(206)).lt.66d0.or.d51.le.0d0) return
 c Household income is K-40H's, with all of Social Security.
       if(dnint(100d0*kshinc(d,c,law,1d0)).gt.100d0*upper(law)) return
-      safesr=.75d0*d51
-      if(int(extnd(88)).eq.1) safesr=dnint(.75d0*dnint(d51))
+      rate=merge(.45d0,.75d0,law.le.2010)
+      safesr=rate*d51
+      if(int(extnd(88)).eq.1) safesr=dnint(rate*dnint(d51))
       end
 
       double precision function kshinc(d,c,law,share)
@@ -776,14 +780,16 @@ c form's share. Use this year's federal EIC for the amount received.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       logical whole,isexe,agevars,depvars,ispuf,la_base_nonfiler
-      logical nofile
+      logical nofile,detail
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common/comexe/isexe,agevars,depvars,ispuf
       whole=int(extnd(88)).eq.1
       business=c(239)+c(226)+min(0d0,c(151))
-      if(law.ge.2021.and.law.le.2025) then
+c Use separate income lines for K-40PT and from 2021 for K-40H.
+      detail=law.ge.2021.or.(law.ge.2008.and.share.eq.1d0)
+      if(detail) then
 c K-40H and K-40PT, lines 4-5. Keep losses separate from
 c royalties and other gains. Form 461 already restored c(226).
          business=min(0d0,d(17)-d(216))+min(0d0,d(216))
@@ -797,9 +803,13 @@ c royalties and other gains. Form 461 already restored c(226).
          endif
       endif
       base=c(2)-d(22)-c(79)-min(0d0,c(6))-min(0d0,business)
+c Kansas income of 2013-16 has no deduction for half of the
+c self-employment tax, K.S.A. 79-32,117(b)(xx).
+      iyr=int(d(101))
+      if(law.ge.2013.and.law.le.2016.and.iyr.ge.1990)
+     &   base=base+merge(c(214),.5d0*c(175),iyr.eq.2011.or.iyr.eq.2012)
 c Remove the .001 CSV dividend in the same dollars as federal
 c AGI. Keep the full marginal increment even in projected years.
-      iyr=int(d(101))
       if(.not.ispuf.and.c(4).ne.0d0.and.iyr.ge.1987.and.
      &   iyr.ne.2001.and.iyr.ne.2002) then
          offset=.001d0
@@ -814,20 +824,29 @@ c AGI. Keep the full marginal increment even in projected years.
       ss=d(91)
       aid=d(41)
       eic=c(59)
-      if(whole) then
 c K-40 instructions: a resident files if required federally or
 c if Kansas AGI exceeds the standard deduction plus exemptions.
-         nofile=.false.
-         if(law.ge.2021.and.law.le.2025.and.
-     &      dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
-     &      nofile=la_base_nonfiler(d,c,law)
-         if(nofile) then
+c Without option 88 that holds for the years to 2020: later the
+c credit assumed in line 4 can be more than a claimant received.
+      nofile=.false.
+      if(detail.and.(whole.or.law.le.2020).and.
+     &   dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
+     &   nofile=la_base_nonfiler(d,c,law)
+      if(nofile) then
 c K-40H and K-40PT lines 4, 5 and 7 without a K-40. Restore
 c adjustments before splitting off wages and pensions. Positive
 c nonprop stays with interest, dividends and other taxable income.
-            wages=d(11)
-            pension=d(20)+d(72)
-            other=base+c(17)-min(0d0,d(21))-wages-pension
+         wages=d(11)
+         pension=d(20)+d(72)
+         other=base+c(17)-min(0d0,d(21))-wages-pension
+c The cash gift of 2020, Form 1040 line 10b, is no adjustment in
+c c(17). Without a K-40 it stays in, too.
+         if(iyr.eq.2020.and.d(4).eq.-2d0) other=other+c(235)
+         if(.not.whole) base=max(0d0,wages)+max(0d0,pension)
+     &                      +max(0d0,other)
+      endif
+      if(whole) then
+         if(nofile) then
             base=dnint(max(0d0,rndup(wages)))+dnint(max(0d0,pension))
      &          +dnint(max(0d0,dnint(100d0*other)/100d0))
          else

@@ -1,0 +1,12 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,mortgage,depx,age1,idtl,opt1,opt1v
+# The earned income credit goes to the spouse with the higher taxable
+# income (PIT-RES instructions). A joint return is cheaper then:
+# 1292.38 - 440 - 615.37 = 237.01.
+1,2024,8,2,60,59,19375,17375,6500,1,7,2,0,0
+2,2024,8,2,60,59,19250,17250,6500,1,7,2,0,0
+# Option 88 divides the deductions by whole-dollar incomes:
+# 9154 x 17889 / 89020 = 1839.54, so 1840.
+3,2025,8,2,65,40,17888.50,71131,9154,0,0,2,88,1
+4,2025,8,2,65,40,16214.51,86760,9307,0,0,2,88,1
+5,2024,8,2,65,40,14686.49,70578,9501,0,0,2,88,1
+6,2024,8,2,65,40,14686.49,70577,9501,0,0,2,88,1

@@ -551,10 +551,16 @@ c the schedule that prorates it (2002 p. 4, 2003-15 p. 5, step 3).
       if(nofile.and.in(law,2002,2015)) earncr=.05d0*c(59)
 c  Credit for property tax relief                                               
       pcred=0.                                                                  
-c OK total gross household income includes federal EIC                          
+c Form 538-H counts current refundable EIC from 2013.
+c In 2016-21 the Oklahoma credit only reduced tax.
+      eic=c(59)
+      if(in(law,2013,2015)) then
+         eic=eic+earncr
+         if(rounded.ge.0d0) rounded=rounded+anint(rndup(eic*flate))
+      endif
 c hy includes the dividend marker.
       mill=merge(0d0,.001d0,ispuf)/flate
-      hhy=max(0d0,hy+c(59)-mill+hloss)
+      hhy=max(0d0,hy+eic-mill+hloss)
       tested=wcent(hhy,d)
       if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
 c If the two credits together reach a dollar after rounding,
@@ -568,6 +574,7 @@ c that test combines nominal hy with the deflated federal EIC.
          tested=max(rounded,tested)
 c The line sum already counts other income. Use it for line 16.
          if(law.ge.1997.and.d(21).gt.0d0) hhy=rounded
+         if(in(law,2013,2015).and.earncr.gt.0d0) hhy=rounded
       elseif(law.ge.1997.and.d(21).gt.0d0) then
 c 68 O.S. 2904 counts income of every type, alimony too. It enters
 c both the limit and the 1% calculation.
@@ -580,7 +587,8 @@ c Form 538-H uses property taxes paid above 1% of income.
      &   (d(9).gt.0.or.d(10).gt.0))
      &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
 c Protect half cents in the credit after subtracting the 1%.
-      if(law.ge.1997.and.d(21).gt.0d0.and.pcred.gt.0d0)
+      if(pcred.gt.0d0.and.((law.ge.1997.and.d(21).gt.0d0)
+     &   .or.(in(law,2013,2015).and.earncr.gt.0d0)))
      &   pcred=min(200d0,rndup(pcred))
 c Form 538-S sales tax relief.
       scred = 0.
@@ -749,7 +757,9 @@ c prior year's EIC, which isn't an input: keep the rounded total.
          lines(3)=d(91)                              ! Soc. Security
          lines(4)=d(20)                              ! Pensions
          lines(5)=d(82)                              ! Unemployment
-         lines(6)=c(59)                              ! Federal EIC
+c Add both credits as one line once the refundable EIC is known.
+         lines(6)=0d0
+         if(law.ge.2016.and.law.le.2021) lines(6)=c(59)
          lines(7)=d(41)                              ! Nontaxable
 c Line 11: rent, partnerships and gains, with S corporations as
 c in okincome. Line 12: business and farm. Line 13: other.
@@ -1054,39 +1064,6 @@ c on exact amounts without the CSV marker.
          endif
       endif
 
-c  Credit for property tax relief
-      pcred=0.
-c hy includes the dividend marker.
-      mill=merge(0d0,.001d0,ispuf)/flate
-      hhy=max(0d0,hy+c(59)-mill+hloss)
-      tested=wcent(hhy,d)
-      if(int(extnd(88)).gt.0) tested=wdollar(hhy,d)
-c If the two credits together reach a dollar after rounding,
-c keep any denial by the existing test. In projected years
-c that test combines nominal hy with the deflated federal EIC.
-      if(whole) then
-         tested=rounded
-         hhy=rounded
-      elseif(rounded.ge.0d0) then
-         if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
-         tested=max(rounded,tested)
-c The line sum already counts other income. Use it for line 16.
-         if(d(21).gt.0d0.and.flate.eq.1d0) hhy=rounded
-      elseif(d(21).gt.0d0.and.flate.eq.1d0) then
-c Lines 7 and 13 enter both the limit and the 1% calculation. In
-c projected years the total mixes current and deflated dollars, so
-c other income stays out there.
-         hhy=wcent(hhy+d(21),d)
-         tested=hhy
-      endif
-c Form 538-H uses property taxes paid above 1% of income.
-      if(tested.le.12000.and.
-     &   (d(9).gt.0.or.d(10).gt.0))
-     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
-c Protect half cents in the credit after subtracting the 1%.
-      if(d(21).gt.0d0.and.flate.eq.1d0.and.pcred.gt.0d0)
-     &   pcred=min(200d0,rndup(pcred))
-
 c Form 538-S sales tax relief.
       gcred = 0.
       mill=min(agimill(ifedyr)/flate,max(0d0,c(4)))
@@ -1126,6 +1103,45 @@ c Check again if that could restore sales tax relief.
             gcred=relief
          endif
       endif
+c Form 538-H counts the EIC actually paid after the election above.
+      salesinc=hhy
+      pcred=0.
+c hy includes the dividend marker.
+      mill=merge(0d0,.001d0,ispuf)/flate
+      eic=c(59)+earncr
+      hhy=max(0d0,hy+eic-mill+hloss)
+      tested=wcent(hhy,d)
+      if(rounded.ge.0d0) then
+         rounded=rounded+anint(rndup(eic*flate))
+         tested=wdollar(hhy,d)
+      endif
+c If the two credits together reach a dollar after rounding,
+c keep any denial by the existing test. In projected years
+c that test combines nominal hy with the deflated credits.
+      if(whole) then
+         tested=rounded
+         hhy=rounded
+      elseif(rounded.ge.0d0) then
+         if(wdollar(eic,d).eq.0d0) tested=0d0
+         tested=max(rounded,tested)
+c The line sum already counts other income. Use it for line 16.
+         if(d(21).gt.0d0.and.flate.eq.1d0) hhy=rounded
+      elseif(d(21).gt.0d0.and.flate.eq.1d0) then
+c Lines 7 and 13 enter both the limit and the 1% calculation. In
+c projected years the total mixes current and deflated dollars, so
+c other income stays out there.
+         hhy=wcent(hhy+d(21),d)
+         tested=hhy
+      endif
+c Form 538-H uses property taxes paid above 1% of income.
+      if(tested.le.12000.and.
+     &   (d(9).gt.0.or.d(10).gt.0))
+     &   pcred=max(0d0,min(max(0.0d0,d51-.01*hhy),200.0d0))
+c Protect half cents in the credit after subtracting the 1%.
+      if((d(21).gt.0d0.or.earncr.gt.0d0).and.flate.eq.1d0
+     &   .and.pcred.gt.0d0)
+     &   pcred=min(200d0,rndup(pcred))
+      hhy=salesinc
       credref=pcred+gcred+earncr
       credit = crednon+credref                             
       statax=taxbc-credit

@@ -314,14 +314,14 @@ c excluding income tax, if they exceed the local standard amount.
       if(law.lt.1989.or.(c(26).gt.0.and.c(30).gt.0)) then
        if(law.lt.1989) then
         xitded=c(30)-d(50)
-        if(d(101).ge.2018) then
-c Keep property first within the federal cap before choosing.
 c Through 1988 exclude income tax, keeping elected sales tax
 c (1947 act, title III, sec. 3(a)(3), D.C. Code 47-1803.3(a)(3)).
-          proptx=d(51)+d(54)
+        if(c(208).gt.0d0) then
           xitded=c(30)
-          if(c(208).eq.0d0)
-     &       xitded=c(30)-max(0d0,c(215)-proptx)
+        else if(d(101).ge.2018) then
+c Keep property first within the federal cap before choosing.
+          proptx=d(51)+d(54)
+          xitded=c(30)-max(0d0,c(215)-proptx)
         endif
         if(law.le.1981) then
 c The 15% limit applies to the full eligible gift, including
@@ -341,9 +341,9 @@ c property taxes. Give property taxes first use of the cap.
         if(d(101).ge.2018) then
           proptx=d(51)+d(54)
           xitded=max(0d0,c(24)-max(0d0,c(215)-proptx))
-c Through 2003 the D-40 removes income tax only. Keep sales tax.
-          if(law.le.2003.and.c(208).gt.0d0) xitded=c(24)
         endif
+c Through 2003 the D-40 removes income tax only. Keep sales tax.
+        if(law.le.2003.and.c(208).gt.0d0) xitded=c(24)
        else if (law.ge.2018) then                                               
 c Calculation F starts after the federal itemized deduction limit.
 c Restore property tax after removing Schedule A's capped total.

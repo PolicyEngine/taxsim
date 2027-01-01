@@ -824,25 +824,17 @@ c Round only for comparison. The tax can enter its own deduction.
       double precision function hidepstd(d,c,full,law)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
-      logical idyears,in,worksheet
-      common/idworksheet/depearn,idyears
+      logical in
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
-c HRS 235-2.4(a), Act 13 (1989). The federal worksheet counts
-c taxable fellowships and uses the federal year for SE tax.
+c HRS 235-2.4(a), Acts 239 (1987) and 13 (1989). Earned income
+c counts taxable fellowships, and the federal year decides if
+c half the SE tax comes off.
 c Keep half the SE tax during the payroll tax holiday.
-      worksheet=in(law,1989,2017)
-      if(in(int(d(101)),2011,2012).and.c(175).gt.0d0)
-     &   worksheet=.false.
-      if(worksheet) then
-         earned=depearn
-      else
-         semp=d(17)+d(211)+d(214)+d(212)+d(215)
-         earned=d(11)+semp
-         if(law.ge.1990) earned=earned-.5d0*c(175)
-         if(law.ge.2018) earned=earned+max(0d0,d(21))
-      endif
-      if(worksheet.or.(law.ge.2018.and.d(21).gt.0d0)) then
+      semp=d(17)+d(211)+d(214)+d(212)+d(215)
+      earned=d(11)+semp+max(0d0,d(21))
+      if(d(101).ge.1990d0) earned=earned-.5d0*c(175)
+      if(in(law,1989,2017).or.d(21).gt.0d0) then
          if(int(extnd(88)).eq.1) then
             earned=wdollar(earned,d)
          else

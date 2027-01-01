@@ -15,13 +15,13 @@ c Each pair gives the lower limit and the printed base tax.
       implicit none
       integer law,mst,col,i
       double precision d(255),c(255),taxinc,tax,rt,filing
-      double precision sched(2,5,4,2021:2022),rate(5)
+      double precision sched(2,5,4,2021:2024),rate(5)
       double precision x,limit,wcent,wdollar,cleanfagi,rndup
       double precision dummy(13),extnd(0:100)
       common /psubr/ dummy,extnd
       logical form
       data rate/.0335d0,.066d0,.066d0,.076d0,.0875d0/
-      data sched/
+      data sched(:,:,:,2021:2022)/
      & 0,0,40950,1372,75000,3619, 99200,5216,206950,13405,
      & 0,0,68400,2291,75000,2727,165350,8690,251950,15272,
      & 0,0,34200,1146,75000,3839, 82675,4345,125975, 7636,
@@ -30,6 +30,12 @@ c Each pair gives the lower limit and the printed base tax.
      & 0,0,70450,2360,75000,2660,170300,8950,259500,15729,
      & 0,0,35225,1180,75000,3805, 85150,4475,129750, 7865,
      & 0,0,56500,1893,75000,3114,145950,7796,236350,14667/
+c 2024 booklet p. 45, Y-1, Y-2 and Z. Y-1 stays at 3.35%
+c through $79,950, including the first row above the tax table.
+      data sched(:,:,2:4,2024)/
+     & 0,0,75000,2513,79950,2678,193300,10159,294600,17858,
+     & 0,0,39975,1339,75000,3651, 96650, 5080,147300, 8929,
+     & 0,0,64200,2151,75000,2864,165700, 8850,268300,16647/
 
       col=int(filing(mst,1.,2.,4.,3.))
       form=int(extnd(88)).eq.1
@@ -47,9 +53,10 @@ c except that the first band owes zero.
 c "Over" excludes equality except where the tables end.
       do i=5,2,-1
          if(limit.gt.sched(1,i,col,law)) exit
-         if(i.eq.3.and.limit.eq.75000d0) exit
+         if(sched(1,i,col,law).eq.75000.and.limit.eq.75000) exit
       enddo
       rt=rate(i)
+      if(law.eq.2024.and.col.eq.2.and.i.eq.2) rt=rate(1)
       tax=sched(2,i,col,law)+rt*(x-sched(1,i,col,law))
       if(form) tax=anint(rndup(tax))
       end
@@ -205,23 +212,23 @@ c This is confusing
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
-     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.825d0/
       data tab23j/
-     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
-     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.125d0,
+     3 279450d0,7.60d0,4299.125d0,      1d20,8.75d0,7512.80d0/
       data tab23h/
-     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
-     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.625d0,
+     3 254500d0,7.60d0,3549.125d0,      1d20,8.75d0,6475.875d0/
 
       data tab24s/
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -231,7 +238,7 @@ c This is confusing
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
-     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0, 7045.275d0/
 
 c The Vermont legislature reduced each of the income tax rates in               
 c the 2009 session, retroactive to January 1,2009                               
@@ -751,23 +758,23 @@ c This is confusing
 
       data tab23s/
      s  45400d0,3.35d0,   0.00d0,  110050d00,6.60d0,1475.50d0,
-     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.83d0/  
+     3 229550d0,7.60d0,2576.00d0,       1d20,8.75d0,5215.825d0/
       data tab23j/
-     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.13d0,
-     3 279450d0,7.60d0,4299.13d0,       1d20,8.75d0,7512.80d0/
+     j  75850d0,3.35d0,   0.00d0,  183400d00,6.60d0,2465.125d0,
+     3 279450d0,7.60d0,4299.125d0,      1d20,8.75d0,7512.80d0/
       data tab23h/
-     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.63d0,
-     3 254500d0,7.60d0,3549.13d0,       1d20,8.75d0,6475.88d0/
+     h  60850d0,3.35d0,   0.00d0,  157150d00,6.60d0,1977.625d0,
+     3 254500d0,7.60d0,3549.125d0,      1d20,8.75d0,6475.875d0/
 
       data tab24s/
      s  47900d0, 3.35d0,       0d0,    116000d0,6.60d0,  1556.75d0,
      4 242000d0, 7.60d0, 2716.75d0,        1d20,8.75d0, 5499.75d0/  
       data tab24j/
-     j  79950d0, 3.35d0,    0.00d0,    193350d00,6.60d0,  2598.38d0,
-     3 294600d0, 7.60d0, 4531.88d0,         1d20,8.75d0,  7920.00d0/
+     j  79950d0, 3.35d0,    0.00d0,    193300d00,6.60d0, 2598.375d0,
+     3 294600d0, 7.60d0,4531.375d0,         1d20,8.75d0, 7919.275d0/
       data tab24h/
-     h  64150d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2084.88d0,
-     3 268350d0, 7.60d0,  3741.88d0,        1d20,8.75d0,  6827.90d0/
+     h  64200d0, 3.35d0,     0.00d0,   165700d00,6.60d0,  2086.50d0,
+     3 268300d0, 7.60d0,  3743.50d0,        1d20,8.75d0,  6828.95d0/
 
       data tab25s/
      s  49400d0, 3.35d0,       0d0,   119700d0,6.60d0,  1605.50d0,
@@ -777,7 +784,7 @@ c This is confusing
      3 304000d0, 7.60d0, 4675.75d0,         1d20,8.75d0,  8171.75d0/
       data tab25h/
      h  66200d0, 3.35d0,     0.00d0,   171000d00,6.60d0,  2151.50d0,
-     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0,  7045.28d0/
+     3 276850d0, 7.60d0,  3861.50d0,        1d20,8.75d0, 7045.275d0/
 
       mst = int(d(2))                                                        
       mst = mstsurv(mst)
@@ -823,7 +830,8 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
       agi = agi - d(22) - cgded - ssbded
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
-      if(law.eq.2022) then                                                 
+      if(law.eq.2022.or.(law.eq.2024.and.mst.ne.1
+     &   .and.int(extnd(88)).eq.1)) then
          call vtrates(d,c,law,mst,taxinc,statax,rt)
       elseif(law.eq.2023) then
         if(mst.eq.1) then 

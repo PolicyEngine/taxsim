@@ -1,0 +1,1 @@
+Vermont: Correct three 2024 bracket limits that overstated tax for heads of household and understated it for couples, including separate filers and surviving spouses. Use the printed tables for these filers with option 88 and retain half cents in the 2023–2025 bracket calculations.

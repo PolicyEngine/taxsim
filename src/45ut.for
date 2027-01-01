@@ -99,6 +99,7 @@ c TC-40 lines 11-20. Phase out against Utah taxable income.
       subroutine uttax77(d,c,statax,law)                                  
 c rate from str 13mar2024 guessed at aif21,xmp,ylow
       implicit double precision (A-H,O-Z)                                       
+      common/oneage/lone
       integer sep                                                               
       logical in
       parameter(last=2025,las=1)
@@ -251,6 +252,10 @@ c https://le.utah.gov/~2005/bills/hbillenr/HB0102.pdf#page=23
          nold = int(d(9))                                                    
          divren = d(12)+d(14)+d(73)                                    
          retinc = d(20)+d(72)+c(79)+divren*min(1.0d0,d(9))        
+c Under 65 only the recipient has the pension. Both may have
+c taxable Social Security. The age deduction stays per person.
+         cap=pnsion(law,1)
+         own=min(cap,d(20)+d(72)+c(79)/2)+min(cap,c(79)/2)
          if(law.ge.1988) then                                                   
             if(mst.eq.1.or.mst.eq.5) then                                       
                phase = 25000.d0                                                 
@@ -264,6 +269,8 @@ c they are eligible for retirement income deduction only if they have
 c qualifying income                                                             
                quainc = min(retinc,pnsion(law,1))                               
                retded = max(0.0d0,-.5*ret + filers*quainc)
+               if(lone.gt.0.and.d(20)+d(72).gt.0d0)
+     &            retded=max(0d0,own-.5d0*ret)
             else if(nold.eq.1) then                                             
                retded = max(0.0d0,-.5*ret + pnsion(law,2))                      
             else if(nold.eq.2) then                                             
@@ -279,6 +286,7 @@ c qualifying income
      &       divren*min(1.0d0,d(9))                                          
             if(nold.eq.0) then                                                  
                retded=twn(retinc,0.0d0,filers*pnsion(law,1))
+               if(lone.gt.0.and.d(20)+d(72).gt.0d0) retded=own
             else if(nold.eq.1) then                                             
                retded=twn(retinc,0.0d0,pnsion(law,2)+(filers-1)
      &          *pnsion(law,1))                                                 
@@ -391,7 +399,7 @@ c Split shared income between eligible filers before each cap.
             retinc=d(20)+d(72)
             call penalloc(d,retinc,law-1952,share(1),share(2))
 c Retirement benefits of Social Security start at 62.
-            call penalloc(d,c(79),62,ssben(1),ssben(2))
+            call benalloc(d,c(79),62,ssben(1),ssben(2))
             do i=1,2
                if(d(204+i).ge.62) share(i)=share(i)+ssben(i)
             enddo
@@ -510,8 +518,13 @@ c Line 3 from 2025: the deduction for seniors, federal Schedule
 c 1-A, line 37. Federal years before 2025 have none (option 79).
       if(law.ge.2025) utexempt=utexempt+c(221)
 c Through 2017 the worksheet adds the federal personal exemptions.
-c A filer whom somebody else claims has none: d(7) is zero.
-      if(law.le.2017) utexempt=utexempt+(d(7)+d(8))*exem(law)
+c A filer whom somebody else claims has none (d(7) is zero), and
+c from 2005 none for children either (IRC 152(b)(1)).
+      if(law.le.2017) then
+         ndep=int(d(8))
+         if(d(105).gt.0d0.and.iyr.ge.2005) ndep=0
+         utexempt=utexempt+(d(7)+ndep)*exem(law)
+      endif
       end
 
       subroutine uttax21(d,c,statax,law)                                  

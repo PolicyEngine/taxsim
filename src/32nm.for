@@ -1027,7 +1027,8 @@ c business, so test the amount before the step as well.
 c Problem in 2022 for 10000 wages one dep, low income credit is off $40
       implicit double precision (A-H,O-Z)
       parameter (last=2025,las=1)                                       
-      logical in,in1825,nmworks,older
+      logical in,in1825,nmworks,older,idyears
+      common/idworksheet/depearn,idyears
       common/nmolder/older
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
@@ -1039,6 +1040,9 @@ c Problem in 2022 for 10000 wages one dep, low income credit is off $40
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255), c(255)                                          
       dimension eicr(2022:last)              
+      double precision depmin(2022:last),ageadd(2,2022:last)
+      data depmin/1150,1250,1300,1350/
+      data ageadd/1750,1400,1850,1500,1950,1550,2000,1600/
       double precision low21(0:6,24),low24(0:6,24,2024:last)
       double precision nmlictr,aif24(2024:last)
       double precision med,medexp,modagi                                    
@@ -1203,23 +1207,47 @@ c PIT-ADJ line 16: greater of 100% up to $1,000, or 40% (2022-2024)
       if(law.le.2024) then 
          cgded = max(min(ancg,1000d0/sep),.4*ancg)
       else
-         cgded = twn(ancg,0d0,2500d0)                    
+c 2025 PIT-ADJ line 16 halves the joint limit on separate returns.
+         cgded = twn(ancg,0d0,2500d0/sep)
       endif
       if(c(6).gt.0) then 
         agi=agi-cgded
       endif
 
+c The standard deduction that the filer could claim: PIT-1 line 10,
+c step 7. c(3) can be zero on an itemizing trial. c(177) includes
+c the dependent limit, age and blindness.
+      fsded=c(177)
+c With option 79 use the state year's Form 1040 worksheet.
+      if(law.ne.int(d(101))) then
+         nf=int(filing(mstsurv(mst),1.,2.,3.,2.))
+         fsded=zbrack(nf,law)/sep
+         if(d(105).gt.0d0) then
+            earned=merge(c(37),c(255),d(21).gt.0d0)
+c The federal routines before 1987 leave only depearn.
+            if(d(101).lt.1987d0) earned=depearn
+            extra=merge(450d0,400d0,law.ge.2024)
+            fsded=min(fsded,max(depmin(law),earned+extra))
+         endif
+         ia=merge(2,1,nf.eq.2)
+         fsded=fsded+ageadd(ia,law)*(d(9)+d(10))
+      endif
+c Separate filer whose spouse itemizes (IRC 63(c)(6)(A)).
+      if(sep.eq.2.and.int(extnd(51)).eq.2) fsded=0d0
+
 c NM itemized deductions
       xitded = 0.
       if(c(26).gt.0) then
-c        calculate federal standard deduction amount
-         fsded = 0.d0
-c        follow NM Line 10 Worksheet
+c PIT-1 line 10 uses federal Schedule A lines 5d and 5e,
+c including the federal year's limit and phaseout (option 79).
          xline1 = d(50)
-         xline2 = d(50) + d(51)
+c NMSA 7-2-2(N)(2) adds back income and sales taxes.
+         xline2 = c(217)
          xline3 = 0.d0
          if(xline2.gt.0.d0) xline3 = xline1 / xline2
-         xline4 = min(xline2, 10.d3/sep)
+c PIT-1 line 10, step 3: "Round to 4 decimal places."
+         if(int(extnd(88)).gt.0) xline3=anint(xline3*1d4)/1d4
+         xline4 = c(215)
          xline5 = xline4 * xline3
          xline6 = min(xline4, xline5)
          xline7 = fsded
@@ -1236,7 +1264,15 @@ c Standard Deduction
       elseif(law.ge.2025) then 
         stded=c(177) 
       endif                                                                     
-      deduc = max(xitded,stded)                                                 
+c PIT-1 line 12 follows the federal election. With option 79 both
+c choices use the state year's standard deduction.
+      if(c(26).gt.0d0) then
+         if(stded.gt.0d0) stded=fsded
+      else if(law.ne.int(d(101))) then
+         stded=fsded
+      endif
+      deduc=stded
+      if(c(26).gt.0) deduc=xitded
 
 c Exemption for Persons 65 or older or blind (Form ADJ-5)
       elded = 0.                                                                

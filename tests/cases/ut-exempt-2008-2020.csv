@@ -14,3 +14,11 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl
 # 7-8: one spouse of 65 or older has the pension and the benefits.
 7,2009,45,2,59,72,0,39239,0,0,10639,0,2,0,0
 8,2015,45,2,78,64,0,38061,0,0,0,32431,2,0,0
+# 9-10: a filer claimed by somebody else has no exemptions for children:
+# 2012, 9000 of wages is over the limit of 5950, as without children.
+9,2012,45,8,20,0,2,9000,0,0,0,0,2,0,0
+10,2012,45,8,20,0,0,9000,0,0,0,0,2,0,0
+# 11-12: a couple with one age given: benefits are of both, the pension is
+# of the spouse whose age that is.
+11,2012,45,2,63,0,0,20000,10000,0,0,12000,2,0,0
+12,2012,45,2,63,63,0,20000,10000,0,0,12000,2,0,0

@@ -2,7 +2,4 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ssemp,proptax,opt1,opt1v
 # No federal SE tax deduction to add back in 1989. The standard
 # deduction wins. Leave 10000 and 40000 - 9500 - 3400 = 27100.
 # Two lots of 150 + 200, plus .05 * 17100 = 1555.0000 total.
-1,1989,25,2,45,45,10000,30000,10000,2000,49,85
-2,1989,25,2,45,45,10000,30000,10000,2000,49,86
-3,1989,25,2,45,45,10000,30000,10000,2000,49,180
 4,1989,25,2,45,45,10000,30000,10000,2000,0,0

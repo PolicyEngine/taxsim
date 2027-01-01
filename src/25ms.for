@@ -9,7 +9,6 @@ c guessed xmp,old,aif13
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/msoption/saved49
       common/times/zitem,ptax,txrate,h                                          
       common/xcom/x(55)
       common/dindiv/raw(255)
@@ -23,7 +22,7 @@ c All updates from instructions
       dimension tab25(2,2,2025:last)
       integer sep                                                               
       double precision msuipay
-      logical in,fix,overcent,adjust,repair,sefix,uiopen,keepse,msclear
+      logical in,fix,overcent,adjust,repair,sefix,uiopen,keepse
       data aif92/                                                               
      &        1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0,         
      &      1.212d0,  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0,         
@@ -79,25 +78,19 @@ c that taxed benefits and unemployment pay hasn't been read for the
 c early years. Dependents get no standard deduction through 1979 and
 c no pension exclusion through 1993. There one fault can offset
 c another, except that the law of 1981 counted too much interest.
-      i49=msomit(iyr,saved49)
-c Wage and unemployment components leave the total in place.
-c They cannot create a gift deduction in 1977-78.
-      fix=repair.and.(msclear(i49).or.iyr.eq.1981.or.
-     &    (law.le.1978.and.any(i49.eq.[68,85,86,180])))
-      if(law.le.1983.and.law.ne.iyr.and.i49.ne.82.and.
-     &   max(x(21),x(35)+x(36)).gt.0d0) fix=.false.
+      fix=repair
+      if(law.le.1983.and.law.ne.iyr.and.max(x(21),x(35)+x(36))
+     &   .gt.0d0) fix=.false.
       if(law.ne.1981) then
-        if(law.le.1983.and.i49.ne.91.and.x(20).gt.0d0) fix=.false.
+        if(law.le.1983.and.x(20).gt.0d0) fix=.false.
         if(d(105).gt.0d0.and.(law.le.1979.or.
-     &     (law.le.1993.and.i49.ne.20.and.x(19).gt.0d0)))
-     &     fix=.false.
+     &     (law.le.1993.and.x(19).gt.0d0))) fix=.false.
       endif
       if(law.le.1978) then
 c raw has the gifts even when tcalc hides them from a federal
 c standard deduction. Take out the step of a marginal rate run.
         gifts=sum(raw(58:60))
-        if(in(i49,58,59)) gifts=gifts-raw(i49)
-        if(in(mtr,58,60).and.mtr.ne.i49) gifts=gifts-fdiff
+        if(in(mtr,58,60)) gifts=gifts-fdiff
 c The federal standard deduction hides expenses. Option 51 can set
 c it, and it can save the minimum tax on large untaxed gains.
         if(iyr.lt.1977.or.int(extnd(51)).eq.1) fix=.false.
@@ -105,15 +98,11 @@ c it, and it can save the minimum tax on large untaxed gains.
           untaxd=.6d0
           if(iyr.eq.1977) untaxd=.5d0
           gain=min(x(16),x(15)+x(16))
-          if(i49.eq.68) gain=x(16)
-          if(i49.eq.70) gain=0d0
           if(overcent(untaxd*gain,5d3/sep)) fix=.false.
         else
 c In 1979-82 it can also save the minimum tax on large interest.
-          if(iyr.gt.1986.or.gifts.gt.0d0.or.
-     &       (i49.ne.66.and.x(25).ne.0d0).or.
-     &       (i49.ne.51.and.x(24).ne.0d0).or.
-     &       (i49.ne.56.and.x(27).ne.0d0)) fix=.false.
+          if(iyr.gt.1986.or.gifts.gt.0d0.or.x(24).ne.0d0.or.
+     &       x(25).ne.0d0.or.x(27).ne.0d0) fix=.false.
         endif
       endif
 c Select the federal exclusion on cross-year interest returns.
@@ -135,8 +124,7 @@ c divexc restores gross dividends including the CSV marker.
 c Generally, retirement income, pensions, annuities are not subject to MS Income
 c if recipient has met the retirement plan requirements.                        
 c Early distributions are not considered retirement income and may be subject to
-c mstax has already removed any omitted pension.
-      retiry=d(20)+d(72)
+      retiry = d(20) + d(72)   
       if(law.le.1989) then                                                      
         agi=agi-min(retiry,5000.*d(7))                                       
       else if(law.ge.1990.and.law.le.1993) then                                 
@@ -157,7 +145,7 @@ c SS benefits and pensions are not taxable in MS
 c Form 80-105 has no adjustment for federal line 10b gifts.
       agi=agi+c(235)
 c Count gross unemployment from state year 2007.
-      agi=agi+msuipay(iyr,law,i49,d,c)
+      agi=agi+msuipay(law,d,c)
 c Compare gifts and the limit in cents before computing deductions.
       if(law.le.1978.and.fix) then
         cap=wcent(.2d0*max(0d0,agi+change),d)
@@ -167,13 +155,12 @@ c Compare gifts and the limit in cents before computing deductions.
 c Keep the comparison return and unresolved 1977-78 gift cases.
 c In other years a missing two-earner add-back can offset SE.
       sefix=iyr.lt.1990.and.c(175).gt.0d0.and..not.adjust
-c Preserve unresolved omissions and the offset for missing 1981
+c Preserve the offset for missing 1981
 c interest when another state year still excludes it.
-      keepse=.not.msclear(i49).or.
-     &       (iyr.eq.1981.and.law.ne.1981.and..not.adjust)
+      keepse=iyr.eq.1981.and.law.ne.1981.and..not.adjust
 c The marginal run's extra cent is no second income.
       if(sefix.and.(law.le.1978.or.(overcent(twoern-.1d0*fdiff,
-     &   0d0).and..not.in(law,1982,1986).and.i49.ne.17))) then
+     &   0d0).and..not.in(law,1982,1986)))) then
          agi=agi+.5d0*c(175)
          sefix=.false.
       endif
@@ -207,7 +194,6 @@ c Only the comparison cases above keep the itemizer add-back.
 c The standard trial hides the expenses. Count them there too, so
 c the choice between the two trials doesn't move.
       given=sum(raw(51:61))+raw(63)+raw(66)
-      if(any(i49.eq.[51,56,58,59,66])) given=given-raw(i49)
       if(keepse.and.sefix.and.law.le.1991.and.d(50).gt.0d0.and.
      &   max(c(30),d(50)+given).gt.stded) then
          agi=agi+.5d0*c(175)
@@ -362,55 +348,21 @@ c Keep half cents through the split, then round each output once.
       rebate=0.d0
       return                                                                    
       end                                                                       
-c Test the original input before the marginal run adds a cent
-c or the CSV reader adds its dividend marker.
-      integer function msomit(iyr,saved49)
-      implicit double precision(a-h,o-z)
-      common/xcom/x(55)
-      msomit=int(saved49)
-c A federal omission of one spouse's share leaves the total
-c intact. Keep the ordinary state adjustments as well as the split.
-      if(msomit.eq.216) msomit=0
-      if(x(4).eq.2.and.any(msomit.eq.[85,86,180])) msomit=0
-      if(iyr.ne.1981) return
-      if(msomit.eq.12.and.x(13).eq.0d0) msomit=0
-      if(msomit.eq.14.and.x(14).eq.0d0) msomit=0
-      if(msomit.eq.82.and.max(x(21),x(35)+x(36)).eq.0d0)
-     &   msomit=0
-      if(msomit.eq.180.and.x(36).eq.0d0) msomit=0
-      end
-
-c Restore only the federal exclusion. Option 49 can omit the
-c entire payment. Keep the existing 2020 state adjustment once.
-      double precision function msuipay(iyr,law,i49,d,c)
+c Restore only the federal exclusion. Keep the existing 2020 state
+c adjustment once.
+      double precision function msuipay(law,d,c)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       msuipay=0d0
-      if(law.ge.2007.and.i49.ne.82) msuipay=d(82)-c(78)
+      if(law.ge.2007) msuipay=d(82)-c(78)
       end
 
-      logical function msclear(i)
-c These omissions are reflected in the state inputs below.
-      msclear=any(i.eq.[0,11,12,14,17,20,51,56,58,59,66,70,72,82,91,
-     &                  211,212,213,214,215])
-      end
-
-      subroutine mstax(data,c,statax,law)
+      subroutine mstax(d,c,statax,law)
       implicit double precision(a-h,o-z)
-      dimension data(255),d(255),c(255)
-      common/msoption/saved49
+      dimension d(255),c(255)
       common/calc/st(25)
       dimension corrected(25),without(255)
-      logical overcent,msclear
-c nlaw restores the omitted amount. Keep it out of the Schedule A
-c worksheet, federal exclusion add-backs and both spouses' columns.
-c Slot 216 splits the total in 17. Slot 180 splits the total in 82.
-      d=data
-      i=int(saved49)
-      if(i.ne.0.and.msclear(i)) d(i)=0d0
-      if(i.eq.11) d(85:86)=0d0
-      if(i.eq.17) d(216)=0d0
-      if(i.eq.82) d(180)=0d0
+      logical overcent
       if(law.le.2021) then
          call mstax77(d,c,statax,law,.true.)
 c For self-employed itemizers the old excess income can offset
@@ -446,7 +398,6 @@ c 2024 rates https://www.dor.ms.gov/individual/tax-rates
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       common/mrhc/mrh
-      common/msoption/saved49
       common/mtrstep/fdiff,mtr
       common/times/zitem,ptax,txrate,h                                          
       namelist/ms25cmb/agih,agiw,taxyh,taxyw,taxh,taxw,
@@ -457,7 +408,7 @@ c All updates from instructions
       dimension tab25(2,2,2025:last)
       integer sep                                                               
       double precision msuipay
-      logical in,overcent,sefix,uiopen,interest
+      logical in,overcent,sefix,uiopen
     
 
       data tab22/  5000.0d0, 0.0d0, 10000.d0, 4.0d0, 1.e20, 5.0d0/              
@@ -479,11 +430,8 @@ c Form 80-105 takes the full current loss (Notice 80-19-001).
       agi=agi-c(79)
       iyr=int(d(101))
 c In 1981 federal AGI left out interest and dividends together.
-      i49=msomit(iyr,saved49)
-      agi=agi+msuipay(iyr,law,i49,d,c)
-      interest=iyr.eq.1981
-      if(interest)
-     &   agi=agi+d(14)-eicdiv()/stflate(d)
+      agi=agi+msuipay(law,d,c)
+      if(iyr.eq.1981) agi=agi+d(14)-eicdiv()/stflate(d)
 c Mississippi allows half even if federal AGI predates 164(f).
 c Leave the offsetting two-earner deduction unresolved.
       sefix=iyr.lt.1990.and.c(175).gt.0d0
@@ -491,8 +439,7 @@ c Leave the offsetting two-earner deduction unresolved.
      &   sefix=.false.
       if(sefix) then
          agi=agi-.5d0*c(175)
-         if(.not.interest)
-     &      agi=agi-eicdiv()/stflate(d)
+         if(iyr.ne.1981) agi=agi-eicdiv()/stflate(d)
       endif
 c Option 79 can pair 2020's line 10b gift with a later state year.
       agi=agi+c(235)

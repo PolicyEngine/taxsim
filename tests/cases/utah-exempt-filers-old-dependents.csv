@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,pwages,intrec,opt1,opt1v,opt2,opt2v
+# A dependent of 65 whose wages alone fill the full federal deduction
+# isn't limited.
+2,2025,45,8,65,15749.99,0,51,2,0,0
+# Utah 2021 beside federal 1987 (option 79), whose full amount for a
+# person of 65 is 3000: wages of 2540 limit the deduction.
+3,1987,45,8,65,2540,10010,79,34,0,0

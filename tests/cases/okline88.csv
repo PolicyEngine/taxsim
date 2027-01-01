@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,intrec,pensions,otherprop,transfers,opt1,opt1v,opt2,opt2v,idtl
+# Form 511: 7871 + 467 + 4526 = 12864. Round 27 x 8338/12864
+# to 18 and add 80 sales tax relief for siitax of -98.0000.
+1,2023,37,2,57,30,0,0,0,7871.01,466.51,4525.51,0,0,88,1,0,0,2
+# 511-G rounds 5% of 2738 to 137. 97.50 - 137 = -39.5000.
+2,2021,37,1,40,0,1,8,0,25000,0,0,0,0,88,1,0,0,2
+# 34575 + 1356 + 4 - 35888 = 47. Round 135 x 43/47 to 124.
+# 538-S: 34575 + 1356 + 4 + 3122 + 124 + 10820 = 50001.
+# No sales tax relief, so siitax is -124.0000.
+3,2022,37,1,30,0,2,1,7,34575.49,1355.5,3.5,-35888.48,10819.99,79,1,88,1,2
+# Smooth share plus 80 sales tax relief gives -97.4400.
+4,2023,37,2,57,30,0,0,0,7871.01,466.51,4525.51,0,0,0,0,0,0,2
+# Same whole-dollar lines as row 1 give -98.0000.
+5,2023,37,2,57,30,0,0,0,7871,467,4526,0,0,88,1,0,0,2

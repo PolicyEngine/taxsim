@@ -1,0 +1,1 @@
+Oklahoma filers using option 88 or 30 in 2021–2025 now start Form 511 from whole-dollar federal lines and use whole-dollar household income for property tax relief. Rounding the total could raise or lower tax and change relief eligibility. The 2021 earned income credit now rounds each amount on Schedule 511-G, which can raise or lower the credit.

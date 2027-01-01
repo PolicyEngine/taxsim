@@ -13,5 +13,5 @@ taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,pensions,otherprop,opt
 # Federal income .40 and the 0.01 pension are 0 on the form: no
 # subtraction, so the whole credit. 160 + 333 = 493.
 5,2023,37,1,60,3,4,9,12,16554,0.01,-16553.61,88,1,2
-# 7 less a pension of 1 leaves 6. 333 x 6/7 rounds to 285, plus 160 gives 445.
+# 16150 + 1 - 16143 = 8. 333 x 7/8 rounds to 291, plus 160 gives 451.
 6,2025,37,1,60,3,4,9,12,16150,0.76,-16143.31,88,1,2

@@ -22,7 +22,7 @@ of $500 and $310. With zero federal liability and AGI through $25,000,
 allows an alternative in 2014–16 and 2018–25. Use 25% of costs limited
 by each spouse's earnings, capped at $500 for one child under 13 or
 $1,000 for two or more. Cases at $18,000 and $21,900 check zero liability
-with the artificial dividend and with dividends omitted by option 49.
+with the artificial dividend.
 
 DR 0104CN [2024](https://tax.colorado.gov/sites/tax/files/documents/DR_0104CN_2024.pdf#page=2)
 and [2025](https://tax.colorado.gov/sites/default/files/documents/DR_0104CN_2025.pdf#page=2),
@@ -33,8 +33,8 @@ For the deduction add-back, the [booklet](https://tax.colorado.gov/sites/default
 says “exceeds” but [§39-22-104(3)(p.5)](https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=389)
 and [the implementing rule](https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12424#page=13)
 include equality. The existing code already removes the $0.001 marker.
-Cases 62511–14 retain $265,299.99 taxable just below $300,000 and
-$284,000 at equality, with or without the marker.
+Cases 62511–13 retain $265,299.99 taxable just below $300,000 and
+$284,000 at equality.
 
 **Idaho.** The [2021 corrections](https://tax.idaho.gov/taxes/income-tax/individual-income/instruction-2021/)
 cover Form 40 line 25 and Form 39R Part B line 6. The $8,000/$16,000
@@ -62,8 +62,7 @@ leaves no tax to offset. With the same wages and $12,100 dividends,
 **Missouri.** [MO-1040 line 44](https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=10)
 and [MO-WFTC line 2](https://dor.mo.gov/forms/MO-WFTC_2024.pdf) exclude
 separate filers. Case 261 already got zero, while head of household
-262 gets $263.42. Option 49 can hide federal status and leave a positive
-federal EIC. Missouri now checks restored status independently.
+262 gets $263.42.
 [2023](https://dor.mo.gov/forms/MO-WFTC_2023.pdf) excludes separate
 filers. The 2024 and [2025](https://dor.mo.gov/forms/MO-WFTC_2025.pdf)
 forms also exclude taxpayers claimed as dependents.

@@ -1,0 +1,31 @@
+taxsimid,year,state,mstat,depx,age1,age2,age3,age4,age5,pwages,pbusinc,sbusinc,scorp,otherprop,pprofinc,gssi,opt1,opt1v,idtl,psemp,ssemp,sprofinc
+# Schedule 1 line 3 nets to zero. After half of SE tax, $26,233.81
+# is below $26,550. Three children get 3 x $1,050 = $3,150.
+1,2025,38,2,3,1,3,5,0,0,28000,25000,-25000,0,0,0,0,0,0,2,0,0,0
+# Line 5 nets to zero. Exactly $26,550 gives the full $3,150.
+2,2025,38,2,3,1,3,5,0,0,26550,0,0,25000,-25000,0,0,0,0,2,0,0,0
+# $25,650 - ($2,612.30 - $2,000) + $200 = $25,237.70.
+# Below the 2024 start of $25,750, so $1,000.
+3,2024,38,1,1,1,0,0,0,0,45850,-20200,0,0,0,0,55000,0,0,2,0,0,0
+# $26,550 + $24. The reduction rounds from .0048 to .00, so $3,150.
+4,2025,38,2,3,1,3,5,0,0,46574,-20024,0,0,0,0,0,88,1,2,0,0,0
+# Line 3 loses $295,000. Form 461 denies $6,000, leaving $289,000.
+# $44,999.99 - $289,000 + $269,000 = $24,999.99. Five get $5,000.
+5,2023,38,3,5,1,2,3,4,5,44999.99,10000,0,0,0,-305000,0,0,0,2,0,0,0
+# No loss. Round $26,574.50 up to $26,575. .005 becomes .01,
+# leaving 99% of $3,150 = $3,118.50. One cent less gives $3,150.
+6,2025,38,2,3,1,3,5,0,0,26574.50,0,0,0,0,0,0,30,1,2,0,0,0
+7,2025,38,2,3,1,3,5,0,0,26574.49,0,0,0,0,0,0,88,1,2,0,0,0
+# 1986 federal S corporation loss. $47,500 - $60,000 + $40,000
+# is halfway through the 2023 band, giving $500.
+8,1986,38,2,1,1,0,0,0,0,47500,0,0,-60000,0,0,0,79,37,2,0,0,0
+# 2026 projection. $30,000 after the nominal allowance. For
+# f = 3.10173 / 3.01137, the phaseout still spans $5,000.
+# 1050 x f x (1 - (30000 - 26550 x f) / 5000) = $507.5871.
+9,2025,38,2,1,1,0,0,0,0,50000,-50000,0,0,0,0,0,79,1,2,0,0,0
+# Each spouse nets to zero on line 3, including self-employment.
+# At $25,000 in 2023 the credit is $1,000.
+10,2023,38,2,1,1,0,0,0,0,25000,0,0,0,0,-25000,0,0,0,2,25000,-25000,25000
+# Line 10 is $2,822.33 - $2,000. $26,596.83 - $822.33 = $25,774.50.
+# Round to $25,775, then .005 to .01. The credit is $990.
+11,2024,38,1,1,1,0,0,0,0,26596.83,0,0,0,0,0,54996.74,88,1,2,0,0,0

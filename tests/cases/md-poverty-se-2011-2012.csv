@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,psemp,ssemp,intrec,nonprop,idtl
+# 2011 and 2012: the deduction for SE tax was Schedule SE line 13, not half.
+# 1-2: it takes what is left of the profits after the negative adjustment, so
+# there are no earnings and no poverty credit. 3-4: no tax, and the next cent
+# of wages doesn't end the credit.
+1,2011,21,2,35,36,3,4,6,8,0,10000,-9293.68,24500,-1000,2
+2,2011,21,2,35,36,3,4,6,8,0,40000,-37174.68,24500,-3000,2
+3,2012,21,1,35,0,0,0,0,0,1784.13,10000,0,12500,-13000,2
+4,2011,21,1,35,0,0,0,0,0,1504.13,10000,0,12500,-13000,2

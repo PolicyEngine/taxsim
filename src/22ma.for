@@ -31,7 +31,7 @@ c and losses separately from Schedule E (DOR Directive 86-28).
 c MA recognizes S corporations from 1986 (830 CMR 62.17A.2).
 c Federal c(8) includes them from 1987. Option 79 can shift
 c the state year independently of the federal year d(101).
-      if(.not.etotal.and.int(extnd(49)).ne.213) then
+      if(.not.etotal) then
          if(law.ge.1986.and.d(101).lt.1987) schede=schede+d(213)
          if(law.lt.1986.and.d(101).ge.1987) schede=schede-d(213)
       endif
@@ -96,10 +96,7 @@ c short-term gains on one line and long-term gains on another. So
 c the loss of one kind doesn't lower the gain of the other.
       implicit double precision(a-h,o-z)
       dimension d(255)
-      common /psubr/ dummy(13),extnd(0:100)
-      cbgain=0d0
-      if(int(extnd(49)).ne.68) cbgain=max(0d0,d(68))
-      if(int(extnd(49)).ne.70) cbgain=cbgain+max(0d0,d(70))
+      cbgain=max(0d0,d(68))+max(0d0,d(70))
       end
 
       double precision function cbloss(d,c,law)
@@ -123,9 +120,8 @@ c interest and dividends together, all in c(4).
       endif
       if(int(d(101)).ge.1987) return
       cbloss=cbloss+c(32)
-      div=0d0
-      if(int(extnd(49)).ne.12) div=d(12)
-      if(int(d(101)).eq.1981.and.int(extnd(49)).ne.14) div=div+d(14)
+      div=d(12)
+      if(int(d(101)).eq.1981) div=div+d(14)
       cbloss=cbloss+max(0d0,div-c(4))
       end
 
@@ -133,16 +129,12 @@ c interest and dividends together, all in c(4).
 c What this law year's limit on business losses adds beyond c(226).
       implicit double precision(a-h,o-z)
       integer law
-      dimension d(255),c(255),q(255)
+      dimension d(255),c(255)
       common /psubr/ dummy(13),extnd(0:100)
-      q=d
-      i49=int(extnd(49))
-      if(i49.gt.0.and.i49.le.255) q(i49)=0d0
       prop=portprop(d,law)
-      if(i49.eq.79) prop=0d0
-      busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
-      if(int(d(101)).ge.1987.and.extnd(86).gt.0d0) busnet=q(142)
-      busnet=busnet+q(17)+q(211)+q(212)+q(214)+q(215)-prop
+      busnet=sum(d(74:79))+d(213)+max(0d0,d(73))
+      if(int(d(101)).ge.1987.and.extnd(86).gt.0d0) busnet=d(142)
+      busnet=busnet+d(17)+d(211)+d(212)+d(214)+d(215)-prop
       cblimit=max(0d0,eblf(law,d)-busnet)-c(226)
       end
 
@@ -150,12 +142,8 @@ c What this law year's limit on business losses adds beyond c(226).
 c The dividends in that income, without TAXSIM's own $.001.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      common /psubr/ dummy(13),extnd(0:100)
       cbdiv=c(4)
-      if(int(d(101)).lt.1987) then
-         cbdiv=0d0
-         if(int(extnd(49)).ne.12) cbdiv=d(12)
-      endif
+      if(int(d(101)).lt.1987) cbdiv=d(12)
       cbdiv=max(0d0,cbdiv-agimill(int(d(101)))/stflate(d))
       end
 
@@ -175,42 +163,31 @@ c Remove the dividend marker before rounding the restored income.
       double precision function macbcr(d,c,law,top,cap,seded,
      &   closs,hy,ex)
 c Schedule CB floors ordinary income before adding benefits,
-c transfers, dividends and gains. Option 49 omits a payment
-c from both the worksheet and the old comparison income.
+c transfers, dividends and gains.
       implicit double precision(a-h,o-z)
       integer law
       double precision macbline,income
       dimension d(255),c(255)
-      common /psubr/ dummy(13),extnd(0:100)
       common/data51/d51
       common/mtrstep/fdiff,mtr
       logical, save :: dividend=.false.,repair=.false.
-      i49=int(extnd(49))
-      income=hy
-      if(i49.eq.91) income=c(2)-c(79)+d(41)
-      if(i49.eq.41) income=c(2)+d(91)-c(79)
 c Schedule CB doesn't take off the $300 for gifts that federal AGI
 c of 2020 leaves out (Form 1040, line 10b).
-      income=income+c(235)
+      income=hy+c(235)
       was=income+d(41)-ex
-      if(i49.eq.41) was=income-ex
 c Section 6(k)(1) includes unemployment excluded federally as
 c "gross receipts from any other source".
-      uiout=0d0
-      if(i49.ne.82) uiout=max(0d0,d(82)-c(78))
+      uiout=max(0d0,d(82)-c(78))
       ordinary=c(2)+c(235)-c(79)+uiout+seded+closs
      &   -agimill(int(d(101)))/stflate(d)-cbgain(d)-cbdiv(d,c)
-      prop=0d0
-      if(i49.ne.79) prop=portprop(d,law)
+      prop=portprop(d,law)
       base=income+uiout
 c Royalties absorb losses. Dividends sit outside the floor.
 c On the base pass choose the credit closer to the old one,
 c keeping royalties on a tie. Reuse that reading for the step.
       if(fdiff.eq.0d0) then
          dividend=.false.
-         repair=(prop.gt.0d0.and.ordinary-prop.lt.-.005d0)
-     &      .or.(i49.eq.41.and.d(41).ne.0d0)
-     &      .or.(i49.eq.91.and.d(91).ne.0d0)
+         repair=prop.gt.0d0.and.ordinary-prop.lt.-.005d0
       endif
       if(.not.dividend) then
          below=min(0d0,ordinary)
@@ -273,9 +250,6 @@ c test ends the credit there too.
       do i=1,18
          if(below.lt.0d0.and.item(i).ne.41.and.item(i).ne.91.and.
      &      item(i).ne.68.and.item(i).ne.70) cycle
-c What option 49 leaves out of federal income isn't on a line.
-         if(item(i).eq.int(extnd(49))) cycle
-         if(item(i).eq.216.and.int(extnd(49)).eq.17) cycle
          x=d(item(i))
          if(item(i).eq.17) x=x-d(216)
 c A capital loss adds nothing to total income.
@@ -284,7 +258,6 @@ c Half a dollar rounds up, for a loss too.
          forms=forms+sign(wdollar(abs(x),d),x)-x
       enddo
       x=d(12)-.001d0/stflate(d)
-      if(int(extnd(49)).eq.12) x=0d0
       forms=forms+wdollar(x,d)-x
       within=whole.le.top
       unsure=within.neqv.wdollar(forms,d).le.top
@@ -478,8 +451,7 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) depex=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
       exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
 c Income part MA Form 1                                                         
@@ -493,7 +465,7 @@ c Massachusetts never took the federal exclusions of 2009 and 2020
 c (TIR 09-21), which c(78) can still hold with option 79. Count all
 c unemployment pay, as in the same years without it.
       ui=c(78)
-      if(in(law,1987,1995).and.int(extnd(49)).ne.82) ui=d(82)
+      if(in(law,1987,1995)) ui=d(82)
       if(law.le.1989) then
         if(in(law,1986,1987)) schede=schede-d(72)
         b1inc=b1inc+schede
@@ -501,8 +473,7 @@ c unemployment pay, as in the same years without it.
         binc=b1inc+b2inc
       else
 c Its own rule for 2020 and 2021 is below.
-        if(law.eq.2009.or.(in(law,1999,2019).and.
-     &     int(extnd(49)).ne.82)) ui=d(82)
+        if(in(law,1999,2019)) ui=d(82)
         binc=b1inc+b2inc+schede+ui
         if(in(law,2020,2021).and.d(82).gt.0) then         
 c MA St. 2021 c. 9: up to $10,200 per recipient at or below
@@ -552,8 +523,7 @@ c With option 79 the tax withheld is the federal year's.
       ch1 = 0.d0                                                                
 c Form 1 line 13. Line 12 is an alternative, with its own ages.
       ndep = nmadep(d,law)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) ndep=0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ndep=0
       if(ndep.gt.0.and.sep.eq.1) then
           if(law.le.1996) ch=600.                                               
           if(law.ge.1997.and.law.le.2000) ch=1200.                              
@@ -564,8 +534,7 @@ c TIR 90-4 and 98-8. MA kept the under-15 test through 1997.
 c Counts alone cannot identify ages 13-14. Keep the dep13 proxy.
       ncare = ndepcare(d)
       if(agevars.and.law.le.1997) ncare = ndeplt(15,d)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) ncare=0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ncare=0
       if(ncare.gt.0.and.sep.eq.1.and.law.le.2020) then
 c St. 1977 c.599 sec.6, LR 83-76 and TIR 99-19 item 6.
           if(law.le.1982) then
@@ -632,11 +601,8 @@ c Part B income before exemptions, even when the federal return
 c takes the standard deduction. They lower no other income.
 c Another federal year can allow more than the 50 percent of 2001,
 c and those of 2009 and 2020 can leave out unemployment pay.
-c Option 49 can give c(23) limits that don't fit this income. Those
-c returns keep the older order below.
       gift01=0d0
-      giftb=law.eq.2001.and.
-     &      (int(extnd(49)).eq.0.or.int(extnd(49)).eq.50)
+      giftb=law.eq.2001
       if(giftb) gift01=min(tbinc1,c(23))
       if(giftb.and.int(d(101)).ne.2001)
      &   gift01=min(gift01,.5d0*max(0d0,c(2)+ui-c(78)))
@@ -678,8 +644,7 @@ c 1999 c. 127 ss. 64, 376. A short-term loss comes off interest and
 c dividends, then off long-term gains. A long-term loss comes off
 c short-term gains, then off the rest of interest and dividends.
 c Long-term gains, gainc, are taxed apart from 1996 (1994 c. 195).
-c Without TAXSIM's .001 dividend, which can tip the cent. It is in
-c d(12) here even when option 49 leaves dividends out federally.
+c Without TAXSIM's .001 dividend, which can tip the cent.
         divint=d(12)+d(14)
         if(.not.ispuf) divint=divint-.001d0
         gain=d(70)+d(18)
@@ -1005,7 +970,7 @@ c status (1983 c. 233 s. 21, 1985 c. 593 s. 4). Part A is less up to
 c $1,000 of net capital loss (1973 c. 723 s. 2, 1986 c. 488 s. 27).
 c Through 1988 binc has already lost deductions and exemptions.
         if(law.ge.1989) bagi=max(0d0,binc)
-        agi=rndup(bagi+ainc1)
+        agi=rndhi(bagi+ainc1)
       else if(in(law,1996,1998)) then
 c The three parts after losses (1994 c. 195 s. 18). The order of the
 c losses doesn't change their sum.
@@ -1013,7 +978,7 @@ c losses doesn't change their sum.
       else if(law.ge.1999) then
 c G.L. c. 62 s. 2(i). Floor Part B separately and add Schedules
 c B and D after losses but before excess exemptions.
-        agi = rndup(max(0d0,binc+bankadd)
+        agi = rndhi(max(0d0,binc+bankadd)
      &      +max(0d0,xl35)+dxl19)
       else
 c Keep the reported 1978 amount apart from the income test.
@@ -1095,8 +1060,7 @@ c 2021 dependent care and household dependent credits (TIR 22-5).
       if(law.ge.2021.and.sep.eq.1) then
 c In 2021 c.62 sections 1(c) and 6(x) use the 2005 Code.
         num=min(2,ndeplt(13,d))
-        if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) num=0
+        if(d(105).gt.0d0.and.d(101).ge.2005d0) num=0
         chcr=min(macare(d,c,law),num*ctca(law))
 c Form 1 lines 45 and 46 are alternatives.
         ctc=ndep*180
@@ -1136,7 +1100,7 @@ c A refund's exact half cent rounds up too, away from zero.
       if(law.ge.1999) taxinc=max(0d0,taxbin-excxmpd)
      &                      +max(0d0,ainc-excxmps)+cinc
 c Reported only. The payroll deduction ends in half cents.
-      taxinc=rndup(taxinc)
+      taxinc=rndhi(taxinc)
       call ma62f(law,d(105),statax,rebate)
       if(int(extnd(30)).eq.122) write(*,ma22)
       return                                                                    
@@ -1188,19 +1152,6 @@ c is then the one without the gift, as before gifts counted.
       endif
       end
 
-      double precision function giftinc(d,c,sep)
-c Gains or dividends that option 49 leaves out of the federal return.
-c Massachusetts taxes them, so the limit on gifts counts them.
-      implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
-      common /psubr/ dummy(13),extnd(0:100)
-      giftinc=0d0
-      i=int(extnd(49))
-      if(i.eq.68.or.i.eq.70)
-     &   giftinc=max(-3000d0/sep,d(68)+d(70))-c(6)
-      if(i.eq.12) giftinc=max(0d0,d(12)-c(4))
-      end
-
       subroutine ma62f(law,dependent,statax,rebate)
 c Chapter 62F refunded 14.0312% of 2021 liability in 2022.
 c Option 27 defaults to the payment year, using that return as
@@ -1241,9 +1192,8 @@ c     & xl36,xl37,xl38,xl39,cinc,cinc1,statax,ainc
       common/magiftc/nogift,covers
       double precision, save :: held0(2)=0d0,bank0(2)=0d0
       double precision, save :: room0(2)=0d0,gift0(2)=0d0
-      logical gone
       logical, save :: few(2)=.false.,mixed(2)=.false.
-      dimension d(255), c(255), q(255)
+      dimension d(255), c(255)
       integer s, sep                                                            
       logical in
       double precision macare
@@ -1309,8 +1259,7 @@ c Blind and Dependent Exemptions
       blind=d(10)*2200.                                                      
       ageex = d(9)*xmpo(law)                                                 
       depex = d(8)*xmpd(law)                                                 
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) depex=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) depex=0d0
       exemp=depex+(d(9)*xmpo(law))+txp+edxmp+blind
 
       if(d(68).gt.0.d0) then 
@@ -1366,38 +1315,10 @@ c come off twice. Match the standard trial in tcalc.
          if(d(4).eq.-1d0) k=2
          gift=c(23)
          prop=portprop(d,law)
-         i49=int(extnd(49))
-         q=d
-         if(i49.gt.0.and.i49.le.255) q(i49)=0d0
-         if(i49.eq.79) prop=0d0
-         busnet=sum(q(74:79))+q(213)+max(0d0,q(73))
-         if(extnd(86).gt.0d0) busnet=q(142)
-c mabiz keeps a profit or loss that option 49 leaves out of the
-c federal return, so count it here too.
+         busnet=sum(d(74:79))+d(213)+max(0d0,d(73))
+         if(extnd(86).gt.0d0) busnet=d(142)
          busnet=busnet+d(17)+d(211)+d(214)+d(212)+d(215)-prop
          excess=max(0d0,max(0d0,eblf(law,d)-busnet)-c(226))
-c The federal limit on gifts lacks an income that option 49 leaves out.
-         omit=0d0
-         if(any(i49.eq.[11,14,20,21,72,73,74,75,76,77,78,79,82,213]))
-     &      omit=max(0d0,d(i49))
-c mabiz keeps a business profit or loss that option 49 leaves out, so
-c it counts for the limit with its sign.
-         omitb=0d0
-         if(any(i49.eq.[17,211,212,214,215])) omitb=d(i49)
-c The same goes for a deduction in nonprop.
-         if(i49.eq.21) omitb=min(0d0,d(21))
-         if(omit.gt.0d0.or.omitb.ne.0d0.or.
-     &      (i49.ge.58.and.i49.le.60).or.any(i49.eq.[12,68,70])) then
-            call stategifts(d,cash,asset)
-c The state counts a gift that option 49 leaves out, too.
-            if(i49.eq.58) cash=d(58)
-            if(i49.eq.59.or.i49.eq.60) asset=d(59)+d(60)
-            omit2=giftinc(d,c,1d0*sep)
-            base=max(0d0,fagimore(d,c,excess+omit+omitb+omit2)
-     &         -agimill(law))
-            call giftlimit(base,cash,asset,pc1,pc2)
-            gift=cash+asset
-         endif
 c Schedule B taxes interest from banks outside Massachusetts, and
 c a gift can't reduce it. The input doesn't say where the bank is,
 c so gifts reduce no interest. Nor do they reduce positive
@@ -1416,11 +1337,6 @@ c as form461 does, less what the federal return already added back:
 c excess, from above.
          held=held+excess
          bank=min(1d0*bnkintded,max(0d0,d(14)))
-c An item that option 49 leaves out of c(78) or c(8) isn't in Part B
-c either. For otherprop, which can be dividends, that comes last.
-         gone=(i49.ge.73.and.i49.le.79).or.i49.eq.82.or.i49.eq.213
-         if(gone.and.i49.ne.79) held=held+omit
-         if(i49.eq.79) bank=bank+omit
          roomb=binc-max(0d0,d(14)-bnkintded)-prop-bded
          if(sep.eq.2) roomb=roomb-exemp
 c A marginal step moves none of these amounts. Another reading of
@@ -1441,7 +1357,7 @@ c Unless the gift is larger than all of it in every reading.
             if(mixed(k).and.gift0(k)-held.lt.binc-bded) roomb=room0(k)
 c The first $100 of interest: exempt in a Massachusetts bank only.
 c A gift over the room, if nonprop is alimony: another does nothing.
-            if((mtr.eq.14.and.few(k)).or.(gone.and.mtr.eq.i49).or.
+            if((mtr.eq.14.and.few(k)).or.
      &         (held.gt.0d0.and.gift0(k).gt.room0(k))) gift=gift0(k)
          endif
          if(nogift) gift=0d0
@@ -1746,8 +1662,7 @@ c 2016+ State Earned Income Credit 23% of federal
       credit=credit+earncr
       chcr=0d0
       numctc=nmadep(d,law)
-      if(sep.eq.2.or.(d(105).gt.0d0.and.d(101).ge.2005d0
-     &   .and.int(extnd(49)).ne.105)) then
+      if(sep.eq.2.or.(d(105).gt.0d0.and.d(101).ge.2005d0)) then
          ctc=0d0
       elseif(in(law,2021,2022)) then
 c Age 65 alone does not qualify for the line 45 care credit.

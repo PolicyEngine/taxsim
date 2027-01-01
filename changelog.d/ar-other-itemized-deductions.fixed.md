@@ -1,0 +1,1 @@
+Arkansas from 2018: other itemized deductions (`otheritem`) count again. TAXSIM left them out of the Arkansas total, so itemizers with such expenses paid too much, $300 on $5,000 in 2018 and $195 in 2024.

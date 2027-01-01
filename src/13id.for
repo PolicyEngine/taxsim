@@ -166,8 +166,7 @@ c They differ only with option 79.
 c Before 1979 the federal exemption includes a claimed filer
 c and age. Neither counts under Idaho's 1987 law.
       dep87=law.eq.1987.and.iyr.le.1978.and.
-     &      d(105).gt.0d0.and.int(extnd(49)).ne.105
-      i49=int(extnd(49))
+     &      d(105).gt.0d0
       phas92=100000.d0/sep
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
       if(law.ge.2013.and.law.le.2017)                                           
@@ -183,7 +182,7 @@ c Keep taxable benefits on the same basis as federal AGI.
      &      taxable=taxable+(agi-(c(2)-agimill(iyr)))
       endif
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
-      if(law.ge.2018.and.d(101).ge.1987d0.and.int(extnd(49)).ne.12
+      if(law.ge.2018.and.d(101).ge.1987d0
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
          divoff=.001d0
          if(int(d(101)).gt.2025)
@@ -203,7 +202,7 @@ c dollar limits to Form 2441 earnings, even under option 79.
       endif
       if(law.ge.1978) then                                                      
 c state tax refunds,alt energy costs                                            
-        if(.not.idyears.or.i49.ne.22) agi=agi-d(22)
+        agi=agi-d(22)
         agi=agi-d(38)
 c Wages from jobs credit                                                        
         if(law.ge.1979.and.law.le.1986) agi=agi-xjobs(d,law)                 
@@ -213,7 +212,6 @@ c 2020 unemployment compensation taxes in full
       if(law.eq.2020) agi = agi+d(82)-c(78)
 c Deductions                                                                    
       sitax=d(50)
-      if(idyears.and.i49.eq.50) sitax=0d0
       usitded=c(30)
 c Law79 leaves gifts out of Schedule A on the standard trial
 c and in automatic mode when it takes a nonitemizer allowance.
@@ -227,6 +225,8 @@ c and in automatic mode when it takes a nonitemizer allowance.
          retax = d(51)
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+         if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
+     &      c(215)-(d(51)+d(54))))
       endif
       xitded = max(0.d0,usitded-sitax)
       if(dep87.and.iyr.le.1976) xitded=max(xitded,earlyitems)
@@ -266,7 +266,7 @@ c separate filer's spouse itemizes, so 63(c)(6) allows none.
          if(nsd.ne.2) add=750d0
          stded=zbrack(nsd,law)/sep
 c Use law87 earnings before the federal basic deduction cap.
-         if(d(105).gt.0d0.and.i49.ne.105)
+         if(d(105).gt.0d0)
      &      stded=min(stded,max(500d0,depearn))
          stded=stded+add*nblage
          if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
@@ -308,7 +308,8 @@ c Schedule L even when federal itemized deductions are taken.
          stded=c(177)
       elseif(in(law,2011,2024)) then
          basic=idbasic(d,c,law,stda(1,law))
-         if(mst.eq.2.or.mstd.ne.mst) then
+c A separate filer adds the married amount, 1,350 in 2021.
+         if(mst.eq.2.or.mstd.ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -316,6 +317,18 @@ c Schedule L even when federal itemized deductions are taken.
       else
          stded=c(3)
       endif
+c Form 40 for 2021, line 16 worksheet, step 6: cash gifts of up to
+c $300, or $600 on a joint return, are added.
+      gifts=0d0
+      if(law.eq.2021) then
+         gifts=twn(d(58),0d0,merge(600d0,300d0,mst.eq.2))
+         stded=stded+gifts
+      endif
+c Form 40: a separate filer whose spouse itemizes must itemize too
+c (option 51 at 2). The filing chart keeps the amount.
+      chart=stded-gifts
+      if(in(law,2011,2024).and.sep.eq.2.and.
+     &   int(extnd(51)).eq.2) stded=0d0
 c nblage- number of age and blind exemptions                                    
       if(nblage.ge.1.and.law.eq.1987) then                                      
            if(mst.eq.1) then                                                    
@@ -429,8 +442,7 @@ c column already reflects that year. With ages, use state law.
          if(law.eq.2021.and.agevars) nkid=numlt(18,d)
          ctc=205d0*nkid
       endif                                                                     
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) ctc=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -467,7 +479,9 @@ c Form 40 exempts blind filers from the Permanent Building Fund.
       gy=hy-d(91)+taxable
       if(idyears.and..not.ispuf) gy=gy-.001d0
       if(d(10).eq.0) then
-         if(idmustfile(d,c,law,stded,gy)) bfund=10d0
+c The filing chart doesn't count the gifts of 2021.
+         if(.not.in(law,2011,2024)) chart=stded
+         if(idmustfile(d,c,law,chart,gy)) bfund=10d0
       endif                                                                     
 
       credit = itc+polc+gcred+ctc
@@ -477,8 +491,7 @@ c the two required returns. Approximate the earlier Form 40
 c line 20 (2019 or 2020) with current tax before credits.
       filers=max(1d0,d(7))
       people=filers+d(8)
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) people=filers
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) people=filers
       rebate=rebatef(max(50d0*people,.09d0*taxbc),law,2020,2021)
      &      +rebatef(max(75d0*people,.12d0*taxbc),law,2021,2022)
      &      +rebatef(max(300d0*filers,.10d0*taxbc),law,2021,2022)
@@ -567,7 +580,7 @@ c     AGI
 c Basically federal agi definition                                              
       agi=c(2)      
 c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
-      if(d(101).ge.1987d0.and.int(extnd(49)).ne.12
+      if(d(101).ge.1987d0
      &   .and.int(d(101)).ne.2001.and.int(d(101)).ne.2002) then
          divoff=.001d0
          if(int(d(101)).gt.2025)
@@ -591,13 +604,17 @@ c Deductions
       retax = d(51)
       usitax = sitax+retax
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
+c what it leaves on Schedule A after the property taxes.
+      if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
+     &   c(215)-(d(51)+d(54))))
       xitded = max(0.d0,usitded-sitax)
 
 c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
       if(law.le.2024) then
-         if(mst.eq.2.or.mstsurv(mst).ne.mst) then
+         if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))
          else
             stded=basic+stda(7,law)*(d(9)+d(10))
@@ -605,6 +622,8 @@ c forced federal itemization sets c(3) to zero.
       else
          stded=c(3)
       endif  
+c Form 40: a separate filer whose spouse itemizes must itemize too.
+      if(sep.eq.2.and.int(extnd(51)).eq.2) stded=0d0
  
 c Enhanced deduction for seniors
       if(in(law,2025,2028)) then 
@@ -641,8 +660,7 @@ c Married filing jointly and Head of households have the same tax rate schedule
 c  Credits                                                                      
 c nonref Child Tax Credit 2018+                                                 
       ctc = 205.d0*numlt(17,d)       
-      if(d(105).gt.0d0.and.d(101).ge.2005d0.and.
-     &   int(extnd(49)).ne.105) ctc=0d0
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) ctc=0d0
       ctc = min(ctc,statax)
 c  Grocery credit        
       d78=d(7)+d(8)                                                       
@@ -780,8 +798,7 @@ c Other filers must file at the threshold itself.
 c Form 40 and Form 1040 Chart A count gross receipts and gains.
 c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
-c Option 49 has restored d(12) by the state filing test. Remove
-c only the CSV dividend marker, including in projected years.
+c Remove only the CSV dividend marker, including in projected years.
       divoff=merge(0d0,.001d0,ispuf)
       lawst=int(d(101))+int(extnd(79))
       if(lawst.gt.2025) then

@@ -1857,7 +1857,8 @@ c that a projected limit rounds to the same unit as the income.
       else
          ratio2 = 0.0d0
       endif
-      chcr = child * ratio1 * ratio2
+c Apply option 57 to the credit computed with California limits.
+      chcr = child * ratio1 * ratio2 * max(0d0,1d0-extnd(57))
 
       polcr=min(.25*d(65),25.*txp)                            
 c     energy credit; not related to federal credit, but d38 was best            

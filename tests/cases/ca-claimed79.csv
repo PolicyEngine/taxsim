@@ -1,0 +1,49 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,opt1,opt1v,idtl,pui,opt2,opt2v,age2,age3,gssi,dividends,stcg,ltcg
+# FTB 3514 Step 3, IRC 32(c) and 152(d). For 2021, $5,392
+# reaches $4,300. No credit. ($5,392 - $4,803) x 1% = $5.8900.
+1,1979,5,8,29,1,16,5392,79,42,2,0,0,0,0,0,0,0,0,0
+2,2003,5,8,22,1,16,5392,79,18,2,0,0,0,0,0,0,0,0,0
+3,2021,5,8,29,1,16,5392,0,0,2,0,0,0,0,0,0,0,0,0
+# Unclaimed head of household keeps 28.9% x $5,392 plus
+# $1,100 Golden State Stimulus, for -$2,658.2880.
+4,1979,5,1,29,1,16,5392,79,42,2,0,0,0,0,0,0,0,0,0
+# Just below, keep 28.9% x $4,299.99 = $1,242.6971 and
+# the same eligibility on the next cent (srate -28.90).
+5,1979,5,8,29,1,16,4299.99,79,42,2,0,0,0,0,0,0,0,0,0
+# Maryland 502 worksheet 21A. The 2015 federal limit ($4,000)
+# would deny 45% x 34% x $4,299.99 = $657.8985. Keep -15.30%.
+6,2015,21,8,22,1,16,4299.99,79,6,2,0,0,0,0,0,0,0,0,0
+7,2021,21,8,22,1,16,4299.99,0,0,2,0,0,0,0,0,0,0,0,0
+# Above $4,300, below the filing threshold. Maryland tax $0.0000.
+8,2003,21,8,22,1,16,5392,79,18,2,0,0,0,0,0,0,0,0,0
+# Unemployment pay counts as the state's year taxes it. 1976 taxed
+# none, but 4980.66 + 219.35 = 5200.01 is over the 5200 of 2025.
+9,1976,21,8,25,3,1,4980.66,79,49,2,219.35,0,0,1,3,0,0,0,0
+# 2020 left up to 10200 out, here all 233.11: 4067.89 is under 4300.
+# Same as the next row.
+10,2022,5,8,50,3,5,4067.89,79,-2,2,233.11,0,0,12,12,0,0,0,0
+11,2020,5,8,50,3,5,4067.89,0,0,2,233.11,0,0,12,12,0,0,0,0
+# Option 30 reads the table at 4300, as the 2021 return does.
+12,2023,21,8,23,3,3,4299.99,79,-2,2,0,30,1,9,5,0,0,0,0
+13,2021,21,8,23,3,3,4299.99,30,1,2,0,0,0,9,5,0,0,0,0
+# Benefits count as 2021 taxes them, IRC 86: income 3999 + 300 +
+# 21000 - 25000 = 299, half is 149.50. 4448.50 is over 4300.
+14,2009,5,8,22,1,4,3999,79,12,2,300,0,0,0,0,42000,0,0,0
+# 2020 allows 3650 of investment income. 3651 is over it, also
+# beside a federal year without that limit.
+15,1994,21,8,22,1,4,648,79,26,2,0,0,0,0,0,0,3651,0,0
+16,1994,21,8,22,1,4,648,79,26,2,0,0,0,0,0,0,3650,0,0
+# The worksheet of 2020 takes unemployment pay before the exclusion:
+# 3900 + 3000 + 20000 - 25000 = 1900, half is 950. 4850 is over 4300.
+17,2019,5,8,29,1,4,3900,79,1,2,3000,0,0,0,0,40000,0,0,0
+18,2019,21,8,29,1,4,3900,79,1,2,3000,0,0,0,0,40000,0,0,0
+# Losses count up to 3000 as in the state's year, 1000 in 1973 and
+# 1974: 1110.99 of benefits make 5199.99, below 5200; then none.
+19,1973,5,8,25,3,4,3789,79,52,2,300,0,0,8,10,50265.96,0,-2000,0
+20,1974,5,8,22,1,4,3685,79,46,2,0,0,0,0,0,48629.96,0,0,-5000
+# Neither the 100 dollars of dividends that 1974 left out nor 1979's
+# deduction for gains: 5200.00 and 4400.01 are not below the limit.
+21,1974,21,8,22,3,4,4105,79,51,2,233.11,0,0,8,10,44171.34,100,0,0
+22,1979,21,8,25,3,4,3662,79,43,2,0,0,0,8,10,42628.04,0,0,500
+# Option 88: 3650.01 is 3650 on the form, not over the limit.
+23,1995,21,8,22,1,4,640,79,25,2,0,88,1,0,0,0,3650.01,0,0

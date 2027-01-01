@@ -1267,7 +1267,7 @@ c household returns qualified. Dependent returns remain single.
       if(law.le.1993.and.ieic.eq.0) inelig=1
       if(d(202).lt.0.or.d(197).lt.0.) inelig=1
       if(d(105).gt.0.and.law.ge.1991) then
-         if(ieic.eq.0.or.claimedqc(d,c,flate)) inelig=1
+         if(ieic.eq.0.or.claimedqc(d,c,flate,int(d(101)))) inelig=1
       endif
 c The 32(d)(2) exception requires a qualifying child and proof
 c of separation, which TAXSIM cannot establish.
@@ -1324,7 +1324,7 @@ c age eligibility
       if(int(extnd(30)).eq.160) write(*,eiccrnml)
       return                                                                    
       end                                                                       
-      logical function claimedqc(d,c,flate)
+      logical function claimedqc(d,c,flate,iyr)
 c Can this claimed filer only be the qualifying child of someone
 c else? IRC 32(c)(1)(B) then denies the EIC. Yes under age 19.
 c Yes too at the gross income limit for a qualifying relative
@@ -1340,12 +1340,13 @@ c a sheltered workshop (152(d)(4)) of nobody's qualifying child.
       implicit double precision (A-H,O-Z)
       logical in
       dimension d(255),c(255),v(255),qrtest(2018:2025)
+      double precision income
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       data qrtest/4150,4200,4300,4300,4400,4700,5050,5200/
       common/mtrstep/fdiff,mtr
-      logical qcbase,qcheld,qcans
-      common/qcbasec/qcbase
+      logical qcbase,qcstate,qcheld,qcans
+      common/qcbasec/qcbase,qcstate
       common/qcheldc/qcheld,qcans
       claimedqc=.false.
       if(d(105).le.0d0) return
@@ -1359,11 +1360,10 @@ c who is a parent's qualifying child is one on both sides of the
 c limit, and the input doesn't show who is.
       if(fdiff.ne.0d0) then
          claimedqc=qcbase
+         if(iyr.ne.int(d(101))) claimedqc=qcstate
          return
       endif
       claimedqc=d(205).lt.19d0
-c Use the return year even when a state reruns an older EIC.
-      iyr=int(d(101))
       if(claimedqc.or..not.in(iyr,1991,2025)) return
       if(iyr.lt.2005.and.d(205).lt.24d0) return
       limit=exem(iyr)
@@ -1371,13 +1371,51 @@ c Use the return year even when a state reruns an older EIC.
       v=d
       v(12)=v(12)-eicdiv()/flate
 c Take the CSV reader's dividend marker out of taxable benefits.
-      off=agimill(iyr)/flate
+      off=agimill(int(d(101)))/flate
       benefit=c(79)+(fagiless(d,c,flate,off)-(c(2)-off))
+c A state year of its own (option 79) counts the unemployment pay
+c that year taxed: IRC 85(c) left out $2,400 in 2009 and, below
+c $150,000 of other income, $10,200 in 2020.
+      ui=c(78)
+      if(iyr.ne.int(d(101))) then
+         ui=max(0d0,d(82))
+         uiall=ui
+         if(iyr.eq.2009) ui=max(0d0,ui-2400d0/flate)
+         if(iyr.eq.2020.and.(c(2)-off-c(78))*flate.lt.150000d0)
+     &      ui=max(0d0,ui-10200d0/flate)
+c Taxable benefits by that year's rule, too: IRC 86 since 1994. The
+c worksheet of 2020 takes the unemployment pay before it leaves
+c the $10,200 out.
+         if(iyr.ge.1994) then
+            income=c(2)-off-benefit-c(78)+ui
+            if(iyr.eq.2020) income=income-ui+uiall
+c Federal law before 1987 left out some dividends (in 1981 and
+c interest, too) and part of a long-term gain, and had other limits
+c for losses. Half of the self-employment tax comes off since 1990.
+            if(d(101).lt.1987d0) then
+               paid=max(0d0,v(12))
+               if(d(101).eq.1981d0) paid=paid+max(0d0,d(14))
+               divexc=100d0
+               if(d(101).lt.1964d0) divexc=50d0
+               if(d(101).eq.1981d0) divexc=200d0
+               income=income+min(paid,divexc)
+     &               +max(c(5),-3000d0/flate)-c(6)
+            endif
+            if(d(101).lt.1990d0) then
+               semp=.9235d0*(d(17)+d(211)+d(212)+d(214)+d(215))
+               if(semp*flate.ge.400d0) income=income-.0765d0*semp
+            endif
+            over=max(0d0,income+.5d0*d(91)-25000d0/flate)
+            band=9000d0/flate
+            benefit=min(.85d0*d(91),.5d0*min(over,band,d(91))
+     &                  +.85d0*max(0d0,over-band))
+         endif
+      endif
 c Add taxable unemployment and benefits before adjustments.
 c Count positive gains and profits separately. TAXSIM lacks
 c gross receipts. Option 86 gives only a Schedule E total.
       gross=max(0d0,v(11))+max(0d0,v(12))+max(0d0,v(14))
-     &     +sum(max(0d0,v(18:24)))+max(0d0,c(78))+max(0d0,benefit)
+     &     +sum(max(0d0,v(18:24)))+max(0d0,ui)+max(0d0,benefit)
      &     +max(0d0,v(68))+max(0d0,v(70))+max(0d0,v(72))
      &     +max(0d0,v(224))+max(0d0,v(17)-v(216))
      &     +max(0d0,v(216))+sum(max(0d0,v(211:212)))
@@ -2140,7 +2178,7 @@ c even when the spacing of the wage or federal tax grows large.
       boasdi=foasdi
       bemtx=femtx
       qcheld=.false.
-      qcans=claimedqc(d,c,1d0)
+      qcans=claimedqc(d,c,1d0,lawyr)
       qcheld=.true.
       do i=-1,last
         wages=d

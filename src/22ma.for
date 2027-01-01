@@ -1128,9 +1128,9 @@ c as the section 32 credit, then restore the federal worksheets.
       integer law
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
-      logical claimedqc,qcbase,fedclaim
+      logical claimedqc,qcbase,qcstate,fedclaim
       logical, save :: claim=.false.
-      common/qcbasec/qcbase
+      common/qcbasec/qcbase,qcstate
       double precision fdiff
       integer mtr
       common/mtrstep/fdiff,mtr
@@ -1159,7 +1159,7 @@ c claims the filer, here by the state year.
       fedclaim=qcbase
       if(fdiff.ne.0d0) qcbase=claim
       call nlaw(q,law)
-      if(fdiff.eq.0d0) claim=claimedqc(q,fed,1d0)
+      if(fdiff.eq.0d0) claim=claimedqc(q,fed,1d0,law)
       qcbase=fedclaim
       amount=fed(59)
       fed=saved

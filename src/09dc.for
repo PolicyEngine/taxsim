@@ -393,9 +393,10 @@ c  Taxable Income
         call look(tab88,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2000) then                                                 
         call look(tab00,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.ge.2001.and.law.le.2003) then
+c The 2004 D-40, page 11, still charges 9.3% above $30,000.
+      else if(law.ge.2001.and.law.le.2004) then
         call look(tab01,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
-      else if(law.ge.2004.and.law.le.2005) then
+      else if(law.eq.2005) then
         call look(tab05,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
       else if(law.eq.2006) then                                                 
         call look(tab06,taxinc,3,n,statax,1.0d0,0.0d0,rt,d)                  
@@ -440,7 +441,7 @@ c Total only, even if the file has both individual columns.
             if(in(law,1982,1989).and.xa(21).gt.0d0.and.
      &         xa(35).eq.0d0.and.xa(36).eq.0d0) v(180)=c(78)/2d0
          endif
-         if(in(law,1982,2017).and.fullxm.gt.0d0) then
+         if(law.le.2017.and.fullxm.gt.0d0) then
 c Line g: each spouse's own exemptions, with the one for age 65.
 c The form doesn't say whose the dependents are. Pool them with
 c the line f deduction when both columns keep the same share.
@@ -572,7 +573,34 @@ c  low income tax credit in DC 1987-2017
       ycr = 0.                                                                  
 c The $.001 dividend adds under .0005 of tax, a cent of income more.
       lowok=c(52).le.5d-4.and.in(law,1987,2017)
-      if(in(law,2014,2017).and.d(105).eq.0) then
+      if(in(law,1987,2013)) then
+c D-40 filing limit uses the standard deduction before itemizing.
+        ceiling=c(177)+c(83)
+        testagi=cleanfagi(d,c)
+c From 2010 test District AGI instead of zero regular federal tax.
+        if(law.ge.2010) then
+          testagi=agi-agimill(int(d(101)))/stflate(d)
+          lowok=.true.
+        endif
+        if(int(extnd(88)).gt.0) then
+          testagi=wdollar(testagi,d)
+          ceiling=wdollar(ceiling,d)
+          lowok=lowok.and.wdollar(c(70),d).le.0d0
+        else
+          testagi=wcent(testagi,d)
+          ceiling=wcent(ceiling,d)
+          lowok=lowok.and.wcent(c(70),d).le.0d0
+        endif
+c Through 2000 claimed dependents have a separate zero-tax test.
+        if(law.ge.2010) then
+          lowok=lowok.and.testagi.le.ceiling
+        else if(law.gt.2000.or.d(105).eq.0) then
+          lowok=lowok.and.testagi.lt.ceiling
+        endif
+      else if(in(law,2014,2017).and.d(105).gt.0) then
+        lowok=wcent(c(52),d).le.0d0.and.wcent(cleanfagi(d,c),d)
+     &        .le.wcent(c(3)+exem(law)*d(7),d)
+      else if(in(law,2014,2017)) then
 c DC AGI already excludes state refunds and taxable Social Security.
 c D-40 (2014) counts dependents and blindness. From 2015 use
 c the minimum filing requirement under DC Code 47-1806.04(e)(2).
@@ -627,8 +655,7 @@ c  Low Income Credit for Single Taxpayers
         else                                                                    
           ycr = ylowh(dx2,law) + xtra(law)*allow                                
         endif                                                                   
-      else if(d(105).gt.0.and.in(law,1987,2017)
-     &        .and.wcent(c(52),d).le.0d0
+      else if(lowok.and.d(105).gt.0
      &        .and.wcent(c(3)-stded,d).gt.0d0) then
 c The credit uses a different income. Keep the filer's bracket.
        filerate=rt
@@ -638,9 +665,9 @@ c The credit uses a different income. Keep the filer's bracket.
         call look(tab88,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
        else if(law.eq.2000) then
         call look(tab00,c(3)-stded,3,n,ycr,1.0d00,-d(2),rt,d)        
-       else if(law.ge.2001.and.law.le.2003) then
+       else if(law.ge.2001.and.law.le.2004) then
         call look(tab01,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
-       else if(law.ge.2004.and.law.le.2005) then
+       else if(law.eq.2005) then
         call look(tab05,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
        else if(law.eq.2006) then                                                
         call look(tab06,c(3)-stded,3,n,ycr,1.0d0,-d(2),rt,d)         
@@ -656,9 +683,6 @@ c The credit uses a different income. Keep the filer's bracket.
         call look(tab22,c(3)-stded,6,n,ycr,1.0d0,-d(2),rt,d)
        endif                                                                    
        rt=filerate
-c Test the federal filing limit without the dividend marker.
-       if(wcent(cleanfagi(d,c),d).gt.
-     &    wcent(c(3)+exem(law)*d(7),d)) ycr=0d0
       endif 
 c D.C. Code 47-1806.15(b)(3): only regular care stops at tax.
       credit = credit + chcr + polcr
@@ -776,10 +800,10 @@ c credit to that amount (#361).
       else if(law.eq.2000) then                                                 
             call look2(tab00,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab00,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.ge.2001.and.law.le.2003) then
+      else if(law.ge.2001.and.law.le.2004) then
             call look2(tab01,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab01,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
-      else if(law.ge.2004.and.law.le.2005) then
+      else if(law.eq.2005) then
             call look2(tab05,taxyh,3,n,taxh,1.0d0,0.0d0,rth,d)
             call look2(tab05,taxyw,3,n,taxw,1.0d0,0.0d0,rtw,d)
       else if(law.eq.2006) then                                                 

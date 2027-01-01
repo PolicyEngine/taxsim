@@ -1,0 +1,1 @@
+Kansas caps property tax and the rent share together for 1977–94 and corrects the income reduction, lowering excessive homestead refunds and restoring some underpayments. For 1997–2004, net business and rental losses no longer inflate the homestead refund or the 1997 food refund.

@@ -1,0 +1,1 @@
+Federal itemizers of 2021 to 2025: the estimate of general sales tax now has its own numbers for each year, fitted to that year's IRS tables, in place of the 2015 numbers with inflation. The deduction rises or falls with state, income and family size. Federal years through 2020 stay as they are.

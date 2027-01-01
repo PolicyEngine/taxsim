@@ -1,10 +1,10 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ui,pui,sui,idtl,opt1,opt1v
 # D.C. doesn't tax unemployment pay through 1981 and from 2021, so each row pays what it would without it.
-# 1-3. Columns 18000 - 2500 and 3000: 1015 + 90 = 1105, whoever got the pay.
+# 1-3. Columns 18000 - 1750 and 3000 - 750 pay 1082.50 + 60 = 1142.50.
 1,1980,9,2,40,40,0,3000,18000,0,0,0,2,0,0
 2,1980,9,2,40,40,0,3000,18000,162,0,0,2,0,0
 3,1981,9,2,40,40,0,3000,18000,250,0,0,2,0,0
-# 4. Nobody named: 1565 + 32 = 1597.
+# 4. Nobody named. Tax on 21900 and 650 is 1640 + 13 = 1653.
 4,1980,9,2,40,40,23650,1400,0,1550,0,0,2,0,0
 # 5-7. D.C. 2024 and 2025: 3500 + 8.5% x 140000 = 15400, with the pay and without it.
 5,1978,9,2,40,40,200000,0,0,0,0,0,2,79,46

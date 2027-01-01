@@ -432,6 +432,11 @@ c the full gift in c(30) but moves it to c(231) on cancellation
 c and for ordinary nonitemizers from 1982. AR3 lines 1 and 16
 c (2016) use Arkansas AGI, excluding unemployment pay.
       if(early.or.in(law,1998,2017)) then
+c Federal Schedule A caps property plus income or sales tax.
+c Replace that line with Arkansas property taxes before taking
+c out federal gifts.
+         if(early.and.in(int(d(101)),2018,2025))
+     &      xitded=c(30)-c(215)+d(51)+d(54)
          fedgift=c(23)
          if(in(int(d(101)),1977,1986).and.c(231).gt.0d0)
      &      fedgift=c(231)

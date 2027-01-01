@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,depx,age1,pwages,intrec,gssi,opt1,opt1v,idtl
+# ORS 315.273(4)-(5). Index 26550 and 1050 by 3.10173 / 3.01137.
+# 31900 - 41.05 = 31858.95. With a fixed 5000 phaseout,
+# 1081.5066 x (1 - (31858.95 - 27346.6666) / 5000) = 105.4938
+# using unrounded indexed amounts. The CSV reports 105.49.
+1,2025,38,1,1,2,31900,0,24750,79,1,2

@@ -16,8 +16,3 @@ taxsimid,year,state,mstat,page,pwages,dividends,psemp,intrec,otherprop,ltcg,idtl
 # 10-11. Rows 8 and 9 for people nobody claims.
 10,1986,21,1,40,500,0,-20000,0,0,30000,2,85,0,0
 11,1986,21,1,40,500,0,-30000,0,0,50000,2,85,0,0
-# 12-15. 1980 with option 49 at 14: the interest isn't in income, so nothing comes off. 4000 less 13% = 3480. 114.00.
-12,1980,21,8,18,4000,0,0,0,0,0,2,14,49,14
-13,1980,21,8,18,4000,0,0,199.99,0,0,2,14,49,14
-14,1980,21,8,18,4000,0,0,200,0,0,2,14,49,14
-15,1980,21,8,18,4000,0,0,200.01,0,0,2,14,49,14

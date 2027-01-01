@@ -1,0 +1,1 @@
+Maryland 2008–2011: joint filers, heads of household and qualifying surviving spouses at exactly $250,000 of federal adjusted gross income keep $1,200 per exemption instead of $600, reducing state income tax by $30 per exemption at the 5% rate.

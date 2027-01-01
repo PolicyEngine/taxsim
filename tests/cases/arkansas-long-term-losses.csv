@@ -36,8 +36,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,pbusinc,stcg,ltcg,pension
 16,1984,4,1,40,0,0,60000,0,0,5000,-6000,0,79,29,0,0,2
 # No more than 3000 of 8000: .07*55000 - 926.50 - 26 = 2897.50.
 17,1986,4,1,40,0,0,60000,0,0,0,-8000,0,79,27,0,0,2
-# A couple of 2001 with 19000 - 3000 = 16000 is inside the low income table:
-# 78.50 + .015*500 - 40 = 46.00.
+# Gross income of 19000 exceeds 16200. Regular tax on 12000 is
+# 32 + 80 + 112 + .045*2400 = 332 before personal and working credits.
 18,1981,4,2,60,46,0,3000,16000,0,0,-3000,0,79,20,0,0,2
 # 1998: the tax on a net capital gain is at most 6%, so 1% comes off the part above 25000.
 # A short-term gain isn't one. 50000 + 10000 - 2000 = 58000: 1080 + .07*33000 = 3390, less

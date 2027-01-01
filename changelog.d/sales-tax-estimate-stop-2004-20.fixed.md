@@ -1,0 +1,1 @@
+Federal itemizers of 2004 to 2020: the estimate of general sales tax now stops rising when the average estimate reaches the last row of that year's IRS tables. At high incomes the deduction could be too large and federal tax too low.

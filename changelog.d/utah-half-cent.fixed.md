@@ -1,0 +1,1 @@
+Utah from 2021: TAXSIM now rounds exact half cents of tax up and excludes its added $0.001 dividend from the Social Security credit worksheet. Some filers saw tax a cent too low, and the credit phaseout could make tax a cent too high.

@@ -9,12 +9,17 @@ c for years past LASTYR, use LASTYR and deflate data
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension data(255)                                                       
-      dimension top(2021:2025)
-c Schedule A optional tables, $300,000 or more. At these incomes
-c the mean fit matches the mean last row across 46 jurisdictions
-c and six family columns (use six for over five), to the dollar
-c of income. Keep the curve continuous at the cap.
-      data top/455136d0,453357d0,457541d0,453277d0,453274d0/
+      dimension top(2004:2025)
+c The last row of the IRS's optional tables is $200,000 or more
+c through 2013 and $300,000 or more since. At these incomes the
+c mean fit matches the mean last row across 46 jurisdictions and
+c six family columns (use six for over five), to the dollar of
+c income. Keep the curve continuous at the cap.
+      data top/305523d0,308306d0,306844d0,313024d0,309121d0,
+     &         329400d0,310615d0,306286d0,306408d0,306113d0,
+     &         465315d0,433192d0,446489d0,380215d0,331436d0,
+     &         369825d0,308071d0,
+     &         455136d0,453357d0,457541d0,453277d0,453274d0/
       dimension x(1:3,1:51,2004:LASTYR)                                         
       data x(:,:,2004:2015)/
      &  1.912,.3941,.2443,  0.000,.0000,.0000,  1.698,.4311,.1692,              
@@ -385,8 +390,10 @@ c Option 79 can shift lawyr here, so use the federal return year.
          if(data(101).ge.2005d0) family=1d0
       endif
       if(hy.gt.0.and.family.gt.0.) then
-        if(lawyr.ge.2021.and.lawyr.le.2025.and.iy.ge.2021)
-     &     dhy=min(dhy,top(iy))
+c The years 2016-2020 project the fit of 2015. Cap their own
+c income first.
+        if(lawyr.ge.2004.and.lawyr.le.2025)
+     &     dhy=(xndxa(iy)/xndxa(lawyr))*min(hy,top(lawyr))
         saletx = exp(x(1,is,iy)+x(2,is,iy)*log(dhy)+                            
      &                x(3,is,iy)*log(family))
         saletx = saletx*xndxa(lawyr)/xndxa(iy)                                  

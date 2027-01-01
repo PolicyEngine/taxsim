@@ -704,6 +704,7 @@ c worksheet year, leaving the federal election in place.
       implicit double precision (a-h,o-z)
       integer sep
       logical in,idyears
+      double precision idearned
       common/idworksheet/depearn,idyears
       common/data51/d51
       dimension d(255),c(255),aged(2,1988:2025)
@@ -725,8 +726,12 @@ c Single or head, then married or surviving spouse.
       basic=zbrack(nf,law)/sep
       if(d(105).gt.0d0) then
 c Federal earnings. From 2024 use the saved
-c earnings including positive fellowship income only.
-         if(d(101).ge.2024) then
+c earnings including positive fellowship income only. Beside
+c another federal year, half the self-employment tax comes off
+c as in the state's year.
+         if(int(d(101)).ne.law) then
+            earned=idearned(d,law)
+         elseif(d(101).ge.2024) then
             earned=merge(c(37),c(255),d(21).gt.0d0)
          else
             earned=depearn

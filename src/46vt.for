@@ -327,9 +327,14 @@ c The worksheet rounds the exempt share from whole-dollar AGI.
                ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
             endif
             ssbded=ratio*c(79)
+c IN-112 subtracts the whole-dollar exemption from whole AGI.
+            if(int(extnd(88)).eq.1.and.ratio.gt.0d0) then
+               agi=wdollar(ssagi,d)
+               ssbded=wdollar(ssbded,d)
+            endif
          endif                
          cgded=min(vtgain,5000d0,vtcap)
-         agi = c(2) - d(22) - cgded - ssbded
+         agi = agi - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
          taxinc = max(0.d0,agi - exemp - stded)
@@ -809,8 +814,13 @@ c The worksheet rounds the exempt share from whole-dollar AGI.
             ratio=anint(twn(ssleft,0d0,1d4)/100d0)/100d0
          endif
          ssbded=ratio*c(79)
+c IN-112 subtracts the whole-dollar exemption from whole AGI.
+         if(int(extnd(88)).eq.1.and.ratio.gt.0d0) then
+            agi=wdollar(ssagi,d)
+            ssbded=wdollar(ssbded,d)
+         endif
       endif                                                                    
-      agi = c(2) - d(22) - cgded - ssbded
+      agi = agi - d(22) - cgded - ssbded
       call vtdeductions(d,c,law,agi,exemp,stded)
       taxinc = max(0.d0,agi - exemp - stded)
       if(law.eq.2022) then                                                 
@@ -951,7 +961,7 @@ c 32 V.S.A. 5830f(a) requires federal eligibility except for ID.
       steps=max(0d0,c(2)-125000d0)/1000d0
 c The credit is gone after 50 steps.
       if(int(extnd(88)).eq.1) steps=dble(ceiling(min(50d0,
-     &   max(0d0,wdollar(cleanfagi(d,c),d)-125000d0)/1000d0)))
+     &   max(0d0,vtline1(d,c)-125000d0)/1000d0)))
       vtctc=max(0d0,1000d0-20d0*steps)
       end
 

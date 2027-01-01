@@ -621,8 +621,12 @@ c Why does taxact not include this credit?
       ssbcrd = 0.d0
       if(c(79).gt.0) then
          aif=aif21(law)/aif21(2021)
-         x06 = agi
-         x07 = c(79) * rate(law)
+c Remove the dividend from worksheet income. The rest of the
+c change in AGI is the change in taxable Social Security.
+         x06 = cleanfagi(d,c)
+         divmark = agimill(int(d(101)))/stflate(d)
+         ss = c(79) + (x06-(agi-divmark))
+         x07 = max(0d0,ss) * rate(law)
          x08 = aif*50000.d0 / sep
          if(mst.eq.1) x08 = aif*30000.d0
 c TC-40 for 2022, Social Security credit worksheet, line 8d.

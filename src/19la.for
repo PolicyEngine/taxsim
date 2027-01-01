@@ -255,10 +255,22 @@ c IT-540 line 6C uses federal dependents. Keep the age allowance.
          if(d(105).gt.0d0.and.int(d(101)).ge.2005) ndep=0
          exemp=exemp+xmpd(law)*(ndep+d(9))
          bottom=exemp
+         taxable=taxinc
+         nex=int(units+ndep+d(9)+d(10))
+         if(int(extnd(88)).gt.0) then
+            extra=1000d0*max(0,nex-8)
+            tableinc=wdollar(taxinc,d)-extra
+c IT-540 column eight prices each $250 row at its midpoint.
+c Keep the full allowance and original income for reporting.
+            if(nex.gt.8) then
+               bottom=exemp-extra
+               taxable=250d0*aint(max(0d0,tableinc)/250d0)+125d0
+            endif
+         endif
          taxbc=0d0
          do i=1,3
             upper=tab21(1,i,law)*units
-            part=max(0d0,min(taxinc,upper)-bottom)
+            part=max(0d0,min(taxable,upper)-bottom)
             taxbc=taxbc+part*tab21(2,i,law)/100d0
 c Ignore the dividend mill when identifying the last taxable cent.
             if(anint(100d0*part).gt.0d0) rt=tab21(2,i,law)/100d0
@@ -271,14 +283,14 @@ c the top rate only on income above its upper edge.
             itab=1
             if(units.eq.2d0) itab=2
             if(mst.eq.4) itab=3
-            nex=int(units+ndep+d(9)+d(10))
-            tableinc=wdollar(taxinc,d)-1000d0*max(0,nex-8)
             edge=50000d0*units+1000d0
             if(tableinc.ge.edge-250d0) then
                ibase=lastrow(min(8,nex),itab,min(2,law-2020))
                above=max(0d0,tableinc-edge)
 c IT-540 instructions, item 4. Round the tax to whole dollars.
                taxbc=ibase+anint(above*tab21(2,3,law)/100d0)
+            elseif(nex.gt.8) then
+               taxbc=anint(taxbc)
             endif
          endif
          if(int(extnd(30)).eq.119) write(*,la19a)

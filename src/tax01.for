@@ -641,6 +641,15 @@ c 306,850 (2026), not half the joint amount
         taxltg = taxltg + addtax                                                
         if(addtax.gt.0) rate = rate + .05                                       
       endif                                                                     
+c 2001 Form 1040 instructions p. 33. Assume no advance payment.
+c Apply the dependent worksheet to both Schedule D taxes (25,
+c 39 or D-9 lines 15, 36) before comparing them. Leave gains
+c at their own rates. Only mstat 8 marks a dependent in CSV.
+      if(lawyr.eq.2001.and.data(105).gt.0d0) then
+         depcap=filing(int(data(2)),300.,600.,500.,300.)
+         regtax=regtax-min(regtax/3d0,depcap)
+         taxng=taxng-min(taxng/3d0,depcap)
+      endif
       if(regtax.le.taxng+taxltg) then                                           
          tax = regtax  
       else                                                                      

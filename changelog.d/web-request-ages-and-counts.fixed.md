@@ -1,0 +1,1 @@
+For 1960–2025, web requests with ages for some dependents and counts for others now keep the ages and child care costs. Treating every dependent as 10 could overstate child credits or understate care credits. TAXSIM now fills only the missing ages from the counts.

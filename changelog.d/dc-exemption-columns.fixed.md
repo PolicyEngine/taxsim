@@ -1,0 +1,1 @@
+D.C. couples using two columns in 2015–2017 can pay less because each spouse now loses exemptions based on their own income. In 2015 and 2016, each started $2,500 above $150,000 cuts exemptions by 2%. Prorating the cut understated tax between steps, and using $1,250 for separate filers could overstate their tax.

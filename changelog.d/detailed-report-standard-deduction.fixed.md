@@ -1,0 +1,1 @@
+The detailed report (`idtl` 5) no longer says that a filer itemizes when the return takes the standard deduction to save state tax. It now says that the return takes the standard deduction, although itemizing would lower federal tax, because that saves more state tax. No tax changes.

@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,idtl,opt1,opt1v
+# A filer whom somebody else claims can't claim a child (IRC 152(b)(1)),
+# and both credits on DR 0104CN need one that the filer can claim
+# (booklet of 2025, note on custodial parents). Without the
+# 1200 + 3200 + 2400 of 2024 and the 1200 + 3273 + 2455 of 2025
+# the TABOR refund is left: 177 and 19.
+1,2024,6,8,40,2,1,16,0,10000,2,0,0
+3,2025,6,8,40,2,1,16,0,10000,2,88,1
+# At 17 with no income there is no TABOR refund either.
+# Rows 7 and 8 are the same filers without children.
+5,2024,6,8,17,1,1,0,0,0,2,0,0
+6,2025,6,8,17,3,1,5,9,0,2,88,1
+7,2024,6,8,17,0,0,0,0,0,2,0,0
+8,2025,6,8,17,0,0,0,0,0,2,88,1

@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,depx,gssi,opt1,opt1v
+# 2015: age 65 gives 3550. One started step leaves 3479.
+# 3600 + .085 x (150000.01 - 5200 - 3479 - 60000) = 10512.2859.
+1,2015,9,1,65,0,150000.01,0,0,0,51,1
+# Separate: two steps leave 3408. 3500 + .085 x 83892.01 = 10630.8209.
+2,2016,9,6,65,0,152500.01,0,0,0,51,1
+# At 150000 D.C. income, benefits don't start a step in 2016.
+# 3500 + .085 x (150000 - 5200 - 3550 - 60000) = 10406.2500.
+3,2016,9,1,65,0,150000,0,0,40000,51,1
+# Two columns keep all seven exemptions, even above 275000 together.
+# 7000 + .085 x (280000 - 8350 - 12425 - 120000) = 18834.1250.
+4,2016,9,2,65,65,140000,140000,3,0,51,1
+# 2017 federal income: the older spouse has 150000 + 34000.
+# 14 steps leave 2556. The other spouse keeps 1775.
+# 7000 + .085 x (250000 - 10275 - 4331 - 120000) = 16808.4900.
+5,2017,9,2,65,40,150000,100000,0,40000,51,1
+# 20 steps leave 1065. The second column keeps 1775 for each of two.
+# 7000 + .085 x (300000 - 8350 - 4615 - 120000) = 21197.9750.
+6,2016,9,2,40,40,200000,100000,1,0,51,1
+7,2016,9,2,40,40,100000,200000,1,0,51,1

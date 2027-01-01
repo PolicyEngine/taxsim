@@ -1,0 +1,1 @@
+Oklahoma's earned income credit of 2022 to 2025 was too large for filers with income that Oklahoma leaves out, such as pensions and taxable Social Security. TAXSIM now multiplies it by Oklahoma's share of federal income, as it did through 2021.

@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,ui,pui,sui,proptax,mortgage,opt1,opt1v,idtl
+# Schedule S, Calculation J. Each spouse keeps line g, including age 65.
+# 100000 - 8350 - 3550 = 88100. 3500 + .085 x 28100 + .04 x 8225 = 6217.5000.
+1,2016,9,2,66,40,100000,10000,4000,0,0,0,0,0,0,0,0
+# 2009 excludes up to 2400 UI. 2200 + .085 x (100000 - 4000 - 1675 - 40000)
+# plus .04 x 6325 = 7070.6250 or 400 + .06 x 8325 = 7717.1250.
+2,2009,9,2,45,45,100000,8000,0,0,800,0,0,0,0,0,0
+3,2009,9,2,45,45,100000,20000,0,0,2400,0,0,0,0,0,0
+# Before 2011 keep 63000. Tax on 195325 and 23325
+# = 2200 + .085 x 155325 + 400 + .06 x 13325 = 16602.1250.
+4,2010,9,2,42,58,260000,25000,28000,0,0,0,8000,55000,0,0,0
+# Half of 5500 taxable UI each. Tax on 2000 and 24000 = 50 + 1150 + 700 = 1900.0000.
+6,1985,9,2,45,45,0,23000,0,6000,0,0,0,0,0,0,0
+# Two steps leave 1704 at 155000. The other column keeps 1775.
+# 3500 + .085 x 84946 + 400 + .06 x 8225 = 11613.9100.
+# The next cent starts step three, so the reported rate caps at 999.
+7,2016,9,2,45,45,155000,20000,0,0,0,0,0,0,0,0,0

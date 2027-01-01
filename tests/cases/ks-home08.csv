@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,nonprop,psemp,ssemp,gssi,proptax,idtl,opt1,opt1v
+# K-40H excludes the loss. Full Social Security puts K-40PT over its limit.
+# 8000 + 4600.01 + 3000 = 15600.01. 700 x (1 - .04 x 9.60001) = 431.1997.
+1,2013,17,2,70,70,0,4600.01,0,8000,-2000,6000,3000,2,0,0
+# No return required. 3000 + 2000 + 8100 = 13100 without the adjustment.
+# 700 x (1 - .04 x 7.1) = 501.2000. Eight started thousands pay 476.0000.
+2,2020,17,1,70,0,3000,2000,-1000,0,0,16200,3200,2,0,0
+3,2020,17,1,70,0,3000,2000,-1000,0,0,16200,3200,2,88,1
+# Controls either side. Half of SE tax = 8000 x .9235 x .153 / 2 = 565.1820.
+# 2007 income 13034.8280 gives 700 x (1 - .04 x 7.034828) = 503.0248.
+4,2007,17,2,70,70,0,4600.01,0,8000,-2000,6000,3000,2,0,0
+# 2021 adds .153 x (6000 - 565.1820) of EIC to 20034.8280.
+# 700 x (.60 - .05 x 4.866355154) = 249.6776.
+5,2021,17,2,70,70,0,4600.01,0,8000,-2000,16000,3000,2,0,0

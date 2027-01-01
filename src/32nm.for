@@ -530,7 +530,8 @@ c        calculate federal standard deduction amount
          fsded = 0.d0
 c The worksheet is in the booklets since 2011. In 2010, line 8
 c takes all of Schedule A line 5 back.
-         if(in(law,2011,2020)) fsded=max(0d0,couldstd+extnd(75))
+         if(in(law,2011,2020)) fsded=couldstd
+         if(in(law,2011,2017)) fsded=max(0d0,couldstd+extnd(75))
          if(law.eq.2021) then
             m = int(d(2))
 c PIT-1 line 10 uses the standard deduction before itemizing.

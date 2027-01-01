@@ -1,0 +1,1 @@
+For 1983–1986, federal minimum taxable income now counts only the allowed capital loss and includes dividends excluded from regular income. This raises understated minimum tax and can change state taxes that use federal tax or preferences.

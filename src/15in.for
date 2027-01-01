@@ -126,7 +126,7 @@ c unemployment pay, state refunds and Social Security.
       dedei = 0.
       nchild=ndep18(d)
       if(d(255).eq.0.d0) nchild=int(d(8))
-      aline5=max(0d0,c(2))
+      aline5=max(0d0,cleanfagi(d,c))
       if((law.eq.1997.or.law.eq.1998).and.nchild.gt.0.and.
      &    aline5.lt.12000d0.and..8d0*aline5.lt.
      &    d(11)+d(17)+d(211)+d(212)+d(214)+d(215))

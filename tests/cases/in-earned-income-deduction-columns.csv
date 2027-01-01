@@ -29,3 +29,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,psemp,pbusinc,pprofinc,ssemp,sbusi
 # 11500 and 1300: AGI = 11987.55. The deduction is 12.45, not 1312.45:
 # .034 * (11987.55 - 1300 - 12.45 - 2500) = 277.9533.
 15,1998,15,1,40,0,1,5,0,11500,0,0,0,0,0,0,0,0,1300
+# Exactly the edge of 80%: earnings of 8000 over an AGI of 9999.999, which the
+# marker of .001 would lift to 10000. .034 * (9999.999 - 1 - 2000.001 - 2500)
+# = 186.97.
+16,1998,15,1,40,0,1,5,1005,0,0,0,0,0,6995,2070,0,0,1

@@ -998,10 +998,9 @@ c Exemptions amount
       elseif(law.ge.1990.and.law.le.2007) then                                                       
         exemp = blage+nexmp*xmp(law)                               
       elseif(law.ge.2008.and.law.le.2011) then 
-c The earlier chart has the same inclusive upper limits. Keep
-c the original interpolated argument outside worksheet mode.
-        y=fagi
-        if(int(extnd(88)).ne.0) y=fagimd(d,c,law)-.005d0
+c Keep the last band's upper limit inclusive in whole cents.
+c Preserve interpolation below it unless option 88 selects steps.
+        y=bandtop(fagi,fagimd(d,c,law),xmp08(1,6,i),.01d0,d)
         exemp=nexmp*tablki(xmp08(1,1,i),7,y,d)+blage
       elseif(law.ge.2012) then
         do ii=243,252

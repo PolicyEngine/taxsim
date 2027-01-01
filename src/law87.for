@@ -406,7 +406,13 @@ c SSB in agi
 c d(41) holds nontaxable transfers. They do not count as income
 c for the Social Security benefits worksheet under section 86.
          ymod = agi+.5*ssa
-         if(lawyr.eq.2020) ymod = ymod + d(82)                               
+         if(lawyr.eq.2020) then
+c 2020 Social Security Benefits Worksheet line 6 includes
+c Form 1040 line 10b. Count UI before its exclusion.
+            ymod=ymod+d(82)
+            if(d(4).eq.-2.or.d(4).eq.-4.or.d(4).eq.-5)
+     &         ymod=ymod-min(300d0/sepret,max(0d0,d(58)))
+         endif
          ssexcl = filing(jstat(mstat),25000.,32000.,25000.,0.)
          if(extnd(17).ne.0.0d0) ssexcl = ssexcl*xndxa(lawyr)/xndxa(1984)
          call ssbenefits(lawyr,mstat,ssa,ymod,ssexcl,xlin9,

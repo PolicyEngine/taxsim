@@ -238,6 +238,10 @@ c and in automatic mode when it takes a nonitemizer allowance.
          retax = d(51)
          usitax = sitax+retax
          if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+c Form 40 line 14 removes the income tax included on Schedule A.
+c Before 2018 the federal deduction had no SALT cap. Leaving the
+c excess in Idaho items can displace the standard deduction.
+         if(in(iyr,1987,2017)) sitax=d(50)
          if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
      &      c(215)-(d(51)+d(54))))
       elseif(idchoice.and.iyr.ge.2018.and.d(4).eq.-2d0) then
@@ -464,7 +468,8 @@ c rate pass, for the same deduction trial.
       endif
 
 c 2018+ Qualified business income deduction                                     
-      if(law.ge.2018) taxinc = max(0.0d0,taxinc-c(181))                    
+      if(law.ge.2018)
+     &   taxinc=max(0d0,taxinc-qbiid(d,c,law,deduc))
 c Tax before credits calculation                                                
 c Married filing jointly and Head of households have the same tax rate schedule 
       txp = 1                
@@ -591,7 +596,45 @@ c line 20 (2019 or 2020) with current tax before credits.
       return 
       end
 
-      subroutine idtax22(d,c,statax,law)                                  
+c Form 40 line 18. Option 79 changes the year of the federal
+c deduction, but the income limit still starts at federal AGI.
+      double precision function qbiid(d,c,law,deduc)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),pay(255),se(255),saved(2)
+      common /psubr/ dummy(13),extnd(0:100)
+      common/cficachg/foasdi,femtx
+      logical etotal
+      qbiid=c(181)
+      iyr=int(d(101))
+      if(int(extnd(79)).eq.0.or.iyr.lt.1987) return
+c Projected state returns arrive in 2025 dollars, including the
+c artificial dividend in both AGI and qualified dividends.
+      flate=stflate(d)
+      fagi=c(2)-agimill(iyr)/flate
+      base=fagi-deduc
+      if(law.ge.2025) base=base-fedsenior(d,fagi)
+      etotal=extnd(86).gt.0d0
+      schede=sum(d(74:79))+d(213)+max(0d0,d(73))
+      if(etotal) schede=d(142)
+      call form461(d,law,schede,etotal,d17,dis,eblnii,ptbus,ptsst,
+     &             share)
+c Schedule SE uses the state year's wage base. Use nominal
+c earnings for its $400 floor and preserve federal FICA slopes.
+      pay=d
+      pay(11:17)=d(11:17)*flate
+      pay(85:86)=d(85:86)*flate
+      pay(211:216)=d(211:216)*flate
+      saved=[foasdi,femtx]
+      call sstax(pay,se,min(2026,iyr+int(extnd(79))))
+      foasdi=saved(1)
+      femtx=saved(2)
+      call qbiparts(d,law,base,d(12)-eicdiv()/flate,ptbus,ptsst,
+     &     se(209)/flate,se(210)/flate,se(213)/flate,perc,
+     &     sesh,sesw,amount,cap)
+      qbiid=max(0d0,min(amount,cap))
+      end
+
+      subroutine idtax22(d,c,statax,law)
 c guessed at gr,dstdadd,dstded
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
@@ -687,6 +730,7 @@ c Deductions
       retax = d(51)
       usitax = sitax+retax
       if(usitax.gt.cap) sitax = max(0.d0,cap-retax)
+      if(in(int(d(101)),1987,2017)) sitax=d(50)
 c Form 40, line 14: from 2025 the federal limit isn't $10,000. Take
 c what it leaves on Schedule A after the property taxes.
       if(int(d(101)).ge.2025) sitax=max(0d0,min(d(50),
@@ -727,7 +771,7 @@ c All years here have zero personal exemptions (IRC 151(d)(5)).
 c Taxable income                      
       taxinc=max(0.0d0,agi-deduc-exemp-age65ded)
 c 2018+ Qualified business income deduction                                     
-      taxinc = max(0.0d0,taxinc-c(181))                    
+      taxinc=max(0d0,taxinc-qbiid(d,c,law,deduc))
 
 c Tax before credits calculation                                                
 c Married filing jointly and Head of households have the same tax rate schedule 

@@ -373,7 +373,19 @@ c   compensation exclusion
 c ******************************************************************************
 c ******************************************************************************
 c                                                                               
-      subroutine law24(d,lawyr)                                              
+      double precision function fedsenior(d,agix)
+c Schedule 1-A Part V, line 32. Married filers must file jointly.
+      implicit double precision(a-h,o-z)
+      dimension d(255)
+      fedsenior=0d0
+      if(d(2).eq.3.or.d(2).eq.6) return
+      excess=twn(agix-75000d0*merge(1d0,d(7),d(105).gt.0d0),
+     &           0d0,100000d0)
+      po=excess*6000d0/100000d0
+      fedsenior=(6000-po)*d(9)
+      end
+
+      subroutine law24(d,lawyr)
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2026)
       common/mtrstep/fdiff,mtr
@@ -683,14 +695,8 @@ c Option 86 supplies fixed benefits on separate returns.
       stepagi=stepcent(phagi)
 c Enhanced Deduction for Seniors (Schedule 1-A, Part V, line 32).
 c IRC 151(d)(5)(C)(v) requires married filers to file jointly.
-      if(in(lawyr,2025,2028).and.sepret.ne.2) then
-          excess=twn(agix-75000d0*merge(1d0,d(7),d(105).gt.0d0),
-     &               0d0,100000d0)
-          po=excess*6000d0/100000d0
-          addsen=(6000-po)*d(9)
-      else
-          addsen=0d0
-      endif
+      addsen=0d0
+      if(in(lawyr,2025,2028)) addsen=fedsenior(d,agix)
 
 c Itemized Deductions                                                           
 c Charitable contributions                                                      

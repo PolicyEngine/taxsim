@@ -73,7 +73,7 @@ c 09.07.2016 please do not change the name c150 in law87
       dimension edphls(1998:last),edphhs(1998:last),hopelm(1998:last)           
       dimension edphlm(1998:last),edphhm(1998:last),uithrs(1987:last)           
 c pass-through income deduction threshold                                       
-      dimension phin(2018:last,2),phout(2018:2023,2)
+      dimension phout(2018:2023,2)
 c
       double precision iramax,iralim,ira,keogh,kghmax,kghlim,misc,ltg           
       double precision life,hope,newcr                                          
@@ -82,11 +82,6 @@ c
       data eapct/3*.10d0,21*.150d0/                                             
       data phctch/7*200000.d0/                                                  
       data phctcm/7*400000.d0/                                                  
-      data phin/                                                                
-     8   157500.d0,160700.d0,163300.d0,164900.d0,170050.d0,182100.d0,                   
-     4   191950.d0,
-     8   315000.d0,321400.d0,326600.d0,329800.d0,340100.d0,364200.d0,
-     4   383900.d0/                   
 c phout is unused
       data phout/                                                               
      8   207500.d0,210700.d0,213300.d0,214900.d0,220500.d0,232100.d0,                            
@@ -825,27 +820,8 @@ c tied itemization trials.
 c 2018+ pass-through income qualifies for 20% deduction                         
 c income after fica and phaseout for sstb + scorp only
       if(lawyr.ge.2018) then 
-        ptstrt =phin(lawyr,max(1,int(d(7))))
-c Rev. Procs. 2018-57 and 2020-45, section 3.27.
-        if(sepret.eq.2.and.lawyr.eq.2019) ptstrt=160725.d0
-        if(sepret.eq.2.and.lawyr.eq.2021) ptstrt=164925.d0
-        ptexcs =max(0d0,taxinc-ptstrt)
-c phase-in range is $50,000 ($100,000 joint), 199A(b)(3)(B) and
-c (d)(3); Form 8995-A Part III
-        ptrng  =50000.d0*max(1,int(d(7)))
-        perc   =min(1.d0,max(0.d0,ptexcs/ptrng))
-        ptcapgn=max(0d0,min(glong,glong+gshort))
-        ptlim  =max(0.d0,.2d0*(taxinc-(ptcapgn+d(12))))
-c deductible part of SE tax (Schedule 1 line 15) reduces QBI: split
-c each spouse's SE tax by SE income between SSTB and other QBI,
-c Reg. 1.199A-3(b)(1)(vi); Form 8995-A instr. "Determining your QBI"
-        seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
-        seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
-        sessth=0d0
-        sesstw=0d0
-        if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
-        if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
-        sesst=(sessth+sesstw)/2d0
+        call qbiparts(d,lawyr,taxinc,d(12),ptbus,ptsst,
+     &       seficap,seficas,sen,perc,sessth,sesstw,ptded,ptlim)
 c Iowa subtracts these exclusions from each owner's net income.
 c Restore losses disallowed on Form 461, but only the qualifying
 c fraction for a profession. Each spouse owns half the S corp.
@@ -859,8 +835,6 @@ c fraction for a profession. Each spouse owns half the S corp.
            qomits=qomits-eblshare*(sloss+max(0d0,-d(216))
      &          +max(0d0,-d(214))+(1d0-perc)*max(0d0,-d(215)))
         endif
-        sebus=sen/2d0-sesst
-        ptded  =.2d0*((ptsst-sesst)*(1.d0-perc)+ptbus-sebus)
 c Past the limit each dollar of taxable income adds 20 cents.
 c Below it a smaller SE tax deduction adds 20% of itself.
         if(ptlim.gt.0d0.and.overcent(5d0*ptded,5d0*ptlim)) then
@@ -2539,6 +2513,38 @@ c Assume no prior stimulus payment.
       endif
       return                                      
       end                                                                       
+
+c Form 8995-A, IRC 199A(b)(3)(B) and (d)(3). Return both
+c amounts before the cap for the federal marginal rate.
+      subroutine qbiparts(d,lawyr,taxinc,divq,ptbus,ptsst,
+     &     seficap,seficas,sen,perc,sessth,sesstw,ptded,ptlim)
+      implicit double precision(a-h,o-z)
+      dimension d(255),phin(2018:2025,2)
+      data phin/
+     &   157500,160700,163300,164900,170050,182100,191950,197300,
+     &   315000,321400,326600,329800,340100,364200,383900,394600/
+      n=max(1,int(d(7)))
+      ptstrt=phin(lawyr,n)
+c Rev. Procs. 2018-57 and 2020-45, section 3.27.
+      if(d(2).eq.3.or.d(2).eq.6) then
+         if(lawyr.eq.2019) ptstrt=160725.d0
+         if(lawyr.eq.2021) ptstrt=164925.d0
+      endif
+      perc=min(1d0,max(0d0,taxinc-ptstrt)/(50000d0*n))
+      ptcapgn=max(0d0,min(d(70),d(70)+d(68)))
+      ptlim=max(0d0,.2d0*(taxinc-(ptcapgn+divq)))
+c Split each spouse's SE tax by positive earnings from professional
+c and other businesses. Reg. 1.199A-3(b)(1)(vi), Schedule 1 line 15.
+      seih=max(0d0,d(17)-d(216))+max(0d0,d(211))+max(0d0,d(212))
+      seis=max(0d0,d(216))+max(0d0,d(214))+max(0d0,d(215))
+      sessth=0d0
+      sesstw=0d0
+      if(seih.gt.0d0) sessth=seficap*max(0d0,d(212))/seih
+      if(seis.gt.0d0) sesstw=seficas*max(0d0,d(215))/seis
+      sesst=(sessth+sesstw)/2d0
+      sebus=sen/2d0-sesst
+      ptded=.2d0*((ptsst-sesst)*(1d0-perc)+ptbus-sebus)
+      end
 
 c Schedule A, IRC 68. Maryland Worksheet 14A needs the same
 c limits with the artificial dividend removed from federal AGI.

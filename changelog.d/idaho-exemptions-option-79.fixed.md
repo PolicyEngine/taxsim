@@ -1,1 +1,1 @@
-Idaho, 2018–2025: Filers using option 79 with a federal year before 2018 could pay too little Idaho tax. Idaho now excludes the older federal personal exemptions.
+Idaho, 2018 and later: With option 79 and a federal year before 2018, TAXSIM took off the older year's federal personal exemptions, so Idaho tax could be too low. Idaho now takes off none. Idaho years after 2025 beside a federal year before 2025 use Idaho's own standard deduction in place of the older federal one.

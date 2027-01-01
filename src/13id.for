@@ -696,8 +696,12 @@ c what it leaves on Schedule A after the property taxes.
 c Filing follows the state year's basic deduction even when
 c forced federal itemization sets c(3) to zero.
       basic=idbasic(d,c,law,stda(1,law))
-c Keep federal treatment for same-year and projected returns.
-      if(law.le.2024.or.(int(d(101)).ne.law.and.
+c Keep federal treatment for same-year returns and for federal
+c 2025 beside a projected year. law stops at 2025, so an older
+c federal year beside a projected one reaches or passes it.
+      if(law.le.2024.or.(int(d(101)).lt.law.and.
+     &   int(d(101))+int(extnd(79)).ge.law).or.
+     &   (int(d(101)).gt.law.and.
      &   int(d(101))+int(extnd(79)).eq.law)) then
          if(mst.eq.2.or.mstsurv(mst).ne.mst.or.sep.eq.2) then
             stded=basic+stda(6,law)*(d(9)+d(10))

@@ -1769,7 +1769,8 @@ c marker out of the income taxed on M1 and M1MT as well.
 c lower capital gains deduction                                                 
       if(law.ge.1979.and.law.le.1981)agi=agi + (.1*c(5))
 c Minn. Stat. 1981, 290.01 subd. 20(a)(16): add a sixth of the gain
-c deducted on the federal return. A net loss or a short-term gain
+c deducted on the federal return. Laws 1981, 3rd special session,
+c ch. 2 ended that for sales after June 30, 1982. A net loss or a short-term gain
 c has no deduction. Without dates, treat sales as made by June 30.
       if(law.eq.1982) agi=agi+c(7)/6d0
       if(law.ge.1979.and.law.le.1986)agi=agi-c(78)                         

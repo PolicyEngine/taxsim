@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pensions,gssi,intrec,dividends,childcare,idtl,mtr,opt1,opt1v,opt2,opt2v
 # #435. Form 502 Worksheet 13A applies each spouse's own benefits.
 # In 2021 the older spouse gets $34,300 - $30,000 = $4,300 either way.
-# In both years 40000 - 4300 = 35700. The younger spouse has no income.
+# In 2022 too: nobody under 62 draws a retirement benefit. 40000 -
+# 4300 = 35700, and the younger spouse has no income.
 1,2021,21,2,60,70,0,0,0,0,0,0,0,40000,30000,0,0,0,2,0,0,0,0,0
 2,2021,21,2,70,60,0,0,0,0,0,0,0,40000,30000,0,0,0,2,0,0,0,0,0
 3,2022,21,2,60,70,0,0,0,0,0,0,0,40000,30000,0,0,0,2,0,0,0,0,0
@@ -10,7 +11,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,ssemp,pen
 37628,2021,21,1,66,0,0,0,0,14444,0,0,0,0,0,0.21,0.13,0,2,20,52,-100,27,2
 5,2021,21,2,68,69,0,0,0,50000,0,0,0,0,0,0,0,0,2,20,52,-100,27,2
 6,2022,21,2,68,69,0,0,0,50000,0,0,0,0,0,0,0,0,2,20,52,-100,27,2
-# In 2019 the older spouse's benefits exceed the $31,100 ceiling. All $40,000 stays with that spouse.
+# In 2019 the older spouse's benefits exceed the $31,100 ceiling.
 7,2019,21,2,60,70,0,0,0,0,0,0,0,40000,32000,0,0,0,2,0,0,0,0,0
 8,2019,21,2,70,60,0,0,0,0,0,0,0,40000,32000,0,0,0,2,0,0,0,0,0
 # #443. Same $35,315.3855 earnings after half the SE tax. Both subtract

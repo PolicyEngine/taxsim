@@ -785,7 +785,7 @@ c         subw = penexc
 c      endif                                                                     
 
       retinc=d(20)+d(72)
-      call penalloc(d,retinc,merge(65,59,law.ge.1993),pent,pens)
+      call penalloc(d,retinc,59,pent,pens)
       call benalloc(d,d(91),65,ssit,ssis)
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.
@@ -1406,10 +1406,11 @@ c Taxable refunds
       chexp=mdcare(c(204),numlt(13,d),law,sep)
       agi=max(0.d0,agi-chexp)
 
-c Worksheet 13A assigns pensions and benefits at age 65.
+c Worksheet 13A uses each spouse's own benefits. Nobody under 62
+c draws a retirement benefit, so the older spouse then has it all.
       retinc=d(20)+d(72)
       call penalloc(d,retinc,65,pent,pens)
-      call benalloc(d,d(91),65,ssit,ssis)
+      call benalloc(d,d(91),62,ssit,ssis)
       subt=twn(pex(law)-ssit,0d0,max(0d0,pent))
       subs=twn(pex(law)-ssis,0d0,max(0d0,pens))
       if(d(205).lt.65) subt=0

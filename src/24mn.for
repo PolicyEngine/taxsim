@@ -841,12 +841,15 @@ c 1985 Minn. Stat. 290.06 subd. 2c(d), no federal deduction.
      &          4000.0d0,  4.0d0,  11000.0d0, 6.0d0,  21000.0d0,  8.0d0,        
      &             1.e20,  9.0d0/                                               
       data tab87h/3500.d0,4.d0,10000.d0,6.d0,18500.d0,8.d0,1.e20,9.d0/
-      data tab88s/13000.d0,6.d0,42700.d0,8.d0,93000.d0,8.5d0,1.e20,9.d0/
+c Minn. Stat. 290.06 subd. 2c: the extra 0.5% ends at the
+c third limit. The excess above it is taxed at 8%.
+      data tab88s/13000.d0,6.d0,42700.d0,8.d0,93000.d0,8.5d0,
+     & 1.e20,8.d0/
       data tab88j/19000.d0,6.d0,75500.d0,8.d0,165000.d0,8.5d0,                  
-     & 1.e20,9.d0/                                                              
+     & 1.e20,8.d0/
       data tab88h/                                                              
      &         16000.0d0,  6.0d0, 64300.0d0,  8.0d0, 135000.0d0,  8.5d0,        
-     &            1.e20,  9.0d0/                                                
+     &            1.e20,  8.0d0/
 
 c regular tax. until 1985 a single schedule with separate                       
 c accounting for husbands and wives. in 1985 joint filing is                    

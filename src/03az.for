@@ -142,7 +142,8 @@ c from the separate age exemption. Keep d(9) for property tax.
       senior=d(9)
       if(law.ge.1992.and.d(105).gt.0d0) senior=0d0
       if(mst.eq.4.or.mst.eq.7)txp = txp+1                                       
-      nchild = int(d(8))                                                     
+      nchild = int(d(8))
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
 c 2019+ repeal of dependent exemptions                                          
       if(law.ge.2019) nchild = 0                                                
       exemp = 0.d0                                                              
@@ -387,6 +388,7 @@ c Arizona gross income precedes exemptions and the SS exclusion.
 
 c Family income Credit since 1995 --  non-refundable                            
       nchild=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
       famcr=0.
       famlim=0.d0
       fagi=0.d0                                                                  
@@ -775,6 +777,7 @@ c under 17 for the credit and rebate. Supply ages for age 17.
       nyoung=ndeplt(17,d)
       young=merge(125d0,100d0,law.ge.2026)
       amount=young*nyoung+25d0*(d(8)-nyoung)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) amount=0d0
       excess=fedagi-200000d0*max(1d0,d(7))
       cents=anint(100d0*rndup(excess))
       if(int(extnd(88)).eq.1) excess=excess-tol
@@ -913,7 +916,8 @@ c test, before the federal dollar cap, less credit received.
 c Exemptions
 c Form 140 Worksheet II counts the filer even if claimed elsewhere.
       filers=max(1d0,d(7))
-      nchild = int(d(8))                                                
+      nchild = int(d(8))
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
 c Form 140 box 8 excludes seniors claimed on another return.
       senior=d(9)
       if(d(105).gt.0d0) senior=0d0

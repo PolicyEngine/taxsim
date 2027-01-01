@@ -1,7 +1,7 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,ui,idtl,opt1,opt1v,mtr
 # Couples with self-employment income and unemployment pay for the household. The input doesn't say which spouse got the pay.
 # Correct columns could move them away from the law, so TAXSIM keeps the older split, with half of the pay each.
-# 1: Arkansas law of 2022 with a federal year before 1990. By law 7420.13 or 7242.31, by whose pay it is.
+# 1 and 2: Arkansas law of 2022 with a federal year before 1990. From 2022 Arkansas's columns are right, with half of the pay each. Row 1 by law: 7420.13 or 7242.31, by whose pay it is.
 1,1986,4,2,66,40,87232,0,0,85450,7000,2,79,36,0
 2,1988,4,2,40,40,0,20000,39015,0,3000,2,79,34,0
 # 3-9: Missouri, Delaware, D.C., Iowa, Montana, West Virginia and Mississippi.

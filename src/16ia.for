@@ -327,9 +327,9 @@ c In 2009 the add-back belongs to the recipient too.
             v=d
          else
             call uiowned(d,c,v)
-c Option 79 keeps the federal exclusion with each recipient.
-            if((law.ge.2018.or.d(101).ge.2009d0).and.
-     &         c(78).lt.d(82)) then
+c Keep the federal exclusion with each recipient. Pay that
+c the input gives to nobody stays with the first spouse.
+            if(c(78).lt.d(82)) then
                call uitaxed(d,c,v(82),v(180))
             endif
          endif

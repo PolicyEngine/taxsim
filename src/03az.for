@@ -907,10 +907,13 @@ c Arizona Schedule A, lines 1-3, uses federal Schedule A line 4
 c even when the federal standard deduction is taken.
       health = d(47)+d(48)+d(49)                                       
       xitded = c(30)+max(0d0,health-c(230))
-      if(int(d(101)).eq.2020) xitded=xitded-min(c(23),c(235))
+      fedchr=0d0
+      if(int(d(101)).eq.2020) fedchr=min(c(23),c(235))
+      xitded=xitded-fedchr
 
-c state income tax is an allowable deduction after 1980                         
-      deduc = max(stded+azgiftrate(lawst)*c(23),xitded)
+c Exclude federal line 10b from the standard increase too.
+      gift20=c(23)-fedchr
+      deduc=max(stded+azgiftrate(lawst)*gift20,xitded)
       if(in(law,2025,2028)) then 
          addsen=c(221)
       else

@@ -1,0 +1,1 @@
+Georgia 2021: filers who take the federal standard deduction can now deduct cash gifts of up to $300 ($600 for a couple) from Georgia's income, as on their federal return. TAXSIM left that out, so a single filer with $50,000 of wages and a gift of $300 paid $17.25 too much.

@@ -813,13 +813,17 @@ c IRS Chart C: Schedule SE net earnings of either spouse, or AMT.
       if(setest.ge.400d0.or.c(70).gt.0d0) return
       associate(a=>chart(:,j))
       if(d(105).gt.0d0) then
-c Chart B. Positive nonprop is fellowship income. Below $400
-c net there is no SE deduction.
-         earned=v(11)+max(0d0,v(21))+profit
+c Chart B and the 1040 dependent worksheet count business losses
+c in earned income, unlike gross income. Below $400 net there is
+c no SE deduction. Positive nonprop is fellowship income.
+         earned=v(11)+max(0d0,v(21))+v(17)
+     &         +sum(v([211,212,214,215]))
          wages=wcent(earned,d)
          if(whole) wages=wdollar(earned,d)
          cut=max(a(7),min(a(1)-a(4),wages+a(8)))
-         belowlimit=total.le.cut+(d(9)+d(10))*a(5)
+c Round the sum too: at the same cent no return is due.
+         cut=anint(100d0*(cut+(d(9)+d(10))*a(5)))/100d0
+         belowlimit=total.le.cut
       else
          cut=filing(ms,a(1),a(2),a(3),a(4))
          if(ms.eq.5) cut=cut-a(4)
@@ -926,7 +930,8 @@ c Form 511, line 10: dependents get the full single deduction.
       endif
       taxinc = 0.                                                              
       if(c(2).gt.0) taxinc=max(0.0d0,agi-deduc-exemp)
-      if(nofile) taxinc=0d0
+c With forced itemization, filing for the EIC can cost tax.
+      if(nofile.and.int(extnd(51)).ne.2) taxinc=0d0
       if(law.le.2023) then
          if(mst.eq.1.or.mst.eq.3.or.mst.eq.6) then                                
             call look(tss,taxinc,6,n,statax,1.d0,0.d0,rt,d)
@@ -982,7 +987,14 @@ c including the age test for filers without an EIC child.
          nkids=int(d(225))
          call eiccalc(d,c,2020,earned,earncr,rtbs,nkids,nkids,
      &                .false.,.true.,flate,.true.)
-         earncr=.05d0*earncr
+c Schedule 511-G limits the credit to Oklahoma's share of AGI.
+         share=0d0
+c No subtraction leaves the credit intact even at zero AGI.
+c Apply the subtraction to unrounded AGI without the CSV marker.
+         if(agi.eq.c(2)) share=1d0
+         if(base.gt.0d0)
+     &      share=max(0d0,min(1d0,(base-(c(2)-agi))/base))
+         earncr=.05d0*earncr*share
       endif
 
 c  Credit for property tax relief
@@ -1030,9 +1042,29 @@ c Form 538-S sales tax relief.
       endif
       if(d(105).gt.0.d0) gcred = 0.d0                                        
 c Credits        
-      credref=pcred+gcred+earncr
       crednon=min(taxbc,chcr+ecred+ctc)
       taxbref=max(0d0,taxbc-crednon)
+      if(nofile.and.int(extnd(51)).eq.2) then
+c Form 538-S alone omits the state EIC from household income.
+c Check again if that could restore sales tax relief.
+         relief=gcred
+         if(gcred.eq.0d0.and.earncr.gt.0d0.and.d(105).eq.0d0)
+     &      then
+            call okincome(d,c,law,flate,mill,0d0,bloss,alone)
+            if(alone.le.merge(20000d0,50000d0,num.eq.1))
+     &         relief=40d0*(d(7)+d(8))
+         endif
+         if(taxbref-earncr-gcred.ge.-relief) then
+            taxinc=0d0
+            taxbc=0d0
+            rt=tss(2,1)/100d0
+            crednon=0d0
+            taxbref=0d0
+            earncr=0d0
+            gcred=relief
+         endif
+      endif
+      credref=pcred+gcred+earncr
       credit = crednon+credref                             
       statax=taxbc-credit
       if(int(extnd(30)).eq.137) write(0,ok37)

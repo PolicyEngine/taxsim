@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,intrec,otherprop,idtl
-# Exclude up to 400 first. 30000 - 2000 - 550 - 1100 leaves
-# 26350. Tax is 480 + .07*16350 = 1624.50, plus 140 without loss.
+# Exclude up to 400 first. 30000 - 2000 - 550 - 2200 leaves
+# 25250. Tax is 480 + .07*15250 = 1547.50, plus 140 without loss.
 1,1981,34,2,40,40,30000,400,-2000,2
 2,1981,34,2,40,40,30000,300,-2000,2
 3,1980,34,2,40,40,30000,400,-2000,2

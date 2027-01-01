@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,idtl
-# Profits and wages alike leave 28350 (28500 in 1978).
-# 480 + .07*18350 = 1764.50. A second 17350 adds 994.50.
+# Profits and wages alike leave 27250 (28500 in 1978).
+# 480 + .07*17250 = 1687.50. A second 18350 adds 1064.50.
 1,1985,34,2,40,40,0,0,30000,0,2
 2,1978,34,2,40,40,0,0,30000,0,2
 3,1988,34,2,40,40,0,20000,30000,0,2

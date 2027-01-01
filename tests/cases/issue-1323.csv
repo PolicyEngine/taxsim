@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,gssi,proptax,mortgage,idtl,opt1,opt1v
-# 1983 excludes benefits. 30000 - 3200 - 550 gives 480 + .07*16250.
+# 1983 excludes benefits. 30000 - 2200 - 550 gives 480 + .07*17250.
 1,2020,34,1,70,30000,20000,0,0,2,79,-37
 2,2020,34,1,70,30000,0,0,0,2,79,-37
 # 1978 allows 2500. 20000 - 2000 - 2500 gives 480 + .07*5500.

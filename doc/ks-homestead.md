@@ -100,10 +100,12 @@ give $29,700 for food sales tax and $29,100 for homestead.
   count pensions, business income even during the 2013–16 Kansas
   exclusion, unemployment, and cash assistance. Add back a net capital
   loss. From 2008 add back each business, rental and partnership loss by
-  itself. In 2005–07 add back only what is left of them after other
-  profits. From 2008 a household that needs no Kansas return enters
-  wages, pensions and other income without federal adjustments. For 2021
-  and later TAXSIM does this only with option 88. Replace federally taxable
+  itself. In 2005–07 add back only their net loss, after the profits of
+  other businesses, rentals and partnerships. From 2008 a household that
+  needs no Kansas return enters wages, pensions and other income without
+  federal adjustments. For 2021 and later TAXSIM enters these separate
+  lines only with option 88. It adds back the losses in either mode.
+  Replace federally taxable
   Social Security with the countable share of gross benefits. Assume
   ordinary benefits, count transfers as cash aid, and assume no additional
   household income outside the return. Use this return's federal EIC as

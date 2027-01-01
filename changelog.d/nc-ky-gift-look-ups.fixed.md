@@ -1,0 +1,1 @@
+In 2020, TAXSIM added back a federal cash gift deduction when calculating taxable Social Security for North Carolina’s child deduction and Kentucky’s family size credit. Keeping the deduction can lower state tax for people who took the federal standard deduction.

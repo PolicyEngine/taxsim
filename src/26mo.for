@@ -477,7 +477,7 @@ c 135.010(5)(d). Treat otherprop as nonbusiness unless option 86
 c replaces Schedule E. c(226) is the loss that
 c Form 461 keeps out of federal AGI. Any loss below zero AGI
 c stays out, because line 1 already ignores it.
-c Option 88 uses the form's whole dollars and rounds line 1 once.
+c Round MO-1040 line 1 and MO-A lines 17 and 18 separately.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -494,7 +494,13 @@ c Line 3: unemployment pay that federal AGI leaves out (2020).
 c The dividend marker can lift taxable benefits over a half dollar.
          benefit=c(79)
          round=fagiround(d,c,fagi,benefit)
-         ptsinc=wdollar(max(0d0,fagi)-biz-gain,d)
+         if(law.ge.2018) then
+            off=agimill(int(d(101)))
+            fagi=fedlines(d,c,fagi,benefit,off)
+            below=max(0d0,-fagi)
+         endif
+         ptsinc=wdollar(max(0d0,fagi),d)-wdollar(biz,d)
+     &      -wdollar(gain,d)
      &      +wdollar(c(84),d)-wdollar(benefit,d)+wdollar(aid,d)
      &      +max(0d0,wdollar(closs,d)-wdollar(below,d))
       else
@@ -590,7 +596,20 @@ c part II. Split unassigned scorp like splitagi, never count rents.
             bizp=share(law)*max(0d0,max(0d0,cp)+pass)
             bizs=share(law)*max(0d0,max(0d0,cs)+work(213)-pass)
          endif
-         hy1=ptsinc(d,c,law,bizp+bizs)
+c Only the claim takes business income from whole-dollar lines.
+c Allocate the rounded Schedule C total by giving the spouse
+c the balance. Only the S corporation part of E qualifies.
+         claim=bizp+bizs
+         if(law.ge.2018.and.int(extnd(88)).eq.1) then
+            cs=wdollar(cp+cs,d)-wdollar(cp,d)
+            cp=wdollar(cp,d)
+            corp=wdollar(work(213),d)
+            pass=corp
+            if(d(2).eq.2) pass=corp/2
+            claim=share(law)*(max(0d0,max(0d0,cp)+pass)
+     &         +max(0d0,max(0d0,cs)+corp-pass))
+         endif
+         hy1=ptsinc(d,c,law,claim)
       endif
 c Later years have new limits and retain d(159).
 

@@ -445,6 +445,7 @@ c mill is the CSV dividend increment still inside agi.
       edical=max(0d0,d(47)+d(48)+d(49)-.1d0*agix)
       tmisc=max(0d0,d(63)-.02d0*agix)
       xitded=edical+d(51)+d(54)+d(56)+argift(d,agi-mill,law)+tmisc
+     &      +d(66)
 c Test line 27 without the dividend in either AGI floor.
       clean=max(0d0,agi-mill)
       amount=xitded-edical-tmisc
@@ -578,6 +579,7 @@ c https://www.arkansasonline.com/news/2021/jun/22/arkansas-individual-income-tax
       common/comexe/isexe,agevars,depvars,ispuf
       dimension d(255),c(255)
       dimension stda(2021:last)
+      double precision shared(8)
       dimension pcra(2021:last)
       dimension tab(3,52,2021:last)
       integer, parameter :: nrows(2021:last)=[12,52,50,37,37]
@@ -894,8 +896,30 @@ c negative (booklets, status 4). That is before the exemption and
 c the adjustments, which splitagi halves. A negative nonprop may be
 c a loss or an adjustment, so it closes no columns.
           back=.5d0*(d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21)))-bump/2
-          if(.not.halves.and.min(wcent(agih+back+penexh,d),
-     &       wcent(agiw+back+penexs,d)).lt.0d0) taxcmb=1d20
+          smaller=min(agih+back+penexh,agiw+back+penexs)
+          if(usetab.and..not.halves) then
+c AR1000F status 4. Split joint lines before rounding. Keep
+c business, professional and mixed self-employment inputs
+c on separate lines in the owner's column, like wages.
+             shared=[div-bump,d(14),d(19),max(0d0,d(21)),
+     &          d(23),d(24),capgn,c(8)+scorp]
+             both=sum([(wdollar(shared(k)/2,d),k=1,8)])
+             own=wdollar(d(85),d)+wdollar(d(17)-d(216),d)
+     &          +wdollar(d(211),d)+wdollar(d(212),d)
+     &          +wdollar(pent,d)
+             spouse=wdollar(d(86),d)+wdollar(d(216),d)
+     &          +wdollar(d(214),d)+wdollar(d(215),d)
+     &          +wdollar(pens,d)
+c Act 154 exempts unemployment pay in 2021.
+             if(law.ne.2021) then
+                own=own+wdollar(d(82)-d(180),d)
+                spouse=spouse+wdollar(d(180),d)
+             endif
+             smaller=both+min(own,spouse)
+          else
+             smaller=wcent(smaller,d)
+          endif
+          if(.not.halves.and.smaller.lt.0d0) taxcmb=1d20
           atcqih=atcqif(taxinh,baseh,law,.false.)
           atcqiw=atcqif(taxinw,basew,law,.false.)
       else

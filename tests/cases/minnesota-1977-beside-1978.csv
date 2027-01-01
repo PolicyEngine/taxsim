@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,psemp,ltcg,proptax,idtl,opt1,opt1v
+# Minnesota 1977 beside federal 1978, which still used Form 4625.
+# F = .15(144000 + 1.4w - 42000 - S - 10000) and S = .4F, so
+# F = (13800 + .21w)/1.06. At 0: 13018.87 and 5207.55.
+1,1978,24,1,35,0,-96000,240000,41000,2,79,-1
+# One more cent doesn't change it.
+2,1978,24,1,35,0.01,-96000,240000,41000,2,79,-1
+# At 2950: 13603.30 and 5441.32.
+3,1978,24,1,35,2950,-96000,240000,41000,2,79,-1

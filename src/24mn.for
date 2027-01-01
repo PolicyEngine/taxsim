@@ -2343,9 +2343,20 @@ c Minn. Stat. 290.091. Through 1984 add a share of federal
 c minimum tax. Leave 1978-79 and unresolved preferences alone.
       if(law.eq.1977.or.in(law,1980,1984)) then
          if(in(ifed,1977,1982)) then
+c In 1977 the share includes Form 4625 line 1(a), without
+c Minnesota's own tax (Laws 1977, ch. 423, art. I, sec. 14).
+c Federal 1978 still used that form.
+            if(law.eq.1977.and.in(ifed,1977,1978)) then
+               almtax=.4d0*(c(63)+c(70))
+               if(c(35).gt.0d0) then
+                  cut=c(24)-c(20)-max(0d0,d(61)-100d0)-d(50)
+                  cut=min(c(2),cut)-.6d0*max(0d0,c(2))
+                  cut=c(35)-max(0d0,cut)
+                  almtax=.4d0*max(0d0,c(63)-.15d0*cut)
+               endif
 c Clause 5 removes only the excess gifts included in the
 c Form 6251 preference. Keep Form 4625 and federal offsets.
-            if(law.eq.1982.and.in(ifed,1979,1982)) then
+            else if(law.eq.1982.and.in(ifed,1979,1982)) then
                almtax=.4d0*(c(63)+c(70))
                if(c(35).gt.0d0.and.overcent(c(23),giftcap)) then
                   altbase=c(69)-min(c(35),c(23)-giftcap)
@@ -2370,11 +2381,12 @@ c deduction on every pass.
                   if(abs(almtax-tie).le.rndup(scale)-scale)
      &               almtax=rndup(tie)
                endif
-c Keep earlier forms unchanged.
-            else if((law.eq.1982.and.
+c Keep earlier forms unchanged. Minnesota 1977 beside Form 6251
+c takes its share of the whole minimum tax.
+            else if(law.eq.1977.or.(law.eq.1982.and.
      &               c(23).le..3d0*max(0d0,c(2))).or.
-     &              (c(35).eq.0d0.and.(law.eq.1977.or.
-     &               law.eq.1982.or.c(7).eq.0d0))) then
+     &              (c(35).eq.0d0.and.
+     &              (law.eq.1982.or.c(7).eq.0d0))) then
                almtax=.4d0*(c(63)+c(70))
             endif
          else if(in(ifed,1983,1986).and.law.ge.1983) then

@@ -137,6 +137,8 @@ c
       double precision minst(1996:last)                                         
       common/uisplitc/uisplit
       logical cmbsep,uisplit,uiopen,keephy,isold,paid21
+      logical holdmt,useitems
+      integer, save :: basechild(0:1)=-1,baseitems(0:1)=0
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/mtrstep/fdiff,mtr
@@ -758,9 +760,19 @@ c Keep the equal split for the other deductions.
            xitdh=xitded/2d0
            xitdw=xitdh
          endif
+c HB 192 rebates each column separately. A small step must use
+c the return's columns, dependents and deduction or a switch can
+c move the rebate by dollars. Save each federal trial separately.
+c A negative allocation means the joint return won.
+         itrial=merge(1,0,ided.eq.-1)
+         holdmt=law.eq.2021.and.int(extnd(27)).eq.1.and.
+     &      int(extnd(88)).le.0.and.fdiff.ne.0d0.and.
+     &      abs(fdiff).le.2d0
+         if(fdiff.eq.0d0) basechild(itrial)=-1
 c Try every whole dependent allocation under both deductions.
          exempd=d(8)*xmp(law)
          do nh=0,int(d(8))
+            if(holdmt.and.nh.ne.basechild(itrial)) cycle
             exemph = xmp(law)
             exempw = xmp(law)
             if(d(9).gt.0.d0) then
@@ -810,7 +822,9 @@ c deductions and filing elections after applying those caps.
             items = 0
             taxh = taxhs
             taxw = taxws
-            if(altNet.lt.sepnet) then
+            useitems=altNet.lt.sepnet
+            if(holdmt) useitems=baseitems(itrial).eq.1
+            if(useitems) then
                sepnet=altNet
                items = 1
                taxh = taxhi
@@ -820,8 +834,12 @@ c On a tie prefer the more even split to preserve the largest
 c combined rebate under the per-column cap.
             if(cmbsep.and.abs(sepnet-bestnet).lt.1d-9) then
                if(max(taxh,taxw).ge.max(besth,bestw)) cycle
-            else if(sepnet.ge.bestnet) then
+            else if(.not.holdmt.and.sepnet.ge.bestnet) then
                cycle
+            endif
+            if(fdiff.eq.0d0) then
+               basechild(itrial)=nh
+               baseitems(itrial)=items
             endif
             bestnet=sepnet
             rt=max(merge(rthi,rths,items.eq.1),
@@ -881,14 +899,10 @@ c Option 88 picks the band by whole dollars, as from 1983.
            prc1=tablki(tab81,12,hyform,d)
            pcred=min(max(ptax-hy81*prc1,0d0),150d0)
         elseif(law.ge.1983) then                                                
-c Form 2EC has no cents, so option 88 rounds household income to
-c choose a band, after the lines of Schedule SE in cents. The
-c credit itself keeps the cents.
-c Only the smooth table uses the historical interpolation knots.
-           hycent=wcent(hynew,d)
-           hyform=hycent
-           if(int(extnd(88)).gt.0) then
-              hyform=hynew
+c Form 2EC uses whole dollars at the eligibility and 40% steps.
+c Keep cents for the reduction and the sloping part of the table.
+           hyform=hynew
+           if(law.ge.1998.or.int(extnd(88)).gt.0) then
               if(iyr.ge.1990) hyform=hyform+mtseadj(d,cin,iyr)
               hyform=wdollar(hyform,d)
            endif
@@ -921,13 +935,15 @@ c The marginal pass adds what the base run rounded here, too.
            else            
               pcred = min(pcrdmaxa(law),max(0.d0,ptax - hynet))
 c if hy>=35000,a person doesn't qualify for elderly/renter credit in 1998       
-              if(law.eq.1998.and.wcent(hyform,d).ge.35000d0) pcred = 0.                          
+              if(law.eq.1998.and.hyform.ge.35000d0) pcred=0d0
 c prc2 -- Credit Multiplier Table 1999+                                        
               prc2=1d0
               if(int(extnd(88)).gt.0) then
                  prc2=tablki(exact,6,hyform,d)
-              else if(hycent.ge.35000d0) then
-                 prc2=tablk2(ptab,7,hy,d)
+              else if(hyform.ge.45000d0) then
+                 prc2=0d0
+              else if(hyform.ge.35000d0) then
+                 prc2=tablk2(ptab,7,max(35000d0,hy),d)
               endif
 c if hy>=45000,a person doesn't qualify for elderly/renter credit in 1999+      
              if(law.ge.1999) pcred = prc2*pcred
@@ -1225,21 +1241,22 @@ c Leave out TAXSIM's $.001 dividend.
       if(.not.ispuf) hyc=hy-.001d0/stflate(d)
 c The marginal pass adds to it what the base run rounded.
       if(fdiff.eq.0d0) hyup24=wcent(hyc,d)-hyc
+c Round once at the two limits. Keep the other bands in cents
+c unless option 88 requests the printed table.
+      hylimit=hyc
+      if(iyr.ge.1990) hylimit=hylimit+mtseadj(d,c,iyr)
+      hylimit=wdollar(hylimit,d)
       hyform=wcent(hyc,d)
-c Only the form rounds income before selecting the bands.
-      if(int(extnd(88)).gt.0) then
-         hyform=hyc
-         if(iyr.ge.1990) hyform=hyform+mtseadj(d,c,iyr)
-         hyform=wdollar(hyform,d)
-      endif
+      if(int(extnd(88)).gt.0) hyform=hylimit
       pcred=0d0
-      if(isold.and.hyform.lt.45000d0) then
+      if(isold.and.hylimit.lt.45000d0) then
          hirate=tablk(hirt,12,hyform-12600d0,d)
          hinet=hirate*max(0d0,hyc+hyup24-12600d0)
 c The federal standard deduction trial clears d(51).
          ptax=d51+.15*rent
          precrd=max(0d0,min(ptax-hinet,1150d0))
-         cm=tablk(exact,6,hyform,d)
+         cm=tablk(exact,6,max(35000d0,hyform),d)
+         if(hylimit.lt.35000d0) cm=1d0
          pcred=precrd*cm
       endif
 

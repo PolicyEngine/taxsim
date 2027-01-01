@@ -1,0 +1,1 @@
+Nebraska, 1987–2013: Some federal itemizers who took Nebraska’s standard deduction owe more because the minimum tax had incorrectly allowed federal itemized deductions such as mortgage interest and gifts.

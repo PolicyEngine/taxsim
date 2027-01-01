@@ -380,6 +380,7 @@ c Arizona gross income precedes exemptions and the SS exclusion.
 
 c Family income Credit since 1995 --  non-refundable                            
       nchild=d(8)
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
       famcr=0.
       famlim=0.d0
       fagi=0.d0                                                                  
@@ -888,7 +889,8 @@ c test, before the federal dollar cap, less credit received.
 c Exemptions
 c Form 140 Worksheet II counts the filer even if claimed elsewhere.
       filers=max(1d0,d(7))
-      nchild = int(d(8))                                                
+      nchild = int(d(8))
+      if(d(105).gt.0d0.and.d(101).ge.2005d0) nchild=0
 c Form 140 box 8 excludes seniors claimed on another return.
       senior=d(9)
       if(d(105).gt.0d0) senior=0d0

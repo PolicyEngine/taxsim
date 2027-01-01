@@ -192,8 +192,10 @@ c Remove taxsim.for's .001 artificial dividend offset when it entered FAGI.
 c Idaho Code 63-3022(q)-(r), section 461(l) as of 1/1/20.
       if(law.ge.2018) agi=agi+(old461(d,law,1d0)-c(226))
 c Idaho Code 63-3022D (1977 Ch. 83). Apply the state year's
-c dollar limits to Form 2441 earnings, even under option 79.
-      if(sep.eq.1) then
+c dollar limits to Form 2441 earnings, even under option 79. IRC 21
+c needs a dependent, and a claimed filer has none.
+      if(sep.eq.1.and..not.(d(105).gt.0d0.and.d(101).ge.2005d0))
+     &   then
          cap=2000d0
          if(law.ge.1982) cap=2400d0
          if(law.ge.2003) cap=3000d0
@@ -591,7 +593,9 @@ c state tax refunds,alt energy costs
       agi = agi-d(22)-d(38)  
 c Form 39R Part B uses Form 2441 earnings with Idaho's own
 c $12,000 expense limit from 2023 (Idaho Code 63-3022D).
-      if(sep.eq.1.and.nfedcare(d).gt.0) agi=agi-min(c(254),12000d0)
+      if(sep.eq.1.and.nfedcare(d).gt.0.and.
+     &   .not.(d(105).gt.0d0.and.d(101).ge.2005d0))
+     &   agi=agi-min(c(254),12000d0)
 
 c Wages from jobs credit                                                        
       agi=agi-c(79)                                       

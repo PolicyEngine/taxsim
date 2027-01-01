@@ -482,7 +482,8 @@ c The worksheet for 2021 has the limits of 2020 too ($25,520 for
 c one person): 2021 Form 1 instructions, Schedule Y, line 9c.
            nsize = 1                                                            
            if(mst.eq.2) nsize = 2                                               
-           nsize = nsize + int(d(8))                                         
+           if(d(105).le.0d0.or.d(101).lt.2005d0)
+     &        nsize=nsize+int(d(8))
            ulevel = 2*povertf(2020,nsize-1)
            hyun = c(2)+d(91)-c(79)+d(82)-c(78)
 c Omit the artificial dividend. Compare income in whole cents, or

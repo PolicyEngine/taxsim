@@ -1855,7 +1855,11 @@ c IT-201 line 19a includes UI, gift and Form 461 adjustments.
             base=fagibase(d,c,1d0)
             benefit=c(79)+(base-(c(2)-off))
             call formlines(d,c,base,benefit,off,1d0,adj,ein,.true.)
-            if(law.eq.2020.and.d(101).eq.2020d0) adj=agi215
+            if(law.eq.2020.and.d(101).eq.2020d0) then
+               adj=adj+anint(rndup(d(82)))-anint(rndup(c(78)))
+     &            +anint(rndup(c(235)))
+               if(c(226).gt.0d0) adj=agi215
+            endif
             eicdata=c
 c eiccalc removes the dividend marker from its AGI input, and what
 c the marker does to taxable benefits. Whole dollars hold neither.

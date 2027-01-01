@@ -838,13 +838,23 @@ c unemployment before the exclusion.
       endif
       ss=ss/f
       total=total+ss
-   10 if(eic.and.iyr.ge.1996.and.iyr.le.2001) then
-c Section 32(c)(5) restores capital losses and part of business
-c losses after the Social Security worksheet.
-         pct=merge(.5d0,.75d0,iyr.le.1997)
-         total=total-min(0d0,lines(10))
-     &      +whole(pct*(max(0d0,-profits)+max(0d0,-whole(c(8)))))
-      endif
+   10 return
+      end
+
+c Federal modified AGI of 1996-2001 in whole dollars. Section 32(c)(5)
+c restores capital losses and part of business losses after the
+c Social Security worksheet. New York 2020-2021 has no such rule.
+      subroutine eiclosses(d,c,total)
+      implicit double precision(a-h,o-z)
+      dimension d(255),c(255),w(6)
+      whole(x)=anint(rndup(x))
+      iyr=int(d(101))
+      if(iyr.lt.1996.or.iyr.gt.2001) return
+      w=[d(17)-d(216),d(211:212),d(216),d(214:215)]
+      profits=sum([(whole(w(k)),k=1,6)])
+      pct=merge(.5d0,.75d0,iyr.le.1997)
+      total=total-min(0d0,wgains(d,c,1d0))
+     &   +whole(pct*(max(0d0,-profits)+max(0d0,-whole(c(8)))))
       end
 
 c Restore a half cent or dollar on the magnitude before ANINT.
@@ -1241,6 +1251,7 @@ c Worksheets A and B use these lines for both limits and bands.
             fagi=fagibase(d,c,flate)
             ss=c(79)+(fagi-(c(2)-off))
             call formlines(d,c,fagi,ss,off,1d0,adj,ein,.true.)
+            call eiclosses(d,c,adj)
          else
             call dolsum(d,c,law,etol,atol)
             ein=earny+etol

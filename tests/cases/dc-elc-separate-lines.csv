@@ -38,16 +38,16 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,childcare,mortgage,pui,gssi
 22,2025,9,6,35,1,2,0,110000.40,3000,20499.50,0,0,2,0,0
 23,2025,9,6,35,1,2,0,110000.50,3000,20499.50,0,0,2,0,0
 # 29337.58, 30337.59, 4643.58, 5803.59, 4850.08, 6050.09.
-# Unemployment pay in 2022 is in line 4 and comes off on line 13. 92551.00 is 92551, less 1001, less 12950 = 78600.
-# 92550.60 is 92551 too, less 1000, less 12950 = 78601.
+# Rounded unemployment enters and leaves at 1001 and 1000 respectively.
+# Rounded wages less 12950 give 78601 and 78600. Only the second qualifies.
 24,2022,9,6,35,1,2,0,91550.50,3000,0,1000.50,0,2,0,0
 25,2022,9,6,35,1,2,0,91550.30,3000,0,1000.30,0,2,0,0
-# 4036.04, 5081.03.
-# Social Security in 2023: 85% of 1000.60 is 850.51, so 851 on the subtraction line. Line 4 is 98401.49, so 98401,
-# less 851, less 13850 = 83700. A cent more is 98402 and 83701.
+# 5081.04, 4036.03.
+# Social Security in 2023: 85% of 1000.60 is 850.51, so 851 on both lines.
+# Both have 97551 + 851 - 851 - 13850 = 83701, over 83700.
 26,2023,9,6,35,1,2,0,97550.98,3000,0,0,1000.60,2,0,0
 27,2023,9,6,35,1,2,0,97550.99,3000,0,0,1000.60,2,0,0
-# 4399.58, 5514.58.
+# 5514.58, 5514.58.
 # Option 79 projects the D.C. law of 2026: the deduction is 15450.09 and the credit 1236.01. The test takes what D.C. announced,
 # a limit of 92100 and a deduction of 15000: 108150 - 15000 = 93150, over it. dc-elc-loss-and-2026.csv has the limit itself.
 28,2025,9,6,35,1,2,0,108150.49,3000,0,0,0,2,79,1

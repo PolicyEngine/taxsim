@@ -29,7 +29,8 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,swages,intrec,pensions,gssi,idtl
 # At 35799 and 35801 the exclusion is 4300 and 4298 respectively.
 19,2019,27,2,70,60,0,22299,24000,0,10000,10000,2,0,0,0
 20,2019,27,2,70,60,0,22301,24000,0,10000,10000,2,0,0,0
-# 24-25: Row 6 with the younger spouse's age missing, or 40, which TAXSIM puts in for a missing age. The sole senior still gets the benefits.
+# 24: Row 6 with only the older spouse's age, which then counts for both.
+# 25: with 40, the sole senior gets the benefits.
 24,2019,27,2,71,0,0,0,9000,0,24000,14000,2,0,0,0
 25,2019,27,2,71,40,0,0,9000,0,24000,14000,2,0,0,0
 # 26-28: two earners in 1985 and 1986. The federal deduction for them belongs to a joint return only: 1073.00, 3365.76 and 2958.71.

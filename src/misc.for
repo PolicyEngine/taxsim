@@ -765,7 +765,7 @@ c Short Schedule SE for earnings below the wage base.
             do k=1,6,3
                base=whole(.9235d0*sum([(whole(w(j)),j=k,k+2)]))
                if(base.lt.400d0) cycle
-               wage=max(0d0,whole(v(85+(k-1)/3)))
+               wage=max(0d0,v(85+(k-1)/3))
                if(iyr.eq.2012.and.wage.le.0d0
      &            .and.base.gt.ssmax(iyr)) then
 c Short Schedule SE (2012) lines 5 and 6, for filers without wages.
@@ -777,6 +777,8 @@ c Short Schedule SE (2012) lines 5 and 6, for filers without wages.
                   endif
                   cycle
                endif
+c Check for any wages before rounding the long form's wage line.
+               wage=whole(wage)
                if(base+wage.gt.ssmax(iyr)) then
 c Long Schedule SE when wages and profits reach the cap.
                   room=max(0d0,ssmax(iyr)-wage)

@@ -5,7 +5,6 @@
      & agirest,dedtot,xitded,dedt,deds,taxinc,taxyt,taxys,fedtax,
      & rtf,stded,fsded,ficaded,taxt,taxs,
      & phase,excess,ssaxmp,ratio,cap,xnet
-      common/oneage/lone
 
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
@@ -212,8 +211,10 @@ c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
         pencon=filing(mst,25000.,32000.,25000.,16000.)
 c RSMo 143.124.3 has 3000 to 5000 for private pensions of 1999-2001,
 c but the input doesn't tell them from public ones, which have 6000.
-        pension=min(6000d0*filers,d(20)+d(72))
-        if(lone.gt.0) pension=min(6000d0,pension)
+c Each taxpayer has an exemption. The only spouse of 55 or older has
+c the whole pension, as in splitagi; otherwise each has half.
+        call penalloc(d,d(20)+d(72),55,pent,pens)
+        pension=min(6000d0,pent)+min(6000d0,pens)
         pended=pension-max(0.d0,agi-c(79)-pencon)
         pended=max(0.d0,pended)
       else
@@ -522,8 +523,7 @@ c effect on taxable benefits from their owner as in mosplit.
          off=agimill(int(d(101)))
          law=int(d(101))
          iage=55
-         if(law.ge.2007.and.law.le.2023.and.
-     &      max(d(205),d(206)).ge.62d0) iage=62
+         if(law.ge.2007.and.max(d(205),d(206)).ge.62d0) iage=62
          call benalloc(d,divown-off,iage,yt,st)
 c Keep whole dollars. Round half a point up
 c (97.5 becomes 98) and use the balance for 7S. A loss gets 0%.
@@ -547,15 +547,14 @@ c Line 25 (2021), line 27 (2025): split the subtotal itself.
       subroutine mosplit(agi,exclh,excls,law,d,c,agit,agis)
 c Each spouse's Missouri income, RSMo 143.031. Taxable Social
 c Security belongs to the spouse who receives it. splitagi adds it
-c to pensions and divides the sum at age 55. For 2007 to 2023 the
+c to pensions and divides the sum at age 55. From 2007 on the
 c exemption (RSMo 143.125) gives it to the spouse of 62 or older, or
 c half to each if both are. Move the difference. If nobody is 62,
 c there is no exemption and splitagi's rule stays.
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
-      logical in
       shift=0d0
-      if(in(law,2007,2023).and.max(d(205),d(206)).ge.62d0) then
+      if(law.ge.2007.and.max(d(205),d(206)).ge.62d0) then
          call benalloc(d,c(79),55,pool,other)
          call benalloc(d,c(79),62,own,other)
          shift=own-pool
@@ -796,7 +795,9 @@ c         endif
 c         if(d(206).ge.62.and.d(206).gt.0.or.d(9).ge.2) then
 c            ssaxmp=ssaxmp+c(79)/d(7)
 c         endif
-         call benalloc(d,c(79),0,pent,pens)
+c RSMo 143.125 from 2024: no income limit. The spouse of 62 or
+c older has all of the benefits, as through 2023.
+         call benalloc(d,c(79),62,pent,pens)
          if(d(205).ge.62) ssaxmp=ssaxmp+pent
          if(d(206).ge.62) ssaxmp=ssaxmp+pens
       endif      
@@ -810,7 +811,9 @@ c pension exemp if gov not private pension:assume it is public
 
 c https://dor.mo.gov/pdf/pension.pdf suggests min age should be 62
       pension=d(20)+d(72)
-      call penalloc(d,pension,0,pent,pens)
+c The only spouse of 55 or older has the whole pension, as in
+c splitagi; otherwise each has half.
+      call penalloc(d,pension,55,pent,pens)
       xb1=agi
       xb2=c(79)
       xb3=xb1-xb2

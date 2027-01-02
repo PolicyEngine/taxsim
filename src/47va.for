@@ -38,8 +38,17 @@ c In 1987-88 only separate filers get half the joint amount.
          vastded=single(law)
          if(d(2).eq.2d0) vastded=2d0*vastded
       endif
-c A dependent gets the single amount limited to earned income.
-      if(d(105).gt.0d0) vastded=min(vastded,max(0d0,c(211)))
+c A dependent gets the single amount limited to earned income. Terms
+c mean what they mean federally (58.1-301), so as in the federal
+c worksheet a business loss and the SE tax deduction lower it. Leave
+c out nonprop: 23 VAC 10-110-143 names only pay for services.
+      if(d(105).gt.0d0) then
+         seded=0d0
+         if(law.ge.1990) seded=.5d0*c(175)
+         if(law.eq.2011.or.law.eq.2012) seded=c(214)
+         earned=d(11)+d(17)+d(211)+d(212)+d(214)+d(215)-seded
+         vastded=min(vastded,max(0d0,earned))
+      endif
       end
 
 c Virginia Tax, July 2019 law changes and Appropriation Acts
@@ -839,8 +848,7 @@ c over care. law79 caps c(176) at tax before credits (c(52)).
 c Exemptions                                                                    
       aged=d(9)+d(10)
       if(waive) aged=0d0
-c Virginia follows federal entitlement. A dependent could claim
-c one self exemption through 1986. Leave d(7)=0 for later years.
+c A dependent could claim one self exemption through 1986.
 c https://register.dls.virginia.gov/vol03/iss06/v03i06.pdf#page=54
 c https://www.irs.gov/pub/irs-prior/f1040x--1988.pdf#page=2
       persons=d(7)+d(8)
@@ -849,8 +857,12 @@ c https://www.irs.gov/pub/irs-prior/f1040x--1988.pdf#page=2
        exemp = (persons+aged)*xmp(law)
        if(law.le.1986.and.d(105).gt.0d0) exemp=exemp+xmp(law)
       else                                                                      
-c A dependent's own $930 exemption is unverified. Keep d(7)=0.
        exemp = persons*xmp(law)+aged*800.
+c A dependent has d(7)=0. Form 760 prints the 1 for "You", and the
+c Form 763 instructions say that box is completed for the filer.
+c Through 2017 a dependent had no federal exemption, and ruling
+c 97-411 allows only federal ones. Keep zero for those years.
+       if(law.ge.2018.and.d(105).gt.0d0) exemp=exemp+xmp(law)
       endif                                                                     
 
       ocred=0d0
@@ -1317,10 +1329,11 @@ c each spouse's earnings limit.
       deduc=max(stded,xitded)+child
 
 c Exemptions                                                                    
-c A dependent's own $930 exemption is unverified. Keep d(7)=0.
+c A dependent has d(7)=0, but Form 760 prints the 1 for "You".
       persons=d(7)+d(8)
       if(d(105).gt.0d0) persons=d(7)
       exemp = persons*930d0+aged*800d0
+      if(d(105).gt.0d0) exemp=exemp+930d0
 
 c Taxable Income                                                                
       taxinc = max(0.0d0,agi - deduc - exemp)

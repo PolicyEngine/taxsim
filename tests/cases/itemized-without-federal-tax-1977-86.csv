@@ -16,7 +16,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,ltcg,mortgage,prop
 7,1979,49,2,40,40,3,9,8000,0,0,2500,0,0,0,2,0,0,0,0,0,0
 8,1979,49,2,40,40,3,9,8000,0,0,2500,3000,51,1,2,0,0,0,0,0,0
 # South Carolina 1983: interest 1050, property tax 1800, gifts 750,
-# care 500 and the tax itself: .02 * (4950 - 4100 - tax) = 14.71.
+# care 500 and the tax itself: .02 * (4850 - 4100 - tax) = 14.71.
 9,1983,41,2,65,68,4,5,10350,0,0,1050,1800,0,0,2,1000,750,500,0,0,0
 # A minimum tax beside no regular tax. 2000 more of medical expenses
 # (mtr 49, option 52): 1700 over 10% of 3000 come off at 20%. That is

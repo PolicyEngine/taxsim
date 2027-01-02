@@ -1260,14 +1260,21 @@ c The four-place share increases by .0001 per five dollars.
       flattax=taxinc*rt
       progtax3=flattax-tab(3,ii)
 
-      if(agi.gt.25d6) then 
+c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
+c and charge 10.9% even in a lower taxable income bracket.
+      if(agi.gt.25d6) then
+c Keep the existing flat bracket tax if only the marker is over.
+         agx=anint(100d0*rndup(agi))/100d0
          statax=flattax
+         if(agx.gt.25d6) statax=taxinc*.109d0
          return
       endif
 
+c "Not over" includes the upper limit. Compare whole cents only.
+      tix=anint(100d0*rndup(taxinc))/100d0
       do j=1,7
          jj=j
-         if(taxinc.lt.wkst(2,jj)) exit
+         if(tix.le.wkst(2,jj)) exit
       enddo
 
       if(jj.ge.2) then 

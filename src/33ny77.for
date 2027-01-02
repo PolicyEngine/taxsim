@@ -423,7 +423,8 @@ c income line before rounding it to a whole dollar.
       double precision earned,eicf,start,earnmid,highmid
       double precision tabagi,business(6),extra,ny461,nysche
       double precision vtline1,fagiround,agimill,base,ein,ded,rndup
-      logical claim,over
+      double precision fedc(255)
+      logical claim,over,in
       integer mtr,k,iyr,law
       common/xcom/x
       common/mtrstep/fdiff,mtr
@@ -485,8 +486,15 @@ c income line before adding. Through 2021 retain NY loss and UI
 c rules. Recover the Schedule SE deduction from federal earnings
 c (wages plus profits less the deduction), including 2012.
       if(law.le.2021) then
-         extra=fagiround(d,c,base,ss)
-         call formlines(d,c,base,ss,agimill(iyr),extra,ein,
+c For 2018-20 c holds NY's excess loss (Form IT-558, A-006), which
+c the federal return doesn't add, so taxable benefits leave it out.
+         fedc=c
+         if(in(law,2018,2020)) then
+            fedc(2)=c(2)-c(226)
+            fedc(226)=0d0
+         endif
+         extra=fagiround(d,fedc,base,ss)
+         call formlines(d,fedc,base,ss,agimill(iyr),extra,ein,
      &                  .false.,.true.)
          ded=anint(rndup(d(11)))+sum(business)-ein
          tabagi=-ny215round(c(17)-fedded,abs(c(17))+abs(fedded))

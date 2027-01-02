@@ -24,3 +24,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pui,psemp,pbusinc,ppro
 # 8: (74+17)/2 gives 46. 59402+644-46=60000.
 # IT-216: 6000 x .20 x .601 = 721.20.
 8,2024,33,1,35,0,2,4,9,59402,0,321.60,321.60,0,0,0,0,0,0,0,0,6000,2,88,1
+# Losses over New York's own limit, which the federal return of
+# 2018-20 doesn't have. The excess counts in New York (IT-558,
+# A-006), not in the federal worksheet for taxable benefits.
+# 9: 14000 and half the benefits are 21000, so none is taxable.
+# 306000-30000-259000 = 17000, and line 19a is 14000+17000 = 31000.
+9,2020,33,1,40,0,2,8,9,30000,0,0,0,0,0,0,0,-306000,290000,14000,0,6000,2,88,1
+# 10: 5000 and 7000 are 12000. 306000-30000-255000 = 21000, and
+# line 19a is 26000. Tax at 18000 is 843, less 20, gives 823.
+10,2019,33,1,40,0,0,0,0,30000,0,0,0,0,0,0,0,-306000,281000,14000,0,0,2,88,1

@@ -16,7 +16,7 @@
       logical mebase
       common/memintrial/mebase
       logical, save :: stdwon=.false.,trybase=.false.
-      logical trynow,small
+      logical trynow,small,kicker
       logical, save :: ndstd=.false.,ndnaive=.false.,ndown=.false.
       double precision, save :: nddata(255),ndfed,ndstate
       logical nogift
@@ -41,6 +41,10 @@ c A probe can enter a trial skipped by this return's base pass.
       if(fdiff.eq.0d0) mebase=.false.
       if(fdiff.eq.0d0) resid=0d0
       i51=int(extnd(51))
+c Oregon estimates the prior year's kicker from this return.
+c Compare taxes before that credit, keeping each trial intact.
+      kicker=abs(d(6)).eq.38.and.lawyr.ge.2015.and.
+     &   mod(lawyr,2).eq.1.and.int(extnd(27)).eq.0
       d51=d(51)
 c Use the same qualifying return for both itemization trials.
       idyears=abs(d(6)).eq.13.and.
@@ -68,6 +72,7 @@ c try compulsory itemize
          citm=c
          stitm=st
          taxitm=citm(1)+citm(74)
+         if(kicker) taxitm=citm(1)+(citm(74)+stitm(14))
 c South Carolina's printed tax, option 88: see scgap in 41sc.for.
          if(int(abs(d(6))).eq.41.and.lawyr.ge.1991
      &      .and.int(extnd(88)).gt.0)
@@ -100,6 +105,7 @@ c Try the federal standard deduction.
          cstd=c
          ststd=st
          taxstd=cstd(1)+cstd(74)
+         if(kicker) taxstd=cstd(1)+(cstd(74)+ststd(14))
 c Louisiana 2003-08 denies claimed filers the federal care credit, so
 c it must not decide the election.
          if(int(abs(d(6))).eq.19.and.in(lawyr,2003,2008)) then
@@ -185,8 +191,8 @@ c The note names savings, so compare the cents that the report shows.
      &               -centshown(citm(1),citm(54))
               stmore=centshown(citm(74),citm(54))
      &              -centshown(cstd(74),cstd(54))
-c Without Montana's rebate, which doesn't count in the election.
-              if(int(abs(d(6))).eq.27) stmore=
+c Leave the same prior-year payments out of the reported saving.
+              if(int(abs(d(6))).eq.27.or.kicker) stmore=
      &           centshown(citm(74)+stitm(14),citm(54))
      &          -centshown(cstd(74)+ststd(14),cstd(54))
               specitem=fedless.ge.1d0.and.stmore.gt.fedless
@@ -540,8 +546,14 @@ c Option 52 can set a larger marginal step than a cent.
          ststd=st
          ds(4)=-2
          call tcalc2(ds,lawyr,paid)
+         trial=c(1)+c(74)
+         best=cstd(1)+cstd(74)
+         if(kicker) then
+            trial=c(1)+(c(74)+st(14))
+            best=cstd(1)+(cstd(74)+ststd(14))
+         endif
          if((small.and..not.stdwon).or.(.not.small.and.
-     &      c(1)+c(74).ge.cstd(1)+cstd(74)-1d-9)) then
+     &      trial.ge.best-1d-9)) then
             c=cstd
             st=ststd
          endif
@@ -553,6 +565,7 @@ c Slot 254 marks the additional state Schedule A only. Federal
 c law still sees the standard election throughout the feedback.
       if(.not.independent) return
       best=c(1)+c(74)
+      if(kicker) best=c(1)+(c(74)+st(14))
 c A step that keeps the standard deduction keeps the state's own
 c deductions with it, though itemizing would now cost no more.
       if(i51.eq.0.and..not.(small.and.stdwon.and.
@@ -569,8 +582,18 @@ c From 2023 Wisconsin reports the excess over standard in st(6).
 c Arkansas items of 1977-97 may help below the standard deduction
 c that st(5) reports. In two columns that can be less than st(5).
       if(abs(d(6)).eq.4.and.in(lawyr,1977,1997)) floorst=0d0
-      if(c(26).ne.0d0.or.st(6).le.floorst.or.
-     &   c(1)+c(74).ge.best) then
+      trial=c(1)+c(74)
+      if(kicker) then
+         trial=c(1)+(c(74)+st(14))
+c OR-40 line 18 takes the larger deduction even when credits
+c erase both liabilities. Keep it on a tie with the standard
+c return if the different tax bases change the kicker.
+         if(st(6).gt.floorst.and.st(13).lt.ststd(13).and.
+     &      abs(trial-best).le.1d-9.and.
+     &      abs(trial-cstd(1)-(cstd(74)+ststd(14))).le.1d-9)
+     &      return
+      endif
+      if(c(26).ne.0d0.or.st(6).le.floorst.or.trial.ge.best) then
 c Alabama Rule 810-3-15-.17. The standard trial kept gifts
 c but dropped other expenses. When both state taxes are zero,
 c report the full Schedule A without changing either election.

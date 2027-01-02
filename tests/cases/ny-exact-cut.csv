@@ -7,3 +7,6 @@ taxsimid,year,state,mstat,page,pwages,psemp,nonprop,idtl
 # Schedule tax + full recapture at the unrounded taxable income
 # gives .0965 * 1077550.004999355 - 32570.55 + 568 + 1831 = 73812.0255.
 2,2025,33,1,40,400603909.41,488177.66,-400000000,2
+# Self-employment of 237580000: income of exactly 25000000.005,
+# a cent over the limit. .109 * 24992000.005 = 2724128.0005.
+3,2022,33,1,40,2318646.41,237580000.00,-211717272.02,2

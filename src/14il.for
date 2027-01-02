@@ -226,6 +226,7 @@ c IITA 208.5 includes credit above liability, up to $300.
         rebate = rebate + min(300.d0,.05d0*d51)
       endif
       rebate=rebatef(rebate,law,2021,2022)
+      rebate=fixedpay(rebate,law,2022)
       statax=statax-earncr-ctc-rebate
       return                                                                    
       end                                                                       

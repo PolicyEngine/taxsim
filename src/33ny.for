@@ -974,34 +974,14 @@ c 4-6. Apply the same limits as nyitem to whole-dollar lines.
 c A claimed filer's AGI above already leaves TAXSIM's dividend out.
          bump=agimill(law)
          if(d(105).gt.0d0) bump=0d0
-c Federal setax in c(175) includes both spouses and the option
-c 87 replacement. Keep its half out of the four-place sums.
+c Half of federal setax, c(175): both spouses, or option 87's tax.
          seded=.5d0*c(175)
-         tided=seded
-c Above $1 million IT-196 keeps half (a quarter above $10m)
-c of gifts. A binding Schedule A cap carries a fraction of
-c federal AGI into that deduction. Separate its sub-cent part,
-c including taxable benefits, before applying the fraction.
-         if(deduc.gt.stded.and.agi-bump.gt.1d6) then
-            giftagi=c(2)-agimill(law)
-            part=0d0
-            if(c(21).lt.d(58)) then
-               part=.6d0
-            else if(c(22).gt.0d0.and.c(22).lt.d(59)+d(60)) then
-               part=merge(.3d0,.5d0,c(21).le..2d0*giftagi)
-            endif
-            share=merge(.25d0,.5d0,agi-bump.gt.1d7)
-            if(deduc.eq.share*c(23)) then
-               frac=mod(anint((giftagi+seded)*1d4),100d0)/1d4
-               tided=seded+share*part*(frac-seded)
-            endif
-         endif
          if(law.le.2022) then
             call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,
-     &           bump,taxinc,seded,tided,taxbc)
+     &           bump,taxinc,seded,taxbc)
          else
             call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,
-     &           bump,taxinc,seded,tided,taxbc)
+     &           bump,taxinc,seded,taxbc)
          endif
       endif
 c v41 is the schedule rate at taxable income before any rounding.
@@ -1280,17 +1260,22 @@ c The four-place share increases by .0001 per five dollars.
       end
 
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
-     &                   seded,tided,statax)
+     &                   seded,statax)
       implicit double precision (A-H,O-Z)
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/nml/agi,jj,thres,excagi,taxinc,progtax3,
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
-c Restore the fine deduction before removing summation noise.
-c Subtract the limit in units of $0.0001, then restore the
-c deduction on the small difference. A half cent rounds up.
-      excess(v,b,f)=(anint((v+f)*1d4)-b*1d4)/1d4-f
+c Income v over the limit b. Apart from half of self-employment
+c tax, f, most incomes end within four decimals: add f back, round
+c away the noise of the sums, take off b and then f. Itemized
+c deductions can have more decimals (a share of a phase-out or of
+c income). Then the two differ by more than noise, slack, and the
+c plain difference holds. Exact half cents round up.
+      grid(v,b,f)=(anint((v+f)*1d4)-b*1d4)/1d4-f
+      excess(v,b,f)=merge(grid(v,b,f),v-b,
+     &                    abs(grid(v,b,f)-(v-b)).le.slack)
       do i=1,ntab
          ii=i
          if(taxinc.lt.tab(1,i)) exit
@@ -1299,10 +1284,11 @@ c deduction on the small difference. A half cent rounds up.
       flattax=taxinc*rt
       progtax3=flattax-tab(3,ii)
 
+      slack=rndhi(agi)-agi
 c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
 c and charge 10.9% even in a lower taxable income bracket.
 c Compare whole cents without TAXSIM's $.001 dividend (bump).
-      if(excess(agi-bump,25d6,seded).ge..005d0-1d-10) then
+      if(excess(agi-bump,25d6,seded).ge..005d0-1.25d-9) then
          statax=taxinc*.109d0
          return
       endif
@@ -1310,7 +1296,7 @@ c Compare whole cents without TAXSIM's $.001 dividend (bump).
 c "Not over" includes the upper limit. Compare whole cents only.
       do j=1,7
          jj=j
-         if(excess(taxinc,wkst(2,jj),tided).lt..005d0-1d-10) exit
+         if(excess(taxinc,wkst(2,jj),seded).lt..005d0-1.25d-9) exit
       enddo
 
       if(jj.ge.2) then 

@@ -750,6 +750,7 @@ c Every credit left here is paid out.
          endif
          rebate=rebate*(d(7)+d(8))
          rebate=rebatef(rebate,law,2021,2022)
+         rebate=fixedpay(rebate,law,2022)
          statax=statax-rebate
       endif  
       return                                                                    

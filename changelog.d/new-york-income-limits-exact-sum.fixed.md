@@ -1,1 +1,1 @@
-New York 2022–2025 without option 88: Filers with self-employment income and large offsetting losses could pay too much tax when income rounded down to $25 million or taxable income rounded down to a worksheet limit.
+New York 2022–2025 without option 88: income with large offsetting losses, a fraction of a cent below half a cent under a limit, now stays on the lower worksheet. An allowance for rounding noise could lift it over and add up to $150,000 of tax.

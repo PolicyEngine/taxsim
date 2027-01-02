@@ -1,0 +1,1 @@
+Vermont, 2021–2025: with option 88 or 30, the gain exclusion now uses whole-dollar business deduction lines, except where Form 461 limits business losses. Those returns keep the federal deduction. Keeping cents could raise or lower state tax.

@@ -122,11 +122,12 @@ give $29,700 for food sales tax and $29,100 for homestead.
   ([2008](https://www.ksrevenue.gov/pdf/k-40hbook08.pdf) to
   [2025](https://www.ksrevenue.gov/pdf/k-40hbook25.pdf)). `priorrebate`
   estimates it by that year's law and ages from this return's income, for
-  all years from 2005. So nobody of 65 or older without a child received one
-  in 2021, and many could in 2022. Dependents born since don't count. With
-  counts instead of ages the dependents stay. Marginal rates leave the
-  credit received as it is. Whether a household files a K-40 for the Kansas
-  credit still depends on this year's EIC.
+  all years from 2005. A worker who was 65 or older in 2020, without a child
+  or a younger spouse who qualified, generally received none in 2021 but
+  could receive the larger credit for 2021 in 2022. Dependents born since
+  don't count. With counts instead of ages the dependents stay. Marginal
+  rates leave the credit received as it is. Whether a household files a
+  K-40 for the Kansas credit still depends on this year's EIC.
 * **Property.** [2007 chapter 157 §§1, 3–5](https://kslegislature.gov/historical_data/sessionlaws/2008/2007_O_SessionLaws_Chapter157.pdf)
   changed the tax cap from $600 to $700, the rent share from 20% to
   15%, and ordinary Social Security inclusion from 100% to 50%.

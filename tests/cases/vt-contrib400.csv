@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,psemp,ssemp,idtl,opt1,opt1v
+# Schedule SE: 433.13 x .9235 = 399.995555, or 400.00.
+# Half the SE tax is 30.60. Vermont matches the childless EIC:
+# (433.13 - 30.60) x .0765 = 30.79. Add 400 x .0011 = .44.
+1,2025,46,1,40,0,433.13,0,2,0,0
+# 399.99: no SE tax or contribution. 433.12 x .0765 = 33.13.
+2,2025,46,1,40,0,433.12,0,2,0,0
+# 400.00 in cents again: .44 - 30.79 = -30.35.
+3,2025,46,1,40,0,433.14,0,2,0,0
+# No EIC at 70. Only the spouse qualifies: .44 / 2 = .22.
+4,2024,46,2,70,70,433.12,433.13,2,0,0
+# Both qualify: 800 x .0011 = .88, or 1 on whole-dollar lines.
+5,2025,46,2,70,70,433.13,433.13,2,0,0
+6,2025,46,2,70,70,433.13,433.13,2,88,1

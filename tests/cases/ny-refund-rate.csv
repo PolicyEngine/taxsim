@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,idtl,opt1,opt1v
+# NY Tax Law 606(qqq). The 2023 refund stays fixed on a 2025 step.
+# IT-201 rounds .49 interest to zero. Rows 1 and 3 take wages
+# from the limit to one dollar above it after the extra cent.
+# Single tax rounds to $3,521 on both $67,000 and $67,001.
+# Rows 1 and 2 pay $3,521 - $200 = $3,321 on both passes.
+# Joint tax stays $7,316 less $400 = $6,916. All rates 0/.01 = 0%.
+1,2025,33,1,40,0,75000.49,.49,2,88,1
+2,2025,33,1,40,0,75000,0,2,88,1
+3,2025,33,2,40,40,150000.49,.49,2,88,1

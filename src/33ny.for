@@ -585,6 +585,8 @@ c numerator with the half point in dollars, then round ties up.
       implicit double precision(a-h,o-z)
       double precision nygift
 
+      common/mtrstep/fdiff,mtr
+      double precision, save :: baserebate
       common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1089,6 +1091,11 @@ c x(4) retains surviving spouse status after conversion to HOH.
          endif
       endif
       rebate=rebatef(rebate,law,2023,2025)
+c A change in 2025 income cannot change the 2023 return.
+      if(law.eq.2025.and.int(extnd(27)).eq.0) then
+         if(fdiff.eq.0d0) baserebate=rebate
+         rebate=baserebate
+      endif
 c Book with IT-213 only on request. priorrebate handles 2024.
       if(law.eq.2023.and.int(extnd(27)).eq.1.and.
      &   d(105).eq.0d0) then

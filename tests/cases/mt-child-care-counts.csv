@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,depx,dep13,dep17,dep18,pwages,childcare,proptax,idtl
+# The same family as in mt-child-care-under-15, with counts. Form 2441-M takes dependents
+# under 15. TAXSIM takes dep17, the next wider count. 1. Nobody under 18: nothing.
+1,2021,27,1,40,1,0,0,1,18000,6000,4000,2
+# 2. One of 13 to 17 counts, because the counts don't show whether it is under 15.
+2,2021,27,1,40,1,0,1,1,18000,6000,4000,2
+# 3. One under 13 counts.
+3,2021,27,1,40,1,1,1,1,18000,6000,4000,2

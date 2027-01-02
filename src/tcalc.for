@@ -56,7 +56,8 @@ c zero when the step alone would qualify or disqualify a filer.
       case(24)
          paid=fixedpay(paid,lawyr,2023)
       case(33)
-         paid=fixedpay(paid,lawyr,2024)
+         if(any(lawyr.eq.[2022,2024,2025]))
+     &      paid=fixedpay(paid,lawyr,lawyr)
       end select
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.

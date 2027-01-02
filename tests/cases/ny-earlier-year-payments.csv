@@ -1,0 +1,26 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,idtl,opt1,opt1v
+# October 2022 paid on the 2021 return: half of the child credit from
+# 25000 to 50000 of income, and a quarter of the earned income credit.
+# Children of 7 and 4: .33 * 2000 = 660, half 330. Federal credit
+# 5980 - .2106 * 19530 = 1866.98, 30% 560.09, a quarter 140.02.
+1,2022,33,2,40,38,2,8,5,45000,0,2,0,0
+# The child was 3, too young for the child credit of 2021. 3618
+# - .1598 * 13480 = 1463.90, 30% 439.17, a quarter 109.79.
+2,2022,33,1,30,0,1,4,0,33000,0,2,0,0
+# 64 in 2021, so there was a credit without a child: 30% of 543 is
+# 162.90, a quarter 40.73.
+3,2022,33,1,65,0,0,0,0,8000,0,2,0,0
+# 24 in 2021. New York kept the minimum age of 25, so nothing.
+4,2022,33,1,25,0,0,0,0,8000,0,2,0,0
+# Option 27 at 2 leaves the payment of case 1 out.
+5,2022,33,2,40,38,2,8,5,45000,0,2,27,2
+# 2024, on the child credit of 2023. At 64 and 59 the couple's tax
+# was 10% of 32000 - 27700 = 430. 33% is 141.90, half 70.95.
+6,2024,33,2,65,60,1,10,0,0,32000,2,0,0
+# The refund of 2025 goes by the income of 2023. At 59 no pension was
+# excluded: 76861 is above 75000, so 150 and not 200.
+7,2025,33,1,61,0,0,0,0,56971,19890,2,0,0
+# At 60 it was: 56971, so 200.
+8,2025,33,1,62,0,0,0,0,56971,19890,2,0,0
+# A couple of 59 in 2023 had 315000, above 300000. No refund.
+9,2025,33,2,61,61,0,0,0,270000,45000,2,0,0

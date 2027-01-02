@@ -72,7 +72,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,pbusinc,
 58,2021,33,1,64,0,0,0,11432,0,0,0,0,0,0,0,0,0.51,0.51,0,45170.43,25000,0,88,1,0,0,2
 59,2021,33,1,64,0,0,0,11440,0,0,0,0,0,0,0,0,0,0,0,45142.35,25000,0,88,1,0,0,2
 60,2021,33,1,64,0,0,0,11440,0,0,0,0,0,0,0,0,0,0,0,45142.36,25000,0,88,1,0,0,2
-# 61 A capped loss cannot move $3,449.4975 up to $3,450.
+# 61 With whole-dollar lines the benefits are $3,450 and line 19a is $15,950.
 61,2021,33,1,64,0,0,0,12500,0,0,0,0,0,3000,0,0,-1000000000000,0,0,38797.99,25000,0,88,1,0,0,2
 # 63-64 Businesses cancel. 26499 + 1 + 1 = 26501. Half of 2999
 # rounds to 1500, giving 28001 and no household credit.
@@ -108,5 +108,5 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ssemp,pbusinc,
 85,2021,33,1,30,0,0,0,7000,0,0,0,0,0,0,3650,0,0,0,0,0,25000,0,88,1,0,0,2
 86,2021,33,1,30,0,0,0,7000,0,0,0,0,0,0,3651,0,0,0,0,0,25000,0,88,1,0,0,2
 87,2021,33,1,30,0,0,0,0,0,0,0,10000,0,5950,0,0,0,0,0,0,25000,0,88,1,0,0,2
-# 88 Offsetting businesses leave no income or SE tax. Benefits still round directly to $3,449.
+# 88 Offsetting businesses leave no income or SE tax. Benefits are $3,450.
 88,2021,33,1,64,0,0,0,12500,0,1000000000000,0,0,-1000000000000,0,0,0,0,0,0,38797.99,25000,0,88,1,0,0,2

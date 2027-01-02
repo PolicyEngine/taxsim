@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,pwages,charcash,charprop,idtl,opt1,opt1v
+# 1978 federal standard. Of 2090 allowed gifts keep 4180 x .20 = 836.
+# 4180 - 836 - 600 - 146.80 = 2597.20. Tax 38 + .033 x 597.20 = 57.7076.
+1,1978,8,1,40,4180,2815,0,2,51,1
+# Federal gifts are 10000, 8000 and 6000 (30% property limit).
+# Delaware keeps 4000 each. 20000 - 4000 - 600 - 300 = 15100.
+# Tax through 15000 is 220 + 144 + 160 + 410 = 934.
+# Add .084 x 100 for 942.4000, even on the federal standard return.
+2,1980,8,1,40,20000,15000,0,2,0,0
+3,1980,8,1,40,20000,8000,0,2,0,0
+4,1981,8,1,40,20000,0,9000,2,51,1

@@ -279,10 +279,9 @@ c For the whole-dollar schedule adjust holds line 14.
       endif
       if(law.le.1986) then                                                      
           ylimi = ded(law)                                                      
-          char = d(58)+d(59)+d(60)                                     
-c From 1982 use the full gift saved for Delaware even when the
-c federal filer took less.
-          if(in(int(d(101)),1982,1986)) char=giftded(d,c)
+c Former 30 Del. C. 1109. Apply the 20% limit only to gifts
+c included in federal itemized deductions, even on standard returns.
+          char=giftded(d,c)
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    

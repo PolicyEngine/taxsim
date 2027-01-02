@@ -1,0 +1,1 @@
+Michigan: the checks that the state sent in 2024 to people with the 2022 earned income credit now count, 24% of the federal credit for 2022. They are part of 2024 by default, worked out by 2022 law from the income on that return, or of 2022 with option 27 set to 1.

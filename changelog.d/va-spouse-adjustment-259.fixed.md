@@ -1,0 +1,1 @@
+Virginia 2011 to 2025: couples who file jointly now get the spouse tax adjustment of $259 that the worksheet tells them to enter when each of them has more than $17,000 after exemptions and their taxable income is more than $34,000. TAXSIM gave them $257.50.

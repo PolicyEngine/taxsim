@@ -1,30 +1,32 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,mtr,opt1,opt1v
 # G.S. 105-153.5(a1) and each year's D-401 child deduction chart.
 # Each pair runs default interpolation (#492), then statutory steps
-# with option 88. Law below uses one qualifying child and exact AGI.
-# At an upper endpoint the next cent loses $500 of deduction.
-# TAXSIM displays a rate of 999% when the increase exceeds its cap.
-# 1-2. Deduct $1,500. Tax $3,354.39. Wage rate 999% capped.
-# 3-4. Deduct $500. Tax $5,608.98. Wage rate 999% capped.
-# 5-6. Deduct $2,000. Tax $1,594.71. Wage rate 999% capped.
-# 7-8. Deduct $1,000. Tax $3,299.40. Wage rate 999% capped.
-# 9-10. Deduct $1,500. Tax $1,496.250525. Wage rate 5.25%.
-# 11-12. Deduct $1,500. Tax $1,437.188025. Wage rate 5.25%.
-# 13-14. Deduct $1,500. Tax $1,456.875. Wage rate 999% capped.
-# 15-16. Deduct $500. Tax $2,559.375. Wage rate 999% capped.
-# 17-18. Deduct $1,500. Tax $1,437.188025. Wage rate 5.25%.
-# 19-20. Deduct $1,500. Tax $1,456.875. Wage rate 999% capped.
-# 21-22. Deduct $500. Tax $2,559.375. Wage rate 999% capped.
-# 23-24. Deduct $1,500. Tax $1,783.925. Wage rate 999% capped.
-# 25-26. Deduct $2,000. Tax $1,199.375. Wage rate 999% capped.
-# 27-28. Deduct $1,000. Tax $2,196.875. Wage rate 999% capped.
-# 29-30. Deduct $2,000. Tax $686.25045. Wage rate 4.50%.
-# 31-32. Deduct $500. Tax $2,103.75045. Wage rate 4.50%.
+# with option 88, which reads the chart at AGI in whole dollars.
+# One qualifying child. Both rows of a pair give the same tax.
+# At an upper endpoint the next cent loses deduction by default, so the
+# wage rate is higher. With option 88 it loses none within the dollar.
+# The rates below are those of option 88.
+# 1-2. Deduct $1,500. Tax $3,354.39. Wage rate 5.50%.
+# 3-4. Deduct $500. Tax $5,608.98. Wage rate 5.50%.
+# 5-6. Deduct $2,000. Tax $1,594.71. Wage rate 5.50%.
+# 7-8. Deduct $1,000. Tax $3,299.40. Wage rate 5.50%.
+# 9-10. Deduct $2,000. Tax $1,470.000525. Wage rate 5.25%.
+# 11-12. Deduct $2,000. Tax $1,410.938025. Wage rate 5.25%.
+# 13-14. Deduct $1,500. Tax $1,456.875. Wage rate 5.25%.
+# 15-16. Deduct $500. Tax $2,559.375. Wage rate 5.25%.
+# 17-18. Deduct $2,000. Tax $1,410.938025. Wage rate 5.25%.
+# 19-20. Deduct $1,500. Tax $1,456.875. Wage rate 5.25%.
+# 21-22. Deduct $500. Tax $2,559.375. Wage rate 5.25%.
+# 23-24. Deduct $1,500. Tax $1,783.925. Wage rate 4.99%.
+# 25-26. Deduct $2,000. Tax $1,199.375. Wage rate 4.75%.
+# 27-28. Deduct $1,000. Tax $2,196.875. Wage rate 4.75%.
+# 29-30. Deduct $2,500. Tax $663.75045. Wage rate 4.50%.
+# 31-32. Deduct $1,000. Tax $2,081.25045. Wage rate 4.50%.
 # 33-34. Deduct $500. Tax $2,553.74955. Wage rate 4.50%.
-# 35-36. Deduct $2,500. Tax $993.4375. Wage rate 999% capped.
-# 37-38. Deduct $2,500. Tax $626.875. Wage rate 999% capped.
-# 39-40. Deduct $1,500. Tax $1,519.375. Wage rate 999% capped.
-# 41-42. Deduct $500. Tax $2,411.875. Wage rate 999% capped.
+# 35-36. Deduct $2,500. Tax $993.4375. Wage rate 4.25%.
+# 37-38. Deduct $2,500. Tax $626.875. Wage rate 4.25%.
+# 39-40. Deduct $1,500. Tax $1,519.375. Wage rate 4.25%.
+# 41-42. Deduct $500. Tax $2,411.875. Wage rate 4.25%.
 1,2018,34,2,40,40,1,9,80000,2,85,0,0
 2,2018,34,2,40,40,1,9,80000,2,85,88,1
 3,2018,34,2,40,40,1,9,120000,2,85,0,0

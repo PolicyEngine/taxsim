@@ -1,0 +1,32 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,dividends,ltcg,childcare,mortgage,charcash,proptax,mtr,idtl
+# The care credit can use income tax and minimum tax only (Form 2441
+# line 10). The 3.8% investment tax comes after the credits (Form 1040).
+# Single parent, AGI 240,000, items 194,000. The 46,000 left are
+# dividends at 0%: tax 0, care credit 0. Investment tax 3.8% x 40,000 =
+# 1,520, child credit 4,000 - 2,000 = 2,000, refunded: -480.
+1,2023,0,1,40,0,2,5,8,40000,0,200000,0,6000,50000,144000,0,0,2
+# Items 179,000: 1,250 of the dividends are over 59,750. The tax of
+# 187.50 (15%) takes 187.50 of the care credit. 0 + 1,520 - 2,000 = -480.
+2,2023,0,1,40,0,2,5,8,40000,0,200000,0,6000,35000,144000,0,0,2
+# 2013: AGI 250,000, items 225,000, exemptions 11,700: taxable 13,300 at
+# 0%. Investment tax 3.8% x 50,000 = 1,900. No child credit this high.
+3,2013,0,1,40,0,2,5,8,40000,0,210000,0,6000,100000,125000,0,0,2
+# 2018 and 2020, couple: AGI 300,000, items 230,000, gains at 0%.
+# 3.8% x 50,000 = 1,900, less the refundable child credit of 2,800: -900.
+4,2018,0,2,40,40,2,5,8,30000,20000,0,250000,6000,50000,180000,0,0,2
+5,2020,0,2,40,40,2,5,8,30000,20000,0,250000,6000,50000,180000,0,0,2
+# 2021: the care credit (1,200) is refundable, so it does count against
+# the investment tax. 1,900 - 1,200 - child credit 4,000 = -3,300.
+6,2021,0,2,40,40,2,5,8,30000,20000,0,250000,6000,50000,180000,0,0,2
+# 2025, one child: 3.8% x 20,000 = 760, child credit 2,200 - 1,000 = 1,200: -440.
+7,2025,0,1,40,0,1,5,0,40000,0,180000,0,3000,60000,130000,0,0,2
+# 2018: 3.8% x 20,000 = 760 - 2,800 = -2,040. One more dollar of gains
+# costs 3.8 cents.
+8,2018,0,2,40,40,2,5,8,30000,20000,0,220000,6000,50000,160000,0,70,2
+# Montana in 2022 deducts federal tax, the investment tax included.
+9,2022,27,1,40,0,2,5,8,40000,0,200000,0,6000,50000,144000,0,0,2
+# 2014 with minimum tax: AGI 206,000, items 146,200, exemptions 11,850, so
+# taxable 47,950 at 0%. Minimum tax: 206,000 - 101,200 - 52,800 = 52,000,
+# of it 2,600 above 49,400 at 15% = 390. The care credit of 1,200 takes
+# the 390. Left is 3.8% x 6,000 = 228.
+10,2014,0,1,40,0,2,7,9,13000,0,0,193000,6000,0,101200,45000,0,2

@@ -503,9 +503,9 @@ c alone. Round once after including taxable benefits.
              call kyncagi(d,c,fedagi,exss,scale,ui,.true.)
              fedagi=wcent(fedagi,d)
           endif
-          chded=childnc(chd18(1,1,mri),6,fedagi,tol,d)*nkid
+          chded=childnc(chd18(1,1,mri),6,fedagi,exss,tol,d,c)*nkid
         elseif(law.ge.2022) then
-          chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
+          chded=childnc(chd22(1,1,mri),7,fedagi,exss,tol,d,c)*nkid
         else
           chded=0.d0
         endif
@@ -701,9 +701,9 @@ c childnc keeps the inclusive endpoints and option 88 steps.
             call kyncagi(d,c,fedagi,exss,scale,ui,.false.)
             tol=64d0*epsilon(1d0)*(scale+abs(fedagi-exss))
             caretab(2,:)=(/.09d0,.08d0,.07d0/)
-            oldrate=childnc(caretab,3,fedagi,tol,d)
+            oldrate=childnc(caretab,3,fedagi,exss,tol,d,c)
             caretab(2,:)=(/.13d0,.115d0,.10d0/)
-            youngrate=childnc(caretab,3,fedagi,tol,d)
+            youngrate=childnc(caretab,3,fedagi,exss,tol,d,c)
          endif
          chcr=young*youngrate+(cost-young)*oldrate
       endif
@@ -910,7 +910,7 @@ c Child Deduction
 c G.S. 105-153.5(a1): each child with a federal child tax credit.
       nkid=nfedctc(d)
       if(d(105).gt.0d0) nkid=0
-      chded=childnc(chd22(1,1,mri),7,fedagi,tol,d)*nkid
+      chded=childnc(chd22(1,1,mri),7,fedagi,exss,tol,d,c)*nkid
       taxinc = max(0.d0,taxinc - chded)                                       
       rt=rt14(law)
       taxbc=rt*taxinc
@@ -920,15 +920,20 @@ c Credits
       return                                                                    
       end                                                                       
 
-      double precision function childnc(table,n,agi,tol,d)
+      double precision function childnc(table,n,agi,exss,tol,d,c)
 c The NC child chart includes its upper endpoints. Only at a tie,
 c pass the last value in the band to tablki's strict comparison.
 c Keep its ordinary interpolation and option 88 everywhere.
+c With option 88 read it at federal AGI in the whole dollars of
+c Form 1040 (D-400 line 6). exss is AGI less taxable benefits.
       implicit double precision (a-h,o-z)
-      dimension table(2,n),d(255)
+      common /psubr/ dummy(13),extnd(0:100)
+      dimension table(2,n),d(255),c(255)
       y=agi
+      if(int(extnd(88)).gt.0)
+     &   y=fedlines(d,c,agi,agi-exss,agimill(int(d(101))))
       do i=1,n-1
-         if(abs(agi-table(1,i)).le.tol) then
+         if(abs(y-table(1,i)).le.tol) then
             y=nearest(table(1,i),-1d0)
             exit
          endif

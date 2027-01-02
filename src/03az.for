@@ -3,6 +3,8 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       implicit double precision (A-H,O-Z)                 
       parameter(last=2025,las=1)                      
       integer sep,trial
+      common/mtrstep/fdiff,mtr
+      double precision, save :: azround(2)
       logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
       double precision items,fixedpay
       common/comexe/isexe,agevars,depvars,ispuf
@@ -263,6 +265,18 @@ c Otherwise two adjacent cents can alternate on successive passes.
          basis=taxinc
          if(.not.filed.and.deduc.eq.xitded.and.d(50).gt.0d0)
      &      basis=max(0d0,agi-bump-deduc)
+c Keep the base return's rounding for each federal trial.
+c A marginal gain or deduction can change income by less than
+c a cent. Apply that change in full, even for a negative step.
+         if(.not.filed) then
+            jbase=merge(1,2,d(4).eq.-1d0)
+            raw=max(0d0,agi-bump-deduc)
+            if(fdiff.eq.0d0) then
+               azround(jbase)=basis-raw
+            else
+               basis=max(0d0,raw+azround(jbase))
+            endif
+         endif
       else if(filed) then
          taxinc=anint(max(0d0,taxinc-bump)+tol)
       endif

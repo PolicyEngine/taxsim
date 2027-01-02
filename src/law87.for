@@ -2395,7 +2395,9 @@ c Investment interest is on line 6a here and Form 8960 line 9a.
             endif                                                                
             taxnoa = taxnoa + dicare                                             
          endif                                                                  
-         taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
+c Form 2441, line 10: credits only offset income tax and AMT. The
+c net investment income tax comes after them on Form 1040.
+         taxaft = max(dicare,taxbc+almtax+dicare-credit)
       else                                                                      
          taxaft = max(0.0d0,taxbc-credit)+almtax                                       
       endif
@@ -2419,7 +2421,7 @@ c cannot unlock any more credit.
      & (lawyr.eq.2021.and.                                                      
      &   (odleft.or.elder+edcred+d(34).ge.taxbca))) then
          credit = taxbca
-         if(lawyr.ge.2000) rate = reic + raddcr + rdical                        
+         if(lawyr.ge.2000) rate = reic+raddcr+rdical+rmcare
 c The 2021 child and care credits are refundable.
          if(lawyr.eq.2021) rate = rate + rcht + rchild
          if(lawyr.lt.2000) rate = reic + raddcr + ralm                          

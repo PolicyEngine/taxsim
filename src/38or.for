@@ -924,6 +924,7 @@ c not sure what 31 is all about. We ignore <3 and >6 values, use 3-6 only.
      5 2835,5670,4560/
 
       dimension fedlima(2,6,2022:last)
+      dimension fedpts(2,8)
       data fedlima/
      2 125000,7250, 130000,5800, 135000,4350,
      & 140000,2900, 145000,1450,   1d20,   0,
@@ -1002,7 +1003,22 @@ c use their full AGI and half the cap (OR-40 instructions, Table 4).
       tabval=wcent(fagi,d)/nlim
 c The form rounds federal AGI to whole dollars, once.
       if(int(extnd(88)).gt.0) tabval=wdollar(fagi,d)/nlim
-      fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
+c Without option 88 draw the line through the middle of each step.
+c It starts and ends with the steps, at $125,000 and $145,000, and is
+c half a step high or low there. So each step is about right on
+c average (not exactly in 2023, when the steps are unequal).
+      if(int(extnd(88)).gt.0) then
+         fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
+      else
+         fedpts(1,:)=(/125d3,125d3,1275d2,1325d2,1375d2,1425d2,145d3,
+     &                 1d20/)
+         fedpts(2,1)=fedlima(2,1,law)
+         fedpts(2,3:6)=fedlima(2,2:5,law)
+         fedpts(2,2)=1.5d0*fedpts(2,3)-.5d0*fedpts(2,4)
+         fedpts(2,7)=1.5d0*fedpts(2,6)-.5d0*fedpts(2,5)
+         fedpts(2,8)=0d0
+         fedlim=tablki(fedpts,8,tabval,d)/sep
+      endif
       fedtax=orsub(c)
 
 c Standard Deduction   

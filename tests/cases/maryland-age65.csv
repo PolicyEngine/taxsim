@@ -3,9 +3,9 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,pbusinc,sbusinc,
 # Tax on 73800 - 7400 - 5150 is 90 + .0475 * 58250 - 1000 = 1856.88.
 # 2. Exclude 41200 - 20000 = 21200. AGI 1331200 - 21200 - 1200 = 1308800.
 # Taxable 1301100. Tax is 56822.50 + .065 * 301100 = 76394.
-# 3. Losses limited to 524000. Through 2021 spouses of 59 and over share the pension, so
-# 10000 is excluded. AGI 820000 - 524000 - 10000 = 286000. The younger spouse still has a
-# loss, so no second subtraction. Tax on 280300 is 10947.50 + .055 * 55300 = 13989.
+# 3. Losses limited to 524000. The spouse of 72 has the whole pension, so 20000 is
+# excluded. AGI 820000 - 524000 - 20000 = 276000. The younger spouse has a loss, so no
+# second subtraction. Tax on 270300 is 10947.50 + .055 * 45300 = 13439.
 1,2023,21,2,72,55,1200,60000,30000,20000,0,0,2
 2,2025,21,2,72,55,1200,1300000,30000,20000,0,0,2
 3,2021,21,2,72,64,800000,0,20000,0,-700000,-15000,2

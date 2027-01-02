@@ -495,7 +495,7 @@ c guessed xmp,fuelc3,frt,oldded,pended,mxobyr,pmax,reic
       dimension xmp(2021:last),pcrb(2021:last)         
       dimension fuelc3(2021:last),frt(2021:last)                
       dimension oldded(2021:last),pended(2021:last),reic(2021:last)             
-      dimension pcra(2,12),pcratb(2021:last),pcrmax(2021:last)
+      dimension pcra(2,13),pcratb(2021:last),pcrmax(2021:last)
       dimension mxobyr(2021:last)
       dimension x47a(2021:last)
       data x47a/1.d0,.9d0,.56d0,.52d0,.6d0/
@@ -509,7 +509,8 @@ c earned income tax credit from MI-1040 Instructions
       data pcra/                                                               
      & 21001.d0, 1.d0,22001.d0,.96d0,23001.d0,.92d0,24001.d0,.88d0,             
      & 25001.d0,.84d0,26001.d0,.80d0,27001.d0,.76d0,28001.d0,.72d0,             
-     & 29001.d0,.68d0,30001.d0,.64d0,50001.d0,.60d0,    1d20,.00d0/
+     & 29001.d0,.68d0,30001.d0,.64d0,31001.d0,.60d0,50001.d0,.60d0,
+     & 1d20,.00d0/
       data pcratb/
      1 60600,63000,67300,69700,71500/
 
@@ -726,13 +727,15 @@ c to $6,000. One rate applies to all of it, by default as well.
       x38=0
       x41=0
       if(d(9).gt.0d0.and.d(10).lt.1.and.hs.lt.pcratb(law)) then
-         pcra(1,11)=pcratb(law)                                               
-         x37 = tablki(pcra,12,hs,d)
+c Table A: 60% from 30,001 to the top limit. The line between the
+c printed steps gets there at 31,001.
+         pcra(1,12)=pcratb(law)                                               
+         x37 = tablki(pcra,13,hs,d)
          x38=min(x37*x35,pcrmax(law))
          x41=.6d0*x35                                 
          x39=min(x35,1900d0)
          x42=x38
-         x43=tablki(pcra,12,hres-pcratb(law),d)
+         x43=tablki(pcra,13,hres-pcratb(law),d)
          x44=x42*x43
          pcred=x44
       elseif(d(10).gt.0) then                                             

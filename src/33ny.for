@@ -877,11 +877,13 @@ c Line 40 worksheet.
          else
             rdint=whole(dint,abs(dint))
          endif
-         gifts=nygift(c(23),fagix,law)
-         if(abs(gifts-(d(58)+d(59)+d(60))).lt.0.005d0) then
-            rchar=rounded(d(58))+rounded(d(59)+d(60))
+         if(exact) then
+            rchar=giftlines(fagix)
          else
-            rchar=whole(gifts,abs(gifts))
+            gifts=nygift(c(23),fagix,law)
+            rchar=gifts
+            if(abs(gifts-(d(58)+d(59)+d(60))).lt.0.005d0)
+     &         rchar=d(58)+(d(59)+d(60))
          endif
          rmisc=max(0d0,rounded(d(63))-rounded(.02d0*fagix))
          rmed=max(0d0,rounded(d(47)+d(48)+d(49))
@@ -961,13 +963,10 @@ c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
          ragi=rc2-rone(ss)-rone(pensub)-rone(refund)
          rcare=ragi
          rc2x=max(0d0,rc2)
-         rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)
          redic=max(0d0,rdol(d(47)+d(48)+d(49))-rdol(.1d0*rc2x))
          rmisc=max(0d0,rdol(d(63))-rdol(.02d0*rc2x))
-         rchar=rdol(rgifts)
-         if(abs(rgifts-(d(58)+d(59)+d(60))).lt.0.005d0)
-     &      rchar=rdol(d(58))+rdol(d(59)+d(60))
+         rchar=giftlines(rc2x)
          d51net=d(51)-min(max(0d0,d(51)),pcred)
          xrest=rbase-c(230)-c(23)-d(51)-d(54)-d(56)-d(53)
          rxit=max(0d0,redic+rdol(d51net)+rdol(d(54))+rdol(d(56))+rchar+
@@ -1165,6 +1164,18 @@ c Book with IT-213 only on request. priorrebate handles 2024.
       credit=refno+refcrd
       statax=max(0d0,taxbc-refno)-refcrd
       return
+
+      contains
+c IT-196 lines 16 and 17 carry separate Schedule A amounts.
+c Apply the limits before rounding each line for line 19.
+      double precision function giftlines(income)
+      implicit none
+      double precision income,cash,asset,flag1,flag2,rndup
+      call stategifts(d,cash,asset)
+      call giftlimit(income,cash,asset,flag1,flag2)
+      giftlines=nygift(anint(rndup(cash))+anint(rndup(asset)),
+     &                 income,law)
+      end function giftlines
       end
 
       subroutine nyctc(ctc,d,c,law,mst,agi)

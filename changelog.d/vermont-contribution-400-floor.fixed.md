@@ -1,0 +1,1 @@
+Vermont joint filers using option 88 or 30 from 2024 can owe $1 less in child care contributions when rounding pushed earnings up to $400, or $1 more when rounding separate businesses put qualifying earnings below $400.

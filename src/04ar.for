@@ -572,9 +572,10 @@ c rows, including the shift above $75,000 and the tie rules.
       double precision function artable(tab,n,law,net,tol)
       implicit double precision(a-h,o-z)
       double precision tab(3,n),net,mid
-      dimension top(2020:2025),base(2020:2025)
-      data top/88000,91000,94000,3*100000/
-      data base/4989,5119,4436,4544,3811,3809/
+      dimension top(2015:2025),base(2015:2025)
+      data top/49999,3*86000,87000,88000,91000,94000,3*100000/
+      data base/2547,5021,4990,4968,5018,
+     &          4989,5119,4436,4544,3811,3809/
 
 c Round line 28 half up. Allow arithmetic noise at the half
 c dollar without losing a real mill to large offsetting inputs.

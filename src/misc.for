@@ -764,7 +764,8 @@ c Short Schedule SE for earnings below the wage base.
             ded=0d0
             do k=1,6,3
                base=whole(.9235d0*sum([(whole(w(j)),j=k,k+2)]))
-               if(base.lt.400d0) cycle
+c Line 4c goes by the cents, as the tax in sstax does.
+               if(anint(100d0*c(219+(k-1)/3)).lt.40000d0) cycle
                wage=max(0d0,v(85+(k-1)/3))
                if(iyr.eq.2012.and.wage.le.0d0
      &            .and.base.gt.ssmax(iyr)) then

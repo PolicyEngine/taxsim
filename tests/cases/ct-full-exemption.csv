@@ -52,8 +52,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,intrec,idtl,opt1,opt
 26,2024,7,2,35,37,0,0,39631.49,0,0,2,0,0,0,0,0,0,9006,0,0,0,85
 27,2025,7,1,70,0,0,0,30000,0,0,2,0,0,0,0,44999.50,0,0,0,0,0,85
 28,2024,7,1,40,0,0,0,30000.49,0,0,2,0,0,.25,0,0,0,0,.25,0,0,85
-# 29-32: Schedule SE has no tax under 400 on line 4c. 29: 144 three times is 432, 399 of earnings, no tax: 29599 + 432 = 30031, over the limit, so the
-# half step stays. 30: the cents make 399.42 but 433 makes 400, with 31 of deduction: 29567 + 433 - 31 = 29969: $15,000. 31: the spouse's profit. 32: at 432.49 no tax.
+# 29-32: Schedule SE has no tax under 400 on line 4c, and the cents decide. 29: three times 144.45 is 433.35, 400.20 of earnings: 61 of tax, 31 off.
+# 144 three times is 432: 29599 + 432 - 31 = 30000: $15,000. 30: 432.51 is 399.42, no tax: 29567 + 433 = 30000: $15,000. 31: the spouse's profit. 32: 432.49, no tax.
 29,2024,7,1,35,0,0,0,29599.49,0,0,2,0,0,0,144.45,0,0,0,0,144.45,144.45,85
 30,2024,7,1,35,0,0,0,29567.49,0,0,2,0,0,0,432.51,0,0,0,0,0,0,85
 31,2024,7,2,35,36,0,0,47567.49,0,0,2,0,0,0,0,0,0,432.51,0,0,0,85

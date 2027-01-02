@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,idtl
-# A profit just under 432.50 is 432 dollars: 432 x .9235 = 399, so no self-employment tax. Income is 30001. 4: half a dollar rounds up.
+# A profit just under 432.50 is 432 dollars: 432 x .9235 = 399, so no self-employment tax. Income is 30001. 4: 432.50 is 433 dollars
+# but 399.41 of earnings, still no tax: income 30002.
 1,2024,7,1,40,0,29569,432.49,0,2
 2,2024,7,1,40,0,29569,432.499999,0,2
 3,2024,7,1,40,0,29569,432.4999999,0,2

@@ -42,12 +42,13 @@ indicated percentage of the excess to the base and round half up.
 | [2024](https://www.dfa.arkansas.gov/wp-content/uploads/2024_TaxBrackets.pdf#page=2) | [30–34](https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf#page=30) | 950 | $100,000 | $3,811 | 3.9% |
 | [2025](https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf#page=2) | [30–34](https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=30) | 950 | $100,000 | $3,809 | 3.9% |
 
-Earlier returns use [`artax77`](../src/04ar77.for). With option 88 it
-uses the [2020 table](https://www.dfa.arkansas.gov/wp-content/uploads/2020_AR1000F_and_AR1000NR_Instructions.pdf#page=32):
-880 rows ending at $88,000, then $4,989 plus 6.6% of the excess. Before
-2020 it applies the rates to exact income. Those tables also used
-midpoints with other limits. For example, [2015](https://www.dfa.arkansas.gov/wp-content/uploads/TaxTables_2015.pdf#page=6)
-at $49,999.
+With option 88, [`artax77`](../src/04ar77.for) uses midpoints through
+$49,999 in [2015](https://www.dfa.arkansas.gov/wp-content/uploads/TaxTables_2015.pdf#page=6),
+$86,000 in 2016–18, $87,000 in 2019 and $88,000 in
+[2020](https://www.dfa.arkansas.gov/wp-content/uploads/2020_AR1000F_and_AR1000NR_Instructions.pdf#page=32).
+Above those limits, add 7% of the excess to $2,547 in 2015, 6.9% to
+$5,021, $4,990, $4,968 and $5,018 respectively in 2016–19, and 6.6%
+to $4,989 in 2020.
 
 ## Regression checks
 

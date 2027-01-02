@@ -1,0 +1,1 @@
+New York 2022–2025 without option 88: beside losses of hundreds of millions, TAXSIM could take digits finer than a hundredth of a cent, in an input or in the two-earner deduction of option 69, for rounding noise. Income within a millionth of a dollar of half a cent could then land on the wrong tax computation worksheet, up to about $150,000 too much or too little.

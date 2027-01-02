@@ -1,0 +1,1 @@
+With option 88 or 30 from 1990 on, and in Connecticut's whole-dollar calculation, the deduction for part of the self-employment tax applies only if that tax is due. It is due when 92.35% of a person's profit, rounded to the cent and not to the dollar, reaches $400: from a profit of $433.13. Vermont's child care contribution uses the same test from 2024.

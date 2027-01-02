@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,pwages,proptax,idtl,opt1,opt1v
+# 30 Del. C. 1109. Delaware can take property tax even if the
+# federal return takes standard. Exclude Delaware income tax.
+# 2009 and 2010: 30000 - 4000 = 26000.
+# 1001 + 1000 x .0555 - 110 = 946.50.
+1,2009,8,1,40,30000,4000,2,0,0
+2,2010,8,1,40,30000,4000,2,0,0
+# 1995 already itemizes. 30000 - 3700 - 1250 = 25050.
+# 1276 + 50 x .07 = 1279.50.
+3,1995,8,1,40,30000,3700,2,0,0
+# Force federal standard. Through 3250 Delaware takes standard:
+# 1001 + 1750 x .0555 - 110 = 988.1250. An extra cent gives
+# 988.124445 (988.12), an extra dollar 988.0695 (988.07).
+4,2009,8,1,40,30000,3249,2,51,1
+5,2009,8,1,40,30000,3249.99,2,51,1
+6,2009,8,1,40,30000,3250,2,51,1
+7,2009,8,1,40,30000,3250.01,2,51,1
+8,2009,8,1,40,30000,3251,2,51,1
+# 1999: 1093 + 1000 x .0595 - 100 = 1052.50.
+9,1999,8,1,40,30000,4000,2,51,1

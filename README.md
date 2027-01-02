@@ -279,7 +279,10 @@ because its household income counts alimony "without regard to loss" (now
 [retirement income exclusion](https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=39)
 counts positive `nonprop` too, since its worksheet has lines for alimony and
 other income. The input doesn't say which spouse owns it, so each
-spouse of a couple counts half. From 2011, `scorp`
+spouse of a couple counts half. Pennsylvania doesn't tax positive `nonprop`,
+because its [PA-40 instructions](https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf#page=8)
+list alimony as not taxable, and counts it only in the income that decides
+tax forgiveness (Schedule SP, line 3). From 2011, `scorp`
 counts there as earned income, half of a couple's for each spouse, because the
 worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA

@@ -300,11 +300,8 @@ c Section 68(c)(2) protects the investment interest in c(30).
             xitded = xitded-reduce                                              
           endif                                                                 
       endif     
-      ided = int(d(4))                                                       
-      if(ided.eq.-2.and.law.eq.1999.and.mst.ne.2) xitded=0
+c Section 1109 permits either election regardless of Schedule A.
       deduc=max(stded,xitded)
-c A taxpayer can elect to use the standard deduction even he uses               
-c itemized deductions in the Federal law.                                       
 c EXEMPTIONS                                                                    
       num=int(c(68))                                                       
 c Section 1110(a) gives another to each spouse aged 60 or over.

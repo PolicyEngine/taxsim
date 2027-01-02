@@ -1,5 +1,10 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,proptax,childcare,opt1,opt1v,idtl
-# With option 88 the pension of 1001.20 is 1001 and the older spouse's exclusion of 500.60 is 501.
-# 35999 + 1001 - 501 - 5000 = 31499: 481, and 432 with either deduction. 49 is less than 50, so the credit wins.
+# The payment goes by the ages of 2020, 61 and 57: no pension exclusion.
+# 37000 - 5000 = 32000: 490, and about 441 with either deduction, whose
+# saving is less than 50, so the credit wins.
 1,2021,31,2,62,58,2,5,8,27999,8000,1001.20,2810,0,88,1,2
 2,2021,31,2,62,58,2,5,8,27999,8000,1001.20,2840,0,88,1,2
+# At 62 and 58 in 2020, with option 88, the pension of 1001.20 is 1001 and the older spouse's exclusion of 500.60 is 501.
+# 35999 + 1001 - 501 - 5000 = 31499: 481, and 432 with either deduction. 49 is less than 50, so the credit wins.
+3,2021,31,2,63,59,2,5,8,27999,8000,1001.20,2810,0,88,1,2
+4,2021,31,2,63,59,2,5,8,27999,8000,1001.20,2840,0,88,1,2

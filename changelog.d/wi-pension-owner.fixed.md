@@ -1,0 +1,1 @@
+Wisconsin couples, 2009 to 2025: the subtraction for retirement income goes by each spouse's own pension. It counts as the only spouse's who is 55 or older, and as half each spouse's if both are or neither is. From 2025, if both are 67 or older, up to $48,000 comes off whoever received it.

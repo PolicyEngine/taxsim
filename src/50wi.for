@@ -192,7 +192,6 @@ c xyz from https://learn.valur.com/wisconsin-income-tax/
       parameter (last=2025,las=1)
       implicit double precision(a-h,o-z)
       logical in,iselig,is62,spec67,wihage,wiretlow
-      common/oneage/lone
       common/data51/d51
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,wfcrd,amt,fedtax,
@@ -290,18 +289,34 @@ c age 67+ $24,000 credits-restricted election from 2025.
       if(law.ge.2025.and.spec67) numold=num67
       agimax=15000d0
       if(int(d(2)).eq.2.or.sep.eq.2) agimax=30000d0
+c The input has one amount. It is half each spouse's if both are 55
+c or older or neither is. Otherwise the older one has it all.
+      call penalloc(d,retinc,55,ownp,owns)
       retded=0d0
-      if(law.ge.2025.and.spec67.and.num67.gt.0) then
-         retded=min(24000d0*num67,retinc)
+      if(law.ge.2025.and.spec67) then
+         if(num67.eq.2) then
+c With both 67, line 16 allows $48,000 whoever received it.
+            retded=min(48000d0,retinc)
+            if(retinc.gt.0d0) then
+               ownp=ownp*(1d0-retded/retinc)
+               owns=owns*(1d0-retded/retinc)
+            endif
+         elseif(d(205).ge.67) then
+            retded=min(24000d0,ownp)
+            ownp=ownp-retded
+         elseif(num67.eq.1) then
+            retded=min(24000d0,owns)
+            owns=owns-retded
+         endif
       endif
 c Test AGI without TAXSIM's $.001 dividend, which also moves the
 c taxable benefits.
       agitest=fagi-(c(2)-cleanfagi(d,c))
       if(num65.gt.0.and.wiretlow(agitest,agimax)) then
-c Only line 17 requires each spouse's own income. Line 16
-c allows $48,000 regardless of which spouse received it.
-         if(lone.gt.0) num65=1
-         retded=retded+min(5000d0*num65,max(0d0,retinc-retded))
+c Line 17: each spouse of 65 up to $5,000 of what is left.
+         if(d(205).ge.65) retded=retded+min(5000d0,max(0d0,ownp))
+         if(int(d(2)).eq.2.and.d(206).ge.65)
+     &      retded=retded+min(5000d0,max(0d0,owns))
       endif
 c Unemployment compensation worksheet
       if(int(d(2)).eq.2) then 

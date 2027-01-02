@@ -1,0 +1,1 @@
+Delaware, 1991–1995: the 80% limit on the cut in itemized deductions counts state income tax too. High earners with small deductions kept up to a fifth of them and paid too little Delaware tax. Their federal tax falls where it deducts that tax.

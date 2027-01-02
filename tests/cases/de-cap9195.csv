@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,pwages,mortgage,proptax,idtl,opt1,opt1v
+# Former IRC 68 includes state tax in the 80% cap. Before 1996
+# Delaware removes all state income tax after the federal cut.
+# Tax = .077*(wages - deduction - 1250) - 694.
+# 1994: .03*(1000000-111800) = 26646, below .8*(items+tax).
+# 21000-26646 loses to 1300, tax 76109.6500.
+# 33000-26646 = 6354 beats 1300, tax 75720.4920.
+1,1994,8,1,40,1000000,13000,8000,2,0,0
+2,1994,8,1,40,1000000,25000,8000,2,0,0
+# 1991: 40000-.03*(1000000-100000) = 13000, tax 75208.7500.
+3,1991,8,1,40,1000000,40000,0,2,0,0
+# 1995: 38000-.03*(200000-114700) = 35441, tax 11880.7930.
+4,1995,8,1,40,200000,30000,8000,2,0,0

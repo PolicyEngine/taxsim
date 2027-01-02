@@ -2,8 +2,8 @@ taxsimid,year,state,mstat,page,pwages,charcash,charprop,idtl,opt1,opt1v
 # IT-196 lines 16a and 17. At AGI 645605 the property limit is
 # 193681.50, rounded to 193682. No cash. 10896/231585 gives .0470.
 # 193682-10896+1781=184567. Subtract 92284 to deduct 92283.
-# IT-201 worksheet 8 for rows 1-4 uses 13109 + 6.85% of taxable
-# income above 215400, rounded, plus 1646. At 553322 this is 37903.
+# IT-201 worksheet 8 stops at line 3 for rows 1-4 (AGI at least
+# 265400). Taxable income 553322 times 6.85% gives 37903.
 1,2021,33,1,40,645604.51,0,193682.50,2,88,1
 # 20000 cash excluded. 7804/(162761+31129) gives .0402.
 # (182761-7804+1251)/2=88104. Taxable 454431 gives 31129.

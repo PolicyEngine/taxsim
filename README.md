@@ -227,6 +227,10 @@ dependent credit counts everyone in `dep17` as under 17, so give ages
 for a child of 17 there. New Mexico's
 under-15 care credit uses the children identified by `dep13` or `dep6`
 on count headers. Give ages to include 13- and 14-year-olds there.
+Montana's child care deduction through 2023 is for dependents under 15 too.
+On count headers it takes `dep17` or the next wider count, so give ages for
+a child of 15 or 16 there. An age of 0 doesn't count, and TAXSIM can't know
+that a dependent is disabled.
 For 2024 federal and Minnesota care credits TAXSIM uses children under
 13. The input has no dates for care before a child's 13th birthday.
 

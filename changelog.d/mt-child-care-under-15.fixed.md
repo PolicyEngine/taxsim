@@ -1,0 +1,1 @@
+Montana through 2023: child care costs are now deducted only for dependents under 15, as far as the ages or counts entered show it. TAXSIM counted dependents of any age, so some families with older children pay more.

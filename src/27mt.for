@@ -526,11 +526,13 @@ c (t08crd) and subtract it once from federal tax paid.
           xitded = xitded-reduce 
       endif                                           
 c child care expense goes under itemized deduction                              
-      ich=0                                                                     
+c MCA 15-30-2131(1)(c), before 15-30-121, and Form 2441-M: dependents
+c under 15. Counts by age don't show 13 and 14, so ndeplt then takes
+c the next wider count. There is no input for a disabled dependent.
+      ich=ndeplt(15,d)
       chexp=0.                                                                  
-      if(d(8).gt.0) then                                                     
-        ich=int(twn(d(8),1.0d0,3.0d0))                                       
-        chexp=min(d(64),ccr(ich))                                            
+      if(ich.gt.0) then
+        chexp=min(d(64),ccr(min(3,ich)))
         chexp=max(0.0d0,chexp-.5*max(0.0d0,agi-18000.))                         
       endif                                                                     
       xitded=xitded+chexp       

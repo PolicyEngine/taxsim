@@ -452,6 +452,12 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       endif                                                                     
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
+c AR3 lines 23 and 30-34 (2014 and 2017) go by the income of both
+c columns. So two columns limit gifts by that sum, not by the
+c income of the joint return.
+      colded=xitded
+      if(extra.gt.0d0.and.xitded.gt.0d0) colded=xitded
+     &   +argift(d,agi+extra-armill(d),law)-argift(d,agi-armill(d),law)
       deduc = max(stded,xitded)
 c The separate state trial compares taxes in tcalc.
       aritems=in(law,1983,1986).and.d(254).eq.1d0
@@ -478,11 +484,11 @@ c each spouse's pension less exemption.
          share=splitagi-earnh-earnw
          agih = earnh+.5d0*share
          agiw = earnw+.5d0*share
-         if(aritems.or.xitded.gt.stded) then
+         if(aritems.or.colded.gt.stded) then
             frac=agih/splitagi
             if(mrh.eq.1)frac=anint(100d0*agih/splitagi)/100d0
-            dedh = xitded*frac
-            dedw = xitded*(1.d0-frac)
+            dedh = colded*frac
+            dedw = colded*(1.d0-frac)
          else
             dedh = 0.5d0*stded
             dedw = 0.5d0*stded
@@ -495,11 +501,11 @@ c the tax table. Two columns hold splitagi in 2014 and 2017.
          bump=armill(d)
          baseh=agih-bump/2
          basew=agiw-bump/2
-         if(xitded.gt.stded.and.agi.gt.bump) then
+         if(colded.gt.stded.and.agi.gt.bump) then
             frac=baseh/(splitagi-bump)
             if(mrh.eq.1) frac=anint(100d0*frac)/100d0
-            dedh=xitded*frac
-            dedw=xitded*(1d0-frac)
+            dedh=colded*frac
+            dedw=colded*(1d0-frac)
          endif
          baseh=max(0d0,baseh-dedh)
          basew=max(0d0,basew-dedw)
@@ -851,6 +857,7 @@ c        call look(tab22t,taxinc,6,n,statax,1.d0,-d(2),rt,d)
 c Report the income of the two columns when they win.
       if(extra.gt.0d0.and.agi.gt.0d0.and.statax.eq.stath+statw) then
          agi=splitagi
+         xitded=colded
          taxinc=taxinh+taxinw
       endif
 c For tax years 2003-2004, the act imposes a 3% income tax surcharge

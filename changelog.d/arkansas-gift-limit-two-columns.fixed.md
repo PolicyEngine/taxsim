@@ -1,0 +1,1 @@
+Arkansas 2014 and 2017: when a couple with more than $10 million in long-term gains pays less in two columns, the limit on gifts to charity now goes by the income of both columns together. One column's income can be lower, so the limit was too low and the tax too high.

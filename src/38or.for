@@ -318,8 +318,12 @@ c The form rounds federal AGI to whole dollars, once.
 c Measure 66 starts the phase-out in 2009. Before that the limit is
 c the same at any income (ORS 316.695, 1983 to 2007 editions).
          if(law.ge.2009) then
+c This line runs through the middle of the printed steps. It starts
+c and ends with them, at $125,000 and $145,000, as in ortax22.
             fedpo=max(0d0,fagi-122500d0*nlim)*fedlim/(nlim*25000d0)
-            fedlim=max(0d0,fedlim-fedpo)
+            fagi=wcent(fagi,d)/nlim
+            if(fagi.ge.125000d0) fedlim=max(0d0,fedlim-fedpo)
+            if(fagi.ge.145000d0) fedlim=0d0
          endif
       endif
       fedtax=twn(fedtax,0.0d0,fedlim)                

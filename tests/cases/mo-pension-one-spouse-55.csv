@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,gssi,opt1,opt1v,idtl
+# Missouri exempts up to 6000 of private pension for each taxpayer (RSMo 143.124, Form MO-A Part 3 Section B), less the
+# income over 32000 of a couple, without taxable benefits. The only spouse of 55 or older has the whole pension, so the
+# couple has one exemption. https://revisor.mo.gov/main/OneSection.aspx?section=143.124
+# 1: 38000 of income, 6000 over the limit: nothing is exempt. Less 29200 and 24.87% of the federal 880, 8581.17 is taxed,
+# all to the spouse of 60: 233.39.
+1,2024,26,2,60,50,20000,18000,0,88,0,2
+# 2: The same in 2022 with option 88. Less 25900 and 25% of 1210, 11797.50 is taxed: 441.42.
+2,2022,26,2,60,50,20000,18000,0,88,1,2
+# 3: 2021, the spouse of 50 has the wages: 53% and 47% of 12577.50. 185.73 + 154.86 = 340.59.
+3,2021,26,2,50,60,20000,18000,0,88,1,2
+# 4: 2017, 28000 of income: one 6000. Less 12700, 4200, 500 and 720 as well, 3880 is taxed: 86.16.
+4,2017,26,2,60,50,10000,18000,0,88,0,2
+# 5: 1999: 28000 less 6000, 7200, 4200 and 2295: 8305 is taxed, 276.78.
+5,1999,26,2,60,50,10000,18000,0,88,0,2
+# 6: Both are 55 or older: half each and 6000 twice, less the 6000 of income over the limit. 2581.17 is taxed, 13.94.
+6,2024,26,2,60,58,20000,18000,0,88,0,2
+# 7: Nobody is 55: half each, as in row 6.
+7,2024,26,2,54,50,20000,18000,0,88,0,2
+# 8: Benefits too, all the spouse's of 62. 49388.43 less 11678.43 of benefits is 5710 over the limit: 290 of the pension is
+# exempt. Less 29200 and 21.83% of 2018.84, 7779.29 is taxed: 197.31.
+8,2024,26,2,45,62,0,37710,25941,88,0,2
+# 9: 2017, a pension of 5000 is exempt with one exemption or two. 2180 is taxed: 39.38.
+9,2017,26,2,60,50,20000,5000,0,88,0,2

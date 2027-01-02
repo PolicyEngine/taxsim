@@ -750,8 +750,13 @@ c The reader maps a surviving spouse with children to head.
          irb=mst
          if(isexe.and.mst.eq.4.and.x(4).eq.5d0) irb=5
          rebmax=filing(irb,100000.,200000.,160000.,100000.)
-c DRS TSSB 2022-5, Q14 includes dependents through age 18.
-         rebate=min(3,ndeplt(19,d))*250d0
+c It counts children of 18 or under on December 31, 2021: in 2022
+c those of 1 to 19, which leaves out children born that year.
+c Counts alone can't show either, so dep18 (or depx) stays.
+         nchild=ndeplt(19,d)
+         if(law.eq.2022.and.agevars)
+     &      nchild=ndeplt(20,d)-ndeplt(1,d)
+         rebate=min(3,nchild)*250d0
          if(d(105).gt.0d0) rebate=0d0
          rbagi=cleanfagi(d,c)
          if(int(extnd(88)).eq.1) rbagi=anint(100d0*rbagi)/100d0

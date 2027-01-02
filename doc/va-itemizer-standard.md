@@ -30,6 +30,10 @@ and [§ 58.1-322.03(1)(b)](https://law.lis.virginia.gov/vacode/title58.1/chapter
 limit a dependent's standard deduction to earned income. The
 [regression cases](../tests/cases/va-mfs-itemizing-1987-88-stded.csv)
 include wages above and below the single amount and interest alone.
+Earned income is measured as on the federal worksheet: wages plus
+business profit or loss, less the deduction for self-employment tax
+(from 1990), without `nonprop`. The
+[claimed-filer cases](../tests/cases/va-claimed-exemption.csv) show it.
 
 ## How the deduction is calculated
 
@@ -179,7 +183,7 @@ from the effective marginal rate (`srate`). The threshold test uses income
 after the age deduction as on [2017 Form 760 line 9](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2017/760-2017.pdf).
 The single test includes heads of household and dependents. For
 dependents from 2004 the inherited calculation still tests income before
-age relief. In 2019 this leaves va-dependents-rebates row 55 at $130
+age relief. In 2019 this leaves va-dependents-rebates row 55 at $98.10
 despite line 9 income of $8,000.
 
 | Years | Single | Joint | Separate | Authority |

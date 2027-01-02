@@ -285,10 +285,23 @@ worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
 contributions from excluded net operating losses.
 
+Pennsylvania doesn't tax positive `nonprop`, because its
+[PA-40 instructions](https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf#page=8)
+list alimony as not taxable. It counts only in the income that decides tax
+forgiveness (Schedule SP, line 3). A state tax refund in `nonprop` counts there
+too, which is an assumption: the schedule has no line for it.
+
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each
 spouse by half otherwise. An age of 40 counts as not given.
+
+For Missouri couples, TAXSIM assumes from 2007 that Social Security belongs to
+the only spouse of 62 or older, and by half to each if both are. If neither is,
+and in earlier years, it goes to the only spouse of 55 or older, or by half to
+each. Pensions belong to the only spouse of 55 or older, or by half to each
+otherwise. If a joint return gives only one of the two ages, the pension is
+that spouse's. Each spouse's exemptions and income follow this.
 
 `pensions` also holds a couple's pensions in one amount. Where a state treats
 each spouse's pension separately, TAXSIM usually gives all of it to the only

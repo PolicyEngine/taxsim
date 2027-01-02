@@ -1,0 +1,1 @@
+From 2012, New York with option 88 or 30 compares the $1 million and $10 million limits on the deduction for gifts to charity with income calculated from the whole-dollar lines of the return. For example, wages alone of $1,000,000.25 count as $1,000,000, which is not over the limit. Counting the cents could make the deduction and the tax too high or too low.

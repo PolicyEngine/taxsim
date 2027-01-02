@@ -1,0 +1,1 @@
+Michigan 2021 to 2025, without option 88: people of 65 or older with household resources of $31,001 or more now get the property tax credit at the form's 60% of their property tax above 3.2% of those resources. TAXSIM could count as much as 64%.

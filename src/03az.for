@@ -815,13 +815,18 @@ c from 2026, not done here.
       subroutine aztax(d,c,statax,law)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common/mtrstep/fdiff,mtr
 c A.R.S. 43-1022(22). Assume assets acquired after 2011.
 c Form 140 excludes short-term gains and losses from the worksheet.
       cgfrac=0d0
       if(law.eq.2013) cgfrac=.10d0
       if(law.eq.2014) cgfrac=.20d0
       if(law.ge.2015) cgfrac=.25d0
-      cgded=cgfrac*max(0d0,d(70))
+c A fund's distribution counts only if the fund gives the dates it
+c bought the assets (Form 140 instructions, line 23). Assume not.
+      dist=0d0
+      if(mtr.eq.18) dist=fdiff
+      cgded=cgfrac*max(0d0,d(70)-dist)
 c Remove the CSV mill before rounding.
       bump=agimill(int(d(101)))
       if(law.le.2023) then

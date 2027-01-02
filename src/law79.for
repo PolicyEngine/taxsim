@@ -94,7 +94,7 @@ c
 c Schedule D nets distributions with long-term gains, then limits.
 c Move the marginal distribution once, so state worksheets and
 c repeated federal calculations use the same long-term amount.
-      if (in(lawyr,1979,1986).and.mtr.eq.18.and.
+      if (in(lawyr,1977,1986).and.mtr.eq.18.and.
      &    fdiff.ne.0d0.and.d(18).ne.0d0) then
          d(70) = d(70)+d(18)
          d(18) = 0d0
@@ -513,7 +513,7 @@ c A distribution is a long-term gain here, too, after losses.
 c Schedule D and Form 4726 lines 16-27/28.  Only the taxable part
 c comes off taxable income.  The 25% rate applies to the first
 c $50,000 of net long-term gain, before the section 1202 deduction.
-c d(18) is a gross distribution outside Schedule D.
+c d(18) is 0 here: a marginal distribution is in d(70).
       cgnet = cgnet+max(0.d0,d(18))
       cgded = capded+caprat*max(0.d0,d(18))
       if (cgnet.gt.0.and.lawyr.le.1978) then

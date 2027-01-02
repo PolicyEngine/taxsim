@@ -71,15 +71,14 @@ c joint returns. d(216) is the spouse's part of d(17).
           endif
        endif
 c A fund's gain distribution is a dividend here, which no loss
-c reduces. Law79 has moved the marginal one into the gains.
+c reduces. The federal law moves the marginal one into the gains.
        dist=d(18)
        gain=c(5)
-       if(mtr.eq.18.and.d(101).ge.1979d0.and.
-     &    d(101).le.1986d0) then
+       if(mtr.eq.18.and.d(101).ge.1977d0) then
           dist=fdiff
           gain=gain-fdiff
        endif
-       agi=d(11)+d(12)+d(14)+max(0.d0,d17)+max(0.d0,dist)+
+       agi=d(11)+d(12)+d(14)+max(0.d0,d17)+dist+
      & max(0.d0,d(19))+max(0.d0,gain)+max(0d0,proper)+
      & max(0.d0,d(21))+max(0.d0,d(24))
        pension=d(20)+d(72)
@@ -172,9 +171,9 @@ c uses that sum for its inclusive limits, before rounding tax.
             if(d(205).lt.60) comp=comp+pent
             if(d(206).lt.60) comp=comp+pens
 c Dividends exclude the artificial mill in taxsim.for.
-            spinc=parnd(comp)+parnd(d(12)-divmill)+parnd(d(14))
-     &           +parnd(max(0d0,d17))+parnd(max(0d0,d(18)))
-     &           +parnd(max(0d0,d(19)))+parnd(max(0d0,c(5)))
+            spinc=parnd(comp)+parnd(d(12)-divmill+dist)+parnd(d(14))
+     &           +parnd(max(0d0,d17))
+     &           +parnd(max(0d0,d(19)))+parnd(max(0d0,gain))
      &           +parnd(max(0d0,proper))+parnd(max(0d0,d(21)))
      &           +parnd(max(0d0,d(24)))
             eligy=max(0d0,spinc)+parnd(d(23))+parnd(spextra)

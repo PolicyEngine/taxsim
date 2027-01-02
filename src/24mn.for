@@ -1731,8 +1731,7 @@ c excludes up to $2,400 per recipient.
       if(law.le.1984)agi=agi-xjobs(d,law)                                    
 c lower capital gains deduction                                                 
       if(law.ge.1979.and.law.le.1981)agi=agi + (.1*c(5))
-c c(5) and c(7) leave gain distributions, d(18), out. Losses take
-c them up first, as on Schedule D, line 5.
+c A marginal gain distribution is in d(70), so d(18) is 0 here.
       if(law.ge.1979.and.law.le.1982) agi=agi+.1d0*
      &   max(0d0,min(d(18),d(18)+d(70)+min(0d0,d(68))))
 c Minn. Stat. 1981, 290.01 subd. 20(a)(16): add a sixth of the gain

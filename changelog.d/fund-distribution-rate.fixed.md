@@ -1,0 +1,1 @@
+Marginal rates on capital gain distributions of funds (`mtr=18`), from 1977: TAXSIM treats the extra dollar as a long-term gain, as Schedule D does, and so do most states. Pennsylvania taxes it as a dividend. Arizona’s subtraction for long-term gains leaves it out, because it needs the dates on which the fund bought the assets. Tax and credit amounts do not change.

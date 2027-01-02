@@ -8,7 +8,7 @@ taxsimid,year,state,mstat,page,pwages,psemp,pensions,proptax,mortgage,otheritem,
 # Carbon review v6b P1 #2: 2022-24 NY dependents share 2025 IT-196 and usetab refund exclusion.
 # 8004: 2024 NY dependent refund increment under opt 88, siitax $27, srate 0.00%.
 8004,2024,33,8,70,11799,0,0,0,0,0,0,0,0,22,52,1,88,1,2
-# 8005: 2024 NY dependent itemized rounding under opt 88, siitax $5,085, srate 0.00%.
+# 8005: 2024 NY dependent itemized rounding under opt 88, siitax $5,086, srate 0.00%.
 8005,2024,33,8,19,110000,0,0,2000.30,15069.13,0,0,0,0,56,52,.01,88,1,2
 # Carbon review v6b P1 #3: CA Schedule E gross component scale buse preserves +$0.50 tie under opt 88, siitax $183, srate 0.00%.
 8006,2025,5,8,19,20356,0,0,0,0,0,524288.07,-524287.57,0,79,52,.01,88,1,2

@@ -10,6 +10,8 @@ taxsimid,year,state,mstat,page,pwages,mortgage,idtl,opt1,opt1v,opt2,opt2v,intrec
 # 15-16 8.55 / 8.19 / 13.36 and 8.55 / 13.36 / 13.36.
 # 17-18 8.73 / 8.73 / 18.02 and 8.73 / 13.86 / 18.02.
 # IT-201 uses printed bases and recapture rounding (#440).
+# With option 88 the schedule is in whole dollars from 2022, so
+# these rates are 0, or 999 where the cent moves a dollar.
 # 501,502 and 1501,1502. At $125,002.50, .50005 rounds UP.
 # Main / head / law v35 default 34999.50 / 34999.50 / 34999,
 # option 88 34999.50 / 34999 / 34999. Rates 8.34 / 8.34 / 6

@@ -1539,7 +1539,7 @@ c so line 33 meets the AGI limit in whole dollars.
             agicap=agilim(min(law,2017))
             careagi=tabagi-anint(pensub)
             tabagi=careagi
-            nyti=tabagi-anint(deduc)-anint(exemp)
+            nyti=max(0d0,tabagi-anint(deduc)-anint(exemp))
          else
             tabagi=agix
          endif

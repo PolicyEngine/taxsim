@@ -1,0 +1,1 @@
+In 2016–2020, Oklahoma homeowners aged 65 or older using option 88 or 30 could lose up to $200 of property tax relief when rounding total income put them over $12,000. TAXSIM now adds the whole-dollar lines on Form 538-H to test the limit.

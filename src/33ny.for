@@ -83,7 +83,7 @@ c line 18 excludes the federal line 10b gift.
          y=max(0d0,y)
       else
          y=c(2)
-c Line 19a has New York's own Form 461 amount, 2018 to 2021.
+c New York's own Form 461 amount, 2018 to 2021 (N-20-7).
          if(law.ge.2018) y=y+(fed(226)-c(226))
          if(law.eq.2020) then
             y=y+c(235)

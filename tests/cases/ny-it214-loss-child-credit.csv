@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pui,pensions,pbusinc,gssi,rentpaid,proptax,idtl
+# A business loss over New York's limit of 2018 and 2019. The property
+# tax credit ends, state tax rises and so does the federal deduction
+# for it. Federal tax before credits falls (465.66 to 460.98 in row 1)
+# and limits the federal child credit, of which New York pays 33%.
+1,2019,33,1,45,0,1,10,0,1269,276958,-273449,0,1116,0,2
+2,2018,33,1,45,0,1,10,0,8512,270895,-274260,0,0,995,2

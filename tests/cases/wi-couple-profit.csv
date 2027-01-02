@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,ssemp,pbusinc,sbusinc,idtl,opt1,opt1v
+# Form 1, Schedule 2, married couple credit: 3% of the lower of the two spouses' wages and net profit from self-employment (line 2), at most 480. Line 4 doesn't list the deduction for half of the SE tax.
+# Row 1: 3% of 10000 = 300. Row 2: 3% of (3000 + 10000) = 390, with option 88.
+1,2023,50,2,40,40,0,60000,10000,0,0,0,2,0,0
+2,2025,50,2,40,40,60000,3000,0,10000,0,0,2,88,1
+# Row 3: 16000 reaches the limit, 480. Row 4: both self-employed, 3% of 12000 = 360.
+3,2024,50,2,40,40,0,60000,16000,0,0,0,2,0,0
+4,2024,50,2,40,40,0,0,0,30000,12000,0,2,0,0
+# Row 5: two businesses, 9000 - 2000 = 7000, and 1000 of wages: 240.
+5,2024,50,2,40,40,60000,1000,0,9000,0,-2000,2,0,0
+# Controls. Row 6: 2022 already took the whole profit, 300. Row 7: wages alone, 300.
+6,2022,50,2,40,40,0,60000,10000,0,0,0,2,0,0
+7,2024,50,2,40,40,10000,60000,0,0,0,0,2,0,0

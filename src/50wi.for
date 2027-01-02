@@ -55,8 +55,8 @@ c child care needs a look at for 2024
       end
 
       subroutine wicouple(d,primary,spouse)
-c Schedule 2 counts each net loss in full. Payroll earnings
-c already include profits, on a different basis from 2023.
+c Schedule 2 counts each net profit or loss in full. The earnings
+c for payroll tax given here include wages and profits, not losses.
       implicit none
       double precision d(255),primary,spouse,pse,sse
 c d(17) includes both spouses.
@@ -383,8 +383,9 @@ C Tax Calculation
 
 c Married Couple Tax Credit
       if(int(d(7)).eq.2) then
-         earnw=c(205)
-         earnh=c(206)
+c Schedule 2 line 2 has the net profit, not 92.35% of it.
+         earnw=c(211)
+         earnh=c(212)
          call wicouple(d,earnw,earnh)
          twocrd=twn(.03*min(earnh,earnw),0d0,480d0)
       else

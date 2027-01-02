@@ -1049,10 +1049,33 @@ c business income deduction on a line of its own.
       double precision function vtexcl(d,c,fed)
       implicit double precision(a-h,o-z)
       dimension d(255),c(255)
+      common /psubr/ dummy(13),extnd(0:100)
       gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
-      taxed=0d0
-      if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
-     &   -wdollar(c(2)-c(29)-c(181),d))
+      vtexcl=0d0
+      if(gain.eq.0d0) return
+c c(222) is taxable income before QBI and the senior deduction.
+      before=fed-wdollar(c(2)-c(222),d)-wdollar(c(221),d)
+      if(before.le.0d0) return
+c At $15,625 even a full 20% deduction leaves $12,500, enough
+c for the $5,000 cap. This covers every Form 8995-A phaseout.
+      taxed=before
+      if(c(226).gt.0d0) then
+c Form 461 held back losses: keep the federal deduction, which
+c spreads them over the businesses.
+         taxed=max(0d0,before-wdollar(c(181),d))
+      else if(before.lt.15625d0) then
+c Form 8995 lines 1-5 and 11-15. The EIC lines give the same wages,
+c businesses and Schedule SE deduction in whole dollars.
+         iyr=int(d(101))
+         fagi=cleanfagi(d,c)
+         ss=c(79)
+         call formlines(d,c,fagi,ss,agimill(iyr),total,earned,
+     &        .false.,.true.)
+         qbi=earned-wdollar(d(11),d)
+         if(extnd(86).le.0d0) qbi=qbi+wdollar(d(213),d)
+         room=max(0d0,before-gain-wdollar(d(12)-agimill(iyr),d))
+         taxed=before-wdollar(.2d0*min(max(0d0,qbi),room),d)
+      endif
       vtexcl=min(gain,5000d0,wdollar(.4d0*taxed,d))
       end
 

@@ -1,0 +1,1 @@
+Vermont 2009–17: surviving spouses with federal AGI from $30,000 to under $40,000 now get half of the federal child care credit refunded, as joint filers do. TAXSIM gave them 24%, only against the tax.

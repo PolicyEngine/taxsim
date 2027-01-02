@@ -2984,7 +2984,7 @@ c 2025 single: DOR 2025 inflation-adjusted amounts, 290.0121 subd 2
       namelist/rntnml/exemp,rntdep,
      & step1,d159,step2,step3,step4,step5
      & ,step6,step7,step8,rntcr
-      namelist/homnml/step1,step2,step3,aifhom,step4,step5
+      namelist/homnml/step1,step2,step3,step4,step5
      & ,step6,step7,step8,homcr,pcred
       namelist/nml24/ agi,deduc,exemp,ssbenadj,taxinc
       namelist/mnchcr24/chcr,deps,cdcy,child,over,steps,frac,chcrh
@@ -3014,9 +3014,6 @@ c Schedule M1MT, Alternative Minimum Tax
 c cymax max hy for Child and Dependent Care credit Form M1CD                    
       dimension eld88(4,3),ylow(6,4),cymax(2,2024:last),eld94(4,3)             
       double precision irales,keoles
-      dimension aif23(2024:last)
-c child and wfc phase-out threshold over 29500
-      data aif23/1.0537,1.08305/ 
       dimension eica(2024:last)
       data eica/9220,9480d0/
 
@@ -3077,10 +3074,11 @@ c                mj,both     mj,one    s          mc
 
 c Homestead Schedule income threshold frac copay 
 c https://www.revenue.state.mn.us/sites/default/files/2024-10/ho-schedule-24.pdf
+c 2025: Refund Worksheet table in the 2025 M1PR instructions, p. 23
 c see page 29 for of 2021 instructions for formula:
 c https://www.revenue.state.mn.us/sites/default/files/2023-01/m1pr_inst_21.pdf
       dimension stuff(2,23)
-      dimension propcra(4,23)
+      dimension propcra(4,23,2024:last),proa(2,23)
       data propcra/
      &   2140,0.010,0.88,3410,    4260,0.011,0.88,3410,
      &   6450,0.012,0.88,3410,    8610,0.013,0.83,3410,
@@ -3093,13 +3091,25 @@ c https://www.revenue.state.mn.us/sites/default/files/2023-01/m1pr_inst_21.pdf
      & 107390,0.022,0.63,1790,  118130,0.023,0.63,1560,
      & 124580,0.024,0.58,1320,  128910,0.025,0.58,1100,
      & 134110,0.025,0.53, 900,  139320,0.025,0.53, 670,
+     &   1d20,0.000,0.00,   0,
+     &   2190,0.010,0.88,3480,    4360,0.011,0.88,3480,
+     &   6600,0.012,0.88,3480,    8810,0.013,0.83,3480,
+     &  10990,0.014,0.83,3480,   15380,0.015,0.83,3480,
+     &  17560,0.016,0.83,3480,   19780,0.017,0.83,3480,
+     &  21970,0.018,0.83,3480,   24150,0.019,0.78,3480,
+     &  30770,0.020,0.78,3480,   37370,0.020,0.73,3480,
+     &  52720,0.020,0.68,3480,   76880,0.020,0.68,2820,
+     &  87860,0.020,0.63,2470,   98850,0.021,0.63,2040,
+     & 109840,0.022,0.63,1830,  120820,0.023,0.63,1600,
+     & 127420,0.024,0.58,1350,  131840,0.025,0.58,1130,
+     & 137160,0.025,0.53, 920,  142490,0.025,0.53, 680,
      &   1d20,0.000,0.00,   0/
 
 c Table for Renter's worksheet step
 c https://www.revenue.state.mn.us/sites/default/files/2024-10/renter-schedule-24.pdf
 c https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted-amounts-ty-2024.pdf
-c Schedule M1RENT line 7 dependent subtraction (2025: M1RENT
-c instructions, line 7 table)
+c Dependent subtraction, Schedule M1RENT line 7 and Form M1PR line 9
+c (2025: tables in the instructions of both)
       dimension rntdepa(0:5,2024:last)
       data rntdepa/0,7070,13635,19695,25250,30300,
      &             0,7280,14040,20280,26000,31200/
@@ -3420,19 +3430,43 @@ c 290.067 and IRC 21(e): d(3) retains separate filing status.
       chcrh=max(0d0,600d0*deps-.05d0*over)
       if(over.gt.0d0) chcr=min(chcr,chcrh)
 
+c 290A.03 subd. 3(c) and 290.0693: owners and renters subtract one
+c amount if a filer is 65 or older, and one for the dependents.
+      if(d(9).gt.0) then 
+         rntage=rntagea(law)
+      else
+         rntage=0
+      endif
+      rntdep=rntdepa(min(5,int(d(8))),law)
+
 c Homestead Credit Refund Table
  
       if(d(51).gt.0) then
          step1=d(51)
-c         step2=max(0d0,agi-d(8)*7280)
-         step2=max(0d0,c(2)-min(5d0,d(8))*7280-d(9)*5500)
-         aifhom=aif23(law)/aif23(2024)
-         step3=tablki(propcra([1,2],:),23,step2/aifhom,d)
+c 290A.03 subd. 3(a), M1PR lines 1-7: federal AGI, untaxed benefits,
+c cash aid and the year's passive loss. Take transfers as cash aid
+c and otherprop as passive income, as M1CD does above.
+         ploss=0d0
+         if(extnd(86).eq.0) then
+            ploss=d(79)
+            if(extnd(89).gt.0d0) ploss=ploss-d(211)-d(212)
+         endif
+         hhown=c(2)+max(0d0,d(91)-c(79))+d(41)+max(0d0,-ploss)
+         step2=max(0d0,hhown-rntdep-rntage)
+         proa(1,:)=propcra(1,:,law)
+         proa(2,:)=propcra(2,:,law)
+         step3=tablki(proa,23,step2,d)
          step4=step2*step3
          step5=max(0d0,step1-step4)
-         step6=tablki(propcra([1,3],:),23,step2,d)
+         proa(2,:)=propcra(3,:,law)
+         step6=tablki(proa,23,step2,d)
          step7=step5*step6
-         step8=tablki(propcra([1,4],:),23,step2,d)
+c The maximum is one amount for a whole band, so take it as printed
+c and draw no line between two bands.
+         step8=0d0
+         do ii=23,1,-1
+            if(step2.lt.propcra(1,ii,law)) step8=propcra(4,ii,law)
+         enddo
          homcr=min(step7,step8)
       else
          homcr=0
@@ -3448,12 +3482,6 @@ c Renter's Tax Credit
       if(d(160).gt.0) then
          x12=.17*d(160)
          step1=x12
-         if(d(9).gt.0) then 
-            rntage=rntagea(law)
-         else
-            rntage=0
-         endif
-         rntdep=rntdepa(min(5,int(d(8))),law)
 c M1RENT line 10 floors household income after both subtractions.
          step2=max(0d0,c(2)-rntdep-rntage)
          do ii=1,23

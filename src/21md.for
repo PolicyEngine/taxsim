@@ -767,8 +767,12 @@ c         subh = 0.
 c         subw = penexc                                                          
 c      endif                                                                     
 
+c Former Article 81 sec. 280(c)(3), now Tax-General 10-209(b): the
+c pension of a person of 65 or older. A couple's pension is one
+c amount here. It counts as that of the only spouse of 65 or older,
+c as in mdtax22.
       retinc=d(20)+d(72)
-      call penalloc(d,retinc,59,pent,pens)
+      call penalloc(d,retinc,65,pent,pens)
       call benalloc(d,d(91),65,ssit,ssis)
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.

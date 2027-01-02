@@ -80,7 +80,11 @@ c reduces. The federal law moves the marginal one into the gains.
        endif
        agi=d(11)+d(12)+d(14)+max(0.d0,d17)+dist+
      & max(0.d0,d(19))+max(0.d0,gain)+max(0d0,proper)+
-     & max(0.d0,d(21))+max(0.d0,d(24))
+     & max(0.d0,d(24))
+c README: nonprop is alimony, nonwage fellowships and state refunds.
+c They fit no class of PA-40 lines 1-8 (61 Pa. Code 103.11-103.19).
+c Schedule SP counts alimony (line 3) and fellowships (line 9).
+       spextra=max(0d0,d(21))
        pension=d(20)+d(72)
 
 c PA exlcudes all pensions from taxable income 
@@ -100,7 +104,7 @@ c      if(law.ge.1982)agi=agi-d(26)
       statax = taxinc * rt
       taxbc=statax
 c Forgiveness Credit                                                            
-      eligy=taxinc+d(23)                                                     
+      eligy=taxinc+d(23)+spextra
 c     Can't determine if there are two earners in the family; count             
 c     the spouse as a dependent, figuring if he/she weren't, the couple         
 c     would still derive financial benefit by filing separately.                
@@ -165,7 +169,6 @@ c uses that sum for its inclusive limits, before rounding tax.
       if(law.ge.2008) then
          divmill=.001d0
          if(ispuf) divmill=0d0
-         spextra=eligy-(taxinc+d(23))
          if(int(extnd(88)).ne.0) then
             comp=d(11)
             if(d(205).lt.60) comp=comp+pent
@@ -174,8 +177,7 @@ c Dividends exclude the artificial mill in taxsim.for.
             spinc=parnd(comp)+parnd(d(12)-divmill+dist)+parnd(d(14))
      &           +parnd(max(0d0,d17))
      &           +parnd(max(0d0,d(19)))+parnd(max(0d0,gain))
-     &           +parnd(max(0d0,proper))+parnd(max(0d0,d(21)))
-     &           +parnd(max(0d0,d(24)))
+     &           +parnd(max(0d0,proper))+parnd(max(0d0,d(24)))
             eligy=max(0d0,spinc)+parnd(d(23))+parnd(spextra)
          else
             eligy=max(0d0,agi-divmill)+d(23)+spextra

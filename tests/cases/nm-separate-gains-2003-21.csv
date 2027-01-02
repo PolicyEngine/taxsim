@@ -1,0 +1,23 @@
+taxsimid,year,state,mstat,page,pwages,stcg,ltcg,idtl,opt1,opt1v
+# 7-2-34(B): a separate filer gets half of the joint return's deduction. Each
+# spouse reports half of a community property gain, so the joint return has twice
+# the gain here: half of the greater of 1000 or 40% of it (50% in 2012).
+# 1. Half of 40% x 40000 = 8000. 80000 - 8000 - 12550 = 59450.
+# Tax 384 + 4.9% x 47450 = 2709.05.
+1,2021,32,6,50,60000,0,20000,2,0,0
+# 2. Half of 1000 = 500. 60800 - 500 - 12550 = 47750. Tax 2135.75.
+2,2021,32,6,50,60000,0,800,2,0,0
+# 3. A gain of 300 comes off whole: half of 600. 47450, tax 2121.05.
+3,2021,32,6,50,60000,0,300,2,0,0
+# 4. The short-term loss counts first: 40% of 15000 = 6000. 56450, tax 2562.05.
+4,2021,32,6,50,60000,-5000,20000,2,0,0
+# 5. 2020: 80000 - 8000 - 12400 = 59600. Tax 2716.40.
+5,2020,32,6,50,60000,0,20000,2,0,0
+# 6. 2012: 50%. 80000 - 10000 - 5950 - 3800 = 60250. Tax 2748.25.
+6,2012,32,6,50,60000,0,20000,2,0,0
+# 7. 2003: 10%. 80000 - 2000.
+7,2003,32,6,50,60000,0,20000,2,0,0
+# 8. Option 88. 9-10. No change: a single filer and 2022.
+8,2021,32,6,50,60000,0,20000,2,88,1
+9,2021,32,1,50,60000,0,20000,2,0,0
+10,2022,32,6,50,60000,0,20000,2,0,0

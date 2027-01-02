@@ -774,36 +774,35 @@ c Remove the .001 CSV dividend. Keep the full marginal increment.
       ss=d(91)
       aid=d(41)
       eic=c(59)
-c K-40 instructions: a resident files if required federally or
-c if Kansas AGI exceeds the standard deduction plus exemptions.
-c After 2020 use nonfiler lines only with option 88. The assumed
-c line 4 credit can exceed what the claimant received, especially
-c in 2021, the only year older workers without children could
-c claim the federal earned income credit.
+c K-40H line 4: whoever files a K-40 enters Kansas AGI, needed or
+c not. Only a household that files none enters wages instead. The
+c K-40 is not needed if no federal return is and Kansas AGI is no
+c more than the standard deduction plus exemptions. Such a household
+c still files for the earned income credit, all refundable as it
+c owes no tax, or if Kansas AGI gives it the lower income. The
+c separate lines can only be lower by rounding, so by default the
+c K-40 lines always count.
       nofile=.false.
-      if(detail.and.(whole.or.law.le.2020).and.
+      if(detail.and.whole.and.c(59).le.0d0.and.
      &   dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))
      &   nofile=la_base_nonfiler(d,c,law)
-      if(nofile) then
+      if(whole) then
+         filed=dnint(dnint(100d0*base)/100d0)
+         if(nofile) then
 c K-40H and K-40PT lines 4, 5 and 7 without a K-40. Restore
 c adjustments before splitting off wages and pensions. Positive
 c nonprop stays with interest, dividends and other taxable income.
-         wages=d(11)
-         pension=d(20)+d(72)
-         other=base+c(17)-min(0d0,d(21))-wages-pension
+            wages=d(11)
+            pension=d(20)+d(72)
+            other=base+c(17)-min(0d0,d(21))-wages-pension
 c The cash gift of 2020, Form 1040 line 10b, is no adjustment in
 c c(17). Without a K-40 it stays in, too.
-         if(iyr.eq.2020.and.d(4).eq.-2d0) other=other+c(235)
-         if(.not.whole) base=max(0d0,wages)+max(0d0,pension)
-     &                      +max(0d0,other)
-      endif
-      if(whole) then
-         if(nofile) then
-            base=dnint(max(0d0,rndup(wages)))+dnint(max(0d0,pension))
-     &          +dnint(max(0d0,dnint(100d0*other)/100d0))
-         else
-            base=dnint(dnint(100d0*base)/100d0)
+            if(iyr.eq.2020.and.d(4).eq.-2d0) other=other+c(235)
+            filed=min(filed,dnint(max(0d0,rndup(wages)))
+     &          +dnint(max(0d0,pension))
+     &          +dnint(max(0d0,dnint(100d0*other)/100d0)))
          endif
+         base=filed
 c The dividend offset can also depress a half-dollar EIC.
          eic=dnint(dnint(100d0*eic)/100d0)
          exemptui=dnint(exemptui)
@@ -965,6 +964,11 @@ c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
 c The $2,320 needs a dependent claimed on the federal return.
          exemp=9160d0*txp
          if(d(105).le.0d0) exemp=exemp+2320d0*d(8)
+c From 2025 a dependent born in the year counts twice. An age
+c between 0 and 1 is a child born in the year. Stillbirths have
+c no input.
+         if(law.ge.2025.and.d(105).le.0d0) exemp=exemp+2320d0*
+     &      count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                

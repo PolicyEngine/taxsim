@@ -205,7 +205,7 @@ included in `dep18`. For example, if your only dependent was a qualifying
 An age of 0 means that no age was given, so that dependent brings no federal
 child tax credit, earned income credit or child care credit. For a child born
 during the tax year, enter an age between 0 and 1, such as 0.5. Some states,
-such as Indiana and Utah, have rules for children born in the year.
+such as Indiana, Kansas and Utah, have rules for children born in the year.
 
 From 1997, if you give ages, Pennsylvania's tax forgiveness counts every
 dependent younger than the filer as a child, or on a joint return younger than
@@ -285,6 +285,19 @@ worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
 contributions from excluded net operating losses.
 
+Pennsylvania doesn't tax positive `nonprop`, because its
+[PA-40 instructions](https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf#page=8)
+list alimony as not taxable. It counts only in the income that decides tax
+forgiveness (Schedule SP, line 3). A state tax refund in `nonprop` counts there
+too, which is an assumption: the schedule has no line for it.
+
+TAXSIM leaves out Minnesota's property tax refund (Form M1PR) through 2023,
+because it isn't on Form M1, and counts the homeowner's refund from 2024.
+A negative `nonprop` lowers its household income and isn't added back: the form
+adds back a loss carried forward or a retirement deduction, but not alimony
+paid, and the input doesn't say which it is. All of `transfers` counts as cash
+assistance.
+
 TAXSIM takes `scorp`, a profit or a loss, as income of an owner who works in the
 business when it tests the limit on investment income of the federal earned
 income credit and of Minnesota's working family and child credits: `scorp`
@@ -297,12 +310,27 @@ file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each
 spouse by half otherwise. An age of 40 counts as not given.
 
+For Missouri couples, TAXSIM assumes from 2007 that Social Security belongs to
+the only spouse of 62 or older, and by half to each if both are. If neither is,
+and in earlier years, it goes to the only spouse of 55 or older, or by half to
+each. Pensions belong to the only spouse of 55 or older, or by half to each
+otherwise. If a joint return gives only one of the two ages, the pension is
+that spouse's. Each spouse's exemptions and income follow this.
+
 `pensions` also holds a couple's pensions in one amount. Where a state treats
 each spouse's pension separately, TAXSIM usually gives all of it to the only
-spouse of 55 or older, and half to each spouse otherwise. If a joint return
+spouse of 55 or older, and half to each spouse otherwise. In Maryland, if only
+one spouse is 65 or older, the pension is that spouse's. If it is really the
+other spouse's, Maryland's tax usually comes out too low. If a joint return
 gives only one of the two ages, the pension is that spouse's. If one spouse
 in fact has the whole pension, an even split can give the state return two
 exclusions where the law allows one.
+
+West Virginia's deduction of up to $8,000 for a person of 65 or older counts
+only that person's income. From 1987, TAXSIM assumes there that a couple's
+Social Security belongs to the only spouse of 62 or older, and to each by half
+otherwise. If it is the other spouse's, the deduction can be up to $8,000 too
+large or too small.
 
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
@@ -429,6 +457,11 @@ can also contain passive rents or partnership income that does not qualify.
 For itemizers, the allowed interest also reduces net investment income
 on Form 8960 from 2013.
 
+From 2012, New Jersey's deduction for business losses (Schedule NJ-BUS-2) reads
+a loss in `otherprop` as a rental loss, so enter a capital loss on a sale in
+`ltcg` or `stcg`. A loss from a trust or an ordinary loss on a sale gets a
+deduction there that New Jersey doesn't give.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.
@@ -436,6 +469,11 @@ TAXSIM has no input for spouses living apart, so a separate return with
 dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
+For New Mexico's capital gains deduction from 2003, TAXSIM assumes that a
+separate filer's spouse has the same gain, because each spouse reports half
+of community property income there. If the gain belongs entirely to the
+filer and the spouse has none, the law allows half of the deduction that a
+joint return with that gain would get.
 
 Use `mstat=5` with at least one dependent for a qualifying surviving
 spouse. Federal tax uses the joint rates and standard deduction

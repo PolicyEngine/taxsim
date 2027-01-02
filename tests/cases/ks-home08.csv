@@ -2,8 +2,8 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,nonprop,psemp,ssemp,gssi,pro
 # K-40H excludes the loss. Full Social Security puts K-40PT over its limit.
 # 8000 + 4600.01 + 3000 = 15600.01. 700 x (1 - .04 x 9.60001) = 431.1997.
 1,2013,17,2,70,70,0,4600.01,0,8000,-2000,6000,3000,2,0,0
-# No return required. 3000 + 2000 + 8100 = 13100 without the adjustment.
-# 700 x (1 - .04 x 7.1) = 501.2000. Eight started thousands pay 476.0000.
+# No return required, but with one the adjustment counts. K-40PT:
+# 3000 + 2000 - 1000 + 16200 = 20200 <= 20700. 75% x 3200 = 2400.0000.
 2,2020,17,1,70,0,3000,2000,-1000,0,0,16200,3200,2,0,0
 3,2020,17,1,70,0,3000,2000,-1000,0,0,16200,3200,2,88,1
 # Controls either side. Half of SE tax = 8000 x .9235 x .153 / 2 = 565.1820.

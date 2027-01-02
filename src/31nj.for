@@ -31,16 +31,17 @@ c toward the cent selected by the form, after all calculations.
 
 c P.L. 2011, c.60, Schedule NJ-BUS-2. Regular income minus
 c nonnegative net income equals the lesser of the profits and the
-c losses of all categories. otherprop can be rent, a category, or
-c income that isn't business income, and the input doesn't say. A
-c category can only raise the deduction, so without it the deduction
-c is never too large. No prior losses supplied.
-      double precision function busloss(law,biz,scorp)
+c losses of all categories. They are the amounts behind NJ-1040
+c lines 18 and 21 (biz), 22 (scorp) and 23 (rents and royalties).
+c otherprop counts only as a loss, read as a rental loss. A profit
+c can be dividends, which the schedule doesn't take, so it stays
+c out. No prior losses supplied.
+      double precision function busloss(law,biz,scorp,rents)
       implicit double precision(a-h,o-z)
       busloss=0d0
       if(law.lt.2012) return
       profit=max(0d0,biz)+max(0d0,scorp)
-      deficit=max(0d0,-biz)+max(0d0,-scorp)
+      deficit=max(0d0,-biz)+max(0d0,-scorp)+max(0d0,-rents)
       busloss=min(profit,deficit)*(min(5,law-2011)/10d0)
       end
 
@@ -355,7 +356,7 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      abld=busloss(law,d17,scorp)
+      abld=busloss(law,d17,scorp,proper)
       taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
       taxinc=taxic
@@ -382,7 +383,7 @@ c d(3) also retains separate status for legacy input 66.
 c Whole dollars: round each category, then the share of the loss.
       abldw=0d0
       if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
-     &   wdollar(d17,d),wdollar(scorp,d)),d)
+     &   wdollar(d17,d),wdollar(scorp,d),wdollar(proper,d)),d)
 
 c NJ-1040 Worksheets G and H. Owners and tenants compare the
 c tax saved by deducting home tax and 18% of rent with $50.

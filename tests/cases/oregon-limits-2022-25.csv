@@ -3,7 +3,7 @@ taxsimid,year,state,mstat,page,sage,pwages,opt1,opt1v,idtl,depx,age1,psemp,child
 # 1. siitax 12413.92: Default mode. Income 144999.99675 is 145000.00 in whole cents, where the subtraction ends. 562.875 + 10110.625 + .099 x (142579.99675 - 125000).
 # 1. v36 142580.00: 144999.99675 - 2420 = 142579.99675.
 1,2022,38,1,40,0,142211.94,0,0,2,0,0,3000,0
-# 2. siitax 12270.37: A cent less, 144999.99: the straight line still gives 1450.0029. 10673.50 + .099 x 16129.98385.
+# 2. siitax 12342.14: A cent less, 144999.99: the straight line ends at half a step, 725.0038. 10673.50 + .099 x 16854.98295.
 2,2022,38,1,40,0,142211.93,0,0,2,0,0,3000,0
 # 3. siitax 12413.92: Row 1 with option 88: 145000 in whole dollars, no subtraction.
 3,2022,38,1,40,0,142211.94,88,1,2,0,0,3000,0

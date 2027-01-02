@@ -1,0 +1,1 @@
+Oregon 2022–2025, without option 88: for federal income from $125,000 to $145,000 (twice that for joint and head-of-household returns), the limit on the federal tax subtraction now runs through the middle of the printed steps. TAXSIM's line lay above them, so the tax was too low on average.

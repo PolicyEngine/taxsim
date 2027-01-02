@@ -23,3 +23,6 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,nonprop,mortgage,propt
 # A state refund (22) costs nothing.
 10,2024,39,1,50,0,0,0,0,7000,0,0,0,2,21,52,100
 11,2024,39,1,50,0,0,0,0,7000,0,0,0,2,22,52,100
+# 100 more takes nonprop from -50 to 50. Only the 50 counts, for tax
+# forgiveness: 214.90 x .02 = 4.30.
+12,2024,39,1,50,0,0,0,0,7000,-50,0,0,2,21,52,100

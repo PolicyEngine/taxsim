@@ -1,0 +1,1 @@
+Delaware, 1977–1981: TAXSIM overstated tax for donors whose cash or property gifts exceeded federal limits. Delaware now applies its 20% limit only to gifts the federal rules allow, even when the filer takes the federal standard deduction.

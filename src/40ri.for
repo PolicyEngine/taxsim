@@ -780,8 +780,9 @@ c reporting the 2021 rebate in its payment year (2022).
          reblim=100000d0*d(7)
          if(fagi.le.reblim+64d0*spacing(reblim)) then
 c It counts who was 18 or under on December 31, 2021: in 2022
-c dependents under 20, without who was born that year. Counts
-c alone can't show either, so dep18 stays.
+c dependents under 20, excluding children born in 2022. An
+c unknown age counts. Counts alone can't show either, so dep18
+c (or depx) stays.
             nchild=ndep18(d)
             if(agevars) nchild=int(d(8))-count(d(243:252).ge.20d0)
      &         -count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)

@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,pbusinc,scorp,ch
 # (21500+10501-25000)/2 = 3501. Line 19a is 25001: 580 less 20.
 3,2021,33,1,67,0,0,0,0,19386.51,2271.50,0,0,0,0,0,.51,.51,21001,2,30,1
 # IT-213 (2025): 74099+1023+1023-145=76000, so the credit is
-# 330 - 16.50 = 313.50. In 5 a dollar less leaves 75999 and 330.
+# 330 - 17 = 313. In 5 a dollar less leaves 75999 and 330.
 4,2025,33,1,40,0,1,5,0,74099,1022.60,1022.60,0,0,0,0,0,0,0,2,88,1
 5,2025,33,1,40,0,1,5,0,74098,1022.60,1022.60,0,0,0,0,0,0,0,2,88,1
 # 2025 refund: 75000 on the lines gives 200, a dollar more 150.

@@ -80,6 +80,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,pe
 # 2020 child credit. IT-213-I (2020) worksheet A line 8 works the federal care credit out again at IT-201 line
 # 19a, which counts unemployment pay. First row: 31,650 as filed gives 26% and 41,850 on line 19a gives 21%, so
 # line 9 = 1,300 - .21 * 3,000 = 670, worksheet C adds .15 * 1,000 = 150, and the credit is .33 * 820 = 270.60.
+# With option 88 that is 271.
 # With option 88, then by default, where the rate falls smoothly.
 61,2020,33,1,40,0,1,5,0,4000,0,0,0,27650,10200,0,0,0,3000,2,88,1,0,0
 62,2020,33,1,40,0,1,5,0,4000,0,0,0,27650,10200,0,0,0,3000,2,0,0,0,0
@@ -98,6 +99,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,pe
 # tax is the same either way, and the larger tax before credits on line 7 raises the New York credit.
 # A $300 gift is off federal income but not off line 19a: 40,950 as filed gives 22% and 41,250 gives 21%, so
 # line 9 = 2,394 - 1,260 = 1,134, worksheet C adds 450, and the credit is .33 * 1,584 = 522.72.
+# With option 88 that is 523.
 73,2020,33,1,40,0,2,5,7,6000,0,0,35250,0,0,0,300,0,6000,2,88,1,51,1
 74,2020,33,1,40,0,2,5,7,6000,0,0,35250,0,0,0,300,0,6000,2,0,0,51,1
 # Line 8 also works the elderly credit out again at line 19a (2020 Schedule R, lines 14 to 20). TAXSIM itemizes
@@ -105,6 +107,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,psemp,intrec,pe
 # The one deduction is TAXSIM's estimate of sales tax, $208.75 on the first row, so line 7 is 1,612.95.
 # First row: .15 * (5,000 - .5 * 8,500) = 112.50 as filed at 16,000, and 0 at 26,200. Care falls from .34 to .29
 # of 3,000. Line 9 = 1,612.95 - 870 = 742.95, worksheet C adds 150, and the credit is .33 * 892.95 = 294.67.
+# In whole dollars 1,613 - 870 = 743, + 150 = 893, and .33 * 893 = 294.69, so 295.
 # With option 88, then by default.
 76,2020,33,1,68,0,1,5,0,4000,0,0,12000,0,10200,0,0,0,3000,2,88,1,0,0
 77,2020,33,1,68,0,1,5,0,4000,0,0,12000,0,10200,0,0,0,3000,2,0,0,0,0

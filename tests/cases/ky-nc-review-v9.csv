@@ -1,6 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,pwages,swages,psemp,ui,pui,sui,dividends,intrec,gssi,stcg,ltcg,idtl,mtr,opt1,opt1v,opt2,opt2v
 # Carbon review P1-1..P1-4 scale regressions:
-# 921: 2024 NC Form 461 eblf scale (no raw $1T + c(226) leak): $376.88.
+# 921: 2024 NC Form 461 eblf scale (no raw $1T + c(226) leak): $30,000 in whole dollars, $354.38.
 921,2024,34,3,40,0,1,8,335000.01,0,-999999999999,0,0,0,0,0,0,0,0,2,85,88,1,0,0
 # 922: 2022 NC joint mtr=11 offsetting wages scale: srate 4.99%.
 922,2022,34,2,40,40,1,8,12345678.13,-12345678.14,0,0,0,0,0,40000,0,0,0,2,11,88,1,0,0

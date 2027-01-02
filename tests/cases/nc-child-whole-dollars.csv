@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,intrec,childcare,idtl,opt1,opt1v
+# With option 88 the child deduction table is read at federal AGI in the whole dollars of Form 1040 (D-400 line 6, "Round off to the nearest whole dollar").
+# Row 1: 45000.40 is 45000, so 2500 a child. (45000.40 - 19125 - 5000) x 4.5% = 939.393. Row 2: 45000.50 is 45001, 2000 a child: 984.3975.
+1,2024,34,1,40,0,2,8,6,45000.40,0,0,0,2,88,1
+2,2024,34,1,40,0,2,8,6,45000.50,0,0,0,2,88,1
+# Row 3: two lines, 60001 + 20000 = 80001, over 80000, so 1500. (80000 - 25500 - 1500) x 4.25% = 2252.50.
+3,2025,34,2,40,40,1,8,0,60000.50,0,19999.50,0,2,88,1
+# Row 4: 30000.49 is 30000, so 2500. (30000.49 - 16125 - 2500) x 5.25% = 597.2132.
+4,2021,34,1,40,0,1,8,0,30000.49,0,0,0,2,88,1
+# Row 5: the child care credit of 1994-2013 has such a table, too. 25000.40 is 25000: 13% of 1000 = 130.
+5,2013,34,2,40,40,1,6,0,17000.20,8000.20,0,1000,2,88,1
+# Row 6: row 1 without option 88 stays on the line between the bands' ends.
+6,2024,34,1,40,0,2,8,6,45000.40,0,0,0,2,0,0

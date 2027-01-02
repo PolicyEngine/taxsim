@@ -286,7 +286,17 @@ c federal filer took less.
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    
-      if(law.ge.1991.and.law.le.2017) then                                      
+      if(in(law,1996,2009)) then
+c 30 Del. C. 1109(c), 70 Del. Laws ch. 117. Share the federal
+c cut with income tax. Slot 35 excludes medical, casualty and
+c investment interest deductions. Use AGI without the marker.
+         subject=c(35)
+         if(subject.gt.0d0) then
+            call peaselimit(law,mst,cleanfagi(d,c),subject,
+     &                      reduce,cap)
+            xitded=xitded-reduce*max(0d0,subject-own)/subject
+         endif
+      else if(law.ge.1991.and.law.le.2017) then
           phase=agi-off
           testagi=phase
           if(form) testagi=wcent(phase,d)
@@ -294,8 +304,6 @@ c federal filer took less.
 c Section 68(c)(2) protects the investment interest in c(30).
             subject=max(0d0,xitded-c(236))
             reduce=min(.8d0*subject,.03d0*(phase-phas92))
-            if(law.eq.2006.or.law.eq.2007) reduce = 2*reduce/3                  
-            if(law.eq.2008.or.law.eq.2009) reduce = reduce/3                    
             if(law.ge.2010.and.law.le.2012) reduce = 0                          
             xitded = xitded-reduce                                              
           endif                                                                 

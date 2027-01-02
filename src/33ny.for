@@ -1325,7 +1325,9 @@ c The four-place share increases by .0001 per five dollars.
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
      &                   seded,standard,statax)
       implicit double precision (A-H,O-Z)
-      logical standard,fits,over
+      logical standard,fits,over,cents
+      common/xcom/x(55)
+      common/mtrstep/fdiff,mtr
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1338,10 +1340,14 @@ c self-employment tax. Possible ones then lie 2.5d-9 apart, so
 c compare that grid, if the half is held finely enough.
       rough(v)=anint(100d0*(v+.875d0*slack))/100d0
       grid(v)=anint((v+seded)*1d4)
-      fits(v)=abs(grid(v)/1d4-seded-v).le.slack.and.
+      fits(v)=cents.and.abs(grid(v)/1d4-seded-v).le.slack.and.
      &        spacing(seded).lt.5d-10
       over(v,b)=(fits(v).and.(grid(v)-b*1d4)/1d4-seded.ge.
      &          .005d0-1.25d-9).or.(.not.fits(v).and.rough(v).gt.b)
+c Finer inputs, marginal steps or the two-earner deduction
+c can look like rounding noise after large offsetting losses.
+      cents=all(x.eq.anint(100d0*x)/100d0).and.extnd(69).eq.0d0
+     &      .and.fdiff.eq.anint(100d0*fdiff)/100d0
       slack=rndhi(agi)-agi
       do i=1,ntab
          ii=i

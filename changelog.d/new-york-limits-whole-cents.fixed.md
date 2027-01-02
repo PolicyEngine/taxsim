@@ -1,0 +1,1 @@
+New York 2022–2025 without option 88: large losses could hide fractions of a cent in inputs, marginal steps or the two-earner deduction. TAXSIM could pick the wrong worksheet and charge about $150,000 too much or too little near $25 million. It now uses the four-decimal comparison only for whole-cent inputs and steps without option 69.

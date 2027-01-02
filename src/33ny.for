@@ -77,7 +77,8 @@ c fed carries NY's Form 461. In 2020 ny215 uses full UI and
 c line 18 excludes the federal line 10b gift.
          call ny215(d,fed,extnd,unused,y,law,tabagi,.false.)
          if(law.lt.2025) then
-            y=y+anint(anint(100d0*(d(91)-c(79)))/100d0)
+c Before 2025 count all benefits once, including the untaxed part.
+            y=tabagi+anint(d(22))+anint(d(91))
             y=y+anint(anint(100d0*d(41))/100d0)
          endif
          y=max(0d0,y)
@@ -695,8 +696,7 @@ c Household Credit
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
       logical oldt,olds,in,exact,usetab
-      double precision nytable,rdol,hhcredny,ny461,profits(6)
-      double precision nysche
+      double precision nytable,rdol,hhcredny,vtline1
       rdol(v)=anint(anint(100d0*v)/100d0)
 c Whole dollars straight from the amount, not by way of cents.
       rone(v)=sign(anint(rndup(abs(v))),v)
@@ -782,18 +782,9 @@ c IT-201 filing depends on federal AGI before NY subtractions.
          scale=scale+fedabs(22)+abs(c(79))
          tol=64d0*epsilon(1d0)*scale
          if(exact) then
-c Each Schedule C is a whole-dollar line of its own, and the limit
-c on business losses comes from those lines.
-            rbus=ny461(d,law,profits)
-            rbus=rbus+sum(profits)+nysche(d,c(8))
-            rbase=whole(d(11),wages)+whole(divs,abs(divs))
-     &           +rounded(d(14))+rounded(d(20))
-     &           +rounded(d(23))+rounded(d(72))
-     &           +whole(c(6),gains)+rounded(d(21))
-     &           +rounded(d(24))+rounded(d(19))
-     &           +rounded(d(224))+rbus
-     &           -whole(c(17),abs(c(17)))+rounded(c(78))
-            fedagi=rbase+rounded(d(22))+rounded(c(79))
+c Subtract the same taxable benefits that entered federal AGI.
+            fedagi=vtline1(d,c,ss)
+            rbase=fedagi-rounded(d(22))-rounded(ss)
             stateagi=rbase-rounded(pensub)
             agi=stateagi
             depagi=fedagi
@@ -908,29 +899,10 @@ c IT-201-I and IT-196-I require whole-dollar amounts on each income,
 c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
-c Each Schedule C has a line of its own, and the limit on business
-c losses comes from those lines.
-         schc=d(17)+d(211)+d(214)+d(212)+d(215)
-         frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+refund+schc+c(6)+d(20)+
-     &         d(72)+c(8)+c(78)+c(79))-c(226)
-         sche=nysche(d,c(8))
-         rsch=ny461(d,law,profits)
-         rsch=rsch+sum(profits)
-         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rsch+
-     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+sche+rdol(c(78))+
-     &       rdol(c(79))+rdol(frest)-rdol(c(17))
-         if(penex.gt.0d0) then
-            rpen=rdol(penex-c(79))+rdol(c(79))
-         else
-            rpen=0d0
-         endif
-         ragi=rc2-rpen-rdol(refund)
-c The same lines for the child care credit, each rounded once.
-         rcare=rone(d(11))+rone(d(14))+rone(c(4))+rsch+
-     &       rone(c(6))+rone(d(20))+rone(d(72))+sche+rone(c(78))+
-     &       rone(c(79))+rone(frest)-rone(c(17))
-         if(penex.gt.0d0)
-     &      rcare=rcare-rone(penex-c(79))-rone(c(79))
+c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
+         rc2=vtline1(d,c,ss)
+         ragi=rc2-rone(ss)-rone(pensub)-rone(refund)
+         rcare=ragi
          rc2x=max(0d0,rc2)
          rgifts=nygift(c(23),rc2x,law)
          call nysalt(d,c,rbase,rtax)
@@ -1078,6 +1050,8 @@ c In payment year mode this record stands in for the 2023 return.
       rebate=0d0
       if((law.eq.2023.or.law.eq.2025).and.d(105).eq.0d0) then
          rbagi=anint(agi)
+c IT-201 line 33 comes from whole-dollar lines.
+         if(int(extnd(88)).eq.1) rbagi=ragi
 c x(4) retains surviving spouse status after conversion to HOH.
          if(m.eq.2.or.x(4).eq.5d0) then
             if(rbagi.le.150000d0) then
@@ -1143,6 +1117,9 @@ c Thresholds: $110,000 joint, $55,000 separate, $75,000 otherwise.
       x33=0d0
       x100=0d0
       fagi=c(2)
+c IT-213 takes IT-201 line 19, in whole dollars.
+      if(int(extnd(88)).eq.1)
+     &   call ny215(d,c,extnd,unused,fagi,law,tabagi,.false.)
       if(mst.eq.2.or.mst.eq.5) then
          thresh=110000d0
       elseif(mst.eq.3.or.mst.eq.6) then

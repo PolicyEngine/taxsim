@@ -749,7 +749,8 @@ c Option 87 replaces the tax through 2023; law24 deducts its own.
          firstse=seline(iyr,c(209),v(85),w(1),w(2),w(3))
          secondse=seline(iyr,c(210),v(86),w(4),w(5),w(6))
       endif
-      if(eic.or.(fed.and.iyr.ge.1990)) then
+c A state return of 1990-2012 takes the same Schedule SE lines.
+      if(eic.or.(fed.and.iyr.ge.1990).or.in(iyr,1990,2012)) then
 c Worksheet B uses the same profits and deduction as Form 1040.
          profits=sum([(whole(w(k)),k=1,6)])
          raw=.5d0*c(175)
@@ -765,6 +766,17 @@ c Short Schedule SE for earnings below the wage base.
                base=whole(.9235d0*sum([(whole(w(j)),j=k,k+2)]))
                if(base.lt.400d0) cycle
                wage=max(0d0,whole(v(85+(k-1)/3)))
+               if(iyr.eq.2012.and.wage.le.0d0
+     &            .and.base.gt.ssmax(iyr)) then
+c Short Schedule SE (2012) lines 5 and 6, for filers without wages.
+                  hi=whole(.029d0*base+11450.40d0)
+                  if(hi.le.14643.30d0) then
+                     ded=ded+whole(.5751d0*hi)
+                  else
+                     ded=ded+whole(.5d0*hi+1100d0)
+                  endif
+                  cycle
+               endif
                if(base+wage.gt.ssmax(iyr)) then
 c Long Schedule SE when wages and profits reach the cap.
                   room=max(0d0,ssmax(iyr)-wage)

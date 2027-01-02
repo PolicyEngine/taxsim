@@ -422,6 +422,7 @@ c income line before rounding it to a whole dollar.
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
       double precision tabagi,business(6),extra,ny461,nysche
+      double precision vtline1,fagiround,agimill,base,ein,ded,rndup
       logical claim,over
       integer mtr,k,iyr,law
       common/xcom/x
@@ -429,6 +430,11 @@ c income line before rounding it to a whole dollar.
       step=0d0
       step(mtr)=fdiff
       iyr=int(d(101))
+      if(law.ge.2022) then
+         fagi=vtline1(d,c,ss)
+         tabagi=fagi-anint(ss)-anint(d(22))
+         if(.not.claim) return
+      endif
       profit(:,1)=[x(53),d(211),d(212)]
       profit(:,2)=[x(54),d(214),d(215)]
 c Option 87 has already replaced the federal SE tax.
@@ -475,14 +481,23 @@ c limits and option 86), UI and NY's recomputed Form 461 amount.
 
 c IT-201 lines 1-18. For the state table, the subtraction lines
 c cancel the refund and taxable Social Security. Round each other
-c income line before adding. Only IT-215 needs the benefit below.
-      tabagi=-ny215round(line(18),scale(18))
-      do k=1,16
-         if(k.ne.4.and.k.ne.15)
-     &      tabagi=tabagi+ny215round(line(k),scale(k))
-      enddo
+c income line before adding. Through 2021 retain NY loss and UI
+c rules. Recover the Schedule SE deduction from federal earnings
+c (wages plus profits less the deduction), including 2012.
+      if(law.le.2021) then
+         extra=fagiround(d,c,base,ss)
+         call formlines(d,c,base,ss,agimill(iyr),extra,ein,
+     &                  .false.,.true.)
+         ded=anint(rndup(d(11)))+sum(business)-ein
+         tabagi=-ny215round(c(17)-fedded,abs(c(17))+abs(fedded))
+     &          -ded
+         do k=1,16
+            if(k.ne.4.and.k.ne.15)
+     &         tabagi=tabagi+ny215round(line(k),scale(k))
+         enddo
 c Household credit uses the federal total before NY subtractions.
-      fagi=tabagi+ny215round(line(4),scale(4))+anint(c(79))
+         fagi=tabagi+ny215round(line(4),scale(4))+anint(ss)
+      endif
       if(.not.claim) return
 c The IT-215 worksheets start from amounts in cents.
       line(6)=ny215sum([profit,step(17)],7)
@@ -530,7 +545,8 @@ c after the SE deduction, independently of IT-201 lines 6 and 18.
          line(k)=ny215round(line(k),scale(k))
       enddo
       earned=line(1)+earned
-      fagi=sum(line(1:16))-line(18)
+c Keep the worksheet's AGI separate from IT-201 line 19a.
+      income=sum(line(1:16))-line(18)
 
 c IT-215 line 1a. Recomputed income can qualify even when
 c federal AGI ruled out the credit. Apply line 2 in nytax77
@@ -545,7 +561,7 @@ c higher midpoint. The first zero bands start at $15,950/$21,900.
       start=8880d0
       if(d(2).eq.2d0) start=14820d0
       earnmid=50d0*aint(earned/50d0)+25d0
-      highmid=50d0*aint(max(earned,fagi)/50d0)+25d0
+      highmid=50d0*aint(max(earned,income)/50d0)+25d0
       excess=max(0d0,highmid-start)
       credit=eicf*anint(.0765d0*max(0d0,min(earnmid,7100d0-excess)))
       end

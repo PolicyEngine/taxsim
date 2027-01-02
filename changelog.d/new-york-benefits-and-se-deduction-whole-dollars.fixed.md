@@ -1,0 +1,1 @@
+New York from 2012 with option 88 or 30 now uses whole-dollar federal lines for taxable Social Security and each spouse's self-employment tax deduction. Using cents could raise or lower table tax or put a household on the wrong side of a credit limit.

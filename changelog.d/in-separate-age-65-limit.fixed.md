@@ -1,0 +1,1 @@
+Indiana from 2021: a married person of 65 or older filing separately gets the extra $500 exemption only with a federal adjusted gross income under $20,000. TAXSIM used the limit of $40,000 for everybody, so those in between could pay up to $16.15 too little.

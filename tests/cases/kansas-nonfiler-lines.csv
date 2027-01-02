@@ -2,17 +2,17 @@ taxsimid,year,state,mstat,page,pwages,intrec,dividends,nonprop,pensions,gssi,pro
 # K-40PT pays 75% of 2000 = 1500.0000 through the inclusive limit.
 # 2025 lines 4, 5, 7 and 6 give 1000 + 999 + 3000 + 20380 = 25379.
 1,2025,17,1,70,1000.49,500.24,499.25,0,3000.49,20380,2000,88,1,2
-# Both half dollars round up. Interest and dividends share line 5.
-# 1001 + 1000 + 3000 + 20380 = 25381. K-40H counts 10190 of SS,
-# so 15191 pays 60% of 700 = 420.0000.
+# Here the lines round up: 1001 + 1000 + 3000 + 20380 = 25381, over
+# the limit. A K-40, which anyone may file, has 5000.00 on one line:
+# 25380 pays 75% of 2000 = 1500.0000.
 2,2025,17,1,70,1000.50,500.25,499.25,0,3000,20380,2000,88,1,2
-# No deduction for negative nonprop on line 5. 4501 + 20000 = 24501.
-# K-40H at 14501 pays 64% of 700 = 448.0000.
+# Negative nonprop counts on a K-40 only. 4500 + 20000 = 24500, the
+# limit, pays 1500.0000. Without a K-40 24501 would be over it.
 3,2024,17,1,70,0,0,0,-1,4501,20000,2000,88,1,2
 # 2021 line 5 rounds 999.49 down. 999 + 3000 + 16901 = 20900.
 4,2021,17,1,70,0,400.25,599.24,0,3000.49,16901,2000,88,1,2
-# Alimony joins interest on line 5. 1001 + 3000 + 18000 = 22001.
-# K-40H at 13001 pays 68% of 700 = 476.0000.
+# Alimony joins interest on line 5: 1001 + 3000 + 18000 = 22001. On
+# a K-40 they are 4000.00, and 22000, the limit, pays 1500.0000.
 5,2022,17,1,70,0,500.25,0,500.25,2999.50,18000,2000,88,1,2
 # 2023 age 65, K-40H only. 1000 + 3000 + 2000 = 6000 pays 700.0000.
 6,2023,17,1,65,1000.40,0,0,0,3000.40,4000,2000,88,1,2

@@ -9,7 +9,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 3,2024,19,1,35,0,3,2,5,8,27000,0,6000,2,0,0
 # 2025: an EIC of 391.45 above the tax of 195 is still paid out.
 4,2025,19,2,35,34,3,2,5,8,18900,12600,6000,2,0,0
-# 2020: 670 - 199.44 - 295.50 = 175.06. All of the care credit fits.
+# 2020: 670 - 199.44 - 295.50 = 175.06. All of the care credit fits. The family takes the standard deduction.
 5,2020,19,1,35,0,2,3,6,0,28500,0,6000,2,0,0
 # 2016: 550 - 18 school credit - 141.14 EIC = 390.86 left for 391.05.
 6,2016,19,1,35,0,2,3,6,0,25500,0,6000,2,0,0

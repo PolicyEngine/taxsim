@@ -333,7 +333,7 @@ c Arizona Form 140 Schedule A permits a separate election.
       case(4)
 c Arkansas AR1000F/AR1000 allows the larger of standard or AR3 items.
          items=lawyr.ge.2021.or.in(lawyr,2008,2009)
-         independent=in(lawyr,1987,2020)
+         independent=in(lawyr,1977,2020)
       case(5)
 c California Schedule CA Part II permits a separate election.
          items=lawyr.ge.2003
@@ -546,9 +546,9 @@ c deductions with it, though itemizing would now cost no more.
       floorst=st(5)
 c From 2023 Wisconsin reports the excess over standard in st(6).
       if(abs(d(6)).eq.50.and.lawyr.ge.2023) floorst=0d0
-c Arkansas items of 1983-97 may help below the standard deduction
+c Arkansas items of 1977-97 may help below the standard deduction
 c that st(5) reports. In two columns that can be less than st(5).
-      if(abs(d(6)).eq.4.and.in(lawyr,1983,1997)) floorst=0d0
+      if(abs(d(6)).eq.4.and.in(lawyr,1977,1997)) floorst=0d0
       if(c(26).ne.0d0.or.st(6).le.floorst.or.
      &   c(1)+c(74).ge.best) then
 c Alabama Rule 810-3-15-.17. The standard trial kept gifts

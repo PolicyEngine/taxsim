@@ -1,0 +1,1 @@
+Arkansas, 1977–86: Taxing couples as equal earners understated tax for unequal earners. Apply the regular rates and cap the standard deduction at $1,000 ($500 separately), raising or lowering tax and allowing smaller itemized deductions to count.

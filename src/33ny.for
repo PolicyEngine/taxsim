@@ -1262,20 +1262,24 @@ c The four-place share increases by .0001 per five dollars.
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
      &                   seded,standard,statax)
       implicit double precision (A-H,O-Z)
-      logical standard,over
+      logical standard,fits,over
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/nml/agi,jj,thres,excagi,taxinc,progtax3,
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
-c Income v over the limit b, in whole cents with half cents up.
-c New York AGI, and taxable income after the standard deduction,
-c end within four decimals apart from half of self-employment
-c tax. Add that back, round away the noise of the sums, take off
-c b and then the half again. Possible incomes lie 2.5d-9 apart,
-c so allow half of that.
-      over(v,b)=(anint((v+seded)*1d4)-b*1d4)/1d4-seded
-     &          .ge..005d0-1.25d-9
+c Is income v over the limit b, in whole cents with half cents up?
+c rough: allow for the noise of the sums, 3.5 epsilons of the inputs.
+c fits: most incomes end within four decimals apart from half of
+c self-employment tax. Possible ones then lie 2.5d-9 apart, so
+c compare that grid, if the half is held finely enough.
+      rough(v)=anint(100d0*(v+.875d0*slack))/100d0
+      grid(v)=anint((v+seded)*1d4)
+      fits(v)=abs(grid(v)/1d4-seded-v).le.slack.and.
+     &        spacing(seded).lt.5d-10
+      over(v,b)=(fits(v).and.(grid(v)-b*1d4)/1d4-seded.ge.
+     &          .005d0-1.25d-9).or.(.not.fits(v).and.rough(v).gt.b)
+      slack=rndhi(agi)-agi
       do i=1,ntab
          ii=i
          if(taxinc.lt.tab(1,i)) exit
@@ -1293,16 +1297,11 @@ c Compare whole cents without TAXSIM's $.001 dividend (bump).
       endif
 
 c "Not over" includes the upper limit. Compare whole cents only.
-c Itemized deductions can have finer digits, so there allow for
-c the noise of the sums, 3.5 epsilons of the inputs.
-      tix=anint(100d0*(taxinc+.875d0*(rndhi(agi)-agi)))/100d0
+c Itemized deductions can have finer digits that look like noise.
       do j=1,7
          jj=j
-         if(standard) then
-            if(.not.over(taxinc,wkst(2,jj))) exit
-         else if(tix.le.wkst(2,jj)) then
-            exit
-         endif
+         if(standard.and..not.over(taxinc,wkst(2,jj))) exit
+         if(.not.standard.and.rough(taxinc).le.wkst(2,jj)) exit
       enddo
 
       if(jj.ge.2) then 

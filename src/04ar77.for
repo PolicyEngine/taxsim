@@ -305,7 +305,14 @@ c AGI
 c Act 1173 of 2015, section 2 (AR1000D lines 7-12). From 2014
 c limit only net long-term gain, after any short-term loss.
           capgn=d(70)+min(0d0,d(68))
-          if(law.ge.2014) capgn=min(10d6,capgn)
+c AR1000D gives each spouse a limit on worksheet lines 1 and 9
+c (2015-16) or line 7b (2018-20). Each gets half the gain below.
+          if(mst.eq.2.and.(in(law,2015,2016).or.
+     &                     in(law,2018,2020))) then
+             capgn=min(20d6,capgn)
+          else if(law.ge.2014) then
+             capgn=min(10d6,capgn)
+          endif
 c Only a gain is part exempt (Act 1005 of 1999, AR1000D line 8).
           capgn=min(capgn,pcrcg(law)*capgn)+max(0d0,d(68))
 c 2015 has 50% on Jan. and 55% on Feb.- Dec. I take 55%                         

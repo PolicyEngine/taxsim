@@ -1,0 +1,1 @@
+Arkansas 2015, 2016 and 2018–20: TAXSIM understated tax for couples with more than $10 million in net long-term gains. It now assigns half the gain to each spouse and applies the $10 million limit to each share.

@@ -2,9 +2,9 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,idtl
 # These payments rest on an earlier return, so its ages count.
 # Maryland 2021 pays who got the 2019 credit: 300, or 500 for
 # couples and heads. At 63 in 2019 the filer's federal credit was
-# 529.38 - .0765 * 850 = 464.36.
+# 462 by the table: 529.38 - .0765 * 875 at the middle of its band.
 1,2021,21,1,65,0,0,0,9500,0,2
-# The child was 18 in 2019. The credit was 3526 - .1598 * 5970.
+# The child was 18 in 2019. The credit was 2568 by the table.
 2,2021,21,1,45,0,1,20,25000,0,2
 # Born in 2020, so no child in 2019, and 25000 is too much for a
 # filer without one. Nothing.

@@ -297,6 +297,12 @@ gives only one of the two ages, the pension is that spouse's. If one spouse
 in fact has the whole pension, an even split can give the state return two
 exclusions where the law allows one.
 
+West Virginia's deduction of up to $8,000 for a person of 65 or older counts
+only that person's income. From 1987, TAXSIM assumes there that a couple's
+Social Security belongs to the only spouse of 62 or older, and to each by half
+otherwise. If it is the other spouse's, the deduction can be up to $8,000 too
+large or too small.
+
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
 income. Negative values are adjustments to AGI and leave earnings intact.

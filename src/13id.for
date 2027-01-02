@@ -787,6 +787,10 @@ c marginal step. Remove the CSV marker from dividends and only
 c its effect on benefits, retaining federal losses and adjustments.
       divoff=merge(0d0,.001d0,ispuf)
       taxable=c(79)
+c Idaho Code 63-3004 applies IRC 85 as of January 1, 2020, so the
+c 2020 exclusion doesn't count here.
+      pay=c(78)
+      if(law.eq.2020) pay=d(82)
       if(taxable.gt.0d0) then
          taxable=taxable-max(0d0,c(2)-cleanfagi(d,c)-divoff)
       endif
@@ -798,9 +802,9 @@ c Form 40 counts income and gains, not losses or transfers.
      &        +max(0d0,d(14))+max(0d0,d(12)-divoff)
      &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
-     &        +sum(max(0d0,d(72:79)))+max(0d0,c(78))
+     &        +sum(max(0d0,d(72:79)))+max(0d0,pay)
      &        +sum(max(0d0,d(211:215)))+taxable
-         idmustfile=anint(gross*100d0).ge.xlim*100d0
+         idmustfile=anint(gross*100d0+1d-6).ge.xlim*100d0
       endif
       cutoff=threshold
 c Form 40 filing chart from 2018. Separate filers of any age
@@ -833,7 +837,7 @@ c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
       gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-divoff)
      &     +sum(max(0d0,d(17:24)))+max(0d0,d(68))+max(0d0,d(70))
-     &     +sum(max(0d0,d(72:79)))+max(0d0,c(78))
+     &     +sum(max(0d0,d(72:79)))+max(0d0,pay)
      &     +sum(max(0d0,d(211:215)))+taxable
 c Compare directly with a binary-roundoff tolerance so exact ties
 c (including half-cent totals and large cancellations) stay tied

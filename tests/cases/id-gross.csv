@@ -12,18 +12,18 @@ taxsimid,year,state,mstat,page,pwages,pui,gssi,stcg,idtl
 6,2025,13,8,19,12500,0,26800,-200,2
 # 2008 has no exclusion. 10 + .016 * (1500 - 900) = 19.60.
 7,2008,13,8,19,0,1500,0,0,2
-# In 2020 11300 - 10200 = 1100 exactly. One cent more owes 10.
-# Idaho adds back 10200 for ordinary tax. Both round to
+# Idaho Code 63-3004 takes IRC 85 as of January 1, 2020, without the
+# exclusion for 2020. All 11300 count, over 1100: the 10 and
 # 1567 * (.01125+.03125+.03625+.04625+.05625) + 2365 * .06625
-# = 440.70 before the fund tax.
+# = 440.70.
 8,2020,13,8,19,0,11300,0,0,2
 9,2020,13,8,19,0,11300.01,0,0,2
 # 12680 - 200 + 13420 - 25000 = 900. Benefits equal the 450
 # allowance. A cent of wages adds .005 to benefits and triggers 10.
 10,2025,13,8,19,12680,0,26840,-200,2
 11,2025,13,8,19,12680.01,0,26840,-200,2
-# Separate filer in 2020. Excluded pay leaves zero below 5.
-# The grocery credit of 100 leaves a refund of 100.
+# Separate filer in 2020: 500 is over 5, so the 10 come off the
+# grocery credit of 100.
 12,2020,13,6,35,0,500,0,0,2
 # In 2017 half of 5000 + 20700 - 25000 is 350. Gross equals
 # 5350 exactly without the dividend marker. A cent more owes 10.

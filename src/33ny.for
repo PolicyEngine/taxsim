@@ -781,14 +781,10 @@ c IT-201 filing depends on federal AGI before NY subtractions.
          scale=scale+fedabs(22)+abs(c(79))
          tol=64d0*epsilon(1d0)*scale
          if(exact) then
-            if(c(226).gt.0d0) then
-               rbus=whole(allowed,business)
-            else
-c Each Schedule C is a whole-dollar line of its own. Their sum can
-c exceed the limit on business losses when the cents don't.
-               rbus=ny461(d,law,profits)
-               rbus=rbus+sum(profits)+nysche(d,c(8))
-            endif
+c Each Schedule C is a whole-dollar line of its own, and the limit
+c on business losses comes from those lines.
+            rbus=ny461(d,law,profits)
+            rbus=rbus+sum(profits)+nysche(d,c(8))
             rbase=whole(d(11),wages)+whole(divs,abs(divs))
      &           +rounded(d(14))+rounded(d(20))
      &           +rounded(d(23))+rounded(d(72))

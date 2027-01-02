@@ -285,6 +285,9 @@ worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
 contributions from excluded net operating losses.
 
+TAXSIM leaves out Minnesota's property tax refund (Form M1PR) through 2023,
+because it isn't on Form M1, and counts the homeowner's refund from 2024.
+
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each

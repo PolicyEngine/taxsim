@@ -460,13 +460,11 @@ c Investment credit
 
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
-      gy=hy-d(91)+taxable
-      if(idyears.and..not.ispuf) gy=gy-.001d0
       mustfile=.false.
       if(law.le.1996.or.d(10).eq.0d0) then
 c The filing chart doesn't count the gifts of 2021.
          if(.not.in(law,2011,2024)) chart=stded
-         mustfile=idmustfile(d,c,law,chart,gy)
+         mustfile=idmustfile(d,c,law,chart)
       endif
 c 1977 ch. 104 suspended the fund tax for one year.
       if(mustfile.and.law.ne.1977.and.d(10).eq.0d0) bfund=10d0
@@ -668,12 +666,11 @@ c Investment credit
 
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
-      gy=int(d(159))-d(91)+c(79)
       if(d(10).eq.0) then 
 c Include age and blindness even if federal itemization or the
 c extra 2025 senior deduction changes taxable income.
          cutoff=basic+stda(7,law)*nblage
-         if(idmustfile(d,c,law,cutoff,gy)) bfund=10d0
+         if(idmustfile(d,c,law,cutoff)) bfund=10d0
       endif                                                                     
       credit = itc+polc+gcred+ctc
       statax = statax+bfund-credit 
@@ -694,21 +691,15 @@ c Form 40 line 16 worksheet. Dependents use the single cap even
 c with d(7)=0. The caller adds age and blindness after the cap.
 c https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/
 c EIN00046_10-30-2017.pdf#page=9
-         if(law.le.2024) then
 c d(11) includes the mtr=86 step. Keep business losses signed.
 c Form 1040 lines 7, 12 and 18 less line 27. As in law87,
 c positive nonprop represents a taxable fellowship. Schedule SE
 c uses a special deduction in 2011 and 2012.
 c https://www.irs.gov/pub/irs-prior/f1040sse--2012.pdf#page=2
-            semp=d(17)+d(211)+d(214)+d(212)+d(215)
-            seded=.5d0*c(175)
-            if(d(101).eq.2011.or.d(101).eq.2012) seded=c(214)
-            earned=d(11)+semp+max(0d0,d(21))-seded
-         else
-c Include synthetic mtr=86 spouse-wage steps on single dependents.
-            earned=c(211)-.5d0*c(175)
-            if(d(2).eq.1d0) earned=earned+d(86)
-         endif
+         semp=d(17)+d(211)+d(214)+d(212)+d(215)
+         seded=.5d0*c(175)
+         if(d(101).eq.2011.or.d(101).eq.2012) seded=c(214)
+         earned=d(11)+semp+max(0d0,d(21))-seded
          idbasic=min(stda(1),max(stda(5),earned+stda(4)))
       else
          idbasic=stda(1)*d(7)
@@ -725,13 +716,13 @@ c positive nonprop is a taxable fellowship.
       idearned=max(0d0,d(11)+semp+max(0d0,d(21)))
       end
 
-      logical function idmustfile(d,c,law,threshold,gy)
+      logical function idmustfile(d,c,law,threshold)
 c Idaho Code 63-3030 and 63-3082. Form 40 filing charts.
       implicit double precision(a-h,o-z)
       double precision idearned
       dimension d(255),c(255)
       common/xcom/x(55)
-      logical isexe,agevars,depvars,ispuf,overcent,in
+      logical isexe,agevars,depvars,ispuf,in
       common/comexe/isexe,agevars,depvars,ispuf
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -791,20 +782,7 @@ c Idaho 1989 ch. 181 writes the 1000 of other income itself.
          endif
          return
       endif
-      if(d(105).gt.0d0) then
-c Preserve the single dependent fallback when the worksheet
-c below does not apply.
-         if(law.le.2020) then
-            xlim=2300d0+1000d0*d(9)
-         elseif(law.le.2022) then
-            xlim=12550d0+1700d0*d(9)
-         elseif(law.eq.2025) then
-            xlim=15000d0+2000d0*d(9)
-         else
-            xlim=idlimit(1,int(d(9)),law)
-         endif
-         idmustfile=overcent(gy,xlim)
-      else
+      if(d(105).le.0d0) then
 c IRC 6012 excuses only income below the limit. Compare cents.
 c Form 40 counts income and gains, not losses or transfers.
          xlim=idlimit(mstsurv(mst),int(d(9)),law)
@@ -821,21 +799,14 @@ c Form 40 filing chart from 2018. Separate filers of any age
 c must file at $5 gross income, with or without dependents.
       if(law.ge.2018.and.d(3).eq.2d0) then
          cutoff=5d0
-c IRC 152(b)(1): from federal 2005 a claimed filer cannot
-c claim dependents, even when the input lists children.
-      elseif(d(2).ne.1d0.or.(d(8).ne.0d0.and.
-     &       .not.(d(105).gt.0d0.and.d(101).ge.2005d0))) then
-         return
-c Use gross income for the dependent worksheet. Household income
-c (gy) omits fellowships and can net losses against receipts.
-      elseif(d(105).gt.0d0.and.(d(9)+d(10).gt.0d0.or.
-     &       in(law,2018,2024))) then
+c A claimed filer goes by IRC 6012(a)(1)(C), children or not.
 c Idaho adopted IRC 6012(a)(1) in 1996 (Ch. 37). Before the
 c state worksheet starts, use the federal basic plus age/blind
 c amount before itemization and Schedule L additions.
-         if(law.lt.2011) then
-            cutoff=c(244)
-         endif
+      elseif(d(105).gt.0d0) then
+         if(law.lt.2011) cutoff=c(244)
+      elseif(d(2).ne.1d0.or.d(8).ne.0d0) then
+         return
       else
 c Other singles use the chart for wages, interest and dividends.
 c Select it on the original row before any marginal income step.

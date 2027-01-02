@@ -624,12 +624,14 @@ c and exemptions, less D.C.'s. The booklets print it from the middle of
 c the tax table's $50 rows, by exemptions (nex) and by how many of age
 c 65 and blindness apply (nage). D.C. has no status for survivors: a
 c widowed parent is a head of household.
-c Where the booklets of 2001-13 (not 2006) print something else, this
-c follows them. 2002 and 2004 kept the federal amounts of the year
-c before, 2011 the exemption and age amounts of 2010. Separate filers
-c get the unmarried amount for age from 2005, and in 2008 D.C.'s old
-c deduction. 2007 uses the upper end of the row, and 2006's deduction
-c for singles under 65. 2009 uses no rows.
+c The booklets of 2001-13 (none seen for 2006) depart from that in
+c these ways, which this follows. 2002 and 2004 kept the federal
+c amounts of the year before, 2011 the exemption and age amounts of
+c 2010, with 50 dollars more for heads. Separate filers get the
+c unmarried amount for age from 2005, and in 2008 D.C.'s old
+c deduction. 2007 uses the upper end of the row, but for singles
+c under 65 the middle and 2006's deduction. 2009 uses no rows.
+c Single cells still differ, by 4 dollars at most but for two.
       double precision function dclow(ms,nex,nage)
       integer ms,nex,nage,iy,ix,nf,na
       logical single07
@@ -664,6 +666,7 @@ c 1987 had larger federal deductions for age and blindness only.
       low=basic+nex*exem(ix)-dcstd-(nex+nage)*xmp(law)
       if(nf.eq.3) low=low-xmp(law)
       if(law.eq.2008.and.sep.eq.2) low=low-500d0
+      if(law.eq.2011.and.nf.eq.3) low=low+50d0
       dclow=0d0
       if(low.le.0d0) return
       if(law.eq.2007.and..not.single07) then

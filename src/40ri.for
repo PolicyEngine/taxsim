@@ -570,6 +570,8 @@ c so far only eitcr has been updated per str. drf 28sep2024
       implicit double precision (A-H,O-Z)                                       
       parameter(last=2025,las=1)
       logical in,isold,oldt,olds
+      logical isexe,agevars,depvars,ispuf
+      common/comexe/isexe,agevars,depvars,ispuf
       common/oneage/lone
       common/xcom/x(55)
       common/data51/d51
@@ -777,7 +779,13 @@ c reporting the 2021 rebate in its payment year (2022).
       if(law.eq.2022.and.d(105).eq.0.d0) then
          reblim=100000d0*d(7)
          if(fagi.le.reblim+64d0*spacing(reblim)) then
-            rebate=250.d0*min(3,ndep18(d))
+c It counts who was 18 or under on December 31, 2021: in 2022
+c dependents under 20, without who was born that year. Counts
+c alone can't show either, so dep18 stays.
+            nchild=ndep18(d)
+            if(agevars) nchild=int(d(8))-count(d(243:252).ge.20d0)
+     &         -count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
+            rebate=250.d0*min(3,nchild)
          endif
       endif
       rebate=rebatef(rebate,law,2021,2022)

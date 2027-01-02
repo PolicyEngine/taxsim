@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,pwages,idtl,opt1,opt1v
+# Rhode Island's rebate of 2022 pays 250 for each child of 18 or under
+# on December 31, 2021, for three at most.
+# The child was 18 then: 250.
+1,2022,40,1,45,0,1,19,0,0,0,60000,2,0,0
+# 19 then. Nothing.
+2,2022,40,1,45,0,1,20,0,0,0,60000,2,0,0
+# Born in 2022, so no dependent of 2021. Nothing.
+3,2022,40,1,30,0,1,0.5,0,0,0,60000,2,0,0
+# Born in 2021: 250.
+4,2022,40,1,30,0,1,1,0,0,0,60000,2,0,0
+# Ages 18, 17 and 1 count, the one born in 2022 doesn't: 750.
+5,2022,40,2,45,44,4,19,18,2,0.5,90000,2,0,0
+# Couples up to 200000, this amount included: two children, 500.
+6,2022,40,2,45,44,3,19,10,20,0,200000,2,0,0
+# The return of 2021 itself counts its own ages: 18 yes, 19 no.
+7,2021,40,1,45,0,2,18,19,0,0,60000,2,27,1
+# Option 27 at 1 keeps the rebate out of 2022.
+8,2022,40,1,45,0,1,19,0,0,0,60000,2,27,1

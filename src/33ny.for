@@ -1325,8 +1325,8 @@ c The four-place share increases by .0001 per five dollars.
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
 c Is income v over the limit b, in whole cents with half cents up?
 c rough: allow for the noise of the sums, 3.5 epsilons of the inputs,
-c or half an epsilon for income off the grid, which would else lean
-c upwards by ten times the noise.
+c or half an epsilon for income off the grid: a larger allowance
+c carries incomes just below a half cent over the limit.
 c fits: most incomes end within four decimals apart from half of
 c self-employment tax. Possible ones then lie 2.5d-9 apart, so
 c compare that grid, if the half is held finely enough.
@@ -1337,8 +1337,8 @@ c compare that grid, if the half is held finely enough.
       over(v,b)=(fits(v).and.(grid(v)-b*1d4)/1d4-seded.ge.
      &          .005d0-1.25d-9).or.(.not.fits(v).and.rough(v).gt.b)
 c The grid needs amounts and a step of up to four decimals. Option
-c 69 deducts its rate times the lower wage of a couple: a rate in
-c hundredths and a cap in cents keep it on the grid.
+c 69 deducts its rate times the lower wage of a couple: with a wage
+c and cap in cents, a rate in hundredths keeps it on the grid.
       ongrid=all(x(11:32).eq.anint(1d4*x(11:32))/1d4).and.
      &      all(x(35:36).eq.anint(1d4*x(35:36))/1d4).and.
      &      all(x(53:54).eq.anint(1d4*x(53:54))/1d4).and.

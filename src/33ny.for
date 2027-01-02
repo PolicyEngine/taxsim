@@ -239,11 +239,12 @@ c dollars with New York's medical, miscellaneous and loss floors.
             edical=max(0d0,anint(d(47)+d(48)+d(49))
      &                    -anint(agix/10))
             stmisc=max(0d0,anint(d(63))-anint(agix/50))
-            if(abs(gifts-d(58)-d(59)-d(60)).lt..005d0) then
-               gifts=min(agix,anint(d(58))+anint(d(59)+d(60)))
-            else
-               gifts=anint(gifts)
-            endif
+c Lines 16 and 17: property, then elected cash up to the rest of
+c AGI, each in whole dollars.
+            call stategifts(d,cash,asset)
+            call giftelect(agix,cash,asset)
+            asset=anint(rndup(asset))
+            gifts=min(agix,anint(cash)+asset)
             casu=max(0d0,anint(d(61))-100d0-anint(agix/10))
             base=max(0d0,edical+stmisc+gifts+casu+anint(d(51))
      &           +anint(d(54))+anint(d(56))+anint(d(53))

@@ -1,0 +1,1 @@
+Kansas 2005–2025: the household income behind the homestead and senior property tax refunds counts the federal earned income credit received during the year, as Form K-40H asks. TAXSIM estimates it by the law and ages of the year before, from this year’s income.

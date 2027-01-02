@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,age3,pwages,pensions,gssi,proptax,idtl,opt1,opt1v
+# K-40H and K-40PT line 4 count the federal earned income credit received during the year, generally last year's: last year's law and ages, this return's income.
+# Row 1: nothing for a childless worker of 69 in 2020. 3732.49 + 1107.49 = 4840, and 15491 of Social Security makes 20331, within 20900: 75% of 3160 = 2370. The 2021 credit of 570 would make 20901.
+1,2021,17,1,70,0,0,0,0,3732.49,1107.49,15491,3160,2,88,1
+# Row 2: in 2021 the credit had no upper age, 15.3% of 9000 = 1377. 9000 + 1377 + 12000 = 22377 is over 22000 for K-40PT. K-40H: 16377, 700 x (.60 - .05 x .377) = 406.805.
+2,2022,17,1,70,0,0,0,0,9000,0,12000,1500,2,0,0
+# Row 3: the 45% for three children began with 2009. 40% of 10000 by the law of 2008 makes 14000: 68% of 700 = 476.
+3,2009,17,1,40,3,5,7,9,10000,0,0,1000,2,0,0
+# Row 4: one child in 2024, two in 2025. 34% of 12000 = 4080. 16080: 700 x (.60 - .05 x .08) = 417.20.
+4,2025,17,1,35,2,0.5,4,0,12000,0,0,1000,2,0,0
+# Row 5: a child of 19 was 18 in 2024, the same 4080 and 417.20.
+5,2025,17,1,58,1,19,0,0,12000,0,0,1000,2,0,0
+# Row 6: 65 now, 64 in 2024. 7.65% of 8000 = 612. 8612: 700 x (1 - .04 x 2.612) = 626.864.
+6,2025,17,1,65,0,0,0,0,8000,0,0,1000,2,0,0
+# Row 7: no birthday that counts, 40% of 10000 in both years. 14000: 476. The marginal rate leaves the credit received alone: 700 x .00004 less 17% of 40% = 2.8% - 6.8% = -4%.
+7,2024,17,1,40,2,6,9,0,10000,0,0,1000,2,0,0

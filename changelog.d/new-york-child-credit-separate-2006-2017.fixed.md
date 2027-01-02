@@ -1,0 +1,1 @@
+For 2006–2017, New York now uses whole-dollar federal income lines for the child credit on separate returns with option 88 or 30. Counting cents could cut the credit too soon and raise state tax by $16.50.

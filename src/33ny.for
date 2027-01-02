@@ -1274,17 +1274,18 @@ c The four-place share increases by .0001 per five dollars.
 
 c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
 c and charge 10.9% even in a lower taxable income bracket.
-c Compare whole cents without TAXSIM's $.001 dividend (bump). Half
-c of self-employment tax can end just under a half cent, so allow
-c for binary noise only.
-      agx=anint(100d0*(agi-bump+1d-8))/100d0
+c Compare whole cents without TAXSIM's $.001 dividend (bump).
+c Sums lose up to 3 epsilons of the inputs. Half of self-employment
+c tax can end barely under a half cent, so allow only 3.5.
+      slack=.875d0*(rndhi(agi)-agi)
+      agx=anint(100d0*(agi-bump+slack))/100d0
       if(agx.gt.25d6) then
          statax=taxinc*.109d0
          return
       endif
 
 c "Not over" includes the upper limit. Compare whole cents only.
-      tix=anint(100d0*(taxinc+1d-8))/100d0
+      tix=anint(100d0*(taxinc+slack))/100d0
       do j=1,7
          jj=j
          if(tix.le.wkst(2,jj)) exit

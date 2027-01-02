@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pensions,psemp,rentpaid,idtl
+# Indiana 2012: the automatic refund of 111 a filer needs tax that is left after the credits.
+# 9527.88 + 508 - 35.88 of self-employment tax = 10000.00 in whole cents, 9999.9985 before that.
+# 1. Not under 10000, so no credit for the elderly. 10000 - 5000 of exemptions - 3000 of rent = 2000,
+# at 3.4% 68. That is left, so the refund is paid: 68 - 222 = -154.
+1,2012,15,2,70,68,0,0,9527.88,508,3000,2
+# 2. One cent less pension: credit 80. Nothing is left of the 68, so no refund: 68 - 80 = -12.
+2,2012,15,2,70,68,0,0,9527.87,508,3000,2
+# 3. Without rent 5000 is taxed, 170, and the refund comes with or without the credit: 170 - 222 = -52.
+3,2012,15,2,70,68,0,0,9527.88,508,0,2
+# 4. Single: 10000 - 2500 - 3000 = 4500, 153 - 111 = 42.
+4,2012,15,1,70,0,0,0,9527.88,508,3000,2
+# 5. One spouse of 65 or older and a child: 10000 - 6000 - 3000 = 1000, 34. Less the earned income
+# credit, 9% of 160.52 = 14.45, 19.55 is left: 19.55 - 222 = -202.45.
+5,2012,15,2,70,60,1,10,9527.88,508,3000,2
+# 6. One cent less: credit 40 and no refund: 34 - 40 - 14.45 = -20.45.
+6,2012,15,2,70,60,1,10,9527.87,508,3000,2

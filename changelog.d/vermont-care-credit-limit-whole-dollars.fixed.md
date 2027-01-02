@@ -1,0 +1,1 @@
+In 2003–2020, Vermont filers using option 88 or 30 could get too much or too little child care credit near the income limit. Vermont now compares whole-dollar federal income lines with the limit, so reaching it replaces the 50% refundable credit with a 24% nonrefundable credit.

@@ -5,8 +5,9 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,stcg,ltcg,gssi,pensions,proptax,
 1,1978,5,1,40,0,0,60000,0,3000,0,0,0,0,2,18,0,0,0,0
 2,1990,33,1,40,0,0,60000,0,3000,0,0,0,0,2,18,0,0,0,0
 3,1996,0,1,40,0,0,60000,0,3000,0,0,0,0,2,18,0,0,0,0
-# State preferences for long-term gains, 2024. AZ 75% of 2.50, AR
-# 50% of 3.90, HI 7.25, MT 4.10, SC 56% of 6.20, WI 70% of 5.94.
+# State preferences for long-term gains, 2024. AZ has none for a
+# fund that doesn't say when it bought the assets: 2.50. AR 50% of
+# 3.90, HI 7.25, MT 4.10, SC 56% of 6.20, WI 70% of 5.94.
 4,2024,3,1,40,0,0,60000,0,3000,0,0,0,0,2,18,0,0,0,0
 5,2024,4,1,40,0,0,60000,0,3000,0,0,0,0,2,18,0,0,0,0
 6,2024,12,1,40,0,0,60000,0,3000,0,0,0,0,2,18,0,0,0,0

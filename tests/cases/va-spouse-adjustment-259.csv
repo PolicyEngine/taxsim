@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,mtr,idtl,opt1,opt1v
+# Virginia spouse tax adjustment, 2011 to 2025. Worksheet line 5: if the
+# smaller income after exemptions is over $17,000 and taxable income is
+# over $34,000, enter $259. Below that the worksheet works it out.
+# 2024: 110,000 - 17,000 - 1,860 = 91,140. Tax 720 + 5.75% of 74,140 =
+# 4,983.05. Smaller income 50,000 - 930 = 49,070. Less 259 = 4,724.05.
+1,2024,47,2,45,45,60000,50000,0,0,2,0,0
+# Smaller income 17,930 - 930 = 17,000.00, not over. Less 257.50.
+2,2024,47,2,45,45,60000,17930,0,0,2,0,0
+# One cent more: less 259.
+3,2024,47,2,45,45,60000,17930.01,0,0,2,0,0
+# Option 88 compares whole dollars: 17,000.49 isn't over, 17,000.50 is.
+4,2024,47,2,45,45,60000,17930.49,0,0,2,88,1
+5,2024,47,2,45,45,60000,17930.50,0,0,2,88,1
+# Taxable income 52,860 - 17,000 - 1,860 = 34,000.00, not over.
+6,2024,47,2,45,45,30000,22860,0,0,2,0,0
+7,2024,47,2,45,45,30000,22860.01,0,0,2,0,0
+# One spouse has a loss: no adjustment.
+8,2024,47,2,45,45,0,90000,-20000,0,2,0,0
+# The oldest worksheet we could read is that of 2011.
+9,2011,47,2,45,45,60000,50000,0,0,2,0,0
+10,2010,47,2,45,45,60000,50000,0,0,2,0,0

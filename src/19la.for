@@ -211,11 +211,8 @@ c LA Schedule E limitation on federal deduction for exempt income
             endif
             perc = exempt_share_la(d,c,law,subtr)
             ftadd2 = fedtax*perc
-            if(extnd(30).gt.0.or.int(extnd(88)).eq.1) then
-               ftadd = min(ftadd1,ftadd2)
-            else
-               ftadd=ftadd2
-            endif
+c Line 4I, Options 1 and 2: the form takes the lower one.
+            ftadd = min(ftadd1,ftadd2)
          endif
       endif
 
@@ -1531,12 +1528,14 @@ c The sales tax election excludes only the line 9b deduction.
       endif
       rate = rate + rmcare + rmear                                      
       taxnoa = taxnoa + dicare                                             
-      taxaft = max(0.0d0,taxbc+almtax+dicare-credit)
+c Form 2441, line 10: credits only offset income tax and AMT. The
+c net investment income tax comes after them (Form 1040, line 23).
+      taxaft = max(dicare,taxbc+almtax+dicare-credit)
 c Line 12 includes the other dependent credit and the phaseout.
       if(crdlst.gt.0.or.(x12.gt.0.and.
      &   x12+chcr+elder+edcred+d(34).gt.taxbca)) then
          credit = taxbca                                      
-         rate = reic + raddcr + rdical                        
+         rate = reic+raddcr+rdical+rmcare
       endif                                                                     
 c The refundable PTC still applies when credits exhaust tax.
       rate = rate + rptcr

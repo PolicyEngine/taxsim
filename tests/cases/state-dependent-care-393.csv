@@ -65,7 +65,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,childcare,idtl,opt1,op
 4007,2022,40,2,40,40,1,18,0,199999.99,0,2,0,0,0,0,0
 4008,2022,40,2,40,40,1,18,0,200000,0,2,0,0,0,0,0
 4009,2022,40,2,40,40,1,18,0,200000.01,0,2,0,0,0,0,0
-# RI. Age 19, three-child cap, single without children and real dividends.
+# RI. Age 19, 18 at the end of 2021 and so $250, three-child cap,
+# single without children and real dividends.
 4011,2022,40,1,40,0,1,19,0,100000,0,2,0,0,0,0,0
 4012,2022,40,1,40,0,4,1,4,100000,0,2,0,0,11,18,0
 4013,2022,40,1,40,0,0,0,0,100000,0,2,0,0,0,0,0

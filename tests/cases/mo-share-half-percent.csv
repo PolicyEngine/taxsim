@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,opt1,opt1v,opt2,opt2v,idtl
 # The spouse owns 6000 + .85*(39405.40 + 10000 - 44000) = 10594.59.
 # 249.50 and 49750.49 round to 250 and 49750. Again 1% and 99%.
-# 49999.99 - 31500 - 10594.59/2 - .25*1849.999 = 12740.19525.
-# .047*.99*12740.19525 less 175.942 gives 416.8593.
-# Marginal rate = 4.7*.99*(1.85
-# - .85/2 - .25*.185) = 6.4153 percent.
+# All of the benefits are exempt, because the spouse is 62.
+# 49999.99 - 31500 - 10594.59 - .25*1849.999 = 7442.90.
+# .04*.99*7442.90 less 118.17 gives 176.57.
+# Marginal rate = 4*.99*(1.85 - .85 - .25*.185) = 3.7769 percent.
 2,2025,26,2,45,62,249.50,39155.90,20000,88,1,0,0,0

@@ -101,11 +101,19 @@ give $29,700 for food sales tax and $29,100 for homestead.
   exclusion, unemployment, and cash assistance. Add back a net capital
   loss. From 2008 add back each business, rental and partnership loss by
   itself. In 2005–07 add back only their net loss, after the profits of
-  other businesses, rentals and partnerships. From 2008 a household that
-  needs no Kansas return enters wages, pensions and other income without
-  federal adjustments. For 2021 and later TAXSIM enters these separate
-  lines only with option 88. It adds back the losses in either mode.
-  Replace federally taxable
+  other businesses, rentals and partnerships. From 2008 line 4 is
+  Kansas adjusted gross income for whoever files a K-40, needed or not
+  ("If you filed a 2010 Kansas Income Tax Return",
+  [2010 booklet, line 4](https://www.ksrevenue.gov/pdf/k-40hbook10.pdf)).
+  A household that files none enters wages, pensions and other income on
+  separate lines, without federal adjustments. K.S.A. 79-4502(a) itself
+  starts from adjusted gross income for everybody. TAXSIM assumes that a
+  household that needs no return files one for the refundable earned
+  income credit, and otherwise when that gives it the lower income. Apart
+  from rounding, Kansas adjusted gross income is never the higher one. So
+  the separate lines count only with option 88, for a household without
+  the credit, when they round to less. It adds back the losses in either
+  mode. Replace federally taxable
   Social Security with the countable share of gross benefits. Assume
   ordinary benefits, count transfers as cash aid, and assume no additional
   household income outside the return. Use this return's federal EIC as

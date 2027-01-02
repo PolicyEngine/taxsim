@@ -75,7 +75,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age10,pwages,swages,ssem
 19043,2018,32,8,2,0,2,19,5,0,0,3671,0,0,2000,19000,3000,2,0,0
 # 20107 NM 2019 dependent filer. No day care credit for the three-year-old.
 20107,2019,32,8,3,0,3,3,16,24,0,14116,0,0,6000,0,3000,2,0,0
-# 34 RI only age10 is under 19. Three older dependents, one $250 rebate.
+# 34 RI counts ages at the end of 2021: 18 and 17 in two cases (age1
+# and age10), 21 and 59 in the others. Two rebates of $250.
 34,2022,40,1,17,0,4,19,22,60,18,60000,0,0,0,0,0,2,0,0
 # 35 RI two eligible dependents, both 18. Their combined rebate is $500.
 35,2022,40,1,18,0,2,18,18,0,0,60000,0,0,0,0,0,2,0,0

@@ -1,0 +1,7 @@
+taxsimid,year,state,mstat,page,sage,depx,dep6,dep13,dep17,dep18,pwages,idtl
+# With counts alone the dependents stay, and only the filers' ages go
+# back. Maryland 2021: 64 and 63 in 2019 without a qualifying child,
+# federal credit 529. A couple gets 500.
+1,2021,21,2,66,65,1,0,0,0,0,12000,2
+# One child under six now still counts as a child in 2019.
+2,2021,21,1,30,0,1,1,1,1,1,25000,2

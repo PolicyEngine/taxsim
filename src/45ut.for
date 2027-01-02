@@ -620,7 +620,10 @@ c Earned Income Credit
       if(law.eq.2022) then 
          earncr=.15d0*c(59)
       elseif(law.ge.2023) then 
-         earncr=.2*c(59)
+c 59-10-1044(2)(b), TC-40A code AM worksheet, line 3: not more
+c than the W-2 wages of both spouses. The input's wages count as
+c Utah wages.
+         earncr=min(.2*c(59),max(0d0,d(85))+max(0d0,d(86)))
       else
          earncr=0d0
       endif

@@ -1,0 +1,32 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,idtl,opt1,opt1v,intrec
+# California earned income tax credit, FTB 3514. TAXSIM's line has
+# three parts: rate x wages up to the peak income of worksheet line 5,
+# the same rate down to the credit where the slower phaseout starts
+# (FTB reports to the Legislature), then straight to zero. The printed
+# table gives the line's height at the middle of each $50 row.
+# 1. .3825 x (2 x 9537 - 11025) = 3078.74. Table: 3079.
+1,2024,5,1,35,0,3,4,8,10,11025,2,0,0,0
+# 2. Option 88 reads the table: 3079.
+2,2024,5,1,35,0,3,4,8,10,11025,2,88,1,0
+# 3. .289 x 6794 = 1963.47. It is down to 616 at 6794 + 1347.47/.289
+# = 11456.51. 616 x (31950-17025)/(31950-11456.51) = 448.62. Table: 449.
+3,2024,5,1,35,0,1,4,0,0,17025,2,0,0,0
+# 4. .289 x 6998 = 2022.42. It is down to 635 at 11798.77.
+# 635 x (32900-11825)/(32900-11798.77) = 634.21. Table: 634.
+4,2025,5,1,35,0,1,4,0,0,11825,2,0,0,0
+# 5. .34 x 8954 = 3044.36. It is down to 578 at 16208.
+# 578 x (30000-18025)/(30000-16208) = 501.85. Table: 502.
+5,2022,5,1,35,0,2,4,8,0,18025,2,0,0,0
+# 6. .289 x (2 x 5890 - 8975) = 810.645. Table: 811.
+6,2021,5,1,35,0,1,4,0,0,8975,2,0,0,0
+# 7. .065 x 4380 = 284.70. It is down to 237 at 5113.85.
+# 237 x (30931-5425)/(30931-5113.85) = 234.14. Table: 235.
+7,2023,5,1,35,0,0,0,0,0,5425,2,0,0,0
+# 8. The 2023 credit ends at 30932. At 30940 the line is at zero.
+# The young child credit ends there too.
+8,2023,5,1,35,0,3,4,8,10,30940,2,0,0,0
+# 9. Federal AGI of 12025 gives less than wages of 9025:
+# .34 x (2 x 9823 - 12025) = 2591.14. Table: 2591.
+9,2025,5,2,35,33,2,8,10,0,9025,2,0,0,3000
+# 10. Below the peak nothing changes: .3825 x 5025 = 1922.06.
+10,2023,5,1,35,0,3,4,8,10,5025,2,0,0,0

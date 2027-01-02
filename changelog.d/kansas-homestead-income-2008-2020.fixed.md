@@ -1,1 +1,1 @@
-Kansas 2008–2020: business losses offset against profits and adjustments for households that need no income tax return could inflate homestead refunds for homeowners and, through 2012, renters. Kansas now counts these income lines separately.
+Kansas 2008–2020: the homestead refund for homeowners and, through 2012, renters now counts business, rental and partnership income without letting a loss from one activity offset a profit from another.

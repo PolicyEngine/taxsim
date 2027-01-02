@@ -1,0 +1,1 @@
+New Jersey from 2012: a rental loss (a negative `otherprop`) can now lower tax for filers who also have a business or S corporation profit. They deduct a share of the loss, 10% in 2012 rising to 50% from 2016, as far as other losses haven't used up the profit (Schedule NJ-BUS-2). TAXSIM reads every loss in `otherprop` as a rental loss here.

@@ -20,11 +20,11 @@ taxsimid,year,state,mstat,page,pensions,gssi,proptax,idtl,psemp,otherprop,stcg,o
 8,2013,17,1,70,0,11100,3000,0,8000,0,0,0,0,0,0,0,0
 # 8000 + 10600 = 18600, the limit: 75% of 3000 = 2250.
 9,2013,17,1,70,0,10600,3000,0,8000,0,0,0,0,0,0,0,0
-# No K-40 is due: line 4 is wages, and an adjustment to income
-# stays in. 3000 + 2000 + 16200 = 21200 is over 20700.
+# No K-40 is due, but with one the adjustment to income counts:
+# 3000 + 2000 - 1000 + 16200 = 20200 <= 20700. 75% of 3200 = 2400.
 10,2020,17,1,70,2000,16200,3200,0,0,0,0,0,0,3000,-1000,0,0
-# 15700 makes 20700, the limit: 75% of 3200 = 2400.
+# The same with Social Security of 15700.
 11,2020,17,1,70,2000,15700,3200,0,0,0,0,0,0,3000,-1000,0,0
-# The cash gift of 2020 (Form 1040 line 10b) stays in as well:
-# 3000 + 1500 + 16400 = 20900 is over the limit.
+# The cash gift of 2020 (Form 1040 line 10b) counts on a K-40, too:
+# 3000 + 1500 - 300 + 16400 = 20600 <= 20700, again 2400.
 12,2020,17,1,70,0,16400,3200,0,0,0,0,0,0,3000,0,1500,300

@@ -46,7 +46,7 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,pensions,mortgage,idtl,opt1,opt1
 31,2017,26,6,40,0,0,30000,0,0,2,51,2,88,1
 32,2018,26,6,40,0,0,30000,0,0,2,51,2,0,0
 33,2018,26,6,40,0,0,30000,0,0,2,51,2,88,1
-# From 2019 part of federal tax is deductible. At 30000 option 88 takes 25%. By default 2021 takes 35% and 2022-25 28%.
+# From 2019 part of federal tax is deductible. At 30000 option 88 takes 25%. By default 2021 takes 27% and 2022-25 28%.
 34,2021,26,6,40,0,0,30000,0,0,2,51,2,0,0
 35,2021,26,6,40,0,0,30000,0,0,2,51,2,88,1
 36,2022,26,6,40,0,0,30000,0,0,2,51,2,0,0

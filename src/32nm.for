@@ -453,25 +453,25 @@ c Social Security Benefits are not taxable in NM 1984-1989,2022+
          endif
       endif
 c Net Capital gains deduction                                                   
+c 7-2-34(B), 2003 Laws ch. 2: a separate filer gets half of what the
+c joint return would get. Each spouse reports half of a gain that is
+c community property (PIT-1 instructions), so that is half of the
+c $1,000, but the whole percentage of the own gain. nmtax22 agrees.
       cgded = 0.d0                                                              
       if(c(6).gt.0) then                                                   
         if(in(law,1999,2002)) then
-           cgded = min(c(6),1000.0d0)         
-        elseif(law.eq.2003) then 
-           cgded = min(c(6),max(1000.0d0,.1*c(6)))        
-        elseif(law.eq.2004) then
-           cgded = min(c(6),max(1000.0d0,.2*c(6)))        
-        elseif(law.eq.2005) then
-           cgded = min(c(6),max(1000.0d0,.3*c(6)))        
-        elseif(in(law,2006,2019)) then      
-           cgded = min(c(6),max(1000.0d0,.5*c(6)))
-        elseif(law.ge.2020) then                                         
-c 7-2-34(D): net capital gain as in IRC 1222(11), LTCG over net STCL
+           cgded = min(c(6),1000.0d0)/sep
+        elseif(law.ge.2003) then
+c 7-2-34(D): net capital gain as in IRC 1222(11), LTCG over net STCL.
+c (A)(2): 10 percent in 2003, 20 in 2004, 30 in 2005, 40 in 2006 and
+c 50 from 2007 (2003 Laws ch. 2). Laws 2019 ch. 270: 40 from 2019.
+           pct=.4d0
+           if(in(law,2003,2005)) pct=.1d0*(law-2002)
+           if(in(law,2007,2018)) pct=.5d0
            ancg = max(0d0,min(d(70),d(70)+d(68))+d(18))
-           cgded = min(ancg,max(1000.0d0,.4*ancg))
+           cgded = min(ancg,max(1000d0/sep,pct*ancg))
         endif  
       endif                                                                     
-      cgded = cgded/sep                                                         
 c cgded moved to taxinc
 c NM itemized deductions
       xitded = 0.

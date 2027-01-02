@@ -206,6 +206,10 @@ An age of 0 means that no age was given, so that dependent brings no federal
 child tax credit, earned income credit or child care credit. For a child born
 during the tax year, enter an age between 0 and 1, such as 0.5. Some states,
 such as Indiana and Utah, have rules for children born in the year.
+Utah's at-home parent credit, $100 for a baby from 2000, needs such an age too.
+TAXSIM assumes that a parent with at most $3,000 of wages and business profit
+cares for the child at home. The law counts a business's gross income, which
+the input doesn't have.
 
 From 1997, if you give ages, Pennsylvania's tax forgiveness counts every
 dependent younger than the filer as a child, or on a joint return younger than

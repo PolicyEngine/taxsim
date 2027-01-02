@@ -1,0 +1,33 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,ssemp,intrec
+# Utah Code 59-10-1005 from 2000; TC-40A Part 4 code 01: 100 for each
+# child of 12 months or younger if federal AGI is at most 50000 and one
+# parent has at most 3000 of W-2 wages and Schedule C gross income.
+# 2021: .0495 x 42000 = 2079. Line 20 = .06 x (25100 + 1750) - .013 x
+# (42000 - 30190) = 1457.47. 2079 - 1457.47 - 100 = 521.53.
+1,2021,45,2,32,30,1,0.5,0,42000,0,0,0
+# 2023, AGI of exactly 50000: 2325 - (.06 x (27700 + 2 x 1941) - .013 x
+# 16516) - .20 x 498.58 - 100 = 445.07. A cent more of income loses the
+# 100, so srate is 999, the most that TAXSIM prints.
+2,2023,45,2,32,30,1,0.5,0,50000,0,0,0
+# AGI 50000.01: no credit, 545.07.
+3,2023,45,2,32,30,1,0.5,0,50000.01,0,0,0
+# The spouse's business brings 3000. AGI 47788.06: 2222.14 - 1708.97
+# - .20 x 852.04 - 100 = 242.77.
+4,2023,45,2,32,30,1,0.5,0,45000,0,3000,0
+# 1000 of wages and 2000.01 of profit are a cent too much. AGI
+# 47858.71: 2225.43 - (1894.92 - .013 x 14374.71) - 168.15 = 349.23.
+5,2023,45,2,32,30,1,0.5,0,45000,1000,2000.01,0
+# An age of 1 isn't a baby, here and in the exemption: 2325 - (.06 x
+# (27700 + 1941) - 214.71) - 99.72 = 661.53.
+6,2023,45,2,32,30,1,1,0,50000,0,0,0
+# A single parent with wages of 2500 and interest. AGI 42500: 1976.25
+# - (.06 x (20800 + 2 x 1941) - .013 x 17386) - 100 = 621.35.
+7,2023,45,1,30,0,1,0.5,0,2500,0,0,40000
+# 2010, two babies: 2100 - (.06 x (11400 + .75 x 4 x 3650) - .013 x
+# (42000 - 25070)) - 200 = 779.09.
+8,2010,45,2,32,30,2,0.5,0.5,42000,0,0,0
+# 2000, the first year: taxable income 42000 - 7350 - .75 x 8400 - half
+# of 3437.50 = 26631.25. 315 + .07 x 19131.25 - 100 = 1554.19.
+9,2000,45,2,32,30,1,0.5,0,42000,0,0,0
+# 1999: 315 + .07 x (26871.25 - 7500) = 1670.99, no credit yet.
+10,1999,45,2,32,30,1,0.5,0,42000,0,0,0

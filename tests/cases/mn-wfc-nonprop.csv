@@ -1,0 +1,57 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,nonprop,idtl,opt1,opt1v
+# 1999: two children. The credit is the same with $12,000 of alimony or gambling winnings
+1,1999,24,1,45,0,2,8,17,0,8000,0,2,0,0
+2,1999,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2005: two children. The credit is the same with $12,000 of alimony or gambling winnings
+3,2005,24,1,45,0,2,8,17,0,8000,0,2,0,0
+4,2005,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2013: two children. The credit is the same with $12,000 of alimony or gambling winnings
+5,2013,24,1,45,0,2,8,17,0,8000,0,2,0,0
+6,2013,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2016: two children. The credit is the same with $12,000 of alimony or gambling winnings
+7,2016,24,1,45,0,2,8,17,0,8000,0,2,0,0
+8,2016,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2019: two children. The credit is the same with $12,000 of alimony or gambling winnings
+9,2019,24,1,45,0,2,8,17,0,8000,0,2,0,0
+10,2019,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2020: two children. The credit is the same with $12,000 of alimony or gambling winnings
+11,2020,24,1,45,0,2,8,17,0,8000,0,2,0,0
+12,2020,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2021: two children. The credit is the same with $12,000 of alimony or gambling winnings
+13,2021,24,1,45,0,2,8,17,0,8000,0,2,0,0
+14,2021,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2022: two children. The credit is the same with $12,000 of alimony or gambling winnings
+15,2022,24,1,45,0,2,8,17,0,8000,0,2,0,0
+16,2022,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2023: two children. The credit is the same with $12,000 of alimony or gambling winnings
+17,2023,24,1,45,0,2,8,17,0,8000,0,2,0,0
+18,2023,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2024: two children. The credit is the same with $12,000 of alimony or gambling winnings
+19,2024,24,1,45,0,2,8,17,0,8000,0,2,0,0
+20,2024,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2025: two children. The credit is the same with $12,000 of alimony or gambling winnings
+21,2025,24,1,45,0,2,8,17,0,8000,0,2,0,0
+22,2025,24,1,45,0,2,8,17,0,8000,12000,2,0,0
+# 2022: nonprop alone earns no working family credit
+23,2022,24,1,45,0,2,8,17,0,0,12000,2,0,0
+# 2024: nonprop alone earns no working family credit
+24,2024,24,1,45,0,2,8,17,0,0,12000,2,0,0
+# 2022: no child, one child, three children
+25,2022,24,1,40,0,0,0,0,0,5000,0,2,0,0
+26,2022,24,1,40,0,0,0,0,0,5000,3000,2,0,0
+27,2022,24,1,40,0,1,8,0,0,5000,0,2,0,0
+28,2022,24,1,40,0,1,8,0,0,5000,3000,2,0,0
+29,2022,24,1,40,0,3,8,10,12,5000,0,2,0,0
+30,2022,24,1,40,0,3,8,10,12,5000,3000,2,0,0
+# 2022 joint, two children
+31,2022,24,2,40,40,2,8,10,0,9000,0,2,0,0
+32,2022,24,2,40,40,2,8,10,0,9000,6000,2,0,0
+# 2022: nonprop still counts in AGI for the phase-out
+33,2022,24,1,40,0,2,8,10,0,20000,12000,2,0,0
+# 2024: nonprop still counts in AGI for the phase-out
+34,2024,24,1,40,0,2,8,10,0,20000,20000,2,0,0
+# 2022 and 2024 with option 88
+35,2022,24,1,45,0,2,8,17,0,8000,0,2,88,1
+36,2022,24,1,45,0,2,8,17,0,8000,12000,2,88,1
+37,2024,24,1,45,0,2,8,17,0,8000,0,2,88,1
+38,2024,24,1,45,0,2,8,17,0,8000,12000,2,88,1

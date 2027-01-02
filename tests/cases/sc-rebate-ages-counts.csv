@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,dep6,dep13,dep17,dep18,pwages,pensions,idtl
+# With counts alone the children stay as they are. The filers'
+# ages still go back to 2021. At 64 and 60: 52000 - 25100 - 8600
+# = 18300, tax 752.20, less .8333 * (5980 - .2106 * 26530)
+# of the federal credit leaves 424.89.
+1,2022,41,2,65,61,2,0,0,0,2,52000,0,2
+# A head of household of 64 in 2021 with a child under six:
+# 40000 - 18800 - 3000 - 2 * 4300 = 9600, tax 5% less 248.80
+# = 231.20. No wages, no federal credit.
+2,2022,41,1,65,0,1,1,1,1,1,0,40000,2

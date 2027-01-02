@@ -51,6 +51,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       common/gayear/owncap
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
+      double precision ages(10)
 
       paid=0d0
       replay=.false.
@@ -166,8 +167,42 @@ c Round once to cents by default or whole dollars on Form M1.
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
 c 2021 eligibility calculation with its own credits and SALT.
          if(law.ne.2022.or.int(extnd(27)).ne.0) return
-c The two years have different federal EIC age rules.
-         call stateeicdata(d,2021,q)
+c Ages belong to the input year, so take a year off. Only the
+c first ten dependents have ages. With counts alone keep them.
+         q=d
+         oldx=x
+         where(d(205:206).gt.0d0)
+     &      q(205:206)=max(.5d0,d(205:206)-1d0)
+         where(x(5:6).gt.0d0) x(5:6)=max(.5d0,x(5:6)-1d0)
+         q(9)=count(q(205:206).ge.65d0)
+         if(agevars) then
+            do i=1,10
+               age=d(242+i)
+               if(age.gt.0d0.and.age.lt.1d0) then
+c An age under one is a birth in 2022.
+                  q(8)=max(0d0,q(8)-1d0)
+                  age=0d0
+               elseif(age.ge.1d0) then
+                  age=max(.5d0,age-1d0)
+               endif
+               ages(i)=age
+            enddo
+c d(2)=4 here is a head of household or a surviving spouse (5 in
+c the input) whose dependents all came later.
+            if(q(8).le.0d0.and.d(8).gt.0d0.and.q(2).eq.4d0)
+     &         q(2)=merge(5d0,1d0,x(4).eq.5d0)
+c As in taxsim.for: every age in d, those of the federal credits
+c in /xcom/. In 2021 the child credit counted children of 17.
+            q(243:252)=ages
+            call youngerchildren(2021,ages)
+            x(43:52)=ages
+            q(203)=numlt(19,q)
+            q(207)=numlt(13,q)
+            q(208)=numlt(18,q)
+            q(209)=count(ages.ge.19d0)
+            q(210)=numlt(6,q)
+            q(225)=q(203)
+         endif
          q(101)=2021d0
          q(103)=2021d0
          if(i51.eq.1) q(4)=-2d0
@@ -178,6 +213,7 @@ c The two years have different federal EIC age rules.
          call tcalc2(q,2021,0d0)
          paid=s(14)
          extnd=saved
+         x=oldx
          return
       endif
       if(id.eq.11) then

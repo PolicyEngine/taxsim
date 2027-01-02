@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,dividends,intrec,otherprop,nonprop,pensions,gssi,ltcg,pui,charcash,idtl
+# AGI of exactly 25000000.005 rounds to a cent over the limit, though
+# the sum loses 2d-8: .109 * (25000000.005 - 16050) = 2723250.5505.
+1,2025,33,2,67,40,24977667.34,2000.08,20000,100,100.08,100.08,100.08,100.04,10000.30,100.08,100.08,0,2
+# Gifts leave 1077550.005, a cent over worksheet 8:
+# .0965 * 1077550.005 - 32000.05 + 32000 = 103983.5255 and .50 from
+# the printed amounts (1829 and 30171), 103984.03.
+2,2025,33,1,40,0,201185550.01,0,0,0,0,0,-200000000,0,0,0,0,216000.01,2

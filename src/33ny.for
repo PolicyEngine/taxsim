@@ -970,12 +970,17 @@ c 4-6. Apply the same limits as nyitem to whole-dollar lines.
             call nysched(tab24(:,:,mtbl),wkst24(:,:,mtbl),
      &                   ragi,rtaxi,taxbc)
          endif
-      elseif(law.le.2022) then
-         call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
-     &        taxbc)
       else
-         call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,taxinc,
-     &        taxbc)
+c A claimed filer's AGI above already leaves TAXSIM's dividend out.
+         bump=agimill(law)
+         if(d(105).gt.0d0) bump=0d0
+         if(law.le.2022) then
+            call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,
+     &           bump,taxinc,taxbc)
+         else
+            call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,
+     &           bump,taxinc,taxbc)
+         endif
       endif
 c v41 is the schedule rate at taxable income before any rounding.
 c Surviving spouses use the joint schedule.
@@ -1252,7 +1257,7 @@ c The four-place share increases by .0001 per five dollars.
       tax=tax+wkst(3,j)+anint(benefit*share/1d4)
       end
 
-      subroutine nyminus(tab,ntab,wkst,nwkst,agi,taxinc,statax)
+      subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,statax)
       implicit double precision (A-H,O-Z)
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
@@ -1267,14 +1272,23 @@ c The four-place share increases by .0001 per five dollars.
       flattax=taxinc*rt
       progtax3=flattax-tab(3,ii)
 
-      if(agi.gt.25d6) then 
-         statax=flattax
+c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
+c and charge 10.9% even in a lower taxable income bracket.
+c Compare whole cents without TAXSIM's $.001 dividend (bump).
+c Sums lose up to 3 epsilons of the inputs. Half of self-employment
+c tax can end barely under a half cent, so allow only 3.5.
+      slack=.875d0*(rndhi(agi)-agi)
+      agx=anint(100d0*(agi-bump+slack))/100d0
+      if(agx.gt.25d6) then
+         statax=taxinc*.109d0
          return
       endif
 
+c "Not over" includes the upper limit. Compare whole cents only.
+      tix=anint(100d0*(taxinc+slack))/100d0
       do j=1,7
          jj=j
-         if(taxinc.lt.wkst(2,jj)) exit
+         if(tix.le.wkst(2,jj)) exit
       enddo
 
       if(jj.ge.2) then 

@@ -355,6 +355,15 @@ c IN-112 subtracts the whole-dollar exemption from whole AGI.
          endif                
          cgded=min(vtgain,5000d0,vtcap)
          if(form21) cgded=vtexcl(d,c,vtone)
+c In 2018-20 carry whole dollars only into IN-153 for business
+c returns. A loss or a zero income limit can leave no deduction.
+         if(law.lt.2021.and.int(extnd(88)).eq.1.and.
+     &      vtgain.gt.0d0.and.(d(17).ne.0d0.or.d(216).ne.0d0
+     &      .or.any(d(211:212).ne.0d0).or.any(d(214:215).ne.0d0)
+     &      .or.(extnd(86).le.0d0.and.d(213).ne.0d0))) then
+            vtone=vtline1(d,c,ss6b)
+            cgded=vtexcl(d,c,vtone)
+         endif
          agi = agi - d(22) - cgded - ssbded
 
          call vtdeductions(d,c,law,agi,exemp,stded)
@@ -1048,11 +1057,47 @@ c fed is federal AGI from whole-dollar lines. Form 1040 has the
 c business income deduction on a line of its own.
       double precision function vtexcl(d,c,fed)
       implicit double precision(a-h,o-z)
-      dimension d(255),c(255)
+      dimension d(255),c(255),w(6),v(255)
+      common /psubr/ dummy(13),extnd(0:100)
       gain=max(0d0,min(wgains(d,c),wdollar(d(70)+d(18),d)))
-      taxed=0d0
-      if(c(29).gt.0d0) taxed=max(0d0,fed-wdollar(c(181),d)
-     &   -wdollar(c(2)-c(29)-c(181),d))
+      vtexcl=0d0
+      if(gain.eq.0d0) return
+c c(222) is taxable income before QBI and the senior deduction.
+      before=fed-wdollar(c(2)-c(222),d)-wdollar(c(221),d)
+      if(before.le.0d0) return
+c At $15,625 even a full 20% deduction leaves $12,500, enough
+c for the $5,000 cap. This covers every Form 8995-A phaseout.
+      taxed=before
+      if(before.lt.15625d0) then
+c Form 8995 lines 1-5. Use each Schedule C and S corporation
+c separately and subtract the Schedule SE deductions used by AGI.
+         iyr=int(d(101))
+         call cprofits(d,w)
+         se=.5d0*c(175)
+         if(iyr.ge.2024.or.extnd(87).le.0d0) then
+            se=.5d0*c(213)
+     &           +seline(iyr,c(209),d(85),w(1),w(2),w(3))
+     &           +seline(iyr,c(210),d(86),w(4),w(5),w(6))
+         endif
+c Only allowed business losses count. Give Form 461 the same
+c whole-dollar profits and Schedule E total as fedlines.
+         v=d
+         w=[(wdollar(w(k),d),k=1,6)]
+         v(17)=w(1)+w(4)
+         v(216)=w(4)
+         v(211:212)=w(2:3)
+         v(214:215)=w(5:6)
+         v(213)=wdollar(d(213),d)
+         schede=wdollar(sum(d(73:79)),d)+v(213)
+         if(extnd(86).gt.0d0) schede=wdollar(d(142),d)
+         call form461(v,iyr,schede,extnd(86).gt.0d0,profit,
+     &        disallowed,eblnii,business,service,share)
+         qbi=max(0d0,wdollar(business+service,d)-wdollar(se,d))
+c Lines 11-15. Net capital gain includes qualified dividends.
+         divs=wdollar(d(12)-agimill(iyr),d)
+         room=max(0d0,before-gain-divs)
+         taxed=max(0d0,before-wdollar(.2d0*min(qbi,room),d))
+      endif
       vtexcl=min(gain,5000d0,wdollar(.4d0*taxed,d))
       end
 

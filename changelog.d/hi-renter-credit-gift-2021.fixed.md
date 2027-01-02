@@ -1,0 +1,1 @@
+Hawaii 2021: a cash gift (`charcash`) deducted beside the standard deduction doesn't bring a renter's income under the $30,000 limit of the low-income renter's credit. As on Schedule X, the income before that deduction counts.

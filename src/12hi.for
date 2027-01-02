@@ -670,7 +670,9 @@ c   credits which can be included in a refund
 c   actual law treats surviving spouse as joint return                          
       rcred=0.                                                                  
       xnum=d(7)+d(8)+d(9)                                              
-      if(hirentok(d,c,law,agi,cashded)) rcred=rtab(law)*xnum
+c Schedule X, Part I, line 1 asks for N-11 line 20, before the cash
+c gift of 2021.
+      if(hirentok(d,c,law,agi+cashded,cashded)) rcred=rtab(law)*xnum
 c HRS 235-55.5, 235-55.8 and 235-55.85 pay "under" each limit,
 c in whole cents. By default the excise credit slides from limit
 c to limit, and only the last one, where it ends, is exact.

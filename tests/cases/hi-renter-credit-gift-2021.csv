@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,rentpaid,charcash,idtl,opt1,opt1v
+# Schedule X of 2021, Part I, line 1: the renter's credit of 50 for each exemption goes to
+# renters with less than 30000 on N-11 line 20. The cash gift of up to 300, or 600 on a joint
+# return, comes off on line 23 and doesn't count there.
+# 1. 30300 - 600 = 29700, but line 20 is 30300: no credit of 100.
+1,2021,12,2,35,35,0,0,30300,12000,600,2,0,0
+2,2021,12,2,35,35,0,0,29999.99,12000,600,2,0,0
+# 3. Single. 4. Head of household with one child, 100. 5. Option 88.
+3,2021,12,1,35,0,0,0,30000,12000,300,2,0,0
+4,2021,12,1,35,0,1,8,30200,12000,300,2,0,0
+5,2021,12,2,35,35,0,0,30300,12000,600,2,88,1
+# 6-7. No change: without a gift, and in 2022.
+6,2021,12,2,35,35,0,0,30300,12000,0,2,0,0
+7,2022,12,2,35,35,0,0,30300,12000,600,2,0,0

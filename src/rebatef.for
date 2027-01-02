@@ -15,6 +15,18 @@
       return
       end
 
+c The driver copies the elected return to /state/ before stepping
+c income. Both federal trials use that same earlier-year payment.
+      double precision function fixedpay(amount,law,ipaid)
+      implicit double precision(a-h,o-z)
+      common/state/baseout(25)
+      common/mtrstep/fdiff,mtr
+      common /psubr/ dummy(13),extnd(0:100)
+      fixedpay=amount
+      if(law.eq.ipaid.and.int(extnd(27)).eq.0.and.fdiff.ne.0d0)
+     &   fixedpay=baseout(14)
+      end
+
 c Apply qualifying-year law to the supplied household and income.
 c Assume timely filing and qualifying residency. The next ordinary
 c calculation resets /newshr/ and /calc/ before using them again.

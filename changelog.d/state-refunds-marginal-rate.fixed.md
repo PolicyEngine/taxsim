@@ -1,0 +1,1 @@
+An extra cent could cost filers an earlier year's rebate and raise their reported marginal rate to 999%. TAXSIM now holds those payments fixed in California and New Mexico (2021–22), Maryland and New Jersey (2021), Connecticut, Hawaii, Illinois, Maine and Rhode Island (2022), Minnesota (2023) and New York (2024). Annual taxes stay the same.

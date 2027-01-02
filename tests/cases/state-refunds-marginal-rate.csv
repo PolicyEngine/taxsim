@@ -1,0 +1,22 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,idtl
+# One cent more leaves the earlier check intact on both passes.
+# IL: 9659.92 - (50 + 100) = 9509.92. Flat 4.9500%.
+1,2022,14,1,40,1,8,199999.99,0
+# HI: 6412.60 - 2*300 = 5812.60. Deducting state tax gives
+# 8.25 / 1.0825 = 7.6212%.
+2,2022,12,1,40,1,8,99999.99,0
+# ME: 8327.18 - 850 = 7477.18. The standard deduction phases
+# out over 112500, so 7.15*(1+19400/112500) = 8.3830%.
+3,2022,20,1,40,1,8,149999.99,0
+# NY: -972.60 - 75% of 330 = -1220.10. Tax plus shrinking
+# earned income credit gives 4 + .30*15.98 = 8.7940%.
+4,2024,33,1,40,1,8,24999.99,0
+# OR: the tax-based kicker still moves. 8.75*(1-.4428) plus
+# .09*15.98 for the earned income credit gives 6.3137%.
+5,2023,38,1,40,1,8,38999.99,0
+# CA: the 2020 return rounds to 75000. Hold its payment on
+# both steps. 3401.65 - 600 = 2801.65 for Golden State II,
+# 3104.73 - 350 = 2754.73 for the Middle Class Tax Refund.
+# Both taxable incomes fall in the 9.3000% bracket.
+6,2021,5,1,40,0,0,75000.49,0
+7,2022,5,1,40,0,0,75000.49,0

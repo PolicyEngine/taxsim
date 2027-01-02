@@ -285,6 +285,12 @@ worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
 contributions from excluded net operating losses.
 
+Pennsylvania doesn't tax positive `nonprop`, because its
+[PA-40 instructions](https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf#page=8)
+list alimony as not taxable. It counts only in the income that decides tax
+forgiveness (Schedule SP, line 3). A state tax refund in `nonprop` counts there
+too, which is an assumption: the schedule has no line for it.
+
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each

@@ -151,6 +151,13 @@ of 2020 Form 40 line 20. The CSV has no prior-year tax field. Changes to
 current deductions can therefore change the estimate. Both rebates appear
 in 2022 by default or in 2021 with option 27 = 1.
 
+For 2022 Michigan paid [another 24%](https://www.legislature.mi.gov/documents/2023-2024/publicact/pdf/2023-PA-0004.pdf)
+of the federal earned income credit, by [check in 2024](https://www.michigan.gov/taxes/2022eitc).
+TAXSIM adds it to the 2024 return by default, worked out by 2022 law from
+that return's income with everybody two years younger, or to the 2022
+return with option 27 = 1. When only dependent counts are supplied, TAXSIM
+retains those counts.
+
 With option 89 positive, enter primary professional income in `rentpaid`
 in place of `pprofinc`. The return then has zero rent expense. Keep
 primary business income in `pbusinc` and property income in `otherprop`.

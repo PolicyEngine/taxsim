@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,scorp,otherprop,pensions,intrec,proptax,opt1,opt1v,mtr,idtl
+# NJ-BUS-2 line 4, rents and royalties. Gross income 80,000 + 20,000 = 100,000. Line 7 is 20,000, line 8 is 20,000 - 10,000. Half of the difference comes off: 100,000 - 1,000 - 5,000 = 94,000. Tax 2,651.25 + 6.37% of 19,000 = 3,861.55. A dollar less of rental loss costs half of 6.37 cents.
+1,2024,31,1,45,0,0,0,80000,20000,0,-10000,0,0,0,0,0,79,2
+# The same with the business loss against rental profit.
+2,2024,31,1,45,0,0,0,80000,-10000,0,20000,0,0,0,0,0,17,2
+# The loss is larger than the profit: line 8 is zero. 100,000 - 1,000 - 10,000 = 89,000. Tax 2,651.25 + 6.37% of 14,000 = 3,543.05.
+3,2021,31,1,45,0,0,0,80000,20000,0,-30000,0,0,0,88,1,79,2
+# 10% in 2012 and 40% in 2015: 98,000 and 95,000. Tax 2,651.25 + 6.37% of 23,000 = 4,116.35 and of 20,000 = 3,925.25.
+4,2012,31,1,45,0,0,0,80000,20000,0,-10000,0,0,0,0,0,79,2
+5,2015,31,1,45,0,0,0,80000,20000,0,-10000,0,0,0,0,0,79,2
+# A couple, three kinds: 20,000 less 10,000 and 5,000. 100,000 - 2,000 - 7,500 = 90,500. Tax 1,645 + 5.525% of 10,500 = 2,225.13.
+6,2024,31,2,45,45,0,0,80000,20000,-5000,-10000,0,0,0,0,0,79,2
+# 2021 rebate of up to 500 of the 2020 tax. 38,000 - 2,500 - 10,000 = 25,500 in both years. Tax 280 + 96.25 = 376.25, and the rebate gives all of it back.
+7,2021,31,1,40,0,1,10,0,20000,0,-20000,0,18000,0,0,0,79,2
+# 41,000 - 1,000 - 5,000 = 35,000. Deducting 1,600 of property tax saves only 28, so take 50. Tax 542.50 - 50 = 492.50.
+8,2025,31,1,40,0,0,0,31000,10000,0,-14000,0,0,1600,0,0,79,2
+# All lines in dollars. 66,001 - 10,000 of pension - 4,500 - 1,501 (half of 3,001) = 50,000, so the child credit is still 600. Tax in cents on 50,000.50 = 805.01.
+9,2025,31,2,66,58,1,4,37001,9000,0,-3001,20000,0,0,88,1,79,2
+# No profit, so nothing comes off: 79,000. Tax 2,651.25 + 6.37% of 4,000 = 2,906.05. Half of a first dollar of business profit would be taxed.
+10,2025,31,1,45,0,0,0,80000,0,0,-10000,0,0,0,0,0,17,2

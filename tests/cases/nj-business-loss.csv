@@ -12,5 +12,5 @@ taxsimid,year,state,mstat,page,pensions,pwages,psemp,scorp,otherprop,proptax,opt
 8,2016,31,1,40,0,41000,10000,-10000,0,0,0,0,17,2
 # Loss exceeds profit. 41,000 - 1,000 - 5,000 = 35,000. Deducting 1,600 saves only 28, so take 50. Tax 542.50 - 50 = 492.50.
 9,2025,31,1,40,0,31000,-14000,10000,0,1600,0,0,17,2
-# 6,000 business against 12,000 S loss: deduct half of 6,000. Tax on 47,000 = 1,104.25. If otherprop is rent, 5,000 would come off: 993.75.
+# 6,000 business and 4,000 rent against a 12,000 S loss: deduct half of 10,000. Tax on 45,000 = 717.50 + 276.25 = 993.75.
 10,2025,31,1,40,0,41000,6000,-12000,4000,0,0,0,79,2

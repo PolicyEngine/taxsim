@@ -578,7 +578,9 @@ c larger excess deductions, with or without the taxes.
          extra=max(extra,c(30)-.6d0*max(0d0,c(2)))
          mintax=c(2)-c(30)-c(83)+.6d0*gnet+extra.gt.2*free
       endif
-      if(mtr.eq.70.and..not.mintax) gains=gains-fdiff
+c Law79 puts a marginal distribution of 1979-86 into d(70), too.
+      if((mtr.eq.70.or.(mtr.eq.18.and.iyear.ge.1979))
+     &   .and..not.mintax) gains=gains-fdiff
       own81=d(81)
       own164=d(164)
       if(mtr.eq.81) own81=own81-fdiff
@@ -1255,7 +1257,8 @@ c off what the full election saves on the return itself.
          call mdtax77(d,c,statax,law)
          if(fdiff.eq.0d0) then
             if(ruled) saving(k)=statstd-statax
-         elseif(mtr.eq.70.and..not.ruled.and.c(26).eq.0d0) then
+         elseif((mtr.eq.70.or.(mtr.eq.18.and.d(101).ge.1979d0))
+     &      .and..not.ruled.and.c(26).eq.0d0) then
             statax=statax-saving(k)
          endif
       else

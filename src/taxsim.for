@@ -458,6 +458,12 @@ c updating wages. Expenses do not raise household income.
             data(159) = hhincome(data)
 
             call arcalc(data,lawyr)
+c A trial on data itself can net the distribution in law79.
+c Restore both inputs before the next pass or state.
+            if(mtr.eq.18.and.lawyr.ge.1979.and.lawyr.le.1986) then
+               data(70) = x(16)
+               data(18) = datmtr+fdiff
+            endif
             if(data(100).lt.-1) then
                write(*,*) 'isgn=',isgn, ' data='
                write(*,'(21(10f12.3/)//)') (data(i),i=1,220)

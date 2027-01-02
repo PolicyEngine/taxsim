@@ -12,6 +12,7 @@ c https://www.legis.state.pa.us/cfdocs/legis/li/uconsCheck.cfm?yr=2023&sessInd=0
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
       dimension d(255),c(255)                                           
       dimension rate(1977:last)                                                 
       data rate/                                                                
@@ -69,8 +70,17 @@ c joint returns. d(216) is the spouse's part of d(17).
              d17=d17+scorp
           endif
        endif
-       agi=d(11)+d(12)+d(14)+max(0.d0,d17)+max(0.d0,d(18))+
-     & max(0.d0,d(19))+max(0.d0,c(5))+max(0d0,proper)+
+c A fund's gain distribution is a dividend here, which no loss
+c reduces. Law79 has moved the marginal one into the gains.
+       dist=d(18)
+       gain=c(5)
+       if(mtr.eq.18.and.d(101).ge.1979d0.and.
+     &    d(101).le.1986d0) then
+          dist=fdiff
+          gain=gain-fdiff
+       endif
+       agi=d(11)+d(12)+d(14)+max(0.d0,d17)+max(0.d0,dist)+
+     & max(0.d0,d(19))+max(0.d0,gain)+max(0d0,proper)+
      & max(0.d0,d(21))+max(0.d0,d(24))
        pension=d(20)+d(72)
 

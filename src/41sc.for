@@ -92,6 +92,7 @@ c xmp and earmax need updating for 2024
      &rcred,refcrd,taxinh,taxinw,stath,statw
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/mtrstep/fdiff,mtr
       dimension aif02(2002:2022)                
       dimension d(255),c(255)
       dimension aif(1977:2000),aif92(1991:2012),aif13(2013:2017)         
@@ -422,7 +423,10 @@ c (IRC 152(b)(1)).
         endif
         taxinc=max(0.0d0,agi+tx-dedgan+add-exemp-adjust)
 c Keep the federal trial smooth below the itemization floor.
-        roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.d(70).gt.0d0)
+c A marginal distribution of 1979-86 is no gain of the return.
+        glong=d(70)
+        if(mtr.eq.18.and.in(int(d(101)),1979,1986)) glong=glong-fdiff
+        roundsc=dedgan.gt.0d0.or.(law.lt.1995.and.glong.gt.0d0)
         if(c(26).eq.0d0.and.adjust.gt.0d0) roundsc=.true.
         if(law.ge.1995.and.c(26).gt.0d0) roundsc=tx.gt.0d0
 c Separate itemizers round to dollars with option 88. Rounding to

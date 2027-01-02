@@ -16,6 +16,7 @@ c
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
+      common/mtrstep/fdiff,mtr
       double precision filerage
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
@@ -90,7 +91,15 @@ c
       if (lawyr.le.1977) caprat = .5d0                                          
       clslim = 2000./sepret                                                     
       if (lawyr.ge.1978) clslim =  3000./sepret                                 
-      fullcg = d(68)+d(70)                                                
+c Schedule D nets distributions with long-term gains, then limits.
+c Move the marginal distribution once, so state worksheets and
+c repeated federal calculations use the same long-term amount.
+      if (in(lawyr,1979,1986).and.mtr.eq.18.and.
+     &    fdiff.ne.0d0.and.d(18).ne.0d0) then
+         d(70) = d(70)+d(18)
+         d(18) = 0d0
+      endif
+      fullcg = d(68)+d(70)
 c      if(dyr.gt.1986.and.dyr.lt.1989) fullcg=fullcg+d(90)             
       capgn = fullcg                                                            
       if (fullcg.gt.0.) then                                                    

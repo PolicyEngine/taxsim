@@ -721,11 +721,9 @@ c Remove only the synthetic dividend still present in federal AGI.
          filingagi=agi-divinc
       endif
       agi=agi-elder
-c Keep the existing pre-age test for dependents from 2004.
-      if(law.lt.2004.or.d(105).eq.0d0) then
-         filingagi=filingagi-elder-filingadj
-         vscale=vscale+abs(elder+filingadj)
-      endif
+c 58.1-321(A) tests income after the age deduction, for dependents too.
+      filingagi=filingagi-elder-filingadj
+      vscale=vscale+abs(elder+filingadj)
 c Standard Deductions                                                           
       if(law.le.1986) then                                                      
         stded = twn(.15*agi, 1300.d0/sep, 2000.d0/sep)                          
@@ -1349,9 +1347,8 @@ c Calculation of State Tax
       call look(tab,taxinc,4,n,statax,1.0d00,0.0d0,rt,d)                  
 
 
-c For dependents, add back the age deduction under our reading
-c of 58.1-321(A)(1). Printed Form 760 line 9 tests income after it.
-      if(d(105).gt.0d0) filingagi=agi+elded-divinc
+c 58.1-321(A) and Form 760 line 9 test income after the age
+c deduction, for dependents too.
       if(vaform(filingagi,law,d).lt.
      &   vaform(11950d0*max(1d0,d(7)),law,d)) statax=0d0
 

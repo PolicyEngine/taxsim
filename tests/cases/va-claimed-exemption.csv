@@ -1,8 +1,8 @@
 taxsimid,year,state,mstat,page,pwages,psemp,dividends,intrec,nonprop,idtl
 # Virginia 2018 to 2025: a filer whom somebody else can claim (mstat 8)
-# gets his own exemption of $930 (Form 760 prints the 1 for "You"). His
-# standard deduction stops at his earned income: wages plus business
-# profit or loss, less half the self-employment tax.
+# gets an exemption of $930 too (Form 760 prints the 1 for "You"). The
+# standard deduction stops at the filer's earned income: wages plus
+# business profit or loss, less half the self-employment tax.
 # 2024: 30,000 - 8,500 - 930 = 20,570. 720 + 5.75% of 3,570 = 925.28.
 1,2024,47,8,21,30000,0,0,0,0,2
 # The same income when nobody can claim the filer: the same tax.

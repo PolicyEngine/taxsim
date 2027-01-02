@@ -1,0 +1,1 @@
+Idaho, 1997–2007: TAXSIM gave households below the filing limit a grocery credit for everyone. Refunds now fall by $15 per ineligible person through 2000 and $20 from 2001 through 2007. Filers and spouses who are blind or at least 62 keep their own credit, including the extra $15 at 65. TAXSIM has no input for disabled veteran status.

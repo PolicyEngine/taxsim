@@ -461,7 +461,7 @@ c Investment credit
 c Form 40 exempts blind filers from the Permanent Building Fund.
       bfund=0d0
       mustfile=.false.
-      if(law.le.1996.or.d(10).eq.0d0) then
+      if(law.le.2007.or.d(10).eq.0d0) then
 c The filing chart doesn't count the gifts of 2021.
          if(.not.in(law,2011,2024)) chart=stded
          mustfile=idmustfile(d,c,law,chart)
@@ -471,9 +471,11 @@ c 1977 ch. 104 suspended the fund tax for one year.
 c Idaho Code 63-3024A. Below the limit only personal relief
 c remains. The law's "over sixty-two (62)" stays the same from
 c 1977 to 1996, and Forms 40 from 1994 read it as 62 or older.
-      if(law.le.1996.and..not.mustfile.and.d(105).eq.0d0) then
+c Form 24 still limits relief to qualifying adults in 2007.
+      if(law.le.2007.and..not.mustfile.and.d(105).eq.0d0) then
          nolder=count(d(205:204+int(d(7))).ge.62d0)
-         gcred=15d0*max(nolder,int(d(9)),int(d(10)))
+         gcred=merge(20d0,15d0,law.ge.2001)
+     &        *max(nolder,int(d(9)),int(d(10)))
      &        +d(9)*merge(5d0,15d0,law.eq.1977)
       endif                                                                     
 

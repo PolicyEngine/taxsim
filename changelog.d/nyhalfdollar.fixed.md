@@ -1,0 +1,1 @@
+New York from 2012 with option 88 (or option 30, which turns it on): the income limits of $1 million and $10 million, above which only part of the gifts to charity is deductible, now use whole-dollar income, as the forms do. Income of $1,000,000.25 is $1,000,000 on the return, so it isn't over the limit. Counting the cents could make the deduction and the tax too low or too high.

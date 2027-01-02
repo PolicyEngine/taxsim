@@ -1048,18 +1048,20 @@ c A separate cap on federal deductions can apply without Pease.
          endif
       endif
       tablemode=in(law,1987,2021).and.int(extnd(88)).eq.1
+c IT-201 line 33, in whole dollars from 2012 with option 88.
+      agi33=agi
       childless21=.false.
       if(law.eq.2021.and.sep.eq.1) childless21=d(225).eq.0d0
       filed215=childless21.and.extnd(88).eq.1d0
       if(tablemode.and.law.ge.2012) then
          call ny215(d,c,extnd,eitc,agi215,law,tabagi,filed215)
+         agi33=tabagi-anint(pensub)
       endif
       if(tablemode.and.law.eq.2021) then
 c IT-196 uses the same income lines as IT-201.
-         call nyitem(d,c,law,tabagi-anint(pensub),agi215,0d0,
-     &               xitded)
+         call nyitem(d,c,law,agi33,agi215,0d0,agi33,xitded)
       elseif(law.ge.1988) then
-         call nyitem(d,c,law,agi,agieic,0d0,xitded)
+         call nyitem(d,c,law,agi,agieic,0d0,agi33,xitded)
       endif
       deduc=max(stded,xitded)
 c Federal itemizers can use either method (1985 IT-201, line 45).

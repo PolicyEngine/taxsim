@@ -179,7 +179,7 @@ c Line 5 excludes the property taxes in uncapped federal SALT.
       return
       end
 
-      subroutine nyitem(d,c,law,agi,fedagi,pcred,xitded)
+      subroutine nyitem(d,c,law,agi,fedagi,pcred,agi33,xitded)
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -228,6 +228,10 @@ c Keep the original AGI for the pre-2018 continuous calculation.
       if(law.eq.1988) rate=.10d0
       adj=rate*(nyratio(first,5d4,agiscale)
      &         +nyratio(second,5d4,agiscale))
+c The limits of $1 and $10 million for gifts meet IT-201 line 33,
+c which is in whole dollars from 2012 (agi33, option 88 only).
+c Before 2012 a return could keep its cents.
+      if(exact.and.law.ge.2012) nyagi=agi33
 
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
@@ -908,9 +912,15 @@ c IT-196 lines 46-47, worksheets 3-6, single filer.
          endif
          xitded=max(0d0,xitded)
       elseif(d(105).gt.0) then
-         call nyitem(d,c,law,c(2)-penex-d(22),c(2),pcred,xitded)
+         call nyitem(d,c,law,c(2)-penex-d(22),c(2),pcred,agi,xitded)
       else
-         call nyitem(d,c,law,agi,c(2),pcred,xitded)
+c IT-201 lines 19, 25, 27, 29 and 33 in whole dollars.
+         ragi=agi
+         if(int(extnd(88)).eq.1) then
+            rc2=vtline1(d,c,ss)
+            ragi=rc2-rone(ss)-rone(pensub)-rone(refund)
+         endif
+         call nyitem(d,c,law,agi,c(2),pcred,ragi,xitded)
       endif
 
 c College Tuition Deduction not implemented
@@ -944,9 +954,7 @@ c IT-201-I and IT-196-I require whole-dollar amounts on each income,
 c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
-c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
-         rc2=vtline1(d,c,ss)
-         ragi=rc2-rone(ss)-rone(pensub)-rone(refund)
+c IT-201 line 33 also feeds IT-216.
          rcare=ragi
          rc2x=max(0d0,rc2)
          call nysalt(d,c,rbase,rtax)

@@ -7,6 +7,7 @@
       double precision modagi                                                   
       common/data51/d51
       common/mrhc/mrh
+      common/psubr/dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -165,7 +166,7 @@ c p. 3, and Schedule 3, line 5).
         aglim=40000d0
         if(law.ge.2021) aglim=40000d0/sep
         if(law.ge.1999) exemp = exemp+                                          
-     &      xif(c(2).lt.aglim,500.0d0)*d(9)
+     &      xif(agi65in(d,c,law).lt.aglim,500.0d0)*d(9)
       endif               
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
@@ -191,16 +192,20 @@ c IT-40P uses property tax paid or the rent equivalent.
      &               d(159),d)*ptax,0.0d0,500.0d0)                        
 c Elderly credits for all years                                                 
       ecred=0.                                                                  
-      if(d(9).gt.0.and.c(2).lt.10000) then                              
+c IT-40 line 1 under $10,000, in whole cents. With option 88 the
+c bands of the table go by the form's whole dollars, too.
+      eldinc=agi65in(d,c,law)
+      if(d(9).gt.0.and.eldinc.lt.10000) then                              
+         if(int(extnd(88)).le.0) eldinc=c(2)
         if(law.le.1980)ecred=xif(d(159).lt.15000.,25.0d0)                    
         if(law.le.1979)ecred=ecred+2./15.*c(54)                            
         if(law.eq.1980)ecred=ecred+19./150.*c(54)                          
         if(law.ge.1981.and.law.le.1984) then                                    
-          ecred=tablki(eld1,4,c(2),d)                                   
+          ecred=tablki(eld1,4,eldinc,d)                                   
           if(d(9).gt.1..and.mst.eq.2) ecred=ecred+25.                        
         endif                                                                   
         if(law.ge.1985) then                                                    
-          ecred=tablki(eld2,4,c(2),d)
+          ecred=tablki(eld2,4,eldinc,d)
           if(d(9).gt.1.and.mst.eq.2)ecred=ecred + 40.                        
         endif                                                                   
       endif                                                                     
@@ -305,6 +310,7 @@ c https://www.in.gov/dor/files/ib110.pdf#page=2
       double precision modagi                                                   
       common/data51/d51
       common/mrhc/mrh
+      common/psubr/dummy(13),extnd(0:100)
       common/calc/hy,rent,agi,exemp,stded,xitded,taxinc,pcred,chcr,
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
@@ -352,7 +358,7 @@ c Exemptions
       countin=c(68)+d(105)
       exemp=(countin+d(9)+d(10))*1000d0
 c Schedule 3, line 5: AGI under $40,000, or $20,000 if separate.
-      exemp = exemp+xif(c(2).lt.40000d0/sep,500.0d0)*d(9)
+      exemp = exemp+xif(agi65in(d,c,law).lt.40000d0/sep,500d0)*d(9)
 
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
@@ -374,8 +380,12 @@ c Credits
 
 c Elderly credits for all years                                                 
       ecred=0.                                                                  
-      if(d(9).gt.0.and.c(2).lt.10000) then                              
-         ecred=tablki(eld2,4,c(2),d)
+c IT-40 line 1 under $10,000, in whole cents. With option 88 the
+c bands of the table go by the form's whole dollars, too.
+      eldinc=agi65in(d,c,law)
+      if(d(9).gt.0.and.eldinc.lt.10000) then                              
+         if(int(extnd(88)).le.0) eldinc=c(2)
+         ecred=tablki(eld2,4,eldinc,d)
          if(d(9).gt.1.and.mst.eq.2)ecred=ecred + 40.                        
       endif                                                                   
 
@@ -389,6 +399,19 @@ c The automatic taxpayer refunds ended in 2022 (see intax77).
       rebate=0d0
       return                                                                    
       end                                                                       
+      double precision function agi65in(d,c,law)
+c Federal AGI for the limits of the extra exemption and the credit
+c at 65, in whole cents. With option 88 it is IT-40 line 1 in whole
+c dollars, which the booklets from 2021 on ask for ("Rounding
+c Required").
+      implicit double precision (A-H,O-Z)
+      dimension d(255),c(255)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      agi65in=wcent(cleanfagi(d,c),d)
+      if(law.ge.2021.and.int(extnd(88)).gt.0)
+     &   agi65in=wdollar(cleanfagi(d,c),d)
+      end
       subroutine eicagin(d,c,law,earny,modagi)
 c Publication EIC, Worksheet 3: modified AGI for Indiana's credit,
 c 2011-22. Capital losses count in full (line 3) and business losses

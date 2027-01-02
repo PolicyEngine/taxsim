@@ -1,0 +1,1 @@
+Indiana, 65 or older: the income limits of the extra $500 exemption ($40,000, and from 2021 $20,000 on a separate return) and of the credit for the elderly ($10,000) are now compared with income in whole cents, or with option 88 from 2021 in whole dollars as on the IT-40. Income a fraction of a cent under a limit no longer counts as under it.

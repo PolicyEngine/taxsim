@@ -503,6 +503,11 @@ c IRS CTC is fully refundable in 2021
       chtax=c(81)
       fctc=c(81)+c(93)
       if(law.le.2007) then
+c Form 511 still prorates care after the second table ended.
+         if(law.ge.2006) then
+            perc2=0d0
+            if(c(2).gt.0d0) perc2=max(0d0,min(1d0,agi/c(2)))
+         endif
          chcare=min(c(53),max(0.0d0,c(52)-d(34)))
          if(int(extnd(88)).gt.0) chcare=wdollar(chcare,d)
          chcr=.2*perc2*chcare

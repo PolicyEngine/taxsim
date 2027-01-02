@@ -1,7 +1,8 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,intrec,otherprop,scorp,opt1,opt1v,idtl
 # Working family and child credits (v39). IRC 32(i) counts passive income
 # only, and scorp is active, as in the federal credit (v25).
-# 2,118.80 (4% of 9,220 + 1,750) - 12% of 31,601 - 31,090 = 2,057.48.
+# 2,118.80 (4% of 9,220 + 1,750) less 12% of 511 (31,601 - 31,090)
+# = 2,057.48.
 1,2024,24,1,35,0,1,8,0,0,0,0,20000,0,0,11601,0,0,2
 # The same amount in otherprop is above the limit of 11,600: no credit.
 2,2024,24,1,35,0,1,8,0,0,0,0,20000,0,11601,0,0,0,2
@@ -12,9 +13,12 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,intrec,
 4,2024,24,1,35,0,1,8,0,0,0,0,20000,11600,0,5000,88,1,2
 # Five children: 4% of 8,750 + 5 x 1,750 = 9,100. AGI is under 35,000.
 5,2023,24,2,35,35,5,4,6,8,10,12,20000,0,0,12000,0,0,2
-# 9.35% of 12,650 = 1,182.78, less 6% of 31,000 - 24,110 = 769.38.
+# 9.35% of 12,650 = 1,182.78, less 6% of 6,890 (31,000 - 24,110)
+# = 769.38.
 6,2022,24,1,35,0,1,8,0,0,0,0,20000,0,0,11000,0,0,2
-# At most 1,147, less 6% of 30,001 - 23,380 = 749.74.
+# At most 1,147, less 6% of 6,621 (30,001 - 23,380) = 749.74. The
+# limit is the federal 10,000, which Minnesota adopted for 2021 later
+# (Laws 2023 c 1); the form of that year prints 3,650.
 7,2021,24,1,35,0,1,8,0,0,0,0,20000,0,0,10001,0,0,2
 # 9.35% of 10,000. AGI of 15,000 is below the phase-out.
 8,2015,24,1,35,0,1,8,0,0,0,0,10000,0,0,5000,0,0,2

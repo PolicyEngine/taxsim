@@ -285,6 +285,13 @@ worksheet puts S corporation income on line 2 if the filer or spouse takes a
 material part in the business. The input cannot distinguish state tax refunds from alimony or deductible IRA
 contributions from excluded net operating losses.
 
+TAXSIM takes `scorp`, a profit or a loss, as income of an owner who works in the
+business when it tests the limit on investment income of the federal earned
+income credit and of Minnesota's working family and child credits: `scorp`
+doesn't count there. Put passive S corporation income in `otherprop` if that
+limit matters. The net investment income tax takes `scorp` as passive unless
+option 31 is 1.
+
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each

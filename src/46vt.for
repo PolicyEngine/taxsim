@@ -1059,7 +1059,11 @@ c c(222) is taxable income before QBI and the senior deduction.
 c At $15,625 even a full 20% deduction leaves $12,500, enough
 c for the $5,000 cap. This covers every Form 8995-A phaseout.
       taxed=before
-      if(before.lt.15625d0) then
+      if(c(226).gt.0d0) then
+c Form 461 held back losses: keep the federal deduction, which
+c spreads them over the businesses.
+         taxed=max(0d0,before-wdollar(c(181),d))
+      else if(before.lt.15625d0) then
 c Form 8995 lines 1-5 and 11-15. The EIC lines give the same wages,
 c businesses and Schedule SE deduction in whole dollars.
          iyr=int(d(101))

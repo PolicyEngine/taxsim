@@ -1,0 +1,1 @@
+Kansas, 2025: a family with a dependent born in the year (an age between 0 and 1, such as 0.5) deducts another $2,320, as K.S.A. 79-32,121 and Form K-40 allow from that year, which can lower its Kansas tax.

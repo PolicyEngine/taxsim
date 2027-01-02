@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,proptax,idtl,opt1,opt1v
+# Kansas, from 2025: $2,320 more for a dependent born in the year, beside that dependent's own $2,320 (K.S.A. 79-32,121(a)(4)(A); K-40 2025, "Additional Exemptions"). An age between 0 and 1 is a birth in the year.
+# Row 1: 80000 - 8240 - 18320 - 2320 - 2320 = 48800. 2392 + 5.58% of 2800 = 2548.24. Row 2: none in 2024, 2392 + 5.58% of 5120 = 2677.70. Row 3: a child of 1, as row 2.
+1,2025,17,2,32,30,1,0.5,0,0,45000,35000,0,2,0,0
+2,2024,17,2,32,30,1,0.5,0,0,45000,35000,0,2,0,0
+3,2025,17,2,32,30,1,1,0,0,45000,35000,0,2,0,0
+# Row 4: a second dependent without an age isn't a birth. 80000 - 8240 - 18320 - 3 x 2320 = 46480. 2392 + 5.58% of 480 = 2418.78. Row 5: twins and a child of 6, five times 2320. 95000 - 8240 - 18320 - 11600 = 56840. 2392 + 5.58% of 10840 = 2996.87.
+4,2025,17,2,32,30,2,0.5,0,0,45000,35000,0,2,0,0
+5,2025,17,2,32,30,3,0.1,0.99,6,60000,35000,0,2,0,0
+# Row 6: head of household, 60000 - 6180 - 9160 - 2320 - 2 x 2320 = 37700. 1196 + 5.58% of 14700 = 2016.26. Row 7: claimed by someone else, so no dependent and nothing for the birth. 30000 - 3605 - 9160 = 17235 at 5.2% is 896.22. Row 8: separate return, 60000 - 4120 - 9160 - 2 x 2320 = 42080. 1196 + 5.58% of 19080 = 2260.66.
+6,2025,17,1,32,0,1,0.5,0,0,60000,0,0,2,0,0
+7,2025,17,8,20,0,1,0.5,0,0,30000,0,0,2,0,0
+8,2025,17,6,32,0,1,0.5,0,0,60000,0,0,2,0,0
+# Row 9: row 1 with option 88. Row 10: no taxable income. The birth changes neither the property tax refund, for which the child of 5 qualifies, nor the earned income credit.
+9,2025,17,2,32,30,1,0.5,0,0,45000,35000,0,2,88,1
+10,2025,17,1,32,0,2,5,0.5,0,20000,0,1500,2,0,0

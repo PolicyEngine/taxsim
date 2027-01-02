@@ -585,6 +585,8 @@ c numerator with the half point in dollars, then round ties up.
       implicit double precision(a-h,o-z)
       double precision nygift
 
+      common/mtrstep/fdiff,mtr
+      double precision, save :: baserebate
       common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1089,6 +1091,11 @@ c x(4) retains surviving spouse status after conversion to HOH.
          endif
       endif
       rebate=rebatef(rebate,law,2023,2025)
+c A change in 2025 income cannot change the 2023 return.
+      if(law.eq.2025.and.int(extnd(27)).eq.0) then
+         if(fdiff.eq.0d0) baserebate=rebate
+         rebate=baserebate
+      endif
 c Book with IT-213 only on request. priorrebate handles 2024.
       if(law.eq.2023.and.int(extnd(27)).eq.1.and.
      &   d(105).eq.0d0) then
@@ -1262,11 +1269,10 @@ c The four-place share increases by .0001 per five dollars.
 
 c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
 c and charge 10.9% even in a lower taxable income bracket.
-      if(agi.gt.25d6) then
-c Keep the existing flat bracket tax if only the marker is over.
-         agx=anint(100d0*rndup(agi))/100d0
-         statax=flattax
-         if(agx.gt.25d6) statax=taxinc*.109d0
+c Compare whole cents without TAXSIM's $.001 dividend.
+      agx=anint(100d0*rndup(agi-agimill(2022)))/100d0
+      if(agx.gt.25d6) then
+         statax=taxinc*.109d0
          return
       endif
 

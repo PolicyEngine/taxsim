@@ -1,1 +1,1 @@
-New York 2022–25 without option 88 now charges 10.9% on all taxable income when AGI exceeds $25 million. Deductions could leave these filers paying too little. Filers exactly at a taxable income limit now use the lower worksheet, correcting overcharges.
+New York 2022–25 without option 88 now charges 10.9% on all taxable income when New York AGI exceeds $25 million. Deductions could leave these filers paying up to $150,000 too little. Filers exactly at a taxable income limit now use the lower worksheet, correcting overcharges.

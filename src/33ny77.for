@@ -1979,11 +1979,10 @@ c With dependents, d(2) can be head of household on a separate return.
 c        IT-213 lines 6-8: federal CTC plus additional CTC.
          flin8 = c(81)+c(93)
          call phasebase(d,law,fbase,ftol,phss)
-         if(int(extnd(88)).eq.1) fbase=wcent(fbase,d)
+         if(int(extnd(88)).eq.1) fbase=stepincome(d,fbase,phss)
          alin2 = anint(c(2))
 c        Cap the combined credit at the separate-return limit.
-c        Match law87's phaseout, including option 88 rounding.
-c        The limit is tested in whole cents.
+c        Option 88 uses the same whole-dollar lines as law87.
          if(d(3).eq.2) then
             steps = max(0d0,ceil((c(2)-cphase-.01d0)/1000d0))
             if(int(extnd(88)).eq.1)

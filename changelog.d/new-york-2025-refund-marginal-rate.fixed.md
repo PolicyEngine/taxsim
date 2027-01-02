@@ -1,0 +1,1 @@
+New York filers near an inflation refund limit could see a marginal rate as high as 999% when an extra cent of 2025 income reduced the estimated refund. TAXSIM now holds the refund fixed because it depends on 2023 income. Annual tax stays the same.

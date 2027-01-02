@@ -706,8 +706,8 @@ c Until 2022 it needs federal AGI "less than $30,000.00 (or
 c $40,000.00 for married, filing jointly)". The 2021 IN-112
 c worksheet uses federal AGI, in whole dollars with option 88.
       carelim=30000d0
-c 2021 IN-112, p. 31 groups qualifying widows with joint filers.
-      if(mst.eq.2.or.(law.eq.2021.and.mst.eq.5)) carelim=40000d0
+c IN-112 for 2018-21 groups qualifying widows with joint filers.
+      if(mst.eq.2.or.(in(law,2018,2021).and.mst.eq.5)) carelim=40000d0
       careagi=wcent(cleanfagi(d,c),d)
       if(form21) careagi=vtone
       if(law.ge.2003.and.careagi.lt.carelim) then

@@ -1,0 +1,1 @@
+New York itemizers in 2022–25 using option 88 or 30 now round allowable cash and property gifts separately. Rounding the total when a federal limit applied could make state tax too high or too low by up to $60,350 at a worksheet boundary.

@@ -1,0 +1,1 @@
+Vermont now refunds 50% of the federal child care credit for qualifying surviving spouses with federal AGI from $30,000 to under $40,000 in 2018–20. The former 24% nonrefundable credit left them paying too much tax.

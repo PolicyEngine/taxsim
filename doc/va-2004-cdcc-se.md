@@ -104,7 +104,8 @@ the deductible amounts are in `c(251:252)` and their sum in `c(214)`.
 Nonjoint returns use the federal deduction directly.
 
 * Cases 43–46 test $200 profit and the $400 net threshold. At $433.13
-  profit the unrounded net is $399.995555. At $433.14 SE tax applies.
+  and $433.14 profit the net is $400.00 in dollars and cents, so SE tax
+  applies.
   Cases 47–49 reduce wages by a loss, including a loss exceeding wages.
 * In case 50 the spouse's wage is above the Social Security base.
 

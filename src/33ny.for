@@ -874,14 +874,7 @@ c Line 40 worksheet.
          else
             rdint=whole(dint,abs(dint))
          endif
-         if(exact) then
-            rchar=giftlines(fagix)
-         else
-            gifts=nygift(c(23),fagix,law)
-            rchar=gifts
-            if(abs(gifts-(d(58)+d(59)+d(60))).lt.0.005d0)
-     &         rchar=d(58)+(d(59)+d(60))
-         endif
+         rchar=giftlines(fagix)
          rmisc=max(0d0,rounded(d(63))-rounded(.02d0*fagix))
          rmed=max(0d0,rounded(d(47)+d(48)+d(49))
      &                -rounded(.1d0*fagix))

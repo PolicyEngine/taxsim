@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,intrec,nonprop,gssi,proptax,idtl,opt1,opt1v
-# K-40H and K-40PT line 4: "If you file a Kansas income tax return" enter Kansas AGI, here after the adjustment in nonprop. None of rows 1-8 needs a return.
+# K-40H and K-40PT line 4: "If you file a Kansas income tax return" enter Kansas AGI, here after the adjustment in nonprop. Rows 3-8 need no return. Rows 1-2 need none with the exemption that Kansas gives for a newborn from 2025.
 # Row 1 files for the earned income credit, 17% of 1029 = 174.93. 3000 + 22500 - 3000 = 22500, and 1029 makes 23529, within 25380 for K-40PT: 75% of 2000 = 1500.
 1,2025,17,1,68,0,1,0.5,0,3000,22500,0,-3000,0,2000,2,88,1
 # Row 2 has no such credit (too much interest) but may file. 10000 + 13500 - 800 = 22700, 17 started thousands over 6000: 25% of 700 = 175. Wages and interest alone are 23500: 20%, 140.

@@ -1,1 +1,1 @@
-New York from 2012 with option 88: rounding total income instead of each return line could give renters and homeowners too much or too little IT-214 credit near an income cutoff.
+New York from 2012 with option 88: the property tax credit (Form IT-214) now takes the return's income from its whole-dollar lines. A renter or homeowner near an income step could get too much or too little. In 2018, 2019 and 2021 the income now also counts a business loss over the limit as New York does, which can change the credit by up to $375.

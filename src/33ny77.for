@@ -366,6 +366,25 @@ c Line 6 tests line 5 tax, including the cents rounding.
       ny215se=ny215se/100d0
       end
 
+c New York 2020, IT-558 A-006: the excess of Form 461 (2018) from its
+c whole-dollar lines. It can exceed the limit when the cents don't.
+c business returns each Schedule C in whole dollars.
+      double precision function ny461(d,business)
+      implicit none
+      double precision d(255),business(6),extnd,rndup,schede,limit
+      double precision dummy
+      integer k
+      common /psubr/ dummy(13),extnd(0:100)
+      call cprofits(d,business)
+      business=[(anint(rndup(business(k))),k=1,6)]
+      schede=sum(d(74:79))+d(213)+max(0d0,d(73))
+      if(extnd(86).gt.0d0) schede=d(142)
+      limit=-259000d0
+      if(int(d(2)).eq.2) limit=2d0*limit
+      ny461=max(0d0,limit-(sum(business)+anint(rndup(schede))
+     &     +anint(rndup(d(11)))+anint(rndup(d(82)))))
+      end
+
       subroutine ny215(d,c,extnd,credit,fagi,law,tabagi,claim)
 c IT-215-I (2021) pp. 2-3 and IT-201-I pp. 3, 14. Form each
 c income line before rounding it to a whole dollar.
@@ -376,8 +395,8 @@ c income line before rounding it to a whole dollar.
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
-      double precision tabagi
-      logical claim
+      double precision tabagi,business(6),extra,ny461
+      logical claim,over
       integer mtr,k,iyr,law
       common/xcom/x
       common/mtrstep/fdiff,mtr
@@ -403,6 +422,13 @@ c Take dividends before TAXSIM's synthetic .001 increment.
       line(4)=d(22)
       line(5)=d(21)+d(23)
       line(6)=ny215sum([profit,step(17)],7)
+c IT-558 A-006 uses whole dollars, each business by itself.
+      over=.false.
+      if(law.eq.2020) then
+         extra=ny461(d,business)
+         over=extra.gt.0d0.or.c(226).gt.0d0
+         if(over) line(6)=sum(business)
+      endif
 c Keep the allowed Schedule D loss, Schedule E (including rental
 c limits and option 86), UI and NY's recomputed Form 461 amount.
       line(7)=c(6)
@@ -413,6 +439,7 @@ c limits and option 86), UI and NY's recomputed Form 461 amount.
       if(law.eq.2020) line(14)=d(82)
       other=d(24)+d(224)
       line(16)=other+c(226)
+      if(over) line(16)=other+extra
       line(18)=(c(17)-fedded)+seded
       scale=abs(line)
       scale(5)=abs(d(21))+abs(d(23))
@@ -556,7 +583,9 @@ c     bracket rates
      & strate5(2021:2021),strate6(2021:2021)
       logical in,childless21,oldt,olds
       logical filed215
-      double precision modagi,agi215,ny215round,ny215sum
+      double precision modagi,agi215,ny215round,ny215sum,ny461
+      double precision business(6)
+      logical over
 
 c Empire State Child Credit (worksheet A)
       dimension ctca24(7)
@@ -1812,7 +1841,10 @@ c Federal EIC earnings, IRC 32(c)(2), exclude nonprop.
 c In 2021 use only IT-215 line 2 below. The federal test would
 c count active S corporation income.
           nkids=int(d(225))
-          if(tablemode.and.law.eq.2020.and.c(226).eq.0d0
+          over=c(226).gt.0d0
+          if(tablemode.and.law.eq.2020.and..not.over)
+     &       over=ny461(d,business).gt.0d0
+          if(tablemode.and.law.eq.2020.and..not.over
      &       .and.fedagi.eq.c(2)) then
 c IT-215 copies the federal credit when line 19a is unchanged.
             eitc=c(59)
@@ -1827,7 +1859,7 @@ c IT-201 line 19a includes UI, gift and Form 461 adjustments.
             if(law.eq.2020) then
                adj=adj+anint(rndup(d(82)))-anint(rndup(c(78)))
      &            +anint(rndup(c(235)))
-               if(c(226).gt.0d0) adj=agi215
+               if(over) adj=agi215
             endif
             eicdata=c
 c eiccalc removes the dividend marker from its AGI input, and what

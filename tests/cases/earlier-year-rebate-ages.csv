@@ -1,0 +1,39 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,idtl
+# These payments rest on an earlier return, so its ages count.
+# Maryland 2021 pays who got the 2019 credit: 300, or 500 for
+# couples and heads. At 63 in 2019 the filer's federal credit was
+# 462 by the table: 529.38 - .0765 * 875 at the middle of its band.
+1,2021,21,1,65,0,0,0,9500,0,2
+# The child was 18 in 2019. The credit was 2568 by the table.
+2,2021,21,1,45,0,1,20,25000,0,2
+# Born in 2020, so no child in 2019, and 25000 is too much for a
+# filer without one. Nothing.
+3,2021,21,1,30,0,1,1,25000,0,2
+# New Mexico 2021 pays 600 to who got the 2020 credit. The filer
+# was 64 then.
+4,2021,32,1,65,0,0,0,9500,0,2
+# 24 in 2020, and the credit without a child started at 25.
+5,2021,32,1,25,0,0,0,9500,0,2
+# The child was 18 in 2020.
+6,2021,32,1,45,0,1,19,25000,0,2
+# New Jersey 2021 pays back the 2020 tax, up to 500. At 61 pensions
+# were taxed: 27000 - 2500 = 24500, tax 1.75% less 70 = 358.75.
+7,2021,31,1,62,0,1,15,12000,15000,2
+# Born in 2021, so no child in 2020. Nothing.
+8,2021,31,1,30,0,1,0.5,60000,0,2
+# New Mexico 2022 pays a single filer of 2021 three times 250,
+# not three times 500. The child was born in 2022.
+9,2022,32,1,30,0,1,0.5,60000,0,2
+# New Mexico 2023: 500 for a filer who was single in 2021.
+10,2023,32,1,30,0,1,1,60000,0,2
+# California 2021 pays 600 and 500 more with a dependent on the 2020
+# return. This child was born in 2021: 600.
+11,2021,5,1,30,0,1,0.5,40000,0,2
+# California 2022, by the 2020 return: 350 a person up to 75000 for a
+# single filer, and as much again with a dependent. Born in 2022: 350.
+12,2022,5,1,30,0,1,0.5,40000,0,2
+# Born in 2021. Single in 2020, and above 75000, so 250. A head of
+# household with a dependent had 2 * 350 up to 150000.
+13,2022,5,1,30,0,1,1,100000,0,2
+# Born in 2020, so a dependent of that year: 2 * 350.
+14,2022,5,1,30,0,1,2,40000,0,2

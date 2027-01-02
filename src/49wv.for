@@ -193,7 +193,11 @@ c 1980 HB 1384 broadened the deduction to other income).
             subtr=sended
          else
             if(law.ge.2020) then
-               call wvbenalloc(d,c,agi,ss,65,
+               call wvbenalloc(d,c,agi,ss,62,
+     &            agit,agis,ssbent,ssbens)
+            elseif(law.ge.1987) then
+c Taxable benefits stay in state AGI. Only their owner matters.
+               call wvbenalloc(d,c,agi,c(79),62,
      &            agit,agis,ssbent,ssbens)
             else
                call splitagi(agi,0d0,0d0,d,c,agit,agis)
@@ -640,9 +644,10 @@ c IT-140 uses whole dollars. Allow for roundoff at half a dollar.
 
 c Split AGI using the same benefit allocation as Schedule M.
 c splitagi includes c(79) with pensions at age 55. Replace only
-c that component with TAXSIM's WV allocation (to the senior
-c through 2021, equally from 2022). Otherwise a spouse can
-c subtract benefits that were assigned to the other spouse.
+c that component: the only spouse of 62 or older has the benefits,
+c otherwise each has half. The input doesn't say whose they are.
+c Otherwise a spouse can subtract benefits that were assigned to
+c the other spouse.
       subroutine wvbenalloc(d,c,agi,ss,iage,agit,agis,sst,sss)
       implicit double precision (a-h,o-z)
       dimension d(255),c(255)
@@ -773,7 +778,7 @@ c Schedule M tests federal AGI before subtracting state refunds.
       ssagit=0
       ssagis=0
       if(d(205).ge.65.or.d(206).ge.65.or.d(9).gt.0) then
-         call wvbenalloc(d,c,agi,ss,0,
+         call wvbenalloc(d,c,agi,ss,62,
      &      agit,agis,ssbent,ssbens)
          ssagit=ssfrac*ssbent
          ssagis=ssfrac*ssbens

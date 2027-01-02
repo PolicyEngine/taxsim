@@ -314,7 +314,7 @@ c Itemized deductions
 
 c Taxable Income with no property tax deduction
 
-      abld=busloss(law,d17,scorp)
+      abld=busloss(law,d17,scorp,proper)
       taxic=agi-exemp-edical-abld
       taxic=max(taxic,0d0)
 c Keep the continuous tax and rate calculation. For the form,
@@ -528,7 +528,7 @@ c Only elderly, blind or disabled nonfilers can claim the credit.
 c Whole dollars: round each category, then the share of the loss.
       abldw=0d0
       if(whole.and.abld.gt.0d0) abldw=wdollar(busloss(law,
-     &   wdollar(d17,d),wdollar(scorp,d)),d)
+     &   wdollar(d17,d),wdollar(scorp,d),wdollar(proper,d)),d)
       if(law.ge.1996.and.ptax.gt.0d0.and.
      &   (.not.notax.or.senior)) then
          pded=min(dedmin(law)/sep,procen(law)*ptax)

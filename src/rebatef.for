@@ -315,9 +315,9 @@ c rebatef selects payment year, eligibility year, or neither.
       endif
       if(r21+r22+r23.eq.0d0) return
 
-c Count children under the qualifying year's rules before
-c replacing the year on the return.
-      call stateeicdata(d,iy,q)
+c Ages and dependents belong to the qualifying year.
+      oldx=x
+      call earlierages(d,iy,q)
       q(101)=iy
       q(103)=iy
       q(50)=0d0
@@ -345,11 +345,11 @@ c d(3) preserves separate status even with dependents.
          eicy=max(earned,fagi)
 c IRS Pub. 596 (2019 and 2020), eligibility checklist, p. 30.
 c Match eiccount's inclusive investment income test in cents.
-         if(separate.or.anint(100d0*f(179)).gt.100d0*dy(iy)) return
-         if(q(202).lt.0d0.or.q(197).lt.0d0) return
+         if(separate.or.anint(100d0*f(179)).gt.100d0*dy(iy)) go to 90
+         if(q(202).lt.0d0.or.q(197).lt.0d0) go to 90
          nkids=min(3,int(q(225)))
          eiclim=amax(iy,nkids,int(q(7)))
-         if(earned.lt.1d0.or.eicy.ge.eiclim) return
+         if(earned.lt.1d0.or.eicy.ge.eiclim) go to 90
 c Pub. 596 rule 11. A Jan. 1 birthday qualifies at both ends.
 c Maryland waives the minimum age only (2018 Ch. 611).
          if(mst.ne.2) q(206)=0d0
@@ -357,7 +357,7 @@ c Maryland waives the minimum age only (2018 Ch. 611).
             agemin=25d0-1d0/365d0-1d-5
             if(id.eq.21) agemin=1d0
             if(.not.any(q(205:206).ge.agemin.and.
-     &                  q(205:206).lt.65d0)) return
+     &                  q(205:206).lt.65d0)) go to 90
          endif
 
          call eictable(iy,nkids,int(q(7)),earned,fagi,fedeic,eicpo)
@@ -400,14 +400,14 @@ c Middle Class Tax Refund (FTB Bulletin 22.13), from October 2022.
       case(21)
 c Maryland RELIEF Act (2021 Ch. 39 sec. 6), 2019 state EIC.
 c Form 502 Worksheet 18A, line 2.
-         if(dollars(.50d0*fedeic).lt.1d0) return
+         if(dollars(.50d0*fedeic).lt.1d0) go to 90
          paid=300d0*r21
          if(wide) paid=500d0*r21
 
       case(31)
 c NJ 54A:9-30. Use the qualifying-child count as a proxy for
 c section 152(c). NJ-1040 line 50 precedes refundable credits.
-         if(q(225).le.0d0) return
+         if(q(225).le.0d0) go to 90
          call njreplay77(q,f,xtax,iy,0d0)
          gross=s(3)
          rlim=75000d0
@@ -420,7 +420,7 @@ c section 152(c). NJ-1040 line 50 precedes refundable credits.
          if(iy.eq.2020) then
 c NM 2021 SB 1 sec. 2 requires the 2020 working families credit.
 c PIT-1 uses whole dollars for both line 25 and AGI.
-            if(dollars(.17d0*fedeic).lt.1d0) return
+            if(dollars(.17d0*fedeic).lt.1d0) go to 90
             rlim=31200d0
             if(wide) rlim=39000d0
             if(fagi.le.rlim) paid=600d0*r21
@@ -437,6 +437,7 @@ c 2021 PIT-1 AGI is below the limit. HB 547 is uncapped in 2023.
             if(fagi.lt.rlim) paid=paid+r22*unit
          endif
       end select
+   90 x=oldx
       return
 
       contains
@@ -446,4 +447,52 @@ c cannot push a half dollar below the rounding threshold.
       double precision, intent(in) :: x
       dollars=dnint(dnint(100d0*x)/100d0)
       end function dollars
+      end
+
+c The household at the end of an earlier year iy, for a payment that
+c rests on that year's return: years off all ages, and no dependents
+c born later. q is the return for iy, and /xcom/ gets the same ages
+c for numlt, so the caller puts x back. With counts alone the
+c dependents stay. d(101) is the input year.
+      subroutine earlierages(d,iy,q)
+      implicit none
+      integer iy,i,numlt
+      double precision d(255),q(255),x(55),ages(10),back
+      logical isexe,agevars,depvars,ispuf
+      common/xcom/x
+      common/comexe/isexe,agevars,depvars,ispuf
+      q=d
+      back=int(d(101))-iy
+      if(back.le.0d0) return
+      where(d(205:206).gt.0d0)
+     &   q(205:206)=max(.5d0,d(205:206)-back)
+      where(x(5:6).gt.0d0) x(5:6)=max(.5d0,x(5:6)-back)
+      q(9)=count(q(205:206).ge.65d0)
+      if(.not.agevars) return
+      ages=0d0
+      do i=1,10
+c Zero is a dependent of unknown age, who stays.
+         if(d(242+i).le.0d0) cycle
+         if(d(242+i).lt.back) then
+            q(8)=max(0d0,q(8)-1d0)
+         else
+            ages(i)=max(.5d0,d(242+i)-back)
+         endif
+      enddo
+c The driver made an unmarried filer with dependents a head of
+c household. Without them the filer was single. A surviving spouse
+c (5 in the input) keeps the joint amounts.
+      if(q(8).le.0d0.and.d(8).gt.0d0.and.q(2).eq.4d0)
+     &   q(2)=merge(5d0,1d0,x(4).eq.5d0)
+c As in taxsim.for: every age in d, those of the federal credits in
+c /xcom/. In 2021 the child credit also counted children of 17.
+      q(243:252)=ages
+      call youngerchildren(iy,ages)
+      x(43:52)=ages
+      q(203)=numlt(19,q)
+      q(207)=numlt(13,q)
+      q(208)=numlt(merge(18,17,iy.eq.2021),q)
+      q(209)=count(ages.ge.19d0)
+      q(210)=numlt(6,q)
+      q(225)=q(203)
       end

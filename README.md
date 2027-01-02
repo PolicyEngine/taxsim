@@ -310,6 +310,12 @@ gives only one of the two ages, the pension is that spouse's. If one spouse
 in fact has the whole pension, an even split can give the state return two
 exclusions where the law allows one.
 
+West Virginia's deduction of up to $8,000 for a person of 65 or older counts
+only that person's income. From 1987, TAXSIM assumes there that a couple's
+Social Security belongs to the only spouse of 62 or older, and to each by half
+otherwise. If it is the other spouse's, the deduction can be up to $8,000 too
+large or too small.
+
 For the [federal dependent standard deduction](doc/child-eitc-dep-229-189.md)
 from 1987, TAXSIM treats positive `nonprop` as taxable nonwage fellowship
 income. Negative values are adjustments to AGI and leave earnings intact.
@@ -435,6 +441,11 @@ can also contain passive rents or partnership income that does not qualify.
 For itemizers, the allowed interest also reduces net investment income
 on Form 8960 from 2013.
 
+From 2012, New Jersey's deduction for business losses (Schedule NJ-BUS-2) reads
+a loss in `otherprop` as a rental loss, so enter a capital loss on a sale in
+`ltcg` or `stcg`. A loss from a trust or an ordinary loss on a sale gets a
+deduction there that New Jersey doesn't give.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.
@@ -442,6 +453,11 @@ TAXSIM has no input for spouses living apart, so a separate return with
 dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
+For New Mexico's capital gains deduction from 2003, TAXSIM assumes that a
+separate filer's spouse has the same gain, because each spouse reports half
+of community property income there. If the gain belongs entirely to the
+filer and the spouse has none, the law allows half of the deduction that a
+joint return with that gain would get.
 
 Use `mstat=5` with at least one dependent for a qualifying surviving
 spouse. Federal tax uses the joint rates and standard deduction

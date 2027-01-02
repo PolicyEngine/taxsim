@@ -66,9 +66,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,gssi,proptax,mortg
 6905,2022,49,8,64,0,0,0,0,30000,30000,0,0,0,2,0,0,0
 # 2025 control for 303079. AGI $37258.775, WV schedule $673.59.
 6906,2025,49,8,64,0,0,0,25728,0,33087,0,18000,0,2,0,0,0
-# 2023 Schedule M 32/47. Split benefits equally. WV AGI is $0 after the offset.
+# 2023 Schedule M 32/47. Benefits belong to the only spouse of 62 or older. AGI is
+# 6315 + 2070.25 of benefits. 2070.25 + (8000 - 2070.25) off leaves WV AGI $385.25, no tax.
 225990,2023,49,2,75,40,0,0,0,6315,59651,0,0,0,2,0,0,0
-# 2023 Schedule M 32/47. Split benefits equally. WV AGI is $0 after the offset.
+# 2023 Schedule M 32/47. Benefits belong to the only spouse of 62 or older. AGI is
+# under $8,000, all the senior's or shared, so WV AGI is $0 after the offset.
 227430,2023,49,2,65,40,0,0,281,2097,59829,0,0,0,2,0,0,0
 # 2020 Schedule M line 45. Primary owns benefits. WV AGI $92,000, rate 0%.
 400116,2020,49,2,65,40,0,0,89800,0,12000,0,0,0,2,22,0,0

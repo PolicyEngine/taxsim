@@ -366,23 +366,33 @@ c Line 6 tests line 5 tax, including the cents rounding.
       ny215se=ny215se/100d0
       end
 
-c New York 2020, IT-558 A-006: the excess of Form 461 (2018) from its
-c whole-dollar lines. It can exceed the limit when the cents don't.
+c New York, IT-558 A-006: the excess of Form 461 from its whole-
+c dollar lines. It can exceed the limit when the cents don't. Through
+c 2021 New York keeps the form of 2018, which counts wages and UI.
 c business returns each Schedule C in whole dollars.
-      double precision function ny461(d,business)
+      double precision function ny461(d,law,business)
       implicit none
+      integer law,k
       double precision d(255),business(6),extnd,rndup,schede,limit
-      double precision dummy
-      integer k
+      double precision dummy,old(2018:2020),eblf,total
       common /psubr/ dummy(13),extnd(0:100)
+      data old/250000d0,255000d0,259000d0/
       call cprofits(d,business)
       business=[(anint(rndup(business(k))),k=1,6)]
+      ny461=0d0
+      if(law.lt.2018) return
       schede=sum(d(74:79))+d(213)+max(0d0,d(73))
       if(extnd(86).gt.0d0) schede=d(142)
-      limit=-259000d0
-      if(int(d(2)).eq.2) limit=2d0*limit
-      ny461=max(0d0,limit-(sum(business)+anint(rndup(schede))
-     &     +anint(rndup(d(11)))+anint(rndup(d(82)))))
+      if(law.le.2020) then
+         limit=-old(law)
+         if(int(d(2)).eq.2) limit=2d0*limit
+      else
+         limit=eblf(law,d)
+      endif
+      total=sum(business)+anint(rndup(schede))
+      if(law.le.2021)
+     &   total=total+anint(rndup(d(11)))+anint(rndup(d(82)))
+      ny461=max(0d0,limit-total)
       end
 
       subroutine ny215(d,c,extnd,credit,fagi,law,tabagi,claim)
@@ -421,14 +431,11 @@ c Take dividends before TAXSIM's synthetic .001 increment.
       line(3)=x(13)+step(12)
       line(4)=d(22)
       line(5)=d(21)+d(23)
-      line(6)=ny215sum([profit,step(17)],7)
-c IT-558 A-006 uses whole dollars, each business by itself.
-      over=.false.
-      if(law.eq.2020) then
-         extra=ny461(d,business)
-         over=extra.gt.0d0.or.c(226).gt.0d0
-         if(over) line(6)=sum(business)
-      endif
+c Form 1040 adds each Schedule C in whole dollars, and the limit on
+c business losses comes from those lines (IT-558 A-006).
+      extra=ny461(d,law,business)
+      over=extra.gt.0d0.or.c(226).gt.0d0
+      line(6)=sum(business)
 c Keep the allowed Schedule D loss, Schedule E (including rental
 c limits and option 86), UI and NY's recomputed Form 461 amount.
       line(7)=c(6)
@@ -461,6 +468,8 @@ c income line before adding. Only IT-215 needs the benefit below.
 c Household credit uses the federal total before NY subtractions.
       fagi=tabagi+ny215round(line(4),scale(4))+anint(c(79))
       if(.not.claim) return
+c The IT-215 worksheets start from the profits in cents.
+      if(.not.over) line(6)=ny215sum([profit,step(17)],7)
 
 c IRC 86. Compute taxable benefits from unrounded income, using
 c the federal exclusion (including option 17). With a binding
@@ -498,6 +507,7 @@ c binding benefit cap never inherits tolerance from other income.
 c IT-215 lines 6 and 8 exclude alimony. Line 8 rounds net profit
 c after the SE deduction, independently of IT-201 lines 6 and 18.
       earned=ny215round(line(6)-seded,scale(6)+abs(seded))
+      line(6)=sum(business)
       do k=1,18
          line(k)=ny215round(line(k),scale(k))
       enddo
@@ -1843,7 +1853,7 @@ c count active S corporation income.
           nkids=int(d(225))
           over=c(226).gt.0d0
           if(tablemode.and.law.eq.2020.and..not.over)
-     &       over=ny461(d,business).gt.0d0
+     &       over=ny461(d,law,business).gt.0d0
           if(tablemode.and.law.eq.2020.and..not.over
      &       .and.fedagi.eq.c(2)) then
 c IT-215 copies the federal credit when line 19a is unchanged.

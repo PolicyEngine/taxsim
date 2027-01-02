@@ -965,6 +965,11 @@ c K.S.A. 79-32,121 gives each filer $9,160 even if claimed.
 c The $2,320 needs a dependent claimed on the federal return.
          exemp=9160d0*txp
          if(d(105).le.0d0) exemp=exemp+2320d0*d(8)
+c From 2025 a dependent born in the year counts twice. An age
+c between 0 and 1 is a child born in the year. Stillbirths have
+c no input.
+         if(law.ge.2025.and.d(105).le.0d0) exemp=exemp+2320d0*
+     &      count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
          if(mst.eq.4.or.mst.eq.7) exemp=exemp+2320d0                                
       endif                                                   
 c Taxable Income                                                                

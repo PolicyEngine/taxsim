@@ -1,1 +1,1 @@
-New York 2022–2025 without option 88: income with large offsetting losses, a fraction of a cent below half a cent under a limit, now stays on the lower worksheet. An allowance for rounding noise could lift it over and add up to $150,000 of tax.
+New York 2022–2025 without option 88: with the standard deduction, income a fraction of a cent below half a cent over a limit now stays on the lower worksheet. With very large offsetting losses, an allowance for rounding noise could lift it over and add up to $150,000 of tax.

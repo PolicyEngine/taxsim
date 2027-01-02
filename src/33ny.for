@@ -978,10 +978,10 @@ c Half of federal setax, c(175): both spouses, or option 87's tax.
          seded=.5d0*c(175)
          if(law.le.2022) then
             call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,
-     &           bump,taxinc,seded,taxbc)
+     &           bump,taxinc,seded,deduc.le.stded,taxbc)
          else
             call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,
-     &           bump,taxinc,seded,taxbc)
+     &           bump,taxinc,seded,deduc.le.stded,taxbc)
          endif
       endif
 c v41 is the schedule rate at taxable income before any rounding.
@@ -1260,22 +1260,22 @@ c The four-place share increases by .0001 per five dollars.
       end
 
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
-     &                   seded,statax)
+     &                   seded,standard,statax)
       implicit double precision (A-H,O-Z)
+      logical standard,over
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/nml/agi,jj,thres,excagi,taxinc,progtax3,
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
-c Income v over the limit b. Apart from half of self-employment
-c tax, f, most incomes end within four decimals: add f back, round
-c away the noise of the sums, take off b and then f. Itemized
-c deductions can have more decimals (a share of a phase-out or of
-c income). Then the two differ by more than noise, slack, and the
-c plain difference holds. Exact half cents round up.
-      grid(v,b,f)=(anint((v+f)*1d4)-b*1d4)/1d4-f
-      excess(v,b,f)=merge(grid(v,b,f),v-b,
-     &                    abs(grid(v,b,f)-(v-b)).le.slack)
+c Income v over the limit b, in whole cents with half cents up.
+c New York AGI, and taxable income after the standard deduction,
+c end within four decimals apart from half of self-employment
+c tax. Add that back, round away the noise of the sums, take off
+c b and then the half again. Possible incomes lie 2.5d-9 apart,
+c so allow half of that.
+      over(v,b)=(anint((v+seded)*1d4)-b*1d4)/1d4-seded
+     &          .ge..005d0-1.25d-9
       do i=1,ntab
          ii=i
          if(taxinc.lt.tab(1,i)) exit
@@ -1284,19 +1284,25 @@ c plain difference holds. Exact half cents round up.
       flattax=taxinc*rt
       progtax3=flattax-tab(3,ii)
 
-      slack=rndhi(agi)-agi
 c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
 c and charge 10.9% even in a lower taxable income bracket.
 c Compare whole cents without TAXSIM's $.001 dividend (bump).
-      if(excess(agi-bump,25d6,seded).ge..005d0-1.25d-9) then
+      if(over(agi-bump,25d6)) then
          statax=taxinc*.109d0
          return
       endif
 
 c "Not over" includes the upper limit. Compare whole cents only.
+c Itemized deductions can have finer digits, so there allow for
+c the noise of the sums, 3.5 epsilons of the inputs.
+      tix=anint(100d0*(taxinc+.875d0*(rndhi(agi)-agi)))/100d0
       do j=1,7
          jj=j
-         if(excess(taxinc,wkst(2,jj),seded).lt..005d0-1.25d-9) exit
+         if(standard) then
+            if(.not.over(taxinc,wkst(2,jj))) exit
+         else if(tix.le.wkst(2,jj)) then
+            exit
+         endif
       enddo
 
       if(jj.ge.2) then 

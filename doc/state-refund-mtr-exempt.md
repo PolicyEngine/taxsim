@@ -56,10 +56,11 @@ Once the federal tax deduction is capped, this effect disappears.
 
 The regression cases retain TAXSIM's unrounded rate calculation and
 [existing kicker estimate](salt-rebates.md). The forms base the kicker on
-prior-year tax. TAXSIM estimates it from current tax before credits, so it
-also scales the change by one minus the kicker percentage in
+prior-year tax. TAXSIM estimates it from current tax before credits
+and holds that estimate fixed when measuring the payment-year rate.
+The shares of prior-year tax are shown in
 [2021](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2021.pdf#page=18) (17.341%),
 [2023](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=19) (44.28%) and
 [2025](https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=18) (9.863%).
-That gives net state rates of −1.59%, −1.93%, −1.07%, −1.93% and −0.95%
-in year order, with zero direct tax on the refund in every year.
+The federal subtraction gives net state rates of −1.93% in 2021–24
+and −1.05% in 2025, with zero direct tax on the refund in every year.

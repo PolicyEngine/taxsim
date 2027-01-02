@@ -732,6 +732,9 @@ c The 2015 credit. The driver takes option 30 from 1 on.
       else
          rebate=rebate+rebatef(credit15,law,2014,2015)
       endif
+c ORS 291.349. Keep the full prior-year credit, even if zero.
+      if(law.ge.2015.and.mod(law,2).eq.1)
+     &   rebate=fixedpay(rebate,law,law)
 c Earlier refunds were paid apart from the return. Option 30 selects
 c mode 1, so it books them in the year they were based on.
 c 1978 tax: Oregon Laws 1979 ch. 239, 9 percent of tax after credits.
@@ -1201,6 +1204,9 @@ c 2023 OR-40 inst p.19: 44.28 percent of 2022 liability.
          rebate=rebatef(.44280d0*taxbc,law,2022,2023)
      &         +rebatef(.09863d0*taxbc,law,2024,2025)
       endif
+c Fix the sum once, after both calls, only in the payment year.
+      if(law.eq.2023.or.law.eq.2025)
+     &   rebate=fixedpay(rebate,law,law)
 c extnd27 is never set, so this line reset extnd(27) (rebate year
 c option) to 0 after the first call, and the kicker moved to the
 c year paid even when extnd(27)=1 asked for the eligibility year.

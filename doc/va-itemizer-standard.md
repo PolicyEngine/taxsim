@@ -181,10 +181,13 @@ exempts filers strictly below the threshold. Apply it before credits
 and rebates. The bracket on taxable income (`v41`) remains distinct
 from the effective marginal rate (`srate`). The threshold test uses income
 after the age deduction as on [2017 Form 760 line 9](https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2017/760-2017.pdf).
-The single test includes heads of household and dependents. For
-dependents from 2004 the inherited calculation still tests income before
-age relief. In 2019 this leaves va-dependents-rebates row 55 at $98.10
-despite line 9 income of $8,000.
+The single test includes heads of household and dependents, in every year
+after the age deduction. From 2004 the section adds the modification of
+subdivision 5, the age deduction, to Virginia adjusted gross income.
+Through 2003 its definition of that income took the age deduction off
+([2004 ch. 3](https://legacylis.virginia.gov/cgi-bin/legp604.exe?042+ful+HB5018ER+pdf=#page=3)).
+It has no rule of its own for dependents. In 2019 va-dependents-rebates
+row 55 has line 9 income of $8,000 and owes nothing.
 
 | Years | Single | Joint | Separate | Authority |
 |---|---:|---:|---:|---|

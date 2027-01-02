@@ -1,0 +1,1 @@
+Virginia from 2004: filers of 65 or older whom somebody else can claim as a dependent (`mstat` 8) now owe no tax when their income after the age deduction is under the filing limit, which has been $11,950 since 2012. So far they could owe tax there.

@@ -46,6 +46,18 @@ c Use the same qualifying return for both itemization trials.
       idyears=abs(d(6)).eq.13.and.
      &   any(lawyr.eq.[1977,1979,1987,1988])
       call priorrebate(d,lawyr,paid)
+c Only the earlier return can change these payments. Include
+c zero when the step alone would qualify or disqualify a filer.
+      select case(int(abs(d(6))))
+      case(5,32)
+         if(in(lawyr,2021,2022)) paid=fixedpay(paid,lawyr,lawyr)
+      case(21,31)
+         paid=fixedpay(paid,lawyr,2021)
+      case(24)
+         paid=fixedpay(paid,lawyr,2023)
+      case(33)
+         paid=fixedpay(paid,lawyr,2024)
+      end select
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.
       if(i51.eq.0) then 

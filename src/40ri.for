@@ -781,6 +781,7 @@ c reporting the 2021 rebate in its payment year (2022).
          endif
       endif
       rebate=rebatef(rebate,law,2021,2022)
+      rebate=fixedpay(rebate,law,2022)
       statax=statax-rebate
       if(int(extnd(30)).eq.140) write(*,ri40)
       return                                                                    

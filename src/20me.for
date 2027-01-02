@@ -1177,6 +1177,7 @@ c A surviving spouse uses the joint limit but gets one payment.
       agilim=filing(mst,100000.,200000.,150000.,100000.)
       if(fagi-agilim.lt.-tol)
      &   merelief=rebatef(850d0*d(7),law,2021,2022)
+      merelief=fixedpay(merelief,law,2022)
       end
 
 c Section 5219-SS. Count all qualifying dependents on line 13a.

@@ -385,14 +385,20 @@ c before splitting joint income. Keep reported taxinc intact.
       endif
       ided = int(d(4))                                                       
       deduc=max(xitded,stded)  
-c N-11 allows an extra cash deduction only for 2021.
+c N-11 line 23 of 2021 is the standard deduction plus up to $300 of
+c cash gifts, or $600 if joint. Itemize if line 22 is more than that.
       cashded=0d0
-      if(stded.gt.xitded.and.law.eq.2021) then
+      if(law.eq.2021) then
          casmax=300d0
          if(mst.eq.2) casmax=600d0
          call stategifts(d,cash,asset)
          cashded=max(0d0,min(casmax,cash)-c(235))
-         agi=agi-cashded
+         if(stded+cashded.gt.xitded) then
+            deduc=stded
+            agi=agi-cashded
+         else
+            cashded=0d0
+         endif
       endif
 c Former HRS 235-53(a)(4)(B): a separate filer whose spouse
 c itemizes adds back the unused zero bracket amount. The filer

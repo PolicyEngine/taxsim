@@ -5,8 +5,8 @@ taxsimid,year,mstat,pwages,swages,psemp,mtr,opt1,opt1v,opt2,opt2v,idtl
 2,1984,1,0,0,10000,17,52,100,0,0,2
 # Each spouse has a $37,800 limit. Wages take priority over SE.
 3,1984,2,38000,10000,10000,86,52,100,0,0,2
-# Keep the preliminary income tax under option 51=4. FICA still
-# changes by $15.30 across this $100 step, and by 14.13% on SE.
+# With 51=4 the first federal tax rises by $22 on $100 of wages.
+# FICA rises by $15.30 on that step, and by 14.13% on SE.
 4,2024,1,90000,0,0,85,51,4,52,100,2
 5,2024,1,90100,0,0,85,51,4,52,100,2
 # 2024 Schedule SE lines 4a and 10-12. $46,175 x .153 = $7,064.775.

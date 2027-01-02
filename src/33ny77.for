@@ -375,7 +375,7 @@ c business returns each Schedule C in whole dollars.
       implicit none
       integer law,k
       double precision d(255),business(6),extnd,rndup,schede,limit
-      double precision dummy,old(2018:2020),eblf,total
+      double precision dummy,old(2018:2020),eblf,total,nysche
       common /psubr/ dummy(13),extnd(0:100)
       data old/250000d0,255000d0,259000d0/
       call cprofits(d,business)
@@ -390,10 +390,25 @@ c business returns each Schedule C in whole dollars.
       else
          limit=eblf(law,d)
       endif
-      total=sum(business)+anint(rndup(schede))
+      total=sum(business)+nysche(d,schede)
       if(law.le.2021)
      &   total=total+anint(rndup(d(11)))+anint(rndup(d(82)))
       ny461=max(0d0,limit-total)
+      end
+
+c Schedule E in whole dollars: line 41 adds lines 26 (rents and
+c royalties) and 32 (partnerships and S corporations). Option 86
+c gives one total.
+      double precision function nysche(d,total)
+      implicit none
+      double precision d(255),total,extnd,rndup,part,dummy
+      common /psubr/ dummy(13),extnd(0:100)
+      nysche=anint(rndup(total))
+      if(extnd(86).gt.0d0) return
+      part=total-d(213)
+      if(abs(part-anint(100d0*part)/100d0).lt.1d-8)
+     &   part=anint(100d0*part)/100d0
+      nysche=anint(rndup(part))+anint(rndup(d(213)))
       end
 
       subroutine ny215(d,c,extnd,credit,fagi,law,tabagi,claim)
@@ -406,7 +421,7 @@ c income line before rounding it to a whole dollar.
       double precision seded,fedded,filing,eblf,other,gross,width
       double precision income,excess,ss,sscale,limit,rent
       double precision earned,eicf,start,earnmid,highmid
-      double precision tabagi,business(6),extra,ny461
+      double precision tabagi,business(6),extra,ny461,nysche
       logical claim,over
       integer mtr,k,iyr,law
       common/xcom/x
@@ -442,7 +457,7 @@ c limits and option 86), UI and NY's recomputed Form 461 amount.
       line(7)=c(6)
       line(8)=d(19)
       line(10)=d(20)+d(72)
-      line(11)=c(8)
+      line(11)=nysche(d,c(8))
       line(14)=c(78)
       if(law.eq.2020) line(14)=d(82)
       other=d(24)+d(224)
@@ -469,8 +484,9 @@ c income line before adding. Only IT-215 needs the benefit below.
 c Household credit uses the federal total before NY subtractions.
       fagi=tabagi+ny215round(line(4),scale(4))+anint(c(79))
       if(.not.claim) return
-c The IT-215 worksheets start from the profits in cents.
-      if(.not.over) line(6)=ny215sum([profit,step(17)],7)
+c The IT-215 worksheets start from amounts in cents.
+      line(6)=ny215sum([profit,step(17)],7)
+      line(11)=c(8)
 
 c IRC 86. Compute taxable benefits from unrounded income, using
 c the federal exclusion (including option 17). With a binding
@@ -509,6 +525,7 @@ c IT-215 lines 6 and 8 exclude alimony. Line 8 rounds net profit
 c after the SE deduction, independently of IT-201 lines 6 and 18.
       earned=ny215round(line(6)-seded,scale(6)+abs(seded))
       line(6)=sum(business)
+      line(11)=nysche(d,c(8))
       do k=1,18
          line(k)=ny215round(line(k),scale(k))
       enddo

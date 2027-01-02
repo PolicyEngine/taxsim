@@ -1,0 +1,15 @@
+taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,pbusinc,pensions,otherprop,scorp,rentpaid,idtl,opt1,opt1v
+# Option 88, each pair first in cents, then in dollars with the same lines.
+# Schedule E adds lines 26 (royalties) and 32 (S corporations) in whole
+# dollars: 18000 - 1000 - 1000 + 1000 + 1000 = 18000, and the credit for
+# property tax is paid. 2000.80 in one sum would be 2001.
+1,2025,33,1,70,0,0,0,-1000.40,-1000.40,18000,1000.40,1000.40,5300,2,88,1
+2,2025,33,1,70,0,0,0,-1000,-1000,18000,1000,1000,5300,2,88,1
+# The tax table from 2022: -1804 - 1832 = -3636, not -3637.
+3,2024,33,3,40,1,9,0,-1804.43,-1832.31,78636,0,0,0,2,88,1
+4,2024,33,3,40,1,9,0,-1804,-1832,78636,0,0,0,2,88,1
+5,2024,33,1,40,0,0,0,-329.63,-602.83,73482.12,0,0,5300,2,88,1
+6,2024,33,1,40,0,0,0,-330,-603,73482,0,0,5300,2,88,1
+# 2021, a loss over the limit. The worksheet of Form IT-215 takes the
+# profits in cents: 2849 + 200.89 less 14.19 of self-employment tax.
+7,2021,33,1,40,0,0,2849,100.49,100.40,270000,0,-280000,0,2,88,1

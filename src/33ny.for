@@ -694,7 +694,8 @@ c Household Credit
      j 28000d0,40d0,  32000d0,20d0,     1d20, 0d0/
 
       logical oldt,olds,in,exact,usetab
-      double precision nytable,rdol,hhcredny
+      double precision nytable,rdol,hhcredny,ny461,profits(6)
+      double precision nysche
       rdol(v)=anint(anint(100d0*v)/100d0)
 c Whole dollars straight from the amount, not by way of cents.
       rone(v)=sign(anint(rndup(abs(v))),v)
@@ -783,8 +784,10 @@ c IT-201 filing depends on federal AGI before NY subtractions.
             if(c(226).gt.0d0) then
                rbus=whole(allowed,business)
             else
-               schc=d(17)+d(211)+d(214)+d(212)+d(215)
-               rbus=whole(schc,schedc)+whole(c(8),buse)
+c Each Schedule C is a whole-dollar line of its own. Their sum can
+c exceed the limit on business losses when the cents don't.
+               rbus=ny461(d,law,profits)
+               rbus=rbus+sum(profits)+nysche(d,c(8))
             endif
             rbase=whole(d(11),wages)+whole(divs,abs(divs))
      &           +rounded(d(14))+rounded(d(20))
@@ -908,11 +911,16 @@ c IT-201-I and IT-196-I require whole-dollar amounts on each income,
 c subtraction, deduction and exemption line, and put qualifying
 c surviving spouses (mstat=5, converted to HOH when depx>0) in the
 c joint column.
+c Each Schedule C has a line of its own, and the limit on business
+c losses comes from those lines.
          schc=d(17)+d(211)+d(214)+d(212)+d(215)
          frest=(c(2)+c(17))-(d(11)+d(14)+c(4)+refund+schc+c(6)+d(20)+
-     &         d(72)+c(8)+c(78)+c(79))
-         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rdol(schc)+
-     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+rdol(c(8))+rdol(c(78))+
+     &         d(72)+c(8)+c(78)+c(79))-c(226)
+         sche=nysche(d,c(8))
+         rsch=ny461(d,law,profits)
+         rsch=rsch+sum(profits)
+         rc2=rdol(d(11))+rdol(d(14))+rdol(c(4))+rdol(refund)+rsch+
+     &       rdol(c(6))+rdol(d(20))+rdol(d(72))+sche+rdol(c(78))+
      &       rdol(c(79))+rdol(frest)-rdol(c(17))
          if(penex.gt.0d0) then
             rpen=rdol(penex-c(79))+rdol(c(79))
@@ -921,8 +929,8 @@ c joint column.
          endif
          ragi=rc2-rpen-rdol(refund)
 c The same lines for the child care credit, each rounded once.
-         rcare=rone(d(11))+rone(d(14))+rone(c(4))+rone(schc)+
-     &       rone(c(6))+rone(d(20))+rone(d(72))+rone(c(8))+rone(c(78))+
+         rcare=rone(d(11))+rone(d(14))+rone(c(4))+rsch+
+     &       rone(c(6))+rone(d(20))+rone(d(72))+sche+rone(c(78))+
      &       rone(c(79))+rone(frest)-rone(c(17))
          if(penex.gt.0d0)
      &      rcare=rcare-rone(penex-c(79))-rone(c(79))

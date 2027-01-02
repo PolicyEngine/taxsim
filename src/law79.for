@@ -94,7 +94,7 @@ c
 c Schedule D nets distributions with long-term gains, then limits.
 c Move the marginal distribution once, so state worksheets and
 c repeated federal calculations use the same long-term amount.
-      if (in(lawyr,1979,1986).and.mtr.eq.18.and.
+      if (in(lawyr,1977,1986).and.mtr.eq.18.and.
      &    fdiff.ne.0d0.and.d(18).ne.0d0) then
          d(70) = d(70)+d(18)
          d(18) = 0d0

@@ -1,0 +1,1 @@
+Marginal rates on capital gain distributions of funds (`mtr=18`) now treat the extra dollar as a long-term gain in every year and state, as Schedule D does, so they equal the rates of `mtr=70`. Pennsylvania taxes it as a dividend (3.07%). Tax and credit amounts do not change.

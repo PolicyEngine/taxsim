@@ -211,6 +211,12 @@ c  held 5 years or more
 c  For 1997, 1/3 of LTG changed to short to reflect transition year             
 c  and holding period of 18 months after Jun97; ignore collectibles             
 c                                                                               
+c Schedule D adds fund distributions to long-term gains. Move the
+c marginal one there, as law79 does, so that states see it too.
+      if(mtr.eq.18.and.fdiff.ne.0d0.and.d(18).ne.0d0) then
+         d(70)=d(70)+d(18)
+         d(18)=0d0
+      endif
       gshort = d(68)                                                         
       glong = d(70)                                                          
       fullcg = gshort+glong                                                     

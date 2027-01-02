@@ -1,1 +1,1 @@
-Oregon: hold the surplus credit fixed when measuring marginal rates in 2015, 2017, 2019, 2021, 2023 and 2025. Letting the credit rise with current wages understated filers' marginal state rates. Tax amounts stay the same.
+Oregon: marginal rates leave the surplus credit of 2015, 2017, 2019, 2021, 2023 and 2025 as it is. The credit is a share of last year's tax, so a dollar of this year's income can't change it. Tax amounts stay the same.

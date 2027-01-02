@@ -751,8 +751,8 @@ c The reader maps a surviving spouse with children to head.
          if(isexe.and.mst.eq.4.and.x(4).eq.5d0) irb=5
          rebmax=filing(irb,100000.,200000.,160000.,100000.)
 c It counts children of 18 or under on December 31, 2021: in 2022
-c those of 1 to 19, without who was born that year. Counts alone
-c can't show either, so dep18 stays.
+c those of 1 to 19, which leaves out children born that year.
+c Counts alone can't show either, so dep18 (or depx) stays.
          nchild=ndeplt(19,d)
          if(law.eq.2022.and.agevars)
      &      nchild=ndeplt(20,d)-ndeplt(1,d)

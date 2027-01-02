@@ -1,0 +1,13 @@
+taxsimid,year,state,mstat,page,depx,age1,psemp,pwages,childcare,idtl
+# Schedule SE takes 92.35% of the profit, in dollars and cents, and asks
+# for tax from 400.00. 433.13 * .9235 = 399.9956, which is 400.00 on the
+# form: 400.00 * 15.3% = 61.20. 433.12 gives 399.99 and no tax.
+1,2023,0,1,40,0,0,433.13,0,0,2
+2,2023,0,1,40,0,0,433.12,0,0,2
+3,2023,0,1,40,0,0,433.14,0,0,2
+4,1990,0,1,40,0,0,433.13,0,0,2
+# Through 1989 the floor is 400 of profit.
+5,1988,0,1,40,0,0,400,0,0,2
+6,1988,0,1,40,0,0,399.99,0,0,2
+# Arkansas 2021: the care credit follows half of this tax.
+7,2021,4,1,40,1,3,433.13,200,3000,2

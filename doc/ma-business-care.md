@@ -81,8 +81,9 @@ dollar limits.
   line 4a. Line 4c below $400 generally means zero SE tax. Thus $200
   counts in full. For $450, earnings are
   `450 − 450 × 0.9235 × 0.153 / 2 = 418.21` rounded to cents.
-  With two children the $480 cap exposes this difference. At TAXSIM's
-  unrounded threshold, $433.13 counts in full and $433.14 gives $402.54.
+  With two children the $480 cap exposes this difference. In
+  dollars and cents $433.12 is $399.99 and counts in full. $433.13 is
+  $400.00 and gives $402.53.
 * In [law87.for](../src/law87.for), `c(204)` is the expense after the
   Form 2441 earnings test. Its federal expense caps exceed the state
   credit caps. Reuse it for 2021–22 when eligibility agrees. In 2021

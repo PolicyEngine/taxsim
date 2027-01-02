@@ -290,6 +290,12 @@ file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each
 spouse by half otherwise. An age of 40 counts as not given.
 
+For Missouri couples, TAXSIM assumes from 2007 that Social Security belongs to
+the only spouse of 62 or older, and by half to each if both are. If neither is,
+and in earlier years, it goes to the only spouse of 55 or older, or by half to
+each. Pensions belong to the only spouse of 55 or older, or by half to each
+otherwise. Each spouse's exemptions and income follow this.
+
 `pensions` also holds a couple's pensions in one amount. Where a state treats
 each spouse's pension separately, TAXSIM usually gives all of it to the only
 spouse of 55 or older, and half to each spouse otherwise. If a joint return

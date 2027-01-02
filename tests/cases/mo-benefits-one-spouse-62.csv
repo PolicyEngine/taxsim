@@ -1,0 +1,24 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,opt1,opt1v,idtl
+# From 2024 Missouri exempts the taxable Social Security of a person of 62 or older without an income limit
+# (RSMo 143.125, Form MO-A Part 3 Section C). If only one spouse is 62 or older, all of it is that spouse's.
+# https://revisor.mo.gov/main/OneSection.aspx?section=143.125
+# Every row: 60000 of wages and 25500 of taxable benefits, 85500 of income.
+# 1: Less 25500, 30750 and 12.2% of the federal 6106, 28505.07 is taxed. The spouse of 66 has all income:
+# 248.24 on 8911 and 4.8% of the rest, 1188.75.
+1,2024,26,2,66,60,60000,0,30000,88,0,2
+# 2: Option 88, 15% of 6106: 28334.10 is taxed, 1180.54.
+2,2024,26,2,66,60,60000,0,30000,88,1,2
+# 3: The spouse of 60 has the wages, 60000/85500 of 28505.07. 228.30 + 782.19 = 1010.49.
+3,2024,26,2,66,60,0,60000,30000,88,0,2
+# 4: The first spouse is 50, the second 66: the same, 1010.49.
+4,2024,26,2,50,66,60000,0,30000,88,0,2
+# 5: 2025, 62 and 61. 85500 less 25500, 31500 and 12.2% of 6003: 27767.63, all one spouse's, 1129.14.
+5,2025,26,2,62,61,60000,0,30000,88,0,2
+# 6: Both are 62 or older: half each, all exempt. 28505.07 x 72750/85500 and the rest: 1054.95.
+6,2024,26,2,62,66,60000,0,30000,88,0,2
+# 7: Nobody is 62, both are 55 or older: nothing exempt, half each. 55532.38 is taxed, 2308.46.
+7,2024,26,2,61,60,60000,0,30000,88,0,2
+# 8: Nobody is 62. The spouse of 61 has all income, because the other is under 55: 2486.06.
+8,2024,26,2,61,50,60000,0,30000,88,0,2
+# 9: 2023 as before: 30029.45 is taxed, 1303.60.
+9,2023,26,2,66,60,60000,0,30000,88,0,2

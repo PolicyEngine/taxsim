@@ -1002,7 +1002,8 @@ c The form rounds federal AGI to whole dollars, once.
       if(int(extnd(88)).gt.0) tabval=wdollar(fagi,d)/nlim
 c Without option 88 draw the line through the middle of each step.
 c It starts and ends with the steps, at $125,000 and $145,000, and is
-c half a step high or low there. So each step is right on average.
+c half a step high or low there. So each step is about right on
+c average (not exactly in 2023, when the steps are unequal).
       if(int(extnd(88)).gt.0) then
          fedlim=tablki(fedlima(1,1,law),6,tabval,d)/sep
       else

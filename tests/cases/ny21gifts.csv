@@ -1,15 +1,19 @@
 taxsimid,year,state,mstat,page,sage,pwages,charcash,idtl,opt1,opt1v
-# IT-196 line 40 excludes elected cash. At 492400 the two
-# reductions are 18408 and round(.3480 x 18408) = 6406.
-# Deduct 48818. 443582 x .0685 = 30385.3670 -> 30385.
+# IT-196 line 40 excludes elected cash. Round 4606.50 to 4607.
+# At 30385, .1516 x 30385 rounds to 4606. Deduct
+# 73631 - 18408 - 6406 = 48817. 443583 x .0685 gives 30385.
+# The extra cent raises AGI to 492401 and tax to 30386, which
+# restores 4607 and gives 30385 again. The marginal pass cycles.
 1,2021,33,2,40,40,492400.49,73632.32,2,88,1
-# Worksheet 3: 40002 - 10001 = 30001. 444999 x .0685 -> 30482.
+# 40002 - 5778 + round(.1896 x 30482) = 40003.
+# Worksheet 3 leaves 40003 - 10001 = 30002. Tax on 444998 is 30482.
 2,2021,33,1,40,0,475000.01,40002,2,88,1
 # Worksheet 4: 40002 - 2 x 10001 = 20000 at 525000.
 # 505000 x .0685 = 34592.5000 -> 34593.
 3,2021,33,1,40,0,525000.01,40002,2,88,1
-# At 1000000 deduct 100002 / 2 = 50001, then allow half
-# the gifts above it. 949999 and 950000 at .0685 -> 65075.
+# At 1000000, 100002 - 21528 + round(.3308 x 65075) = 100001.
+# Deduct 100001 - 50001 = 50000. Above the limit deduct half
+# the gifts, 50001. Both give taxable income 950000 and tax 65075.
 4,2021,33,1,40,0,1000000.01,100002,2,88,1
 5,2021,33,1,40,0,1000000.50,100002,2,88,1
 # At 10000000 deduct 50001, then 25001 above the limit.

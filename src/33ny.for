@@ -244,7 +244,8 @@ c AGI, each in whole dollars.
             call stategifts(d,cash,asset)
             call giftelect(agix,cash,asset)
             asset=anint(rndup(asset))
-            gifts=min(agix,anint(cash)+asset)
+            cash=min(agix-asset,anint(cash))
+            gifts=cash+asset
             casu=max(0d0,anint(d(61))-100d0-anint(agix/10))
             base=max(0d0,edical+stmisc+gifts+casu+anint(d(51))
      &           +anint(d(54))+anint(d(56))+anint(d(53))
@@ -253,15 +254,11 @@ c AGI, each in whole dollars.
 c Line 40 excludes qualified cash. Worksheet 2 uses the rounded
 c disallowance for its four-place share of income or sales tax.
             subject=max(0d0,base+tax-edical-anint(c(236))-casu
-     &           -anint(d(168))-max(0d0,gifts-anint(c(22))))
+     &           -anint(d(168))-cash)
             disallow=anint(min(80*subject,3*excess)/100)
             share=0d0
             if(subject.gt.0d0) share=anint(1d4*disallow/subject)
-            subtotal=min(base,max(0d0,base-disallow
-     &               +anint(share*tax/1d4)))
-c A rounded tax share cannot reduce excluded expenses when
-c the only amount subject to the limitation is the tax itself.
-            if(subject.le.tax) subtotal=base
+            subtotal=max(0d0,base-disallow+anint(share*tax/1d4))
 c Worksheets 3-6. Round the quarter before applying the share.
             if(nyagi.gt.1d7) then
                xitded=min(subtotal,anint(gifts/4))
@@ -635,7 +632,6 @@ c numerator with the half point in dollars, then round ties up.
 
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
-      double precision nygift
 
       common/mtrstep/fdiff,mtr
       double precision, save :: baserebate
@@ -877,14 +873,7 @@ c Line 40 worksheet.
          else
             rdint=whole(dint,abs(dint))
          endif
-         if(exact) then
-            rchar=giftlines(fagix)
-         else
-            gifts=nygift(c(23),fagix,law)
-            rchar=gifts
-            if(abs(gifts-(d(58)+d(59)+d(60))).lt.0.005d0)
-     &         rchar=d(58)+(d(59)+d(60))
-         endif
+         rchar=giftlines(fagix)
          rmisc=max(0d0,rounded(d(63))-rounded(.02d0*fagix))
          rmed=max(0d0,rounded(d(47)+d(48)+d(49))
      &                -rounded(.1d0*fagix))
@@ -1173,6 +1162,7 @@ c Apply the limits before rounding each line for line 19.
       double precision function giftlines(income)
       implicit none
       double precision income,cash,asset,flag1,flag2,rndup
+      double precision nygift
       call stategifts(d,cash,asset)
       call giftlimit(income,cash,asset,flag1,flag2)
       giftlines=nygift(anint(rndup(cash))+anint(rndup(asset)),
@@ -1325,7 +1315,7 @@ c The four-place share increases by .0001 per five dollars.
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
      &                   seded,standard,statax)
       implicit double precision (A-H,O-Z)
-      logical standard,fits,over,cents
+      logical standard,fits,over,ongrid
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
       dimension tab(3,ntab),wkst(5,nwkst)
@@ -1334,20 +1324,31 @@ c The four-place share increases by .0001 per five dollars.
       namelist/nml/agi,jj,thres,excagi,taxinc,progtax3,
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
 c Is income v over the limit b, in whole cents with half cents up?
-c rough: allow for the noise of the sums, 3.5 epsilons of the inputs.
+c rough: allow for the noise of the sums, 3.5 epsilons of the inputs,
+c or half an epsilon for income off the grid, which would else lean
+c upwards by ten times the noise.
 c fits: most incomes end within four decimals apart from half of
 c self-employment tax. Possible ones then lie 2.5d-9 apart, so
 c compare that grid, if the half is held finely enough.
-      rough(v)=anint(100d0*(v+.875d0*slack))/100d0
+      rough(v)=anint(100d0*(v+room*slack))/100d0
       grid(v)=anint((v+seded)*1d4)
-      fits(v)=cents.and.abs(grid(v)/1d4-seded-v).le.slack.and.
+      fits(v)=ongrid.and.abs(grid(v)/1d4-seded-v).le.slack.and.
      &        spacing(seded).lt.5d-10
       over(v,b)=(fits(v).and.(grid(v)-b*1d4)/1d4-seded.ge.
      &          .005d0-1.25d-9).or.(.not.fits(v).and.rough(v).gt.b)
-c Finer inputs, marginal steps or the two-earner deduction
-c can look like rounding noise after large offsetting losses.
-      cents=all(x.eq.anint(100d0*x)/100d0).and.extnd(69).eq.0d0
-     &      .and.fdiff.eq.anint(100d0*fdiff)/100d0
+c The grid needs amounts and a step of up to four decimals. Option
+c 69 deducts its rate times the lower wage of a couple: a rate in
+c hundredths and a cap in cents keep it on the grid.
+      ongrid=all(x(11:32).eq.anint(1d4*x(11:32))/1d4).and.
+     &      all(x(35:36).eq.anint(1d4*x(35:36))/1d4).and.
+     &      all(x(53:54).eq.anint(1d4*x(53:54))/1d4).and.
+     &      fdiff.eq.anint(1d4*fdiff)/1d4
+      if(x(4).eq.2d0.and.extnd(69).ne.0d0) ongrid=ongrid.and.
+     &   extnd(69).eq.anint(100d0*extnd(69))/100d0.and.
+     &   extnd(70).eq.anint(100d0*extnd(70))/100d0.and.
+     &   extnd(71).eq.0d0
+      room=.875d0
+      if(standard.and..not.ongrid) room=.125d0
       slack=rndhi(agi)-agi
       do i=1,ntab
          ii=i

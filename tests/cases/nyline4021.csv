@@ -1,0 +1,19 @@
+taxsimid,year,state,mstat,page,pwages,charcash,charprop,idtl,opt1,opt1v
+# IT-196 lines 16a and 17. At AGI 645605 the property limit is
+# 193681.50, rounded to 193682. No cash. 10896/231585 gives .0470.
+# 193682-10896+1781=184567. Subtract 92284 to deduct 92283.
+# IT-201 worksheet 8 stops at line 3 for rows 1-4 (AGI at least
+# 265400). Taxable income 553322 times 6.85% gives 37903.
+1,2021,33,1,40,645604.51,0,193682.50,2,88,1
+# 20000 cash excluded. 7804/(162761+31129) gives .0402.
+# (182761-7804+1251)/2=88104. Taxable 454431 gives 31129.
+2,2021,33,1,40,542534.51,20000.49,162761.50,2,88,1
+# Worksheet 2 with only tax subject. 15536/51252 gives .3031.
+# (104148-15536+15534)/2=52073. Taxable 748198 gives 51252.
+3,2021,33,1,40,800271.49,104148.49,0,2,88,1
+# 5224/29191 gives .1790. 40511-5224+5225=40512. Subtract
+# 10128 to deduct 30384. Taxable 426153 gives 29191.
+4,2021,33,1,40,456537.49,40511.49,0,2,88,1
+# 2022 control. (193682-10643+1743)/2=92391.
+# Taxable 553214 at 6.85% after recapture gives 37895.
+8,2022,33,1,40,645604.51,0,193682.50,2,88,1

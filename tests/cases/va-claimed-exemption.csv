@@ -1,0 +1,27 @@
+taxsimid,year,state,mstat,page,pwages,psemp,dividends,intrec,nonprop,idtl
+# Virginia 2018 to 2025: a filer whom somebody else can claim (mstat 8)
+# gets his own exemption of $930 (Form 760 prints the 1 for "You"). His
+# standard deduction stops at his earned income: wages plus business
+# profit or loss, less half the self-employment tax.
+# 2024: 30,000 - 8,500 - 930 = 20,570. 720 + 5.75% of 3,570 = 925.28.
+1,2024,47,8,21,30000,0,0,0,0,2
+# The same income when nobody can claim the filer: the same tax.
+2,2024,47,1,21,30000,0,0,0,0,2
+# 2023: 8,000 - 5,000 = 3,000 earned. 26,000 - 3,000 - 930 = 22,070.
+# 720 + 5.75% of 5,070 = 1,011.53, less the rebate of 200 = 811.53.
+3,2023,47,8,21,8000,-5000,20000,3000,0,2
+# 2024: the loss is larger than the wages, so no standard deduction.
+# 15,000 - 930 = 14,070. 120 + 5% of 9,070 = 573.50.
+4,2024,47,8,21,4000,-5000,16000,0,0,2
+# 2024: profit 6,000, half the tax on it 423.89, earned 5,576.11.
+# 15,576.11 - 5,576.11 - 930 = 9,070. 120 + 5% of 4,070 = 323.50.
+5,2024,47,8,21,0,6000,0,10000,0,2
+# 2024: nonprop isn't pay for work. 15,000 - 3,000 - 930 = 11,070.
+# 120 + 5% of 6,070 = 423.50.
+6,2024,47,8,21,3000,0,0,10000,2000,2
+# 2018: 30,000 - 3,000 - 930 = 26,070. 720 + 5.75% of 9,070 = 1,241.53.
+7,2018,47,8,21,30000,0,0,0,0,2
+# 2017: no exemption. 30,000 - 3,000 = 27,000. 720 + 575 = 1,295.
+8,2017,47,8,21,30000,0,0,0,0,2
+# 2024, one dollar under the filing line of 11,950: no tax.
+9,2024,47,8,21,11949,0,0,0,0,2

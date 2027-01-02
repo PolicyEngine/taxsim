@@ -800,6 +800,11 @@ c only regularly non-refundable credit
       credref=hhcrd+pcred+earncr
       credit=credref          
       statax=taxbc-credit
+c MCL 206.272(2): 24% more for 2022, by check in 2024. Option 27=1
+c books it here. priorrebate handles the 2024 return.
+      rebate=0d0
+      if(law.eq.2022) rebate=rebatef(.24d0*c(59),law,2022,2024)
+      statax=statax-rebate
 c senergy: the home heating credit included in statax, as in mitax77
       solcrd=hhcrd
       if(int(extnd(30)).eq.123) write(*,mi23)

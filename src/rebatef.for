@@ -35,7 +35,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       dimension d(255),q(255),saved(0:100)
       common/xcom/x(55)
       double precision oldx(55),oldf(255),olds(25),oldfica(31)
-      double precision item(255),fitm(255)
+      double precision item(255),fitm(255),ages(10)
       common/ssa/ficavars(31)
       common/newshr/f(255)
       common/calc/s(25)
@@ -129,6 +129,41 @@ c and wins a tie on combined federal and state tax.
          s=olds
          ficavars=oldfica
          extnd=saved
+         return
+      endif
+      if(id.eq.23) then
+c 2023 PA 4, MCL 206.272(2). Early in 2024 the state mailed 24%
+c more of the 2022 federal EIC to those who claimed its own 6%.
+c Work that credit out by 2022 law from this return's income, with
+c everybody two years younger. mitax21 handles option 27=1.
+         if(law.ne.2024.or.int(extnd(27)).ne.0) return
+         if(fdiff.ne.0d0) then
+            paid=fixedpay(0d0,law,2024)
+            return
+         endif
+         q=d
+         oldx=x
+         where(d(205:206).gt.0d0) q(205:206)=max(.5d0,d(205:206)-2d0)
+         where(x(5:6).gt.0d0) x(5:6)=max(.5d0,x(5:6)-2d0)
+c Children born after 2022 don't count. Zero is unknown.
+c With counts alone keep the count of this return.
+         if(agevars) then
+            ages=0d0
+            where(d(243:252).ge.2d0) ages=max(.5d0,d(243:252)-2d0)
+            q(243:252)=ages
+            call youngerchildren(2022,ages)
+            q(225)=count(ages.gt.0d0.and.ages.lt.19d0)
+         endif
+         q(101)=2022d0
+         q(103)=2022d0
+         q(50)=0d0
+         saved=extnd
+         extnd(21)=0d0
+         if(int(d(101)).ge.2024) extnd(87)=0d0
+         call nlaw(q,2022)
+         paid=.24d0*f(59)
+         extnd=saved
+         x=oldx
          return
       endif
       if(id.eq.24) then

@@ -6,7 +6,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pensions,gssi,
 # 1: 86293.52 of federal income, 17000 of it benefits, less 2000 for the business. Less 17000, 29200 and
 # 12.52% of 6188.18, 37318.66 is taxed, all to the older spouse: 1664.41. Halves gave 1536.72.
 1,2023,26,2,68,61,60000,0,10000,0,0,20000,2
-# 2 and 3: 2020, 40814.19 to one spouse, either way round: 2019.41.
+# 2 and 3: 2020, 41384.05 to one spouse, either way round: 2050.18.
 2,2020,26,2,68,61,60000,0,10000,0,0,20000,2
 3,2020,26,2,61,68,0,60000,0,10000,0,20000,2
 # 4: The other spouse is 50. The same as row 1: 1664.41.

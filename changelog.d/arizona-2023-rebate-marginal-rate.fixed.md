@@ -1,0 +1,1 @@
+Arizona 2023: Families near the earlier-year $1 tax threshold no longer see an artificially low marginal rate when an extra cent of wages triggers the estimated Families Tax Rebate. Annual tax stays the same.

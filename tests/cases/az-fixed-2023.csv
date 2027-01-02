@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,proptax,idtl,opt1,opt1v
+# 2019 has one child. (24179.92 - 18350) x .0259 - 100 - 50
+# = .994928. One cent more gives .995187, rounding to $1.
+# Neither later qualifying year covers both child credits.
+# In 2023 (24179.92 - 20800) x .025 = 84.4980, below $200.
+# At 24000 it is 80.0000. The $75 excise credit leaves -75.0000
+# throughout. The step cannot earn a $500 rebate, so srate = 0.0000.
+1,2023,3,1,40,0,2,8,3,24179.92,3000,2,0,0
+2,2023,3,1,40,0,2,8,3,24179.92,3000,2,27,2
+3,2023,3,1,40,0,2,8,3,24000,3000,2,0,0

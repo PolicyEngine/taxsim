@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,pbusinc,idtl
+# New York's refund of 2025 goes by the income of 2023, a couple's up to
+# 300000. In 2023 the social security tax stopped at 160200 of earnings,
+# in 2025 at 176100, so half of the self-employment tax was smaller.
+# 2023: .9235 * 314200 = 290163.70. Half of .124 * 160200 and .029 *
+# 290163.70 is 14139.77. 314200 less that is 300060.23: no refund.
+# On the return of 2025 the income is 299074.43.
+1,2025,33,2,40,39,0,0,314200,2
+# 314100 - 14138.43 = 299961.57: 300.
+2,2025,33,2,40,39,0,0,314100,2
+# Ages in parts of a year. 61.49 in 2025 was 59.49 in 2023, too young
+# for the pension exclusion: 76861 is above 75000, so 150. At 61.5 it
+# was 59.5: 56971, so 200. TAXSIM can't know that somebody reached 59.5
+# during 2023 and may exclude what was paid after that day.
+3,2025,33,1,61.49,0,56971,19890,0,2
+4,2025,33,1,61.5,0,56971,19890,0,2
+# 59.5 in 2025 was 57.5: 150.
+5,2025,33,1,59.5,0,56971,19890,0,2

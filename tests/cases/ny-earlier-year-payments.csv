@@ -17,10 +17,11 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,pensions,idtl,opt1,opt
 # 2024, on the child credit of 2023. At 64 and 59 the couple's tax
 # was 10% of 32000 - 27700 = 430. 33% is 141.90, half 70.95.
 6,2024,33,2,65,60,1,10,0,0,32000,2,0,0
-# The refund of 2025 goes by the income of 2023. At 59 no pension was
-# excluded: 76861 is above 75000, so 150 and not 200.
+# The refund of 2025 goes by the income of 2023. Entered as 61, this
+# filer counts as 59 in 2023, under 59.5, so no pension is excluded:
+# 76861 is above 75000, so 150 and not 200.
 7,2025,33,1,61,0,0,0,0,56971,19890,2,0,0
 # At 60 it was: 56971, so 200.
 8,2025,33,1,62,0,0,0,0,56971,19890,2,0,0
-# A couple of 59 in 2023 had 315000, above 300000. No refund.
+# A couple that counts as 59 in 2023 had 315000, above 300000. No refund.
 9,2025,33,2,61,61,0,0,0,270000,45000,2,0,0

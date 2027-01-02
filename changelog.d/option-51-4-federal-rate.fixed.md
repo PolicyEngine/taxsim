@@ -1,0 +1,1 @@
+For 1960–2025, option 51 set to 4 now reports the change in federal income tax and, with option 89, the change in the qualified business income deduction. Both rates stayed at zero even when the increase raised or lowered the amount.

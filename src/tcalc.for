@@ -272,9 +272,17 @@ c Unlike -2, it leaves the expenses for the state's own election.
          tax=c(1)+c(74)
       endif
 
-c Option 4 keeps the preliminary income tax. Recompute payroll
-c on each pass so the wage or SE increment reaches the FICA rate.
-      if(i51.eq.4) call sstax(d,c,lawyr)
+c Repeat the first federal pass for the marginal increase.
+      if(i51.eq.4) then
+         if(fdiff.ne.0d0) then
+            ds=d
+            ds(6)=0d0
+            ds(50)=0d0
+            call sstax(ds,c,lawyr)
+            call nlaw(ds,lawyr)
+         endif
+         call sstax(d,c,lawyr)
+      endif
 c Report Alabama Schedule A for these gifts even on the first
 c pass. Leave federal results alone and state tax off in mode 4.
       if(i51.eq.4.and.abs(d(6)).eq.1d0.and.in(lawyr,1982,1986)

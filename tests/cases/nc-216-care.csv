@@ -5,7 +5,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,
 2,2013,34,1,40,0,1,8,0,0,29000,0,2000,2,0,0
 3,2013,34,1,40,0,1,8,0,0,29000,0,2000,2,88,1
 4,2013,34,1,40,0,1,5,0,0,60000,0,3000,2,88,1
-# S.L. 1993-432. HOH upper bounds are inclusive. Age seven
+# S.L. 1993-432. HOH upper bounds are inclusive, in whole dollars, so
+# a cent more changes nothing: 130 and 80. Age seven
 # belongs to the older group. Check the younger default too.
 5,2013,34,1,40,0,1,6,0,0,20000,0,1000,2,88,1
 6,2013,34,1,40,0,1,6,0,0,20000.01,0,1000,2,88,1

@@ -2,7 +2,7 @@ taxsimid,year,state,mstat,page,depx,age1,age2,pwages,gssi,charcash,idtl,opt1,opt
 # 1040 line 10b reduces the Social Security worksheet income too.
 # NC D-400: 26000 + (26000 + 7000 - 25000)/2 = 30000.
 # (26300 - 16125 - 2*2500)*.0525 = 271.6875. Four cents more
-# benefits puts AGI one cent over, costing 2*500*.0525 = 52.5000.
+# benefits puts AGI one cent over, still $30,000 in whole dollars.
 1,2020,34,1,40,2,8,6,26300,14000,300,2,88,1
 2,2020,34,1,40,2,8,6,26300,14000.04,300,2,88,1
 # KY 740: max(22000,21700 + (21700 + 8552 - 25000)/2) = 24326.

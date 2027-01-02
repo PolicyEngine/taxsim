@@ -1,0 +1,1 @@
+North Carolina with option 88: the child deduction from 2018 and the child care credit of 1994–2013 go by federal income in whole dollars, as on the return. For a head of household $45,000.40 counts as $45,000, which is within the limit of a band.

@@ -749,7 +749,8 @@ c Option 87 replaces the tax through 2023; law24 deducts its own.
          firstse=seline(iyr,c(209),v(85),w(1),w(2),w(3))
          secondse=seline(iyr,c(210),v(86),w(4),w(5),w(6))
       endif
-      if(eic.or.(fed.and.iyr.ge.1990)) then
+c A state return of 1990-2012 takes the same Schedule SE lines.
+      if(eic.or.(fed.and.iyr.ge.1990).or.in(iyr,1990,2012)) then
 c Worksheet B uses the same profits and deduction as Form 1040.
          profits=sum([(whole(w(k)),k=1,6)])
          raw=.5d0*c(175)

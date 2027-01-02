@@ -282,7 +282,7 @@ c Gains, then Schedule E. Option 86 supplies all of Schedule E.
       argross=gross
       end
 
-c What losses take off Arkansas adjusted income in 1987-97: each
+c What losses take off Arkansas adjusted income in 1977-97: each
 c spouse's own, and those that the input gives for both. TAXSIM has
 c only net amounts, as in argross. Schedule E and capital losses
 c count as far as c(8) and capgn hold them.
@@ -314,7 +314,10 @@ c From 1987 c(8) holds S corporation income, which artax has cleared.
       if(extnd(86).gt.0d0) then
          both=both+max(0d0,-c(8))
       elseif(min(scorp,minval(d(list))).lt.0d0) then
-         both=both+max(0d0,gains-c(8))
+c Before 1987 add S corporation income to the net as well.
+         net=c(8)
+         if(d(101).lt.1987) net=net+scorp
+         both=both+max(0d0,gains-net)
       endif
       end
 

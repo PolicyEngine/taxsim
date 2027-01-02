@@ -1839,7 +1839,9 @@ c Due to a tax law change, renter's credit was eliminated in 1993.
 c 1998 -- a credit is back                                                      
       rcred = 0.                                                                
 
-      if(d(7).eq.2.or.(d(8).gt.0.and.sep.eq.1)) then
+c Form 540 line 46 goes by filing status. A filer whom somebody else
+c can claim files as single, even with a child.
+      if(mst.ne.1.and.sep.eq.1) then
          renty=renta(law)
 c Preserve the existing whole-dollar gate. The first ineligible
 c dollar must stay ineligible after summing cent amounts.

@@ -114,6 +114,15 @@ filers, then $30 through $21,238. The other statuses double both
 amounts and thresholds. Line 40 pays the $60 in case 11 despite
 zero income. See also [former §17053.5(a), (j) and (k)](https://clerk.assembly.ca.gov/sites/clerk.assembly.ca.gov/files/archive/Statutes/1991/91Vol1.PDF#page=713).
 
+From 1998 the nonrefundable credit is $60 for single and separate
+filers and $120 for the others, with twice the income limit. A filer
+whom somebody else can claim (`mstat=8`) files as single, so the $60
+and the single limit apply with a child, too. The
+[2024 record, questions 4 and 5](https://www.ftb.ca.gov/forms/2024/2024-540-booklet.html#Nonrefundable-Renter-s-Credit-Qualification-Record)
+bars such a filer only after more than half the year in the home of the
+person who can claim them. The input doesn't say where they lived.
+TAXSIM takes rent in `rentpaid` to mean a home of their own.
+
 ## Annual thresholds
 
 The [1991–2025 table with annual FTB sources](ca-schedule-p.md#regular-tax-and-itemized-deductions)

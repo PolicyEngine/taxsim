@@ -1,0 +1,1 @@
+California 2021-2025, renter's credit: filers whom somebody else can claim (`mstat` 8) and who have a child or other dependent get 60 dollars up to the income limit for single filers, as Form 540 gives a single filer. They got 120 up to twice that limit.

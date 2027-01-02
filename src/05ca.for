@@ -927,7 +927,7 @@ c Earned Income Tax Credit Investment Income Limit Form 3514 instructions       
       dimension d(255),c(255)
       dimension amax(0:2,2015:last)
       dimension apc(0:1,2015:last) 
-      dimension crmax(0:3,2015:last)
+      dimension peak(0:2,2015:last)
       dimension rtbase(0:3)
 
       data rtbase/.065d0,.289d0,.34d0,.3825d0/
@@ -936,44 +936,43 @@ c https://www.dir.ca.gov/oprl/cpi/entireccpi.pdf all urban
 c value for 2023 is 332.035. 
 
 c Thanks to Neel Lal <nlal@uchicago.edu> for these values. See also
-c amax= last value in eic table
-c crmax=income at peak eic value
-c apc= ? (just inflated Lal's numbers for 2024 to get 2025)
+c amax= last value in eic table. FTB's report for 2023 puts the
+c end of that year's credit at $30,932, below the last row.
+c peak= income at the top of the credit, FTB 3514 worksheet line 5.
+c apc= credit where the slower phaseout starts (no child, children).
+c 2021-24 from FTB's yearly reports to the Legislature, "CalEITC
+c Credits by Qualified Children and Income". 2025, not reported yet,
+c is 2024 raised like peak: 245*4661/4525 and 616*9823/9537.
+c See ftb.ca.gov/about-ftb/data-reports-plans.
       data amax/
      5  6580.d0, 9880.d0,13870.d0,
      6  6717.d0,10087.d0,14161.d0,
      7 15010.d0,22300.d0,22300.d0,
      8 16750.d0,24950.d0,24950.d0,
      9 3*30000d0,3*30000d0,3*30000d0,
-     2 3*30000d0,3*30950d0,3*31950d0,
+     2 3*30000d0,3*30931d0,3*31950d0,
      5 3*32900d0/
 
-       data crmax/
-     5  214.d0  ,1428.d0,2358.d0,2653.d0,
-     6  217.d0,1452.d0,2406.d0,2706.d0,
-     7  223.d0,1495.d0,2467.d0,2775.d0,
-     8  232.d0,1554.d0,2559.d0,2879.d0,
-     9  240.d0,1605.d0,2651.d0,2982.d0,
-     &  243.d0,1626.d0,2691.d0,3027.d0,
-     1  255.d0,1698.d0,2809.d0,3160.d0,
-     2  275.d0,1843.d0,3037.d0,3417.d0,
-     3  285.d0,1900.d0,3137.d0,3529.d0,
-     4  294.d0,1958.d0,3239.d0,3634.d0,
-     5  302.d0,2016.d0,3339.d0,3756.d0/
+       data peak/
+     5  3290.d0,4940.d0,6935.d0, 3359.d0,5044.d0,7081.d0,
+     7  3446.d0,5175.d0,7265.d0, 3580.d0,5376.d0,7547.d0,
+     9  3705.d0,5564.d0,7811.d0, 3757.d0,5642.d0,7920.d0,
+     1  3922.d0,5890.d0,8268.d0, 4248.d0,6379.d0,8954.d0,
+     3  4380.d0,6577.d0,9232.d0, 4525.d0,6794.d0,9537.d0,
+     5  4661.d0,6998.d0,9823.d0/
 
        data apc/     4*0.d0,
      7 100.d0,250.d0,100.d0,250.d0,
      9 200.d0,505.d0,200.d0,512.d0,
-     1 212.d0,534.d0,229.d0,579.d0,
-     3 232.d0,597.d0,245.d0,629.d0,
-     5 252.d0,615.d0/
+     1 212.d0,535.d0,230.d0,578.d0,
+     3 237.d0,597.d0,245.d0,616.d0,
+     5 252.d0,635.d0/
 
-c crmax largest value in column
 c amax  last row of column with positive amount
 c y                - either earned income or positive agi
 c max_income       - twice income at max credit
 c cred_pc          - phasein and primary phaseout ratios
-c max_credit       - maximum credit
+c max_credit       - maximum credit, rate times peak income
 c alt_phase_credit - value of credit at inflection point
 c wage_global_max  - earnings at max_credit
 c wage_alt_pc      - income at inflection point
@@ -983,9 +982,9 @@ c alt_po_pc        - 2nd phaseout ratio
   
       max_income = amax(min(ieic,2),law)
       cred_pc    = rtbase(min(ieic,3))
-      max_credit = crmax(min(ieic,3),law) 
+      wage_global_max=peak(min(ieic,2),law)
+      max_credit = cred_pc*wage_global_max
       alt_phase_credit  = apc(min(ieic,1),law)
-      wage_global_max=max_credit/cred_pc
       wage_alt_po=
      & wage_global_max+(alt_phase_credit-max_credit)/(-cred_pc)
       alt_po_pc=-alt_phase_credit/(max_income-wage_alt_po)

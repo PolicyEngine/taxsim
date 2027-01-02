@@ -63,7 +63,7 @@ Step 4(b) gives inclusive birth dates. For 2017, January 1, 1953 through
 January 1, 1993 qualify. For 2025 the latest qualifying birthday is
 January 1, 2008. The state test now uses TAXSIM's one-day allowance at
 the minimum only. In 207 an elapsed age of 64.99726 still qualifies
-($72.34). In 220 age 17.99726 qualifies ($228.30). Ages 65 in 208 and
+($72.34). In 220 age 17.99726 qualifies ($228.55). Ages 65 in 208 and
 17.99 in 219 fail. No federal age logic changed.
 
 ### District of Columbia · 301–309

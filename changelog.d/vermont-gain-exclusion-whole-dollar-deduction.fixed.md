@@ -1,1 +1,1 @@
-Vermont, 2018–2025: with option 88 or 30, filers with business income and long-term gains now use whole-dollar business deduction lines for the gain exclusion. Keeping cents could raise or lower state tax.
+Vermont, 2021–2025: with option 88 or 30, filers with business income and long-term gains now use whole-dollar business deduction lines for the gain exclusion. Keeping cents could raise or lower state tax.

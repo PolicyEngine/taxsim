@@ -1,0 +1,1 @@
+New York itemizers in 2021 using option 88 now exclude the elected cash gift on IT-196 line 40 and use the rounded Worksheet 2 product. Inferring cash from federal property gifts and overriding the product could make state tax too high or too low.

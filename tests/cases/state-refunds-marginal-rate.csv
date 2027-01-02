@@ -11,8 +11,8 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,idtl
 # NY: -972.60 - 75% of 330 = -1220.10. Tax plus shrinking
 # earned income credit gives 4 + .30*15.98 = 8.7940%.
 4,2024,33,1,40,1,8,24999.99,0
-# OR: the tax-based kicker still moves. 8.75*(1-.4428) plus
-# .09*15.98 for the earned income credit gives 6.3137%.
+# OR: hold the prior-year kicker fixed. 8.75 plus
+# .09*15.98 for the earned income credit gives 10.1882%.
 5,2023,38,1,40,1,8,38999.99,0
 # CA: the 2020 return rounds to 75000. Hold its payment on
 # both steps. 3401.65 - 600 = 2801.65 for Golden State II,

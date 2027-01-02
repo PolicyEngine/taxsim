@@ -244,7 +244,8 @@ c AGI, each in whole dollars.
             call stategifts(d,cash,asset)
             call giftelect(agix,cash,asset)
             asset=anint(rndup(asset))
-            gifts=min(agix,anint(cash)+asset)
+            cash=min(agix-asset,anint(cash))
+            gifts=cash+asset
             casu=max(0d0,anint(d(61))-100d0-anint(agix/10))
             base=max(0d0,edical+stmisc+gifts+casu+anint(d(51))
      &           +anint(d(54))+anint(d(56))+anint(d(53))
@@ -253,15 +254,11 @@ c AGI, each in whole dollars.
 c Line 40 excludes qualified cash. Worksheet 2 uses the rounded
 c disallowance for its four-place share of income or sales tax.
             subject=max(0d0,base+tax-edical-anint(c(236))-casu
-     &           -anint(d(168))-max(0d0,gifts-anint(c(22))))
+     &           -anint(d(168))-cash)
             disallow=anint(min(80*subject,3*excess)/100)
             share=0d0
             if(subject.gt.0d0) share=anint(1d4*disallow/subject)
-            subtotal=min(base,max(0d0,base-disallow
-     &               +anint(share*tax/1d4)))
-c A rounded tax share cannot reduce excluded expenses when
-c the only amount subject to the limitation is the tax itself.
-            if(subject.le.tax) subtotal=base
+            subtotal=max(0d0,base-disallow+anint(share*tax/1d4))
 c Worksheets 3-6. Round the quarter before applying the share.
             if(nyagi.gt.1d7) then
                xitded=min(subtotal,anint(gifts/4))
@@ -635,7 +632,6 @@ c numerator with the half point in dollars, then round ties up.
 
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
-      double precision nygift
 
       common/mtrstep/fdiff,mtr
       double precision, save :: baserebate
@@ -877,14 +873,7 @@ c Line 40 worksheet.
          else
             rdint=whole(dint,abs(dint))
          endif
-         if(exact) then
-            rchar=giftlines(fagix)
-         else
-            gifts=nygift(c(23),fagix,law)
-            rchar=gifts
-            if(abs(gifts-(d(58)+d(59)+d(60))).lt.0.005d0)
-     &         rchar=d(58)+(d(59)+d(60))
-         endif
+         rchar=giftlines(fagix)
          rmisc=max(0d0,rounded(d(63))-rounded(.02d0*fagix))
          rmed=max(0d0,rounded(d(47)+d(48)+d(49))
      &                -rounded(.1d0*fagix))
@@ -1173,6 +1162,7 @@ c Apply the limits before rounding each line for line 19.
       double precision function giftlines(income)
       implicit none
       double precision income,cash,asset,flag1,flag2,rndup
+      double precision nygift
       call stategifts(d,cash,asset)
       call giftlimit(income,cash,asset,flag1,flag2)
       giftlines=nygift(anint(rndup(cash))+anint(rndup(asset)),

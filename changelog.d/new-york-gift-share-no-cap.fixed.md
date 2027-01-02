@@ -1,0 +1,1 @@
+New York 2018–2024: itemizers with more than $1 million of income now deduct half of their gifts to charity, or a quarter above $10 million, even if the general limit on itemized deductions leaves less. That limit takes the most with option 30, or option 91 set to 1, which leave state income tax out of the deductions. Tax was too high.

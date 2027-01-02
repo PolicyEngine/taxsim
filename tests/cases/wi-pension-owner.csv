@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,pwages,pensions,idtl,opt1,opt1v
+# Schedule SB, retirement income subtraction: each spouse of 65 takes off up to 5000 of their own retirement income if federal AGI is under 30000. The input has one amount: half each if both are 55 or older or neither is, otherwise all the older one's.
+# Row 1: 70 and 60, 2024: half of 3900 is the older one's, 1950. Wisconsin AGI 29900-1950 = 27950. Row 2: 70 and 50: all 3900, 26000.
+1,2024,50,2,70,60,26000,3900,2,0,0
+2,2024,50,2,70,50,26000,3900,2,0,0
+# Row 3: 2022 has the same lines: 24000 (half of 6000 before).
+3,2022,50,2,50,70,23000,6000,2,0,0
+# Row 4: both 65, 2023: 3000 each, 23000.
+4,2023,50,2,68,65,23000,6000,2,0,0
+# Row 5: 2025, line 16: up to 24000 of their own from 67. 69 and 64: 15000 of 30000. 80000 + 30000 - 15000 = 95000. Row 6: 69 and 50: 24000. 86000.
+5,2025,50,2,69,64,80000,30000,2,0,0
+6,2025,50,2,69,50,80000,30000,2,0,0
+# Row 7: both 67: up to 48000 whoever received it, so all 30000.
+7,2025,50,2,69,67,80000,30000,2,0,0
+# Row 8: one age given: the pension is that spouse's, and both count as 70. 5000 of 6000.
+8,2024,50,2,70,0,23000,6000,2,88,1

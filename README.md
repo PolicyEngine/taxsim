@@ -310,6 +310,11 @@ each. Pensions belong to the only spouse of 55 or older, or by half to each
 otherwise. If a joint return gives only one of the two ages, the pension is
 that spouse's. Each spouse's exemptions and income follow this.
 
+Wisconsin's subtraction for retirement income, from 2009, follows the same rule
+for pensions: with one spouse of 70 and one of 60, half the pension counts as the
+older one's. If both are 67 or older, up to $48,000 comes off from 2025, whoever
+received it.
+
 `pensions` also holds a couple's pensions in one amount. Where a state treats
 each spouse's pension separately, TAXSIM usually gives all of it to the only
 spouse of 55 or older, and half to each spouse otherwise. In Maryland, if only

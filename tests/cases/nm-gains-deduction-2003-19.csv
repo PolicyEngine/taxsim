@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,stcg,ltcg,idtl,opt1,opt1v
-# 7-2-34: deduct the greater of 1000 and a percentage of the net capital gain, which is
+# 7-2-34: deduct the greater of 1000 and a percentage of the net capital gain (never more than it), which is
 # long-term gain less a net short-term loss. 40% in 2006, 50% in 2007-18, 40% from 2019.
 # 1. 2019: 80000 - 8000 - 12200 = 59800. Tax 504.50 + 4.9% x 43800 = 2650.70.
 1,2019,32,1,50,60000,0,20000,2,0,0

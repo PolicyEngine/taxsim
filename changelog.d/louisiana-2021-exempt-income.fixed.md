@@ -1,0 +1,1 @@
+Louisiana 2021: tax was too high for many people with taxable Social Security, or with a pension at 65 or older. The federal tax tied to income that Louisiana doesn't tax is now the lower of the form's two amounts, with or without option 88.

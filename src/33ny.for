@@ -261,9 +261,9 @@ c disallowance for its four-place share of income or sales tax.
             subtotal=max(0d0,base-disallow+anint(share*tax/1d4))
 c Worksheets 3-6. Round the quarter before applying the share.
             if(nyagi.gt.1d7) then
-               xitded=min(subtotal,anint(gifts/4))
+               xitded=anint(gifts/4)
             elseif(nyagi.gt.1d6) then
-               xitded=min(subtotal,anint(gifts/2))
+               xitded=anint(gifts/2)
             elseif(nyagi.gt.525000d0) then
                xitded=subtotal-anint(subtotal/2)
             else
@@ -318,9 +318,8 @@ c A rounded share cannot leave more than the eligible expenses.
          xitded=subtotal*(1d0-adj)
 c Tax Law 615(g). Above $1 million only the specified share of
 c gifts survives (worksheets 5-6 through 2024, line 47 in 2025).
-         if(law.eq.2025) subtotal=gifts
-         if(nyagi-1d6.gt.nytol) xitded=min(subtotal,.50d0*gifts)
-         if(nyagi-1d7.gt.nytol) xitded=min(subtotal,.25d0*gifts)
+         if(nyagi-1d6.gt.nytol) xitded=.50d0*gifts
+         if(nyagi-1d7.gt.nytol) xitded=.25d0*gifts
          return
       endif
 
@@ -892,12 +891,10 @@ c remaining after the overall limitation.
          sub41=tax5-rounded(tax5*ratio/10000d0)
          xitded=max(0d0,total+rmed-dedphs-sub41)
 c IT-196 lines 46-47, worksheets 3-6, single filer.
-         sub45=xitded
          if(stateagi.gt.1000000d0) then
-            if(law.eq.2025) sub45=rchar
-            xitded=min(sub45,rounded(.50d0*rchar))
+            xitded=rounded(.50d0*rchar)
             if(stateagi.gt.10000000d0)
-     &         xitded=min(sub45,rounded(.25d0*rchar))
+     &         xitded=rounded(.25d0*rchar)
          elseif(stateagi.gt.525000) then
             xitded=xitded-rounded(xitded/2)
          elseif(stateagi.gt.100000) then
@@ -976,9 +973,8 @@ c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
 c Above the table range line 47 also needs IT-196 worksheets
 c 4-6. Apply the same limits as nyitem to whole-dollar lines.
          if(ragi.gt.1d6) then
-            if(law.eq.2025) rxit=rchar
-            rxit=min(rxit,anint(.5d0*rchar))
-            if(ragi.gt.1d7) rxit=min(rxit,anint(.25d0*rchar))
+            rxit=anint(.5d0*rchar)
+            if(ragi.gt.1d7) rxit=anint(.25d0*rchar)
          elseif(ragi.gt.525000d0) then
             radj=anint(rxit/2)
          elseif(ragi.gt.475000d0) then

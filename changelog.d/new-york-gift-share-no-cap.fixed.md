@@ -1,0 +1,1 @@
+New York 2018–2024: itemizers with income above $1 million could pay too much tax when the line 40 limit left less than the allowed share of charitable gifts. They now deduct half of eligible gifts, or a quarter above $10 million.

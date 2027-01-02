@@ -1,0 +1,1 @@
+Minnesota 1996 to 2023: active S corporation profit or loss (`scorp`) no longer counts as investment income, whose limit ends the working family credit and, in 2023, the child credit. In 2024 and 2025 that limit now also counts property income (`otherprop`), which it left out before.

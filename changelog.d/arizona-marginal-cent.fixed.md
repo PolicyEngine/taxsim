@@ -1,0 +1,1 @@
+Arizona, 2019–2023: marginal rates count parts of a cent. Taxable income is rounded to cents, so an extra cent of a long-term gain or of self-employment income could count in full, and one of a gift not at all. Tax due stays the same.

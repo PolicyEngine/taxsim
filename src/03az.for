@@ -4,7 +4,7 @@ c 2024 from https://azdor.gov/sites/default/files/2024-01/ind_updates-2401.pdf
       parameter(last=2025,las=1)                      
       integer sep,trial
       logical in,wide,filed,isexe,agevars,depvars,ispuf,overcent
-      double precision items
+      double precision items,fixedpay
       common/comexe/isexe,agevars,depvars,ispuf
       logical has6,has13,has17,has18
       common/depcols/has6,has13,has17,has18
@@ -497,6 +497,7 @@ c SSI column, so it goes by age.
          enddo
          if(wcent(due,d).ge.1d0) rebate=rebatef(payout,law,2021,2023)
       endif
+      rebate=fixedpay(rebate,law,2023)
       statax=statax-rebate
       credit = credit + famcr + ctc+rebate
 c Report clean Arizona AGI after using full precision for income.

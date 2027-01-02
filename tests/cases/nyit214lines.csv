@@ -1,0 +1,18 @@
+taxsimid,year,state,mstat,page,pwages,pensions,rentpaid,opt1,opt1v,idtl,pui,charcash,pbusinc,gssi,transfers
+# IT-201 lines 1 and 10 round separately. Rows 1 and 3 give
+# 5001 + 12999 = 18000. IT-214 gives (5300/4 - 18000*.065)/2
+# = 77.50, rounded to 78. Row 2 gives 5001 + 13000, over the
+# limit. Row 4 keeps cents by default, so 18000.80 is over too.
+1,2023,33,1,70,5001.40,12999.40,5300,88,1,2,0,0,0,0,0
+2,2023,33,1,70,5000.50,12999.50,5300,88,1,2,0,0,0,0,0
+3,2016,33,1,70,5001.40,12999.40,5300,88,1,2,0,0,0,0,0
+4,2023,33,1,70,5001.40,12999.40,5300,0,0,2,0,0,0,0,0
+# 2020 counts full UI and ignores the gift. 5001 + 9999 + 1000
+# plus 1000 benefits and 1000 transfers gives 18000 and 78.
+5,2020,33,1,70,5001.40,9999.40,5300,88,1,2,1000,300,0,1000,1000
+# Form 461 subtracts 518000 from net loss for joint returns,
+# 259000 otherwise. -260000 + 1000 + 277000 = 18000, credit 78.
+6,2020,33,1,70,0,277000,5300,88,1,2,0,0,-260000,0,0
+# 2025 uses 18000 federal income alone. Positive excess gives
+# the entire senior table amount of 150.
+7,2025,33,1,70,5001.40,12999.40,5300,88,1,2,0,0,0,1000,1000

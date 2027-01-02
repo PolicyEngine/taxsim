@@ -3,7 +3,6 @@
       dimension d(255),c(255),statec(255)
       common/data51/d51
       common /psubr/ dummy(13),extnd(0:100)
-      propcr=it214()
       if(law.le.2021) then
 c IT-558 requires federal amounts recomputed under the Code
 c as of March 1, 2020 for tax years beginning before 2022.
@@ -12,8 +11,10 @@ c as of March 1, 2020 for tax years beginning before 2022.
             statec(226)=old461(d,law)
             statec(2)=c(2)+(statec(226)-c(226))
          endif
+         propcr=it214(statec)
          call nytax77(d,statec,statax,law,propcr)
       else
+         propcr=it214(c)
          call nytax22(d,c,statax,law,propcr)
       endif
       c(74)=statax
@@ -37,8 +38,9 @@ c them unless option 88 requests the printed value for the band.
       band=tab(2,n)
       end function band
 
-      double precision function it214()
+      double precision function it214(fed)
       implicit double precision(a-h,o-z)
+      double precision fed(255)
       logical senior,whole
       dimension rate78(2,5),young78(2,5),rate82(2,5)
       dimension young81(2,5)
@@ -69,22 +71,23 @@ c Household income includes untaxed Social Security and transfers.
 c From 2025 line 8 uses federal AGI. IT-214 requires whole dollars
 c on every money line from 2012 (and Schedule C in 1985-2005).
       whole=law.ge.2012.and.int(extnd(88)).eq.1
-c IT-214 uses IT-201 line 19a before rounding household income.
-c Line 19a adds back a business loss over the limit (IT-558 A-006).
-      y=c(2)
-      if(law.eq.2020) y=y+(old461(d,law)-c(226))
-      if(law.eq.2020) then
-         y=y+c(235)
-         y=y+(d(82)-c(78))
-      endif
       if(whole) then
-         y=anint(anint(100d0*y)/100d0)
+c IT-201 line 19a includes the refund and taxable benefits.
+c fed carries NY's Form 461. In 2020 ny215 uses full UI and
+c line 18 excludes the federal line 10b gift.
+         call ny215(d,fed,extnd,unused,y,law,tabagi,.false.)
          if(law.lt.2025) then
             y=y+anint(anint(100d0*(d(91)-c(79)))/100d0)
             y=y+anint(anint(100d0*d(41))/100d0)
          endif
          y=max(0d0,y)
       else
+         y=c(2)
+         if(law.eq.2020) then
+            y=y+(fed(226)-c(226))
+            y=y+c(235)
+            y=y+(d(82)-c(78))
+         endif
          if(law.lt.2025) y=y+d(91)-c(79)+d(41)
          y=max(0d0,anint(100d0*y)/100d0)
          if(law.ge.1985.and.law.le.2005.and.int(extnd(88)).eq.1)

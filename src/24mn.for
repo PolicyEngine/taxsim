@@ -3447,8 +3447,12 @@ c and otherprop as passive income, as M1CD does above.
          proa(2,:)=propcra(3,:,law)
          step6=tablki(proa,23,step2,d)
          step7=step5*step6
-         proa(2,:)=propcra(4,:,law)
-         step8=tablki(proa,23,step2,d)
+c The maximum is one amount for a whole band, so take it as printed
+c and draw no line between two bands.
+         step8=0d0
+         do ii=23,1,-1
+            if(step2.lt.propcra(1,ii,law)) step8=propcra(4,ii,law)
+         enddo
          homcr=min(step7,step8)
       else
          homcr=0

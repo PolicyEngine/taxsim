@@ -21,3 +21,9 @@ taxsimid,year,state,mstat,page,sage,depx,pwages,gssi,transfers,otherprop,scorp,p
 # Default: the share falls on a line from .73 at 37,370 to .68 at 52,720,
 # .688860 at 50,000. (4,000 - 1,000) x .688860 = 2,066.58. By the table 2,040.
 10,2025,24,1,40,0,0,50000,0,0,0,0,4000,0,0,2
+# The maximum is one amount for a whole band, by default too: 3,480 up to
+# 52,719 and 2,820 from 52,720. (6,500 - 1,054.38) x .68 and (6,500 -
+# 1,054.40) x .68 are more than both. 2024: 2,760 from 51,550.
+11,2025,24,1,40,0,0,52719,0,0,0,0,6500,0,0,2
+12,2025,24,1,40,0,0,52720,0,0,0,0,6500,0,0,2
+13,2024,24,1,40,0,0,60000,0,0,0,0,6500,0,0,2

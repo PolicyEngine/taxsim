@@ -160,8 +160,12 @@ c https://www.in.gov/dor/files/ib117.pdf#page=2
         exemp=(countin+d(9)+d(10))*1000d0
 c Beginning in 1997 , an additional exemption of $500 is allowed for            
 c For 1999,an additional exemption of $500 for elder with fedagi < $40k         
+c From 2021 a separate filer's limit is $20,000 (2021 IT-40 booklet,
+c p. 3, and Schedule 3, line 5).
+        aglim=40000d0
+        if(law.ge.2021) aglim=40000d0/sep
         if(law.ge.1999) exemp = exemp+                                          
-     &      xif(c(2).lt.40000.,500.0d0)*d(9)                            
+     &      xif(c(2).lt.aglim,500.0d0)*d(9)
       endif               
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)
@@ -347,7 +351,8 @@ c Deductions
 c Exemptions                                                                    
       countin=c(68)+d(105)
       exemp=(countin+d(9)+d(10))*1000d0
-      exemp = exemp+xif(c(2).lt.40000.,500.0d0)*d(9)                            
+c Schedule 3, line 5: AGI under $40,000, or $20,000 if separate.
+      exemp = exemp+xif(c(2).lt.40000d0/sep,500.0d0)*d(9)
 
 c 1997-1998 additional exemption for Dependent child $500 and $1500 in 1999
       nchild=ndep18(d)

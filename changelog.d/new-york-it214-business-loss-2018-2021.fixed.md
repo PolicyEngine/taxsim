@@ -1,0 +1,1 @@
+New York 2018, 2019 and 2021: household income for the property tax credit (Form IT-214) now has New York's own limit on business losses without option 88 too. A renter or homeowner with other income beside a loss of more than $250,000 could get up to $375 too much, or too little in 2021.

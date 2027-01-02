@@ -116,8 +116,17 @@ give $29,700 for food sales tax and $29,100 for homestead.
   mode. Replace federally taxable
   Social Security with the countable share of gross benefits. Assume
   ordinary benefits, count transfers as cash aid, and assume no additional
-  household income outside the return. Use this return's federal EIC as
-  a proxy for the EIC received during the year, usually from a prior return.
+  household income outside the return.
+  The federal EIC on line 4 is the one received during the year, generally
+  the one on the return for the year before
+  ([2008](https://www.ksrevenue.gov/pdf/k-40hbook08.pdf) to
+  [2025](https://www.ksrevenue.gov/pdf/k-40hbook25.pdf)). `priorrebate`
+  estimates it by that year's law and ages from this return's income, for
+  all years from 2005. So nobody of 65 or older without a child received one
+  in 2021, and many could in 2022. Dependents born since don't count. With
+  counts instead of ages the dependents stay. Marginal rates leave the
+  credit received as it is. Whether a household files a K-40 for the Kansas
+  credit still depends on this year's EIC.
 * **Property.** [2007 chapter 157 §§1, 3–5](https://kslegislature.gov/historical_data/sessionlaws/2008/2007_O_SessionLaws_Chapter157.pdf)
   changed the tax cap from $600 to $700, the rent share from 20% to
   15%, and ordinary Social Security inclusion from 100% to 50%.
@@ -155,8 +164,8 @@ filers have matching controls without rent in rows 6 and 7.
   less $336 gives **−$171.75**. The 2005 formula follows the statute
   with a zero floor. The original 2005 K-40H table was unavailable.
 * **2007.** The $5,000 rent contributes $750, capped at $700. Including
-  the federal EIC gives about $12,045.50 of income. The default pays
-  $530.73 and leaves **−$380.21** using unrounded amounts. Option 88
+  the federal EIC of 2006, $9.61, gives $12,009.61 of income. The default pays
+  $531.73 and leaves **−$381.22** using unrounded amounts. Option 88
   pays 72% of $700, or $504.
 
 [The annual tests](../tests/run.py) check all 22 percentages, smooth
@@ -169,11 +178,12 @@ with rent and property tax zeroed confirmed the full payment and unchanged
 |---|---|
 | [Multi-state](../tests/cases/state-property-credits-il-mo-wi-in-ks-me-ca.csv) 17002–03, 17006–08 | $227.50 in full |
 | 17010–12, 17014–16, 17018–20, 17022–24 | $235 in full |
-| 17029–32, 17033, 17045–47 | 2006 rates give $150 each, $116.44, $129.04, $86.03 and $215.07 respectively |
+| 17029–32, 17033, 17045–47 | 2006 rates give $150 each, $118.77, $131.37, $87.58 and $218.96 respectively |
 | 17048–50, 17052–54, 17060–62, 17064–66, 17072–74, 17076–78 | $450 SAFESR through its ceiling. At the ceiling the marginal trial switches to K-40H |
-| 17051, 17055, 17059, 17063, 17067, 17071, 17075, 17079, 17083 | Federal EIC puts the household in the 5% band, giving $30 |
+| 17051, 17055, 17059 | The federal EIC of 2022 leaves 5.69% of $600, or $34.12 |
+| 17063, 17067, 17071, 17075, 17079, 17083 | Federal EIC puts the household in the 5% band, giving $30 |
 | 17056–58, 17068–70, 17080–82 | Above SAFESR limits, K-40H pays $129, $105 and $78.60 by year |
-| 8204, 17084–87 | $99, then $240 single or $227.35 joint |
+| 8204, 17084–87 | $99, then $240 single or $230.33 joint |
 | 17088–92, 17094–95, 17097–98, 17100–01, 17103 | $450 SAFESR, including mixed housing cases |
 | [Standard trial](../tests/cases/state-property-credits-standard-pass.csv) 1701–02 | $300 K-40H and $450 SAFESR |
 | [Projection](../tests/cases/state-property-credits-projected.csv) 13 | $510.99 K-40H after indexing, 2.33% marginal rate |

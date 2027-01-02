@@ -14,5 +14,6 @@ taxsimid,year,state,mstat,page,pwages,intrec,dividends,nonprop,pensions,gssi,pro
 # Alimony joins interest on line 5: 1001 + 3000 + 18000 = 22001. On
 # a K-40 they are 4000.00, and 22000, the limit, pays 1500.0000.
 5,2022,17,1,70,0,500.25,0,500.25,2999.50,18000,2000,88,1,2
-# 2023 age 65, K-40H only. 1000 + 3000 + 2000 = 6000 pays 700.0000.
+# 2023 age 65, K-40H only. At 64 the credit was 78, received in 2023.
+# 1000 + 3000 + 2000 + 78 = 6078 pays 96% of 700 = 672.0000.
 6,2023,17,1,65,1000.40,0,0,0,3000.40,4000,2000,88,1,2

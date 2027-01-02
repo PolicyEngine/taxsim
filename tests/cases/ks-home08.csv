@@ -9,6 +9,6 @@ taxsimid,year,state,mstat,page,sage,pwages,pensions,nonprop,psemp,ssemp,gssi,pro
 # Controls either side. Half of SE tax = 8000 x .9235 x .153 / 2 = 565.1820.
 # 2007 income 13034.8280 gives 700 x (1 - .04 x 7.034828) = 503.0248.
 4,2007,17,2,70,70,0,4600.01,0,8000,-2000,6000,3000,2,0,0
-# 2021 adds .153 x (6000 - 565.1820) of EIC to 20034.8280.
-# 700 x (.60 - .05 x 4.866355154) = 249.6776.
+# 2021: no EIC was received, since 2020 had none at 69.
+# 20034.8280 gives 700 x (.60 - .05 x 4.034828) = 278.7810.
 5,2021,17,2,70,70,0,4600.01,0,8000,-2000,16000,3000,2,0,0

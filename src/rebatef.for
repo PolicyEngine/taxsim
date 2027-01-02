@@ -49,6 +49,7 @@ c calculation resets /newshr/ and /calc/ before using them again.
       double precision, save :: basecredit=0d0
       logical wide,separate,eicok
       common/gayear/owncap
+      common/kseic/eicgot
       logical isexe,agevars,depvars,ispuf
       common/comexe/isexe,agevars,depvars,ispuf
 
@@ -64,6 +65,26 @@ c An earlier return would overwrite /newshr/.
       i51=int(extnd(51))
       if(i51.eq.4) return
       id=int(abs(d(6)))
+      if(id.eq.17) then
+c The homestead refund counts the federal earned income credit
+c received in the year, generally last year's (K-40H line 4). Work
+c it out by last year's law and ages, with this return's income.
+c It is no payment, and a marginal step leaves it alone.
+         if(fdiff.ne.0d0.or.law.lt.2005) return
+         iy=int(d(101))-1
+         oldx=x
+         call earlierages(d,iy,q)
+         q(101)=iy
+         q(103)=iy
+         q(50)=0d0
+         saved=extnd
+         if(int(d(101)).ge.2024) extnd(87)=0d0
+         call nlaw(q,iy)
+         eicgot=f(59)
+         extnd=saved
+         x=oldx
+         return
+      endif
       if(id.eq.33.and.law.eq.2024) then
 c Tax Law 606(c-1)(5). Fix the 2023 IT-213 payment before
 c either 2024 deduction trial. Use this return's income.

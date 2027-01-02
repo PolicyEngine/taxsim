@@ -735,10 +735,11 @@ c count a different share of Social Security.
 c Start before the 2013-16 Kansas business exclusions.
 c Restore net capital and operating losses allowed in federal AGI
 c and any excluded unemployment. Replace taxable SS with the
-c form's share. Use this year's federal EIC for the amount received.
+c form's share. priorrebate works out the federal EIC received.
       implicit double precision(a-h,o-z)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      common/kseic/eicgot
       dimension d(255),c(255)
       logical whole,isexe,agevars,depvars,ispuf,la_base_nonfiler
       logical nofile,detail
@@ -773,15 +774,15 @@ c Remove the .001 CSV dividend. Keep the full marginal increment.
       exemptui=d(82)-c(78)
       ss=d(91)
       aid=d(41)
-      eic=c(59)
+      eic=eicgot
 c K-40H line 4: whoever files a K-40 enters Kansas AGI, needed or
 c not. Only a household that files none enters wages instead. The
 c K-40 is not needed if no federal return is and Kansas AGI is no
 c more than the standard deduction plus exemptions. Such a household
-c still files for the earned income credit, all refundable as it
-c owes no tax, or if Kansas AGI gives it the lower income. The
-c separate lines can only be lower by rounding, so by default the
-c K-40 lines always count.
+c still files for this year's earned income credit, all refundable
+c as it owes no tax, or if Kansas AGI gives it the lower income.
+c The separate lines can only be lower by rounding, so by default
+c the K-40 lines always count.
       nofile=.false.
       if(detail.and.whole.and.c(59).le.0d0.and.
      &   dnint(100d0*agi).le.dnint(100d0*(stded+exemp)))

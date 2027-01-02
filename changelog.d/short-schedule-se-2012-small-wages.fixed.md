@@ -1,0 +1,1 @@
+In 2012 with option 88 or 30, TAXSIM could understate New York tax by using short Schedule SE for a spouse with 1–49 cents of wages and net self-employment earnings above $110,100. It now checks each spouse's wages before rounding them for the long form.

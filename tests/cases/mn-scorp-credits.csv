@@ -1,6 +1,7 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,age4,age5,pwages,intrec,otherprop,scorp,opt1,opt1v,idtl
-# Working family and child credits (v39). IRC 32(i) counts passive income
-# only, and scorp is active, as in the federal credit (v25).
+# Working family and child credits (v39). Of business income, IRC 32(i)
+# counts only net passive income, and scorp is active, as in the federal
+# credit (v25).
 # 2,118.80 (4% of 9,220 + 1,750) less 12% of 511 (31,601 - 31,090)
 # = 2,057.48.
 1,2024,24,1,35,0,1,8,0,0,0,0,20000,0,0,11601,0,0,2

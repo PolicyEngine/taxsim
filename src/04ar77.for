@@ -10,6 +10,7 @@
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension d(255),c(255)                                           
       logical mfsep
+      dimension regular(3,12)
       dimension tab(2,6),tab99(5),tab00(5),tab01(5),tab02(5),                   
      &tab03(5),tab04(5),tab05(5),tab06(5),tab07(5),tab08(5),                    
      &tab09(5),tab10(5),tab11(5),tab12(5),tab13(5),tab14(5),
@@ -640,6 +641,47 @@ c 7% above $25,000. In two columns each spouse has half of the gain.
            call pickrt(rt,rth,rtw,statax,stath+statw)
            statax = min(statax,stath+statw)
         endif
+      else if(in(law,2015,2020).and.extnd(88).ge.1d0) then
+c AR1000F regular table. Keep the schedule rate on actual income.
+         nrow=12
+         select case(law)
+         case(2015)
+            nrow=6
+            regular(:,1:6)=tab15t
+         case(2016)
+            regular=tab16t
+         case(2017)
+            regular=transpose(tab17t)
+         case(2018)
+            regular=transpose(tab18t)
+         case(2019)
+            regular=transpose(tab19t)
+         case(2020)
+            regular=transpose(tab20t)
+         end select
+c Remove the dividend marker before rounding line 28. For status 4
+c baseh and basew already exclude it from the deduction shares.
+         bump=armill(d)
+         tol=64d0*epsilon(1d0)*(abs(agi)+deduc)
+         if(law.le.2016) then
+            call arbracket(regular,nrow,taxinc,taxinc-bump,d,tmp,rt)
+         else
+            call tminus(regular,nrow,taxinc,tmp,rt)
+         endif
+         statax=artable(regular,nrow,law,taxinc-bump,tol)
+         if(mst.eq.2.and.agi.gt.0) then
+            if(law.le.2016) then
+               call arbracket(regular,nrow,taxinh,baseh,d,tmp,rth)
+               call arbracket(regular,nrow,taxinw,basew,d,tmp,rtw)
+            else
+               call tminus(regular,nrow,taxinh,tmp,rth)
+               call tminus(regular,nrow,taxinw,tmp,rtw)
+            endif
+            stath=artable(regular,nrow,law,baseh,tol)
+            statw=artable(regular,nrow,law,basew,tol)
+            call pickrt(rt,rth,rtw,statax,stath+statw)
+            statax=min(statax,stath+statw)
+         endif
       else if(law.eq.2015) then
 c Choose the row without the dividend marker.
         bump=armill(d)
@@ -719,40 +761,6 @@ c Choose the row without the dividend marker.
             call pickrt(rt,rth,rtw,statax,stath+statw)
             statax = min(statax,stath+statw)                                    
          endif                                                                  
-      else if(law.eq.2020.and.extnd(88).ge.1d0) then
-c AR1000F regular table. Remove the dividend marker before
-c rounding line 28, including each spouse's share on status 4.
-         bump=armill(d)
-         tol=64d0*epsilon(1d0)*(abs(agi)+deduc)
-         statax=artable(transpose(tab20t),12,law,taxinc-bump,tol)
-         do i=1,12
-            if(taxinc.lt.tab20t(i,1)) exit
-         enddo
-         rt=tab20t(i,2)/100
-         do i=1,12
-            if(taxinh.lt.tab20t(i,1)) exit
-         enddo
-         rth=tab20t(i,2)/100
-         do i=1,12
-            if(taxinw.lt.tab20t(i,1)) exit
-         enddo
-         rtw=tab20t(i,2)/100
-         if(mst.eq.2.and.agi.gt.0) then
-            h=agih-bump/2
-            w=agiw-bump/2
-            if(xitded.gt.stded.and.agi.gt.bump) then
-               frac=h/(agi-bump)
-               if(mrh.eq.1) frac=anint(100d0*frac)/100d0
-               dedh=xitded*frac
-               dedw=xitded*(1d0-frac)
-            endif
-            stath=artable(transpose(tab20t),12,law,
-     &                    max(0d0,h-dedh),tol)
-            statw=artable(transpose(tab20t),12,law,
-     &                    max(0d0,w-dedw),tol)
-            call pickrt(rt,rth,rtw,statax,stath+statw)
-            statax=min(statax,stath+statw)
-         endif
       else if(law.eq.2020) then                                                 
          do 131 i=1,12                                                          
            if(taxinc.lt.tab20t(i,1)) go to 141                                  

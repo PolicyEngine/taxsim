@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,nonprop,idtl,opt1,opt1v
+# D-40 booklet, worksheet for filers without a qualifying child, Section B: earned income is
+# pay and net self-employment. Alimony, refunds and adjustments in nonprop aren't in it.
+# 1. No work: no credit. 2. 7.65% of 6000 = 459.00, with or without nonprop (rows 3 and 4).
+1,2024,9,1,40,0,0,0,0,9000,2,0,0
+2,2024,9,1,40,0,6000,0,0,0,2,0,0
+3,2024,9,1,40,0,6000,0,0,3000,2,0,0
+4,2024,9,1,40,0,6000,0,0,-2000,2,0,0
+# 5. 2021: 15.3% of 6000 = 918. 6. 2015, the first year of this credit.
+5,2021,9,1,40,0,6000,0,0,3000,2,0,0
+6,2015,9,1,40,0,0,0,0,9000,2,0,0
+# 7. Self-employed: 7000 - 494.55 = 6505.45 x 7.65% = 497.67.
+7,2024,9,1,40,0,0,0,7000,-3000,2,0,0
+# 8. In the phase-out nonprop still counts as income: 631.89 - 8.48% x (26000 - 22566) = 340.69.
+8,2024,9,2,40,40,11000,5000,0,10000,2,0,0
+9,2024,9,1,40,0,0,0,0,9000,2,88,1

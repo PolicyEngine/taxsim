@@ -17,7 +17,7 @@ Oregon's separate payments, for 1978 to 2006 tax, were on no return, and
 each one rested on the tax of the year before. They don't enter the choice
 between itemizing and the standard deduction: `tcalc.for` subtracts them
 from net tax once, after that choice. A payment that `priorrebate` works
-out from the earlier return (CA, GA, MD, MN, NJ, NM, SC) is the same with
+out from the earlier return (CA, GA, MD, MN, MT, NJ, NM, SC) is the same with
 either deduction, so it can't change the choice. Every other state's payment
 still counts in the combined tax that TAXSIM compares.
 
@@ -45,7 +45,7 @@ prior-year liability.
 | MD | 2019 → 2021 | [RELIEF Act §6](https://mgaleg.maryland.gov/2021RS/Chapters_noln/CH_39_sb0496e.pdf#page=21) makes separate economic impact payments based on the 2019 EITC. `priorrebate` estimates eligibility under 2019 law, with the ages and dependents of 2019. |
 | MA | 2021 → 2022 | Although Chapter 62F calls this a credit, [TIR 22-11 §IV(a)](https://www.mass.gov/technical-information-release/tir-22-11-credit-allowed-when-net-state-tax-revenues-exceed-allowable-state-tax-revenues) directs the state to refund the reduction in prior-year liability. The [auditor confirms separate refunds](https://www.mass.gov/doc/audit-report-determination-of-whether-net-state-tax-revenues-exceeded-allowable-state-tax-revenues-fy-2024/download#page=5). |
 | MN | 2021 → 2023 | [2023 Laws ch. 64, art. 1 §49](https://www.revisor.mn.gov/laws/2023/0/64/) provides for an automatic [direct rebate](https://www.revenue.state.mn.us/direct-tax-rebate-2021) based on 2021 returns. TAXSIM books it in both modes. |
-| MT | 2021 → 2023 | [HB 192 §2 as amended](https://leg.mt.gov/bills/2023/billpdf/HB0816.pdf#page=4) refunds [2021 Form 2 line 20](https://mtrevenue.gov/wp-content/uploads/dlm_uploads/2024/12/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1) tax. |
+| MT | 2021 → 2023 | [HB 192 §2 as amended](https://leg.mt.gov/bills/2023/billpdf/HB0816.pdf#page=4) refunds [2021 Form 2 line 20](https://mtrevenue.gov/wp-content/uploads/dlm_uploads/2024/12/2021_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=1) tax. `priorrebate` works that return out by 2021 law, with the ages and dependents of 2021 and the income supplied. |
 | NM | 2020 → 2021 | [SB 1 §2](https://www.nmlegis.gov/Sessions/21%20Regular/final/SB0001.pdf#page=3) pays a [separate $600 rebate](https://www.tax.newmexico.gov/wp-content/uploads/2021/03/Working-Families-Rebate_SSC.pdf) to eligible working families credit recipients. `priorrebate` goes by the ages and dependents of 2020. |
 | NM | 2021 → 2022 and 2023 | [HB 163 §4](https://www.nmlegis.gov/Sessions/22%20Regular/final/HB0163.pdf#page=13) is [off the return](https://www.tax.newmexico.gov/wp-content/uploads/2022/03/Rebate-release.pdf). [Special HB 2 §1](https://www.nmlegis.gov/Sessions/22%20Special/final/HB0002.pdf) paid [two installments in 2022](https://www.tax.newmexico.gov/wp-content/uploads/2022/08/Final-rebate-release.pdf). [HB 547 §11](https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0547.pdf#page=31) paid [another in 2023](https://www.tax.newmexico.gov/wp-content/uploads/2023/04/Rebate-release-April.pdf). `priorrebate` groups these on the 2021 eligibility record or separates them by payment year, with the filing status of 2021. |
 | NY | 2021 → 2022 | TAXSIM books the [child and earned income supplements](https://www.tax.ny.gov/legal/2022/pit-corp-changes.htm) under [Tax Law §606](https://www.nysenate.gov/legislation/laws/TAX/606) only in 2021 eligibility mode. |

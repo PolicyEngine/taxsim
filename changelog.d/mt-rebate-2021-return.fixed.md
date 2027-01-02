@@ -1,0 +1,1 @@
+Montana 2023: the income tax rebate goes by the tax of the 2021 return, as the law says. TAXSIM works that return out by the law of 2021, with everybody two years younger and this return's income. It took the tax of 2023.

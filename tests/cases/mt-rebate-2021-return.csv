@@ -1,0 +1,17 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,dividends,ltcg,childcare,mortgage,charcash,idtl,opt1,opt1v
+# Montana's rebate of 2023 (HB 192) pays back the tax of the 2021 return, up to 1250 a filer. The same household and income, two years younger, by the law of 2021.
+# Row 1: 2021 wages 32000-4830-2580 = 24590, x 6.9% - 599.20 = 1097.51. 2023 wages 32000-5540-2960 = 23500, x 6.75% - 656 = 930.25. Net -167.26.
+1,2023,27,1,40,0,0,0,0,32000,0,0,0,0,0,0,2,0,0
+# Row 2: a child of 1 wasn't there in 2021: the rebate of row 1. Row 3: a child of 5 was, and the head of household's 20% is 6400: 32000-6400-5160 = 20440, 811.16.
+2,2023,27,1,40,0,1,1,0,32000,0,0,0,0,0,0,2,0,0
+3,2023,27,1,40,0,1,5,0,32000,0,0,0,0,0,0,2,0,0
+# Row 4: 66 now, 64 then, so only one exemption in 2021: the rebate of row 1.
+4,2023,27,1,66,0,0,0,0,32000,0,0,0,0,0,0,2,0,0
+# Row 5: investment income and large deductions. The 2021 return owes 491.60, this one 385 at the most.
+5,2023,27,1,40,0,2,5,8,40000,0,210000,0,6000,100000,125000,2,0,0
+# Row 6: a couple over the cap, 2500. Row 7: nobody else's dependent gets it.
+6,2023,27,2,40,40,0,0,0,60000,60000,0,0,0,0,0,2,0,0
+7,2023,27,8,20,0,0,0,0,32000,0,0,0,0,0,0,2,0,0
+# Row 8: option 27 at 1 books the rebate on the 2021 return itself. Row 9: at 2 there is none.
+8,2021,27,1,38,0,0,0,0,32000,0,0,0,0,0,0,2,27,1
+9,2023,27,1,40,0,0,0,0,32000,0,0,0,0,0,0,2,27,2

@@ -5,7 +5,6 @@
       dimension d(255),ds(255)
       dimension cstd(255),citm(255),ststd(25),stitm(25)
       common/calc/st(25)
-      common/state/baseout(25)
       common/newshr/c(255)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -57,7 +56,7 @@ c zero when the step alone would qualify or disqualify a filer.
          if(in(lawyr,2021,2022)) paid=fixedpay(paid,lawyr,lawyr)
       case(21,31)
          paid=fixedpay(paid,lawyr,2021)
-      case(24)
+      case(24,27)
          paid=fixedpay(paid,lawyr,2023)
       case(33)
          paid=fixedpay(paid,lawyr,2024)
@@ -112,8 +111,9 @@ c it must not decide the election.
             taxitm=taxitm+careoff_la(d,citm,lawyr)
             taxstd=taxstd+careoff_la(d,cstd,lawyr)
          endif
-c Montana's rebate of 2021 tax came in 2023, after the returns were
-c filed. It can't decide the election either.
+c With option 27=1 Montana's rebate is on the return whose tax it
+c pays back. It came in 2023, after that return was filed, so it
+c can't decide the election either.
          if(int(abs(d(6))).eq.27) then
             taxitm=taxitm+stitm(14)
             taxstd=taxstd+ststd(14)
@@ -300,14 +300,6 @@ c pass. Leave federal results alone and state tax off in mode 4.
          st(6)=stitm(6)
       endif
 
-c Montana HB 192 pays back 2021 tax. Compare each deduction
-c with its own rebate. Only after the election, hold the 2023
-c payment fixed for the marginal rate. In 2021 mode the rebate
-c follows the tax on this return.
-      if(abs(d(6)).eq.27.and.lawyr.eq.2023.and.
-     &   int(extnd(27)).eq.0.and.fdiff.ne.0d0) then
-         c(74)=c(74)+st(14)-baseout(14)
-      endif
 c Oregon paid its refunds of 1978-2006 tax apart from the return.
 c Take them off after every election and pass, so they change
 c neither the choice of deductions nor the state tax deducted.

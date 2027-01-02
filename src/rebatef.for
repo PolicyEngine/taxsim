@@ -180,6 +180,38 @@ c The two years have different federal EIC age rules.
          extnd=saved
          return
       endif
+      if(id.eq.27) then
+c MCA 15-30-2191 (2023 HB 192). In 2023 Montana paid back the tax
+c of the 2021 return, up to a cap. Work that return out by its own
+c law with the cheaper deduction (the standard one on a tie). A
+c claimed filer gets nothing. A marginal step leaves the payment
+c alone (fixedpay).
+         if(rebatef(1d0,law,2021,2023).eq.0d0.or.
+     &      int(extnd(27)).ne.0) return
+         if(d(105).gt.0d0.or.fdiff.ne.0d0) return
+         saved=extnd
+         oldx=x
+         extnd(21)=0d0
+         extnd(27)=1d0
+         call earlierages(d,2021,q)
+         q(101)=2021d0
+         q(103)=2021d0
+         best=huge(best)
+c Slot 4 is -2 for the standard deduction and -1 for itemizing.
+         do k=2,1,-1
+            if(any(i51.eq.[1,2]).and.k.eq.i51) cycle
+            item=q
+            if(i51.ne.3) item(4)=-k
+            call tcalc2(item,2021,0d0)
+            cost=f(1)+f(74)+s(14)
+            if(cost.ge.best) cycle
+            best=cost
+            paid=s(14)
+         enddo
+         extnd=saved
+         x=oldx
+         return
+      endif
       if(id.eq.11) then
 c O.C.G.A. 48-7-20.1 to 20.4 return line 16 of an earlier Form
 c 500, up to a cap. Work that return out by its own year's law,

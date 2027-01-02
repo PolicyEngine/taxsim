@@ -966,8 +966,8 @@ c spouse's net earnings before the line 4c test.
          secc1=wdollar(.9235d0*sum(profits(1:3)),d)
          secc2=wdollar(.9235d0*sum(profits(4:6)),d)
       endif
-      if(secc1.lt.400d0) secc1=0d0
-      if(secc2.lt.400d0) secc2=0d0
+      if(wcent(secc1,d).lt.400d0) secc1=0d0
+      if(wcent(secc2,d).lt.400d0) secc2=0d0
       if(law.le.2023) then 
           ccsecon=0d0
       elseif(law.eq.2024) then 

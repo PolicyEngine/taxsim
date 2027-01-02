@@ -1,5 +1,5 @@
 taxsimid,year,state,mstat,page,pwages,psemp,gssi,intrec,idtl,opt1,opt1v
-# Virginia, a filer of 65 or older whom somebody else can claim. The
+# Virginia, a filer with an age deduction whom somebody else can claim. The
 # filing limit counts income after the age deduction (Form 760 line 9).
 # 2024: 23,949 - 12,000 = 11,949, under 11,950: no tax. He earned
 # 8,500 - 8,500 = 0, so without the limit 10,219 would be taxable.
@@ -22,3 +22,14 @@ taxsimid,year,state,mstat,page,pwages,psemp,gssi,intrec,idtl,opt1,opt1v
 9,2024,47,8,67,8500,-8500,0,23949.50,2,88,1
 # The same income when nobody can claim the filer: no tax as before.
 10,2024,47,1,67,0,0,0,23949,2,0,0
+# In 2004 and 2005 some younger filers had an age deduction of 6,000:
+# at 63 and 64 in 2004, at 64 in 2005. 2004: 10,999.99 - 6,000 is a
+# cent under 5,000: no tax. At the limit 5,000 is taxable, for there is
+# no earned income to deduct: 60 + 3% of 2,000 = 120.00.
+11,2004,47,8,63,0,0,0,10999.99,2,0,0
+12,2004,47,8,63,0,0,0,11000,2,0,0
+13,2004,47,8,64,0,0,0,10999.99,2,0,0
+14,2004,47,8,64,0,0,0,11000,2,0,0
+# 2005: the limit was 7,000. 120 + 5% of 2,000 = 220.00.
+15,2005,47,8,64,0,0,0,12999.99,2,0,0
+16,2005,47,8,64,0,0,0,13000,2,0,0

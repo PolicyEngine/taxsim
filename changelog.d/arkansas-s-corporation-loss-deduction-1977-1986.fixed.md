@@ -1,0 +1,1 @@
+Arkansas, 1977–86: Counting S corporation income twice alongside a property loss could make the standard deduction too large and tax too low. Letting an S corporation loss reduce gross income could make the deduction too small and tax too high.

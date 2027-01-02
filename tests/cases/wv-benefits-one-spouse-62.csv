@@ -1,0 +1,31 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,pensions,gssi,intrec
+# Schedule M, senior citizen deduction: up to 8000 of the income of the
+# spouse of 65 or older, less that spouse's Social Security subtraction.
+# Benefits belong to the only spouse of 62 or older, else half each.
+# Taxable benefits are 85% of 14000 = 11900 in every row.
+# 2022: all 11900 are the senior's and subtracted, so 8000 - 11900 gives
+# no deduction. 68900 - 11900 - 4000 = 53000: 1575 + 6% x 13000 = 2355.
+1,2022,49,2,68,54,0,45000,12000,14000,0
+# The same with the ages turned round and a spouse of 61.
+2,2022,49,2,61,68,45000,0,12000,14000,0
+# A spouse of 63 has half: 8000 - 5950 = 2050. 2355 - 6% x 2050 = 2232.
+3,2022,49,2,68,63,0,45000,12000,14000,0
+# 2023, AGI over 100000, benefits taxed. The senior's income is 11900 +
+# 1000 of interest, so the full 8000. 108900 - 8000 - 4000 = 96900:
+# 2183.50 + 5.12% x 36900 = 4072.78.
+4,2023,49,2,68,54,0,95000,0,14000,2000
+# 2024, 35% subtracted: 4165 + (8000 - 4165) = 8000. Tax as in 2023.
+5,2024,49,2,68,54,0,95000,0,14000,2000
+# 2025, 65% subtracted: 7735 + 265 = 8000. 126900 - 8000 - 4000 = 114900.
+# 222 + 444 + 499.50 + 888 + 4.82% x 54900 = 4699.68.
+6,2025,49,2,68,54,0,95000,0,14000,20000
+# 2021, 65%. At 63 the spouse has half: 1000 + 5950 - 3867.50 = 3082.50.
+# 58900 - 7735 - 3082.50 - 4000 = 44082.50: 1575 + 6% x 4082.50 = 1819.95.
+7,2021,49,2,68,63,0,45000,2000,14000,0
+# 2021 at 58: all the senior's. 8000 - 7735 = 265. 46900: 1989.
+8,2021,49,2,68,58,0,45000,2000,14000,0
+# 2010, benefits taxed. At 58 the senior has all 11900 and 1000 of the
+# pension, so 8000. 58900 - 8000 - 4000 = 46900: 1575 + 414 = 1989.
+9,2010,49,2,68,58,0,45000,2000,14000,0
+# At 63: 1000 + 5950 = 6950. 47950: 1575 + 477 = 2052.
+10,2010,49,2,68,63,0,45000,2000,14000,0

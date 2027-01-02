@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,age3,pwages,swages,childcare,idtl,opt1,opt1v
+# R.S. 47:1675(B), from 2016: credits that don't carry forward, then
+# refundable ones (EIC), then the care credit above $25,000 of income.
+# IT-540 2025: 3% x 9,000 = 270 - 245.46 EIC = 24.54 left for 311.25.
+1,2025,19,1,35,0,2,3,6,0,34000,0,6000,2,0,0
+# 2021: 828.40 - 146.53 EIC = 681.87 left for a care credit of 900.
+2,2021,19,1,35,0,2,3,6,0,34000,0,6000,2,0,0
+# 2024: 516.75 - 346.43 EIC = 170.32 left for 522.
+3,2024,19,1,35,0,3,2,5,8,27000,0,6000,2,0,0
+# 2025: an EIC of 391.45 above the tax of 195 is still paid out.
+4,2025,19,2,35,34,3,2,5,8,18900,12600,6000,2,0,0
+# 2020: 670 - 199.44 - 295.50 = 175.06. All of the care credit fits. The family takes the standard deduction.
+5,2020,19,1,35,0,2,3,6,0,28500,0,6000,2,0,0
+# 2016: 550 - 18 school credit - 141.14 EIC = 390.86 left for 391.05.
+6,2016,19,1,35,0,2,3,6,0,25500,0,6000,2,0,0
+# 2015: the care credit still comes first.
+7,2015,19,1,35,0,2,3,6,0,25500,0,6000,2,0,0
+# At $25,000 or less the care credit is refundable. Nothing changes.
+8,2025,19,1,35,0,2,3,6,0,24000,0,6000,2,0,0
+# Row 1 with option 88.
+9,2025,19,1,35,0,2,3,6,0,34000,0,6000,2,88,1

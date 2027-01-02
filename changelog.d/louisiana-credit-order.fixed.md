@@ -1,0 +1,1 @@
+Louisiana from 2016: with federal income over $25,000, the child care credit now comes after the earned income credit and can only reduce the tax that is left. TAXSIM took it first and paid out an earned income credit that the state uses against the tax, so these families' tax could be too low.

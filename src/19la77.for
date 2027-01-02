@@ -410,13 +410,20 @@ c For stepped rates use the whole-dollar income on the form.
         endif
       endif                                                                     
 c credits can not exceed tax amounts - non-refundable                           
-      credit = fedcr+edcr+bcr+chcr                                              
+c R.S. 47:1675(B), Act 23 of 2016: from 2016 the care credit, which
+c carries forward, comes after the refundable credits below.
+      credit = fedcr+edcr+bcr
+      if(law.lt.2016) credit=credit+chcr
       statax=max(statax-credit,0.0d0)                                           
 c Earned income credit --  refundable and  since 2008                           
       earncr = 0.                                                               
       if(law.ge.2008) earncr = eicr(law) * c(59)                           
       credit = credit + earncr + chcref                                         
       statax = statax - earncr - chcref                
+      if(law.ge.2016) then
+         statax=statax-min(chcr,max(0d0,statax))
+         credit=credit+chcr
+      endif
 c1     format(1x,10f8.0)                                                        
 c next line is only for chcr comparison                                         
       if(law.ge.2003.and.chcref.gt.0) chcr = chcref

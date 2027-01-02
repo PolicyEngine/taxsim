@@ -342,8 +342,12 @@ c Step the rate on the form and keep default smoothing.
       chcr=chcref+chcrnoref
 
 c State Tax after credits      
-      crdnoref=min(taxbc,blindcr+chcrnoref)
+c R.S. 47:1675(B): refundable credits come before the care credit,
+c which carries forward. IT-540 limits it to the tax that is left.
       crdref=earncr+chcref
+      crdnoref=min(taxbc,blindcr)
+      crdnoref=crdnoref
+     &   +min(chcrnoref,max(0d0,taxbc-crdnoref-crdref))
       credit=crdnoref+crdref
       statax=taxbc-credit
       if(extnd(30).eq.119) write(*,la19)

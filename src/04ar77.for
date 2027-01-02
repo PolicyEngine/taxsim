@@ -297,6 +297,7 @@ c table when Arkansas actually uses its standard deduction.
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2009) phas92=100000.*aif92(law)/sep
 c AGI                                                                           
+      extra=0d0
       if(law.le.1998) then                                                      
         capgn = c(6)                                                       
         if(law.le.1990.and.capgn.lt.0) capgn = c(5)                        
@@ -305,6 +306,10 @@ c AGI
 c Act 1173 of 2015, section 2 (AR1000D lines 7-12). From 2014
 c limit only net long-term gain, after any short-term loss.
           capgn=d(70)+min(0d0,d(68))
+c AR1000D (2014 and 2017): one limit jointly. For status 4
+c each half gets its own limit. Save the extra taxable gain.
+          if(mst.eq.2.and.(law.eq.2014.or.law.eq.2017))
+     &       extra=pcrcg(law)*max(0d0,min(20d6,capgn)-10d6)
 c AR1000D gives each spouse a limit on worksheet lines 1 and 9
 c (2015-16) or line 7b (2018-20). Each gets half the gain below.
           if(mst.eq.2.and.(in(law,2015,2016).or.
@@ -468,12 +473,13 @@ c each spouse's pension less exemption.
                earnw=earnw+d(180)
             endif
          endif
-         share=agi-earnh-earnw
+         splitagi=agi+extra
+         share=splitagi-earnh-earnw
          agih = earnh+.5d0*share
          agiw = earnw+.5d0*share
          if(aritems.or.xitded.gt.stded) then
-            frac=agih/agi
-      if(mrh.eq.1)frac=anint(100d0*agih/agi)/100d0                                                         
+            frac=agih/splitagi
+            if(mrh.eq.1)frac=anint(100d0*agih/splitagi)/100d0
             dedh = xitded*frac
             dedw = xitded*(1.d0-frac)
          else
@@ -833,7 +839,12 @@ c rounding line 28, including each spouse's share on status 4.
          endif
 c        call look(tab22t,taxinc,6,n,statax,1.d0,-d(2),rt,d)                            
       endif                    
-c For tax years 2003-2004, the act imposes a 3% income tax surcharge            
+c Report the income of the two columns when they win.
+      if(extra.gt.0d0.and.agi.gt.0d0.and.statax.eq.stath+statw) then
+         agi=splitagi
+         taxinc=taxinh+taxinw
+      endif
+c For tax years 2003-2004, the act imposes a 3% income tax surcharge
       if(law.ge.2003.and.law.le.2004) statax = 1.03*statax                      
 c 1998 - 2002 Working Taxpayer Credit                                           
       work = 0.                                                                 

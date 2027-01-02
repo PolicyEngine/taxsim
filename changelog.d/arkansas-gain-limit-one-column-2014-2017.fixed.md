@@ -1,0 +1,1 @@
+Arkansas 2014 and 2017: TAXSIM understated tax for couples with net long-term gains above $10 million. It now compares one joint limit with a separate $10 million limit on each spouse’s half and reports income for the lower tax.

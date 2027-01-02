@@ -1,0 +1,1 @@
+Arizona, 2019–2023. Rounding an extra cent of taxable income could overstate the marginal rate on long-term gains and hide the tax saving from a standard filer's cash or property gift. The rates now count fractional cents. Tax due stays the same.

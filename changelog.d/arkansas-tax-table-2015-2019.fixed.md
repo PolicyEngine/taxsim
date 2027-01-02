@@ -1,0 +1,1 @@
+Arkansas filers using option 88 or 30 in 2015–2019 now use the printed regular tax table, unless the low income table gives less. Applying the rates to exact income made the tax up to about $4 too high or too low in each column.

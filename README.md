@@ -214,6 +214,13 @@ child tax credit, earned income credit or child care credit. For a child born
 during the tax year, enter an age between 0 and 1, such as 0.5. Some states,
 such as Indiana, Kansas and Utah, have rules for children born in the year.
 
+Utah's at-home parent credit, $100 for a baby from 2000, needs such an age too.
+TAXSIM assumes that a parent with at most $3,000 of wages and business profit
+cares for the child at home full time, as the credit requires, even if there is
+`childcare`. The law counts a business's gross income, which the input doesn't
+have, so TAXSIM takes the profit and counts a loss as zero. Both can give the
+credit to a family that the law leaves out, never the reverse.
+
 From 1997, if you give ages, Pennsylvania's tax forgiveness counts every
 dependent younger than the filer as a child, or on a joint return younger than
 the older spouse. If neither filer's age is given, it counts only dependents

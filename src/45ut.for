@@ -435,7 +435,7 @@ c Child Tax Credit
             ctc=max(0d0,1000*numlt(4,d)-.1*exc)
          endif
       endif
-      credit=credit+earncr+ctc+credtx
+      credit=credit+earncr+ctc+credtx+utathome(d,c,law)
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       
@@ -485,6 +485,31 @@ c from 2005 none for children either (IRC 152(b)(1)).
          if(d(105).gt.0d0.and.iyr.ge.2005) ndep=0
          utexempt=utexempt+(d(7)+ndep)*exem(law)
       endif
+      end
+
+c At-home parent credit, Utah Code 59-10-1005, TC-40A code 01: from
+c 2000, 100 for each child of at most 12 months at the end of the
+c year, if federal AGI is at most 50000 and the filer or the joint
+c spouse has at most 3000 of W-2 wages and Schedule C gross income.
+c The input has profits in place of gross income. It can't show who
+c cares for the child, so assume that this parent does. An age
+c between 0 and 1 shows a baby, as in the exemption. Counts don't.
+      double precision function utathome(d,c,law)
+      implicit double precision (a-h,o-z)
+      logical home
+      dimension d(255),c(255),biz(6)
+      utathome=0d0
+      if(law.lt.2000) return
+      if(wcent(cleanfagi(d,c),d).gt.50000d0) return
+c A claimed filer has no dependents from 2005 (IRC 152(b)(1)).
+      if(d(105).gt.0d0.and.int(d(101)).ge.2005) return
+      call cprofits(d,biz)
+      biz=max(0d0,biz)
+      home=wcent(max(0d0,d(85))+sum(biz(1:3)),d).le.3000d0
+      if(int(d(2)).eq.2) home=home.or.
+     &   wcent(max(0d0,d(86))+sum(biz(4:6)),d).le.3000d0
+      if(home) utathome=100d0*
+     &   count(d(243:252).gt.0d0.and.d(243:252).lt.1d0)
       end
 
       subroutine uttax21(d,c,statax,law)                                  
@@ -637,6 +662,7 @@ c in 2024 (8e) and 54000 in 2025 (8f).
          ctc=0d0
       endif
       credit=max(retcrd,ssbcrd)+earncr+ctc+gcred
+     &   +utathome(d,c,law)
       statax=max(0d0,statax-credit)
       return                                                                    
       end                                                                       

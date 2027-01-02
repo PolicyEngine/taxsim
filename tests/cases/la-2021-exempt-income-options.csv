@@ -1,0 +1,21 @@
+taxsimid,year,state,mstat,page,sage,pwages,intrec,pensions,gssi,idtl,opt1,opt1v
+# Schedule E 2021, line 4I: work out both options and take the lower.
+# Option 1 is 25% of exempt income over 15,000. Option 2 is its share
+# of the federal tax. Exempt: 6,000 of pension + 9,600 of benefits.
+# 25% x 600 = 150, not 2,843 x 15,600 / 39,600 = 1,119.97. Income is
+# 39,600 - 15,600 + 150 - 2,843 = 21,307. Less 5,500 of exemptions in
+# the lowest bracket: 2% x 7,000 + 4% x 8,807 = 492.28.
+1,2021,19,1,70,0,0,0,30000,20000,2,0,0
+2,2021,19,1,70,0,0,0,30000,20000,2,88,1
+# Exempt income under 15,000: nothing is added back. 751.47 before.
+3,2021,19,1,67,0,30000,0,0,24000,2,0,0
+# Option 2 is lower here: 2,908 x 21,350 / 55,350 = 1,121.69, and
+# Option 1 is 25% x 6,350 = 1,587.50. Nothing changes.
+4,2021,19,2,70,68,0,0,40000,30000,2,0,0
+# Above 50,000: 8,750 + 40% x 13,000 = 13,950 is lower than 14,448.
+5,2021,19,2,72,71,0,300000,90000,60000,2,0,0
+# 2020 always took the lower one. From 2022 federal tax isn't deducted.
+6,2020,19,1,70,0,0,0,30000,20000,2,0,0
+7,2022,19,1,70,0,0,0,30000,20000,2,0,0
+# A pension at 66 without benefits. 901.71 before.
+8,2021,19,1,66,0,0,0,40000,0,2,0,0

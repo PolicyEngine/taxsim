@@ -211,11 +211,8 @@ c LA Schedule E limitation on federal deduction for exempt income
             endif
             perc = exempt_share_la(d,c,law,subtr)
             ftadd2 = fedtax*perc
-            if(extnd(30).gt.0.or.int(extnd(88)).eq.1) then
-               ftadd = min(ftadd1,ftadd2)
-            else
-               ftadd=ftadd2
-            endif
+c Line 4I, Options 1 and 2: the form takes the lower one.
+            ftadd = min(ftadd1,ftadd2)
          endif
       endif
 

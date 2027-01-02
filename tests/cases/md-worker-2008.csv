@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,idtl
+# 2007 special session Ch. 3, sec. 12 removes the dependent test
+# for TG 10-704(c) starting in 2008. Maryland tax before credits is zero.
+# 2008: 438 x 25% = 109.5000 refund. 2009: 457 x 25% = 114.2500.
+# 2007: no dependent, so no refund even with 428 of federal EIC.
+1,2008,21,1,35,6000,2
+2,2009,21,1,35,6000,2
+3,2007,21,1,35,6000,2

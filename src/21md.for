@@ -1120,7 +1120,9 @@ c Zero liability before credits. Keep refundable EIC below filing.
       elseif(law.ge.1987) then
          eicno=.5d0*c(59)
 c Form 502, Worksheet 21A subtracts tax before any credits.
-         if(law.ge.2009.or.(law.ge.1998.and.d(8).gt.0d0))
+c 2007 special session, Ch. 3, sec. 12: no dependent needed
+c for the refundable credit under TG 10-704(c) from 2008.
+         if(law.ge.2008.or.(law.ge.1998.and.d(8).gt.0d0))
      &      eicref=max(0d0,eicr(law)*c(59)-taxbc)
          if(law.ge.1998) call mdpoverty(d,c,law,taxbc,eicno,ptcr)
       endif

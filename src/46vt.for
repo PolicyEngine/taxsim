@@ -963,15 +963,16 @@ c (32 VSA 10552(5)), which excludes net earnings under $400.
       secc1=c(219)
       secc2=c(220)
 c Schedule SE lines 3 and 4a: round each business, then each
-c spouse's net earnings before the line 4c test.
+c spouse's net earnings for the contribution amount.
       if(form.and.law.ge.2024) then
          call cprofits(d,profits)
          profits=anint(profits)
          secc1=wdollar(.9235d0*sum(profits(1:3)),d)
          secc2=wdollar(.9235d0*sum(profits(4:6)),d)
       endif
-      if(wcent(secc1,d).lt.400d0) secc1=0d0
-      if(wcent(secc2,d).lt.400d0) secc2=0d0
+c Test line 4c in cents as on the federal return.
+      if(wcent(c(219),d).lt.400d0) secc1=0d0
+      if(wcent(c(220),d).lt.400d0) secc2=0d0
       if(law.le.2023) then 
           ccsecon=0d0
       elseif(law.eq.2024) then 

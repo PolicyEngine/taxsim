@@ -292,7 +292,8 @@ spouse by half otherwise. An age of 40 counts as not given.
 
 `pensions` also holds a couple's pensions in one amount. Where a state treats
 each spouse's pension separately, TAXSIM usually gives all of it to the only
-spouse of 55 or older, and half to each spouse otherwise. If a joint return
+spouse of 55 or older, and half to each spouse otherwise. In Maryland, if only
+one spouse is 65 or older, the pension is that spouse's. If a joint return
 gives only one of the two ages, the pension is that spouse's. If one spouse
 in fact has the whole pension, an even split can give the state return two
 exclusions where the law allows one.

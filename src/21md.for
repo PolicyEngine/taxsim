@@ -767,8 +767,11 @@ c         subh = 0.
 c         subw = penexc                                                          
 c      endif                                                                     
 
+c Former Article 81 sec. 280(c)(3), now Tax-General 10-209(b): the
+c pension of a person of 65 or older. The form has been the same
+c before and after 2021, so mdtax22 splits a pension the same way.
       retinc=d(20)+d(72)
-      call penalloc(d,retinc,59,pent,pens)
+      call penalloc(d,retinc,65,pent,pens)
       call benalloc(d,d(91),65,ssit,ssis)
 c Form 502 Worksheet 13A uses each spouse's own benefits.
 c A downward pension rate step can take either share below zero.

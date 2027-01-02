@@ -385,6 +385,8 @@ c IRC 152(b)(1) bars a claimed filer's own dependents from 2005.
          family=max(1d0,data(8))
          if(lawyr.ge.2005) family=1d0
       endif
+c The last Schedule A sales tax column is "Over 5".
+      family=min(family,6d0)
       if(hy.gt.0.and.family.gt.0.) then
 c The years 2016-2020 project the fit of 2015. Cap their own
 c income first.

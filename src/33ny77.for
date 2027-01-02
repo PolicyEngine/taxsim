@@ -1514,7 +1514,9 @@ c tax computation worksheet 6
         endif                                                                   
       endif                                                                     
       if(law.eq.2021) then 
-         call nytax21(d,agi,taxinc,mri,statax,tab21)
+c Claimed filers in form mode use lines 33 and 37 below.
+         if(.not.tablemode.or.d(105).le.0d0)
+     &      call nytax21(d,agi,taxinc,mri,statax,tab21)
       elseif(law.eq.2022) then 
          call nytax22x(agi,taxinc,mri,statax)
       elseif(law.ge.2023) then
@@ -1549,6 +1551,9 @@ c qualifying surviving spouses even if converted to heads.
             if(mst.eq.4.or.mst.eq.7) mtbl=3
             if(mst.eq.2.or.mst.eq.5.or.int(x(4)).eq.5) mtbl=2
             statax=nytable(law,mtbl,nyti)
+         elseif(law.eq.2021.and.d(105).gt.0d0) then
+            call nytax21(d,tabagi,nyti,mri,statax,tab21)
+            statax=anint(rndup(statax))
          endif
       endif
 c IT-201 line 52 tax on the joint family adjustment

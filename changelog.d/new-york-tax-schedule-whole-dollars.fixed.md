@@ -1,0 +1,1 @@
+New York with option 88 or 30 now uses whole dollars for the 2022–25 tax schedule and worksheets and for claimed filers on the 2021 schedule. Using cents could raise or lower tax. Above $25 million of New York income in 2022–25, deductions could also leave filers paying too little.

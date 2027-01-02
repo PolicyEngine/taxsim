@@ -928,7 +928,19 @@ c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
             rxit=min(rxit,max(0d0,rxit-rdis+rdol(rshr*rtaxr)))
          endif
          radj=0d0
-         if(ragi.gt.100000d0.and.ragi.le.475000d0) then
+c Above the table range line 47 also needs IT-196 worksheets
+c 4-6. Apply the same limits as nyitem to whole-dollar lines.
+         if(ragi.gt.1d6) then
+            if(law.eq.2025) rxit=rchar
+            rxit=min(rxit,anint(.5d0*rchar))
+            if(ragi.gt.1d7) rxit=min(rxit,anint(.25d0*rchar))
+         elseif(ragi.gt.525000d0) then
+            radj=anint(rxit/2)
+         elseif(ragi.gt.475000d0) then
+            quarter=anint(rxit/4)
+            share=anint((ragi-475000d0)/5)
+            radj=quarter+anint(quarter*share/1d4)
+         elseif(ragi.gt.100000d0) then
             rphas=filing(mst,100000d0,200000d0,150000d0,100000d0)
             if(int(x(4)).eq.5) rphas=200000d0
             rproc=anint(1d4*max(0d0,min(50000d0,ragi-rphas))/50000d0)
@@ -941,18 +953,24 @@ c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
          usetab=ragi.le.107650d0.and.rtaxi.lt.65000d0
          endif
       endif
-      if(usetab) then
+      if(int(extnd(88)).eq.1) then
          mtbl=mtab
          if(int(x(4)).eq.5) mtbl=2
-         taxbc=nytable(law,mtbl,rtaxi)
+         if(usetab) then
+            taxbc=nytable(law,mtbl,rtaxi)
+         elseif(law.eq.2022) then
+            call nysched(tab22(:,:,mtbl),wkst22(:,:,mtbl),
+     &                   ragi,rtaxi,taxbc)
+         else
+            call nysched(tab24(:,:,mtbl),wkst24(:,:,mtbl),
+     &                   ragi,rtaxi,taxbc)
+         endif
       elseif(law.le.2022) then
          call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,taxinc,
      &        taxbc)
-         if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       else
          call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,taxinc,
      &        taxbc)
-         if(exact.and.d(105).gt.0) taxbc=anint(taxbc)
       endif
 c v41 is the schedule rate at taxable income before any rounding.
 c Surviving spouses use the joint schedule.
@@ -1184,6 +1202,46 @@ c      if(int(extnd(30)).eq.133) write(*,nyctca)
       return
       end
  
+c IT-201-I 2022-25, state rate schedule and worksheets 1-16.
+      subroutine nysched(tab,wkst,agi,ti,tax)
+      implicit double precision(a-h,o-z)
+      dimension tab(3,9),wkst(5,7)
+c Worksheets 6, 11 and 16 depend on AGI, even if deductions
+c put taxable income in a lower bracket.
+      if(agi.gt.25d6) then
+         tax=anint(ti*1090d0/1d4)
+         return
+      endif
+c Compute the printed base by accumulating basis points and
+c rounding once at the lower limit. Include the upper limit.
+      total=0d0
+      lower=0
+      do i=1,9
+         rate=anint(tab(2,i)*100d0)
+         if(ti.le.tab(1,i)) exit
+         total=total+rate*(tab(1,i)-lower)
+         lower=int(tab(1,i))
+      enddo
+      tax=anint(total/1d4)+anint(rate*(ti-lower)/1d4)
+      if(agi.le.107650d0) return
+
+c First worksheet in each column phases in the difference
+c from line 3. Later ones supply both recapture amounts.
+      start=107650d0
+      do j=1,6
+         if(ti.le.wkst(2,j)) exit
+         start=wkst(2,j)
+      enddo
+      benefit=wkst(4,j)
+      if(j.eq.1) then
+         flat=anint(ti*anint(100d0*wkst(5,j))/1d4)
+         benefit=flat-tax
+      endif
+c The four-place share increases by .0001 per five dollars.
+      share=anint(min(50000d0,agi-start)/5d0)
+      tax=tax+wkst(3,j)+anint(benefit*share/1d4)
+      end
+
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,taxinc,statax)
       implicit double precision (A-H,O-Z)
       dimension tab(3,ntab),wkst(5,nwkst)

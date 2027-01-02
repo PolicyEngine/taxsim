@@ -10,9 +10,9 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,psemp,pbusinc,pprofinc,pensions,
 4,2024,33,3,40,1,9,0,-1804,-1832,0,78636,0,0,0,2,88,1
 5,2024,33,1,40,0,0,0,-329.63,-602.83,0,73482.12,0,0,5300,2,88,1
 6,2024,33,1,40,0,0,0,-330,-603,0,73482,0,0,5300,2,88,1
-# 2021, a loss over the limit. TAXSIM starts the worksheet of Form IT-215
-# from profits in cents: 2849 + 200.89 = 3049.89, or 3050, gives 235, and
-# 30% is 70.50. Net earnings under 400 owe no self-employment tax.
+# 2021, a loss over the limit. Form IT-215 takes the profits in whole
+# dollars: 2849 + 100 + 100 = 3049 gives 231, and 30% is 69.30. Net
+# earnings under 400 owe no self-employment tax.
 7,2021,33,1,40,0,0,2849,100.49,100.40,0,270000,0,-280000,0,2,88,1
 # A claimed filer. The losses are 305000.08 in cents, over the limit of
 # 2024, and 304999 on whole-dollar lines. 345049 - 304999 = 40050, less

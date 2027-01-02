@@ -1,0 +1,1 @@
+New York 2021 with option 88 or 30: the earned income credit for filers without children (Form IT-215) now takes business income from whole-dollar lines. Each Schedule C and each spouse's self-employment tax deduction is rounded by itself, as on the federal forms. Working in cents could make the credit slightly too large or too small.

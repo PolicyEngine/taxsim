@@ -1,0 +1,1 @@
+State household credits, 1977–2025: the marginal rate on fund gain distributions now counts the change in net gains once. Owners and renters losing credit can see a higher state rate and a lower federal rate where they deduct state tax. Tax and credit amounts stay the same.

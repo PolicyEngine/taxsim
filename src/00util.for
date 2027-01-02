@@ -17,6 +17,7 @@ c feenberg@nber.org
 
 c Household income for d(159). The marginal pass can also use
 c this calculation when the increment is not all income.
+c Gain distributions at d(18) hold only a marginal step.
       double precision function hhincome(d)
       implicit double precision(a-h,o-z)
       dimension d(255)
@@ -26,7 +27,7 @@ c this calculation when the increment is not all income.
      &          + max(0d0,
      &            d(211) + d(213)  + d(214)
      &          + d(215) + d(212)) + d(17) + d(79)
-     &          + max(d(68)+d(70),0.d0)
+     &          + max(d(68)+d(70)+d(18),0.d0)
       end
 
 c Schedule H and RI-1040H exclude losses by source. Keep signed

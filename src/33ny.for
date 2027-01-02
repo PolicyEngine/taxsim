@@ -632,7 +632,6 @@ c numerator with the half point in dollars, then round ties up.
 
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
-      double precision nygift
 
       common/mtrstep/fdiff,mtr
       double precision, save :: baserebate
@@ -1161,6 +1160,7 @@ c Apply the limits before rounding each line for line 19.
       double precision function giftlines(income)
       implicit none
       double precision income,cash,asset,flag1,flag2,rndup
+      double precision nygift
       call stategifts(d,cash,asset)
       call giftlimit(income,cash,asset,flag1,flag2)
       giftlines=nygift(anint(rndup(cash))+anint(rndup(asset)),

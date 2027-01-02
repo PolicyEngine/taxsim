@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,sage,pwages,pbusinc,idtl,opt1,opt1v,opt2,opt2v
+# Joint taxable income = 120000 - 27700 = 92300. Tax = 10294 + 22% of 2850.
+# Wages add 22.0000% federal tax and 15.3000% payroll tax.
+1,2023,44,2,40,40,120000,0,0,51,4,0,0
+# SE tax = 20000 x .9235 x .153 = 2825.91. Before QBI, taxable income
+# is 20000 - 1412.955 - 13850 = 4737.045. Deduct 20% = 947.409.
+# Tax = 10% of 3789.636. Extra wages raise the deduction by 20.0000%
+# and federal tax by 10% x 80% = 8.0000%. Option 89 reports both rates.
+2,2023,0,1,40,0,0,20000,0,51,4,89,1

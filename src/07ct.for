@@ -232,17 +232,18 @@ c the wage base separately. From 2020 only the long form remains.
       if(int(extnd(88)).eq.1.and.law.ge.2013.and.law.le.2019) then
          if(up(wage)+earn.le.ssmax(law)) then
             half=0d0
-            if(earn.ge.400d0) half=up(.5d0*up(.153d0*earn))
+            if(setax.gt.0d0) half=up(.5d0*up(.153d0*earn))
             seline=half-.5d0*setax
             return
          endif
       endif
-c Line 4c: under $400 there is no tax, and that is after rounding.
-c setax applied it to the cents. Wages take up the base first.
+c Line 4c: under $400 there is no tax. setax tested the cents, as
+c 26 USC 1402(b)(2) excludes what the earnings are before rounding.
+c Wages take up the base first.
       if(abs(gross-400d0).le.2d0) then
          half=0d0
          room=min(earn,max(0d0,ssmax(law)-up(wage)))
-         if(earn.ge.400d0)
+         if(setax.gt.0d0)
      &      half=up(.5d0*(up(.124d0*room)+up(.029d0*earn)))
          seline=half-.5d0*setax
          return

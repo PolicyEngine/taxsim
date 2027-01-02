@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,depx,age1,age2,pwages,psemp,pbusinc,pprofinc,idtl,opt1,opt1v
+# Schedule SE, line 4c: no tax under 400 of net earnings. The cents
+# decide, and a whole-dollar return takes half of the tax off only if
+# there is one. 1: 433 x .9235 = 399.88, no tax. AGI 29970 + 433 =
+# 30403, in the EIC row 30400 to 30450. 2: 144.45 three times is
+# 400.20, tax 61. AGI 29970 + 432 - 31 = 30371, row 30350 to 30400.
+1,2024,0,1,40,2,8,5,29970,433,0,0,2,88,1
+2,2024,0,1,40,2,8,5,29970,144.45,144.45,144.45,2,88,1
+3,2024,0,1,40,2,8,5,29970,434,0,0,2,88,1
+4,2016,0,1,40,2,8,5,29970,433,0,0,2,88,1

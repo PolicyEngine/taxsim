@@ -1,1 +1,1 @@
-Vermont joint filers using option 88 or 30 from 2024 can owe $1 less in child care contributions when rounding pushed earnings up to $400, or $1 more when rounding separate businesses put qualifying earnings below $400.
+With option 88 or 30, and in Connecticut, whole-dollar lines took half of a self-employment tax off income when a profit of about $433 only rounded up to the $400 floor, though TAXSIM charges no such tax. They now take it off only if the tax is due. Vermont's child care contribution from 2024 tests the floor in cents too.

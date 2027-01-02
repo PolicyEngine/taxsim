@@ -23,9 +23,9 @@ Except for the historical Wisconsin rules below, DC, Indiana and Wisconsin use t
 
 For the childless credit, §47-1806.04(f)(1)(C) disregards [IRC §32(a)(2)](https://www.law.cornell.edu/uscode/text/26/32#a_2) but keeps the [§32(i) investment limit](https://www.law.cornell.edu/uscode/text/26/32#i). From 2023, §47-1806.04(f)(1)(D) also provides exceptions to the citizenship or resident-alien and federal identification requirements, including for ITIN filers.
 
-D.C. uses federal earnings (`c(37)`), AGI (`c(2)`) and investment income (`c(179)`). For the investment ceiling, remove only the synthetic $0.001 dividend. Pensions enter AGI but do not reduce investment income. TAXSIM has no separate tax-exempt interest field.
+D.C. uses the earnings of the federal earned income credit (`c(255)`), which leave out `nonprop`, AGI (`c(2)`) and investment income (`c(179)`). For the investment ceiling, remove only the synthetic $0.001 dividend. Pensions enter AGI but do not reduce investment income. TAXSIM has no separate tax-exempt interest field.
 
-These federal inputs have known limitations. The investment test includes active S corporation income in net Schedule E ([#161](https://github.com/PolicyEngine/taxsim/issues/161)). Federal earnings can include taxable alimony or be reduced by an adjustment entered as negative `nonprop` ([#267](https://github.com/PolicyEngine/taxsim/issues/267)). The synthetic dividend can also change taxable Social Security. See the [pending D.C. cases](../tests/pending/dc/README.md).
+These federal inputs have known limitations. The investment test includes active S corporation income in net Schedule E ([#161](https://github.com/PolicyEngine/taxsim/issues/161)). The synthetic dividend can also change taxable Social Security. See the [pending D.C. cases](../tests/pending/dc/README.md).
 
 The D-40 worksheet differs. Its section A stops anyone without the federal credit who filed Schedule E at all (2024, p. 21, question 3f). Nothing in the Code does that, so TAXSIM follows the Code. For 2024, a single filer aged 30 with $20,000 of wages and $100 of rent gets $631.89 under the Code ($632 filed) and nothing under the worksheet.
 

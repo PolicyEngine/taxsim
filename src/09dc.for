@@ -711,7 +711,8 @@ c 47-1806.04(f)(1)(C) disregards IRC 32(a)(2) but keeps 32(i).
 c Filing Schedule E alone does not bar the credit.
       call eicinvest(d,c,disqy,tol)
       if(disqy-dy(law).gt.tol) return
-      earned=c(37)
+c Worksheet, Section B: pay and net self-employment, no nonprop.
+      earned=c(255)
       agimax=max(earned,c(2))
 c DC Code 47-1806.04(f)(1)(C)(ii) and 47-1804.07(c).
 c Phase out the unrounded maximum, then limit the earnings

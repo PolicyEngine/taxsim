@@ -1,0 +1,1 @@
+District of Columbia from 2015: the earned income credit for people without children goes by wages and self-employment alone, as on the D-40 worksheet. A positive `nonprop` (alimony, refunds) no longer counts as earnings, and a negative one no longer reduces them.

@@ -256,7 +256,7 @@ c Act 195 of 2007 puts surviving spouses with heads in the low
 c income table. The law of 2003-06 gives them no table (see below).
       widow=mst.eq.5.or.(isexe.and.mst.eq.4.and.x(4).eq.5d0)
 c These keep the older low income table result: couples through 1986,
-c since look taxes a joint standard filer as two equal halves there,
+c which share taxable pension income after one exclusion,
 c and surviving spouses of 1998-2002, since no table naming them was
 c read for those years. So do couples with
 c taxed unemployment pay in 2018-19 and no sui column: TAXSIM splits
@@ -285,7 +285,7 @@ c be one spouse's or both spouses' is split as below (penalloc).
       if(keep) older=.true.
       if((giveup.or.lone.gt.0).and.older) return
 c These years take the lowest lawful tax (see below).
-      early=in(law,1987,1997).and..not.keep
+      early=in(law,1977,1997).and..not.keep
       back=0d0
       lossh=0d0
       lossw=0d0
@@ -399,14 +399,12 @@ c nonprop holds adjustments too, such as IRA contributions (README).
 c A loss is a deduction too, as in argross.
           call arloss(d,c,capgn,lossh,lossw,lossb)
           back=d(26)+d(124)+d(62)+c(14)+max(0d0,-d(21))+lossb
+          if(law.lt.1983) back=back-d(62)
+          if(law.eq.1982) back=back-max(0d0,c(14)-7500d0)
           back=back+lossh+lossw
           stded=twn(.1d0*(agi+back),0d0,1000d0/sep)
-      else if (keep) then
-          stded=twn(.1d0*agi,0d0,2000d0*m/sep)
-      else if (mst.eq.1) then
-          stded=twn(.1d0*agi,0d0,1000d0)
       else                                                                      
-          stded=twn(.1d0*agi,0.0d0,4000.d0*m/sep)
+          stded=twn(.1d0*agi,0d0,2000d0*m/sep)
       endif                                                                     
 c Federal nonitemizer gifts. From 1998 c(81) holds a credit.
       if(in(law,1983,1986)) stded=stded+c(81)
@@ -417,7 +415,7 @@ c Keep the old nonitemizer adjustment.
 c Act 382 of 1987, sec. 22: apply the gift limits to Arkansas
 c income before the itemized deduction reduction. AR3 lines 1 and
 c 16 (2016) use Arkansas AGI, excluding unemployment pay.
-      if(early.or.in(law,1998,2017)) then
+      if((early.and.law.ge.1987).or.in(law,1998,2017)) then
          xitded=max(0d0,xitded-c(23))
      &      +argift(d,agi-armill(d),law)
       endif
@@ -442,8 +440,7 @@ c AR doesn't have 1/3 and 2/3 decreasing of "reduce" in 2006-2008
       if(ided.eq.-2.and.d(254).eq.0.and..not.in(law,2008,2009))
      &   xitded=0
       deduc = max(stded,xitded)
-c The separate state trial compares taxes in tcalc. The standard
-c table uses AGI, so its saving need not equal tax on stded.
+c The separate state trial compares taxes in tcalc.
       aritems=in(law,1983,1986).and.d(254).eq.1d0
       if(aritems) deduc=xitded
       taxinc=max(0.0d0,agi-deduc)                                               
@@ -453,7 +450,10 @@ c table uses AGI, so its saving need not equal tax on stded.
 c "Business income may not be split between you and your spouse"
 c (booklets). It goes to the earner, as in artax21, and so does
 c each spouse's pension less exemption.
-         if(.not.older) then
+         if(law.le.1986) then
+            earnh=earnh+d(17)-d(216)
+            earnw=earnw+d(216)
+         else if(.not.older) then
             earnh=earnh+d(17)-d(216)+pent-penh
             earnw=earnw+d(216)+pens-penw
             if(uisplit.and.in(law,2018,2019)) then
@@ -494,7 +494,7 @@ c to choose the 2015 and 2016 rows.
         tab(j,i) = tbase(j,i)                                                   
 998   continue                                                                  
 999   continue                                                                  
-      if(early) then
+      if(early.or.keep) then
 c Take the lower tax of the standard deduction (k=1) and the items
 c (k=2), whatever the federal return took. No act of 1987-97 sets a
 c least amount for items or ties them to the federal choice. A couple
@@ -503,6 +503,7 @@ c a standard deduction of up to $500 or a share of the items by
 c income. The table comes later.
         statax=1d20
         do k=1,2
+          if(aritems.and.k.eq.1) cycle
           ded=stded
           if(k.eq.2) ded=xitded
           y=max(0d0,agi-ded)
@@ -516,6 +517,10 @@ c income. The table comes later.
             both=.5d0*(back-lossh-lossw)
             dedh=twn(.1d0*(agih+both+lossh),0d0,500d0)
             dedw=twn(.1d0*(agiw+both+lossw),0d0,500d0)
+            if(in(law,1983,1986)) then
+              dedh=dedh+.5d0*c(81)
+              dedw=dedw+.5d0*c(81)
+            endif
             if(k.eq.2) then
               frac=twn(agih/agi,0d0,1d0)
               if(mrh.eq.1) frac=anint(100d0*frac)/100d0
@@ -541,24 +546,6 @@ c income. The table comes later.
             statw=tw
           endif
         enddo
-      else if(law.le.1986.or.keep) then
-        if(.not.aritems.and.stded.ge.xitded.and.ided.ne.-1) then
-c For taxpayers who take standard deductions before 1987
-          if(sep.eq.1) then                                                     
-            call look(tabst1,agi,10,n,statax,1.0d00,-d(2),rt,d)           
-          else                                                                  
-            call look(tabst2,agi,12,n,statax,1.0d00,-d(2),rt,d)           
-          endif                                                                 
-        else                          
-c For taxpayers who take itemized deductions before 1987
-          call look(tab,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)                  
-          if(mst.eq.2.and.agi.gt.0) then                                        
-           call look(tab,taxinh,6,n,stath,1.0d0,0.0d0,rth,d)
-           call look(tab,taxinw,6,n,statw,1.0d0,0.0d0,rtw,d)
-           call pickrt(rt,rth,rtw,statax,stath+statw)
-           statax = min(statax,stath+statw)
-          endif
-        endif                                                                   
       else if(law.ge.1998.and.law.le.2014) then
         if(law.eq.1999) then                                                    
           do 1999 i=1,5                                                         

@@ -1,0 +1,33 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,mortgage,charcash,charprop,idtl,opt1,opt1v
+# Form AR3 of 2014 and 2017, lines 16, 23 and 30-34: gifts up to half
+# of income, and two columns go by the income of both (24A plus 24B).
+# The gain counts up to $10m in one column and up to $20m in two.
+# 2014: 40000 + .7 * 10013400 = 7049380. Gifts are half of it, so the
+# two taxable incomes add up to 3524690.
+# .07 * 3524690 - 2 * 944.80 - 52 = 244786.70. With the gifts of one
+# column, half of 7040000, it was 245115.00.
+1,2014,4,2,40,40,40000,0,10013400,0,5000000,0,2,0,0
+# 2017: 40000 + .5 * 10013400 = 5046700, half is 2523350.
+# .069 * 2523350 - 2 * 940.54 - 52 = 172178.07.
+2,2017,4,2,40,40,40000,0,10013400,0,5000000,0,2,0,0
+# Property up to 30%: .3 * 7049380 = 2114814, and 4934566 is taxed.
+# .07 * 4934566 - 1889.60 - 52 = 343478.02.
+3,2014,4,2,40,40,40000,0,10013400,0,0,4000000,2,0,0
+# Two wages, cash and property: 90000 + .7 * 10010000 = 7097000.
+# Gifts 3548500 and the mortgage 20000 leave 3528500.
+# .07 * 3528500 - 1889.60 - 52 = 245053.40.
+4,2014,4,2,40,40,60000,30000,10010000,20000,3000000,2000000,2,0,0
+# Row 2 with the tax table: 1271675 and 1251675 are taxed, each
+# 4990 + .069 * (income - 86000): 86802 + 85422 - 52 = 172172.
+5,2017,4,2,40,40,40000,0,10013400,0,5000000,0,2,88,1
+# Option 30: 2595500 of 5101000 is 51% of gifts of 2550500. Taxable
+# 1294745 and 1255755: 88393 + 85703 - 52 = 174044.
+6,2017,4,2,40,40,90000,0,10022000,0,5000000,0,2,30,1
+# Gifts under both limits. .07 * (7049380 - 2000000) - 1889.60 - 52
+# = 351515.00, as before.
+7,2014,4,2,40,40,40000,0,10013400,0,2000000,0,2,0,0
+# One column costs less and keeps its own limit, half of 7040000.
+# .07 * 3520000 - 944.80 - 52 = 245403.20, as before.
+8,2014,4,2,40,40,40000,0,12000000,0,5000000,0,2,0,0
+# 2016 has the same income in one column and in two, as before.
+9,2016,4,2,40,40,40000,0,10013400,0,5000000,0,2,0,0

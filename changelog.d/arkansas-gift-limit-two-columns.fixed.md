@@ -1,0 +1,1 @@
+Arkansas, 2014 and 2017: For married couples with more than $10 million in net long-term gains, TAXSIM calculates the charitable deduction separately for each filing method. It uses combined Arkansas adjusted gross income when the spouses file in separate columns on the same return, and joint adjusted gross income when they file together. It applies the lower tax.

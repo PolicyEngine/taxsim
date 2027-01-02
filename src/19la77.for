@@ -222,13 +222,22 @@ c basic amount for the filing status.
       taxinc = max(0.0d0,agi - deduc - fedtax)
 c Round IT-540 income once before choosing the table row.
       if(period.and.form) taxinc=wdollar(taxinc,d)
-c IT-540 (2006 and 2008). Boxes 2 and 5 use the longer table.
+c IT-540 (2003-08). Boxes 2 and 5 use the longer table.
       ceiling_la=51000d0
       if(mst.eq.2.or.mst.eq.5) ceiling_la=101000d0
-      printed=form.and.(law.eq.2006.or.law.eq.2008)
-     &        .and.taxinc.lt.ceiling_la
+      printed=form.and.period.and.taxinc.lt.ceiling_la
       basis=taxinc
-      if(printed) basis=250d0*aint(taxinc/250d0)+125d0
+      extra=0d0
+      if(printed) then
+c Count one filer even for a head, two for joint and survivor.
+c Above eight, reduce lookup income and use column eight.
+         units=1d0+d(9)+d(10)
+         if(mst.eq.2.or.mst.eq.5) units=units+1d0
+         if(own) units=units+d(8)
+         extra=max(0d0,units-8d0)
+         basis=max(0d0,taxinc-1000d0*extra)
+         basis=250d0*aint(basis/250d0)+125d0
+      endif
 c Exemptions                                                                    
 c      txp = d(7)                                                            
 c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 
@@ -281,7 +290,7 @@ c 2003+ , hoh
      & call look(tab22h,taxinc,3,n,statax,1.0d0,0.d0,rt,d)
 c     &  call tplus(tab22hp,taxinc,3,n,statax,1.d0,0.d0,rt,d)
 c The fourth dependent straddles the 2% edge.
-           units=d(8)+d(9)+d(10)
+           units=d(8)+d(9)+d(10)-extra
            statax=max(0d0,statax-xmpd(law)*(.02d0*min(3d0,units)
      &       +.03d0*min(1d0,max(0d0,units-3d0))
      &       +.04d0*max(0d0,units-4d0)))
@@ -296,6 +305,7 @@ c lowest bracket. From 1983 the HOH tables price it above.
          if(law.ge.1980) units=units+d(9)+d(10)
 c IT-540 line 6C lists the dependents of the federal return.
          if(.not.own) units=units-d(8)
+         units=units-extra
 c From 2003 the 2% bracket holds eight units, or 16 on a joint
 c return. The rest comes off the 4% bracket (IT-540B, line G).
          past=0d0

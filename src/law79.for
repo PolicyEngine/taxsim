@@ -17,6 +17,7 @@ c
       common/comexe/isexe,agevars,depvars,ispuf
       common/xcom/x(55)
       common/mtrstep/fdiff,mtr
+      logical ownded
       double precision filerage
       dimension ebs(1977:1981),ebm(1977:1981),ebh(1977:1981),                   
      & ebsep(1977:1981)                                                         
@@ -384,10 +385,14 @@ c Itemization can still reduce minimum tax. Keep the standard
 c trial separate even when state tax alone exceeds the bracket.
 c Maine compares both in tcalc2. South Carolina through 1981
 c still links its election to federal tax.
-c A marginal distribution alone is no gain of the return.
-      step=0d0
-      if(mtr.eq.18.and.lawyr.ge.1979) step=caprat*fdiff
-      keepitems=lawyr.le.1982.and.capded-step+d(81).gt.1d-9.and.
+c A marginal distribution alone is no gain of the return: test the
+c long-term gain from before the step, whether the step is up or down.
+      ownded=capded+d(81).gt.0d0
+      if(mtr.eq.18.and.lawyr.ge.1979.and.fdiff.ne.0d0) then
+         own70=d(70)-fdiff
+         ownded=min(own70,d(68)+own70).gt.1d-9.or.d(81).gt.0d0
+      endif
+      keepitems=lawyr.le.1982.and.ownded.and.
      &   (d(4).eq.-1d0.or.int(extnd(51)).eq.3).and.
      &   abs(d(6)).ne.20d0.and.
      &   (abs(d(6)).ne.41d0.or.lawyr.ge.1982)

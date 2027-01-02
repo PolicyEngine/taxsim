@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,idtl,opt1,opt1v
+# 2022 limits in NE DOR, History of Individual Income Tax Rates by Brackets: single and separate 3440, 20590, 33180; joint and survivors 6860, 41190, 66360; head 6410, 32950, 49200.
+# A dollar above the third limit, less 146 a person. Row 1 single, row 2 separate: (3440*246 + 17150*351 + 12590*501 + 684)/10000 - 146 = 1171.42.
+1,2022,28,1,40,0,0,0,40531,2,0,0
+2,2022,28,6,40,0,0,0,40531,2,88,1
+# Row 3 joint: (6860*246 + 34330*351 + 25170*501 + 684)/10000 - 292 = 2342.82. Row 4, a survivor with a child: the same tax and credits.
+3,2022,28,2,40,40,0,0,81061,2,0,0
+4,2022,28,5,40,0,1,15,81061,2,88,1
+# Row 5 head of household: (6410*246 + 26540*351 + 16250*501 + 684)/10000 - 292 = 1611.43.
+5,2022,28,1,40,0,1,15,59951,2,0,0
+# Row 6 head of household: 120000 - 10750 = 109250: 1903.3650 + .0684*60050 - 292 = 5718.79.
+6,2022,28,1,40,0,1,15,120000,2,0,0
+# Row 7 separate at the second limit: 3440*.0246 + 17150*.0351 - 146 = 540.59. Half the joint limits would give 540.69.
+7,2022,28,6,40,0,0,0,27940,2,0,0
+# Control, 2014: the limits of the law itself. 100000 - 6200 = 93800: 73.80 + 526.50 + 551.10 + .0684*64800 - 128 = 5455.72.
+8,2014,28,1,40,0,0,0,100000,2,0,0

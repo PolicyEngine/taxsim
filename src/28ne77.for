@@ -1,6 +1,6 @@
       subroutine netax77(d,c,statax,law)                                  
 c 2024 rates https://www.kiplinger.com/state-by-state-guide-taxes/nebraska
-c guessed cred,st,addst,aif14
+c guessed cred,st,addst
       implicit double precision (A-H,O-Z)     
       parameter(last=2025,las=1)                                  
       integer sep                                                               
@@ -62,11 +62,8 @@ c
       dimension sab11j(4),sab11h(4),sab11s(4)                                   
       dimension sab12j(4),sab12h(4),sab12s(4)                                   
       dimension sab13j(4),sab13h(4),sab13s(4)                                   
-      dimension aif92(1992:2012),aif13(2013:2017),aif14(2014:2024)
+      dimension aif92(1992:2012),aif13(2013:2017)
       data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.08d0/                        
-c aif14 calculated from ratio of top bracket thresholds.
-      data aif14/1.0d0,1.016d0 ,1.02d0, 1.0285d0,1.05d0,1.0767d0,               
-     & 1.097d0,1.113086d0,1.144d0,1.2314d0, 1.2978d0/ 
       data aif92/1.0525d0, 1.0845d0, 1.118d0, 1.147d0,                          
      & 1.1795d0, 1.212d0, 1.245d0,  1.266d0, 1.2895d0,                          
      & 1.3295d0, 1.373d0, 1.395d0,  1.427d0, 1.4595d0,                          
@@ -231,7 +228,7 @@ c NE DOR, History of Individual Income Tax Rates by Brackets.
      & 3230,19330,31160, 6440,38680,62320, 6020,30940,46200, ! 2019
      & 3290,19700,31750, 6570,39410,63500, 6130,31530,47080, ! 2020
      & 3340,19990,32210, 6660,39990,64430, 6220,31990,47760, ! 2021
-     & 9*0, ! 2022 keeps the indexed schedule
+     & 3440,20590,33180, 6860,41190,66360, 6410,32950,49200, ! 2022
      & 3700,22170,35730, 7390,44350,71460, 6900,35480,52980/ ! 2023
       data tab24s/3900d0,2.46d0,23370d0,3.51d0,37670d0,5.01,
      & 1d20,5.84/
@@ -860,11 +857,7 @@ c 1993+
              tabs=tab14s
              tabj=tab14j
              tabh=tab14h
-             if(law.eq.2014.or.law.eq.2022) then
-                tabs(1,:)=tab14s(1,:)*aif14(law)
-                tabj(1,:)=tab14j(1,:)*aif14(law)
-                tabh(1,:)=tab14h(1,:)*aif14(law)
-             else
+             if(law.ge.2015) then
                 tabs(1,1:3)=brackets(:,1,law)
                 tabj(1,1:3)=brackets(:,2,law)
                 tabh(1,1:3)=brackets(:,3,law)

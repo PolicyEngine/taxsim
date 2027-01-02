@@ -1,17 +1,29 @@
-taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,ltcg,mortgage,proptax,opt1,opt1v,idtl
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,ltcg,mortgage,proptax,opt1,opt1v,idtl,swages,charcash,childcare,otheritem,mtr,pbusinc
 # No federal tax either way, and deductions over the zero bracket
 # amount. The filer may itemize (IRC 63(g) of those years) and does so
 # if the state tax is lower. West Virginia: 8000 - 5500 - 3000 is
 # below zero.
-1,1979,49,2,40,40,3,9,8000,0,0,2500,3000,0,0,2
+1,1979,49,2,40,40,3,9,8000,0,0,2500,3000,0,0,2,0,0,0,0,0,0
 # The same couple with one dollar of gain.
-2,1979,49,2,40,40,3,9,8000,0,1,2500,3000,0,0,2
+2,1979,49,2,40,40,3,9,8000,0,1,2500,3000,0,0,2,0,0,0,0,0,0
 # Virginia: 8000 - 4000 - 3000 = 1000, at 2%.
-3,1984,47,2,40,40,3,9,8000,0,0,4000,0,0,0,2
-4,1982,45,2,40,40,3,9,8000,0,0,2500,1000,0,0,2
-5,1986,17,1,70,0,0,0,4500,0,0,9000,1000,0,0,2
-6,1986,11,2,40,40,3,9,6000,3000,0,4000,0,0,0,2
+3,1984,47,2,40,40,3,9,8000,0,0,4000,0,0,0,2,0,0,0,0,0,0
+4,1982,45,2,40,40,3,9,8000,0,0,2500,1000,0,0,2,0,0,0,0,0,0
+5,1986,17,1,70,0,0,0,4500,0,0,9000,1000,0,0,2,0,0,0,0,0,0
+6,1986,11,2,40,40,3,9,6000,3000,0,4000,0,0,0,2,0,0,0,0,0,0
 # Deductions below the zero bracket amount, and option 51 at 1: the
 # standard deduction stays.
-7,1979,49,2,40,40,3,9,8000,0,0,2500,0,0,0,2
-8,1979,49,2,40,40,3,9,8000,0,0,2500,3000,51,1,2
+7,1979,49,2,40,40,3,9,8000,0,0,2500,0,0,0,2,0,0,0,0,0,0
+8,1979,49,2,40,40,3,9,8000,0,0,2500,3000,51,1,2,0,0,0,0,0,0
+# South Carolina 1983: interest 1050, property tax 1800, gifts 750,
+# care 500 and the tax itself: .02 * (4950 - 4100 - tax) = 14.71.
+9,1983,41,2,65,68,4,5,10350,0,0,1050,1800,0,0,2,1000,750,500,0,0,0
+# A minimum tax beside no regular tax. 2000 more of medical expenses
+# (mtr 49, option 52): 1700 over 10% of 3000 come off at 20%. That is
+# 340 less, 17 percent of the step.
+10,1984,47,1,40,0,0,0,3000,0,80000,4000,0,52,2000,2,0,0,0,0,49,-32000
+# New York's minimum tax of those years counts large deductions. With
+# option 51 at 3 the filer itemizes all the same: (5150 - 2500) * .06.
+11,1980,33,6,40,0,1,5,3150,0,0,5150,0,51,3,2,0,0,500,4000,0,0
+# By default the standard deduction is cheaper there and stays.
+12,1980,33,6,40,0,1,5,3150,0,0,5150,0,0,0,2,0,0,500,4000,0,0

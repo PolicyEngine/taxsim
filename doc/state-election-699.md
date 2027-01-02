@@ -14,7 +14,11 @@ expenses to the states and skip this comparison.
   allows federal income tax. Form 40 instructions, p. 8, say to “figure
   your deduction both ways” ([2007](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/07f40bk.pdf#page=8)) or “compute
   your deduction both ways” ([2020](https://www.revenue.alabama.gov/wp-content/uploads/2021/10/20f40bk.pdf#page=8), [2021](https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40bk.pdf#page=8), [2022](https://www.revenue.alabama.gov/wp-content/uploads/2023/01/22f40bk.pdf#page=8), [2023](https://www.revenue.alabama.gov/wp-content/uploads/2024/01/23f40bk.pdf#page=8), [2024](https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=8), [2025](https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=8)).
-* **Arkansas from 1987.** [Act 382 of 1987](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1987/Public/382.pdf)
+* **Arkansas from 1977.** For 1977–86 the source is Act 124 of 1951, which
+  gave the standard deduction “in lieu of itemizing deductions” (Tax
+  Handbook, below). A federal commission's rates for 1977 ([table 86](https://www.library.unt.edu/gpo/acir/SFFF/SFFF-1979-1980.pdf))
+  fit Arkansas items beside the federal zero bracket amount. We found no
+  Arkansas form of these years. From 1987 [Act 382 of 1987](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1987/Public/382.pdf)
   makes net income “adjusted gross income of a taxpayer less the
   deductions allowed by this Act” (§6). Sections 14–16, 22 and 28 allow
   medical costs, interest, taxes, gifts and other items from 1987 (§33)
@@ -34,8 +38,7 @@ expenses to the states and skip this comparison.
   to the spouse who is 55 or older, or half to each if both or neither are.
   The 6% ceiling of
   [Act 882 of 1991](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1991/Public/882.pdf)
-  covers a long-term gain less a short-term loss, on every choice. Years
-  before 1987 are unchanged. From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
+  covers a long-term gain less a short-term loss, on every choice. From 1998 [Act 328 of 1997 §1, p. 2](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=2)
   says “In lieu of itemizing deductions, each taxpayer may elect to use
   the standard deduction” ([§11, p. 11](https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/1997/Public/328.pdf#page=11)).
   AR1000F instructions, p. 13, line 27, say to “enter the larger”

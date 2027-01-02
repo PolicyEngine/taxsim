@@ -1,0 +1,14 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,idtl,opt1,opt1v
+# Act 115 of 2022, section 3(a): 300 for each exemption under 200000 of federal AGI for joint
+# returns and surviving spouses, and under 100000 for everybody else. From there on 100.
+# 1. Surviving spouse with two dependents: three exemptions, 900. 2. A couple: four, 1200.
+1,2022,12,5,45,0,2,8,11,120000,0,2,0,0
+2,2022,12,2,45,45,2,8,11,120000,0,2,0,0
+# 3-4. The limit: 199999.99 has 600, 200000 has 200.
+3,2022,12,5,45,0,1,8,0,199999.99,0,2,0,0
+4,2022,12,5,45,0,1,8,0,200000,0,2,0,0
+# 5. Option 27 = 1 puts the refund on the 2021 return.
+5,2021,12,5,45,0,2,8,11,120000,0,2,27,1
+# 6-7. No change: a head of household, and a surviving spouse under 100000.
+6,2022,12,1,45,0,1,8,0,120000,0,2,0,0
+7,2022,12,5,45,0,1,8,0,99999.99,0,2,0,0

@@ -12,7 +12,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,idtl,opt1,opt1v
 # 3-7. Primary taxable income is 31500 plus the wage difference.
 # .0675*31500-656-220.25=1250. The spouse also reaches 1250.
 # The primary adds -0.0675, -0.000675, 0, 0.000675 or 0.0675
-# before the cap. In every case the next cent costs 6.75%.
+# to the tax. In 2021 both owed more than 1250, so 2500 comes back. In
+# every case the next cent costs 6.75%.
 3,2023,27,2,40,40,28986.50,28987.50,22025,2,88,1
 4,2023,27,2,40,40,28987.49,28987.50,22025,2,88,1
 5,2023,27,2,40,40,28987.50,28987.50,22025,2,88,1
@@ -22,7 +23,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,idtl,opt1,opt1v
 8,2023,27,1,40,0,28987.49,0,11012.50,2,88,1
 # 9-13. 10000-2460-2960=4580. Tax of 36+.02*980 equals
 # the 55.60 credit. A dollar or cent changes tax by .02 or .0002.
-# The floor leaves rates 0 below, 2 at and above the boundary.
+# The floor leaves rates 0 below, 2 at and above the boundary. In 2021
+# each owed 2% of 5280 less 31 and the credit, 19.
 9,2023,27,2,20,20,7219,7220,5560,2,0,0
 10,2023,27,2,20,20,7219.99,7220,5560,2,0,0
 11,2023,27,2,20,20,7220,7220,5560,2,0,0

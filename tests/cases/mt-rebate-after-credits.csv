@@ -1,20 +1,25 @@
 taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,idtl,opt1,opt1v,proptax
 # 1-5. Both columns are below $1,250. Subtract 2% of gains from tax.
 # 345.40-6=339.40, 337-0=337, 345.37-5.98=339.39,
-# 365-20=345 and 1042.40-400=642.40. Each leaves zero net tax.
+# 365-20=345 and 1042.40-400=642.40. The rebate pays back 2021 tax by the
+# columns of that year, at 63 and 61: 513.20, 509.60, 513.19, 521.80 and
+# 1037.91. Row 2: 16000-3200-2580 = 10220 gives 238.80, the spouse's
+# 11020 gives 270.80.
 1,2023,27,2,65,63,16000,17000,300,2,0,0,0
 2,2023,27,2,65,63,16000,17000,0,2,0,0,0
 3,2023,27,2,65,63,16000,17000,299,2,0,0,0
 4,2023,27,2,65,63,16000,17000,1000,2,0,0,0
 5,2023,27,2,65,63,16000,17000,20000,2,0,0,0
 # 6. Each owes 36 + 2% of (4580-3600) = 55.60, all used by the credit.
+# In 2021 each owed 2% of 5280 less 31 = 74.60, and 19 after the credit.
 # 7. Each owes 6.75% of 31500 less 656 and 220.25 = 1250.
-# 8. Only one hits the cap. 1250 + (197.60-20) = 1427.60.
+# 8. 2021: only one hits the cap. 1250 + (238.80-20) = 1468.80.
 # 9. Option 30 books 2021 tax less credit, 477.60-40 = 437.60.
-# 10-11. Rebates of 91.20-20 and 155.20-20 leave refundable
-# EITC (3% of 398.80) and homeowner credit intact, -11.96 and -1150.
-# 12. The 40 credit exhausts 15.80 in one column. The other gets
-# 229.60-40 = 189.60 before the refundable 49 cents.
+# 10-11. Rebates of 2021 tax, 129.20-20 = 109.20 and 298-20 = 278, exceed
+# what is left of 2023's, 91.20-20 and 155.20-20. Refundable EITC (3% of
+# 398.80) and homeowner credit stay, 11.96 and 1150.
+# 12. The 40 credit exhausts one column. The other owes 229.60-40 = 189.60
+# and gets 270.80-40 = 230.80 back, besides the refundable 49 cents.
 6,2023,27,2,20,20,7220,7220,5560,2,0,0,0
 7,2023,27,2,40,40,28987.50,28987.50,22025,2,88,1,0
 8,2023,27,2,40,40,39000,15000,2000,2,0,0,0

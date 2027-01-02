@@ -4,7 +4,8 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,ltcg,mortgage,idtl,opt1,opt1v
 # Both rebates rise with tax, leaving zero even on the next cent.
 1,2021,27,1,35,0,32000,0,0,0,2,27,1
 2,2021,27,2,40,40,15500,15500,1000,0,2,27,1
-# 2023. .0675*23500-656 = 930.25 stays fixed. Rate 6.75%.
+# 2023. Tax .0675*23500-656 = 930.25. The rebate is the tax of 2021, 1097.51
+# as in row 1, and stays fixed. Rate 6.75%.
 3,2023,27,1,35,0,32000,0,0,0,2,0,0
 # Both deductions get 2500 back, and itemizing costs less.
 # Montana deducts 30000 + 8716 of federal tax and interest.

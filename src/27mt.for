@@ -973,15 +973,16 @@ c other's excess credit, even when the rebate hits the cap.
             share=halfcr+(crinv+ecred)/2d0
             afterh=max(0d0,taxh-share)
             afterw=max(0d0,taxw-share)
-            if(rebatef(1d0,law,2021,2023).gt.0d0) then
-               statax=afterh+afterw-pcred-howcrd-earncr
-               rebate=min(1250d0,afterh)+min(1250d0,afterw)
-            endif
+            if(rebatef(1d0,law,2021,2023).gt.0d0)
+     &         statax=afterh+afterw-pcred-howcrd-earncr
+            rebate=min(1250d0,afterh)+min(1250d0,afterw)
          else
 c Form 2 line 20 cannot go below zero (HB 816 sec. 4).
             rebate=min(1250d0*d(7),max(0d0,taxbc-crdnon))
-            rebate=rebatef(rebate,law,2021,2023)
          endif
+c This return's own rebate, for option 27=1. priorrebate takes the
+c one paid in 2023 from the 2021 return.
+         rebate=rebatef(rebate,law,2021,0)
          statax=statax-rebate
       endif
       if(int(extnd(30)).eq.127) write(*,mt27)

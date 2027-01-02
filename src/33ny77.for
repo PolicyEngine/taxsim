@@ -418,8 +418,7 @@ c income line before rounding it to a whole dollar.
       double precision d(255),c(255),extnd(0:100),credit,fagi
       double precision x(55),fdiff,step(0:99),profit(3,2)
       double precision line(18),scale(18),ny215round,ny215se,ny215sum
-      double precision seded,fedded,filing,eblf,other,gross,width
-      double precision income,excess,ss,sscale,limit,rent
+      double precision seded,fedded,other,excess,ss
       double precision earned,eicf,start,earnmid,highmid
       double precision tabagi,business(6),extra,ny461,nysche
       double precision vtline1,fagiround,agimill,base,ein,ded,rndup
@@ -472,7 +471,6 @@ c whole dollars.
       other=d(24)+d(224)
       line(16)=other+c(226)
       if(over) line(16)=other+extra
-      line(18)=(c(17)-fedded)+seded
       scale=abs(line)
       scale(5)=abs(d(21))+abs(d(23))
       if(c(5).eq.c(6)) scale(7)=abs(d(68))+abs(d(70))+abs(d(18))
@@ -480,7 +478,6 @@ c whole dollars.
       if(extnd(86).le.0d0) scale(11)=abs(c(151))+sum(abs(d(74:79)))
      &                                +abs(d(213))
       scale(16)=abs(d(24))+abs(d(224))
-      scale(18)=abs(c(17)-fedded)+abs(seded)
 
 c IT-201 lines 1-18. For the state table, the subtraction lines
 c cancel the refund and taxable Social Security. Round each other
@@ -509,55 +506,11 @@ c Household credit uses the federal total before NY subtractions.
          fagi=tabagi+ny215round(line(4),scale(4))+anint(ss)
       endif
       if(.not.claim) return
-c The IT-215 worksheets start from amounts in cents.
-      line(6)=ny215sum([profit,step(17)],7)
-      line(7)=c(6)
-      line(11)=c(8)
-
-c IRC 86. Compute taxable benefits from unrounded income, using
-c the federal exclusion (including option 17). With a binding
-c NY Form 461 limit, wages, UI and business income enter only as
-c the allowed loss, plus any subsequent passive rental loss.
-      income=sum(line(1:14))+other-line(18)
-      sscale=sum(scale)
-      if(c(226).gt.0d0) then
-         limit=eblf(2021,d)
-         rent=min(0d0,c(151))
-         income=sum(line(2:5))+sum(line(7:10))+limit+rent
-     &         +other-line(18)
-         sscale=sum(scale(2:5))+sum(scale(7:10))+abs(limit)
-     &         +abs(rent)+scale(16)+scale(18)
-         scale(16)=scale(16)+scale(1)+scale(6)+scale(11)
-     &            +scale(14)+abs(limit)
-      endif
-      gross=c(84)
-      if(gross.gt.0d0) then
-         excess=max(0d0,income+.5d0*gross-c(203))
-         width=filing(int(d(2)),9000.,12000.,9000.,0.)
-         sscale=sscale+gross+abs(c(203))
-c Round directly to dollars. Rounding commutes with min, so a
-c binding benefit cap never inherits tolerance from other income.
-         if(excess.le.width) then
-            ss=min(ny215round(.5d0*excess,sscale),
-     &             ny215round(.5d0*gross,gross))
-         else
-            ss=.5d0*min(width,gross)+.85d0*(excess-width)
-            ss=min(ny215round(ss,sscale+width),
-     &             ny215round(.85d0*gross,gross))
-         endif
-         line(15)=ss
-      endif
 c IT-215 lines 6 and 8 exclude alimony. Line 8 rounds net profit
 c after the SE deduction, independently of IT-201 lines 6 and 18.
+      line(6)=ny215sum([profit,step(17)],7)
       earned=ny215round(line(6)-seded,scale(6)+abs(seded))
-      line(6)=sum(business)
-      line(11)=nysche(d,c(8))
-      do k=1,18
-         line(k)=ny215round(line(k),scale(k))
-      enddo
-      earned=line(1)+earned
-c Keep the worksheet's AGI separate from IT-201 line 19a.
-      income=sum(line(1:16))-line(18)
+      earned=ny215round(line(1),scale(1))+earned
 
 c IT-215 line 1a. Recomputed income can qualify even when
 c federal AGI ruled out the credit. Apply line 2 in nytax77
@@ -572,7 +525,8 @@ c higher midpoint. The first zero bands start at $15,950/$21,900.
       start=8880d0
       if(d(2).eq.2d0) start=14820d0
       earnmid=50d0*aint(earned/50d0)+25d0
-      highmid=50d0*aint(max(earned,income)/50d0)+25d0
+c IT-215 line 9 takes recomputed federal AGI from IT-201 line 19a.
+      highmid=50d0*aint(max(earned,fagi)/50d0)+25d0
       excess=max(0d0,highmid-start)
       credit=eicf*anint(.0765d0*max(0d0,min(earnmid,7100d0-excess)))
       end

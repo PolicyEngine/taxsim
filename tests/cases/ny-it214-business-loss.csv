@@ -1,0 +1,16 @@
+taxsimid,year,state,mstat,page,pwages,pensions,pbusinc,rentpaid,idtl
+# New York limits one person's business loss to 250000 in 2018, 255000
+# in 2019 and 262000 in 2021, and counts wages against it. Without a
+# loss over the limit the same household income gives the same credit:
+# 267000 - 250000 = 17000, credit 103.
+1,2018,33,1,70,0,267000,-267000,5300,2
+2,2018,33,1,70,0,17000,0,5300,2
+# 267000 - 255000 = 12000, credit 188.
+3,2019,33,1,70,0,267000,-260000,5300,2
+4,2019,33,1,70,0,12000,0,5300,2
+# 267000 - 5000 of wages is the limit: 275000 - 267000 = 8000, 256.
+5,2021,33,1,70,5000,270000,-267000,5300,2
+6,2021,33,1,70,5000,3000,0,5300,2
+# 2020 had it already. From 2022 the federal amount counts.
+7,2020,33,1,70,0,277000,-260000,5300,2
+8,2022,33,1,70,5000,278000,-275000,5300,2

@@ -1,0 +1,9 @@
+taxsimid,year,state,mstat,page,pwages,psemp,nonprop,idtl
+# IT-201-I 2025. Wages + SE * (1 - .9235 * .0145) - 400000000
+# leaves 25000000.0049993375. Worksheet 10 still applies.
+# .103 * 24992000.0049993375 - 65070.55 + 32571 + 32500 = 2574176.4505.
+1,2025,33,1,40,424520052.54,486461.55,-400000000,2
+# After the 8000 deduction, 1077550.004999355 stays on worksheet 8.
+# Schedule tax + full recapture at the unrounded taxable income
+# gives .0965 * 1077550.004999355 - 32570.55 + 568 + 1831 = 73812.0255.
+2,2025,33,1,40,400603909.41,488177.66,-400000000,2

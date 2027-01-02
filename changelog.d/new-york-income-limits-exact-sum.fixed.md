@@ -1,0 +1,1 @@
+New York 2022–2025 without option 88: Filers with self-employment income and large offsetting losses could pay too much tax when income rounded down to $25 million or taxable income rounded down to a worksheet limit.

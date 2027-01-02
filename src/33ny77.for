@@ -366,9 +366,10 @@ c Line 6 tests line 5 tax, including the cents rounding.
       ny215se=ny215se/100d0
       end
 
-c New York, IT-558 A-006: the excess of Form 461 from its whole-
-c dollar lines. It can exceed the limit when the cents don't. Through
-c 2021 New York keeps the form of 2018, which counts wages and UI.
+c New York: the excess of Form 461 from its whole-dollar lines. It
+c can exceed the limit when the cents don't. Through 2021 New York
+c keeps the form of 2018, which counts wages and UI (IT-558 A-006).
+c From 2022 it is the federal amount.
 c business returns each Schedule C in whole dollars.
       double precision function ny461(d,law,business)
       implicit none
@@ -432,7 +433,7 @@ c Take dividends before TAXSIM's synthetic .001 increment.
       line(4)=d(22)
       line(5)=d(21)+d(23)
 c Form 1040 adds each Schedule C in whole dollars, and the limit on
-c business losses comes from those lines (IT-558 A-006).
+c business losses comes from those lines.
       extra=ny461(d,law,business)
       over=extra.gt.0d0.or.c(226).gt.0d0
       line(6)=sum(business)

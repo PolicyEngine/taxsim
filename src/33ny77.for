@@ -1047,8 +1047,19 @@ c A separate cap on federal deductions can apply without Pease.
             xitded=max(0d0,base)
          endif
       endif
-      if(law.ge.1988) then
-        call nyitem(d,c,law,agi,agieic,0d0,xitded)
+      tablemode=in(law,1987,2021).and.int(extnd(88)).eq.1
+      childless21=.false.
+      if(law.eq.2021.and.sep.eq.1) childless21=d(225).eq.0d0
+      filed215=childless21.and.extnd(88).eq.1d0
+      if(tablemode.and.law.ge.2012) then
+         call ny215(d,c,extnd,eitc,agi215,law,tabagi,filed215)
+      endif
+      if(tablemode.and.law.eq.2021) then
+c IT-196 uses the same income lines as IT-201.
+         call nyitem(d,c,law,tabagi-anint(pensub),agi215,0d0,
+     &               xitded)
+      elseif(law.ge.1988) then
+         call nyitem(d,c,law,agi,agieic,0d0,xitded)
       endif
       deduc=max(stded,xitded)
 c Federal itemizers can use either method (1985 IT-201, line 45).
@@ -1141,7 +1152,6 @@ c     marital status for tax rates schedules
       if(mj.eq.1.or.mj.eq.3.or.mj.eq.6)mri=1
       if(mj.eq.4.or.mj.eq.7)mri=2
       if(mj.eq.2.or.mj.eq.5)mri=3
-      tablemode=in(law,1987,2021).and.int(extnd(88)).eq.1
       if(tablemode.or.in(law,2012,2020)) then
 c Exclude the synthetic dividend from the worksheet amounts so
 c exact thresholds stay in the lower tier.
@@ -1468,19 +1478,13 @@ c tax computation worksheet 6
         endif                                                                   
       endif                                                                     
       if(law.eq.2021) then 
-c Claimed filers in form mode use lines 33 and 37 below.
-         if(.not.tablemode.or.d(105).le.0d0)
+c All filers in form mode use lines 33 and 37 below.
+         if(.not.tablemode)
      &      call nytax21(d,agi,taxinc,mri,statax,tab21)
       elseif(law.eq.2022) then 
          call nytax22x(agi,taxinc,mri,statax)
       elseif(law.ge.2023) then
          call nytax23(agi,taxinc,mri,statax,tab23)
-      endif
-      childless21=.false.
-      if(law.eq.2021.and.sep.eq.1) childless21=d(225).eq.0d0
-      filed215=childless21.and.extnd(88).eq.1d0
-      if(tablemode.and.law.ge.2012) then
-         call ny215(d,c,extnd,eitc,agi215,law,tabagi,filed215)
       endif
 c New York State Tax Table. Preserve the schedule rate in rt and
 c the high-AGI worksheets. IT-201 requires whole dollars from 2012,
@@ -1505,9 +1509,8 @@ c qualifying surviving spouses even if converted to heads.
             if(mst.eq.4.or.mst.eq.7) mtbl=3
             if(mst.eq.2.or.mst.eq.5.or.int(x(4)).eq.5) mtbl=2
             statax=nytable(law,mtbl,nyti)
-         elseif(law.eq.2021.and.d(105).gt.0d0) then
+         elseif(law.eq.2021) then
             call nytax21(d,tabagi,nyti,mri,statax,tab21)
-            statax=anint(rndup(statax))
          endif
       endif
 c IT-201 line 52 tax on the joint family adjustment
@@ -2181,8 +2184,13 @@ c Use the same rounded IT-201 income lines as IT-213.
       subroutine nytax21(d,income,taxinc,mri,statax,tab)
       implicit double precision(a-h,o-z)
       double precision income,tab(2,10),base(10,3)
+      double precision recapture(5:9,3)
       dimension d(255)
-      integer mri
+      integer mri,first
+      data recapture/
+     & 0,526,1646,31817,64317,
+     & 0,742,2143,47403,79903,
+     & 474,1056,2736,63086,95586/
       data base/
      & 0,340,484,600,1042,4579,13109,72166,450683,2510683,
      & 0,512,730,901,1568,6072,16304,108584,435097,2495097,
@@ -2228,7 +2236,34 @@ c IT-201-I p. 51. Line 4 starts at the printed dollar amount.
             if(tix.le.tab(1,i)) exit
             lower=int(tab(1,i))
          enddo
-         statax=base(i,mri)+(taxinc-lower)*tab(2,i)/100d0
+         rate=anint(100d0*tab(2,i))
+         statax=base(i,mri)+anint((tix-lower)*rate/1d4)
+         if(agx.le.107650d0.or.tix.eq.0d0) return
+c IT-201-I pp. 52-57. Worksheets 1, 7 and 12 start at
+c $107,650 even when line 37 falls in a lower bracket.
+         first=6
+         if(j) first=5
+         k=max(first,min(i,9))
+         start=107650d0
+         a6=0d0
+         if(k.gt.first) then
+            start=tab(1,k-1)
+            a6=recapture(k-1,mri)
+         endif
+         rate=anint(100d0*tab(2,k))
+         flat=anint(tix*rate/1d4)
+c Worksheets 6, 11 and 16 use AGI alone for entry. Line 6
+c depends on taxable income. Keep the prior full-rate floor.
+         if(agx.gt.25d6) then
+            start=25d6
+            a6=max(recapture(k,mri),flat-statax)
+            flat=anint(tix*1090d0/1d4)
+         endif
+c Four decimal places in the share, whole dollars in the tax.
+         share=anint(min(50000d0,agx-start)/5d0)
+         save=flat-statax-a6
+         statax=statax+a6+anint(save*share/1d4)
+         return
       endif
       wkst1=j.and.agx.gt.107650.and.agx.le.25d6.and.tix.le.161550
       wkst2=j.and.rin(agx,16155d1,25d6).and.rin(tix,16155d1,3232d2)
@@ -2254,13 +2289,6 @@ c of it. Use rlow, that rate, as a floor so that tax never falls.
 c Their excess leaves out TAXSIM's $.001 dividend, so that the
 c marginal rate at exactly $25,000,000 is right.
       offset=.001d0
-      if(int(extnd(88)).eq.1) then
-c Each phase-in starts at a multiple of $5 and spans $50,000.
-c After selecting the worksheet, round to $5 for a four-place
-c share. Use the same cents as the worksheet tests above.
-         agi=5d0*anint(agx/5d0)
-         offset=0d0
-      endif
       a6=-9
       rlow=0d0
       excess=-9

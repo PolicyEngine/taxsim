@@ -185,7 +185,7 @@ c Line 5 excludes the property taxes in uncapped federal SALT.
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       dimension d(255),c(255)
       double precision nyagi,nyratio,nytol,nygift
-      logical exact
+      logical exact,whole21
 c IT-196-I line 40 worksheet, single, joint, head, separate.
       dimension threshold(4,2018:2025)
       data threshold/
@@ -196,7 +196,17 @@ c IT-196-I line 40 worksheet, single, joint, head, separate.
 
       mst=int(d(2))
       if(law.ge.1987) mst=mstsurv(mst)
-      call nyagibasis(d,c,law,agi,fedagi,divoff,fagi,nyagi,fscale)
+      exact=int(extnd(88)).eq.1
+      whole21=law.eq.2021.and.exact
+      if(whole21) then
+c Caller supplies IT-201 income before and after subtractions.
+         fagi=fedagi
+         nyagi=agi
+         fscale=abs(fagi)
+      else
+         call nyagibasis(d,c,law,agi,fedagi,divoff,fagi,nyagi,
+     &                   fscale)
+      endif
       if(law.eq.2020) fscale=fscale+
      &   abs(fedagi-c(2)-(d(82)-c(78)))
       agiscale=fscale+abs(fedagi-agi)
@@ -209,7 +219,6 @@ c with the 2020-21 cash election, total gifts cannot exceed AGI.
 c Tax Law 615(f). IT-201-I and IT-196-I Worksheets 3 and 4
 c round each $50,000 fraction to four places under option 88.
 c Keep the original AGI for the pre-2018 continuous calculation.
-      exact=int(extnd(88)).eq.1
       phaseagi=nyagi
       if(law.lt.2018.and..not.exact) phaseagi=agi
       start=filing(mst,100000.,200000.,150000.,100000.)
@@ -222,6 +231,50 @@ c Keep the original AGI for the pre-2018 continuous calculation.
 
       if(law.ge.2018) then
          call nysalt(d,c,base,tax)
+         m=int(filing(mst,1.,2.,3.,4.))
+         excess=max(0d0,fagi-threshold(m,law))
+         if(whole21) then
+c IT-196 lines 1-39. Rebuild the Schedule A total in whole
+c dollars with New York's medical, miscellaneous and loss floors.
+            edical=max(0d0,anint(d(47)+d(48)+d(49))
+     &                    -anint(agix/10))
+            stmisc=max(0d0,anint(d(63))-anint(agix/50))
+            if(abs(gifts-d(58)-d(59)-d(60)).lt..005d0) then
+               gifts=min(agix,anint(d(58))+anint(d(59)+d(60)))
+            else
+               gifts=anint(gifts)
+            endif
+            casu=max(0d0,anint(d(61))-100d0-anint(agix/10))
+            base=max(0d0,edical+stmisc+gifts+casu+anint(d(51))
+     &           +anint(d(54))+anint(d(56))+anint(d(53))
+     &           +anint(c(236))+anint(d(66)))
+            tax=anint(rndup(tax))
+c Line 40 excludes qualified cash. Worksheet 2 uses the rounded
+c disallowance for its four-place share of income or sales tax.
+            subject=max(0d0,base+tax-edical-anint(c(236))-casu
+     &           -anint(d(168))-max(0d0,gifts-anint(c(22))))
+            disallow=anint(min(80*subject,3*excess)/100)
+            share=0d0
+            if(subject.gt.0d0) share=anint(1d4*disallow/subject)
+            subtotal=min(base,max(0d0,base-disallow
+     &               +anint(share*tax/1d4)))
+c A rounded tax share cannot reduce excluded expenses when
+c the only amount subject to the limitation is the tax itself.
+            if(subject.le.tax) subtotal=base
+c Worksheets 3-6. Round the quarter before applying the share.
+            if(nyagi.gt.1d7) then
+               xitded=min(subtotal,anint(gifts/4))
+            elseif(nyagi.gt.1d6) then
+               xitded=min(subtotal,anint(gifts/2))
+            elseif(nyagi.gt.525000d0) then
+               xitded=subtotal-anint(subtotal/2)
+            else
+               quarter=anint(subtotal/4)
+               xitded=subtotal-anint(quarter*anint(first/5)/1d4)
+     &                        -anint(quarter*anint(second/5)/1d4)
+            endif
+            return
+         endif
 c From 2022 IT-196 line 6 reduces real estate taxes by property
 c tax credits claimed. Rent alone cannot reduce other expenses.
          if(law.ge.2022) base=base-min(max(0d0,d(51)),pcred)
@@ -245,8 +298,6 @@ c before line 10b and New York's Form 461 adjustment.
          endif
 c Line 40 includes uncapped taxes. Medical, allowed investment
 c interest c(236), casualty and gambling losses are outside 80%.
-         m=int(filing(mst,1.,2.,3.,4.))
-         excess=max(0d0,fagi-threshold(m,law))
          subject=max(0d0,base+tax-edical-c(236)-casu-d(168))
 c IT-196 line 16a excludes elected cash from the line 40 limit.
 c Assume all cash qualifies. Noncash gifts count toward AGI first.

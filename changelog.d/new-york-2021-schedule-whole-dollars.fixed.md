@@ -1,0 +1,1 @@
+New York 2021 with option 88 or 30 now rounds each tax schedule, worksheet and itemized deduction line to whole dollars for all filers. Keeping cents could raise or lower tax, especially when cents selected another worksheet. A joint filer just over $2,155,350 of taxable income paid $19,372.44 too much in one test.

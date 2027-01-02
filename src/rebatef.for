@@ -59,13 +59,15 @@ c calculation resets /newshr/ and /calc/ before using them again.
          basecredit=0d0
       endif
       owncap=0d0
+c Option 51 at 4 keeps the first federal pass and skips state tax.
+c An earlier return would overwrite /newshr/.
+      i51=int(extnd(51))
+      if(i51.eq.4) return
       id=int(abs(d(6)))
       if(id.eq.33.and.law.eq.2024) then
 c Tax Law 606(c-1)(5). Fix the 2023 IT-213 payment before
 c either 2024 deduction trial. Use this return's income.
          if(int(extnd(27)).ne.0.or.d(105).gt.0d0) return
-         i51=int(extnd(51))
-         if(i51.eq.4) return
          q=d
          nchild=numlt(17,d)
 c A positive age under one marks a newborn. Zero is unknown.
@@ -132,7 +134,7 @@ c and wins a tie on combined federal and state tax.
       if(id.eq.24) then
 c 2023 Minn. Laws ch. 64, art. 1, sec. 49. Ages belong to the
 c input year.
-         if(d(105).ne.0d0.or.int(extnd(51)).eq.4) return
+         if(d(105).ne.0d0) return
          if(rebatef(1d0,law,2021,2023).eq.0d0) return
          units=merge(2d0,1d0,int(d(2)).eq.2)
          ndep=int(d(8))
@@ -164,8 +166,6 @@ c Round once to cents by default or whole dollars on Form M1.
 c SC Act 228 sec. 6 and IL 22-18. For timely filers, replay the
 c 2021 eligibility calculation with its own credits and SALT.
          if(law.ne.2022.or.int(extnd(27)).ne.0) return
-         i51=int(extnd(51))
-         if(i51.eq.4) return
 c The two years have different federal EIC age rules.
          call stateeicdata(d,2021,q)
          q(101)=2021d0
@@ -191,8 +191,7 @@ c 27=1, booked with the return whose tax they refund.
          do k=2022,2026
             if(k.ne.2024.and.rebatef(1d0,lawst,k-2,k).gt.0d0) iy=k-2
          enddo
-         i51=int(extnd(51))
-         if(iy.eq.0.or.i51.eq.4) return
+         if(iy.eq.0) return
 c HB 1302 leaves out claimed dependents.
          if(iy.eq.2020.and.d(105).gt.0d0) return
          cap=250d0*max(1d0,d(7))

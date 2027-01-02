@@ -1,0 +1,1 @@
+Option 51 set to 4 now reports the return year's federal tax in California (2021–22), Maryland and New Jersey (2021), and New Mexico (2021–23). Using the state rebate's qualifying year could raise or lower federal tax. With state -1, every later state was wrong too: those after California in 2021–22 and after New Mexico in 2023.

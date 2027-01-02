@@ -303,7 +303,8 @@ c Section 68 includes state tax in the cap. Federal c(35)
 c already excludes investment interest under section 68(c)(2).
             subject=c(35)
             reduce=min(.8d0*subject,.03d0*(phase-phas92))
-            xitded = xitded-reduce                                              
+c The cut can exceed what is left without state tax.
+            xitded=max(0d0,xitded-reduce)
           endif                                                                 
       endif     
 c Section 1109 permits either election regardless of Schedule A.

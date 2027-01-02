@@ -1,1 +1,1 @@
-Delaware, 1991–1995: TAXSIM left state income tax out of the federal 80% limit on itemized deductions. High earners with small deductions can now pay more Delaware tax.
+Delaware, 1991–1995: the 80% limit on the cut in itemized deductions counts state income tax too. High earners with small deductions kept up to a fifth of them and paid too little Delaware tax. Their federal tax falls where it deducts that tax.

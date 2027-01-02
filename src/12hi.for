@@ -743,7 +743,9 @@ c Every credit left here is paid out.
       credit = credref + credno             
       if(law.ge.2021.and.d(105).eq.0d0) then
          rebate=0d0
-         if(fedagi.lt.d(7)*100000.d0) then
+c Act 115 (2022), section 3(a): surviving spouses share the joint
+c limit of $200,000.
+         if(fedagi.lt.merge(200000d0,100000d0,joint)) then
            rebate=300.d0
          else
            rebate=100.d0

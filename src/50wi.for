@@ -501,7 +501,6 @@ c Schedule H line 9. Keep both out of the other income subtotal.
          hd(91)=0d0
       endif
 c Include maintenance and taxable adjustments as in 2022.
-      hd(70)=hd(70)+hd(18)
       hy=hhincome(hd)-eicdiv()+max(0d0,hd(21))
      &   +hd(24)+sum(hd(72:78))-hd(26)-hd(27)-hd(30)-hd(62)-hse
 c Neither maintenance nor stockholder income is pay for work.

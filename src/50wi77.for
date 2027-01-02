@@ -1259,9 +1259,7 @@ c Use the effective Schedule E and keep signed offsets separate.
      &       + abs(hd(79)) + abs(hd(211)) + abs(hd(212))
      &       + abs(hd(213)) + abs(hd(214)) + abs(hd(215))
 c Marginal passes can add taxable pensions (72), Schedule E
-c income (73-78) or capital gain distributions (18). Net the
-c distribution as long-term gain before flooring total gains.
-      hd(70) = hd(70) + hd(18)
+c income (73-78) or capital gain distributions (18).
       roundh = law.ge.2002.and.extnd(88).gt.0.d0
 c Cash support and, from 2008, all Social Security are separate
 c nontaxable entries on Schedule H line 9. Keep their whole
@@ -1277,6 +1275,8 @@ c dollars out of the rounding decision on the other income.
         endif
       endif
       hymod = hhincome(hd) + sum(hd(72:78)) - hcare
+c Only the remaining Wisconsin calculations need a combined gain.
+      hd(70) = hd(70) + hd(18)
 c Form 1 includes ordinary income at 24. Taxable recoveries
 c at 22 drop out in 1980. Keep these local to Wisconsin.
       refund = 0.d0

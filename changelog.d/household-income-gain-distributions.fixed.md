@@ -1,0 +1,1 @@
+Marginal rates on capital gain distributions of funds (`mtr=18`), 1977–2025: `srate` includes the loss of many state credits for property tax, rent or low income that fall as household income rises. That can be more than 40 points, as in Michigan in 1982. Some credits, such as Montana's and Arizona's from 2021, are still left out. No tax or credit changes.

@@ -1,0 +1,1 @@
+South Carolina 2021: filers whom somebody else can claim (`mstat` 8) and who take the standard deduction add back the cash gift of up to 300 dollars that the federal return deducts, like other filers.

@@ -246,15 +246,17 @@ c AGI
 
 c 2009 and 2020 unemployment compensation is taxed in full                      
       if(law.eq.2009.or.law.eq.2020) agi = agi - c(78) + d(82)          
+c A dependent is one filer for the gift, retirement and standard
+c deductions. Keep d(7) unchanged for exemptions and credits.
+      filers=max(1d0,d(7))
+c SC1040 line e: the gift in the federal return's deductions
+c comes back for who takes the standard deduction.
       call stategifts(d,cash,asset)
       if(c(26).le.0.d0.and.cash.gt.0.d0) then                          
          if(law.eq.2020) agi = agi + min(300.d0/sep,cash)                   
-         if(law.eq.2021) agi = agi + min(300.d0*d(7),cash)               
+         if(law.eq.2021) agi = agi + min(300.d0*filers,cash)
       endif            
       if(law.ge.1979)agi=agi-disab(d,c,law)         
-c A dependent is one filer for both the retirement and standard
-c deductions. Keep d(7) unchanged for exemptions and credits.
-      filers=max(1d0,d(7))
 c Act 171 of 1991, Part II sec. 3(A,D,F). Assume taxpayers
 c age 65+ deferred the deduction when an election was required.
 c https://www.scstatehouse.gov/sess109_1991-1992/bills/3650p10.htm

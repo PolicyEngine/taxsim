@@ -18,6 +18,12 @@ taxsimid,year,state,mstat,page,sage,pwages,charcash,idtl,opt1,opt1v,psemp
 # Worksheet 9: .0965 * 1077550.01 - 32000.05 + 1829
 # + 30171 * 8000.01 / 50000 = 78639.8920 (before marker).
 8,2022,33,1,40,0,1085550.01,0,2,0,0,0
-# Half of self-employment tax leaves 25000000.0035. That is the
+# Half of self-employment tax leaves 25000000.0045. That is the
 # limit in whole cents, so worksheet 10 as in row 5.
 9,2024,33,1,40,0,24506654.08,0,2,0,0,500041.86
+# Just under a half cent: 24503476.37 + 503262.70 * (1 - .9235
+# * .0145) = 25000000.004999975. Still the limit in whole cents.
+10,2022,33,1,40,0,24503476.37,0,2,0,0,503262.70
+# A claimed filer's AGI of 25000000.0051 is a cent over the limit:
+# .109 * (25000000.0051 - 3100) = 2724662.1006.
+11,2022,33,8,20,0,24506695.39,0,2,0,0,499999.99

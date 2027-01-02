@@ -1,0 +1,31 @@
+taxsimid,year,state,mstat,page,pwages,pui,gssi,stcg,idtl
+# IRC 85 and 6012. In 2009 the first 2400 is excluded.
+# 0 owes nothing. 3400 leaves 1000, so 10 + .016 * 50 = 10.80.
+1,2009,13,8,19,0,1500,0,0,2
+2,2009,13,8,19,0,2400,0,0,2
+3,2009,13,8,19,0,3400,0,0,2
+# IRC 86. Half of 12500 - 200 + 13420 - 25000 is 360.
+# 12860 is below 12950. Without the loss 12960 owes 10.
+# With 13400 instead, taxable benefits are 350 and tax is zero.
+4,2025,13,8,19,12500,0,26840,-200,2
+5,2025,13,8,19,12500,0,26840,0,2
+6,2025,13,8,19,12500,0,26800,-200,2
+# 2008 has no exclusion. 10 + .016 * (1500 - 900) = 19.60.
+7,2008,13,8,19,0,1500,0,0,2
+# In 2020 11300 - 10200 = 1100 exactly. One cent more owes 10.
+# Idaho adds back 10200 for ordinary tax. Both round to
+# 1567 * (.01125+.03125+.03625+.04625+.05625) + 2365 * .06625
+# = 440.70 before the fund tax.
+8,2020,13,8,19,0,11300,0,0,2
+9,2020,13,8,19,0,11300.01,0,0,2
+# 12680 - 200 + 13420 - 25000 = 900. Benefits equal the 450
+# allowance. A cent of wages adds .005 to benefits and triggers 10.
+10,2025,13,8,19,12680,0,26840,-200,2
+11,2025,13,8,19,12680.01,0,26840,-200,2
+# Separate filer in 2020. Excluded pay leaves zero below 5.
+# The grocery credit of 100 leaves a refund of 100.
+12,2020,13,6,35,0,500,0,0,2
+# In 2017 half of 5000 + 20700 - 25000 is 350. Gross equals
+# 5350 exactly without the dividend marker. A cent more owes 10.
+13,2017,13,8,19,5000,0,41400,0,2
+14,2017,13,8,19,5000.01,0,41400,0,2

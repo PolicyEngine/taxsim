@@ -1,0 +1,1 @@
+Idaho no longer charges an extra $10 for the Permanent Building Fund when excluded unemployment pay in 2009 or 2020 pushes a filer over the limit. For dependents from 1996 through 2025, the filing test also removes the dividend marker from taxable Social Security and, from 2018, accounts for losses and adjustments when figuring taxable benefits.

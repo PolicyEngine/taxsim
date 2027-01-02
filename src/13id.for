@@ -782,16 +782,24 @@ c Idaho 1989 ch. 181 writes the 1000 of other income itself.
          endif
          return
       endif
+c Use federal taxable unemployment and Social Security at each
+c marginal step. Remove the CSV marker from dividends and only
+c its effect on benefits, retaining federal losses and adjustments.
+      divoff=merge(0d0,.001d0,ispuf)
+      taxable=c(79)
+      if(taxable.gt.0d0) then
+         taxable=taxable-max(0d0,c(2)-cleanfagi(d,c)-divoff)
+      endif
       if(d(105).le.0d0) then
 c IRC 6012 excuses only income below the limit. Compare cents.
 c Form 40 counts income and gains, not losses or transfers.
          xlim=idlimit(mstsurv(mst),int(d(9)),law)
          gross=max(0d0,d(85))+max(0d0,d(86))
-     &        +max(0d0,d(14))+max(0d0,d(12))
+     &        +max(0d0,d(14))+max(0d0,d(12)-divoff)
      &        +max(0d0,d(17)-d(216))+max(0d0,d(216))
      &        +sum(max(0d0,d(18:24)))+max(0d0,d(68))+max(0d0,d(70))
-     &        +sum(max(0d0,d(72:79)))+max(0d0,d(82))
-     &        +sum(max(0d0,d(211:215)))+c(79)
+     &        +sum(max(0d0,d(72:79)))+max(0d0,c(78))
+     &        +sum(max(0d0,d(211:215)))+taxable
          idmustfile=anint(gross*100d0).ge.xlim*100d0
       endif
       cutoff=threshold
@@ -823,26 +831,10 @@ c Other filers must file at the threshold itself.
 c Form 40 and Form 1040 Chart A count gross receipts and gains.
 c A loss in one category cannot reduce income from another.
 c Use positive business income where receipts are unavailable.
-c Remove only the CSV dividend marker.
-      divoff=merge(0d0,.001d0,ispuf)
       gross=max(0d0,d(11))+max(0d0,d(14))+max(0d0,d(12)-divoff)
      &     +sum(max(0d0,d(17:24)))+max(0d0,d(68))+max(0d0,d(70))
-     &     +sum(max(0d0,d(72:79)))+max(0d0,d(82))
-     &     +sum(max(0d0,d(211:215)))
-c Count only the taxable part of Social Security. On a benefits
-c probe the single filer's Form 1040 worksheet uses gross income
-c before benefits, without the dividend offset.
-      taxable=c(79)
-      if(taxable.gt.0d0.and.d(3).eq.2d0) then
-c Separate returns use a different Social Security worksheet.
-c Remove only the dividend marker's effect on taxable benefits.
-         taxable=taxable-max(0d0,c(2)-cleanfagi(d,c)-divoff)
-      elseif(taxable.gt.0d0.and.d(101).ge.2018d0) then
-         excess=max(0d0,gross+.5d0*d(91)-c(203))
-         taxable=min(.85d0*d(91),.5d0*min(d(91),9000d0,excess)
-     &           +.85d0*max(0d0,excess-9000d0))
-      endif
-      gross=gross+taxable
+     &     +sum(max(0d0,d(72:79)))+max(0d0,c(78))
+     &     +sum(max(0d0,d(211:215)))+taxable
 c Compare directly with a binary-roundoff tolerance so exact ties
 c (including half-cent totals and large cancellations) stay tied
 c while genuine fractional-cent steps remain distinct.

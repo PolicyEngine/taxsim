@@ -225,10 +225,9 @@ c Round IT-540 income once before choosing the table row.
 c IT-540 (2003-08). Boxes 2 and 5 use the longer table.
       ceiling_la=51000d0
       if(mst.eq.2.or.mst.eq.5) ceiling_la=101000d0
-      printed=form.and.period.and.taxinc.lt.ceiling_la
       basis=taxinc
       extra=0d0
-      if(printed) then
+      if(form.and.period) then
 c Count one filer even for a head, two for joint and survivor.
 c Above eight, reduce lookup income and use column eight.
          units=1d0+d(9)+d(10)
@@ -236,8 +235,9 @@ c Above eight, reduce lookup income and use column eight.
          if(own) units=units+d(8)
          extra=max(0d0,units-8d0)
          basis=max(0d0,taxinc-1000d0*extra)
-         basis=250d0*aint(basis/250d0)+125d0
       endif
+      printed=form.and.period.and.basis.lt.ceiling_la
+      if(printed) basis=250d0*aint(basis/250d0)+125d0
 c Exemptions                                                                    
 c      txp = d(7)                                                            
 c      if(mst.eq.4.or.mst.eq.7) txp = d(7)+1                                 

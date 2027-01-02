@@ -416,9 +416,9 @@ c IT-215-I (2021) pp. 2-3 and IT-201-I pp. 3, 14. Form each
 c income line before rounding it to a whole dollar.
       implicit none
       double precision d(255),c(255),extnd(0:100),credit,fagi
-      double precision x(55),fdiff,step(0:99),profit(3,2)
-      double precision line(18),scale(18),ny215round,ny215se,ny215sum
-      double precision seded,fedded,other,excess,ss
+      double precision x(55),fdiff,step(0:99)
+      double precision line(18),scale(18),ny215round,ny215sum
+      double precision fedded,other,excess,ss
       double precision earned,eicf,start,earnmid,highmid
       double precision tabagi,business(6),extra,ny461,nysche
       double precision vtline1,fagiround,agimill,base,ein,ded,rndup
@@ -435,14 +435,9 @@ c income line before rounding it to a whole dollar.
          tabagi=fagi-anint(ss)-anint(d(22))
          if(.not.claim) return
       endif
-      profit(:,1)=[x(53),d(211),d(212)]
-      profit(:,2)=[x(54),d(214),d(215)]
 c Option 87 has already replaced the federal SE tax.
       fedded=.5d0*c(175)
       if(iyr.eq.2012) fedded=c(214)
-      seded=fedded
-      if(iyr.le.2021.and.extnd(87).le.0d0)
-     &   seded=ny215se(d,profit,step)
 
 c A combined wage trial changes line 1 by exactly fdiff,
 c regardless of how payroll split the change.
@@ -506,11 +501,10 @@ c Household credit uses the federal total before NY subtractions.
          fagi=tabagi+ny215round(line(4),scale(4))+anint(ss)
       endif
       if(.not.claim) return
-c IT-215 lines 6 and 8 exclude alimony. Line 8 rounds net profit
-c after the SE deduction, independently of IT-201 lines 6 and 18.
-      line(6)=ny215sum([profit,step(17)],7)
-      earned=ny215round(line(6)-seded,scale(6)+abs(seded))
-      earned=ny215round(line(1),scale(1))+earned
+c IT-215 lines 6 and 8 exclude alimony. Line 8 is federal Worksheet B
+c lines 1e, 2c and 3: each Schedule C in whole dollars, less the
+c deduction from whole-dollar Schedule SE, as in line 19a above.
+      earned=ny215round(line(1),scale(1))+sum(business)-ded
 
 c IT-215 line 1a. Recomputed income can qualify even when
 c federal AGI ruled out the credit. Apply line 2 in nytax77

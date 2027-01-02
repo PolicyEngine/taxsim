@@ -1,0 +1,1 @@
+Louisiana option 88 overstated tax in 2003–2008 for filers with more than eight exemptions at or above the end of the tax table. It now subtracts $1,000 per excess exemption before choosing the table or brackets, lowering their tax.

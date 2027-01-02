@@ -9,15 +9,21 @@ taxsimid,year,state,mstat,page,pwages,ltcg,stcg,mortgage,mtr,opt1,opt1v,idtl
 # long-term gain only. The marginal dollar isn't one.
 3,1985,41,1,40,20000.5,0,0,0,18,88,1,2
 # Items over the zero bracket amount and low wages, 1979-82: the
-# marginal dollar must not change the choice of deductions.
+# filer itemizes with the marginal dollar as without it. In New York
+# the state's minimum tax takes part of it (1.44).
 4,1982,21,1,40,3600,0,-400,9000,18,0,0,2
 5,1981,33,1,40,3000,0,0,9000,18,51,2,2
 6,1981,45,1,40,3000,0,0,9000,18,0,0,2
 # A step of -1 dollar (option 52), from a gain of 1 and a short-term
-# loss of 2: no gain before or after, so the choice stays too. By the
-# two returns: Georgia 1.00, Utah 3.25.
+# loss of 2. No state income tax before or after.
 7,1981,11,1,40,3000,1,-2,9000,18,52,-1,2
 8,1981,45,1,40,3000,1,-2,9000,18,52,-1,2
 # Mortgage interest of 3000: Pennsylvania's 2.20 is deductible, and
 # 34% of it is -0.75 federal.
 9,1979,39,1,40,25000,-30000,0,3000,18,0,0,2
+# Virginia, a step of 100 from a short-term loss of 50 into a gain.
+# Income of 3020 less 2500 and 600 is below zero: no rate.
+10,1979,47,1,40,3000,0,-50,2500,18,52,100,2
+# Georgia, 1 dollar down from a gain beside a loss, wages that owe tax:
+# the same rate as by two returns.
+11,1981,11,1,40,9000,1,-2,4000,18,52,-1,2

@@ -503,6 +503,11 @@ c IRS CTC is fully refundable in 2021
       chtax=c(81)
       fctc=c(81)+c(93)
       if(law.le.2007) then
+c Form 511 still prorates care after the second table ended.
+         if(law.ge.2006) then
+            perc2=0d0
+            if(c(2).gt.0d0) perc2=max(0d0,min(1d0,agi/c(2)))
+         endif
          chcare=min(c(53),max(0.0d0,c(52)-d(34)))
          if(int(extnd(88)).gt.0) chcare=wdollar(chcare,d)
          chcr=.2*perc2*chcare
@@ -571,13 +576,9 @@ c hy includes the dividend marker.
          tested=rounded
          hhy=rounded
       elseif(rounded.ge.0d0) then
-c In 2013-15 the line sum includes both refundable credits.
-         if(in(law,2013,2015)) then
-            tested=rounded
-         else
-            if(wdollar(c(59)+earncr,d).eq.0d0) tested=0d0
-            tested=max(rounded,tested)
-         endif
+c Form 538-H tests the sum of whole-dollar lines. In 2016-20
+c only the federal EIC is refundable and already in that sum.
+         tested=rounded
 c The line sum already counts other income. Use it for line 16.
          if(law.ge.1997.and.d(21).gt.0d0) hhy=rounded
          if(in(law,2013,2015).and.earncr.gt.0d0) hhy=rounded

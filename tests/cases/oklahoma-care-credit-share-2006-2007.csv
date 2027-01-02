@@ -1,0 +1,11 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,pwages,pensions,childcare,idtl
+# Form 511, 68 O.S. 2357. At 30000 TAXSIM smooths the federal
+# rate to 27.5%. 3000 x .275 x .20 x 20000/30000 = 110.0000.
+# 2007: 76.4700 + 165 - 110 = 131.4700.
+# 2006: 139.3500 + 165 - 110 = 194.3500.
+1,2007,37,1,40,0,1,5,20000,10000,3000,2
+2,2006,37,1,40,0,1,5,20000,10000,3000,2
+# 2008 already scales max(165, 50) by 2/3 to 110.0000.
+3,2008,37,1,40,0,1,5,20000,10000,3000,2
+# With no exclusion the credit stays 165.0000.
+4,2007,37,1,40,0,1,5,30000,0,3000,2

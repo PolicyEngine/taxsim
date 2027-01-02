@@ -20,7 +20,7 @@ c energy efficiency rebate (d(38)) should probably be ignored.
       dimension tab85(17),tab86(17),tab87(17),tab88(17),tab96(17)               
       dimension d(255),c(255),xmp(1977:last,3),ded(1977:1986),          
      & xcoef(1991:1997),aif92(1992:2012),chlim(1999:last),pns(1977:last)        
-     &,aif13(2013:2017),vui(255)
+     &,vui(255)
       namelist/de08/ pent,pens,retyt,retys,retded,retdedt,retdeds,
      & agit,agis,agi,tage,sage,taxinh,taxinw,stath,statw,gcredt,gcreds,
      & eicref,eicnon
@@ -30,7 +30,6 @@ c 203), $5,000 in 1999 (71 ch. 352) and $12,500 in 2000
 c (72 ch. 246). Below age 60 it stayed at $2,000.
       data pns/10*2000d0,12*3000d0,5000d0,24*12500d0,las*12500d0/
       data chlim/4*720.0d0,18*1050.0d0,3*4000.d0,las*4000.d0/                                 
-      data aif13/1.0d0,1.0168d0,1.033d0,1.0376d0,1.046d0/                       
       data aif92/                                                               
      &  1.0525d0, 1.0845d0, 1.118d0 , 1.147d0 , 1.1795d0, 1.2120d0,             
      &  1.2450d0, 1.2660d0, 1.2895d0, 1.3295d0, 1.3730d0, 1.3950d0,             
@@ -106,8 +105,6 @@ c 1999, 30 Del. C. 1102(a)(8)-(9)
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       phas92=100000.d0/sep                                                      
       if(law.ge.1992.and.law.le.2012)phas92=100000.*aif92(law)/sep              
-      if(law.ge.2013.and.law.le.2017)                                           
-     & phas92 = aif13(law)*250000*filing(mst,1.,1.2,1.1,.6)                     
 c   AGI                                                                         
 c    can't add fed tax refund or subtract interest on US obligations            
 c    adjustment for poor and elderly/can't calculate for disabled               
@@ -285,25 +282,26 @@ c included in federal itemized deductions, even on standard returns.
           xitded = xitded-max(char-ylimi*max(0.0d0,agi),0.0d0)                  
       endif                                                                     
       if(law.eq.1987) xitded = xitded * 1.12                                    
-      if(in(law,1996,2009)) then
+      if(in(law,1996,2017)) then
 c 30 Del. C. 1109(c), 70 Del. Laws ch. 117. Share the federal
 c cut with income tax. Slot 35 excludes medical, casualty and
 c investment interest deductions. Use AGI without the marker.
          subject=c(35)
          if(subject.gt.0d0) then
-            call peaselimit(law,mst,cleanfagi(d,c),subject,
-     &                      reduce,cap)
+c A surviving spouse uses the joint federal threshold.
+            call peaselimit(law,mstsurv(mst),cleanfagi(d,c),
+     &                      subject,reduce,cap)
             xitded=xitded-reduce*max(0d0,subject-own)/subject
          endif
-      else if(law.ge.1991.and.law.le.2017) then
-          phase=agi-off
+      else if(in(law,1991,1995)) then
+c Before 1996 remove all state tax, but still use federal AGI.
+          phase=cleanfagi(d,c)
           testagi=phase
           if(form) testagi=wcent(phase,d)
           if(testagi.gt.phas92) then
 c Section 68(c)(2) protects the investment interest in c(30).
             subject=max(0d0,xitded-c(236))
             reduce=min(.8d0*subject,.03d0*(phase-phas92))
-            if(law.ge.2010.and.law.le.2012) reduce = 0                          
             xitded = xitded-reduce                                              
           endif                                                                 
       endif     

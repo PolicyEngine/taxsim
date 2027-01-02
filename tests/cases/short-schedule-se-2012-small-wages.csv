@@ -1,0 +1,20 @@
+taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,psemp,scorp,childcare,idtl,opt1,opt1v,swages,ssemp
+# 2012 Schedule SE lines 7-13: even one cent of wages rules out
+# the short form above 110100. The wage line itself rounds to zero.
+# 120000 x .9235 = 110820. Round 110100 x .104 and 110820 x .029
+# to 11450 and 3214. Round 11450 x .596 + 3214/2 to 8431.
+# 1: 120000 - 96568 - 8431 = 15001. Care 6000 x .34 x 1.10
+# = 2244. With the other 649 of net credits, tax is -2893.
+1,2012,33,1,40,0,2,4,9,.01,120000,-96568,6000,2,88,1,0,0
+# 2: 119228 x .9235 rounds to 110107. Medicare rounds to 3193.
+# Round 11450 x .596 + 3193/2 to 8421. Income 28000 less 7500
+# gives table midpoint 20525. Tax 1007 less 20 = 987.
+2,2012,33,1,40,0,0,0,0,.01,119228,-82807,0,2,88,1,0,0
+# 3 and 5: either spouse. 120000 - 79569 - 8431 = 32000.
+# Less 15000 gives midpoint 17025. 640 + .045 x 1025 rounds
+# to 686. Less 25 gives 661.
+3,2012,33,2,40,40,0,0,0,.01,120000,-79569,0,2,88,1,0,0
+# 4: no wages. Short lines 5-6 give round(11450.40 + 3213.78)
+# / 2 + 1100 = 8432. Income 15000 gives 2310 care, tax -2959.
+4,2012,33,1,40,0,2,4,9,0,120000,-96568,6000,2,88,1,0,0
+5,2012,33,2,40,40,0,0,0,0,0,-79569,0,2,30,1,.49,120000

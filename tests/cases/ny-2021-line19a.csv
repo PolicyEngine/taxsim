@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,pwages,stcg,ltcg,idtl,opt1,opt1v
+# IT-201 line 19a = 9048 + 1 + 1 = 9050 for both Schedule D pairs.
+# IT-215 earnings 9048 give 532. Line 9 gives the lower amount,
+# round((7100 - (9075 - 8880)) * .0765) = 528. NY takes 30% = 158.4000.
+# Tax on 1050 at the 1075 midpoint is 43, absorbed by household credit.
+# IT-215 pays 158.40 - 43 = 115.4000, so siitax = -115.4000.
+1,2021,33,1,40,9048,.51,.51,2,88,1
+2,2021,33,1,40,9048,1,1,2,88,1

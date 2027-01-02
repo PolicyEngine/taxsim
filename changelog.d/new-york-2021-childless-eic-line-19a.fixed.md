@@ -1,0 +1,1 @@
+New York's 2021 earned income credit for filers without qualifying children now uses IT-201 line 19a with option 88, including through option 30. Recalculating income from cents could make the credit slightly too large or too small near a table boundary. With Social Security and a business loss over the limit, the credit could be too large by more than $100.

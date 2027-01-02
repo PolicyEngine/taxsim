@@ -699,7 +699,8 @@ c Household Credit
 
       logical oldt,olds,in,exact,usetab
       double precision nytable,rdol,hhcredny,vtline1
-      rdol(v)=anint(anint(100d0*v)/100d0)
+c Round to dollars. Millionths only take binary noise off a half.
+      rdol(v)=anint(anint(1d6*v)/1d6)
 c Whole dollars straight from the amount, not by way of cents.
       rone(v)=sign(anint(rndup(abs(v))),v)
 

@@ -1,0 +1,1 @@
+Delaware, 1991–1995 and 2013–2017: TAXSIM used Delaware income for the federal limit on itemized deductions. Filers with pensions or Social Security that Delaware excludes can now pay more. In 2013–2017, TAXSIM also took too much from other deductions. State income tax now shares the cut, so high-income itemizers can pay less.

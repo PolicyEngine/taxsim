@@ -371,12 +371,13 @@ c Form 1040 line 36, 1985 and 1986.
       taxinc = agi-excess-amex-zbr-charni
       if (taxy.lt.0.) taxy = 0.                                                 
       if (taxinc.lt.0.) taxinc = 0.                                             
-c Itemization can still reduce minimum tax. Keep the standard
-c trial separate even when state tax alone exceeds the bracket.
+c Who owes no federal tax may still itemize, for the state return or
+c the minimum tax. The itemized trial keeps the deductions. Keep the
+c standard trial separate even when state tax alone exceeds the
+c bracket.
 c Maine compares both in tcalc2. South Carolina through 1981
 c still links its election to federal tax.
-      keepitems=lawyr.le.1982.and.capded+d(81).gt.0d0.and.
-     &   (d(4).eq.-1d0.or.int(extnd(51)).eq.3).and.
+      keepitems=(d(4).eq.-1d0.or.int(extnd(51)).eq.3).and.
      &   abs(d(6)).ne.20d0.and.
      &   (abs(d(6)).ne.41d0.or.lawyr.ge.1982)
 c Keep compulsory elections even if no regular tax is due.

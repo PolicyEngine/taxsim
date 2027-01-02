@@ -1,5 +1,6 @@
 taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,scorp,nonprop,pensions,pui,opt1,opt1v,idtl,psemp,ssemp
-# 2020 IT-558 A-006: subtract 518000 from each net loss.
+# 2020 IT-558 A-006: subtract 518000 from a couple's net loss,
+# 259000 from anybody else's.
 # 600000-17308-789-518000=63903. 556649-518000=38649.
 # 600000-25379-4441-518000=52180. 564099-518000=46099.
 # 600001-20867-1156-518000=59978. 563250-518000=45250.

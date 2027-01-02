@@ -1,0 +1,1 @@
+Idaho no longer charges the $10 for the Permanent Building Fund when unemployment pay excluded in 2009 pushes a filer over the limit. For dependents from 1996 through 2025, the filing test also leaves TAXSIM's dividend marker out of taxable Social Security and, from 2018, accounts for losses and adjustments when figuring taxable benefits.

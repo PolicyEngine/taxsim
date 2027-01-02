@@ -1,0 +1,1 @@
+In 2006 and 2007, Oklahoma families with income the state excluded could get too much child care credit and pay too little tax. TAXSIM now prorates the credit by Oklahoma's share of federal adjusted gross income.

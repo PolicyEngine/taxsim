@@ -1,0 +1,1 @@
+New York with option 88 or 30 now rounds short-term and long-term gains apart from 2012 to 2021, and in 2025 takes whole-dollar income for its child credit and its refund. At a step of a table these could be wrong: the refund by $50 to $300, the child credit by $16.50.

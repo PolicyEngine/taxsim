@@ -423,7 +423,7 @@ c income line before rounding it to a whole dollar.
       double precision earned,eicf,start,earnmid,highmid
       double precision tabagi,business(6),extra,ny461,nysche
       double precision vtline1,fagiround,agimill,base,ein,ded,rndup
-      double precision fedc(255)
+      double precision fedc(255),wgains
       logical claim,over,in
       integer mtr,k,iyr,law
       common/xcom/x
@@ -461,7 +461,9 @@ c business losses comes from those lines.
       line(6)=sum(business)
 c Keep the allowed Schedule D loss, Schedule E (including rental
 c limits and option 86), UI and NY's recomputed Form 461 amount.
-      line(7)=c(6)
+c IT-201 line 7 is the federal line: each part of Schedule D in
+c whole dollars.
+      line(7)=wgains(d,c)
       line(8)=d(19)
       line(10)=d(20)+d(72)
       line(11)=nysche(d,c(8))
@@ -509,6 +511,7 @@ c Household credit uses the federal total before NY subtractions.
       if(.not.claim) return
 c The IT-215 worksheets start from amounts in cents.
       line(6)=ny215sum([profit,step(17)],7)
+      line(7)=c(6)
       line(11)=c(8)
 
 c IRC 86. Compute taxable benefits from unrounded income, using

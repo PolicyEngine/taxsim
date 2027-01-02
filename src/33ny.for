@@ -1050,6 +1050,8 @@ c In payment year mode this record stands in for the 2023 return.
       rebate=0d0
       if((law.eq.2023.or.law.eq.2025).and.d(105).eq.0d0) then
          rbagi=anint(agi)
+c IT-201 line 33 comes from whole-dollar lines.
+         if(int(extnd(88)).eq.1) rbagi=ragi
 c x(4) retains surviving spouse status after conversion to HOH.
          if(m.eq.2.or.x(4).eq.5d0) then
             if(rbagi.le.150000d0) then
@@ -1115,6 +1117,9 @@ c Thresholds: $110,000 joint, $55,000 separate, $75,000 otherwise.
       x33=0d0
       x100=0d0
       fagi=c(2)
+c IT-213 takes IT-201 line 19, in whole dollars.
+      if(int(extnd(88)).eq.1)
+     &   call ny215(d,c,extnd,unused,fagi,law,tabagi,.false.)
       if(mst.eq.2.or.mst.eq.5) then
          thresh=110000d0
       elseif(mst.eq.3.or.mst.eq.6) then

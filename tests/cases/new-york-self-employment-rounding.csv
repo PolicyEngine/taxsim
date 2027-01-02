@@ -14,6 +14,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,pwages,psemp,ssemp,childcare,idtl,
 # IT-216: Schedule SE rounds 502 x .9235 to 464. Tax is 58 + 13,
 # so half rounds to 36. 149534 + 502 - 36 = 150000, giving .6*600
 # = 360. Row 9 has a cent less, and row 10 option 30.
+# Option 30 also books the refund: 150 at 150000 or less.
 8,2023,33,1,40,0,1,5,149534,502.43,0,3000,2,88,1
 9,2023,33,1,40,0,1,5,149534,502.42,0,3000,2,88,1
 10,2023,33,1,40,0,1,5,149534,502.43,0,3000,2,30,1

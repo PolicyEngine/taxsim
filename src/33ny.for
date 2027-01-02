@@ -500,6 +500,10 @@ c Foreign tax, elderly, education and care credits (Schedule 3). The
 c 2021 federal care credit is refundable and not on these lines.
       a8=d(34)+c(54)+c(56)
       if(int(d(101)).ne.2021) a8=a8+c(53)
+      if(int(extnd(88)).eq.1) then
+         a7=wdollar(a7,d)
+         a8=wdollar(a8,d)
+      endif
       a9=max(0d0,a7-a8)
       a10=min(a6,a9)                         ! limitation to fiitax
       f6=a10
@@ -513,8 +517,13 @@ c 2021 federal care credit is refundable and not on these lines.
          endif
          wc3=wc1-wc2
          call ny213c(d,c,numfed,wc4,wc7)
+         if(int(extnd(88)).eq.1) then
+            wc4=wdollar(wc4,d)
+            wc7=wdollar(wc7,d)
+         endif
          wc5=wc4-3000
          wc6=.15*max(0d0,wc5)
+         if(int(extnd(88)).eq.1) wc6=wdollar(wc6,d)
          wc8=max(wc6,wc7)
          wc9=min(wc3,wc8)
          f7=wc9
@@ -527,7 +536,17 @@ c 2021 federal care credit is refundable and not on these lines.
           f10=f8/f9
           f11=numkid
           f12=f10*f11
+          if(int(extnd(88)).eq.1) then
+c From 2023 the form takes 33% of the sum directly.
+             if(law.le.2022) then
+                f10=wdollar(f10,d)
+                f12=f10*f11
+             else
+                f12=f8
+             endif
+          endif
           f13=.33*f12
+          if(int(extnd(88)).eq.1) f13=wdollar(f13,d)
       else
           f13=0
       endif
@@ -1238,7 +1257,10 @@ c IT-213 line 6: FAGI rounded down to the nearest $1000
             excess=max(0d0,fagi-thresh)
          endif
          ctc=1000d0*nlt4+amt416*n4to16
-         ctc=max(0d0,ctc-16.5d0*excess/1000d0)
+         reduction=16.5d0*excess/1000d0
+         if(law.eq.2025.and.int(extnd(88)).eq.1)
+     &      reduction=wdollar(reduction,d)
+         ctc=max(0d0,ctc-reduction)
       else
          if(law.le.2022) then
             nny=n4to16

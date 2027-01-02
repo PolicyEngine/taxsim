@@ -1,0 +1,1 @@
+New York, 2006–2025: With option 88, rounding each child credit line can raise or lower families’ credits, and rounding income lines separately can restore or remove the $100 minimum per eligible child in 2006–2017.

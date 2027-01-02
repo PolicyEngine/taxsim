@@ -1984,6 +1984,11 @@ c        IT-213 lines 6-8: federal CTC plus additional CTC.
          call phasebase(d,law,fbase,ftol,phss)
          if(int(extnd(88)).eq.1) fbase=stepincome(d,fbase,phss)
          alin2 = anint(c(2))
+c IT-201 line 19 adds whole-dollar lines, as in stepincome.
+         if(tablemode) then
+            alin2 = fbase
+            flin8 = wdollar(c(81),d)+wdollar(c(93),d)
+         endif
 c        Cap the combined credit at the separate-return limit.
 c        Option 88 uses the same whole-dollar lines as law87.
          if(d(3).eq.2) then
@@ -2042,12 +2047,21 @@ c filed. Leave out dependent filers, who can't claim a child.
                endif
             endif
             alin8 = d(34)+care+eld
+            if(tablemode) then
+               alin7 = wdollar(alin7,d)
+               alin8 = wdollar(alin8,d)
+            endif
             alin9 = max(0d0,alin7-alin8)
             flin6 = min(alin6,alin9)
 c IT-213 Worksheet C caps the larger alternative at unused credit.
             clin3 = alin6-flin6
             call ny213c(d,c,nfed,clin4a,clin7)
+            if(tablemode) then
+               clin4a = wdollar(clin4a,d)
+               clin7 = wdollar(clin7,d)
+            endif
             clin6 = .15d0*max(0d0,clin4a-3000d0)
+            if(tablemode) clin6 = wdollar(clin6,d)
             flin7 = min(clin3,max(clin6,clin7))
          endif
          flin8 = flin6+flin7
@@ -2056,6 +2070,11 @@ c IT-213 lines 9-16: allocate line 8 to NY qualifying children.
 c Only the $100 minimum per child is subject to the line 3 limit.
       if(in(law,2006,2023).and.numctc.gt.0) then
          eschcr = .33d0*flin8*numctc/nfed
+c IT-213 line 10 rounds before line 12 multiplies by the count.
+         if(tablemode) then
+            flin10 = wdollar(flin8/nfed,d)
+            eschcr = wdollar(.33d0*flin10*numctc,d)
+         endif
          if(alin2.le.cphase) eschcr = max(eschcr,100d0*numctc)
       elseif(law.ge.2024) then
          alin1=numctc*1000

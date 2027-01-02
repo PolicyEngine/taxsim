@@ -655,8 +655,6 @@ c numerator with the half point in dollars, then round ties up.
       subroutine nytax22(d,c,statax,law,propcr)
       implicit double precision(a-h,o-z)
 
-      common/mtrstep/fdiff,mtr
-      double precision, save :: baserebate
       common/oneage/lone
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
@@ -1139,9 +1137,9 @@ c 4-16, less 1.65% of FAGI (rounded down to $1,000) over the limit
       endif
 
 c Tax Law 606(qqq): 2025 inflation refund based on the 2023 IT-201.
-c In payment year mode this record stands in for the 2023 return.
+c priorrebate asks for it here in the payment year.
       rebate=0d0
-      if((law.eq.2023.or.law.eq.2025).and.d(105).eq.0d0) then
+      if(law.eq.2023.and.d(105).eq.0d0) then
          rbagi=anint(agi)
 c IT-201 line 33 comes from whole-dollar lines.
          if(int(extnd(88)).eq.1) rbagi=ragi
@@ -1161,11 +1159,6 @@ c x(4) retains surviving spouse status after conversion to HOH.
          endif
       endif
       rebate=rebatef(rebate,law,2023,2025)
-c A change in 2025 income cannot change the 2023 return.
-      if(law.eq.2025.and.int(extnd(27)).eq.0) then
-         if(fdiff.eq.0d0) baserebate=rebate
-         rebate=baserebate
-      endif
 c Book with IT-213 only on request. priorrebate handles 2024.
       if(law.eq.2023.and.int(extnd(27)).eq.1.and.
      &   d(105).eq.0d0) then

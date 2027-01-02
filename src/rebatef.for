@@ -64,67 +64,64 @@ c An earlier return would overwrite /newshr/.
       i51=int(extnd(51))
       if(i51.eq.4) return
       id=int(abs(d(6)))
-      if(id.eq.33.and.law.eq.2024) then
-c Tax Law 606(c-1)(5). Fix the 2023 IT-213 payment before
-c either 2024 deduction trial. Use this return's income.
+      if(id.eq.33.and.any(law.eq.[2022,2024,2025])) then
+c New York pays these on an earlier IT-201, by this return's income
+c and the ages of that year: in 2022 the supplements to the child
+c and earned income credits of 2021 (Tax Law 606(c-1)(4), (d)(8)),
+c in 2024 the one to the child credit of 2023 ((c-1)(5)) and in
+c 2025 the inflation refund, by the AGI of 2023 ((qqq)).
          if(int(extnd(27)).ne.0.or.d(105).gt.0d0) return
-         q=d
-         nchild=numlt(17,d)
-c A positive age under one marks a newborn. Zero is unknown.
-c With counts alone keep the estimate from numlt.
-         if(agevars) then
-            do i=243,252
-               if(d(i).gt.0d0.and.d(i).lt.1d0) then
-                  q(8)=max(0d0,q(8)-1d0)
-                  q(i)=0d0
-               elseif(d(i).ge.1d0) then
-c /xcom/ already excludes children as old as both filers.
-c Subtracting a year from both sides preserves that test.
-                  q(i)=max(.5d0,x(i-200)-1d0)
-               endif
-            enddo
-            nchild=ndeplt(17,q)
-            q(208)=nchild
-            q(207)=ndeplt(13,q)
-            q(210)=ndeplt(6,q)
-            q(203)=ndeplt(19,q)
-            q(209)=count(q(243:252).ge.19d0)
-            q(225)=q(203)
-         endif
-         if(nchild.eq.0) return
-         q(101)=2023d0
-         q(103)=2023d0
-         q(50)=0d0
+         iy=2023
+         if(law.eq.2022) iy=2021
          saved=extnd
          oldx=x
          oldf=f
          olds=s
          oldfica=ficavars
+         call earlierages(d,iy,q)
+c /xcom/ leaves out children who aren't younger than the filer.
+         nchild=numlt(17,q)
+         if(law.eq.2024.and.nchild.eq.0) then
+            x=oldx
+            return
+         endif
+         q(101)=iy
+         q(103)=iy
+         q(50)=0d0
          extnd(21)=0d0
          if(int(d(101)).ge.2024) extnd(87)=0d0
-         if(agevars) x(43:52)=q(243:252)
+c The earlier return books its payment with option 27 at 1.
+         if(law.ne.2024) extnd(27)=1d0
 c As in tcalc, keep expenses for IT-196 on both trials.
 c Option 51=3 leaves the larger deduction to the federal return.
          if(i51.eq.0) then
             item=q
             item(4)=-1d0
-            call tcalc2(item,2023,0d0)
+            call tcalc2(item,iy,0d0)
             fitm=f
+            payitm=s(14)
          endif
          if(i51.eq.0.or.i51.eq.1) q(4)=-2d0
          if(i51.eq.2) q(4)=-1d0
-         call tcalc2(q,2023,0d0)
-c The standard trial stays standard in New York in 2023
-c and wins a tie on combined federal and state tax.
+         call tcalc2(q,iy,0d0)
+         paid=s(14)
+c The standard trial stays standard in New York from 2021 on
+c and wins a tie on combined federal and state tax. The payment
+c came after the return, so it doesn't count.
          if(i51.eq.0) then
-            if(fitm(1)+fitm(74).lt.f(1)+f(74)) then
+            if(fitm(1)+fitm(74)+payitm.lt.f(1)+f(74)+paid) then
                q=item
                f=fitm
+               paid=payitm
             endif
          endif
          x=oldx
-         call nyctc18(q,f,2023,ctc,nchild)
-         call nychildpay(q,f,2023,ctc,paid)
+         if(law.ne.2022) then
+c In 2023 option 27 books the refund with the child payment.
+            call nyctc18(q,f,2023,ctc,nchild)
+            call nychildpay(q,f,2023,ctc,pay)
+            paid=merge(pay,anint(paid-pay),law.eq.2024)
+         endif
          f=oldf
          s=olds
          ficavars=oldfica

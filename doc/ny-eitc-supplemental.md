@@ -21,7 +21,7 @@ Only 2021 needs a separate NY ceiling. [nytax77](../src/33ny77.for) uses the fed
 
 [DTF’s summary](https://www.tax.ny.gov/legal/2022/pit-corp-changes.htm) confirms the $100 state EIC threshold. TAXSIM uses the allowed `earncr` (`v39`) in cents, then tests the $25 payment minimum independently of the Empire State child payment. A $99.99 EIC pays zero. A $100 EIC pays $25. Round the quarter-credit to cents, half up. This keeps the $40.725 tie intact even when the dividend marker produces a subcent household offset. The underlying EIC remains unrounded.
 
-[DTF mailed checks in October 2022](https://www.tax.ny.gov/press/rel/2022/addchildcredit101122.htm). The existing [NY timing convention](salt-rebates.md) books this payment only on a 2021 eligibility record (Option 27 = 1). Payment-year mode (0) has no prior-return calculation in the 2022 NY routine. Mode 2 suppresses payments. Option 30 retains its comparison-mode suppression. Option 87 supplies self-employment tax and Option 88 selects worksheet rules. Neither selects the payment year.
+[DTF mailed checks in October 2022](https://www.tax.ny.gov/press/rel/2022/addchildcredit101122.htm). By default (Option 27 = 0) both supplements count in 2022, when they were paid. `priorrebate` works out the 2021 return of the same household, a year younger, with this return's income. Option 27 = 1 [books them](salt-rebates.md) on the 2021 return instead. Mode 2 suppresses payments. Option 30 retains its comparison-mode suppression. Option 87 supplies self-employment tax and Option 88 selects worksheet rules. Neither selects the payment year.
 
 ## Snapshot audit
 

@@ -1187,6 +1187,20 @@ c a parent age is supplied (IRC 152(c)(3)).
       mnwfcq=count(d(243:252).gt.0d0.and.d(243:252).lt.cap)
       end
 
+      double precision function passmn(d,c)
+c IRC 32(i)(2), for the working family and child credits (290.0671
+c subd. 1): net passive income. As in the federal credit (eiccount),
+c active S corporation profits and losses, d(213), stay out.
+c Passive ones belong in otherprop. Option 86 gives one total.
+      implicit double precision(a-h,o-z)
+      common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
+     &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
+      dimension d(255),c(255)
+      passmn=c(8)
+      if(extnd(86).le.0d0) passmn=c(151)+sum(d(74:79))
+      passmn=max(0d0,passmn)
+      end
+
       logical function mnwfca(d,law)
 c 290.0671 subd. 1(a): with no qualifying child, a filer
 c qualifies at ages 21-64 (19-64 from 2021: Laws 1Sp2021 c 14 art 1
@@ -2665,7 +2679,7 @@ c M1WFC / M1CWFC follow 26 U.S.C. 32(d): TAXSIM assumes separate
 c filers did not live apart, so they cannot claim this credit.
       if(d(105).gt.0.d0.or.sep.eq.2.or.d(3).eq.2) earncr = 0.d0
       if(law.ge.1996) then
-         disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
+         disqy=d(12)+d(14)+max(0d0,c(6))+passmn(d,c)
          if(mngift) then
             if(.not.ispuf) disqy=disqy-.001d0
             if(overcent(disqy,dy(law))) earncr=0d0
@@ -3386,7 +3400,7 @@ c      if(extnd(30).eq.124) then
 c 290.0671 and IRC 32(d): spouses filing separately are assumed
 c to have lived together.
       if(d(105).gt.0.d0.or.sep.eq.2.or.d(3).eq.2) earncr = 0.d0
-      disqy=d(12)+d(14)+max(0d0,c(6))+max(0d0,c(8))
+      disqy=d(12)+d(14)+max(0d0,c(6))+passmn(d,c)
       if(anint(disqy*100d0).gt.dy(law)*100d0) earncr=0d0
 *********************************************************************************
 c 290.067 and IRC 21(e): d(3) retains separate filing status.

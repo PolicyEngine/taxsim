@@ -422,6 +422,10 @@ can also contain passive rents or partnership income that does not qualify.
 For itemizers, the allowed interest also reduces net investment income
 on Form 8960 from 2013.
 
+From 2012, New Jersey's deduction for business losses (Schedule NJ-BUS-2) reads
+a loss in `otherprop` as a rental loss, so enter a capital loss on a sale in
+`ltcg` or `stcg`.
+
 ## Filing status (`mstat`)
 
 Use `mstat=6` for married filing separately, with or without dependents.

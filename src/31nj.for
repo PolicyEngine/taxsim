@@ -32,13 +32,15 @@ c toward the cent selected by the form, after all calculations.
 c P.L. 2011, c.60, Schedule NJ-BUS-2. Regular income minus
 c nonnegative net income equals the lesser of the profits and the
 c losses of all categories. They are the amounts behind NJ-1040
-c lines 18 and 21 (biz), 22 (scorp) and 23 (rents and royalties,
-c which is where otherprop goes). No prior losses supplied.
+c lines 18 and 21 (biz), 22 (scorp) and 23 (rents and royalties).
+c otherprop counts only as a loss, read as a rental loss. A profit
+c can be dividends, which the schedule doesn't take, so it stays
+c out. No prior losses supplied.
       double precision function busloss(law,biz,scorp,rents)
       implicit double precision(a-h,o-z)
       busloss=0d0
       if(law.lt.2012) return
-      profit=max(0d0,biz)+max(0d0,scorp)+max(0d0,rents)
+      profit=max(0d0,biz)+max(0d0,scorp)
       deficit=max(0d0,-biz)+max(0d0,-scorp)+max(0d0,-rents)
       busloss=min(profit,deficit)*(min(5,law-2011)/10d0)
       end

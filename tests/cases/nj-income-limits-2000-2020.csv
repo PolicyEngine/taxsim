@@ -84,7 +84,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,dividends,pwages,psemp,pbusin
 74,2012,31,1,66,0,0,0,0,0,100.01,1000.07,1899.92,42000,0,0,0,0,0,0,0,0,0,0,2
 75,2012,31,1,66,0,0,0,0,0,100.02,1000.07,1899.92,42000,0,0,0,0,0,0,0,0,0,0,2
 76,2021,31,1,66,0,1,5,0,0,100.01,1000.07,1899.92,42000,0,0,0,0,0,0,0,0,0,0,2
-# Rows 77-80: a loss in one category can't reduce another (N.J.S. 54A:5-2), so an S corporation loss of 5,000 leaves royalties of 5,000 in gross income, and a rental loss leaves S corporation income. Rows 77-79: gross income 105,000, no exclusion. NJ-BUS-2 takes off 10% of 5,000 in 2012: tax on 102,500 = 4,403.00.
+# Rows 77-80: a loss in one category can't reduce another (N.J.S. 54A:5-2), so an S corporation loss of 5,000 leaves royalties of 5,000 in gross income, and a rental loss leaves S corporation income. Rows 77-79: gross income 105,000, no exclusion, tax on 103,000 = 4,434.85. Row 78: NJ-BUS-2 takes off 10% of the rental loss in 2012, so tax on 102,500 = 4,403.00.
 77,2012,31,1,66,0,0,0,0,0,85000,0,0,0,-5000,5000,15000,0,0,0,0,0,0,0,2
 78,2012,31,1,66,0,0,0,0,0,85000,0,0,0,5000,-5000,15000,0,0,0,0,0,0,0,2
 79,2012,31,1,66,0,0,0,0,0,85000,0,0,0,-5000,5000,15000,0,0,0,88,1,0,0,2
@@ -114,7 +114,7 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,dividends,pwages,psemp,pbusin
 97,2021,31,2,66,66,1,5,0,0.0045,19999.99,0,0,0,-0.01,0.01,80000,0,0,0,0,0,0,0,2
 # Row 98: 19999.99 + .0045 + .01 + 80000 = 100000.0045. After exclusion, 20000 means zero balance and no rebate.
 98,2021,31,2,66,66,1,5,0,0.0045,19999.99,0,0,0,-0.01,0.01,80000,0,0,0,88,1,0,0,2
-# Row 99: 149999.99 + .0045 + .01 = 150000.0045. Separating the S loss leaves .01 rent, and NJ-BUS-2 takes off half a cent. 1645 + 5.525% of 67499.9995 - 500 = 4874.37.
+# Row 99: 149999.99 + .0045 + .01 = 150000.0045. Separating the S loss leaves .01 rent. 1645 + 5.525% of 67500.0045 - 500 = 4874.38.
 99,2021,31,1,35,0,1,5,0,0.0045,149999.99,0,0,0,-0.01,0.01,0,0,0,0,0,0,0,0,2
 # Row 100: 10000.0045 to cents = 10000.00. No filing tax.
 100,1999,31,1,35,0,0,0,0,0,10000.0045,0,0,0,0,0,0,0,0,0,0,0,0,0,2

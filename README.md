@@ -291,6 +291,13 @@ list alimony as not taxable. It counts only in the income that decides tax
 forgiveness (Schedule SP, line 3). A state tax refund in `nonprop` counts there
 too, which is an assumption: the schedule has no line for it.
 
+TAXSIM leaves out Minnesota's property tax refund (Form M1PR) through 2023,
+because it isn't on Form M1, and counts the homeowner's refund from 2024.
+A negative `nonprop` lowers its household income and isn't added back: the form
+adds back a loss carried forward or a retirement deduction, but not alimony
+paid, and the input doesn't say which it is. All of `transfers` counts as cash
+assistance.
+
 `gssi` holds a couple's Social Security in one amount. For Montana couples who
 file in two columns, TAXSIM assumes that it belongs to the only spouse of 65 or
 older, or to the only spouse of 62 or older if both ages are given, and to each

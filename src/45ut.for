@@ -102,7 +102,7 @@ c rate from str 13mar2024 guessed at aif21,xmp,ylow
      &earncr,credit,rt,taxbc,rebate,solcrd,ctc,gcred,amt,fedtax,
      &rcred,refcrd,taxinh,taxinw,stath,statw
       dimension share(2),ssben(2)
-      dimension d(255),c(255),aif92(1991:2007)                          
+      dimension d(255),c(255)
       dimension tabs(2,7),tabm(2,6),tab82(2,6),tab88(2,6),tabm88(2,6)           
       dimension tab96(2,6),tabm96(2,6),tab97(2,6),tabm97(2,6)                   
       dimension tab01(2,6),tabm01(2,6)                                          
@@ -117,10 +117,6 @@ c "social security credit worksheet" single/30000
       data xmp/565.d0,579.d0,590.d0,1750.d0,1802.d0,1941d0,
      & 2046d0,las*2111d0/                                    
       data rate/4*.0495d0,.0485d0,.0465d0,.0455d0,las*.045d0/ 
-      data aif92/                                                               
-     &     1.0d0,  1.0525d0, 1.0845d0, 1.118d0 , 1.1470d0, 1.1795d0,            
-     &   1.212d0,  1.245d0 , 1.2660d0, 1.2895d0, 1.3295d0, 1.373d0 ,            
-     &   1.395d0,  1.427d0 , 1.4595d0, 1.5050d0, 1.5640d0/                      
       data tabs /                                                               
      &    750.0d0, 2.25d0, 1500.0d0, 3.25d0, 2250.0d0, 4.25d0,                  
      &   3000.0d0, 5.25d0, 3750.0d0, 6.25d0, 4500.0d0, 7.250d0,                 
@@ -191,7 +187,6 @@ c     4 75000,37500, 54000,90000/
       fedtax=0.
       exemp=0.
       deduc=0.
-      tx=0.
       xcred=0d0
       encr=0d0
       credtx=0d0
@@ -200,9 +195,6 @@ c     4 75000,37500, 54000,90000/
       sep = 1                                                                   
       if(mst.eq.3.or.mst.eq.6) sep = 2                                          
       deduc = 0.                                                                
-      phas92=100000.d0/sep                                                      
-      if(law.ge.1992.and.law.le.2007)                                           
-     & phas92=100000.*aif92(law)/sep                                            
 c Algorithm mirors structure on actual tax form                                 
       agi=c(2)                                                             
 c Exemptions                                                                    
@@ -290,42 +282,14 @@ c qualifying income
                retded=twn(retinc,0.0d0,filers*pnsion(law,2))
             endif                                                               
          endif                                                                  
-c State Tax Declaration Phaseout                                                
-         tx=0                                                                   
-c TC-40 line 5 adds back only the state tax actually deducted.
-c Use the federal proration once on the 2001 worksheet return.
-         if(law.eq.2001.and.d(105).gt.0d0) then
+c TC-40 line 5, Utah Code 59-10-114(1)(a): add back only the
+c state income tax that the federal return deducted, after the
+c limit of IRC 68 and not where it took the sales tax.
+         if(law.ge.1993) then
             xitded=max(0d0,c(24)*c(26)-utline14(d,c,law))
             deduc=max(xitded,stded)
-         elseif(xitded.gt.stded) then
-            if(law.ge.1993) then                                                
-               ag=max(0.0d0,c(2))                                          
-               xlin4=max(0.0d0,d(49)-.075*ag)                                
-               xlin8=d(50)+d(51)+d(46)                                 
-               xlin11=d(53)                                                  
-c Section 68(c)(2) excludes investment interest from the
-c deductions used to prorate the state income tax reduction.
-               xlin12=d(56)+d(53)
-               xlin16=d(58)+d(59)+d(60)                                
-               xlin17=max(0.0d0,d(61)-.1*ag)                                 
-               xlin18=d(26)                                                  
-               xlin24=max(d(27)+d(63)-.02*ag,0.0d0)                       
-               xlin25=d(66)                                                  
-               xtot=xlin4+xlin8+xlin12+xlin16+xlin17+xlin18+xlin24+             
-     &          xlin25                                                          
-               xdiff=xtot-xlin4-xlin11-xlin17                                   
-               if(xdiff.gt.0.) then                                             
-                  xdiff2=c(2)-phas92                                       
-                  if(xdiff2.gt.0.) then                                         
-                     xconst=min(.8*xdiff,.03*xdiff2)                            
-                     xlin26=xtot-xconst                                         
-                     xprop=(xdiff-(xtot-xlin26))/xdiff                          
-                     tx=d(50) - xprop*d(50)                               
-                  endif                                                         
-               endif                                                            
-            endif                                                               
-         endif                                                                  
-         taxinc=max(0.0d0,agi-retded-stref-fedtax-exemp-deduc+tx)
+         endif
+         taxinc=max(0.0d0,agi-retded-stref-fedtax-exemp-deduc)
          if(mst.eq.2.or.mst.eq.4.or.mst.eq.7.or.mst.eq.5) then                  
            if(law.lt.1988) then                                                 
              call look(tabm,taxinc,6,n,statax,1.0d0,0.0d0,rt,d)              

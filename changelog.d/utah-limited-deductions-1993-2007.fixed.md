@@ -1,0 +1,1 @@
+Utah, 1993–2007: itemizers over the federal income limit for deductions paid too much. Utah adds back only the state income tax that the federal return deducted, and TAXSIM added back more than that. The federal limit cuts a third less in 2006 and 2007, and TAXSIM now follows that too. Itemizers of 2004–2007 whose federal return deducts sales tax add back nothing.

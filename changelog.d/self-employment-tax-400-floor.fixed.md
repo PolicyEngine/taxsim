@@ -1,1 +1,1 @@
-Self-employment tax since 1990: a profit of $433.13 now owes it ($61.20 in 2023). 92.35% of that profit is $400.00 in dollars and cents, where the tax starts. TAXSIM compared fractions of a cent and charged nothing.
+Self-employment tax: the $400 floor is now compared in cents. Since 1990 a profit of $433.13 owes the tax ($61.20 in 2023 without wages), because 92.35% of it is $400.00. Before 1990 some profits of exactly $400 made up of several amounts were charged nothing.

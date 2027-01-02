@@ -96,7 +96,7 @@ c a loss in one offsets another's profit before the floor at zero
          totn(k)=sen(k)+wage(k)
 c Schedule SE line 4c: no SE tax if net earnings are under $400
          sent=sen(k)
-c as the form prints it, in whole cents.
+c compared in cents.
          if(anint(100d0*sent).lt.40000d0) sent=0d0
 
 c wage tax rate is taxpayer share only

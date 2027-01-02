@@ -424,7 +424,8 @@ on Form 8960 from 2013.
 
 From 2012, New Jersey's deduction for business losses (Schedule NJ-BUS-2) reads
 a loss in `otherprop` as a rental loss, so enter a capital loss on a sale in
-`ltcg` or `stcg`.
+`ltcg` or `stcg`. A loss from a trust or an ordinary loss on a sale gets a
+deduction there that New Jersey doesn't give.
 
 ## Filing status (`mstat`)
 

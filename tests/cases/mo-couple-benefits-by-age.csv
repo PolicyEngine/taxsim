@@ -21,7 +21,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,pbusinc,sbusinc,pensions,gssi,
 8,2007,26,2,68,61,0,60000,0,0,0,20000,2
 # 9: 2006 has no exemption and stays as it was: 2785.53.
 9,2006,26,2,68,61,60000,0,0,0,0,20000,2
-# 10: 2024 as row 1: 84293.52 less 17000, 30750 and 12.52% of 5978.18. 35794.95 is taxed, all to the older spouse: 1538.66.
+# 10: 2024 as row 1: 84293.52 less 17000, 30750 and about 12.52% of 5978.18. 35794.95 is taxed, all to the older spouse: 1538.66.
 10,2024,26,2,68,61,60000,0,10000,0,0,20000,2
 # 11: 2017 gives 500 more to a spouse with less than 20000. The older one has 10000 + 17000, so nobody
 # gets it: 30290 is taxed, 454.73 + 909.07 = 1363.80.

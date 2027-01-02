@@ -12,7 +12,7 @@ taxsimid,year,state,mstat,page,sage,pwages,swages,gssi,opt1,opt1v,idtl
 3,2024,26,2,66,60,0,60000,30000,88,0,2
 # 4: The first spouse is 50, the second 66: the same, 1010.49.
 4,2024,26,2,50,66,60000,0,30000,88,0,2
-# 5: 2025, 62 and 61. 85500 less 25500, 31500 and 12.2% of 6003: 27767.63, all one spouse's, 1129.14.
+# 5: 2025, 62 and 61. 85500 less 25500, 31500 and about 12.2% of 6003: 27767.64, all one spouse's, 1129.14.
 5,2025,26,2,62,61,60000,0,30000,88,0,2
 # 6: Both are 62 or older: half each, all exempt. 28505.07 x 72750/85500 and the rest: 1054.95.
 6,2024,26,2,62,66,60000,0,30000,88,0,2

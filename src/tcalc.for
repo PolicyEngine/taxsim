@@ -57,6 +57,8 @@ c zero when the step alone would qualify or disqualify a filer.
          paid=fixedpay(paid,lawyr,2023)
       case(33)
          paid=fixedpay(paid,lawyr,2024)
+      case(41)
+         paid=fixedpay(paid,lawyr,2022)
       end select
 c Optimal choice, default
 c Take each unrounded total after tcalc2 settles or runs out of passes.

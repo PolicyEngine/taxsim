@@ -187,8 +187,8 @@ c An age under one is a birth in 2022.
                endif
                ages(i)=age
             enddo
-c The driver made a head of household, or kept a surviving
-c spouse (5 in the input), for dependents who came later.
+c d(2)=4 here is a head of household or a surviving spouse (5 in
+c the input) whose dependents all came later.
             if(q(8).le.0d0.and.d(8).gt.0d0.and.q(2).eq.4d0)
      &         q(2)=merge(5d0,1d0,x(4).eq.5d0)
 c As in taxsim.for: every age in d, those of the federal credits

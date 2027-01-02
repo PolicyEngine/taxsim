@@ -27,3 +27,8 @@ taxsimid,year,state,mstat,page,sage,depx,age1,age2,pwages,swages,pensions,childc
 # A surviving spouse whose child was born in 2022 keeps the joint
 # deduction: 35000 - 25100 = 9900, tax 5% less 248.80 = 246.20.
 9,2022,41,5,30,0,1,0.5,0,35000,0,0,0,2
+# A dollar earned in 2022 can't change the tax of 2021, so these two
+# have a marginal rate of 0. At 64: 20500 - 12550 = 7950, tax 5% less
+# 353.19 = 44.31 of 2021 law.
+10,2022,41,1,65,0,0,0,0,20500,0,0,0,2
+11,2022,41,1,65,0,0,0,0,30000,0,0,0,2

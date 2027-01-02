@@ -1,1 +1,1 @@
-South Carolina's rebate of 2022, which the last release didn't pay, goes by everybody's age in 2021, the year whose tax it gives back: a filer who turned 65 in 2022 doesn't get the deduction for that age in it, and a child born in 2022 doesn't count.
+South Carolina's 2022 rebate now uses the estimated 2021 tax with everybody's age in 2021; the last release left the payment out of 2022. Filers who turned 65 in 2022 don't get the deduction for that age a year early, children born in 2022 don't count if ages are given, and the rebate no longer moves the marginal rate.

@@ -261,9 +261,9 @@ c disallowance for its four-place share of income or sales tax.
             subtotal=max(0d0,base-disallow+anint(share*tax/1d4))
 c Worksheets 3-6. Round the quarter before applying the share.
             if(nyagi.gt.1d7) then
-               xitded=min(subtotal,anint(gifts/4))
+               xitded=anint(gifts/4)
             elseif(nyagi.gt.1d6) then
-               xitded=min(subtotal,anint(gifts/2))
+               xitded=anint(gifts/2)
             elseif(nyagi.gt.525000d0) then
                xitded=subtotal-anint(subtotal/2)
             else
@@ -318,9 +318,8 @@ c A rounded share cannot leave more than the eligible expenses.
          xitded=subtotal*(1d0-adj)
 c Tax Law 615(g). Above $1 million only the specified share of
 c gifts survives (worksheets 5-6 through 2024, line 47 in 2025).
-         if(law.eq.2025) subtotal=gifts
-         if(nyagi-1d6.gt.nytol) xitded=min(subtotal,.50d0*gifts)
-         if(nyagi-1d7.gt.nytol) xitded=min(subtotal,.25d0*gifts)
+         if(nyagi-1d6.gt.nytol) xitded=.50d0*gifts
+         if(nyagi-1d7.gt.nytol) xitded=.25d0*gifts
          return
       endif
 
@@ -892,12 +891,10 @@ c remaining after the overall limitation.
          sub41=tax5-rounded(tax5*ratio/10000d0)
          xitded=max(0d0,total+rmed-dedphs-sub41)
 c IT-196 lines 46-47, worksheets 3-6, single filer.
-         sub45=xitded
          if(stateagi.gt.1000000d0) then
-            if(law.eq.2025) sub45=rchar
-            xitded=min(sub45,rounded(.50d0*rchar))
+            xitded=rounded(.50d0*rchar)
             if(stateagi.gt.10000000d0)
-     &         xitded=min(sub45,rounded(.25d0*rchar))
+     &         xitded=rounded(.25d0*rchar)
          elseif(stateagi.gt.525000) then
             xitded=xitded-rounded(xitded/2)
          elseif(stateagi.gt.100000) then
@@ -976,9 +973,8 @@ c IT-201 lines 19, 25, 27 and 29 also feed IT-216.
 c Above the table range line 47 also needs IT-196 worksheets
 c 4-6. Apply the same limits as nyitem to whole-dollar lines.
          if(ragi.gt.1d6) then
-            if(law.eq.2025) rxit=rchar
-            rxit=min(rxit,anint(.5d0*rchar))
-            if(ragi.gt.1d7) rxit=min(rxit,anint(.25d0*rchar))
+            rxit=anint(.5d0*rchar)
+            if(ragi.gt.1d7) rxit=anint(.25d0*rchar)
          elseif(ragi.gt.525000d0) then
             radj=anint(rxit/2)
          elseif(ragi.gt.475000d0) then
@@ -1315,23 +1311,40 @@ c The four-place share increases by .0001 per five dollars.
       subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
      &                   seded,standard,statax)
       implicit double precision (A-H,O-Z)
-      logical standard,fits,over
+      logical standard,fits,over,ongrid
+      common/xcom/x(55)
+      common/mtrstep/fdiff,mtr
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/nml/agi,jj,thres,excagi,taxinc,progtax3,
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
 c Is income v over the limit b, in whole cents with half cents up?
-c rough: allow for the noise of the sums, 3.5 epsilons of the inputs.
+c rough: allow for the noise of the sums, 3.5 epsilons of the inputs,
+c or half an epsilon for income off the grid: a larger allowance
+c carries incomes just below a half cent over the limit.
 c fits: most incomes end within four decimals apart from half of
 c self-employment tax. Possible ones then lie 2.5d-9 apart, so
 c compare that grid, if the half is held finely enough.
-      rough(v)=anint(100d0*(v+.875d0*slack))/100d0
+      rough(v)=anint(100d0*(v+room*slack))/100d0
       grid(v)=anint((v+seded)*1d4)
-      fits(v)=abs(grid(v)/1d4-seded-v).le.slack.and.
+      fits(v)=ongrid.and.abs(grid(v)/1d4-seded-v).le.slack.and.
      &        spacing(seded).lt.5d-10
       over(v,b)=(fits(v).and.(grid(v)-b*1d4)/1d4-seded.ge.
      &          .005d0-1.25d-9).or.(.not.fits(v).and.rough(v).gt.b)
+c The grid needs amounts and a step of up to four decimals. Option
+c 69 deducts its rate times the lower wage of a couple: with a wage
+c and cap in cents, a rate in hundredths keeps it on the grid.
+      ongrid=all(x(11:32).eq.anint(1d4*x(11:32))/1d4).and.
+     &      all(x(35:36).eq.anint(1d4*x(35:36))/1d4).and.
+     &      all(x(53:54).eq.anint(1d4*x(53:54))/1d4).and.
+     &      fdiff.eq.anint(1d4*fdiff)/1d4
+      if(x(4).eq.2d0.and.extnd(69).ne.0d0) ongrid=ongrid.and.
+     &   extnd(69).eq.anint(100d0*extnd(69))/100d0.and.
+     &   extnd(70).eq.anint(100d0*extnd(70))/100d0.and.
+     &   extnd(71).eq.0d0
+      room=.875d0
+      if(standard.and..not.ongrid) room=.125d0
       slack=rndhi(agi)-agi
       do i=1,ntab
          ii=i

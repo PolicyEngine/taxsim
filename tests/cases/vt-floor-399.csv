@@ -1,0 +1,6 @@
+taxsimid,year,state,mstat,page,sage,pwages,psemp,ssemp,sbusinc,sprofinc,idtl,opt1,opt1v
+# Three profits of 144.45 make 433.35, 400.20 of net earnings: the tax
+# is due, and so is the contribution. In whole dollars 3 x 144 x .9235
+# is 399. Line 1: 61300 + 432 - 92 - 31 = 61609, less 25900 = 35709,
+# tax 1198. Contribution: (1201 + 399) x .0011 = 1.76, so 2.
+1,2025,46,2,40,40,60000,1300,144.45,144.45,144.45,2,88,1

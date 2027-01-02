@@ -2,7 +2,8 @@ taxsimid,year,state,mstat,page,depx,age1,pwages,dividends,stcg,ltcg,gssi,pension
 # Schedule D Part II. Net gains before the cent step are 100, 500,
 # 1950, 1600, 500, 0 and 0. Each rises by .01, just as for mtr=70.
 # Add the credit slope to the income tax rate (percentage points).
-# MI 2.04 + 42.66 = 44.7000. MO 1.40 + 14 = 15.4000. At 8100
+# MI 2.04 income tax + 40.00 rent credit + 2.66 heating credit =
+# 44.7000. MO 1.40 + 14 = 15.4000. At 8100
 # (8100 - 3400)/200 = 23.5 bands. The smoothed reduction has
 # slope (2*23.5 - 16 + 8100/100)/800 = .14.
 1,1982,23,1,66,0,0,3300,200,-400,500,0,2000,600,2400,0,0,18,0,0

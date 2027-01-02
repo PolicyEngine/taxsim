@@ -1,1 +1,1 @@
-State household credits, 1977–2025: the marginal rate on fund gain distributions now counts the change in net gains once. Owners and renters losing credit can see a higher state rate and a lower federal rate where they deduct state tax. Tax and credit amounts stay the same.
+Marginal rates on capital gain distributions of funds (`mtr=18`), 1977–2025: where a state credit for property tax, rent or low income falls as household income rises, `srate` includes the credit lost. That can be more than 40 points, as in Michigan in 1982. No tax or credit changes.

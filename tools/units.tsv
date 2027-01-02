@@ -20,7 +20,6 @@ tablk2	00util.for
 tablk3	00util.for
 tablki	00util.for
 tplus	00util.for
-utathome	45ut.for
 wagefica	00util.for
 xif	00util.for
 xjobs	00util.for
@@ -361,6 +360,7 @@ sctax	41sc.for
 sctax22	41sc.for
 sctax77	41sc.for
 tntax	43tn.for
+utathome	45ut.for
 utcredit	45ut.for
 utline14	45ut.for
 utphase	45ut.for

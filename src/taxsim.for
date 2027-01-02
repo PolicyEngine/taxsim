@@ -10,6 +10,7 @@ compilation date 2026120313
       logical qbiout,mecared,forced
       common/meelect/xfull,xneed,melect,forced
       dimension basein(255),probe(255),stprobe(25)
+      dimension firstfed(255)
       double precision itemin(255)
       logical cut
       common/linecut/cut
@@ -387,7 +388,10 @@ c Option 30 leaves only the base pass.
       dat159 = data(159)
       data11 = data(11)
       data(93) = 1.d0
+c Each state starts from the return, not the last state's probe.
+      if(int(extnd(51)).eq.4.and.is.lt.if) firstfed=comnew
       do 11 istate=is,if
+         if(int(extnd(51)).eq.4.and.istate.gt.is) comnew=firstfed
          nrec=nrec+1
          data(mtr) = datmtr
          data(11) = data85 + data86

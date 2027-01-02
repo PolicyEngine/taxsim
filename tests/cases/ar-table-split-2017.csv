@@ -1,0 +1,8 @@
+taxsimid,year,state,mstat,page,sage,pwages,ltcg,ssemp,mortgage,idtl,opt1,opt1v
+# 2017, a gain over 10 million. Two columns have a limit each, so the
+# deductions follow each spouse's part of both columns' income, as on
+# the form. Dividing by the joint column's income gave 114519 and
+# 114397. Option 30 rounds the part to a whole percent.
+1,2017,4,2,40,40,58009.5,10006431.63,-2486668.17,892682.88,2,88,1
+2,2017,4,2,40,40,58009.5,10006431.63,-2486668.17,892682.88,2,30,1
+3,2017,4,2,40,40,58009.5,10006431.63,-2486668.17,892682.88,2,0,0

@@ -1,0 +1,10 @@
+taxsimid,year,state,mstat,page,sage,pwages,swages,psemp,nonprop,idtl,opt1,opt1v,opt2,opt2v
+# Option 69 makes a two-earner deduction of .5001 x 20000.01, so income
+# has six decimals. 167602 + 20000.01 - 10002.005001 - 16050
+# = 161550.004999, which rounds to 161550.00: worksheet 1.
+1,2025,33,2,40,40,167602,20000.01,0,0,2,69,0.5001,70,20001
+# The same way 25000000.004999 isn't over 25 million.
+2,2022,33,2,40,40,24990002,20000.01,0,0,2,69,0.5001,70,20001
+# 25000000.005 rounds to 25000000.01. Half of this self-employment
+# tax is 9.8 million, too coarse in double precision for the grid.
+3,2022,33,1,40,0,122582.06,0,734221760.00,-699511048.11,2,0,0,0,0

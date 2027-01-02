@@ -1025,12 +1025,14 @@ c 4-6. Apply the same limits as nyitem to whole-dollar lines.
 c A claimed filer's AGI above already leaves TAXSIM's dividend out.
          bump=agimill(law)
          if(d(105).gt.0d0) bump=0d0
+c Half of federal setax, c(175): both spouses, or option 87's tax.
+         seded=.5d0*c(175)
          if(law.le.2022) then
             call nyminus(tab22(1,1,mtab),9,wkst22(1,1,mtab),7,agi,
-     &           bump,taxinc,taxbc)
+     &           bump,taxinc,seded,deduc.le.stded,taxbc)
          else
             call nyminus(tab24(1,1,mtab),9,wkst24(1,1,mtab),7,agi,
-     &           bump,taxinc,taxbc)
+     &           bump,taxinc,seded,deduc.le.stded,taxbc)
          endif
       endif
 c v41 is the schedule rate at taxable income before any rounding.
@@ -1320,13 +1322,27 @@ c The four-place share increases by .0001 per five dollars.
       tax=tax+wkst(3,j)+anint(benefit*share/1d4)
       end
 
-      subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,statax)
+      subroutine nyminus(tab,ntab,wkst,nwkst,agi,bump,taxinc,
+     &                   seded,standard,statax)
       implicit double precision (A-H,O-Z)
+      logical standard,fits,over
       dimension tab(3,ntab),wkst(5,nwkst)
       common /psubr/ xndx,amtpi,almnpx,egtrra,almzbr,almst,enders,
      &gjtrra,ratmul,cgmul,amtmul,tipra,wilhlc,extnd(0:100)
       namelist/nml/agi,jj,thres,excagi,taxinc,progtax3,
      & flattax,rt,ii,rba4,bai5,x8,x9,statax
+c Is income v over the limit b, in whole cents with half cents up?
+c rough: allow for the noise of the sums, 3.5 epsilons of the inputs.
+c fits: most incomes end within four decimals apart from half of
+c self-employment tax. Possible ones then lie 2.5d-9 apart, so
+c compare that grid, if the half is held finely enough.
+      rough(v)=anint(100d0*(v+.875d0*slack))/100d0
+      grid(v)=anint((v+seded)*1d4)
+      fits(v)=abs(grid(v)/1d4-seded-v).le.slack.and.
+     &        spacing(seded).lt.5d-10
+      over(v,b)=(fits(v).and.(grid(v)-b*1d4)/1d4-seded.ge.
+     &          .005d0-1.25d-9).or.(.not.fits(v).and.rough(v).gt.b)
+      slack=rndhi(agi)-agi
       do i=1,ntab
          ii=i
          if(taxinc.lt.tab(1,i)) exit
@@ -1338,20 +1354,17 @@ c The four-place share increases by .0001 per five dollars.
 c IT-201-I worksheets 6, 11 and 16 use AGI for the cutoff
 c and charge 10.9% even in a lower taxable income bracket.
 c Compare whole cents without TAXSIM's $.001 dividend (bump).
-c Sums lose up to 3 epsilons of the inputs. Half of self-employment
-c tax can end barely under a half cent, so allow only 3.5.
-      slack=.875d0*(rndhi(agi)-agi)
-      agx=anint(100d0*(agi-bump+slack))/100d0
-      if(agx.gt.25d6) then
+      if(over(agi-bump,25d6)) then
          statax=taxinc*.109d0
          return
       endif
 
 c "Not over" includes the upper limit. Compare whole cents only.
-      tix=anint(100d0*(taxinc+slack))/100d0
+c Itemized deductions can have finer digits that look like noise.
       do j=1,7
          jj=j
-         if(tix.le.wkst(2,jj)) exit
+         if(standard.and..not.over(taxinc,wkst(2,jj))) exit
+         if(.not.standard.and.rough(taxinc).le.wkst(2,jj)) exit
       enddo
 
       if(jj.ge.2) then 

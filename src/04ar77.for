@@ -490,12 +490,13 @@ c each spouse's pension less exemption.
          taxinh=max(0.0d0,agih-dedh)                                             
          taxinw=max(0.0d0,agiw-dedw)
 c Both without the dividend marker, shares of the deduction included,
-c to choose the 2015 and 2016 rows.
+c to choose the 2015 and 2016 rows and, with option 88, the row of
+c the tax table. Two columns hold splitagi in 2014 and 2017.
          bump=armill(d)
          baseh=agih-bump/2
          basew=agiw-bump/2
          if(xitded.gt.stded.and.agi.gt.bump) then
-            frac=baseh/(agi-bump)
+            frac=baseh/(splitagi-bump)
             if(mrh.eq.1) frac=anint(100d0*frac)/100d0
             dedh=xitded*frac
             dedw=xitded*(1d0-frac)

@@ -345,8 +345,12 @@ c Use whole dollars only for the MO-1040 percentage lookup.
              rtf = 0.d0                                                            
            endif               
         else                                                  
-           excess=max(0.d0,agi-50000.d0)
-           rtf=max(0.d0,min(.35d0,.35d0-excess/250000.d0))
+c The straight line through the middles of the three inner steps,
+c 25 percent at $37,500, 15 at $75,000 and 5 at $112,500. It starts
+c and ends with them, so that each step is right on average.
+           rtf=.35d0
+           if(agi.ge.25000d0) rtf=.35d0-agi/375000d0
+           if(agi.ge.125000d0) rtf=0d0
         endif
         fedtax = max(0d0,rtf*fedtax)
       endif                                                                     

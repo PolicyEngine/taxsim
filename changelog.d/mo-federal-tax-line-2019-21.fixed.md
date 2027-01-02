@@ -1,0 +1,1 @@
+Missouri 2019–2021, without option 88: the percentage of federal tax that can be deducted is now right in the middle of each printed step, 25% at $37,500 of income, 15% at $75,000 and 5% at $112,500. TAXSIM used 35%, 25% and 10% there, which made the tax too low at most incomes between $25,000 and $137,500.

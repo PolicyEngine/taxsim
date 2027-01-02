@@ -429,6 +429,9 @@ TAXSIM has no input for spouses living apart, so a separate return with
 dependents does not claim the earned income or dependent care credit.
 A married person who qualifies as head of household under 26 U.S.C.
 § 7703(b) should use `mstat=1` and report the dependents in `depx`.
+For New Mexico's capital gains deduction, TAXSIM assumes that a separate
+filer's spouse has the same gain, because each spouse reports half of
+community property income there.
 
 Use `mstat=5` with at least one dependent for a qualifying surviving
 spouse. Federal tax uses the joint rates and standard deduction

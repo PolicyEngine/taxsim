@@ -1,0 +1,1 @@
+New Mexico, 2003–2021: a married person filing separately now deducts the full percentage of a capital gain (40% in 2021), as from 2022. TAXSIM halved the percentage, although each spouse reports only half of a couple's community property gain there.
